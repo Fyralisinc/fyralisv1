@@ -22,6 +22,7 @@ from fyralis.app.migrations import load_migration_bundle
 from fyralis.evidence import signal_type_catalog
 from fyralis.foundation import ObjectId, PrincipalContext, PrincipalId, TenantId
 from fyralis.product import ProductGoalBrowserHttpApp
+from fyralis.product.session import BrowserSessionView, ProductOperatorRouter
 from fyralis.providers.codex_transport import CodexCliConfig, _run_process
 from fyralis.providers.conversation_usage import (
     ConversationBudget,
@@ -35,6 +36,7 @@ from fyralis.semantic_loop import (
     RunCapability,
     SemanticExecutionConfig,
 )
+from scripts.browser_origin import https_origin
 
 
 class NoModel:
@@ -283,7 +285,11 @@ class AskCalls:
 
 def preview_host(product: Any, static_root: Path, *, company_writes: bool = False,
                  work_writes: bool = False, settings_writes: bool = False,
-                 on_shutdown: Callable[[], None] | None = None) -> Any:
+                 on_shutdown: Callable[[], None] | None = None,
+                 release_manifest: Path | None = None, runtime_root: Path | None = None) -> Any:
+    if release_manifest is not None:
+        from scripts.company_release import verify_release
+        verify_release(release_manifest, static_root=static_root, runtime_root=runtime_root)
     files = {
         "/": ("index.html", "text/html; charset=utf-8"),
         "/main.js": ("main.js", "text/javascript; charset=utf-8"),
@@ -293,6 +299,7 @@ def preview_host(product: Any, static_root: Path, *, company_writes: bool = Fals
         content_type = {
             ".js": "text/javascript; charset=utf-8",
             ".css": "text/css; charset=utf-8",
+            ".woff2": "font/woff2",
         }.get(asset.suffix)
         if asset.is_file() and content_type is not None:
             files["/assets/" + asset.name] = ("assets/" + asset.name, content_type)
@@ -405,7 +412,9 @@ def preview_host(product: Any, static_root: Path, *, company_writes: bool = Fals
                         for key, value in operations.items()
                     } | {"company_write": False}
                     body["goal_owner_options"] = []
-                    encoded = json.dumps(body, separators=(",", ":")).encode()
+                    encoded = BrowserSessionView.model_validate_json(
+                        json.dumps(body)
+                    ).model_dump_json().encode()
                     headers = [
                         (key, value)
                         for key, value in messages[0].get("headers", ())
@@ -452,23 +461,72 @@ def preview_host(product: Any, static_root: Path, *, company_writes: bool = Fals
     return host
 
 
+def compose_company_profile(
+    connect: Any, model: Any, policy: GoalHostPolicy, *,
+    semantic_config: SemanticExecutionConfig,
+    goal_gap_config: SemanticExecutionConfig,
+    question_embeddings: Any = None, scientific_learning_model: Any = None,
+    identity_model: Any = None, learning_principal: Any = None, reviewed_work: Any = None,
+    runtime_settings: Any = None, learning_semantic_config: Any = None,
+) -> Any:
+    """The single and team launcher use exactly the same complete policy wiring."""
+    runtime = compose_runtime(
+        connect, model, runtime_settings=runtime_settings, learning_semantic_config=learning_semantic_config,
+        question_embedding_transport=question_embeddings,
+        scientific_learning_model=scientific_learning_model, identity_model=identity_model,
+        normal_write_capabilities=frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE})
+        if policy.capability_provider_object_id else None,
+        capability_operation_authorizer=policy.capability_operation_authorizer,
+        capability_operation_learning_principal=learning_principal,
+        semantic_config=semantic_config, goal_gap_config=goal_gap_config,
+        goal_gap_reader_authorizer=policy.product_goal_authorizer,
+        goal_gap_authorizer=policy.gap_authorizer,
+        goal_gap_worker_authorizer=policy.worker_authorizer,
+        goal_declaration_authorizer=policy.declaration_authorizer,
+        goal_clarification_authorizer=policy.clarification_authorizer,
+        goal_graph_authorizer=policy.graph_authorizer,
+        goal_graph_reader_authorizer=policy.product_goal_authorizer,
+        authority_binding_authorizer=policy.authority_binding_authorizer,
+        decision_authorizer=policy.decision_authorizer,
+        delegation_authorizer=policy.delegation_authorizer,
+        scenario_authorizer=policy.scenario_authorizer,
+        goal_outcome_authorizer=policy.outcome_authorizer,
+        goal_outcome_observation_authorizer=policy.outcome_observation_authorizer,
+        goal_next_authorizer=policy.next_authorizer,
+        goal_next_inquiry_authorizer=policy.next_inquiry_authorizer,
+        person_goal_owner_object_ids=policy.product_goal_owner_object_ids,
+        person_goal_actor_object_id=policy.actor_object_id,
+        company_work_installation=reviewed_work.installation if reviewed_work else None,
+        demonstration_authorizer=reviewed_work.demonstration_authorizer if reviewed_work else None,
+    )
+    if reviewed_work is not None:
+        reviewed_work.bind(runtime)
+    return runtime
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--database", required=True)
     parser.add_argument("--tenant", required=True)
-    parser.add_argument("--principal", required=True)
+    parser.add_argument("--principal")
     parser.add_argument("--company", required=True)
     parser.add_argument(
         "--actor-object-id", help="Existing canonical Person for this trusted operator session"
     )
     parser.add_argument("--static-root", type=Path, required=True)
-    parser.add_argument("--token-file", type=Path, required=True)
+    parser.add_argument("--token-file", type=Path)
+    parser.add_argument("--operators-config", type=Path)
+    parser.add_argument("--release-manifest", type=Path)
     parser.add_argument(
         "--direct-local-access", action="store_true",
         help="Open the loopback preview directly using an automatic local browser session",
     )
     parser.add_argument("--port", type=int, default=5174)
+    parser.add_argument(
+        "--origin", type=https_origin,
+        help="Public HTTPS origin behind a local reverse proxy; enables Secure cookies",
+    )
     parser.add_argument("--authorize-ask", action="store_true")
     parser.add_argument("--authorize-work", action="store_true")
     parser.add_argument("--runtime-settings", type=Path)
@@ -505,6 +563,37 @@ def main() -> None:
         parser.error("Settings management requires a private --runtime-settings file")
     if args.authorize_automation and (args.runtime_settings is None or not args.authorize_ask):
         parser.error("Automation requires --runtime-settings and explicitly authorized inference")
+    if args.operators_config is not None and args.release_manifest is None:
+        parser.error("--operators-config requires --release-manifest")
+    if args.operators_config is None and (not args.principal or args.token_file is None):
+        parser.error("Single-operator mode requires --principal and --token-file")
+    release = None
+    if args.release_manifest is not None:
+        if any((args.authorize_ask, args.authorize_work, args.authorize_company,
+                args.question_embeddings, args.resume_ask, args.max_calls is not None,
+                args.receipts is not None, args.embedding_receipts is not None,
+                args.capability_provider_object_id, args.work_config, args.work_worker_seconds,
+                args.runtime_settings, args.manage_runtime_settings, args.authorize_automation)):
+            parser.error("Verified release keeps models, embeddings, Work and company writes disabled")
+        from scripts.company_release import verify_release
+
+        release = verify_release(args.release_manifest, static_root=args.static_root)
+    if args.operators_config is not None:
+        if any((args.principal, args.token_file, args.actor_object_id, args.direct_local_access,
+                args.write_owner_object_id, args.capability_role,
+                args.capability_resource_object_id, args.capability_learning_principal)):
+            parser.error("Team config cannot be combined with single-operator identity or grant flags")
+        from scripts.company_host_config import read_operators
+
+        try:
+            operators = read_operators(args.operators_config, tenant=args.tenant, company=args.company)
+        except (ValueError, OSError) as error:
+            parser.error(str(error))
+    else:
+        operators = ()
+    if args.origin is not None and args.direct_local_access:
+        parser.error("--origin requires explicit credential login; remove --direct-local-access")
+    origin = args.origin or f"http://127.0.0.1:{args.port}"
     if args.authorize_ask:
         if args.max_calls is None or args.max_calls <= 0 or args.receipts is None:
             parser.error("--authorize-ask requires a positive --max-calls and fresh --receipts")
@@ -572,6 +661,36 @@ def main() -> None:
     def connect() -> Any:
         return pool.connection()
 
+    if operators:
+        from scripts.company_host_config import validate_operator_records
+
+        try:
+            with connect() as connection:
+                assert_preview_schema(connection)
+            validate_operator_records(connect, operators)
+            signal_type_catalog()
+            profiles = []
+            for operator, secret in operators:
+                policy = operator.policy
+                disabled = SemanticExecutionConfig(provider_id="disabled", model_version="disabled")
+                runtime = compose_company_profile(
+                    connect, NoModel(), policy, semantic_config=disabled, goal_gap_config=disabled,
+                )
+                profiles.append((secret, ProductGoalBrowserHttpApp(
+                    runtime, bearer_secret=secret, policy=policy, origin=origin,
+                    secure_cookie=args.origin is not None, operation_availability={"ask": False},
+                    require_session_context=True, release_id=release.release_id,
+                )))
+            uvicorn.run(
+                preview_host(ProductOperatorRouter(tuple(profiles)), args.static_root,
+                             on_shutdown=lambda: pool.close(timeout=0)),
+                host="127.0.0.1", port=args.port, timeout_graceful_shutdown=10,
+                access_log=False, proxy_headers=False, server_header=False, log_level="warning",
+            )
+        finally:
+            pool.close()
+        return
+
     with connect() as connection:
         assert_preview_schema(connection)
         if args.actor_object_id is not None:
@@ -625,7 +744,10 @@ def main() -> None:
     active_settings = None
     if args.runtime_settings is not None:
         from fyralis.app.runtime_settings import (
-            ProviderSettings, RuntimeSettings, RuntimeSettingsService, WorkSettings,
+            ProviderSettings,
+            RuntimeSettings,
+            RuntimeSettingsService,
+            WorkSettings,
         )
         defaults = RuntimeSettings(
             provider=ProviderSettings(timeout_seconds=args.timeout_seconds),
@@ -663,6 +785,7 @@ def main() -> None:
             "transport": f"codex-cli:{config.reasoning_effort}",
             "timeout_seconds": config.timeout_seconds,
             **({"runtime_settings": active_settings.model_dump(mode="json")} if active_settings else {}),
+            **({"browser_origin": origin} if args.origin is not None else {}),
             **({"work_config_sha256": work_config_digest} if args.authorize_work else {}),
             **(
                 {
@@ -723,27 +846,18 @@ def main() -> None:
             workflow_authoring_model=CodexWorkflowAuthoringModel(config, runner=calls.invoke)
             if work_config.workflow_authoring else None,
         )
-    runtime = compose_runtime(
-        connect,
-        model,
-        question_embedding_transport=question_embeddings,
+    runtime = compose_company_profile(
+        connect, model, policy,
+        question_embeddings=question_embeddings,
         scientific_learning_model=model
         if args.authorize_ask and (args.authorize_company or args.capability_provider_object_id)
         else None,
         identity_model=model if (
             args.capability_provider_object_id or (args.authorize_ask and args.authorize_company)
         ) else None,
-        normal_write_capabilities=frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE})
-        if args.capability_provider_object_id
-        else None,
-        capability_operation_authorizer=policy.capability_operation_authorizer,
-        capability_operation_learning_principal=policy.principal.model_copy(
-            update={
-                "principal_id": PrincipalId(args.capability_learning_principal or args.principal)
-            }
-        )
-        if args.capability_provider_object_id
-        else None,
+        learning_principal=policy.principal.model_copy(update={
+            "principal_id": PrincipalId(args.capability_learning_principal or args.principal)
+        }) if args.capability_provider_object_id else None,
         semantic_config=SemanticExecutionConfig(
             provider_id="codex-cli" if args.authorize_ask else "disabled",
             model_version=f"{args.model}:{args.reasoning_effort}",
@@ -758,25 +872,7 @@ def main() -> None:
             provider_id="codex-cli" if args.authorize_ask else "disabled",
             model_version=f"{args.model}:{args.reasoning_effort}",
         ),
-        goal_gap_reader_authorizer=policy.product_goal_authorizer,
-        goal_gap_authorizer=policy.gap_authorizer,
-        goal_gap_worker_authorizer=policy.worker_authorizer,
-        goal_declaration_authorizer=policy.declaration_authorizer,
-        goal_clarification_authorizer=policy.clarification_authorizer,
-        goal_graph_authorizer=policy.graph_authorizer,
-        goal_graph_reader_authorizer=policy.product_goal_authorizer,
-        authority_binding_authorizer=policy.authority_binding_authorizer,
-        decision_authorizer=policy.decision_authorizer,
-        delegation_authorizer=policy.delegation_authorizer,
-        scenario_authorizer=policy.scenario_authorizer,
-        goal_outcome_authorizer=policy.outcome_authorizer,
-        goal_outcome_observation_authorizer=policy.outcome_observation_authorizer,
-        goal_next_authorizer=policy.next_authorizer,
-        goal_next_inquiry_authorizer=policy.next_inquiry_authorizer,
-        person_goal_owner_object_ids=owners,
-        person_goal_actor_object_id=policy.actor_object_id,
-        company_work_installation=reviewed_work.installation if reviewed_work else None,
-        demonstration_authorizer=reviewed_work.demonstration_authorizer if reviewed_work else None,
+        reviewed_work=reviewed_work,
         runtime_settings=runtime_settings,
         learning_semantic_config=SemanticExecutionConfig(
             provider_id="codex-cli" if args.authorize_ask else "disabled",
@@ -791,10 +887,12 @@ def main() -> None:
         runtime,
         bearer_secret=SecretStr(args.token_file.read_text().strip()),
         policy=policy,
-        origin=f"http://127.0.0.1:{args.port}",
-        secure_cookie=False,
+        origin=origin,
+        secure_cookie=args.origin is not None,
         operation_availability={"ask": args.authorize_ask},
         direct_local_access=args.direct_local_access,
+        require_session_context=release is not None,
+        release_id=release.release_id if release is not None else None,
     )
     automatic = None
     if runtime_settings is not None:

@@ -7,6 +7,7 @@ import pytest
 from pydantic import SecretStr, ValidationError
 
 from fyralis.app.trial_onboarding_oauth import (
+    NOTION_REFRESH_TOKEN_VARIABLE,
     NOTION_TOKEN_VARIABLE,
     SLACK_REQUIRED_USER_SCOPES,
     SLACK_TOKEN_VARIABLE,
@@ -19,7 +20,7 @@ from fyralis.app.trial_onboarding_oauth import (
 )
 from fyralis.connectors import EnvironmentSecretReferenceV1
 from fyralis.foundation import FrozenClock
-from tests.support.connectors_source_http import mock_source
+from tests.connectors.test_source_http import mock_source
 
 VAULT_PASSPHRASE = SecretStr("synthetic-vault-passphrase-for-tests")
 ROOT = Path(__file__).parents[2]
@@ -27,6 +28,15 @@ ROOT = Path(__file__).parents[2]
 
 def secret_store(path: Path) -> TrialSecretStore:
     return TrialSecretStore(path, passphrase=VAULT_PASSPHRASE)
+
+
+def test_secret_store_accepts_large_bounded_oauth_tokens(tmp_path: Path) -> None:
+    store = secret_store(tmp_path / "vault.gpg")
+    token = "t" * 12_000
+
+    store.put("FYRALIS_TEST_LARGE_OAUTH_TOKEN", SecretStr(token))
+
+    assert store.resolve("FYRALIS_TEST_LARGE_OAUTH_TOKEN").get_secret_value() == token
 
 
 def settings(base_url: str) -> TrialOAuthSettingsV1:
@@ -117,6 +127,7 @@ def test_notion_oauth_exchanges_code_and_private_store_is_collision_safe(
     response = json.dumps(
         {
             "access_token": "ntn_synthetic_access_token",
+            "refresh_token": "nrt_synthetic_refresh_token",
             "token_type": "bearer",
             "workspace_id": "workspace-1",
             "workspace_name": "Acme",
@@ -142,6 +153,10 @@ def test_notion_oauth_exchanges_code_and_private_store_is_collision_safe(
     assert stat.S_IMODE(path.parent.stat().st_mode) == 0o700
     store = secret_store(path)
     assert store.resolve(NOTION_TOKEN_VARIABLE).get_secret_value() == "ntn_synthetic_access_token"
+    assert (
+        store.resolve(NOTION_REFRESH_TOKEN_VARIABLE).get_secret_value()
+        == "nrt_synthetic_refresh_token"
+    )
     store.put(NOTION_TOKEN_VARIABLE, SecretStr("ntn_synthetic_access_token"))
     with pytest.raises(TrialOAuthError, match="different token"):
         store.put(NOTION_TOKEN_VARIABLE, SecretStr("different"))

@@ -77,9 +77,9 @@ it("sends readable prose and the depth preference through two actual follow-up s
   );
   const user = userEvent.setup();
   await user.click(
-    await screen.findByRole("button", { name: /Ask about this goal/ }),
+    await screen.findByRole("button", { name: /Ask Fyralis about/ }),
   );
-  let surface = screen.getByRole("dialog", { name: "Ask Fyralis" });
+  let surface = screen.getByRole("region", { name: "Ask Fyralis" });
   for (const q of [
     "What is established about insurance?",
     "Explain it in two simple sentences.",
@@ -92,7 +92,7 @@ it("sends readable prose and the depth preference through two actual follow-up s
     await user.click(
       within(surface).getByRole("button", { name: "Send to Fyralis" }),
     );
-    surface = await screen.findByRole("region", { name: "Ask result" });
+    surface = await screen.findByRole("main", { name: "Ask result" });
     await within(surface).findByRole("heading", { name: q });
   }
   const bodies = fetch.mock.calls

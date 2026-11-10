@@ -1,0 +1,644 @@
+"""Concrete deployed composition for native machine-credential source onboarding."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Mapping
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Annotated, Any, Literal, Protocol, Self
+
+from pydantic import Field, SecretStr, field_validator, model_validator
+
+from fyralis.app.source_connection_lifecycle import (
+    SourceConnectionLifecycleV1,
+    SourceConnectionSnapshotV1,
+    SourceConnectionStateV1,
+    SourceSecretReferenceV1,
+)
+from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
+from fyralis.app.source_onboarding_admin import SourceOnboardingBinding
+from fyralis.app.source_onboarding_ashby import (
+    ASHBY_ONBOARDING_FIELDS_V1,
+    AshbyMachineCredentialOperationsV1,
+)
+from fyralis.app.source_onboarding_aws import (
+    AWS_ONBOARDING_FIELDS_V1,
+    AwsMachineCredentialOperationsV1,
+)
+from fyralis.app.source_onboarding_credential_custody import (
+    InClusterKubernetesSecretPatchV1,
+    KubernetesSecretPatch,
+    KubernetesSecretTargetV1,
+    KubernetesSourceCredentialStoreV1,
+    MountedKubernetesSourceCredentialResolverV1,
+    SourceOnboardingCredentialEntryV1,
+)
+from fyralis.app.source_onboarding_figma import (
+    FIGMA_ONBOARDING_FIELDS_V1,
+    FigmaMachineCredentialOperationsV1,
+)
+from fyralis.app.source_onboarding_fireflies import (
+    FIREFLIES_ONBOARDING_FIELDS_V1,
+    FirefliesMachineCredentialOperationsV1,
+)
+from fyralis.app.source_onboarding_grafana import (
+    GRAFANA_ONBOARDING_FIELDS_V1,
+    GrafanaMachineCredentialOperationsV1,
+)
+from fyralis.app.source_onboarding_hibob import (
+    HIBOB_ONBOARDING_FIELDS_V1,
+    HiBobMachineCredentialOperationsV1,
+)
+from fyralis.app.source_onboarding_machine import MachineCredentialSourceOnboardingBridgeV1
+from fyralis.app.source_onboarding_machine_http import MachineCredentialSourceOnboardingHttpApp
+from fyralis.app.source_onboarding_machine_recovery import (
+    MachineCredentialRecoveryStoreV1,
+    MachineProviderArtifactStoreV1,
+)
+from fyralis.app.source_onboarding_miro import (
+    MIRO_ONBOARDING_FIELDS_V1,
+    MiroMachineCredentialOperationsV1,
+)
+from fyralis.app.source_onboarding_miro_http import MiroSourceOnboardingHttpApp
+from fyralis.app.source_onboarding_miro_oauth import MiroOAuthCoordinatorV1
+from fyralis.connectors import (
+    AshbyAuthorityV1,
+    AshbyCanaryReceiptV1,
+    AwsBootstrapCredentialsV1,
+    AwsInstallationV1,
+    AwsSdkPort,
+    AwsStepV1,
+    Boto3AwsSdkV1,
+    EnvironmentSecretReferenceV1,
+    FigmaAuthorityV1,
+    FigmaCanaryV1,
+    FirefliesInstallationConfigV1,
+    GrafanaInstallationConfigV1,
+    HiBobInstallationV1,
+    KafkaConfirmedPublisher,
+    KafkaRuntimeConfig,
+    MiroCanaryReceiptV1,
+    MiroInstallationV1,
+    RawBroker,
+    RawObjectReader,
+    RawObjectStore,
+    S3RawObjectStore,
+    S3RawObjectStoreConfig,
+)
+from fyralis.foundation import Contract
+
+_Identifier = Annotated[
+    str, Field(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]*$")
+]
+_CredentialVariable = Annotated[str, Field(pattern=r"^[A-Z][A-Z0-9_]*$")]
+_NativeSecretReference = Annotated[str, Field(pattern=r"^secret-ref:[A-Za-z0-9/_.-]{1,200}$")]
+
+
+class MachineSourceRuntimeBaseV1(Contract):
+    source_instance_id: _Identifier
+    connector_installation_id: _Identifier
+    installation_generation: int = Field(ge=1)
+    canary_item_limit: int = Field(ge=1, le=100)
+    secret_namespace: str
+    secret_name: str
+    secret_key: str = "credential"
+    secret_mount_root: Path
+    artifact_directory: Path
+
+    @field_validator("secret_mount_root", "artifact_directory")
+    @classmethod
+    def absolute_path(cls, value: Path) -> Path:
+        if not value.is_absolute():
+            raise ValueError("machine onboarding paths must be absolute")
+        return value
+
+    def target(self) -> KubernetesSecretTargetV1:
+        return KubernetesSecretTargetV1(
+            namespace=self.secret_namespace,
+            secret_name=self.secret_name,
+            secret_key=self.secret_key,
+        )
+
+    def artifact_paths(self) -> tuple[Path, Path, Path, Path]:
+        return (
+            self.artifact_directory / "recovery.json",
+            self.artifact_directory / "disabled.json",
+            self.artifact_directory / "enabled.json",
+            self.artifact_directory / "canary.json",
+        )
+
+
+class FirefliesSourceOnboardingRuntimeConfigV1(MachineSourceRuntimeBaseV1):
+    source_key: Literal["fireflies"] = "fireflies"
+    credential_variable_name: _CredentialVariable
+    api_url: str = "https://api.fireflies.ai"
+
+
+class GrafanaSourceOnboardingRuntimeConfigV1(MachineSourceRuntimeBaseV1):
+    source_key: Literal["grafana"] = "grafana"
+    credential_variable_name: _CredentialVariable
+
+
+class _GovernedMachineRuntimeConfigV1(MachineSourceRuntimeBaseV1):
+    required_compartments: frozenset[str] = Field(min_length=1)
+
+
+class AshbySourceOnboardingRuntimeConfigV1(_GovernedMachineRuntimeConfigV1):
+    source_key: Literal["ashby"] = "ashby"
+    operator_id: _Identifier
+    cycle_id: Annotated[str, Field(pattern=r"^[a-f0-9]{32}$")]
+
+
+class FigmaSourceOnboardingRuntimeConfigV1(_GovernedMachineRuntimeConfigV1):
+    source_key: Literal["figma"] = "figma"
+    operator_id: _Identifier
+    cycle_id: Annotated[str, Field(pattern=r"^[a-f0-9]{32}$")]
+
+
+class HiBobSourceOnboardingRuntimeConfigV1(_GovernedMachineRuntimeConfigV1):
+    source_key: Literal["hibob"] = "hibob"
+    native_credential_reference: _NativeSecretReference
+    run_id: Annotated[str, Field(pattern=r"^[a-z0-9_-]{1,80}$")]
+
+
+class MiroSourceOnboardingRuntimeConfigV1(_GovernedMachineRuntimeConfigV1):
+    source_key: Literal["miro"] = "miro"
+    native_credential_reference: _NativeSecretReference
+    run_id: Annotated[str, Field(pattern=r"^[a-z0-9_-]{1,80}$")]
+    oauth_client_id: str = Field(min_length=1, max_length=512)
+    oauth_client_secret_reference: EnvironmentSecretReferenceV1
+
+
+class AwsSourceOnboardingRuntimeConfigV1(_GovernedMachineRuntimeConfigV1):
+    source_key: Literal["aws"] = "aws"
+    canary_generation: int = Field(ge=1)
+    native_credential_reference: _NativeSecretReference
+    run_id: Annotated[str, Field(pattern=r"^[a-z0-9_-]{1,80}$")]
+
+    @model_validator(mode="after")
+    def successor_generation(self) -> Self:
+        if self.canary_generation + 1 != self.installation_generation:
+            raise ValueError("AWS lifecycle generation must succeed its canary generation")
+        return self
+
+
+MachineSourceOnboardingRuntimeConfigV1 = Annotated[
+    FirefliesSourceOnboardingRuntimeConfigV1
+    | GrafanaSourceOnboardingRuntimeConfigV1
+    | AshbySourceOnboardingRuntimeConfigV1
+    | HiBobSourceOnboardingRuntimeConfigV1
+    | FigmaSourceOnboardingRuntimeConfigV1
+    | MiroSourceOnboardingRuntimeConfigV1
+    | AwsSourceOnboardingRuntimeConfigV1,
+    Field(discriminator="source_key"),
+]
+
+
+class _MountedMachineActions:
+    def available_actions(self, snapshot: SourceConnectionSnapshotV1) -> tuple[str, ...]:
+        return ()
+
+    def apply_action(self, *, action: str, lifecycle: SourceConnectionLifecycleV1) -> None:
+        raise ValueError("use the mounted machine-credential setup route")
+
+
+class _Closeable(Protocol):
+    def close(self) -> None: ...
+
+
+@dataclass(slots=True)
+class MachineOnboardingRawCustodyV1:
+    """Existing immutable S3 custody and confirmed Kafka raw publication."""
+
+    objects: RawObjectStore
+    reader: RawObjectReader
+    broker: RawBroker
+    _closeables: tuple[_Closeable, ...] = ()
+    _closed: bool = False
+
+    def close(self) -> None:
+        if self._closed:
+            return
+        self._closed = True
+        for closeable in reversed(self._closeables):
+            closeable.close()
+
+
+def compose_machine_onboarding_raw_custody_v1(
+    *,
+    s3: S3RawObjectStoreConfig,
+    kafka: KafkaRuntimeConfig,
+    kafka_sasl_password: str | None = None,
+) -> MachineOnboardingRawCustodyV1:
+    objects = S3RawObjectStore(s3)
+    try:
+        broker = KafkaConfirmedPublisher(kafka, sasl_password=kafka_sasl_password)
+    except Exception:
+        objects.close()
+        raise
+    return MachineOnboardingRawCustodyV1(
+        objects=objects,
+        reader=objects,
+        broker=broker,
+        _closeables=(objects, broker),
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class MachineSourceOnboardingRuntimeV1:
+    binding: SourceOnboardingBinding
+    mounted_app: MachineCredentialSourceOnboardingHttpApp
+
+
+_SOURCE_PRESENTATION = {
+    "fireflies": (
+        "Fireflies",
+        "API key",
+        "Create or copy an API key from Fireflies developer settings.",
+        "https://app.fireflies.ai/settings/developer-settings",
+        FIREFLIES_ONBOARDING_FIELDS_V1,
+    ),
+    "grafana": (
+        "Grafana",
+        "Service-account token",
+        "Create a read-only service account and token in Grafana.",
+        "https://grafana.com/docs/grafana/latest/administration/service-accounts/",
+        GRAFANA_ONBOARDING_FIELDS_V1,
+    ),
+    "ashby": (
+        "Ashby",
+        "API key",
+        "Create an Ashby API key with only the read permissions Fyralis needs.",
+        "https://developers.ashbyhq.com/reference/authentication",
+        ASHBY_ONBOARDING_FIELDS_V1,
+    ),
+    "hibob": (
+        "HiBob",
+        "Service-user token",
+        "Create a dedicated HiBob API service user and copy its token.",
+        "https://apidocs.hibob.com/docs/api-service-users",
+        HIBOB_ONBOARDING_FIELDS_V1,
+    ),
+    "figma": (
+        "Figma",
+        "Figma API token",
+        (
+            "For production, create a read-only plan access token with file_content:read "
+            "and folders:read. Use a personal token only for qualification."
+        ),
+        "https://developers.figma.com/docs/rest-api/plan-access-tokens/",
+        FIGMA_ONBOARDING_FIELDS_V1,
+    ),
+    "miro": (
+        "Miro",
+        "Access token",
+        "Authorize a Miro app to obtain an access token.",
+        "https://developers.miro.com/docs/getting-started-with-oauth",
+        MIRO_ONBOARDING_FIELDS_V1,
+    ),
+    "aws": (
+        "AWS",
+        "Bootstrap credential JSON",
+        "Create a least-privilege cross-account IAM role for Fyralis.",
+        "https://docs.aws.amazon.com/IAM/latest/UserGuide/tutorial_cross-account-with-roles.html",
+        AWS_ONBOARDING_FIELDS_V1,
+    ),
+}
+
+
+def compose_machine_source_onboarding_runtime_v1(
+    config: MachineSourceOnboardingRuntimeConfigV1,
+    *,
+    tenant_id: str,
+    origin: str,
+    store: PostgresSourceConnectionStoreV1,
+    raw_custody: MachineOnboardingRawCustodyV1 | None = None,
+    patch_secret: KubernetesSecretPatch | None = None,
+    aws_sdk: AwsSdkPort | None = None,
+    environment: Mapping[str, str] | None = None,
+) -> MachineSourceOnboardingRuntimeV1:
+    """Compose one exact native machine-credential source and its durable lifecycle."""
+
+    if not config.secret_mount_root.is_dir():
+        raise ValueError("machine onboarding credential mount directory is unavailable")
+    target = config.target()
+    resolver = MountedKubernetesSourceCredentialResolverV1(
+        targets={config.source_key: target},
+        mount_roots={config.source_key: config.secret_mount_root},
+    )
+    lifecycle = store.load(
+        connector_installation_id=config.connector_installation_id,
+        installation_generation=config.installation_generation,
+    )
+    if lifecycle is None:
+        lifecycle = SourceConnectionLifecycleV1(
+            connector_installation_id=config.connector_installation_id,
+            installation_generation=config.installation_generation,
+            canary_item_limit=config.canary_item_limit,
+            commit_transition=store.commit_transition,
+        )
+    elif lifecycle.snapshot.canary_item_limit != config.canary_item_limit:
+        raise ValueError("machine onboarding canary bound changed for saved generation")
+
+    credential_store = KubernetesSourceCredentialStoreV1(
+        targets={config.source_key: target},
+        patch_secret=patch_secret or InClusterKubernetesSecretPatchV1(),
+    )
+    recovery_path, disabled_path, enabled_path, canary_path = config.artifact_paths()
+    artifacts = MachineProviderArtifactStoreV1(
+        disabled_path=disabled_path,
+        enabled_path=enabled_path,
+        canary_path=canary_path,
+    )
+    operations, disabled_model = _operations(
+        config,
+        tenant_id=tenant_id,
+        resolver=resolver,
+        artifacts=artifacts,
+        raw_custody=raw_custody,
+        aws_sdk=aws_sdk,
+    )
+
+    def recover(
+        reference: SourceSecretReferenceV1,
+        values: Mapping[str, str],
+        authority_reference: str,
+        scope_ids: tuple[str, ...],
+        canary_item_count: int | None,
+    ) -> None:
+        operations.recover(
+            reference,
+            values,
+            authority_reference,
+            scope_ids,
+            canary_item_count,
+        )
+        if _was_activated(lifecycle):
+            disabled = artifacts.load_disabled(disabled_model)
+            enabled = artifacts.load_enabled(disabled_model)
+            updates: dict[str, object] = {"enabled": True}
+            if isinstance(config, AwsSourceOnboardingRuntimeConfigV1):
+                updates["installation_generation"] = config.installation_generation
+            if enabled != disabled.model_copy(update=updates):
+                raise ValueError("machine onboarding enabled artifact differs from review")
+
+    bridge = MachineCredentialSourceOnboardingBridgeV1(
+        source_key=config.source_key,
+        lifecycle=lifecycle,
+        credential_entry=SourceOnboardingCredentialEntryV1(
+            source_key=config.source_key,
+            lifecycle=lifecycle,
+            store=credential_store,
+            resolve_credential=resolver.resolve,
+        ),
+        verify=operations.verify,
+        bind_scope=operations.bind_scope,
+        run_canary=operations.run_canary,
+        activate=operations.activate,
+        recovery_store=MachineCredentialRecoveryStoreV1(recovery_path),
+        recover=recover,
+    )
+    source_name, credential_label, help_text, help_url, fields = _SOURCE_PRESENTATION[
+        config.source_key
+    ]
+    common_app = MachineCredentialSourceOnboardingHttpApp(
+        bridge,
+        source_key=config.source_key,
+        source_name=source_name,
+        credential_label=credential_label,
+        credential_help_text=help_text,
+        credential_help_url=help_url,
+        fields=fields,
+        installation_generation=config.installation_generation,
+        origin=origin,
+    )
+    mounted_app: Any = common_app
+    if isinstance(config, MiroSourceOnboardingRuntimeConfigV1):
+        values = environment or {}
+        variable = config.oauth_client_secret_reference.variable_name
+        if not values.get(variable, "").strip():
+            raise ValueError("Miro OAuth client secret reference is unavailable")
+        mounted_app = MiroSourceOnboardingHttpApp(
+            bridge,
+            common_app,
+            MiroOAuthCoordinatorV1(
+                public_base_url=origin,
+                client_id=config.oauth_client_id,
+                resolve_client_secret=lambda: values.get(variable, ""),
+            ),
+            installation_generation=config.installation_generation,
+        )
+    return MachineSourceOnboardingRuntimeV1(
+        binding=SourceOnboardingBinding(lifecycle, _MountedMachineActions()),
+        mounted_app=mounted_app,
+    )
+
+
+def _operations(
+    config: MachineSourceOnboardingRuntimeConfigV1,
+    *,
+    tenant_id: str,
+    resolver: MountedKubernetesSourceCredentialResolverV1,
+    artifacts: MachineProviderArtifactStoreV1,
+    raw_custody: MachineOnboardingRawCustodyV1 | None,
+    aws_sdk: AwsSdkPort | None,
+) -> tuple[Any, type[Contract]]:
+    if isinstance(config, FirefliesSourceOnboardingRuntimeConfigV1):
+        return (
+            FirefliesMachineCredentialOperationsV1(
+                tenant_id=tenant_id,
+                source_instance_id=config.source_instance_id,
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation,
+                credential_variable_name=config.credential_variable_name,
+                api_url=config.api_url,
+                resolve_secret=resolver.resolve,
+                write_disabled=artifacts.write_disabled,
+                write_enabled=artifacts.write_enabled,
+                load_disabled=lambda: artifacts.load_disabled(FirefliesInstallationConfigV1),
+            ),
+            FirefliesInstallationConfigV1,
+        )
+    if isinstance(config, GrafanaSourceOnboardingRuntimeConfigV1):
+        return (
+            GrafanaMachineCredentialOperationsV1(
+                tenant_id=tenant_id,
+                source_instance_id=config.source_instance_id,
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation,
+                credential_variable_name=config.credential_variable_name,
+                resolve_secret=resolver.resolve,
+                write_disabled=artifacts.write_disabled,
+                write_enabled=artifacts.write_enabled,
+                load_disabled=lambda: artifacts.load_disabled(GrafanaInstallationConfigV1),
+            ),
+            GrafanaInstallationConfigV1,
+        )
+    if isinstance(config, AshbySourceOnboardingRuntimeConfigV1):
+        raw = _required_raw_custody(raw_custody)
+        return (
+            AshbyMachineCredentialOperationsV1(
+                tenant_id=tenant_id,
+                source_instance_id=config.source_instance_id,
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation,
+                required_compartments=config.required_compartments,
+                resolve_secret=resolver.resolve,
+                write_disabled=artifacts.write_disabled,
+                write_enabled=artifacts.write_enabled,
+                objects=raw.objects,
+                broker=raw.broker,
+                operator_id=config.operator_id,
+                cycle_id=config.cycle_id,
+                load_disabled=lambda: artifacts.load_disabled(AshbyAuthorityV1),
+                load_canary=lambda: artifacts.load_canary(AshbyCanaryReceiptV1),
+                persist_canary=artifacts.write_canary,
+            ),
+            AshbyAuthorityV1,
+        )
+    if isinstance(config, FigmaSourceOnboardingRuntimeConfigV1):
+        raw = _required_raw_custody(raw_custody)
+        return (
+            FigmaMachineCredentialOperationsV1(
+                tenant_id=tenant_id,
+                source_instance_id=config.source_instance_id,
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation,
+                required_compartments=config.required_compartments,
+                resolve_secret=resolver.resolve,
+                write_disabled=artifacts.write_disabled,
+                write_enabled=artifacts.write_enabled,
+                objects=raw.objects,
+                broker=raw.broker,
+                operator_id=config.operator_id,
+                cycle_id=config.cycle_id,
+                load_disabled=lambda: artifacts.load_disabled(FigmaAuthorityV1),
+                load_canary=lambda: artifacts.load_canary(FigmaCanaryV1),
+                persist_canary=artifacts.write_canary,
+            ),
+            FigmaAuthorityV1,
+        )
+    if isinstance(config, HiBobSourceOnboardingRuntimeConfigV1):
+        raw = _required_raw_custody(raw_custody)
+        return (
+            HiBobMachineCredentialOperationsV1(
+                tenant_id=tenant_id,
+                source_instance_id=config.source_instance_id,
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation,
+                native_credential_reference=config.native_credential_reference,
+                required_compartments=config.required_compartments,
+                resolve_secret=resolver.resolve,
+                write_disabled=artifacts.write_disabled,
+                write_enabled=artifacts.write_enabled,
+                objects=raw.objects,
+                reader=raw.reader,
+                broker=raw.broker,
+                run_id=config.run_id,
+                load_disabled=lambda: artifacts.load_disabled(HiBobInstallationV1),
+            ),
+            HiBobInstallationV1,
+        )
+    if isinstance(config, MiroSourceOnboardingRuntimeConfigV1):
+        raw = _required_raw_custody(raw_custody)
+        return (
+            MiroMachineCredentialOperationsV1(
+                tenant_id=tenant_id,
+                source_instance_id=config.source_instance_id,
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation,
+                native_credential_reference=config.native_credential_reference,
+                required_compartments=config.required_compartments,
+                resolve_secret=resolver.resolve,
+                write_disabled=artifacts.write_disabled,
+                write_enabled=artifacts.write_enabled,
+                objects=raw.objects,
+                reader=raw.reader,
+                broker=raw.broker,
+                run_id=config.run_id,
+                load_disabled=lambda: artifacts.load_disabled(MiroInstallationV1),
+                load_canary=lambda: artifacts.load_canary(MiroCanaryReceiptV1),
+                persist_canary=artifacts.write_canary,
+            ),
+            MiroInstallationV1,
+        )
+    if not isinstance(config, AwsSourceOnboardingRuntimeConfigV1):
+        raise TypeError("unsupported machine onboarding source")
+    raw = _required_raw_custody(raw_custody)
+    sdk = aws_sdk or Boto3AwsSdkV1()
+    return (
+        AwsMachineCredentialOperationsV1(
+            tenant_id=tenant_id,
+            source_instance_id=config.source_instance_id,
+            connector_installation_id=config.connector_installation_id,
+            canary_generation=config.canary_generation,
+            lifecycle_generation=config.installation_generation,
+            native_credential_reference=config.native_credential_reference,
+            required_compartments=config.required_compartments,
+            resolve_bootstrap=lambda reference: _aws_bootstrap(resolver.resolve(reference)),
+            sdk=sdk,
+            write_disabled=artifacts.write_disabled,
+            write_enabled=artifacts.write_enabled,
+            objects=raw.objects,
+            reader=raw.reader,
+            broker=raw.broker,
+            run_id=config.run_id,
+            load_disabled=lambda: artifacts.load_disabled(AwsInstallationV1),
+            load_canary_step=lambda: artifacts.load_canary(AwsStepV1),
+            persist_canary_step=artifacts.write_canary,
+        ),
+        AwsInstallationV1,
+    )
+
+
+def _aws_bootstrap(secret: SecretStr) -> AwsBootstrapCredentialsV1:
+    try:
+        raw = secret.get_secret_value().encode()
+        if not raw or len(raw) > 65_536:
+            raise ValueError("invalid byte length")
+        value = json.loads(raw)
+        if type(value) is not dict or set(value) != {
+            "access_key_id",
+            "secret_access_key",
+            "session_token",
+            "external_id",
+        }:
+            raise ValueError("invalid fields")
+        return AwsBootstrapCredentialsV1(
+            access_key_id=SecretStr(str(value["access_key_id"])),
+            secret_access_key=SecretStr(str(value["secret_access_key"])),
+            session_token=SecretStr(str(value["session_token"])),
+            external_id=SecretStr(str(value["external_id"])),
+        )
+    except Exception as error:
+        raise ValueError("AWS bootstrap credential is invalid") from error
+
+
+def _required_raw_custody(
+    raw_custody: MachineOnboardingRawCustodyV1 | None,
+) -> MachineOnboardingRawCustodyV1:
+    if raw_custody is None:
+        raise ValueError("governed machine onboarding requires raw custody")
+    return raw_custody
+
+
+def _was_activated(lifecycle: SourceConnectionLifecycleV1) -> bool:
+    return any(receipt.to_state is SourceConnectionStateV1.ACTIVE for receipt in lifecycle.receipts)
+
+
+__all__ = [
+    "AshbySourceOnboardingRuntimeConfigV1",
+    "AwsSourceOnboardingRuntimeConfigV1",
+    "Boto3AwsSdkV1",
+    "FigmaSourceOnboardingRuntimeConfigV1",
+    "FirefliesSourceOnboardingRuntimeConfigV1",
+    "GrafanaSourceOnboardingRuntimeConfigV1",
+    "HiBobSourceOnboardingRuntimeConfigV1",
+    "MachineOnboardingRawCustodyV1",
+    "MachineSourceOnboardingRuntimeConfigV1",
+    "MachineSourceOnboardingRuntimeV1",
+    "MiroSourceOnboardingRuntimeConfigV1",
+    "compose_machine_onboarding_raw_custody_v1",
+    "compose_machine_source_onboarding_runtime_v1",
+]

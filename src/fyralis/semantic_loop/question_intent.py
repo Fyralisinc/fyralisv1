@@ -66,6 +66,19 @@ def source_references(question: str) -> tuple[str, ...]:
     return references if len(references) <= 3 else ()
 
 
+def explicit_source_read(question: str) -> bool:
+    """Preserve strict original reads; an incidental identifier is only a lookup hint."""
+    raw = _raw_question(question).strip()
+    reference = r"[a-z][a-z0-9+.-]*://[^\s<>]+|[A-Z][A-Z0-9]+-\d+"
+    return requires_originals(raw) or bool(re.match(
+        rf"for\s+<?(?:{reference})>?(?:[,.:\s]|$)", raw, re.I,
+    )) or bool(re.fullmatch(
+        rf"(?:please\s+)?(?:read|open|fetch|show)\s+<?(?:{reference})>?"
+        r"(?:\s+about\s+.+)?\s*", raw, re.I,
+    )) or bool(re.fullmatch(r"[a-z][a-z0-9+.-]*://[^\s<>]+", raw, re.I))
+
+
+
 def first_person_question(question: str) -> bool:
     addressed = re.sub(r"\b(?:tell|show|give)\s+me\b", "", _raw_question(question), flags=re.I)
     return bool(re.search(r"\b(?:I|me|my)\b", addressed, re.I))

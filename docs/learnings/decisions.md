@@ -15127,3 +15127,16 @@ Question read boundaries translate only that type after native cleanup; receipt 
 journal corruption and host faults remain errors. This preserves native conflict consumers and
 avoids string-matching or blanket HTTP exception recovery. Same saved live data proves denied
 read, exact restoration and provider-forbidden replay. No inference or authorization is bypassed.
+
+## 2026-11-09 — Consolidation boundary and stale founder message custody
+
+Use the newer published consolidated runtime as base and selectively compose accepted founder
+Understand/Ask and native source/onboarding deltas. Keep later Work implementation and failed
+Learning-boundary experiment in their original inputs. Source setup stays a dedicated operator
+surface; no extra founder destination is introduced. Verified team artifact remains model-disabled.
+
+A stale message version is the report's original basis, not permission to read a different version's
+saved assessment. If it differs from the authorized current Goal, ordinary Ask can proceed without
+saved-assessment enrichment; report admission retains needs-review and requires explicit correction.
+Do not relabel the message or regenerate the answer to repair a saved report. Native successful
+correction and host-loss replay retain one report and the same answer. [Consolidation report](../reports/pilot-understand-ask-consolidation-20261109.md).

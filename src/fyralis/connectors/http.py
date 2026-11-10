@@ -2,7 +2,7 @@ import ipaddress
 import json
 import threading
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from typing import Annotated, Literal
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
@@ -31,6 +31,12 @@ class SourceMalformedResponse(SourceHttpError):
     pass
 
 
+class SourceResourceGone(SourceHttpError):
+    """The provider returned HTTP 410 without exposing its response body."""
+
+    status_code = 410
+
+
 class _NoRedirects(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[no-untyped-def]
         return None
@@ -55,6 +61,16 @@ class SourceHttpLimitsV1(Contract):
 class SourceJsonResponseV1(Contract):
     raw: bytes
     payload: dict[str, object]
+
+
+class SourceJsonArrayResponseV1(Contract):
+    raw: bytes
+    payload: list[object]
+
+
+class SourceBinaryResponseV1(Contract):
+    raw: bytes
+    content_type: Annotated[str, Field(min_length=1, pattern=r"\S")]
 
 
 def validate_trial_base_url(value: str) -> str:
@@ -97,6 +113,24 @@ def _closed_json_object(raw: bytes) -> dict[str, object]:
     return value
 
 
+def _closed_json_array(raw: bytes) -> list[object]:
+    def reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate JSON field")
+            result[key] = value
+        return result
+
+    try:
+        value = json.loads(raw, object_pairs_hook=reject_duplicates)
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
+        raise SourceMalformedResponse("source returned malformed JSON") from error
+    if type(value) is not list:
+        raise SourceMalformedResponse("source returned a non-array JSON response")
+    return value
+
+
 class SourceHttpClient:
     def __init__(
         self,
@@ -104,6 +138,7 @@ class SourceHttpClient:
         base_url: str,
         credential: SourceRuntimeCredentialV1,
         limits: SourceHttpLimitsV1,
+        credential_refresh: Callable[[], SourceRuntimeCredentialV1] | None = None,
         default_headers: Mapping[str, str] | None = None,
         authorization_scheme: Literal["Bearer", "Basic"] = "Bearer",
         request_budget: int | None = None,
@@ -112,6 +147,7 @@ class SourceHttpClient:
     ) -> None:
         self._base_url = validate_trial_base_url(base_url)
         self._credential = credential
+        self._credential_refresh = credential_refresh
         self._limits = limits
         self._default_headers = dict(default_headers or {})
         if authorization_scheme not in {"Bearer", "Basic"}:
@@ -134,9 +170,29 @@ class SourceHttpClient:
         self,
         path: str,
         *,
-        query: Mapping[str, str | int] | None = None,
+        query: Mapping[str, str | int | Sequence[str | int]] | None = None,
     ) -> SourceJsonResponseV1:
         return self._request("GET", path, query=query)
+
+    def get_bytes(
+        self,
+        path: str,
+        *,
+        query: Mapping[str, str | int | Sequence[str | int]] | None = None,
+    ) -> SourceBinaryResponseV1:
+        return self._request_raw("GET", path, query=query, accept="application/octet-stream")
+
+    def get_array(
+        self,
+        path: str,
+        *,
+        query: Mapping[str, str | int | Sequence[str | int]] | None = None,
+    ) -> SourceJsonArrayResponseV1:
+        response = self._request_raw("GET", path, query=query, accept="application/json")
+        return SourceJsonArrayResponseV1(
+            raw=response.raw,
+            payload=_closed_json_array(response.raw),
+        )
 
     def post_json(
         self,
@@ -151,30 +207,67 @@ class SourceHttpClient:
             extra_headers={"Content-Type": "application/json"},
         )
 
+    def post_json_bytes(
+        self,
+        path: str,
+        payload: Mapping[str, object],
+    ) -> SourceBinaryResponseV1:
+        """Return exact bounded response bytes so callers can custody before parsing."""
+        body = json.dumps(dict(payload), sort_keys=True, separators=(",", ":")).encode("utf-8")
+        return self._request_raw(
+            "POST",
+            path,
+            body=body,
+            extra_headers={"Content-Type": "application/json"},
+            accept="application/json",
+        )
+
     def _request(
         self,
         method: str,
         path: str,
         *,
-        query: Mapping[str, str | int] | None = None,
+        query: Mapping[str, str | int | Sequence[str | int]] | None = None,
         body: bytes | None = None,
         extra_headers: Mapping[str, str] | None = None,
     ) -> SourceJsonResponseV1:
+        response = self._request_raw(
+            method,
+            path,
+            query=query,
+            body=body,
+            extra_headers=extra_headers,
+            accept="application/json",
+        )
+        return SourceJsonResponseV1(raw=response.raw, payload=_closed_json_object(response.raw))
+
+    def _request_raw(
+        self,
+        method: str,
+        path: str,
+        *,
+        query: Mapping[str, str | int | Sequence[str | int]] | None = None,
+        body: bytes | None = None,
+        extra_headers: Mapping[str, str] | None = None,
+        accept: str,
+    ) -> SourceBinaryResponseV1:
         if not path.startswith("/") or "?" in path or "#" in path:
             raise ValueError("source path must be absolute and query-free")
         url = f"{self._base_url}{path}"
         if query:
-            url = f"{url}?{urlencode(query)}"
-        headers = {
-            "Accept": "application/json",
-            "Authorization": (
-                f"{self._authorization_scheme} {self._credential.secret.get_secret_value()}"
-            ),
-            **self._default_headers,
-            **dict(extra_headers or {}),
-        }
-        request = Request(url, data=body, method=method, headers=headers)
-        for attempt in range(1, self._limits.max_attempts + 1):
+            url = f"{url}?{urlencode(query, doseq=True)}"
+        attempt = 1
+        authentication_refreshed = False
+        while True:
+            headers = {
+                "Accept": accept,
+                "Authorization": (
+                    f"{self._authorization_scheme} {self._credential.secret.get_secret_value()}"
+                ),
+                **self._default_headers,
+                **dict(extra_headers or {}),
+            }
+            request = Request(url, data=body, method=method, headers=headers)
             with self._request_lock:
                 if self._request_budget is not None and self._requests >= self._request_budget:
                     raise SourceHttpError("source request budget exhausted")
@@ -194,14 +287,26 @@ class SourceHttpClient:
                         raise SourceMalformedResponse(
                             "source response exceeded the configured byte bound"
                         )
-                    return SourceJsonResponseV1(
-                        raw=raw, payload=self._decode_response(raw, response.status)
+                    response_headers = getattr(response, "headers", {})
+                    content_type = response_headers.get("Content-Type", "application/octet-stream")
+                    normalized_content_type = content_type.split(";", 1)[0].strip().casefold()
+                    return SourceBinaryResponseV1(
+                        raw=raw,
+                        content_type=normalized_content_type or "application/octet-stream",
                     )
             except HTTPError as error:
                 if error.code == 401:
+                    if self._credential_refresh is not None and not authentication_refreshed:
+                        self._credential = self._credential_refresh()
+                        authentication_refreshed = True
+                        continue
                     raise SourceAuthenticationError("source authentication failed") from error
                 if error.code in {403, 404}:
                     raise SourceAccessOrExistenceUnknown(error.code) from error
+                if error.code == 410:
+                    raise SourceResourceGone(
+                        "source resource or cursor is gone (HTTP 410)"
+                    ) from error
                 if error.code == 429:
                     retry_after = error.headers.get("Retry-After")
                     if (
@@ -218,14 +323,11 @@ class SourceHttpClient:
                     delay = float(min(2 ** (attempt - 1), self._limits.max_retry_after_seconds))
                 else:
                     raise SourceHttpError(f"source request failed (HTTP {error.code})") from error
-            except (OSError, URLError) as error:
+            except (TimeoutError, URLError) as error:
                 if attempt == self._limits.max_attempts:
                     raise SourceHttpError("source transport retry limit exhausted") from error
                 delay = float(min(2 ** (attempt - 1), self._limits.max_retry_after_seconds))
             if attempt == self._limits.max_attempts:
                 raise SourceHttpError("source HTTP retry limit exhausted")
             self._sleep(delay)
-        raise AssertionError("unreachable")
-
-    def _decode_response(self, raw: bytes, status: int) -> dict[str, object]:
-        return _closed_json_object(raw)
+            attempt += 1

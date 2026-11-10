@@ -32,6 +32,22 @@ class EmbeddingProjectionResult:
     embedded_evidence: int
 
 
+@dataclass(frozen=True)
+class EmbeddingGenerationTarget:
+    generation_id: str
+    target_semantic_version: int
+    target_evidence_sequence: int
+    status: str
+
+
+class EmbeddingGenerationInterrupted(RuntimeError):
+    """Raised between durable batches when the owning lifecycle asks the build to stop."""
+
+
+class EmbeddingGenerationSuperseded(RuntimeError):
+    """Raised when a complete generation is older than the already-active cutoff."""
+
+
 class PostgresEmbeddingIndex:
     """Retrieval-owned pgvector projection for Evidence and Proposition candidates."""
 
@@ -55,12 +71,16 @@ class PostgresEmbeddingIndex:
         generation_id: str,
         *,
         batch_size: int = 100,
+        continue_requested: Callable[[], bool] | None = None,
     ) -> EmbeddingProjectionResult:
         if not generation_id.strip():
             raise ValueError("embedding generation_id cannot be blank")
         if not 1 <= batch_size <= 1_000:
             raise ValueError("embedding batch_size must be between 1 and 1000")
-        target_semantic, target_evidence, status = self._ensure_generation(tenant_id, generation_id)
+        target = self.prepare_generation(tenant_id, generation_id)
+        target_semantic = target.target_semantic_version
+        target_evidence = target.target_evidence_sequence
+        status = target.status
         if status == "retiring":
             raise ValueError("retiring embedding generations are immutable")
         if status == "building":
@@ -72,6 +92,7 @@ class PostgresEmbeddingIndex:
             )
         embedded_propositions = 0
         while True:
+            self._require_continuation(continue_requested)
             rows = self._missing_propositions(tenant_id, generation_id, target_semantic, batch_size)
             if not rows:
                 break
@@ -104,6 +125,7 @@ class PostgresEmbeddingIndex:
 
         embedded_evidence = 0
         while True:
+            self._require_continuation(continue_requested)
             rows = self._missing_evidence(tenant_id, generation_id, target_evidence, batch_size)
             if not rows:
                 break
@@ -133,6 +155,7 @@ class PostgresEmbeddingIndex:
                     )
             embedded_evidence += len(rows)
 
+        self._require_continuation(continue_requested)
         with self._connect() as connection, connection.transaction():
             missing = connection.execute(
                 """
@@ -190,22 +213,51 @@ class PostgresEmbeddingIndex:
             embedded_evidence=embedded_evidence,
         )
 
-    def activate_generation(self, tenant_id: TenantId, generation_id: str) -> None:
+    def prepare_generation(
+        self, tenant_id: TenantId, generation_id: str
+    ) -> EmbeddingGenerationTarget:
+        if not generation_id.strip():
+            raise ValueError("embedding generation_id cannot be blank")
+        target_semantic, target_evidence, status = self._ensure_generation(tenant_id, generation_id)
+        return EmbeddingGenerationTarget(
+            generation_id=generation_id,
+            target_semantic_version=target_semantic,
+            target_evidence_sequence=target_evidence,
+            status=status,
+        )
+
+    @property
+    def model_id(self) -> str:
+        return self._transport.model_id
+
+    @property
+    def model_digest(self) -> str:
+        return self._transport.model_digest
+
+    @property
+    def dimensions(self) -> int:
+        return self._transport.dimensions
+
+    def activate_generation(
+        self,
+        tenant_id: TenantId,
+        generation_id: str,
+        *,
+        replaces_generation_id: str | None = None,
+    ) -> None:
         with (
             self._connect() as connection,
             connection.transaction(),
             connection.cursor(row_factory=dict_row) as cursor,
         ):
             cursor.execute(
+                "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+                (f"embedding-active:{tenant_id}",),
+            )
+            cursor.execute(
                 """
-                SELECT generation.*,
-                       COALESCE(version.last_semantic_version, 0) AS current_version,
-                       COALESCE(sequence.last_evidence_sequence, 0) AS current_evidence_sequence
+                SELECT generation.*
                 FROM retrieval.embedding_generations AS generation
-                LEFT JOIN memory.tenant_versions AS version
-                  ON version.tenant_id = generation.tenant_id
-                LEFT JOIN evidence.tenant_sequences AS sequence
-                  ON sequence.tenant_id = generation.tenant_id
                 WHERE generation.tenant_id = %s AND generation.generation_id = %s
                 FOR UPDATE OF generation
                 """,
@@ -220,10 +272,42 @@ class PostgresEmbeddingIndex:
                 or int(row["dimensions"]) != self._transport.dimensions
             ):
                 raise ValueError("embedding generation belongs to a different model configuration")
-            if int(row["indexed_semantic_version"]) < int(row["current_version"]):
-                raise ValueError("embedding generation is stale and cannot be activated")
-            if int(row["indexed_evidence_sequence"]) < int(row["current_evidence_sequence"]):
-                raise ValueError("embedding generation is stale and cannot be activated")
+            if int(row["indexed_semantic_version"]) < int(row["target_semantic_version"]):
+                raise ValueError("embedding generation is incomplete and cannot be activated")
+            if int(row["indexed_evidence_sequence"]) < int(row["target_evidence_sequence"]):
+                raise ValueError("embedding generation is incomplete and cannot be activated")
+            cursor.execute(
+                """
+                SELECT generation_id, indexed_semantic_version, indexed_evidence_sequence
+                FROM retrieval.embedding_generations
+                WHERE tenant_id = %s AND status = 'active'
+                FOR UPDATE
+                """,
+                (str(tenant_id),),
+            )
+            active = cursor.fetchone()
+            if replaces_generation_id is not None and (
+                active is None or active["generation_id"] != replaces_generation_id
+            ):
+                raise EmbeddingGenerationSuperseded(
+                    "the generation selected for rebuild is no longer active"
+                )
+            if active is not None and active["generation_id"] != generation_id:
+                active_semantic = int(active["indexed_semantic_version"])
+                active_evidence = int(active["indexed_evidence_sequence"])
+                candidate_semantic = int(row["indexed_semantic_version"])
+                candidate_evidence = int(row["indexed_evidence_sequence"])
+                if replaces_generation_id == active["generation_id"]:
+                    if candidate_semantic < active_semantic or candidate_evidence < active_evidence:
+                        raise ValueError("a rebuild cannot reduce the active embedding cutoff")
+                elif (
+                    active_semantic >= candidate_semantic and active_evidence >= candidate_evidence
+                ):
+                    raise EmbeddingGenerationSuperseded(
+                        "a newer or equal embedding cutoff is already active"
+                    )
+                if active_semantic > candidate_semantic or active_evidence > candidate_evidence:
+                    raise ValueError("embedding generation cutoffs are not monotonically ordered")
             cursor.execute(
                 """
                 UPDATE retrieval.embedding_generations
@@ -515,9 +599,25 @@ class PostgresEmbeddingIndex:
         ):
             cursor.execute(
                 """
+                SELECT COALESCE(version.last_semantic_version, 0) AS semantic_version,
+                       COALESCE(sequence.last_evidence_sequence, 0) AS evidence_sequence
+                FROM (SELECT %s::text AS tenant_id) AS tenant
+                LEFT JOIN memory.tenant_versions AS version
+                  ON version.tenant_id = tenant.tenant_id
+                LEFT JOIN evidence.tenant_sequences AS sequence
+                  ON sequence.tenant_id = tenant.tenant_id
+                """,
+                (str(tenant_id),),
+            )
+            cutoff = cursor.fetchone()
+            if cutoff is None:
+                raise RuntimeError("failed to read embedding generation cutoff")
+            cursor.execute(
+                """
                 INSERT INTO retrieval.embedding_generations (
-                    tenant_id, generation_id, model_id, model_digest, dimensions, status
-                ) VALUES (%s, %s, %s, %s, %s, 'building')
+                    tenant_id, generation_id, model_id, model_digest, dimensions, status,
+                    target_semantic_version, target_evidence_sequence
+                ) VALUES (%s, %s, %s, %s, %s, 'building', %s, %s)
                 ON CONFLICT (tenant_id, generation_id) DO NOTHING
                 """,
                 (
@@ -526,18 +626,14 @@ class PostgresEmbeddingIndex:
                     self._transport.model_id,
                     self._transport.model_digest,
                     self._transport.dimensions,
+                    int(cutoff["semantic_version"]),
+                    int(cutoff["evidence_sequence"]),
                 ),
             )
             cursor.execute(
                 """
-                SELECT generation.*,
-                       COALESCE(version.last_semantic_version, 0) AS target_version,
-                       COALESCE(sequence.last_evidence_sequence, 0) AS target_evidence_sequence
+                SELECT generation.*
                 FROM retrieval.embedding_generations AS generation
-                LEFT JOIN memory.tenant_versions AS version
-                  ON version.tenant_id = generation.tenant_id
-                LEFT JOIN evidence.tenant_sequences AS sequence
-                  ON sequence.tenant_id = generation.tenant_id
                 WHERE generation.tenant_id = %s AND generation.generation_id = %s
                 """,
                 (str(tenant_id), generation_id),
@@ -551,10 +647,15 @@ class PostgresEmbeddingIndex:
         ):
             raise ValueError("embedding generation ID is already bound to another model")
         return (
-            int(row["target_version"]),
+            int(row["target_semantic_version"]),
             int(row["target_evidence_sequence"]),
             str(row["status"]),
         )
+
+    @staticmethod
+    def _require_continuation(continue_requested: Callable[[], bool] | None) -> None:
+        if continue_requested is not None and not continue_requested():
+            raise EmbeddingGenerationInterrupted("embedding generation was interrupted")
 
     def _copy_active_embeddings(
         self,

@@ -1,0 +1,11 @@
+{
+  "files": {
+    "issues_page_1.json": "a9da4633ba5f2ab59ebdd7f59954dd966b95292d6e0f7064ed7ebb69a1488b20",
+    "issues_page_2.json": "38a168bb4dc02410c9a77ca703c4461affe9df17062ee4baa09fb9d273f23617",
+    "pull_reviews.json": "ec651636ca1380937fc2306fe716229cc7a45f45474f65477cb63c1f1748663b",
+    "repositories_page_1.json": "586843ac391656ad55387b4e04b2e19ca7990b35de340e2a9370f0dc0caf10a6",
+    "repositories_page_2.json": "a05c74c144d3ffa6ca5b7231115fc454831d75865f4f7756f89d80a95d6dd739",
+    "webhook_issue.json": "96da0280775a3e190681c8fed5ecd213708344962506177cf8d2908c08d7dea4"
+  },
+  "fixture_set": "github-provider-free-acquisition-v1"
+}

@@ -1,5 +1,12 @@
 # Explicitly deferred work
 
+## 2026-11-06 — Human pauses integrated continuation
+
+Paused at3392 after036settles12known calls/0unknown/0inflight and exits. Operator-stop and paused
+heartbeat prohibit further execution. Resume old10393, fresh11110504 and GoalAsk only after new
+direct human authorization and fresh inspected entry; never reuse retired036 or repeat applied
+recovery. Later1255+ and further latency optimization remain paused/deferred.
+
 ## 2026-11-06 — Normal-terminal source repair complete; integrated continuation active
 
 31-r1 source/frozen gates and exact035 native custody/initial recovery pass. Fresh036 continues
@@ -3770,3 +3777,23 @@ visible in Current/report; it isnot a passingcost/latency/productionqualificatio
 explicitcostwaiver andlatencydeferral persist, withhistoricalunknownusageheld andLearningafter64
 queued/continuousautomationoff. No newcontinuation/Alpenbatch/reviewer authorizedbythisrecord.
 [Finalstatuses](../reports/pilot-final-check-20261102.md).
+
+## 2026-11-09 — Pilot consolidation scope
+
+Founder Work integration is explicitly deferred by the human. Preserve its original code, requests,
+drafts, results, pauses and receipts; do not enable or qualify execution as part of this tranche.
+Understand, Ask and the subsequently authorized native source/onboarding stack are current scope.
+Original previews/working copies remain active until candidate replacement and work preservation pass.
+
+### 2026-11-09 — Consolidation tranche completed; launch gates remain explicit
+
+Completed locally: accepted Understand/Ask plus authorized native sources/onboarding, matching
+source/frontend/schema artifact, preservation inventory and provider-free native/browser checks.
+Work remains explicitly deferred; the original seven newer Work UI cases and implementation stay
+preserved for its later tranche. Browser-local missing-check prototype remains unpromoted.
+
+Open before actual pilot replacement: approved company-data migration/recovery and roster rehearsal;
+model-enabled team Ask implementation/authority/qualification; real source custody and useful
+company-understanding proof; Linux Signal and real Kafka/S3/deployment/TLS/backups. Owner: main
+pilot integration chat. Local passing proof does not authorize those external/runtime actions.
+[Consolidation report](../reports/pilot-understand-ask-consolidation-20261109.md).

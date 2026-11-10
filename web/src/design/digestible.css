@@ -1,11 +1,9 @@
 /* One reading hierarchy across the existing founder surfaces. */
-.goal-display-options,
 .goal-filter-options {
   position: relative;
   font-size: 0.82rem;
   color: var(--muted);
 }
-.goal-display-options > summary,
 .goal-filter-options > summary {
   cursor: pointer;
   padding: 0.6rem 0.8rem;
@@ -13,7 +11,6 @@
   display: flex;
   align-items: center;
 }
-.goal-display-options .goal-card-zoom,
 .goal-filter-options[open] {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -27,18 +24,7 @@
 .goal-filter-options[open] > summary {
   width: 100%;
 }
-.goal-card-meta {
-  justify-content: flex-end;
-}
-.goal-card-assessment > span {
-  -webkit-line-clamp: 3;
-}
-.goal-overview-card .goal-card-focus {
-  padding: 1.25rem;
-}
-.goal-browse-options > span {
-  font-size: 0.75rem;
-}
+
 .brief-reassurance {
   padding: 0.6rem 0;
   background: transparent;
@@ -57,32 +43,7 @@
 .brief-draft > p {
   margin-top: 0;
 }
-.ask-inline {
-  width: 100%;
-  margin: 1.5rem 0;
-  border: 1px solid var(--line);
-  box-shadow: none;
-  padding: 1.1rem;
-  border-radius: 14px;
-  background: var(--surface);
-}
-.ask-inline .ask-scope {
-  margin: 0 0 0.7rem;
-}
-.ask-inline > span {
-  display: none;
-}
-.ask-inline textarea {
-  min-height: 88px;
-}
-.ask-earlier-turn {
-  padding: 1.5rem 0;
-  border-bottom: 1px solid var(--line);
-}
-.ask-earlier-turn h3 {
-  font-size: 1.15rem;
-  margin: 0 0 1rem;
-}
+
 .ask-reading-context details > summary {
   cursor: pointer;
   color: var(--muted);
@@ -181,7 +142,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 10px;
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-dialog);
   display: grid;
   gap: 0.5rem;
 }
@@ -198,10 +159,6 @@
   }
   .goal-overview-tools {
     gap: 0.5rem;
-  }
-  .goal-overview-tools .goal-card-search {
-    order: -1;
-    width: 100%;
   }
   .goal-browse-bar {
     margin-top: 0.8rem;
@@ -221,7 +178,7 @@
   .home-overview {
     margin-bottom: 1rem;
   }
-  .home-goal-focus .brief-header h2 {
+  .home-goal-focus .brief-header h1 {
     font-size: 1.85rem;
     line-height: 1.25;
   }
@@ -272,9 +229,6 @@
   font-size: 0.8rem;
 }
 @media (max-width: 640px) {
-  .home-action-card .home-card-progress {
-    display: none;
-  }
   .home-saved-assessment {
     flex-direction: column;
     gap: 0.4rem;

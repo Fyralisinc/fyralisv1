@@ -170,6 +170,7 @@ class ProductAskHttpApp:
         conversation: Any = None,
         work: WorkService | None = None,
         question_config: SemanticExecutionConfig | None = None,
+        allow_execution: bool = True,
     ) -> None:
         self._answering, self._authenticate, self._goal_reader = (
             answering,
@@ -187,6 +188,7 @@ class ProductAskHttpApp:
         self._conversation = conversation
         self._work = work
         self._question_config = question_config
+        self._allow_execution = allow_execution
         self._tasks: dict[str, asyncio.Task[Any]] = {}
         self._run_slots = asyncio.Semaphore(4)
 
@@ -210,6 +212,9 @@ class ProductAskHttpApp:
         principal = await asyncio.to_thread(self._authenticate, headers)
         if principal is None:
             await self._send(send, 401, {"error": "authentication_required"})
+            return
+        if scope.get("method") == "POST" and not self._allow_execution:
+            await self._send(send, 403, {"error": "ask_disabled"})
             return
         try:
             started = time.perf_counter()
@@ -243,6 +248,9 @@ class ProductAskHttpApp:
                 request_id = path.removeprefix("/ask/")
                 if scope.get("method") == "GET" and request_id.endswith("/events"):
                     row = await asyncio.to_thread(store.read, principal, request_id[:-7])
+                    if not self._allow_execution and row["status"] in {"pending", "running"}:
+                        await self._send(send, 422, {"error": "ask_execution_disabled"})
+                        return
                     await self._events(send, principal, row)
                     return
                 if scope.get("method") == "POST" and request_id.endswith("/report"):
@@ -267,6 +275,9 @@ class ProductAskHttpApp:
                     row = await asyncio.to_thread(store.cancel, principal, request_id[:-7])
                 elif scope.get("method") == "GET" and "/" not in request_id:
                     row = await asyncio.to_thread(store.read, principal, request_id)
+                    if row["status"] in {"pending", "running"} and not self._allow_execution:
+                        await self._send(send, 422, {"error": "ask_execution_disabled"})
+                        return
                     if row["status"] in {"pending", "running"}:
                         self._start_request(
                             principal,

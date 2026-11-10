@@ -1,23 +1,88 @@
 import unicodedata
-from datetime import date
+from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import Field, ValidationInfo, field_validator
+from pydantic import AwareDatetime, Field, SecretStr, field_validator, model_validator
 
 from fyralis.connectors.http import (
     EnvironmentSecretReferenceV1,
     SourceHttpLimitsV1,
     validate_trial_base_url,
 )
-from fyralis.foundation import Contract, SourceInstanceId, TenantId
+from fyralis.foundation import AccessLabel, Contract, SourceInstanceId, TenantId
 
 NonBlank = Annotated[str, Field(min_length=1, max_length=1024, pattern=r"\S")]
 PositiveInteger = Annotated[int, Field(ge=1)]
+SlackChannelId = Annotated[str, Field(min_length=1, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")]
 SlackConversationKind = Literal[
     "public_channel", "private_channel", "direct_message", "group_direct_message"
 ]
 PUBLIC_SLACK_CONVERSATION_KINDS: frozenset[SlackConversationKind] = frozenset({"public_channel"})
+
+
+class SlackTrustedChannelV1(Contract):
+    channel_id: SlackChannelId
+    display_name: NonBlank
+    access: AccessLabel
+    conversation_kind: SlackConversationKind = "public_channel"
+
+
+class SlackInstallationAuthorityV1(Contract):
+    enabled: bool = False
+    tenant_id: TenantId
+    source_instance_id: SourceInstanceId
+    connector_installation_id: NonBlank
+    installation_generation: PositiveInteger
+    workspace_id: NonBlank
+    authorized_user_id: NonBlank | None = None
+    approved_history_start: AwareDatetime
+    public_channels: tuple[SlackTrustedChannelV1, ...]
+    restricted_conversations: tuple[SlackTrustedChannelV1, ...] = ()
+
+    @field_validator("tenant_id", "source_instance_id", "connector_installation_id", "workspace_id")
+    @classmethod
+    def normalize_authority_identity(cls, value: str) -> str:
+        normalized = unicodedata.normalize("NFC", value)
+        if not normalized.strip():
+            raise ValueError("Slack authority identity cannot be blank")
+        return normalized
+
+    @field_validator("public_channels", "restricted_conversations")
+    @classmethod
+    def channels_are_unique_and_sorted(
+        cls, values: tuple[SlackTrustedChannelV1, ...]
+    ) -> tuple[SlackTrustedChannelV1, ...]:
+        identifiers = [value.channel_id for value in values]
+        if len(identifiers) != len(set(identifiers)):
+            raise ValueError("Slack conversations must be unique")
+        return tuple(sorted(values, key=lambda value: value.channel_id))
+
+    @model_validator(mode="after")
+    def channel_access_matches_tenant(self) -> "SlackInstallationAuthorityV1":
+        if self.approved_history_start <= datetime(1970, 1, 1, tzinfo=UTC):
+            raise ValueError("Slack approved history start must be after the Unix epoch")
+        conversations = (*self.public_channels, *self.restricted_conversations)
+        identifiers = [item.channel_id for item in conversations]
+        if not conversations or len(identifiers) != len(set(identifiers)):
+            raise ValueError("Slack authority requires unique selected conversations")
+        if any(channel.access.tenant_id != self.tenant_id for channel in conversations):
+            raise ValueError("Slack channel access must match the installation tenant")
+        if any(item.conversation_kind != "public_channel" for item in self.public_channels):
+            raise ValueError("Slack public authority can contain only public channels")
+        if any(
+            item.conversation_kind == "public_channel" for item in self.restricted_conversations
+        ):
+            raise ValueError("Slack restricted authority cannot contain public channels")
+        if self.restricted_conversations and self.authorized_user_id is None:
+            raise ValueError("Slack restricted authority requires an authorized user")
+        if any(not item.access.required_compartments for item in self.restricted_conversations):
+            raise ValueError("restricted Slack access must be non-empty")
+        return self
+
+
+class SlackRuntimeCredentialV1(Contract):
+    secret: SecretStr
 
 
 class SlackTrialLimitsV1(Contract):
@@ -90,16 +155,6 @@ class SlackExportSelectionV1(Contract):
     installation_generation: PositiveInteger
     allowed_channel_ids: Annotated[frozenset[NonBlank], Field(min_length=1, max_length=10_000)]
     limits: SlackTrialLimitsV1
-    start_date: date | None = None
-    end_date: date | None = None
-
-    @field_validator("end_date")
-    @classmethod
-    def ordered_window(cls, value: date | None, info: ValidationInfo) -> date | None:
-        start = info.data.get("start_date")
-        if value is not None and start is not None and value < start:
-            raise ValueError("Slack export end date cannot precede start date")
-        return value
 
 
 class SlackExportSummaryV1(Contract):

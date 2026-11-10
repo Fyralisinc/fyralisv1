@@ -13,3 +13,10 @@ dist/
 
 # Desktop metadata is not source.
 .DS_Store
+
+# Native-source private operator state
+.fyralis-trial/
+.fyralis-local/
+fyralis-company-trial/
+credentials.gpg
+deploy/local/ingestion/.env

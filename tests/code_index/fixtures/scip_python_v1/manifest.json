@@ -1,0 +1,32 @@
+{
+  "schema_version": "fyralis-scip-python-fixture-v1",
+  "authorizes_runtime": false,
+  "indexer_matrix_digest": "c9f1c9b57162069902771ec76b5f0c4d534346401dee549115dfd5a5b505a87b",
+  "scip_python": {
+    "version": "0.6.6",
+    "tag_commit": "8b60bbce1f2a4c7a517776cb395bbafb2e731e4f",
+    "npm_tarball_sha256": "be8e0a1ec180423c60e9f2c2672c208f49a35ab690ac0f8f1259e4223dbd6e42"
+  },
+  "scip_cli": {
+    "version": "0.5.1",
+    "tag_commit": "727d53e8b1a9565f51cfaff0de34fc4fe444c59a",
+    "linux_amd64_tarball_sha256": "24b0ba8ee16bca11e7a54b4f289c3783ca81842ebcf5e82844eb3920fe059e04",
+    "linux_amd64_binary_sha256": "234383e78a6582af5f05323924ee9946862cb4efc5da640d06b03389411e55b4"
+  },
+  "observed_runtime": {
+    "node": "20.20.2",
+    "python": "3.12",
+    "platform": "linux-amd64",
+    "fixed_project_root": "file:///tmp/fyralis-scip-workspace"
+  },
+  "files": {
+    "environment.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "pyproject.toml": "f4e6d8d07b42318b95bcc76007d7f2af8a9dd17ef72f7b2b8e2f1c945440db4b",
+    "src/atlas/__init__.py": "2c5c0229097b2c6926dbf8ac87fbbb6eb8576c3a2fa0551b3675961be6d69aff",
+    "src/atlas/checkpoint.py": "d2bfaeda69d63641d259d9bf5ea26a8a55062224e25eba9a478ccf373308724f",
+    "src/atlas/worker.py": "a3ee0e667b3e927ac5a21ab29d9ff6dfe8015384f954deefadeac6caf865aabe",
+    "tests/worker_canary.py": "0995828ba0f3c12b7c3e1c7d91c803171b1c4a48515d8fffc8f6eb088543b6af",
+    "index.scip": "029114332b53890e01d544d0fa8e10079ccfbefaae9b70fba14c5affae63c899",
+    "index.json": "1fc5b0d679d5ca9ebb73756c456e8d7ee74de51434b8f23a0977f432774a8a3e"
+  }
+}

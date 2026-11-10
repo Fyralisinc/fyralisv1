@@ -1,0 +1,103 @@
+"""Explicit, provider-disabled founder profiles; no accounts or inferred grants."""
+
+import re
+from pathlib import Path
+from typing import Any
+
+from pydantic import Field, SecretStr
+
+from fyralis.app import GoalHostPolicy
+from fyralis.foundation import Contract
+
+
+class CompanyOperator(Contract):
+    policy: GoalHostPolicy
+    secret_file: Path
+
+
+class CompanyOperators(Contract):
+    operators: tuple[CompanyOperator, ...] = Field(min_length=1, max_length=20)
+
+
+def read_operators(
+    path: Path, *, tenant: str, company: str
+) -> tuple[tuple[CompanyOperator, SecretStr], ...]:
+    config = CompanyOperators.model_validate_json(path.read_bytes())
+    principals: set[str] = set()
+    actors: set[str] = set()
+    credentials: set[str] = set()
+    result = []
+    for operator in config.operators:
+        policy = operator.policy
+        if str(policy.principal.tenant_id) != tenant or policy.company_name != company:
+            raise ValueError("Every operator must belong to the selected tenant and company")
+        if policy.actor_object_id is None:
+            raise ValueError("Every team operator requires an existing canonical Person")
+        actor, principal = str(policy.actor_object_id), str(policy.principal.principal_id)
+        if not actor or not principal or actor in actors or principal in principals:
+            raise ValueError("Operator principals and Person actors must be nonempty and unique")
+        actors.add(actor)
+        principals.add(principal)
+        grants = policy.model_dump()
+        if (
+            any(
+                value
+                for key, value in grants.items()
+                if key.endswith("owner_object_ids")
+                and key
+                not in {
+                    "product_goal_owner_object_ids",
+                    "next_owner_object_ids",
+                    "outcome_owner_object_ids",
+                }
+            )
+            or policy.capability_provider_object_id
+        ):
+            raise ValueError(
+                "Team release is read-only; remove company, Work and capability grants"
+            )
+        if not (
+            policy.next_owner_object_ids <= policy.product_goal_owner_object_ids
+            and policy.outcome_owner_object_ids <= policy.product_goal_owner_object_ids
+        ):
+            raise ValueError(
+                "Saved Next/outcome read owners must be inside approved Goal read scope"
+            )
+        secret_path = operator.secret_file
+        if not secret_path.is_absolute():
+            secret_path = path.resolve().parent / secret_path
+        if secret_path.stat().st_mode & 0o077:
+            raise ValueError("Operator credential files must be private (chmod 600)")
+        value = secret_path.read_text().strip()
+        if len(value) < 32 or re.fullmatch(r"[A-Za-z0-9._~+/-]+=*", value, re.ASCII) is None:
+            raise ValueError(
+                "Use a distinct random bearer credential of at least 32 ASCII characters"
+            )
+        if value in credentials:
+            raise ValueError("Operator access credentials must be distinct")
+        credentials.add(value)
+        result.append((operator, SecretStr(value)))
+    return tuple(result)
+
+
+def validate_operator_records(
+    connect: Any, operators: tuple[tuple[CompanyOperator, SecretStr], ...]
+) -> None:
+    with connect() as connection:
+        for operator, _secret in operators:
+            policy = operator.policy
+            actor = connection.execute(
+                "SELECT object_kind FROM objects.objects WHERE tenant_id=%s AND object_id=%s",
+                (str(policy.principal.tenant_id), str(policy.actor_object_id)),
+            ).fetchone()
+            if actor is None or actor[0] != "person":
+                raise ValueError("Every team actor must identify an existing Person in this tenant")
+            for owner in policy.product_goal_owner_object_ids:
+                if (
+                    connection.execute(
+                        "SELECT 1 FROM objects.objects WHERE tenant_id=%s AND object_id=%s",
+                        (str(policy.principal.tenant_id), str(owner)),
+                    ).fetchone()
+                    is None
+                ):
+                    raise ValueError("Configured Goal read owners must exist in this tenant")

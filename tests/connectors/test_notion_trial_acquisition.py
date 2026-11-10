@@ -1,23 +1,51 @@
 import hashlib
 import json
 import threading
+from pathlib import Path
 
 import pytest
 from pydantic import SecretStr, ValidationError
 
 from fyralis.connectors.http import (
+    EnvironmentSecretReferenceV1,
+    SourceHttpLimitsV1,
     SourceJsonResponseV1,
     SourceRuntimeCredentialV1,
 )
 from fyralis.connectors.notion import (
     NotionAcquisitionError,
     NotionClientV1,
+    NotionInstallationConfigV1,
     NotionTrialLimitsV1,
     notion_configuration_digest_v1,
 )
 from fyralis.connectors.runtime import TrialFileCustody
-from tests.support.connectors_notion_trial_acquisition import config, fixture
-from tests.support.connectors_source_http import mock_source
+from tests.connectors.test_source_http import mock_source
+
+FIXTURES = Path(__file__).parent / "fixtures" / "notion" / "trial_v1"
+
+
+def config(base_url: str, **changes: object) -> NotionInstallationConfigV1:
+    values: dict[str, object] = {
+        "tenant_id": "tenant-synthetic",
+        "source_instance_id": "notion:synthetic",
+        "connector_installation_id": "notion-installation-synthetic",
+        "installation_generation": 2,
+        "enabled": True,
+        "base_url": base_url,
+        "expected_workspace_identity": "notion-workspace-synthetic",
+        "credential_reference": EnvironmentSecretReferenceV1(variable_name="FYRALIS_NOTION_TOKEN"),
+        "allowed_page_ids": frozenset({"page-root"}),
+        "notion_version": "2022-06-28",
+        "http_limits": SourceHttpLimitsV1(),
+        "limits": NotionTrialLimitsV1(),
+    }
+    values.update(changes)
+    return NotionInstallationConfigV1.model_validate(values, strict=True)
+
+
+def fixture(name: str) -> bytes:
+    return (FIXTURES / name).read_bytes()
 
 
 def test_notion_capture_reads_only_allowed_pages_and_recursive_paginated_blocks(tmp_path) -> None:
@@ -87,6 +115,57 @@ def test_notion_rejects_workspace_mismatch_inaccessible_page_and_depth_bound(tmp
             config(base_url, limits=limits),
             SourceRuntimeCredentialV1(secret=SecretStr("synthetic")),
         ).capture(TrialFileCustody(tmp_path / "depth-bound"))
+
+
+def test_notion_disabled_selection_probe_is_exact_and_bounded() -> None:
+    blocks = json.dumps(
+        {
+            "object": "list",
+            "results": [{"object": "block", "id": "block-a", "has_children": False}],
+            "has_more": False,
+            "next_cursor": None,
+        }
+    ).encode()
+    with mock_source(
+        [
+            (200, {}, fixture("me.json")),
+            (200, {}, fixture("page.json")),
+            (200, {}, blocks),
+        ]
+    ) as (base_url, requests):
+        count = NotionClientV1(
+            config(base_url, enabled=False),
+            SourceRuntimeCredentialV1(secret=SecretStr("synthetic-notion")),
+            sleep=lambda _: None,
+        ).probe_disabled_selection(item_limit=2)
+
+    assert count == 1
+    assert [path for path, _ in requests] == [
+        "/v1/users/me",
+        "/v1/pages/page-root",
+        "/v1/blocks/page-root/children?page_size=2",
+    ]
+
+
+def test_notion_disabled_selection_probe_rejects_enabled_or_wrong_page() -> None:
+    with pytest.raises(NotionAcquisitionError, match="requires a disabled"):
+        NotionClientV1(
+            config("http://127.0.0.1:7006"),
+            SourceRuntimeCredentialV1(secret=SecretStr("synthetic")),
+        ).probe_disabled_selection(item_limit=1)
+
+    wrong_page = json.dumps({"id": "page-other"}).encode()
+    with (
+        mock_source([(200, {}, fixture("me.json")), (200, {}, wrong_page)]) as (
+            base_url,
+            _,
+        ),
+        pytest.raises(NotionAcquisitionError, match="different page"),
+    ):
+        NotionClientV1(
+            config(base_url, enabled=False),
+            SourceRuntimeCredentialV1(secret=SecretStr("synthetic")),
+        ).probe_disabled_selection(item_limit=1)
 
 
 def test_notion_contract_defaults_off_and_is_strict() -> None:

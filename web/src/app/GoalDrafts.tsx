@@ -136,5 +136,10 @@ export function useGoalDraft<T>(
         ? new Map(current).set(key, { ...entry, unsaved: false })
         : current;
     });
-  return [value, update, markSafeToLeave] as const;
+  return [
+    value,
+    update,
+    markSafeToLeave,
+    drafts.get(key)?.unsaved ?? false,
+  ] as const;
 }

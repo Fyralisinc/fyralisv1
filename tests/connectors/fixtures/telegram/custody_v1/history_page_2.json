@@ -1,0 +1,12 @@
+{
+  "account_user_id": 900000001,
+  "chat_id": -100103,
+  "complete": true,
+  "item_count": 1,
+  "method": "history_page",
+  "next_cursor": null,
+  "protocol_version": 1,
+  "provider_payload_base64": "eyJtZXNzYWdlcyI6W3siY2hhdF9pZCI6LTEwMDEwMywiaWQiOjY5OTl9XX0=",
+  "provider_payload_sha256": "9fff28af5daa5b8b1ec92f5723d08046bcc46358f678d3439c0e05c9733d1739",
+  "request_cursor": "before:7001"
+}

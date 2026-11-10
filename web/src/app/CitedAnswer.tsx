@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { AskResponse } from "../model";
+import type { SourceContext } from "./SourceReading";
 
 function readableText(text: string) {
   return text
@@ -69,7 +70,7 @@ export function CitedAnswer({
 }: {
   segments?: AskResponse["segments"];
   fallback?: string | null;
-  onOpenEvidence: (id: string) => void;
+  onOpenEvidence: (id: string, context?: SourceContext) => void;
   relatedGoals?: (ids: string[]) => ReactNode;
   summary?: AskResponse["summary_segment"];
 }) {
@@ -82,18 +83,31 @@ export function CitedAnswer({
     const detail = segments?.filter(
       (segment) => segment.text.trim() !== summary.text.trim(),
     );
+    // Identical wording can have independent evidence; disclose all of it once.
+    const summaryCitations = [
+      ...new Map(
+        [
+          ...summary.citations,
+          ...(segments
+            ?.filter((segment) => segment.text.trim() === summary.text.trim())
+            .flatMap((segment) => segment.citations) ?? []),
+        ].map((citation) => [citation.evidence_id, citation] as const),
+      ).values(),
+    ];
     const detailFallback =
       segments?.length || fallback === summary.text ? undefined : fallback;
     return (
       <>
-        <CitedAnswer
-          segments={[summary]}
-          onOpenEvidence={onOpenEvidence}
-          relatedGoals={relatedGoals}
-        />
+        <div className="answer-summary">
+          <CitedAnswer
+            segments={[{ ...summary, citations: summaryCitations }]}
+            onOpenEvidence={onOpenEvidence}
+            relatedGoals={relatedGoals}
+          />
+        </div>
         {(!!detail?.length || !!detailFallback) && (
           <details className="answer-detail">
-            <summary>Full saved assessment</summary>
+            <summary>Read full answer</summary>
             <CitedAnswer
               segments={detail}
               fallback={detailFallback}
@@ -113,6 +127,7 @@ export function CitedAnswer({
           {segment.citations.length > 0 && (
             <div
               className="answer-sources"
+              role="group"
               aria-label={`Sources for paragraph ${index + 1}`}
             >
               <SourceDisclosure count={segment.citations.length}>
@@ -120,7 +135,12 @@ export function CitedAnswer({
                   <button
                     key={citation.evidence_id}
                     className="source-open"
-                    onClick={() => onOpenEvidence(citation.evidence_id)}
+                    onClick={() =>
+                      onOpenEvidence(citation.evidence_id, {
+                        title: citation.document_title ?? undefined,
+                        claim: segment.text,
+                      })
+                    }
                   >
                     {citation.document_title ??
                       `Source ${sourceIds.indexOf(citation.evidence_id) + 1}`}{" "}

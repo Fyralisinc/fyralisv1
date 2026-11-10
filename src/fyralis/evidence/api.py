@@ -5,6 +5,7 @@ from fyralis.evidence.document_types import (
     DocumentCitationMetadata,
     DocumentEntitlement,
     DocumentEntitlementReceipt,
+    DocumentHeadLineage,
     DocumentIngestReceipt,
     DocumentManifest,
     DocumentRouteEvent,
@@ -54,7 +55,6 @@ class EvidenceWriter(Protocol):
         *,
         route_readiness_policy: RouteReadinessPolicy | None = None,
     ) -> AppendResult: ...
-
     def append_for_identity(
         self, candidate: EvidenceCandidate, command_id: str
     ) -> AppendResult: ...
@@ -78,6 +78,18 @@ class DocumentEvidenceWriter(Protocol):
         legacy_command_id: str | None = None,
     ) -> DocumentEntitlementReceipt: ...
 
+    def append_document_entitlement_if_current_attribute(
+        self,
+        tenant_id: TenantId,
+        source_instance_id: SourceInstanceId,
+        document_key: str,
+        entitlement: DocumentEntitlement,
+        command_id: str,
+        *,
+        attribute_key: str,
+        attribute_value: str,
+    ) -> DocumentEntitlementReceipt | None: ...
+
     def prior_document_sections(
         self,
         tenant_id: TenantId,
@@ -86,8 +98,23 @@ class DocumentEvidenceWriter(Protocol):
         revision_key: str | None,
     ) -> tuple[PriorDocumentSection, ...]: ...
 
+    def current_document_lineage(
+        self,
+        tenant_id: TenantId,
+        source_instance_id: SourceInstanceId,
+        document_key: str,
+    ) -> DocumentHeadLineage | None: ...
+
 
 class DocumentCatalog(Protocol):
+    def current_document_keys_by_attribute(
+        self,
+        tenant_id: TenantId,
+        source_instance_id: SourceInstanceId,
+        attribute_key: str,
+        attribute_value: str,
+    ) -> tuple[str, ...]: ...
+
     def document_manifest(
         self,
         tenant_id: TenantId,

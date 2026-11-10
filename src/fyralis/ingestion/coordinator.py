@@ -21,8 +21,12 @@ from fyralis.evidence import (
     stable_payload_digest,
 )
 from fyralis.ingestion.api import RejectedNormalizedEnvelopeV1
+from fyralis.ingestion.bounded_sources import adapt_bounded_source_snapshot_v1
 from fyralis.ingestion.commands import derive_evidence_append_command_v1
+from fyralis.ingestion.github import adapt_github_snapshot_v1
+from fyralis.ingestion.grafana import adapt_grafana_snapshot_v1
 from fyralis.ingestion.jira import adapt_jira_snapshot_v1
+from fyralis.ingestion.native_chat import adapt_native_chat_snapshot_v1
 from fyralis.ingestion.outcomes import (
     EvidenceStoredPendingGroundingV1,
     IngestionDeliveryOutcomeV1,
@@ -30,13 +34,27 @@ from fyralis.ingestion.outcomes import (
     NoRouteCompleteV1,
     QuarantinedIngestionDeliveryV1,
 )
+from fyralis.ingestion.slack import adapt_slack_snapshot_v1
 from fyralis.ingestion.types import (
     AdaptedEvidenceCommandV1,
+    TrustedBoundedSourceAuthorityV1,
+    TrustedGitHubAuthorityV1,
+    TrustedGrafanaAuthorityV1,
     TrustedJiraAuthorityV1,
+    TrustedNativeChatAuthorityV1,
+    TrustedSlackAuthorityV1,
 )
 from fyralis.ingestion.wire import deserialize_normalized_envelope, normalized_wire_digest
 
 ConnectionFactory = Callable[[], Connection[Any]]
+type TrustedCoordinatorAuthorityV1 = (
+    TrustedJiraAuthorityV1
+    | TrustedGitHubAuthorityV1
+    | TrustedSlackAuthorityV1
+    | TrustedGrafanaAuthorityV1
+    | TrustedBoundedSourceAuthorityV1
+    | TrustedNativeChatAuthorityV1
+)
 
 
 class CoordinatorFaultInjector(Protocol):
@@ -82,6 +100,100 @@ class IngestionCoordinator:
         authority: TrustedJiraAuthorityV1,
         active_descriptor: SourceDescriptor,
     ) -> IngestionDeliveryOutcomeV1:
+        return self._coordinate_v1(
+            delivery,
+            authority=authority,
+            active_descriptor=active_descriptor,
+            source_type="jira",
+        )
+
+    def coordinate_github_v1(
+        self,
+        delivery: NormalizedDeliveryV1,
+        *,
+        authority: TrustedGitHubAuthorityV1,
+        active_descriptor: SourceDescriptor,
+    ) -> IngestionDeliveryOutcomeV1:
+        return self._coordinate_v1(
+            delivery,
+            authority=authority,
+            active_descriptor=active_descriptor,
+            source_type="github",
+        )
+
+    def coordinate_slack_v1(
+        self,
+        delivery: NormalizedDeliveryV1,
+        *,
+        authority: TrustedSlackAuthorityV1,
+        active_descriptor: SourceDescriptor,
+    ) -> IngestionDeliveryOutcomeV1:
+        return self._coordinate_v1(
+            delivery,
+            authority=authority,
+            active_descriptor=active_descriptor,
+            source_type="slack",
+        )
+
+    def coordinate_grafana_v1(
+        self,
+        delivery: NormalizedDeliveryV1,
+        *,
+        authority: TrustedGrafanaAuthorityV1,
+        active_descriptor: SourceDescriptor,
+    ) -> IngestionDeliveryOutcomeV1:
+        return self._coordinate_v1(
+            delivery,
+            authority=authority,
+            active_descriptor=active_descriptor,
+            source_type="grafana",
+        )
+
+    def coordinate_bounded_source_v1(
+        self,
+        delivery: NormalizedDeliveryV1,
+        *,
+        authority: TrustedBoundedSourceAuthorityV1,
+        active_descriptor: SourceDescriptor,
+    ) -> IngestionDeliveryOutcomeV1:
+        source_type = authority.installation.source_type
+        if source_type not in {"ashby", "aws", "figma", "hibob", "miro"}:
+            raise ValueError("unsupported bounded source coordinator authority")
+        return self._coordinate_v1(
+            delivery,
+            authority=authority,
+            active_descriptor=active_descriptor,
+            source_type=cast(Any, source_type),
+        )
+
+    def coordinate_native_chat_v1(
+        self,
+        delivery: NormalizedDeliveryV1,
+        *,
+        authority: TrustedNativeChatAuthorityV1,
+        active_descriptor: SourceDescriptor,
+    ) -> IngestionDeliveryOutcomeV1:
+        source_type = authority.installation.source_type
+        if source_type not in {"telegram", "discord", "signal"}:
+            raise ValueError("unsupported native chat coordinator authority")
+        return self._coordinate_v1(
+            delivery,
+            authority=authority,
+            active_descriptor=active_descriptor,
+            source_type=cast(Any, source_type),
+        )
+
+    def _coordinate_v1(
+        self,
+        delivery: NormalizedDeliveryV1,
+        *,
+        authority: TrustedCoordinatorAuthorityV1,
+        active_descriptor: SourceDescriptor,
+        source_type: Literal[
+            "jira", "github", "slack", "grafana", "ashby", "aws", "figma", "hibob", "miro",
+            "telegram", "discord", "signal"
+        ],
+    ) -> IngestionDeliveryOutcomeV1:
         try:
             envelope = deserialize_normalized_envelope(delivery.envelope_bytes)
         except ValueError:
@@ -99,11 +211,42 @@ class IngestionCoordinator:
                 raw_lineage=raw_lineage,
                 producer_versions=producer_versions,
             )
-        adapted = adapt_jira_snapshot_v1(
-            envelope,
-            authority=authority,
-            active_descriptor=active_descriptor,
-        )
+        if source_type == "jira":
+            adapted = adapt_jira_snapshot_v1(
+                envelope,
+                authority=cast(TrustedJiraAuthorityV1, authority),
+                active_descriptor=active_descriptor,
+            )
+        elif source_type == "github":
+            adapted = adapt_github_snapshot_v1(
+                envelope,
+                authority=cast(TrustedGitHubAuthorityV1, authority),
+                active_descriptor=active_descriptor,
+            )
+        elif source_type == "slack":
+            adapted = adapt_slack_snapshot_v1(
+                envelope,
+                authority=cast(TrustedSlackAuthorityV1, authority),
+                active_descriptor=active_descriptor,
+            )
+        elif source_type == "grafana":
+            adapted = adapt_grafana_snapshot_v1(
+                envelope,
+                authority=cast(TrustedGrafanaAuthorityV1, authority),
+                active_descriptor=active_descriptor,
+            )
+        elif source_type in {"telegram", "discord", "signal"}:
+            adapted = adapt_native_chat_snapshot_v1(
+                envelope,
+                authority=cast(TrustedNativeChatAuthorityV1, authority),
+                active_descriptor=active_descriptor,
+            )
+        else:
+            adapted = adapt_bounded_source_snapshot_v1(
+                envelope,
+                authority=cast(TrustedBoundedSourceAuthorityV1, authority),
+                active_descriptor=active_descriptor,
+            )
         if isinstance(adapted, RejectedNormalizedEnvelopeV1):
             return self._quarantine(
                 delivery,
@@ -178,7 +321,7 @@ class IngestionCoordinator:
         envelope_version: int,
         raw_lineage: dict[str, object],
         producer_versions: dict[str, object],
-        authority: TrustedJiraAuthorityV1,
+        authority: TrustedCoordinatorAuthorityV1,
         adapted: AdaptedEvidenceCommandV1,
         command_basis: dict[str, object],
         result: AppendResult,
@@ -233,6 +376,21 @@ class IngestionCoordinator:
                 work_id = (
                     f"ground_{hashlib.sha256(f'{tenant_id}:{route_id}'.encode()).hexdigest()[:32]}"
                 )
+                arrival_access_assertion: dict[str, object] = {
+                    "tenant_id": str(adapted.candidate.access.tenant_id),
+                    "required_compartments": sorted(adapted.candidate.access.required_compartments),
+                }
+                if adapted.custody_fence_compartments:
+                    arrival_access_assertion = {
+                        "tenant_id": str(adapted.candidate.access.tenant_id),
+                        "required_compartments": sorted(
+                            adapted.candidate.access.required_compartments.difference(
+                                adapted.custody_fence_compartments
+                            )
+                        ),
+                        "grounding_entitlement_groups": sorted(adapted.custody_fence_compartments),
+                        "custody_fence_compartments": sorted(adapted.custody_fence_compartments),
+                    }
                 work_values = {
                     "tenant_id": tenant_id,
                     "grounding_work_id": work_id,
@@ -240,13 +398,8 @@ class IngestionCoordinator:
                     "candidate_digest": adapted.candidate_digest,
                     "route_event_id": route_id,
                     "primary_object_claim": adapted.primary_object_claim.model_dump(mode="json"),
-                    "captured_project_reference": adapted.primary_object_claim.reference_value,
-                    "arrival_access_assertion": {
-                        "tenant_id": str(adapted.candidate.access.tenant_id),
-                        "required_compartments": sorted(
-                            adapted.candidate.access.required_compartments
-                        ),
-                    },
+                    "captured_primary_reference": adapted.primary_object_claim.reference_value,
+                    "arrival_access_assertion": arrival_access_assertion,
                     "source_grounding_policy_version": self._source_grounding_policy_version,
                     "source_instance_id": str(authority.installation.source_instance_id),
                     "connector_installation_id": authority.installation.connector_installation_id,
@@ -255,6 +408,7 @@ class IngestionCoordinator:
                     "source_authority_version": self._source_authority_version,
                     "current_state": "PENDING_GROUNDING",
                     "recovery_pointer": raw_lineage["raw_object_key"],
+                    "updated_at": now,
                 }
                 self._insert_or_compare_work(cursor, work_values, now)
                 outcome = "EVIDENCE_STORED_PENDING_GROUNDING"
@@ -327,7 +481,7 @@ class IngestionCoordinator:
         self,
         delivery: NormalizedDeliveryV1,
         *,
-        authority: TrustedJiraAuthorityV1,
+        authority: TrustedCoordinatorAuthorityV1,
         reason: str,
         envelope_version: int | None = None,
         raw_lineage: dict[str, object] | None = None,
@@ -389,7 +543,16 @@ class IngestionCoordinator:
             identity=("tenant_id", "grounding_work_id"),
             now=now,
             created_field="created_at",
-            mutable_fields=("current_state",),
+            # Exact provider revisions keep one command/evidence identity across installation
+            # rotations. A later authorized generation may therefore recapture the same command;
+            # preserve the generation that created the grounding work instead of treating the
+            # newer observation as a conflicting handoff.
+            mutable_fields=(
+                "current_state",
+                "installation_generation",
+                "recovery_pointer",
+                "updated_at",
+            ),
         )
 
     def _insert_or_compare_route_readiness(

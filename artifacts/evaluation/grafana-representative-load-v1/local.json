@@ -1,0 +1,33 @@
+{
+  "authorizes_live_grafana": false,
+  "authorizes_production_capacity": false,
+  "network_access_performed": false,
+  "observed": {
+    "aggregate_digest": "be3eed63c40ae2486e40bc8f7aefd4632c0f546e9f097df897290c027321c676",
+    "alert_occurrences": 5000,
+    "annotation_revisions": 2000,
+    "configuration_resources": 2100,
+    "context_edges": 6000,
+    "context_nodes": 5100,
+    "elapsed_milliseconds": 2377,
+    "executable_query_calls": 0,
+    "maximum_processing_lag_milliseconds": 2377,
+    "maximum_rss_bytes": 524709888,
+    "physical_model_calls": 0,
+    "query_templates": 1000,
+    "ready_think_routes": 0,
+    "retry_count": 0
+  },
+  "physical_model_calls": 0,
+  "provider_free": true,
+  "ready_think_routes": 0,
+  "receipt_digest": "71a93f5f2beabbab3faadad81b0555d8fe8258830f190c7020e7093fea6a02e0",
+  "schema_version": "grafana-representative-load-receipt-v1",
+  "workload": {
+    "alerts": 5000,
+    "annotations": 2000,
+    "dashboards": 1000,
+    "folders": 100,
+    "rules": 1000
+  }
+}

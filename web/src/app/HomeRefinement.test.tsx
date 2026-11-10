@@ -29,7 +29,7 @@ const receipt: DecisionAcknowledgement = {
 };
 
 describe("a compact Home preserves meaning through a decision", () => {
-  it("retains the acknowledgement in company cards and supporting-goal summaries", () => {
+  it("retains the acknowledgement in company cards and supporting-goal summaries", async () => {
     window.history.replaceState({}, "", "/?filter=all");
     render(
       <GoalHome
@@ -53,6 +53,8 @@ describe("a compact Home preserves meaning through a decision", () => {
     );
     expect(card.getByText("Decision recorded")).toBeVisible();
     expect(card.queryByText(s.focuses.atlas.gap.brief!.position)).toBeNull();
+    expect(card.getByText(/earlier checks remain available/)).not.toBeVisible();
+    await userEvent.click(card.getByText("Preview"));
     expect(card.getByText(/earlier checks remain available/)).toBeVisible();
     expect(
       screen.getByText("Decision recorded · overview needs updating"),
@@ -108,7 +110,7 @@ describe("a compact Home preserves meaning through a decision", () => {
       decisionsAfterAssessment([receipt], { ...goal, status: "closed" }, gap),
     ).toEqual([]);
   });
-  it("qualifies the old assessment while retaining independent guidance and original checks", () => {
+  it("qualifies the old assessment while retaining independent guidance and original checks", async () => {
     render(
       <GoalBrief
         goal={s.focuses.atlas.goal}
@@ -135,10 +137,23 @@ describe("a compact Home preserves meaning through a decision", () => {
         name: /Review details: Confirm the release engineer/,
       }),
     ).toBeVisible();
+    expect(screen.getByText("Checks before your decision")).toBeVisible();
+    const checkMap = screen.getByRole("group", { name: "Goal completion map" });
     expect(
-      screen.getByRole("heading", { name: "Checks before your decision" }),
+      within(checkMap).getByText(s.focuses.atlas.gap.conditions[1].label),
     ).toBeVisible();
     expect(s.focuses.atlas.gap.conditions[1].status).toBe("blocked");
+    expect(
+      screen.getByText(s.focuses.atlas.gap.conditions[1].summary),
+    ).not.toBeVisible();
+    await userEvent.click(
+      within(checkMap).getByRole("button", {
+        name: "Blocked Certification route chosen",
+      }),
+    );
+    expect(
+      screen.getByText(s.focuses.atlas.gap.conditions[1].summary),
+    ).toBeVisible();
   });
   it("keeps other goals behind one disclosure without promoting them to personal actions", async () => {
     render(
@@ -149,31 +164,30 @@ describe("a compact Home preserves meaning through a decision", () => {
         waiting={waiting(s)}
         onRetry={noop}
         onOpenGoal={noop}
-        onOpenSource={noop}
         onOpenDecision={noop}
         onBrowseCompany={noop}
       />,
     );
     expect(
       screen.queryByRole("button", {
-        name: "Open Keep enterprise retention above 95%",
+        name: /^Open (?:goal: )?Keep enterprise retention above 95%$/,
       }),
-    ).not.toBeVisible();
+    ).not.toBeInTheDocument();
     await userEvent.click(screen.getByText("Other goals"));
     expect(
       screen.getByRole("button", {
-        name: "Open Keep enterprise retention above 95%",
+        name: /^Open (?:goal: )?Keep enterprise retention above 95%$/,
       }),
     ).toBeVisible();
     expect(
       screen.getByRole("button", {
-        name: "Open Build 3× qualified pipeline coverage",
+        name: /^Open (?:goal: )?Build 3× qualified pipeline coverage$/,
       }),
     ).toBeVisible();
     expect(
       within(
-        screen.getByRole("region", { name: "Ways to move your goals forward" }),
+        screen.getByRole("region", { name: "Goals needing your attention" }),
       ).getAllByRole("article"),
-    ).toHaveLength(5);
+    ).toHaveLength(3);
   });
 });

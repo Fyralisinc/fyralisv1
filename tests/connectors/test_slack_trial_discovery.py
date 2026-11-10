@@ -9,7 +9,7 @@ from fyralis.connectors.slack import (
     SlackDiscoveryClientV1,
     SlackDiscoveryConfigV1,
 )
-from tests.support.connectors_source_http import mock_source
+from tests.connectors.test_source_http import mock_source
 
 
 def test_slack_discovers_user_visible_public_private_and_dm_resources() -> None:

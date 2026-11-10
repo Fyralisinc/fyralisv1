@@ -7,6 +7,7 @@ import type {
   DelegationVersion,
   EvidenceSource,
   GoalFocus,
+  GoalIndex,
   GoalBriefRefreshResult,
   GoalNextRun,
   OutcomePage,
@@ -18,22 +19,94 @@ import type {
   ScenarioVersion,
   WaitingItem,
 } from "../model";
+import { decodeSession, sessionIdentity } from "./session";
+export { sessionIdentity } from "./session";
 
 let csrfToken: string | undefined;
 let sessionActor: string | null = null;
 let sessionKnown = false;
 let sessionEpoch = 0;
+let sessionContext: string | undefined;
+let sessionOwner: string | undefined;
+let contextRequired = false;
+let sessionSuspended = false;
+const streams = new Set<AbortController>();
 export const currentSessionVersion = () => sessionEpoch;
+
+function suspendSession() {
+  if (sessionSuspended) return;
+  sessionSuspended = true;
+  sessionEpoch += 1;
+  for (const stream of streams) stream.abort();
+  window.dispatchEvent(new Event("fyralis:session-expired"));
+}
+
+function notifyOtherTabs() {
+  if (typeof BroadcastChannel === "undefined") return;
+  const channel = new BroadcastChannel("fyralis-session");
+  channel.postMessage("changed");
+  channel.close();
+}
+
+export function watchSessionChanges(listener: () => void) {
+  window.addEventListener("fyralis:session-expired", listener);
+  const channel =
+    typeof BroadcastChannel === "undefined"
+      ? null
+      : new BroadcastChannel("fyralis-session");
+  if (channel) channel.onmessage = () => suspendSession();
+  return () => {
+    window.removeEventListener("fyralis:session-expired", listener);
+    channel?.close();
+  };
+}
 
 function bindSession(session: ProductSession, newLogin = false) {
   const actor = session.actor_object_id ?? null;
-  if (newLogin || (sessionKnown && actor !== sessionActor)) {
+  const owner = sessionIdentity(session);
+  const changedOwner = sessionKnown && owner !== sessionOwner;
+  if (
+    newLogin ||
+    (sessionKnown &&
+      (owner !== sessionOwner || session.session_context !== sessionContext))
+  ) {
     sessionEpoch += 1;
-    clearAskRecovery();
+    if (changedOwner) clearAskRecovery();
+    for (const stream of streams) stream.abort();
   }
   sessionKnown = true;
   sessionActor = actor;
+  sessionOwner = owner;
+  sessionContext = session.session_context;
+  contextRequired = session.context_required === true;
+  sessionSuspended = false;
   csrfToken = session.csrf_token;
+}
+
+function checkedSession(value: unknown) {
+  const view = decodeSession(value);
+  if (!view) throw new ApiError(502, "invalid_session");
+  const build = import.meta.env.VITE_FYRALIS_RELEASE_ID;
+  if (build && view.release_id !== build)
+    throw new ApiError(503, "release_mismatch");
+  return view;
+}
+
+export function activateBrowserSession(session: ProductSession) {
+  bindSession(session, true);
+}
+
+export async function cancelBrowserLogin(session: ProductSession) {
+  const response = await fetch("/api/session", {
+    method: "DELETE",
+    credentials: "same-origin",
+    headers: {
+      "X-Fyralis-CSRF": session.csrf_token,
+      "X-Fyralis-Session-Context": session.session_context ?? "",
+    },
+  });
+  if (!response.ok) throw new ApiError(response.status, "logout_failed");
+  notifyOtherTabs();
 }
 
 export class ApiError extends Error {
@@ -55,6 +128,10 @@ export async function request<T>(
   const requestEpoch = sessionEpoch;
   const requestActor = sessionActor;
   const headers = new Headers(init?.headers);
+  if (path !== "/session" && sessionSuspended)
+    throw new ApiError(401, "session_changed");
+  if ((path !== "/session" || method === "DELETE") && sessionContext)
+    headers.set("X-Fyralis-Session-Context", sessionContext);
   headers.set("Accept", "application/json");
   if (method !== "GET" && method !== "HEAD" && csrfToken)
     headers.set("X-Fyralis-CSRF", csrfToken);
@@ -66,6 +143,23 @@ export async function request<T>(
   const body = await response
     .json()
     .catch(() => ({ error: "invalid_response" }));
+  if (path !== "/session") {
+    if (requestEpoch !== sessionEpoch)
+      throw new ApiError(401, "session_changed");
+    const bound = response.headers.get("X-Fyralis-Session-Context");
+    if (
+      (response.ok && contextRequired && bound !== sessionContext) ||
+      (response.status === 401 && sessionKnown)
+    ) {
+      suspendSession();
+      throw new ApiError(
+        401,
+        body.error === "authentication_required"
+          ? body.error
+          : "session_changed",
+      );
+    }
+  }
   if (
     !response.ok &&
     response.status === 403 &&
@@ -79,8 +173,17 @@ export async function request<T>(
       throw new ApiError(401, "session_changed");
     // Another tab can refresh the shared cookie before this tab's CSRF value.
     // The session boundary rejected this request before executing its command.
-    const current = await request<ProductSession>("/session", undefined, false);
-    const changed = (current.actor_object_id ?? null) !== sessionActor;
+    const current = checkedSession(
+      await request<unknown>("/session", undefined, false),
+    );
+    const changed =
+      sessionKnown &&
+      (sessionIdentity(current) !== sessionOwner ||
+        current.session_context !== sessionContext);
+    if (changed) {
+      suspendSession();
+      throw new ApiError(401, "session_changed");
+    }
     bindSession(current);
     if (
       changed ||
@@ -90,11 +193,28 @@ export async function request<T>(
       throw new ApiError(401, "session_changed");
     return request<T>(path, init, false);
   }
+  // Only this native correction contract exposes public guidance in `detail`.
+  // Other exception details and raw validation dumps are not browser messages.
+  const workflowCorrection =
+    response.status === 422 &&
+    /^\/workflows\/authoring\/[^/]+\/commands$/.test(path) &&
+    body.error === "workflow_needs_correction";
+  const correctionMessage = workflowCorrection
+    ? typeof body.detail === "string" &&
+      body.detail.trim().length > 0 &&
+      body.detail.length <= 2000 &&
+      !/[\r\n]|input_value=|input_type=|validation error for|traceback/i.test(
+        body.detail,
+      )
+      ? body.detail.trim()
+      : "Review the named inputs and current example revisions before trying again."
+    : undefined;
   if (!response.ok)
     throw new ApiError(
       response.status,
       body.error ?? "request_failed",
       body.message ??
+        correctionMessage ??
         body.issues
           ?.map(
             (issue: { path: string[]; message: string }) =>
@@ -191,39 +311,122 @@ async function finishAsk(
 }
 
 async function waitForAsk(id: string): Promise<AskResponse> {
-  const response = await fetch(`/api/ask/${encodeURIComponent(id)}/events`, {
-    credentials: "same-origin",
-    headers: { Accept: "text/event-stream" },
-    signal: AbortSignal.timeout(1_200_000),
-  });
-  if (!response.ok) {
-    const body = await response.json().catch(() => ({}));
-    throw new ApiError(response.status, body.error ?? "request_failed");
-  }
-  if (!response.body) throw new ApiError(502, "answer_stream_unavailable");
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
+  const controller = new AbortController();
+  streams.add(controller);
+  const epoch = sessionEpoch;
   try {
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) throw new ApiError(502, "answer_stream_interrupted");
-      buffer += decoder.decode(value, { stream: true });
-      let end: number;
-      while ((end = buffer.indexOf("\n\n")) !== -1) {
-        const event = buffer.slice(0, end);
-        buffer = buffer.slice(end + 2);
-        const data = event
-          .split("\n")
-          .filter((line) => line.startsWith("data: "))
-          .map((line) => line.slice(6))
-          .join("\n");
-        if (data) return JSON.parse(data) as AskResponse;
+    const response = await boundStream(
+      `/ask/${encodeURIComponent(id)}/events`,
+      AbortSignal.any([controller.signal, AbortSignal.timeout(1_200_000)]),
+    );
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      throw new ApiError(response.status, body.error ?? "request_failed");
+    }
+    if (!response.body) throw new ApiError(502, "answer_stream_unavailable");
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (epoch !== sessionEpoch) throw new ApiError(401, "session_changed");
+        if (done) throw new ApiError(502, "answer_stream_interrupted");
+        buffer += decoder.decode(value, { stream: true });
+        let end: number;
+        while ((end = buffer.indexOf("\n\n")) !== -1) {
+          const event = buffer.slice(0, end);
+          buffer = buffer.slice(end + 2);
+          const data = event
+            .split("\n")
+            .filter((line) => line.startsWith("data: "))
+            .map((line) => line.slice(6))
+            .join("\n");
+          if (data) return JSON.parse(data) as AskResponse;
+        }
       }
+    } finally {
+      await reader.cancel();
     }
   } finally {
-    await reader.cancel();
+    streams.delete(controller);
   }
+}
+
+async function boundStream(path: string, signal: AbortSignal) {
+  if (sessionSuspended) throw new ApiError(401, "session_changed");
+  const epoch = sessionEpoch;
+  const headers = new Headers({ Accept: "text/event-stream" });
+  if (sessionContext) headers.set("X-Fyralis-Session-Context", sessionContext);
+  const response = await fetch(`/api${path}`, {
+    credentials: "same-origin",
+    headers,
+    signal,
+  });
+  if (epoch !== sessionEpoch) throw new ApiError(401, "session_changed");
+  if (
+    response.status === 401 ||
+    (response.ok &&
+      contextRequired &&
+      response.headers.get("X-Fyralis-Session-Context") !== sessionContext)
+  ) {
+    suspendSession();
+    throw new ApiError(401, "session_changed");
+  }
+  return response;
+}
+
+export function subscribeProductEvents(onSequence: (sequence: string) => void) {
+  let stop = () => {};
+  const connect = () => {
+    stop();
+    stop = subscribeCurrentProductEvents(onSequence);
+  };
+  connect();
+  window.addEventListener("fyralis:session-restored", connect);
+  return () => {
+    window.removeEventListener("fyralis:session-restored", connect);
+    stop();
+  };
+}
+
+function subscribeCurrentProductEvents(onSequence: (sequence: string) => void) {
+  const controller = new AbortController();
+  streams.add(controller);
+  const epoch = sessionEpoch;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  async function poll() {
+    if (controller.signal.aborted || epoch !== sessionEpoch) return;
+    try {
+      const response = await boundStream("/events", controller.signal);
+      if (!response.ok)
+        throw new ApiError(response.status, "events_unavailable");
+      const content = await response.text();
+      if (!controller.signal.aborted && epoch === sessionEpoch) {
+        for (const frame of content.split("\n\n")) {
+          if (!frame.includes("event: invalidate")) continue;
+          const data = frame
+            .split("\n")
+            .filter((line) => line.startsWith("data: "))
+            .map((line) => line.slice(6))
+            .join("\n");
+          const value = JSON.parse(data);
+          if (value.publication_sequence !== undefined)
+            onSequence(String(value.publication_sequence));
+        }
+      }
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) return;
+    }
+    if (!controller.signal.aborted && epoch === sessionEpoch)
+      timer = setTimeout(() => void poll(), 15_000);
+  }
+  void poll();
+  return () => {
+    controller.abort();
+    streams.delete(controller);
+    clearTimeout(timer);
+  };
 }
 
 async function company(
@@ -304,6 +507,12 @@ export function mergeCompanyPages(
 }
 
 export const api = {
+  companyDirectory: async (q = "", pinned = false, signal?: AbortSignal) => {
+    const params = new URLSearchParams({ limit: "20" });
+    if (q.trim()) params.set("q", q.trim());
+    if (pinned) params.set("pinned", "true");
+    return request<GoalIndex>(`/goals?${params}`, { signal });
+  },
   readWork: (id: string) =>
     request<{ work: WorkFrame }>(`/work/${encodeURIComponent(id)}`),
   controlWork: (
@@ -327,24 +536,71 @@ export const api = {
   assessmentCoverage: () =>
     request<AssessmentCoverage>("/company/assessment-coverage"),
   session: async () => {
-    const session = await request<ProductSession>("/session");
+    const session = checkedSession(await request<unknown>("/session"));
+    if (
+      sessionKnown &&
+      contextRequired &&
+      (sessionIdentity(session) !== sessionOwner ||
+        session.session_context !== sessionContext)
+    ) {
+      suspendSession();
+      throw new ApiError(401, "session_changed");
+    }
     bindSession(session);
     return session;
   },
-  login: async (operatorSecret: string) => {
-    const session = await request<ProductSession>("/session", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${operatorSecret}` },
-    });
-    bindSession(session, true);
+  login: async (operatorSecret: string, deferAcceptance = false) => {
+    const session = checkedSession(
+      await request<unknown>("/session", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${operatorSecret}` },
+      }),
+    );
+    if (!deferAcceptance) bindSession(session, true);
+    notifyOtherTabs();
     return session;
   },
   logout: async () => {
+    const owner = sessionOwner;
+    const context = sessionContext;
+    const known = sessionKnown;
+    const logoutEpoch = ++sessionEpoch;
+    for (const stream of streams) stream.abort();
+    try {
+      await request<{ authenticated: false }>("/session", { method: "DELETE" });
+    } catch (error) {
+      if (known && logoutEpoch === sessionEpoch) {
+        try {
+          const current = checkedSession(
+            await request<unknown>("/session", undefined, false),
+          );
+          if (
+            logoutEpoch !== sessionEpoch ||
+            sessionIdentity(current) !== owner ||
+            current.session_context !== context
+          )
+            throw new ApiError(401, "session_changed");
+          bindSession(current);
+          window.dispatchEvent(new Event("fyralis:session-restored"));
+        } catch {
+          if (logoutEpoch === sessionEpoch) suspendSession();
+        }
+      }
+      throw error;
+    }
+    if (logoutEpoch !== sessionEpoch)
+      throw new ApiError(401, "session_changed");
+    // Fence reads begun during sign-out as well as those preceding it.
     sessionEpoch += 1;
     clearAskRecovery();
-    await request<{ authenticated: false }>("/session", { method: "DELETE" });
     csrfToken = undefined;
     sessionActor = null;
+    sessionContext = undefined;
+    sessionOwner = undefined;
+    sessionKnown = false;
+    sessionSuspended = false;
+    contextRequired = false;
+    notifyOtherTabs();
     Object.keys(sessionStorage)
       .filter((key) => key.startsWith("fyralis.operation."))
       .forEach((key) => sessionStorage.removeItem(key));

@@ -1,0 +1,46 @@
+{
+  "scope": "Understand, Ask, native source ingestion and dedicated source onboarding; newer Work deferred",
+  "base_revision": "e7dc98d87b37048462c2af7e44db008d2f485460",
+  "release_id": "pilot-understand-ask-20261109-r2",
+  "source_inventory_digest": "abff5c4fa6a83aa61cbbbc3b440978e51fa016a28fbe1924294e6d61b852e9e9",
+  "migration_set_digest": "1fd365601c681d979f22dea098781a136fe3f6c1a06c6b8e027e3756d7077176",
+  "migration_count": 224,
+  "frontend": {
+    "passed": 430,
+    "failed": 0,
+    "files": 73,
+    "production_build": "passed"
+  },
+  "native_founder": {
+    "passed": 252,
+    "warnings": "four psycopg pool deprecations"
+  },
+  "source_release_gate": {
+    "passed": 61
+  },
+  "post_public_import_native": {
+    "passed": 40,
+    "skipped": 1,
+    "skip": "real Kafka integration requires an explicitly supplied disposable broker"
+  },
+  "public_connector_bindings_exact_identity": 91,
+  "prior_guarantees_retained": 100,
+  "new_guarantees": 5,
+  "original_sql_bytes_preserved": 156,
+  "actual_provider_contacts": 0,
+  "company_database_upgrades_or_copies": 0,
+  "work_integration": false,
+  "deployment": false,
+  "remote_push": false,
+  "browser_proof": "browser-proof.json",
+  "two_user_frozen_host": [
+    "team-http-r2-first.json",
+    "team-http-r2-restart.json"
+  ],
+  "cleanup": "owned-database-retirement.json",
+  "limitations": [
+    "provider-free/authored native proof does not qualify live answers or autonomous semantics",
+    "saved-company UI checked over original read-only reader, not combined native company DB",
+    "model-enabled team Ask, company upgrade/recovery and deployed source services remain open"
+  ]
+}

@@ -7,7 +7,7 @@ from fyralis.connectors.notion import (
     NotionDiscoveryClientV1,
     NotionDiscoveryConfigV1,
 )
-from tests.support.connectors_source_http import mock_source
+from tests.connectors.test_source_http import mock_source
 
 
 def test_notion_discovers_only_shared_pages_with_stable_order() -> None:

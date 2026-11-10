@@ -1,0 +1,70 @@
+{
+  "release_id": "pilot-understand-ask-20261109-r2",
+  "database": "fyralis_team_release_4e71e54ef084",
+  "oid": 631469333,
+  "checks": [
+    {
+      "old_process_cookies": "rejected"
+    },
+    {
+      "person": "alice",
+      "path": "/api/goals",
+      "status": 200
+    },
+    {
+      "person": "alice",
+      "path": "/api/company/personal-goals",
+      "status": 200
+    },
+    {
+      "person": "alice",
+      "path": "/api/company/cards",
+      "status": 200
+    },
+    {
+      "person": "alice",
+      "path": "/api/company/home",
+      "status": 200
+    },
+    {
+      "person": "alice",
+      "saved_answer": 200
+    },
+    {
+      "person": "alice",
+      "private_goal": 200
+    },
+    {
+      "person": "bob",
+      "path": "/api/goals",
+      "status": 200
+    },
+    {
+      "person": "bob",
+      "path": "/api/company/personal-goals",
+      "status": 200
+    },
+    {
+      "person": "bob",
+      "path": "/api/company/cards",
+      "status": 200
+    },
+    {
+      "person": "bob",
+      "path": "/api/company/home",
+      "status": 200
+    },
+    {
+      "person": "bob",
+      "saved_answer": 403
+    },
+    {
+      "person": "bob",
+      "private_goal": 403
+    }
+  ],
+  "stale_cookie_context": 401,
+  "pending_did_not_resume": 422,
+  "provider_contacts": 0,
+  "fixture_outputs": "authored before serving; no live model"
+}

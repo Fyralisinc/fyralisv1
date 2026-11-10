@@ -49,6 +49,7 @@ from fyralis.ingestion import (
     NotionDocumentObservationPayloadV1,
     NotionDocumentObservationPayloadV2,
     SlackMessageObservationPayloadV1,
+    TrustedGitHubAuthorityV1,
     WebDocumentObservationPayloadV1,
     adapt_trial_fireflies_transcript_v1,
     adapt_trial_notion_document_v1,
@@ -494,6 +495,61 @@ class TrialCanonicalImportReceiptV3(Contract):
         return self
 
 
+class TrialCanonicalImportReceiptV4(Contract):
+    """Content-free GitHub import, exact grounding and readiness proof."""
+
+    schema_version: Literal["trial-canonical-import-v4"] = "trial-canonical-import-v4"
+    tenant_id: TenantId
+    source_type: Literal["github"] = "github"
+    source_instance_id: str
+    connector_installation_id: str
+    installation_generation: Annotated[int, Field(ge=1)]
+    repository_ids: tuple[Annotated[int, Field(ge=1)], ...]
+    required_compartments: tuple[str, ...]
+    access_authority_digest: Sha256Hex
+    evidence_count: Annotated[int, Field(ge=0)]
+    object_count: Annotated[int, Field(ge=0)]
+    binding_count: Annotated[int, Field(ge=0)]
+    repository_binding_count: Annotated[int, Field(ge=0)]
+    actor_binding_count: Annotated[int, Field(ge=0)]
+    ready_routes: Annotated[int, Field(ge=0)]
+    planned_batches: Annotated[int, Field(ge=0)]
+    assimilation_batch_size: Annotated[int, Field(ge=1, le=100)]
+    corpus_digest: Sha256Hex
+
+    @model_validator(mode="after")
+    def counts_are_coherent(self) -> "TrialCanonicalImportReceiptV4":
+        if not self.repository_ids or self.repository_ids != tuple(
+            sorted(set(self.repository_ids))
+        ):
+            raise ValueError("GitHub import Repository IDs must be unique and sorted")
+        if self.required_compartments != tuple(sorted(set(self.required_compartments))):
+            raise ValueError("GitHub import compartments must be unique and sorted")
+        if self.repository_binding_count != self.evidence_count:
+            raise ValueError("GitHub import requires one Repository binding per Evidence")
+        if self.binding_count != self.repository_binding_count + self.actor_binding_count:
+            raise ValueError("GitHub import binding categories do not balance")
+        if self.ready_routes != self.evidence_count:
+            raise ValueError("GitHub import requires one ready route per Evidence")
+        if self.evidence_count == 0 and any(
+            (
+                self.object_count,
+                self.binding_count,
+                self.repository_binding_count,
+                self.actor_binding_count,
+                self.ready_routes,
+                self.planned_batches,
+            )
+        ):
+            raise ValueError("GitHub zero-work import requires every work count to be zero")
+        expected_batches = (
+            self.evidence_count + self.assimilation_batch_size - 1
+        ) // self.assimilation_batch_size
+        if self.planned_batches != expected_batches:
+            raise ValueError("GitHub import planned batches do not match Evidence")
+        return self
+
+
 class CompanySourceImportReceiptV1(Contract):
     schema_version: Literal["company-source-import-v1"] = "company-source-import-v1"
     tenant_id: TenantId
@@ -565,6 +621,47 @@ class _ImportResult:
 def _digest(value: object) -> str:
     raw = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
     return hashlib.sha256(raw).hexdigest()
+
+
+def _github_access_authority_digest(
+    authority: TrustedGitHubAuthorityV1, repository_ids: tuple[int, ...]
+) -> str:
+    authority = _validated_github_authority(authority)
+    selected = {
+        item.repository_id: tuple(sorted(item.access.required_compartments))
+        for item in authority.accepted_repository_access
+        if item.repository_id in repository_ids
+    }
+    if set(selected) != set(repository_ids):
+        raise TrialSourceImportError(
+            "current GitHub access does not cover every imported Repository"
+        )
+    installation = authority.installation
+    return _digest(
+        {
+            "tenant_id": str(installation.tenant_id),
+            "source_instance_id": str(installation.source_instance_id),
+            "connector_installation_id": installation.connector_installation_id,
+            "installation_generation": installation.installation_generation,
+            "repositories": [
+                {"repository_id": repository_id, "required_compartments": selected[repository_id]}
+                for repository_id in repository_ids
+            ],
+        }
+    )
+
+
+def _validated_github_authority(
+    authority: TrustedGitHubAuthorityV1,
+) -> TrustedGitHubAuthorityV1:
+    if type(authority) is not TrustedGitHubAuthorityV1:
+        raise TrialSourceImportError("GitHub authority has an invalid runtime type")
+    try:
+        return TrustedGitHubAuthorityV1.model_validate(
+            authority.model_dump(mode="python"), strict=True
+        )
+    except ValueError as error:
+        raise TrialSourceImportError("GitHub authority is invalid") from error
 
 
 def _command(kind: str, value: object) -> str:
@@ -1604,14 +1701,32 @@ class TrialThinkNoWorkReceiptV1(Contract):
         return self
 
 
+class TrialThinkPreflightV3(_TrialThinkPreflightBase):
+    schema_version: Literal["trial-think-preflight-v3"] = "trial-think-preflight-v3"
+    source_type: Literal["github"] = "github"
+    batches: tuple[TrialThinkBatchPlanV2, ...]
+    source_instance_id: str
+    repository_ids: tuple[Annotated[int, Field(ge=1)], ...]
+    principal_compartments: tuple[str, ...]
+    access_authority_digest: Sha256Hex
+
+    @model_validator(mode="after")
+    def access_scope_is_canonical(self) -> "TrialThinkPreflightV3":
+        if self.repository_ids != tuple(sorted(set(self.repository_ids))):
+            raise ValueError("GitHub Think Repository IDs must be unique and sorted")
+        if self.principal_compartments != tuple(sorted(set(self.principal_compartments))):
+            raise ValueError("GitHub Think compartments must be unique and sorted")
+        return self
+
+
 def _read_think_preflight(
-    path: Path, expected_digest: str
-) -> TrialThinkPreflightV2 | TrialThinkNoWorkReceiptV1:
+    path: Path, expected_digest: str, *, github_authority: TrustedGitHubAuthorityV1 | None = None
+) -> TrialThinkPreflightV2 | TrialThinkPreflightV3 | TrialThinkNoWorkReceiptV1:
     raw = _exact_receipt_bytes(path, expected_digest, "Think preflight receipt")
     value = json.loads(raw)
     if isinstance(value, dict) and value.get("schema_version") == "trial-think-no-work-v1":
         return TrialThinkNoWorkReceiptV1.model_validate_json(raw)
-    return TrialThinkPreflightV2.model_validate_json(raw)
+    return _validated_think_plan(raw, github_authority=github_authority, operation="Think")
 
 
 class TrialThinkCallReceiptV1(Contract):
@@ -1786,7 +1901,9 @@ class TrialThinkPlannerV1:
         import_receipt_digest: str,
         controls: TrialThinkControlsV1,
         receipt_path: Path,
-    ) -> TrialThinkPreflightV2 | TrialThinkNoWorkReceiptV1:
+        *,
+        github_authority: TrustedGitHubAuthorityV1 | None = None,
+    ) -> TrialThinkPreflightV2 | TrialThinkPreflightV3 | TrialThinkNoWorkReceiptV1:
         receipt_bytes = _exact_receipt_bytes(
             import_receipt_path,
             import_receipt_digest,
@@ -1800,12 +1917,15 @@ class TrialThinkPlannerV1:
             imported: (
                 _TrialCanonicalImportReceiptBase
                 | TrialCanonicalImportReceiptV3
+                | TrialCanonicalImportReceiptV4
                 | CompanySourceImportReceiptV1
             ) = TrialCanonicalImportReceiptV1.model_validate_json(receipt_bytes)
         elif schema_version == "trial-canonical-import-v2":
             imported = TrialCanonicalImportReceiptV2.model_validate_json(receipt_bytes)
         elif schema_version == "trial-canonical-import-v3":
             imported = TrialCanonicalImportReceiptV3.model_validate_json(receipt_bytes)
+        elif schema_version == "trial-canonical-import-v4":
+            imported = TrialCanonicalImportReceiptV4.model_validate_json(receipt_bytes)
         elif schema_version == "company-source-import-v1":
             imported = CompanySourceImportReceiptV1.model_validate_json(receipt_bytes)
         else:
@@ -1825,11 +1945,30 @@ class TrialThinkPlannerV1:
             raise TrialSourceImportError("Think prefix exceeds the imported Evidence count")
         source_instance_id = (
             imported.source_instance_id
-            if isinstance(imported, TrialCanonicalImportReceiptV3)
+            if isinstance(imported, (TrialCanonicalImportReceiptV3, TrialCanonicalImportReceiptV4))
             else None
         )
-        is_jira = source_instance_id is not None
+        is_jira = isinstance(imported, TrialCanonicalImportReceiptV3)
+        is_github = isinstance(imported, TrialCanonicalImportReceiptV4)
         is_company = isinstance(imported, CompanySourceImportReceiptV1)
+        if isinstance(imported, TrialCanonicalImportReceiptV4):
+            if imported.evidence_count == 0:
+                raise TrialSourceImportError("zero-work import cannot activate Think")
+            if github_authority is None:
+                raise TrialSourceImportError(
+                    "GitHub Think requires current GitHub access authority"
+                )
+            installation = github_authority.installation
+            if (
+                installation.source_instance_id != imported.source_instance_id
+                or installation.connector_installation_id != imported.connector_installation_id
+                or installation.installation_generation != imported.installation_generation
+                or _github_access_authority_digest(github_authority, imported.repository_ids)
+                != imported.access_authority_digest
+            ):
+                raise TrialSourceImportError(
+                    "GitHub Think current GitHub access does not match import"
+                )
         fallback_id = controls.semantic_config.company_state_owner_object_id
         if controls.understanding_contract == "company-v1" and fallback_id is None:
             raise TrialSourceImportError("company Think requires a company State owner Object")
@@ -1951,7 +2090,25 @@ class TrialThinkPlannerV1:
                   AND route.status = 'pending'
                   AND route.reassessment_of_event_id IS NULL
                   AND route.semantic_route = 'assimilate'
-                  AND route.route_readiness_policy IS NULL
+                  AND (
+                    (
+                      NOT %s
+                      AND route.route_readiness_policy IS NULL
+                    )
+                    OR
+                    (
+                      %s
+                      AND route.route_readiness_policy = 'source_ingestion_v1'
+                      AND EXISTS (
+                        SELECT 1
+                        FROM evidence.route_readiness AS github_readiness
+                        WHERE github_readiness.tenant_id = route.tenant_id
+                          AND github_readiness.route_event_id = route.event_id
+                          AND github_readiness.readiness_policy = 'source_ingestion_v1'
+                          AND github_readiness.current_decision = 'READY_FOR_THINK'
+                      )
+                    )
+                  )
                   AND (
                     (
                       NOT %s
@@ -1995,6 +2152,22 @@ class TrialThinkPlannerV1:
                               'trial-jira-issue-source-reference-v1'
                       )
                     )
+                    OR
+                    (
+                      %s
+                      AND EXISTS (
+                        SELECT 1
+                        FROM objects.current_evidence_bindings AS repository_binding
+                        JOIN objects.evidence_binding_decisions AS repository_decision
+                          ON repository_decision.tenant_id = repository_binding.tenant_id
+                         AND repository_decision.binding_id = repository_binding.binding_id
+                        WHERE repository_binding.tenant_id = route.tenant_id
+                          AND repository_binding.evidence_id = route.evidence_id
+                          AND repository_decision.resolution_kind = 'resolved'
+                          AND repository_decision.resolver_version =
+                              'trial-github-repository-source-reference-v1'
+                      )
+                    )
                   )
                 ORDER BY route.created_at, route.event_id
                 """,
@@ -2004,8 +2177,11 @@ class TrialThinkPlannerV1:
                     source_instance_id,
                     exact_ids,
                     exact_ids,
-                    is_jira,
+                    is_github,
+                    is_github,
+                    is_jira or is_github,
                     is_jira or is_company,
+                    is_github,
                 ),
             ).fetchall()
             object_rows = connection.execute(
@@ -2120,23 +2296,45 @@ class TrialThinkPlannerV1:
             [batch.ordinal, list(batch.route_event_ids), list(map(str, batch.evidence_ids))]
             for batch in batches
         ]
-        receipt = TrialThinkPreflightV2(
-            tenant_id=imported.tenant_id,
-            corpus_digest=imported.corpus_digest,
-            import_receipt_digest=import_receipt_digest,
-            evidence_count=expected_routes,
-            binding_count=imported.binding_count,
-            pending_route_count=expected_routes,
-            controls=controls,
-            batches=tuple(batches),
-            maximum_physical_calls_per_batch=per_batch,
-            physical_call_ceiling=ceiling,
-            maximum_rendered_prompt_characters=(ceiling * controls.rendered_prompt_character_limit),
-            estimated_input_token_ceiling=(
-                ceiling * ((controls.rendered_prompt_character_limit + 3) // 4)
-            ),
-            membership_digest=_digest(membership),
-        )
+        maximum_rendered = ceiling * controls.rendered_prompt_character_limit
+        estimated_input = ceiling * ((controls.rendered_prompt_character_limit + 3) // 4)
+        membership_digest = _digest(membership)
+        if isinstance(imported, TrialCanonicalImportReceiptV4):
+            receipt: TrialThinkPreflightV2 | TrialThinkPreflightV3 = TrialThinkPreflightV3(
+                tenant_id=imported.tenant_id,
+                corpus_digest=imported.corpus_digest,
+                import_receipt_digest=import_receipt_digest,
+                evidence_count=expected_routes,
+                binding_count=imported.binding_count,
+                pending_route_count=expected_routes,
+                controls=controls,
+                batches=tuple(batches),
+                maximum_physical_calls_per_batch=per_batch,
+                physical_call_ceiling=ceiling,
+                maximum_rendered_prompt_characters=maximum_rendered,
+                estimated_input_token_ceiling=estimated_input,
+                membership_digest=membership_digest,
+                source_instance_id=imported.source_instance_id,
+                repository_ids=imported.repository_ids,
+                principal_compartments=imported.required_compartments,
+                access_authority_digest=imported.access_authority_digest,
+            )
+        else:
+            receipt = TrialThinkPreflightV2(
+                tenant_id=imported.tenant_id,
+                corpus_digest=imported.corpus_digest,
+                import_receipt_digest=import_receipt_digest,
+                evidence_count=expected_routes,
+                binding_count=imported.binding_count,
+                pending_route_count=expected_routes,
+                controls=controls,
+                batches=tuple(batches),
+                maximum_physical_calls_per_batch=per_batch,
+                physical_call_ceiling=ceiling,
+                maximum_rendered_prompt_characters=maximum_rendered,
+                estimated_input_token_ceiling=estimated_input,
+                membership_digest=membership_digest,
+            )
         _atomic_receipt(receipt_path, receipt)
         return receipt
 
@@ -2157,8 +2355,32 @@ class _ProviderFreeNoChangeModel:
         )
 
 
+def _validated_think_plan(
+    raw: bytes,
+    *,
+    github_authority: TrustedGitHubAuthorityV1 | None,
+    operation: str,
+) -> TrialThinkPreflightV2 | TrialThinkPreflightV3:
+    value = json.loads(raw)
+    if not isinstance(value, dict):
+        raise TrialSourceImportError("Think preflight receipt must be a JSON object")
+    if value.get("schema_version") != "trial-think-preflight-v3":
+        return TrialThinkPreflightV2.model_validate_json(raw)
+    plan = TrialThinkPreflightV3.model_validate_json(raw)
+    if (
+        github_authority is None
+        or _github_access_authority_digest(github_authority, plan.repository_ids)
+        != plan.access_authority_digest
+    ):
+        raise TrialSourceImportError(f"{operation} current GitHub access does not match")
+    return plan
+
+
 def _pending_think_batches(
-    connect: ConnectionFactory, plan: TrialThinkPreflightV2, *, allow_failed: bool = False
+    connect: ConnectionFactory,
+    plan: TrialThinkPreflightV2 | TrialThinkPreflightV3,
+    *,
+    allow_failed: bool = False,
 ) -> tuple[TrialThinkBatchPlanV2, ...]:
     event_ids = tuple(item for batch in plan.batches for item in batch.route_event_ids)
     with connect() as connection:
@@ -2263,8 +2485,10 @@ class TrialScriptedThinkControllerV1:
         receipt_path: Path,
         *,
         batch_limit: int,
+        github_authority: TrustedGitHubAuthorityV1 | None = None,
     ) -> TrialScriptedThinkReceiptV1 | TrialThinkNoWorkReceiptV1:
-        plan = _read_think_preflight(preflight_receipt_path, preflight_receipt_digest)
+        plan = _read_think_preflight(preflight_receipt_path, preflight_receipt_digest,
+                                     github_authority=github_authority)
         if isinstance(plan, TrialThinkNoWorkReceiptV1):
             _atomic_receipt(receipt_path, plan)
             return plan
@@ -2298,6 +2522,11 @@ class TrialScriptedThinkControllerV1:
         principal = PrincipalContext(
             tenant_id=plan.tenant_id,
             principal_id=PrincipalId("source-trial-scripted-think"),
+            compartments=(
+                frozenset(plan.principal_compartments)
+                if isinstance(plan, TrialThinkPreflightV3)
+                else frozenset()
+            ),
             policy_version=1,
         )
         results = []
@@ -2444,8 +2673,10 @@ class TrialLiveThinkControllerV1:
         data_egress_acknowledged: bool,
         acknowledged_physical_call_ceiling: int,
         batch_limit: int | None = None,
+        github_authority: TrustedGitHubAuthorityV1 | None = None,
     ) -> TrialLiveThinkReceiptV2 | TrialThinkNoWorkReceiptV1:
-        plan = _read_think_preflight(preflight_receipt_path, preflight_receipt_digest)
+        plan = _read_think_preflight(preflight_receipt_path, preflight_receipt_digest,
+                                     github_authority=github_authority)
         if isinstance(plan, TrialThinkNoWorkReceiptV1):
             _atomic_receipt(receipt_path, plan)
             return plan
@@ -2522,6 +2753,11 @@ class TrialLiveThinkControllerV1:
         principal = PrincipalContext(
             tenant_id=plan.tenant_id,
             principal_id=PrincipalId("source-trial-live-think"),
+            compartments=(
+                frozenset(plan.principal_compartments)
+                if isinstance(plan, TrialThinkPreflightV3)
+                else frozenset()
+            ),
             policy_version=1,
         )
         results = []

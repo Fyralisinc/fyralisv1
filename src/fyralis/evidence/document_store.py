@@ -21,6 +21,7 @@ from fyralis.evidence.document_types import (
     DocumentCitationMetadata,
     DocumentEntitlement,
     DocumentEntitlementReceipt,
+    DocumentHeadLineage,
     DocumentIngestReceipt,
     DocumentManifest,
     DocumentManifestSection,
@@ -166,6 +167,27 @@ def append_document_revision(
             ),
         )
         _hit(fault_injector, "after_document_revision_insert")
+        if occurrence.attributes:
+            cursor.executemany(
+                """
+                INSERT INTO evidence.document_revision_attributes (
+                    tenant_id, source_instance_id, document_key, revision_key,
+                    attribute_key, attribute_value
+                ) VALUES (%s, %s, %s, %s, %s, %s)
+                """,
+                (
+                    (
+                        str(occurrence.tenant_id),
+                        str(occurrence.source_instance_id),
+                        occurrence.document_key,
+                        occurrence.revision_key,
+                        key,
+                        value,
+                    )
+                    for key, value in occurrence.attributes
+                ),
+            )
+        _hit(fault_injector, "after_document_revision_attributes")
 
         inserted: list[Evidence] = []
         active_rows: list[tuple[Any, ...]] = []
@@ -380,6 +402,64 @@ def append_document_entitlement(
     *,
     legacy_command_id: str | None = None,
 ) -> DocumentEntitlementReceipt:
+    receipt = _append_document_entitlement(
+        connect,
+        clock,
+        fault_injector,
+        tenant_id,
+        source_instance_id,
+        document_key,
+        entitlement,
+        command_id,
+        required_current_attribute=None,
+        legacy_command_id=legacy_command_id,
+    )
+    if receipt is None:
+        raise RuntimeError("unconditional document entitlement was not applied")
+    return receipt
+
+
+def append_document_entitlement_if_current_attribute(
+    connect: ConnectionFactory,
+    clock: Clock,
+    fault_injector: FaultInjector | None,
+    tenant_id: TenantId,
+    source_instance_id: SourceInstanceId,
+    document_key: str,
+    entitlement: DocumentEntitlement,
+    command_id: str,
+    *,
+    attribute_key: str,
+    attribute_value: str,
+) -> DocumentEntitlementReceipt | None:
+    if not attribute_key.strip() or not attribute_value.strip():
+        raise ValueError("required current document attribute cannot be blank")
+    return _append_document_entitlement(
+        connect,
+        clock,
+        fault_injector,
+        tenant_id,
+        source_instance_id,
+        document_key,
+        entitlement,
+        command_id,
+        required_current_attribute=(attribute_key, attribute_value),
+    )
+
+
+def _append_document_entitlement(
+    connect: ConnectionFactory,
+    clock: Clock,
+    fault_injector: FaultInjector | None,
+    tenant_id: TenantId,
+    source_instance_id: SourceInstanceId,
+    document_key: str,
+    entitlement: DocumentEntitlement,
+    command_id: str,
+    *,
+    required_current_attribute: tuple[str, str] | None,
+    legacy_command_id: str | None = None,
+) -> DocumentEntitlementReceipt | None:
     if not command_id.strip() or not document_key.strip():
         raise ValueError("document entitlement command and key cannot be blank")
     active = entitlement.capability.value != "unavailable"
@@ -459,14 +539,38 @@ def append_document_entitlement(
             return _entitlement_receipt_from_row(existing)
         cursor.execute(
             """
-            SELECT 1 FROM evidence.document_heads
+            SELECT current_revision_key FROM evidence.document_heads
             WHERE tenant_id = %s AND source_instance_id = %s AND document_key = %s
             FOR UPDATE
             """,
             (str(tenant_id), str(source_instance_id), document_key),
         )
-        if cursor.fetchone() is None:
+        head = cursor.fetchone()
+        if head is None:
             raise DocumentHeadConflict("cannot update entitlement for an unknown document")
+        if required_current_attribute is not None:
+            cursor.execute(
+                """
+                SELECT 1
+                FROM evidence.document_revision_attributes
+                WHERE tenant_id = %s
+                  AND source_instance_id = %s
+                  AND document_key = %s
+                  AND revision_key = %s
+                  AND attribute_key = %s
+                  AND attribute_value = %s
+                """,
+                (
+                    str(tenant_id),
+                    str(source_instance_id),
+                    document_key,
+                    head["current_revision_key"],
+                    required_current_attribute[0],
+                    required_current_attribute[1],
+                ),
+            )
+            if cursor.fetchone() is None:
+                return None
         version, changed = _advance_entitlement_observation(
             cursor,
             tenant_id,
@@ -724,6 +828,86 @@ def prior_document_sections(
             )
             for row in cursor.fetchall()
         )
+
+
+def current_document_lineage(
+    connect: ConnectionFactory,
+    tenant_id: TenantId,
+    source_instance_id: SourceInstanceId,
+    document_key: str,
+) -> DocumentHeadLineage | None:
+    """Read only the current revision linkage needed by a trusted document writer."""
+
+    if not document_key.strip():
+        raise ValueError("document key cannot be blank")
+    with connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+        cursor.execute(
+            """
+            SELECT head.current_revision_key, revision.predecessor_revision_key
+            FROM evidence.document_heads AS head
+            JOIN evidence.document_revisions AS revision
+              ON revision.tenant_id = head.tenant_id
+             AND revision.source_instance_id = head.source_instance_id
+             AND revision.document_key = head.document_key
+             AND revision.revision_key = head.current_revision_key
+            WHERE head.tenant_id = %s AND head.source_instance_id = %s
+              AND head.document_key = %s
+            """,
+            (str(tenant_id), str(source_instance_id), document_key),
+        )
+        row = cursor.fetchone()
+    if row is None:
+        return None
+    return DocumentHeadLineage(
+        tenant_id=tenant_id,
+        source_instance_id=source_instance_id,
+        document_key=document_key,
+        current_revision_key=str(row["current_revision_key"]),
+        predecessor_revision_key=(
+            str(row["predecessor_revision_key"])
+            if row["predecessor_revision_key"] is not None
+            else None
+        ),
+    )
+
+
+def current_document_keys_by_attribute(
+    connect: ConnectionFactory,
+    tenant_id: TenantId,
+    source_instance_id: SourceInstanceId,
+    attribute_key: str,
+    attribute_value: str,
+) -> tuple[str, ...]:
+    """Return documents whose current immutable revision carries an exact attribute."""
+
+    if not attribute_key.strip():
+        raise ValueError("attribute_key cannot be blank")
+    if not attribute_value.strip():
+        raise ValueError("attribute_value cannot be blank")
+    with connect() as connection, connection.cursor() as cursor:
+        cursor.execute(
+            """
+            SELECT head.document_key
+            FROM evidence.document_heads AS head
+            JOIN evidence.document_revision_attributes AS attribute
+              ON attribute.tenant_id = head.tenant_id
+             AND attribute.source_instance_id = head.source_instance_id
+             AND attribute.document_key = head.document_key
+             AND attribute.revision_key = head.current_revision_key
+            WHERE head.tenant_id = %s
+              AND head.source_instance_id = %s
+              AND attribute.attribute_key = %s
+              AND attribute.attribute_value = %s
+            ORDER BY head.document_key
+            """,
+            (
+                str(tenant_id),
+                str(source_instance_id),
+                attribute_key,
+                attribute_value,
+            ),
+        )
+        return tuple(str(row[0]) for row in cursor.fetchall())
 
 
 def claim_document_outbox(

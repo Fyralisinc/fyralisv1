@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from threading import Barrier, Event
+from types import SimpleNamespace
 
 import pytest
 
@@ -14,6 +15,8 @@ from fyralis.providers import (
 )
 from fyralis.semantic_loop import (
     ActivatedInvestigation,
+    InlineSearchQuestions,
+    InlineSearchResult,
     InvestigationActivationRoute,
     InvestigationHandle,
     NoChangeCall,
@@ -163,6 +166,42 @@ def test_successful_delegate_with_failed_sink_raises_sink_fault_without_losing_c
     with pytest.raises(OSError, match="receipt disk unavailable"):
         adapter.deliberate(SemanticTurnRequest.model_construct())
     assert adapter.remaining_calls == 0 and adapter.records[0].succeeded
+def test_evaluation_adapter_forwards_inline_search_and_separates_its_accounting() -> None:
+    response = SemanticTurnResponse(calls=(NoChangeCall(reason="control response"),))
+
+    class InlineProvider:
+        def supports_inline_search(self, request: SemanticTurnRequest) -> bool:
+            del request
+            return True
+
+        def deliberate_with_search(self, request, execute_search, current_turn):
+            del request
+            del current_turn
+            execute_search(InlineSearchQuestions(questions=("Atlas status?", "Atlas owner?")))
+            return response
+
+    def execute_search(value: InlineSearchQuestions) -> InlineSearchResult:
+        return InlineSearchResult.model_construct(
+            search=SimpleNamespace(request=SimpleNamespace(questions=value.questions)),
+            remaining_search_rounds=1,
+            request_digest="1" * 64,
+            result_digest="2" * 64,
+            tool_result_digest="3" * 64,
+            elapsed_milliseconds=17,
+        )
+
+    request = SemanticTurnRequest.model_construct()
+    adapter = BudgetedModelAdapter(InlineProvider(), physical_call_limit=1)
+
+    assert adapter.supports_inline_search(request)
+    assert adapter.deliberate_with_search(request, execute_search, lambda: request) == response
+    record = adapter.records[0]
+    assert adapter.usage.physical_model_calls == 1
+    assert (record.inline_search_calls, record.inline_search_questions) == (1, 2)
+    assert record.inline_search_request_digests == ("1" * 64,)
+    assert record.inline_search_result_digests == ("2" * 64,)
+    assert record.inline_search_tool_result_digests == ("3" * 64,)
+    assert record.inline_search_elapsed_milliseconds == 17
 
 
 def test_evaluation_adapter_hard_caps_and_accounts_without_selecting_a_provider() -> None:

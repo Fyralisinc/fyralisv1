@@ -25,6 +25,7 @@ from fyralis.ingestion import (
     EvidenceSnapshotEnvelopeV1,
     NormalizedEnvelopeV1,
     RejectedNormalizedEnvelopeV1,
+    SourceGroundedPrimaryObjectClaimV1,
     TrustedJiraAuthorityV1,
     adapt_jira_snapshot_v1,
     classify_evidence_command_replay_v1,
@@ -140,6 +141,21 @@ def test_primary_project_commitment_is_adapter_owned_and_separate_from_the_claim
     }
     assert attributes["native_signal_type"] == "issue_tracker.issue.fields.description"
     assert result.candidate.attributes == tuple(sorted(result.candidate.attributes))
+
+
+def test_jira_adapter_rejects_a_valid_github_primary_claim() -> None:
+    envelope = _replace_snapshot_payload(
+        _envelope(),
+        primary_object_claim=SourceGroundedPrimaryObjectClaimV1(
+            claim_kind="source_grounded_primary_object",
+            relationship="issue_belongs_to_repository",
+            object_kind="repository",
+            reference_namespace="github.repository.id",
+            reference_value="10001",
+        ),
+    )
+
+    assert _rejection(envelope) == AdapterRejectionReasonV1.PRIMARY_OBJECT_CLAIM_MISMATCH
 
 
 @pytest.mark.parametrize(

@@ -112,14 +112,16 @@ def test_hidden_jira_token_is_encrypted_and_can_be_checked_independently(
     vault = tmp_path / "credentials.gpg"
 
     assert main(["store", "--provider", "jira", "--credential-vault", str(vault)]) == 0
-    assert main(["check", "--provider", "jira", "--credential-vault", str(vault)]) == 0
+    assert main(
+        ["check", "--provider", "jira", "--credential-vault", str(vault)]
+    ) == 0
     output = capsys.readouterr().out
     assert "jira=available" in output
     assert token not in output
     assert token.encode() not in vault.read_bytes()
     assert (
-        TrialSecretStore(vault, passphrase=SecretStr("synthetic-vault-passphrase-for-tests"))
-        .resolve(JIRA_TOKEN_VARIABLE)
-        .get_secret_value()
+        TrialSecretStore(
+            vault, passphrase=SecretStr("synthetic-vault-passphrase-for-tests")
+        ).resolve(JIRA_TOKEN_VARIABLE).get_secret_value()
         == token
     )

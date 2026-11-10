@@ -13,6 +13,10 @@ function locationState() {
             ? ("goals" as const)
             : ("home" as const),
     selectedGoalId,
+    homeFilter:
+      params.get("home") === "decisions"
+        ? ("decisions" as const)
+        : ("all" as const),
     selectedWorkId: params.get("work") || undefined,
     inspectorOpen: Boolean(selectedGoalId),
     utility:
@@ -26,9 +30,13 @@ function navigate(
   section: "home" | "goals" | "requests" | "work",
   goalId?: string,
   workId?: string,
+  homeFilter: "all" | "decisions" = "all",
 ) {
   const url = new URL(window.location.href);
   url.searchParams.delete("panel");
+  if (section === "home" && homeFilter === "decisions")
+    url.searchParams.set("home", "decisions");
+  else url.searchParams.delete("home");
   if (section === "work") url.searchParams.set("view", "work");
   else if (section === "requests") url.searchParams.set("view", "requests");
   else if (section === "goals") url.searchParams.set("view", "company");
@@ -42,37 +50,55 @@ function navigate(
 
 interface UIState {
   section: "home" | "goals" | "requests" | "work";
+  homeFilter: "all" | "decisions";
+  setHomeFilter: (filter: "all" | "decisions") => void;
   selectedGoalId?: string;
   selectedWorkId?: string;
   inspectorOpen: boolean;
   askOpen: boolean;
   selectedDecisionId?: string;
-  utility?: "waiting" | "scenarios" | "delegations" | "notifications";
+  utility?: "scenarios" | "delegations" | "notifications";
   selectGoal: (goalId?: string) => void;
   setSection: (section: "home" | "goals" | "requests" | "work") => void;
   selectWork: (workId?: string) => void;
   setAskOpen: (open: boolean) => void;
   openDecision: (decisionId?: string) => void;
-  setUtility: (
-    utility?: "waiting" | "scenarios" | "delegations" | "notifications",
-  ) => void;
+  setUtility: (utility?: "scenarios" | "delegations" | "notifications") => void;
 }
 
 export const useUI = create<UIState>((set, get) => ({
   ...locationState(),
   askOpen: false,
+  setHomeFilter: (homeFilter) => {
+    navigate("home", undefined, get().selectedWorkId, homeFilter);
+    set({
+      homeFilter,
+      askOpen: false,
+      section: "home",
+      selectedGoalId: undefined,
+      inspectorOpen: false,
+      utility: undefined,
+    });
+  },
   selectGoal: (selectedGoalId) => {
-    navigate(get().section, selectedGoalId, get().selectedWorkId);
+    navigate(
+      get().section,
+      selectedGoalId,
+      get().selectedWorkId,
+      get().homeFilter,
+    );
     set({
       selectedGoalId,
+      askOpen: false,
       inspectorOpen: Boolean(selectedGoalId),
       utility: undefined,
     });
   },
   setSection: (section) => {
-    navigate(section, undefined, get().selectedWorkId);
+    navigate(section, undefined, get().selectedWorkId, get().homeFilter);
     set({
       section,
+      askOpen: false,
       selectedGoalId: undefined,
       inspectorOpen: false,
       utility: undefined,
@@ -80,19 +106,40 @@ export const useUI = create<UIState>((set, get) => ({
   },
   selectWork: (selectedWorkId) => {
     if (get().section === "work") navigate("work", undefined, selectedWorkId);
-    set({ selectedWorkId });
+    set({ selectedWorkId, askOpen: false });
   },
   setAskOpen: (askOpen) => set({ askOpen }),
-  openDecision: (selectedDecisionId) => set({ selectedDecisionId }),
+  openDecision: (selectedDecisionId) =>
+    set({
+      selectedDecisionId,
+      ...(selectedDecisionId ? { askOpen: false } : {}),
+    }),
   setUtility: (utility) => {
     const url = new URL(window.location.href);
     if (utility === "notifications") url.searchParams.set("panel", "updates");
     else url.searchParams.delete("panel");
     if (url.href !== window.location.href)
       window.history.pushState({}, "", url);
-    set({ utility });
+    set({ utility, ...(utility ? { askOpen: false } : {}) });
   },
 }));
+
+export function resetIdentityNavigation() {
+  const url = new URL(window.location.href);
+  for (const key of ["goal", "work", "ask", "view", "panel", "home"])
+    url.searchParams.delete(key);
+  window.history.replaceState({}, "", url);
+  useUI.setState({
+    section: "home",
+    homeFilter: "all",
+    selectedGoalId: undefined,
+    selectedWorkId: undefined,
+    inspectorOpen: false,
+    askOpen: false,
+    selectedDecisionId: undefined,
+    utility: undefined,
+  });
+}
 
 window.addEventListener("popstate", () => {
   useUI.setState({

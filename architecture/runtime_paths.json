@@ -322,6 +322,9 @@
       "submit_goal_review",
       "submit_identity_review",
       "submit_person_goals"
+    ],
+    "_register_code_search_v2": [
+      "search_code_v2"
     ]
   },
   "composition_roots": {
@@ -540,6 +543,13 @@
       "symbol": "_parse_optional_assessments",
       "replacement": "Current parse and explicitly selected historical parse_assessed; no implicit reviewed/unreviewed dispatcher",
       "reason": "No definition consumer across runtime, scripts, evaluation or tests",
+      "owner": "provider maintainers"
+    },
+    {
+      "path": "src/fyralis/providers/codex_search_mcp.py",
+      "symbol": "_AMENDMENT_INPUT_SCHEMA",
+      "replacement": "Current issued native amendment schemas and scoped replacements",
+      "reason": "The source merge carried an obsolete adjacent dictionary with zero runtime/test consumers; current contract ownership remains authoritative",
       "owner": "provider maintainers"
     }
   ],

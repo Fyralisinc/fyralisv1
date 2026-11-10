@@ -1,4 +1,4 @@
-.PHONY: setup format lint typecheck architecture contracts test migrate check test-current test-unit test-historical test-demo package-check consolidation-check
+.PHONY: setup format lint typecheck architecture contracts test migrate check test-current test-unit test-historical test-demo package-check consolidation-check setup format lint typecheck architecture contracts test migrate check test-current test-unit test-historical test-demo package-check release-contracts release-check release-candidate deployment-check long-horizon-corpus
 
 setup:
 	uv sync --all-groups
@@ -636,6 +636,7 @@ test-assimilation-integration: consolidation-check
 	  tests/semantic_loop/test_investigations.py \
 	  tests/workflows/test_assimilation.py \
 	  tests/evidence/test_document_store.py \
+	  tests/connectors/test_document_runtime_namespace.py \
 	  tests/goals/test_goal_safety.py \
 	  tests/goals/test_goal_lookup_runtime.py \
 	  tests/goals/test_goal_native_lookup_recovery.py \
@@ -666,6 +667,31 @@ package-check:
 
 migrate:
 	PYTHONPATH=src:. uv run python scripts/migrate.py
+
+release-contracts:
+	PYTHONPATH=src:. uv run pytest tests/deployment
+
+release-check:
+	PYTHONPATH=src:. uv run python scripts/check_release.py
+
+release-candidate:
+	PYTHONPATH=src:. uv run python scripts/build_release.py
+
+deployment-check:
+	@test -n "$(HELM)" || (echo "HELM is required" && exit 2)
+	@test -n "$(DEPLOY_VALUES)" || (echo "DEPLOY_VALUES is required" && exit 2)
+	@test -n "$(RELEASE_DIR)" || (echo "RELEASE_DIR is required" && exit 2)
+	@test -n "$(WHEEL)" || (echo "WHEEL is required" && exit 2)
+	PYTHONPATH=src:. uv run python scripts/check_deployment.py \
+		--helm "$(HELM)" \
+		--values "$(DEPLOY_VALUES)" \
+		--manifest "$(RELEASE_DIR)/release-manifest.json" \
+		--wheel "$(WHEEL)" \
+		--sbom "$(RELEASE_DIR)/sbom.cdx.json" \
+		--scan-report "$(RELEASE_DIR)/grype-report.json"
+
+long-horizon-corpus:
+	PYTHONPATH=src:. uv run python scripts/materialize_long_horizon_corpus.py
 
 check: consolidation-check lint typecheck architecture contracts package-check frontend-check test-current
 
@@ -1220,3 +1246,45 @@ test-learning-delivery-active: consolidation-check
 	  tests/providers/test_shared_learning_native_hardening.py::test_shared_sdk_learning_capability_gap_next_and_fresh_cold_replay \
 	  tests/semantic_loop/test_learning_lookup_input_contract.py::test_initial_inquiry_input_revocation_denies_then_restores_publication_and_cold_replay \
 	  tests/semantic_loop/test_learning_lookup_input_contract.py::test_lookup_only_inquiry_input_revocation_denies_then_restores_publication_and_cold_replay
+
+# Pilot consolidation: Understand + Ask + native source setup. Founder Work is deferred.
+.PHONY: pilot-runtime-names-check test-pilot-understand-ask
+pilot-runtime-names-check:
+	PYTHONPATH=src:. uv run --no-sync ruff check --select F821,F822,F823 src/fyralis
+	PYTHONPATH=src:. uv run --no-sync python scripts/check_architecture.py
+
+test-pilot-understand-ask: consolidation-check pilot-runtime-names-check
+	PYTHONPATH=src:. uv run --no-sync pytest --tb=short \
+	  tests/product/test_browser_session.py \
+	  tests/product/test_company_operator_host.py \
+	  tests/product/test_company_release.py \
+	  tests/product/test_company_preview.py \
+	  tests/product/test_ask_http.py \
+	  tests/product/test_unified_ask.py \
+	  tests/product/test_goal_conversation_history.py \
+	  tests/product/test_first_read_latency.py \
+	  tests/product/test_goal_intervention_projection.py \
+	  tests/answering/test_product_state_first.py \
+	  tests/providers/test_product_original_boundary.py \
+	  tests/providers/test_codex_search_mcp.py \
+	  tests/providers/test_native_read_continuations.py \
+	  tests/providers/test_model_budget.py \
+	  tests/evidence/test_document_store.py \
+	  tests/connectors/test_document_runtime_namespace.py \
+	  tests/product/test_saved_goal_assessment_ask.py \
+	  tests/app/test_jira_trial_import_postgres.py \
+	  tests/app/test_source_trial_think_postgres.py \
+	  tests/app/test_document_projection_runtime.py \
+	  tests/app/test_notion_document_projection.py \
+	  tests/app/test_google_drive_document_projection.py \
+	  tests/db/test_migrations.py
+
+.PHONY: test-pilot-source-onboarding
+test-pilot-source-onboarding: consolidation-check pilot-runtime-names-check
+	PYTHONPATH=src:. uv run --no-sync pytest --tb=short \
+	  tests/app/test_source_onboarding_runtime.py::test_composed_hub_authenticates_and_mounts_only_jira \
+	  tests/deployment/test_migration_bundle.py \
+	  tests/deployment/test_database_access_contract.py \
+	  tests/deployment/test_release_contract.py \
+	  tests/deployment/test_release_build.py \
+	  tests/deployment/test_upgrade_recovery_contract.py

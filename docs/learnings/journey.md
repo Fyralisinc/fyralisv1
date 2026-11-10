@@ -1,5 +1,19 @@
 # Implementation journey
 
+## Current position — 2026-11-09 — Pilot integration qualified locally
+
+Accepted founder reading/Ask and native source setup are consolidated in an isolated candidate;
+Work integration and all original human pauses remain separate. [Consolidation report](../reports/pilot-understand-ask-consolidation-20261109.md).
+
+## 2026-11-06 — Human pause closes036 cleanly
+
+Set operator-stop and pause the existing heartbeat on direct human instruction. The already
+started call settles normally; no subsequent call starts.036ends12known/0unknown/0inflight at
+ACK3392 with native question_yield custody. Actual driver/sleepguard/provider group absent,
+leases free; old105ledgerpins/settings/profile/snapshot and later1255+pause preserved. No037,
+native status edit, forced kill or further model call. Private latest-human-pause.json preserves
+request and settled receipts. Full backlog/fresh111/GoalAsk remains paused and incomplete.
+
 ## 2026-11-06 — Close normal-terminal custody gap and recover exact035 natively
 
 Reproduced early clean returns against30. Initial full audit caught before_ack fault suppression;
@@ -30173,3 +30187,16 @@ unchanged. Initial zero-dispatch receipt-column fault and too-strict replay tran
 remain preserved; only qualification harnesses changed. Copy627755020/dump retired with exact
 OID/owner/zero-clients/final absence. All original pins/holds preserved; no pilot promotion,
 original033recovery or laterAlpen processing. [Proof and gaps](../reports/learning-simplification-live-20261106.md).
+
+## 2026-11-09 — Consolidate founder experience and native sources without promoting Work
+
+Inventoried published/current/dirty incoming revisions and preserved their independent assertion
+mappings before scoped integration. Resolved native Jira actor and document replay forwarding,
+current answer-wire/quote binding, selected-Goal stale report correction, native identity startup,
+source OAuth fixture custody and public connector boundaries. Preserved original SQL/pause records,
+private prototypes and Work changes outside the candidate. Native252, frontend430, final source/
+release61 and affected public-wiring40 checks pass; one real-Kafka opt-in case remains skipped.
+Frozen224-migration artifact passes actual two-user HTTP restart/isolation/saved-answer proof;
+saved-company browser GET journey passes desktop/phone with unsent drafts retained. Both fresh
+owned synthetic DBs retired with exact OID/zero-client and final absence proof; owned hosts stopped.
+No company DB/model/provider activation, remote push or deployment. [Consolidation report](../reports/pilot-understand-ask-consolidation-20261109.md).

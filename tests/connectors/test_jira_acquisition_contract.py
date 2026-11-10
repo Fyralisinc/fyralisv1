@@ -1,9 +1,11 @@
+import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
 from pydantic import SecretStr, ValidationError
 
+from fyralis.app.commands import role_inspection
 from fyralis.connectors.jira import (
     JiraAcquisitionLimitsV1,
     JiraAuthModeV1,
@@ -116,3 +118,16 @@ def test_fixture_manifest_is_immutable_and_contains_no_customer_identifiers() ->
     joined = b"".join((FIXTURES / name).read_bytes() for name in sorted(manifest["files"]))
     assert b"atlassian.net" not in joined
     assert b"tenant-acme" not in joined
+
+
+def test_release_and_chart_keep_jira_acquisition_unwired_and_disabled() -> None:
+    root = Path(__file__).resolve().parents[2]
+    roles = role_inspection()
+    poller = next(item for item in roles["roles"] if item["name"] == "poll-backfill")
+    values = json.loads((root / "deploy" / "helm" / "fyralis" / "values.yaml").read_text())
+
+    assert roles["defaults"]["source_intake_enabled"] is False
+    assert poller["runtime_available"] is False
+    assert values["gates"]["sourceIntake"] is False
+    assert values["roles"]["pollBackfill"]["enabled"] is False
+    assert "jira" not in json.dumps(values).lower()

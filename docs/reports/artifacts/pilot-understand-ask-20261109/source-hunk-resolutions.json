@@ -1,0 +1,68 @@
+[
+  {
+    "path": "src/fyralis/providers/codex_cli.py",
+    "choices": [
+      "source",
+      "both",
+      "both",
+      "both",
+      "base",
+      "base",
+      "both"
+    ],
+    "reason": "Retain stage-preflight allowance barrier and add bounded code-search executor"
+  },
+  {
+    "path": "src/fyralis/providers/codex_search_mcp.py",
+    "choices": [
+      "from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, RootModel, ValidationError, WithJsonSchema\n",
+      "both",
+      "base",
+      "        references: AssimilationHandles | None = None,\n        tool_call_limit: int = _LEARNING_PASS_TOOL_LIMIT,\n        code_receipt_sink: McpEventSink | None = None,\n        maximum_code_searches: int = 2,\n    ) -> None:\n        if type(tool_call_limit) is not int or tool_call_limit < 1:\n            raise ValueError(\"Native tool limit must be a positive integer\")\n        self._tool_call_limit = tool_call_limit\n        if not 1 <= maximum_code_searches <= 4:\n            raise ValueError(\"code Search call limit must be bounded\")\n",
+      "both"
+    ],
+    "reason": "Preserve native continuation/schema/reference/transaction budget guards and add bounded code-search"
+  },
+  {
+    "path": "src/fyralis/semantic_loop/__init__.py",
+    "choices": [
+      "base",
+      "base",
+      "source"
+    ],
+    "reason": "Retain current Goal/Learning guidance exports; add source-side imports without retiring existing public contracts"
+  },
+  {
+    "path": "tests/app/test_jira_trial_import_postgres.py",
+    "choices": [
+      "base"
+    ],
+    "reason": "Preserve native identity/source attribution assertions"
+  },
+  {
+    "path": "tests/providers/test_codex_search_mcp.py",
+    "choices": [
+      "both"
+    ],
+    "reason": "Retain publication/continuation controls and code search tests"
+  },
+  {
+    "path": "tests/providers/test_model_budget.py",
+    "choices": [
+      "both",
+      "both"
+    ],
+    "reason": "Retain interrupted/inflight settlement and independent inline accounting assertions"
+  },
+  {
+    "path": "src/fyralis/app/source_trial.py",
+    "choices": [
+      "both",
+      "        *,\n        github_authority: TrustedGitHubAuthorityV1 | None = None,\n    ) -> TrialThinkPreflightV2 | TrialThinkPreflightV3 | TrialThinkNoWorkReceiptV1:\n",
+      "source",
+      "        github_authority: TrustedGitHubAuthorityV1 | None = None,\n    ) -> TrialScriptedThinkReceiptV1 | TrialThinkNoWorkReceiptV1:\n        plan = _read_think_preflight(preflight_receipt_path, preflight_receipt_digest,\n                                     github_authority=github_authority)\n        if isinstance(plan, TrialThinkNoWorkReceiptV1):\n            _atomic_receipt(receipt_path, plan)\n            return plan\n",
+      "        github_authority: TrustedGitHubAuthorityV1 | None = None,\n    ) -> TrialLiveThinkReceiptV2 | TrialThinkNoWorkReceiptV1:\n        plan = _read_think_preflight(preflight_receipt_path, preflight_receipt_digest,\n                                     github_authority=github_authority)\n        if isinstance(plan, TrialThinkNoWorkReceiptV1):\n            _atomic_receipt(receipt_path, plan)\n            return plan\n        if not data_egress_acknowledged:\n            raise TrialSourceImportError(\"external model data egress was not acknowledged\")\n"
+    ],
+    "reason": "Preserve zero-call metadata/historical paths and add GitHub current source authority before any Think execution"
+  }
+]

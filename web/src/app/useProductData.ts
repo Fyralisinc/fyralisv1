@@ -3,6 +3,7 @@ import {
   useMutation,
   useIsMutating,
   useInfiniteQuery,
+  keepPreviousData,
   useQuery,
   useQueryClient,
   type UseQueryResult,
@@ -13,6 +14,9 @@ import {
   api,
   mergeCompanyPages,
   currentSessionVersion,
+  subscribeProductEvents,
+  watchSessionChanges,
+  activateBrowserSession,
 } from "../api/client";
 import {
   fixtureCompany,
@@ -24,6 +28,7 @@ import {
 } from "../data/fixture";
 import { fixtureEvidence, fixtureInsights } from "../data/executiveFixture";
 import { workflowsApi } from "../api/workflows";
+import { resetIdentityNavigation } from "../state/ui";
 import { questionWithContext, type ReadingContext } from "./readingContext";
 import type {
   CompanyProjection,
@@ -80,7 +85,10 @@ export function useSession() {
 }
 export const productReadKeys = [
   "company",
+  "company-directory",
   "waiting",
+  "work-attention",
+  "operations",
   "personal-goals",
   "assessment-coverage",
   "focus",
@@ -107,26 +115,13 @@ export function useProductEvents() {
   const client = useQueryClient();
   useEffect(() => {
     if (fixture()) return;
-    const events = new EventSource("/api/events", { withCredentials: true });
     let lastSequence: string | undefined;
-    const invalidate = (event: Event) => {
-      let sequence: string;
-      try {
-        const value = JSON.parse((event as MessageEvent).data) as {
-          publication_sequence: string | number;
-        };
-        if (value.publication_sequence === undefined) return;
-        sequence = String(value.publication_sequence);
-      } catch {
-        return;
-      }
+    return subscribeProductEvents((sequence) => {
       if (sequence === lastSequence) return;
       lastSequence = sequence;
       // Reconcile on the first connection too: cached reads may predate reconnect.
       invalidateProduct(client);
-    };
-    events.addEventListener("invalidate", invalidate);
-    return () => events.close();
+    });
   }, [client]);
 }
 export function useOperation(operation: import("../model").ProductOperation) {
@@ -210,11 +205,40 @@ export function useSetGoalPinned() {
   });
 }
 
-export function useLogin() {
+function clearIdentityReads(client: ReturnType<typeof useQueryClient>) {
+  const owned = {
+    predicate: (query: { queryKey: readonly unknown[] }) =>
+      query.queryKey[0] !== "session",
+  };
+  void client.cancelQueries(owned);
+  client.removeQueries(owned);
+  client.getMutationCache().clear();
+}
+
+export function useSessionGuard() {
+  const client = useQueryClient();
+  useEffect(
+    () =>
+      watchSessionChanges(() => {
+        clearIdentityReads(client);
+        void client.resetQueries({ queryKey: ["session"], exact: true });
+      }),
+    [client],
+  );
+}
+
+export function useLogin(accept?: (session: ProductSession) => void) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (secret: string) => api.login(secret),
-    onSuccess: (session) => client.setQueryData(["session"], session),
+    mutationFn: (secret: string) => api.login(secret, true),
+    onSuccess: (session) => {
+      clearIdentityReads(client);
+      if (accept) accept(session);
+      else {
+        activateBrowserSession(session);
+        client.setQueryData(["session"], session);
+      }
+    },
   });
 }
 
@@ -223,8 +247,9 @@ export function useLogout() {
   return useMutation({
     mutationFn: api.logout,
     onSuccess: () => {
-      for (const key of productReadKeys)
-        client.removeQueries({ queryKey: [key] });
+      clearIdentityReads(client);
+      resetIdentityNavigation();
+      window.dispatchEvent(new Event("fyralis:signed-out"));
       void client.resetQueries({ queryKey: ["session"], exact: true });
     },
   });
@@ -532,11 +557,30 @@ export function useAssessmentCoverage(enabled: boolean) {
     }),
   );
 }
-export function useCompany(enabled = true, q = "", pinned = false) {
+export function useCompany(
+  enabled = true,
+  q = "",
+  pinned = false,
+  directoryFirst = false,
+) {
+  // The native index is independently authorized. It makes goals reachable while
+  // saved assessments are reauthorized; it never stands in for a progress read.
+  const directory = useQuery({
+    queryKey: ["company-directory", q, pinned],
+    enabled: enabled && directoryFirst,
+    retry: false,
+    queryFn: ({ signal }) =>
+      fixture()
+        ? resolved(fixtureCompany.goal_index)
+        : api.companyDirectory(q, pinned, signal),
+  });
   const query = useInfiniteQuery({
     queryKey: ["company", q, pinned],
     retry: false,
-    enabled,
+    // Keep the authorized directory in place while the next query is pending.
+    // Placeholder data is withdrawn on error; denied reads never release it.
+    placeholderData: keepPreviousData,
+    enabled: enabled && (!directoryFirst || directory.isFetched),
     initialPageParam: null as string | null,
     queryFn: ({ signal, pageParam }) =>
       fixture()
@@ -544,15 +588,40 @@ export function useCompany(enabled = true, q = "", pinned = false) {
         : api.company({ signal, cursor: pageParam, q, pinned }),
     getNextPageParam: (page) => page.goal_index.next_cursor ?? undefined,
   });
-  const denied =
-    query.error instanceof ApiError && [401, 403].includes(query.error.status);
+  const denied = [query.error, directoryFirst ? directory.error : null].some(
+    (error) => error instanceof ApiError && [401, 403].includes(error.status),
+  );
   const pages = query.data?.pages;
+  const readingAssessments =
+    directoryFirst &&
+    (!pages?.length || query.isPlaceholderData) &&
+    !query.isError &&
+    !!directory.data;
+  const directoryProjection: CompanyProjection | undefined = directory.data && {
+    company_name: "Company",
+    goal_index: directory.data,
+    graph: { relations: [], routes: [] },
+    review_queue: { items: [], next_cursor: null },
+    attention: [],
+    material_changes: [],
+    capabilities: [],
+    goal_gaps: [],
+  };
   return {
     ...query,
-    data:
-      denied || !pages?.length
-        ? undefined
-        : mergeCompanyPages(pages, pages.at(-1)!.goal_index.next_cursor),
+    refetch: async () => {
+      if (directoryFirst) await directory.refetch();
+      return query.refetch();
+    },
+    assessmentsLoading: readingAssessments,
+    isFetching: query.isFetching || (directoryFirst && directory.isFetching),
+    data: denied
+      ? undefined
+      : readingAssessments
+        ? directoryProjection
+        : pages?.length
+          ? mergeCompanyPages(pages, pages.at(-1)!.goal_index.next_cursor)
+          : undefined,
   };
 }
 export function useStateContext(goalId?: string, enabled = true) {
@@ -1026,6 +1095,8 @@ export function useCommitDecision() {
       else
         invalidateProduct(client, [
           "waiting",
+          "work-attention",
+          "operations",
           "company",
           "personal-goals",
           "focus",
@@ -1089,6 +1160,8 @@ export function useTransitionScenario() {
           "focus",
           "personal-goals",
           "waiting",
+          "work-attention",
+          "operations",
         ]);
     },
   });
@@ -1141,6 +1214,8 @@ export function useTransitionDelegation() {
         invalidateProduct(client, [
           "delegations",
           "waiting",
+          "work-attention",
+          "operations",
           "decision",
           "company",
           "focus",

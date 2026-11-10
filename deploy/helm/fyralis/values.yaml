@@ -1,0 +1,132 @@
+{
+  "image": {
+    "repository": "ghcr.io/fyralisinc/fyralis",
+    "digest": ""
+  },
+  "gates": {
+    "sourceIntake": false,
+    "routeRelease": false,
+    "think": false
+  },
+  "roles": {
+    "webhookApi": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 0,
+      "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1}
+    },
+    "pollBackfill": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 0,
+      "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1}
+    },
+    "rawNormalizer": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 0,
+      "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1}
+    },
+    "evidenceCoordinator": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 1,
+      "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1}
+    },
+    "notionAggregate": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 1,
+      "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1},
+      "runtime": {
+        "rawKafkaBootstrapServers": "",
+        "rawKafkaSecurityProtocol": "SSL",
+        "rawKafkaSaslMechanism": "PLAIN",
+        "rawKafkaSaslUsername": "",
+        "rawS3Bucket": "",
+        "rawS3EndpointUrl": "",
+        "rawS3Region": "",
+        "rawS3AddressingStyle": "path",
+        "rawS3RetentionClass": "",
+        "rawS3ServerSideEncryption": "",
+        "rawS3KmsKeyId": "",
+        "consumerGroupId": "fyralis-notion-aggregate-v1",
+        "databaseConnectTimeoutSeconds": 10
+      }
+    },
+    "identityRepairRedrive": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 1,
+      "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1}
+    },
+    "assimilation": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 1,
+      "resources": {"requests": {"cpu": "250m", "memory": "256Mi"}, "limits": {"cpu": "1", "memory": "1Gi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1}
+    },
+    "reconciliation": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 1,
+      "resources": {"requests": {"cpu": "250m", "memory": "256Mi"}, "limits": {"cpu": "1", "memory": "1Gi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1}
+    }
+  },
+  "sourceOnboarding": {
+    "enabled": false,
+    "replicas": 0,
+    "configMapName": "",
+    "configMapKey": "source-onboarding.json",
+    "databaseSecretName": "",
+    "databaseSecretKey": "database-url",
+    "bootstrapSecretName": "",
+    "bootstrapSecretKey": "bootstrap-token",
+    "tlsSecretName": "",
+    "tlsCertificateKey": "tls.crt",
+    "tlsPrivateKeyKey": "tls.key",
+    "stateClaimName": "",
+    "runtimeClaimName": "",
+    "credentialSecrets": [],
+    "environmentSecrets": [],
+    "ingressNetwork": {"namespace": "", "podLabel": ""},
+    "databaseNetwork": {"namespace": "", "podLabel": ""},
+    "providerNetwork": {"namespace": "", "podLabel": ""},
+    "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}}
+  },
+  "migration": {
+    "enabled": false,
+    "attemptId": "",
+    "migrationSetDigest": "",
+    "databaseNetwork": {
+      "namespace": "",
+      "podLabel": ""
+    },
+    "databaseConnectionsPerPod": 1,
+    "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}}
+  }
+}

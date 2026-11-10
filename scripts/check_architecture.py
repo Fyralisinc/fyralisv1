@@ -36,7 +36,8 @@ def _monitored_import_prefixes() -> frozenset[str]:
         for prefixes in RULES.get("scoped_forbidden_imports", {}).values()
         for prefix in prefixes
     }
-    return frozenset(component_prefixes | forbidden_prefixes | scoped_prefixes)
+    external_prefixes = set(RULES.get("external_import_owners", {}))
+    return frozenset(component_prefixes | forbidden_prefixes | scoped_prefixes | external_prefixes)
 
 
 def _resolve_from_module(node: ast.ImportFrom, path: Path, source: Path) -> str:
@@ -118,10 +119,18 @@ def check_file(path: Path, source: Path = SOURCE) -> list[Violation]:
     core: list[str] = RULES["ordered_core"]
     adapters: dict[str, list[str]] = RULES["adapters"]
     forbidden_prefixes: list[str] = RULES.get("forbidden_runtime_import_prefixes", [])
+    external_import_owners: dict[str, list[str]] = RULES.get("external_import_owners", {})
     scoped_forbidden: dict[str, list[str]] = RULES.get("scoped_forbidden_imports", {})
     scoped_owner = _scoped_owner(path, source)
+    relative_path = path.relative_to(source).as_posix()
     violations: list[Violation] = []
     for line, module in _imports(path, source):
+        for prefix, allowed_paths in external_import_owners.items():
+            if _matches_module_prefix(module, prefix) and relative_path not in allowed_paths:
+                allowed = ", ".join(allowed_paths)
+                violations.append(
+                    Violation(path, line, f"external import {prefix} is restricted to {allowed}")
+                )
         for prefix in forbidden_prefixes:
             if _matches_module_prefix(module, prefix):
                 violations.append(

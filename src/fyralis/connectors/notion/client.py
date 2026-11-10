@@ -129,6 +129,42 @@ class NotionClientV1:
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise NotionAcquisitionError(str(error)) from error
 
+    def probe_disabled_selection(self, *, item_limit: int) -> int:
+        """Verify one selected page without enabling or persisting acquisition.
+
+        The onboarding canary performs three logical provider operations (each retaining the shared
+        bounded retry policy): workspace identity, the first selected page, and one bounded
+        child-block page. Recursive and paginated ingestion remains owned by ``capture``.
+        """
+
+        if self._configuration.enabled:
+            raise NotionAcquisitionError("Notion onboarding probe requires a disabled connector")
+        if type(item_limit) is not int or not 1 <= item_limit <= 100:
+            raise NotionAcquisitionError("Notion onboarding probe item bound is invalid")
+
+        identity = self._get("/v1/users/me").payload
+        bot = _object(identity.get("bot"), "bot identity")
+        workspace = bot.get("workspace_id", bot.get("workspace_name"))
+        workspace_identity = _string(workspace, "workspace identity")
+        if workspace_identity != self._configuration.expected_workspace_identity:
+            raise NotionAcquisitionError("Notion workspace identity does not match configuration")
+
+        selected_id = min(self._configuration.allowed_page_ids)
+        page = self._get(f"/v1/pages/{selected_id}").payload
+        returned_id = _object_id(page.get("id"), "page ID")
+        if returned_id != selected_id:
+            raise NotionAcquisitionError("Notion returned a different page than requested")
+
+        blocks = self._get(
+            f"/v1/blocks/{selected_id}/children",
+            {"page_size": item_limit},
+        ).payload
+        _pagination(blocks)
+        results = _list(blocks.get("results"), "block results")
+        if len(results) > item_limit:
+            raise NotionAcquisitionError("Notion onboarding probe exceeded its item bound")
+        return len(results)
+
     def _stored_payloads(
         self, custody: TrialFileCustody, resource_id: str
     ) -> Iterator[dict[str, object]]:

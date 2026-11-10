@@ -1,0 +1,7 @@
+{
+  "schemaVersion": "fyralis-helm-validation-v1",
+  "helmVersion": "v3.21.4",
+  "archiveUrl": "https://get.helm.sh/helm-v3.21.4-linux-amd64.tar.gz",
+  "archiveSha256": "61f88ab166748cb19604d7884cb100ae9ccb13804ddeb98e08af167eacbb6a14",
+  "binarySha256": "cd27ec335b9c961a0a098cce870fded88429210edc898fd213da0b16e67333bd"
+}

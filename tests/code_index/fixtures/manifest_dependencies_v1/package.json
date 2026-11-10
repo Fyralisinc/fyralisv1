@@ -1,0 +1,10 @@
+{
+  "name": "atlas-console",
+  "dependencies": {
+    "@fyralis/search": "^2.0.0",
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "vitest": "^3.0.0"
+  }
+}

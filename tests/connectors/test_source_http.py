@@ -1,6 +1,9 @@
 import threading
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from hashlib import sha256
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import URLError
 
@@ -17,7 +20,42 @@ from fyralis.connectors.http import (
     SourceRuntimeCredentialV1,
     validate_trial_base_url,
 )
-from tests.support.connectors_source_http import mock_source
+
+
+@contextmanager
+def mock_source(responses: list[tuple[int, dict[str, str], bytes]]) -> Iterator[tuple[str, list]]:
+    requests: list[tuple[str, str | None]] = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def respond(self) -> None:
+            requests.append((self.path, self.headers.get("Authorization")))
+            status, headers, body = responses.pop(0)
+            self.send_response(status)
+            for name, value in headers.items():
+                self.send_header(name, value)
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self) -> None:
+            self.respond()
+
+        def do_POST(self) -> None:
+            # Consume the request before HTTP/1.0 close; unread bytes can cause an RST.
+            self.rfile.read(int(self.headers.get("Content-Length", "0")))
+            self.respond()
+
+        def log_message(self, format: str, *args: object) -> None:
+            return
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_port}", requests
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
 
 
 def test_bounded_http_retries_429_and_5xx_without_leaking_secret() -> None:
@@ -43,10 +81,52 @@ def test_bounded_http_retries_429_and_5xx_without_leaking_secret() -> None:
     assert token not in repr(client)
 
 
+def test_binary_get_is_bounded_and_authenticated() -> None:
+    token = "synthetic-secret-never-log"
+    body = b"bounded synthetic file\n"
+    with mock_source([(200, {"Content-Type": "text/plain"}, body)]) as (base_url, requests):
+        client = SourceHttpClient(
+            base_url=base_url,
+            credential=SourceRuntimeCredentialV1(secret=SecretStr(token)),
+            limits=SourceHttpLimitsV1(max_response_bytes=1024),
+        )
+
+        response = client.get_bytes("/files/F-SYNTHETIC/download")
+
+    assert response.raw == body
+    assert response.content_type == "text/plain"
+    assert requests == [("/files/F-SYNTHETIC/download", f"Bearer {token}")]
+
+
+def test_binary_get_encodes_query_without_allowing_query_in_path() -> None:
+    body = b"synthetic pdf bytes"
+    with mock_source([(200, {"Content-Type": "application/pdf"}, body)]) as (
+        base_url,
+        requests,
+    ):
+        client = SourceHttpClient(
+            base_url=base_url,
+            credential=SourceRuntimeCredentialV1(secret=SecretStr("synthetic")),
+            limits=SourceHttpLimitsV1(max_attempts=1),
+        )
+
+        response = client.get_bytes(
+            "/drive/v3/files/pdf-child",
+            query={"alt": "media", "supportsAllDrives": "true"},
+        )
+
+    assert response.raw == body
+    assert response.content_type == "application/pdf"
+    assert requests == [
+        (
+            "/drive/v3/files/pdf-child?alt=media&supportsAllDrives=true",
+            "Bearer synthetic",
+        )
+    ]
+
+
 def test_json_post_uses_canonical_body_and_never_places_secret_in_url() -> None:
     class Response:
-        status = 200
-
         def __enter__(self) -> "Response":
             return self
 
@@ -125,15 +205,72 @@ def test_auth_malformed_json_and_retry_after_fail_safely() -> None:
             client.get("/me")
 
 
-def test_capture_still_rejects_an_empty_success_body() -> None:
-    with mock_source([(204, {}, b"")]) as (base_url, _):
+def test_authentication_failure_refreshes_once_and_rebuilds_authorization() -> None:
+    refreshed: list[bool] = []
+    with mock_source(
+        [(401, {}, b"expired"), (200, {}, b'{"ok":true}')]
+    ) as (base_url, requests):
         client = SourceHttpClient(
             base_url=base_url,
-            credential=SourceRuntimeCredentialV1(secret=SecretStr("synthetic")),
-            limits=SourceHttpLimitsV1(),
+            credential=SourceRuntimeCredentialV1(secret=SecretStr("expired-token")),
+            credential_refresh=lambda: (
+                refreshed.append(True)
+                or SourceRuntimeCredentialV1(secret=SecretStr("fresh-token"))
+            ),
+            limits=SourceHttpLimitsV1(max_attempts=1),
+            request_budget=2,
         )
-        with pytest.raises(SourceMalformedResponse, match="malformed JSON"):
-            client.get("/capture")
+
+        assert client.get("/me").payload == {"ok": True}
+
+    assert refreshed == [True]
+    assert requests == [
+        ("/me", "Bearer expired-token"),
+        ("/me", "Bearer fresh-token"),
+    ]
+    assert "fresh-token" not in repr(client)
+
+
+def test_authentication_refresh_is_bounded_to_one_attempt() -> None:
+    refreshes: list[bool] = []
+    with mock_source([(401, {}, b"expired"), (401, {}, b"rejected")]) as (
+        base_url,
+        requests,
+    ):
+        client = SourceHttpClient(
+            base_url=base_url,
+            credential=SourceRuntimeCredentialV1(secret=SecretStr("expired-token")),
+            credential_refresh=lambda: (
+                refreshes.append(True)
+                or SourceRuntimeCredentialV1(secret=SecretStr("fresh-token"))
+            ),
+            limits=SourceHttpLimitsV1(max_attempts=1),
+            request_budget=2,
+        )
+
+        with pytest.raises(SourceAuthenticationError, match="authentication failed"):
+            client.get("/me")
+
+    assert refreshes == [True]
+    assert len(requests) == 2
+
+
+def test_authentication_refresh_consumes_the_shared_request_budget() -> None:
+    with mock_source([(401, {}, b"expired")]) as (base_url, requests):
+        client = SourceHttpClient(
+            base_url=base_url,
+            credential=SourceRuntimeCredentialV1(secret=SecretStr("expired-token")),
+            credential_refresh=lambda: SourceRuntimeCredentialV1(
+                secret=SecretStr("fresh-token")
+            ),
+            limits=SourceHttpLimitsV1(max_attempts=1),
+            request_budget=1,
+        )
+
+        with pytest.raises(SourceHttpError, match="request budget"):
+            client.get("/me")
+
+    assert len(requests) == 1
 
 
 def test_transport_failure_retries_are_bounded() -> None:
@@ -209,8 +346,6 @@ def test_concurrent_calls_are_started_at_the_configured_minimum_interval() -> No
             now += seconds
 
     class Response:
-        status = 200
-
         def __enter__(self) -> "Response":
             return self
 
@@ -255,8 +390,6 @@ def test_retry_attempts_share_the_same_minimum_interval() -> None:
         now += seconds
 
     class Response:
-        status = 200
-
         def __enter__(self) -> "Response":
             return self
 

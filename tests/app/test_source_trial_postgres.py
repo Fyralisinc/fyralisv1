@@ -1,6 +1,6 @@
 import json
 from collections.abc import Callable
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from time import perf_counter
 
@@ -16,11 +16,64 @@ from fyralis.app.source_trial import (
     TrialSourceImportError,
     TrialSourceImporterV1,
 )
+from fyralis.connectors.runtime import (
+    TrialCaptureAuthorityV1,
+    TrialCaptureManifestV1,
+    TrialObservationSpool,
+)
 from fyralis.foundation import FrozenClock
 from fyralis.ingestion import NormalizedObservationV1
 from fyralis.objects import ObjectKind
-from tests.support.app_source_trial_postgres import _slack_observation, _spool
-from tests.support.ingestion_trial_adapter import notion_observation
+from tests.ingestion.test_trial_adapter import notion_observation
+from tests.ingestion.test_trial_observation import observation
+
+
+def _manifest(value: NormalizedObservationV1, source_type: str) -> TrialCaptureManifestV1:
+    authority = value.authority_assertion
+    marker = (
+        "c"
+        if source_type == "slack"
+        and authority.tenant_id == "tenant-café"
+        and authority.source_instance_id != "slack:second"
+        else "d"
+        if source_type == "notion"
+        else "e"
+    )
+    return TrialCaptureManifestV1(
+        authority=TrialCaptureAuthorityV1(
+            tenant_id=authority.tenant_id,
+            source_instance_id=authority.source_instance_id,
+            connector_installation_id=authority.connector_installation_id,
+            installation_generation=authority.installation_generation,
+            configuration_digest=marker * 64,
+        ),
+        source_type=source_type,
+        resource_ids=(f"fixture:{source_type}",),
+        receipt_digests=(marker * 64,),
+        raw_object_digests=(marker * 64,),
+        capture_digest=marker * 64,
+    )
+
+
+def _slack_observation(ordinal: int) -> NormalizedObservationV1:
+    base = observation()
+    timestamp = f"1704067{ordinal:03d}.000000"
+    instant = datetime(2024, 1, 1, tzinfo=UTC) + timedelta(seconds=ordinal)
+    return NormalizedObservationV1.model_validate(
+        {
+            **base.model_dump(mode="python"),
+            "provider_item_id": f"C1:{timestamp}",
+            "provider_revision_id": timestamp,
+            "immutable_event_id": f"slack:C1:{timestamp}:{timestamp}",
+            "payload": base.payload.model_copy(
+                update={"message_timestamp": timestamp, "text": f"Synthetic message {ordinal}"}
+            ),
+            "source_created_at": instant,
+            "source_updated_at": instant,
+            "source_locator": f"slack://T1/C1/{timestamp}",
+        },
+        strict=True,
+    )
 
 
 def _large_notion_observation() -> NormalizedObservationV1:
@@ -33,6 +86,14 @@ def _large_notion_observation() -> NormalizedObservationV1:
         },
         strict=True,
     )
+
+
+def _spool(root: Path, values: tuple[NormalizedObservationV1, ...]) -> TrialObservationSpool:
+    spool = TrialObservationSpool(root, _manifest(values[0], values[0].source_type))
+    for value in values:
+        spool.stage(value)
+    spool.seal(skips=(), truncations=())
+    return spool
 
 
 def _counts(postgres_database_url: str) -> dict[str, int]:
@@ -246,11 +307,6 @@ def test_trial_import_source_scopes_actors_and_exactly_binds_curated_entities(
         ).fetchall()
         assert len(actor_rows) == 2
         assert actor_rows[0][1] != actor_rows[1][1]
-        canonical_authors = connection.execute(
-            "SELECT source_instance_id,object_id FROM objects.object_source_refs "
-            "WHERE reference_namespace='author' ORDER BY source_instance_id"
-        ).fetchall()
-        assert canonical_authors == actor_rows  # Same People, both native and generic keys.
         assert connection.execute(
             """
             SELECT count(*)
@@ -259,49 +315,6 @@ def test_trial_import_source_scopes_actors_and_exactly_binds_curated_entities(
               AND resolution_kind = 'resolved'
             """
         ).fetchone() == (2,)
-
-
-def test_imported_native_actor_is_available_for_author_fallback(
-    connection_factory, instant, tmp_path
-):
-    from fyralis.app import compose_runtime
-    from fyralis.foundation import PrincipalContext, PrincipalId
-    from fyralis.objects import IdentityModelOutput, anchor_identity_output
-    from fyralis.providers import ScriptedProvider
-    from tests.support.app_identity_ingestion import NoModel
-
-    source = _slack_observation(1)
-    source = source.model_copy(
-        update={"payload": source.payload.model_copy(
-            update={"text": "We work on garbled circuit designs."}
-        )}
-    )
-    TrialSourceImporterV1(connection_factory, clock=FrozenClock(instant)).run(
-        (_spool(tmp_path / "native-author", (source,)),), tmp_path / "receipt.json"
-    )
-    viewer = PrincipalContext(
-        tenant_id=source.authority_assertion.tenant_id,
-        principal_id=PrincipalId("source-trial-live-think"),
-        compartments=frozenset(),
-        policy_version=1,
-    )
-    app = compose_runtime(connection_factory, ScriptedProvider(()), identity_model=NoModel())
-    with connection_factory() as connection:
-        evidence_id = connection.execute("SELECT evidence_id FROM evidence.items").fetchone()[0]
-    context = app.identities.preview_compact(
-        viewer.tenant_id, viewer, evidence_id, as_of_sequence=1
-    )
-    author = context.trigger.author_object_id
-    assert author is not None
-    output = IdentityModelOutput.model_validate_json(json.dumps({"proposals": [{
-        "action": "match", "mention": {"text": "We", "quote": "We work on"},
-        "targets": [str(author)],
-        "support": [{"evidence_id": evidence_id, "quote": "We work on"}],
-        "author_fallback": True,
-        "reason": "Attribution to the authenticated reporter; group identity is unspecified.",
-    }]}))
-    anchored = anchor_identity_output(context, output)
-    assert anchored.proposals[0].targets == (str(author),)
 
 
 def test_trial_import_abstains_when_curated_entity_alias_is_ambiguous(

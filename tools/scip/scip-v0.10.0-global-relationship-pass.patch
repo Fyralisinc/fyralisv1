@@ -1,0 +1,62 @@
+diff --git a/cmd/scip/lint.go b/cmd/scip/lint.go
+index 1f246e5..49da22e 100644
+--- a/cmd/scip/lint.go
++++ b/cmd/scip/lint.go
+@@ -68,15 +68,23 @@ func lintMainPure(scipIndex *scip.Index) errorSet {
+ 		}
+ 	}
+ 
+-	for path, doc := range docMap {
++	paths := make([]string, 0, len(docMap))
++	for path := range docMap {
++		paths = append(paths, path)
++	}
++	sort.Strings(paths)
++	for _, path := range paths {
++		doc := docMap[path]
+ 		for _, sym := range doc.Symbols {
+ 			if err := symTable.addFileForSymbol(sym.Symbol, path); err != nil {
+ 				errs.Add(err)
+ 			}
+ 		}
++	}
++	for _, path := range paths {
++		doc := docMap[path]
+ 		for _, sym := range doc.Symbols {
+ 			for _, rel := range sym.Relationships {
+-				// This has to run in a second pass so that all symbols are first populated.
+ 				if err := symTable.addRelationship(sym.Symbol, path, rel); err != nil {
+ 					errs.Add(err)
+ 				}
+diff --git a/cmd/scip/lint_test.go b/cmd/scip/lint_test.go
+index df1e3ba..82143f5 100644
+--- a/cmd/scip/lint_test.go
++++ b/cmd/scip/lint_test.go
+@@ -210,6 +210,27 @@ func TestErrors(t *testing.T) {
+ 	}
+ }
+ 
++func TestCrossDocumentRelationshipOrderIndependent(t *testing.T) {
++	SkipLintSymbolParseTest = true
++	owner := &scip.Document{
++		RelativePath: "owner.go",
++		Symbols:      []*scip.SymbolInformation{parseSymbolInfo("owner~target#i")},
++	}
++	target := &scip.Document{
++		RelativePath: "target.go",
++		Symbols:      []*scip.SymbolInformation{parseSymbolInfo("target")},
++	}
++
++	for iteration := 0; iteration < 256; iteration++ {
++		orders := [][]*scip.Document{{owner, target}, {target, owner}}
++		for _, documents := range orders {
++			if errors := lintMainPure(&scip.Index{Documents: documents}); len(errors.data) != 0 {
++				t.Fatalf("cross-document relationship depends on document order: %s", errors)
++			}
++		}
++	}
++}
++
+ func errorMessages(e errorSet) set[string] {
+ 	out := newSet[string]()
+ 	for _, e := range e.data {

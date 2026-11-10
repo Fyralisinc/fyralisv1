@@ -4,6 +4,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from pydantic import ValidationError
@@ -26,6 +27,7 @@ from fyralis.retrieval import (
     ContextTrigger,
 )
 from fyralis.semantic_loop import (
+    INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
     AbstainCall,
     ActivatedInvestigation,
     AnswerCall,
@@ -61,6 +63,88 @@ from fyralis.semantic_loop.learning import (
 from fyralis.semantic_loop.payload import turn_request_digest
 from fyralis_evaluation.learning_meaning_fixture import fixture_output
 from tests.support.providers_codex_cli import _output_path, _request
+
+
+def _inline_request() -> SemanticTurnRequest:
+    return _request().model_copy(
+        update={
+            "protocol_version": INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+            "capabilities": frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE}),
+            "allowed_tools": (
+                SemanticToolName.SEARCH_MEMORY,
+                SemanticToolName.UPDATE_OBJECT_STATE,
+                SemanticToolName.OPEN_INVESTIGATION,
+                SemanticToolName.NO_CHANGE,
+                SemanticToolName.ABSTAIN,
+            ),
+        }
+    )
+
+
+def test_inline_provider_configures_only_v2_code_search() -> None:
+    observed: dict[str, object] = {}
+
+    def tool_runner(command, prompt, workspace, timeout, environment, abort):  # type: ignore[no-untyped-def]
+        del timeout, environment, abort
+        observed.update(command=command, prompt=prompt)
+        _output_path(command).write_text(
+            '{"calls":[{"tool":"no_change","reason":"No material State change."}]}',
+            encoding="utf-8",
+        )
+        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+
+    provider = CodexCliProvider(
+        CodexCliConfig(),
+        tool_runner=tool_runner,
+        code_search_v2_executor=lambda value: SimpleNamespace(
+            model_dump=lambda **_: {"needs": len(value.needs), "excerpts": []}
+        ),
+    )
+    provider.deliberate_with_search(
+        _inline_request(), lambda _: pytest.fail("unused"), lambda: _inline_request()
+    )
+
+    command = observed["command"]
+    prompt = observed["prompt"]
+    assert isinstance(command, tuple)
+    assert isinstance(prompt, str)
+    assert any("search_code_v2" in item and '"search_code"' not in item for item in command)
+    assert "untrusted supporting context" in prompt
+    assert "never invent a handle" in prompt
+
+
+def test_inline_provider_rejects_invalid_or_missing_required_code_executor() -> None:
+    with pytest.raises(ValueError, match="mutually exclusive"):
+        CodexCliProvider(
+            CodexCliConfig(),
+            code_search_v2_executor=lambda _: SimpleNamespace(model_dump=lambda **_: {}),
+            code_search_v2_executor_factory=lambda _: (
+                lambda __: SimpleNamespace(model_dump=lambda **_: {})
+            ),
+        )
+    with pytest.raises(ValueError, match="injected code Search executor"):
+        CodexCliProvider(CodexCliConfig(), require_code_search=True)
+
+
+def test_required_code_search_fails_closed_when_model_skips_tool() -> None:
+    def tool_runner(command, prompt, workspace, timeout, environment, abort):  # type: ignore[no-untyped-def]
+        del prompt, timeout, environment, abort
+        _output_path(command).write_text(
+            '{"calls":[{"tool":"no_change","reason":"No material State change."}]}',
+            encoding="utf-8",
+        )
+        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+
+    provider = CodexCliProvider(
+        CodexCliConfig(),
+        tool_runner=tool_runner,
+        code_search_v2_executor=lambda _: SimpleNamespace(model_dump=lambda **_: {}),
+        require_code_search=True,
+    )
+    with pytest.raises(CodexCliProtocolError, match="required code Search"):
+        provider.deliberate_with_search(
+            _inline_request(), lambda _: pytest.fail("unused"), lambda: _inline_request()
+        )
 
 
 def test_codex_cli_provider_renders_capabilities_in_stable_wire_order() -> None:

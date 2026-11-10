@@ -1,0 +1,9 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "color/background/default = #FFFFFF\nspace/stack/medium = 16px"
+    }
+  ],
+  "isError": false
+}

@@ -30,8 +30,8 @@ export function GoalImpactLinks({
       {open && (
         <div>
           <p className="feed-coverage">
-            These completion checks use this exact State version and cite all
-            its originals. This does not by itself mean progress changed.
+            These completion checks cite this version of the update. The link
+            alone does not establish progress.
           </p>
           {impacts.slice(0, limit).map((impact) => (
             <section key={impact.goal_id}>

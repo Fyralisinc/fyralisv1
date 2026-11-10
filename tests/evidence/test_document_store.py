@@ -94,6 +94,7 @@ def _occurrence(
     predecessor: str | None = None,
     entitlement: DocumentEntitlement | None = None,
     deleted: bool = False,
+    attributes: tuple[tuple[str, str], ...] = (),
 ) -> DocumentOccurrence:
     return DocumentOccurrence(
         tenant_id=tenant,
@@ -111,6 +112,7 @@ def _occurrence(
         is_deleted=deleted,
         raw_content_digest=_digest(revision + "-raw"),
         blocks=blocks,
+        attributes=attributes,
     )
 
 
@@ -425,6 +427,15 @@ def test_document_occurrence_contract_and_store_require_total_revision_order(
         ledger.append_document_revision(normalize_document(unchecked), "doc-without-order")
 
 
+@pytest.mark.parametrize("attributes", [((" ", "value"),), (("key", " "),)])
+def test_document_occurrence_rejects_blank_lineage_attributes(
+    tenant: TenantId,
+    attributes: tuple[tuple[str, str], ...],
+) -> None:
+    with pytest.raises(ValidationError, match="document attributes cannot be blank"):
+        _occurrence(tenant, _first_blocks(), revision="r1", attributes=attributes)
+
+
 def test_document_revision_order_must_strictly_increase(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     instant: datetime,
@@ -459,6 +470,7 @@ def test_document_revision_order_must_strictly_increase(
     (
         "after_document_catalog_increment",
         "after_document_revision_insert",
+        "after_document_revision_attributes",
         "after_document_evidence_sequence",
         "after_document_evidence_insert",
         "after_document_manifest_insert",
@@ -485,10 +497,133 @@ def test_document_write_faults_leave_no_partial_revision(
         assert connection.execute(
             "SELECT count(*) FROM evidence.document_revisions"
         ).fetchone() == (0,)
+        assert connection.execute(
+            "SELECT count(*) FROM evidence.document_revision_attributes"
+        ).fetchone() == (0,)
         assert connection.execute("SELECT count(*) FROM evidence.document_heads").fetchone() == (0,)
         assert connection.execute(
             "SELECT count(*) FROM evidence.document_route_outbox"
         ).fetchone() == (0,)
+
+
+def test_current_document_attribute_lineage_is_atomic_and_tracks_the_head(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    postgres_database_url: str,
+    instant: datetime,
+    tenant: TenantId,
+) -> None:
+    ledger = _ledger(connection_factory, instant, tenant)
+    first = normalize_document(
+        _occurrence(
+            tenant,
+            _first_blocks(),
+            revision="r1",
+            attributes=(("provider_parent", "scope-a"),),
+        )
+    )
+    ledger.append_document_revision(first, "doc-r1")
+    other_tenant = TenantId("tenant-other")
+    other_ledger = _ledger(connection_factory, instant, other_tenant)
+    other_ledger.append_document_revision(
+        normalize_document(
+            _occurrence(
+                other_tenant,
+                _first_blocks(),
+                revision="r1",
+                attributes=(("provider_parent", "scope-a"),),
+            )
+        ),
+        "other-doc-r1",
+    )
+
+    assert ledger.current_document_keys_by_attribute(
+        tenant,
+        SourceInstanceId("docs"),
+        "provider_parent",
+        "scope-a",
+    ) == ("operating-plan",)
+    assert other_ledger.current_document_keys_by_attribute(
+        other_tenant,
+        SourceInstanceId("docs"),
+        "provider_parent",
+        "scope-a",
+    ) == ("operating-plan",)
+    with pytest.raises(ValueError, match="attribute_key cannot be blank"):
+        ledger.current_document_keys_by_attribute(tenant, SourceInstanceId("docs"), " ", "scope-a")
+    with pytest.raises(ValueError, match="attribute_value cannot be blank"):
+        ledger.current_document_keys_by_attribute(
+            tenant, SourceInstanceId("docs"), "provider_parent", " "
+        )
+
+    first_manifest = ledger.document_manifest(
+        tenant,
+        SourceInstanceId("docs"),
+        "operating-plan",
+        _principal(tenant),
+    )
+    assert first_manifest is not None
+    second = normalize_document(
+        _occurrence(
+            tenant,
+            _first_blocks(),
+            revision="r2",
+            predecessor="r1",
+            attributes=(("provider_parent", "scope-b"),),
+        ),
+        prior_sections=_prior(first_manifest),
+    )
+    ledger.append_document_revision(second, "doc-r2")
+
+    assert (
+        ledger.current_document_keys_by_attribute(
+            tenant,
+            SourceInstanceId("docs"),
+            "provider_parent",
+            "scope-a",
+        )
+        == ()
+    )
+    assert ledger.current_document_keys_by_attribute(
+        tenant,
+        SourceInstanceId("docs"),
+        "provider_parent",
+        "scope-b",
+    ) == ("operating-plan",)
+    skipped = ledger.append_document_entitlement_if_current_attribute(
+        tenant,
+        SourceInstanceId("docs"),
+        "operating-plan",
+        _entitlement(
+            capability=EntitlementCapability.UNAVAILABLE,
+            observed_at=datetime(2026, 8, 12, 0, 2, tzinfo=UTC),
+        ),
+        "stale-scope-a-restriction",
+        attribute_key="provider_parent",
+        attribute_value="scope-a",
+    )
+    assert skipped is None
+    assert (
+        ledger.document_manifest(
+            tenant,
+            SourceInstanceId("docs"),
+            "operating-plan",
+            _principal(tenant),
+        )
+        is not None
+    )
+    with psycopg.connect(postgres_database_url) as connection:
+        assert connection.execute(
+            """
+            SELECT revision_key, attribute_key, attribute_value
+            FROM evidence.document_revision_attributes
+            WHERE tenant_id = %s
+            ORDER BY revision_key, attribute_key
+            """,
+            (str(tenant),),
+        ).fetchall() == [
+            ("r1", "provider_parent", "scope-a"),
+            ("r2", "provider_parent", "scope-b"),
+        ]
 
 
 def test_permission_tightening_immediately_hides_document_evidence(

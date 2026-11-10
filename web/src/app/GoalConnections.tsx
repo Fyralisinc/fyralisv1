@@ -1,5 +1,6 @@
 import type { GoalSummary, GraphSnapshot, PersonalGoals } from "../model";
 import { goalTitle } from "./goalPresentation";
+import { ForwardIcon } from "./GoalVisuals";
 
 export function GoalConnections({
   goal,
@@ -8,6 +9,7 @@ export function GoalConnections({
   personal,
   onOpenGoal,
   onOpenSource,
+  mode = "all",
 }: {
   goal: GoalSummary;
   goals: GoalSummary[];
@@ -15,6 +17,7 @@ export function GoalConnections({
   personal?: PersonalGoals;
   onOpenGoal: (id: string) => void;
   onOpenSource: (id: string) => void;
+  mode?: "all" | "purpose" | "related";
 }) {
   const links =
     graph?.relations.filter(
@@ -32,10 +35,29 @@ export function GoalConnections({
           (card) => card.goal_version_id === goal.version_id,
         )
       : undefined;
-  if (!links.length && !item) return null;
+  const visibleLinks = links.filter(
+    (link) =>
+      mode === "all" ||
+      (mode === "purpose"
+        ? link.child_goal_id === goal.goal_id
+        : link.parent_goal_id === goal.goal_id),
+  );
+  if (!visibleLinks.length && (!item || mode === "related")) return null;
   return (
-    <section className="goal-connections" aria-label="Goal connections">
-      {item && (
+    <section
+      className={
+        mode === "purpose"
+          ? "goal-connections goal-purpose"
+          : "goal-connections"
+      }
+      aria-label={
+        mode === "purpose" ? "Why this goal matters" : "Goal connections"
+      }
+    >
+      {mode === "purpose" && saved?.priority_reason && (
+        <p>{saved.priority_reason}</p>
+      )}
+      {item && mode !== "related" && (
         <details>
           <summary>Why this matters to you</summary>
           {saved ? (
@@ -72,10 +94,10 @@ export function GoalConnections({
           )}
         </details>
       )}
-      {links.length > 0 && (
+      {visibleLinks.length > 0 && (
         <>
-          <h3>Related goals</h3>
-          {links.map((link) => {
+          {mode !== "purpose" && <h2>Related goals</h2>}
+          {visibleLinks.map((link) => {
             const child = link.parent_goal_id === goal.goal_id;
             const id = child ? link.child_goal_id : link.parent_goal_id;
             const related = goals.find((item) => item.goal_id === id);
@@ -94,9 +116,10 @@ export function GoalConnections({
                     : link.relation_type === "required_for"
                       ? "Required for"
                       : "Contributes to"}
-                </small>
+                </small>{" "}
                 <strong>{goalTitle(related)}</strong>
-                <span>{link.rationale}</span>
+                {mode !== "purpose" && <span>{link.rationale}</span>}
+                <ForwardIcon />
               </button>
             );
           })}

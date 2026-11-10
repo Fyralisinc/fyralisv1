@@ -13,7 +13,13 @@ export type DraftRecovery = {
     | "ask"
     | "goal-conversation"
     | "work"
-    | "workflow";
+    | "work-hub"
+    | "request"
+    | "workflow"
+    | "follow-up";
+  conditionId?: string;
+  interventionIndex?: number;
+  assessmentId?: string;
   versionId?: string;
 };
 export type PrivateDraftEntry = {

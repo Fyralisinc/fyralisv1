@@ -1,10 +1,12 @@
 import asyncio
+import hashlib
 import json
 import os
 import sys
 import time
 import urllib.error
 import urllib.request
+from contextlib import suppress
 from types import SimpleNamespace
 
 import httpx2
@@ -20,6 +22,7 @@ from fyralis.providers.learning_wire import (
     learning_publication_review_schema,
 )
 from fyralis.semantic_loop import InlineSearchQuestions, SemanticHostDefect
+from fyralis.semantic_loop import InlineCodeSearchToolRequestV2, InlineSearchQuestions
 
 
 def _callback(calls: list[InlineSearchQuestions]):
@@ -70,6 +73,105 @@ def test_private_mcp_exposes_only_search_and_stays_alive_between_calls() -> None
         ("What evidence establishes the owner?",),
     ]
     assert [item.breadth for item in calls] == ["focused", "focused"]
+
+
+def test_private_mcp_exposes_evidence_scoped_v2_code_search_without_v1() -> None:
+    requests: list[InlineCodeSearchToolRequestV2] = []
+    receipts: list[dict[str, object]] = []
+    source_text = "private source must not enter the receipt"
+
+    def execute(value: InlineCodeSearchToolRequestV2) -> object:
+        requests.append(value)
+        return SimpleNamespace(
+            model_dump=lambda **_: {
+                "schema_version": "github-effective-code-context-v2",
+                "repository_ids_searched": [501],
+                "needs": [
+                    {
+                        "need_ordinal": 1,
+                        "question": "What changed in retry handling?",
+                        "evidence_count": 1,
+                        "snapshot_kind": "pull_request_head_overlay",
+                        "pull_number": 94,
+                        "unmerged": True,
+                        "excerpt_count": 1,
+                        "truncated": False,
+                        "unavailable_reason": None,
+                    }
+                ],
+                "excerpts": [
+                    {
+                        "provider_repository_id": 501,
+                        "repository_commit_sha": "a" * 40,
+                        "code_generation_id": "gix_v1_" + "b" * 64,
+                        "path": "src/retry.py",
+                        "start_line": 10,
+                        "end_line": 18,
+                        "content_digest": hashlib.sha256(source_text.encode()).hexdigest(),
+                        "text": source_text,
+                        "matched_question_ordinals": [1],
+                    }
+                ],
+                "total_excerpt_characters": len(source_text),
+                "request_digest": "d" * 64,
+                "result_digest": "e" * 64,
+            }
+        )
+
+    with CodexSearchMcpServer(
+        _callback([]),  # type: ignore[arg-type]
+        execute_code_search_v2=execute,  # type: ignore[arg-type]
+        code_receipt_sink=receipts.append,
+        event_context={"semantic_run_id": "run-2", "provider_attempt_number": 3},
+    ) as server:
+
+        async def invoke() -> None:
+            async with (
+                httpx2.AsyncClient(headers={"Authorization": f"Bearer {server.token}"}) as client,
+                streamable_http_client(server.url, http_client=client) as streams,
+                ClientSession(*streams) as session,
+            ):
+                await session.initialize()
+                tools = await session.list_tools()
+                assert [item.name for item in tools.tools] == [
+                    "search_memory",
+                    "search_code_v2",
+                ]
+                result = await session.call_tool(
+                    "search_code_v2",
+                    {
+                        "needs": [
+                            {
+                                "question": "What changed in retry handling?",
+                                "evidence_handles": ["ev-pr-94"],
+                            }
+                        ]
+                    },
+                )
+                assert not result.is_error
+                rejected = await session.call_tool(
+                    "search_code_v2",
+                    {
+                        "needs": [
+                            {
+                                "question": "unsafe",
+                                "evidence_handles": ["ev-pr-94"],
+                            }
+                        ],
+                        "repository_id": 999,
+                    },
+                )
+                assert rejected.is_error
+
+        asyncio.run(invoke())
+
+    assert requests[0].needs[0].evidence_handles == ("ev-pr-94",)
+    assert receipts[0]["code_tool_version"] == "search_code_v2"
+    assert receipts[0]["code_excerpt_count"] == 1
+    rendered = json.dumps(receipts)
+    assert "ev-pr-94" not in rendered
+    assert "What changed in retry handling?" not in rendered
+    assert source_text not in rendered
 
 
 def test_search_breadth_defaults_focused_and_can_expand_the_same_question() -> None:
@@ -620,11 +722,8 @@ def test_provider_timeout_drains_active_mcp_callback_before_recovery() -> None:
             await session.call_tool("search_memory", {"questions": ["Inspect the original"]})
 
     def client():
-        try:
+        with suppress(BaseException):
             asyncio.run(invoke())
-        except BaseException:
-            # The provider transport has gone away; the host callback must still settle.
-            pass
 
     thread = Thread(target=client, daemon=True)
     thread.start()

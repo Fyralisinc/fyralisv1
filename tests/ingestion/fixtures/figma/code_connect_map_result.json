@@ -1,0 +1,9 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "PrimaryButton -> src/components/PrimaryButton.tsx (React)"
+    }
+  ],
+  "isError": false
+}

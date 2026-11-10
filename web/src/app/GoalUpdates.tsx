@@ -236,21 +236,34 @@ export function GoalUpdates({
                     : "Goal update"}
                 </span>
                 <time dateTime={item.date}>
-                  Recorded {briefDate(item.date)}
+                  Added to Fyralis {briefDate(item.date)}
                 </time>
                 {item.unread && <span className="feed-unread">Unread</span>}
                 {Boolean(item.history?.length) && (
                   <span>{item.history!.length + 1} recorded updates</span>
                 )}
               </div>
-              <h3>{item.headline}</h3>
-              <p className="feed-body">{excerpt}</p>
-              {(excerpt !== item.body ||
+              <h2>
+                {item.kind === "company" &&
+                !item.body.startsWith("Authenticated local execution of ")
+                  ? recordExcerpt(item.body, 120)
+                  : item.headline}
+              </h2>
+              {item.kind === "company" &&
+              !item.body.startsWith("Authenticated local execution of ") ? (
+                <p className="feed-subject">{item.headline}</p>
+              ) : item.kind !== "company" ? (
+                <p className="feed-body">{excerpt}</p>
+              ) : null}
+              {(item.kind === "company" ||
+                excerpt !== item.body ||
                 item.previous ||
                 Boolean(item.history?.length)) && (
                 <details className="feed-details">
                   <summary>Read full update</summary>
-                  {excerpt !== item.body && <p>{item.body}</p>}
+                  {(item.kind === "company" || excerpt !== item.body) && (
+                    <p>{item.body}</p>
+                  )}
                   {item.previous && (
                     <div>
                       <small>Previously recorded</small>

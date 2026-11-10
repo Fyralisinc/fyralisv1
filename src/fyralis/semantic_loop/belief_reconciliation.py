@@ -650,6 +650,8 @@ class ReconciliationSemanticModel:
         validate_proposal: Callable[[SemanticTurnResponse], tuple[str, ...]] | None = None,
     ) -> SemanticTurnResponse:
         if not self.supports_inline_search(request):
+            if _is_reconciliation_turn(request):
+                raise SemanticModelPreflightError("reconciliation_inline_search_unsupported")
             raise SemanticModelPreflightError("inline_search_provider_unsupported")
         if not _is_reconciliation_turn(request):
             assert isinstance(self._fallback, InlineSearchCapableModel)

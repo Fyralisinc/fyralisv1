@@ -1,0 +1,1 @@
+{"apiVersion":"folder.grafana.app/v1","items":[{"apiVersion":"folder.grafana.app/v1","kind":"Folder","metadata":{"name":"folder-platform","namespace":"default"},"spec":{"title":"Platform"}}],"kind":"FolderList","metadata":{}}

@@ -20,13 +20,13 @@ from fyralis.connectors.runtime import (
     TrialFileCustody,
 )
 
-from .captured_json import captured_json
 from .errors import JiraAcquisitionError
 from .types import (
+    JiraAuthModeV1,
     JiraCloudCaptureLimitsV1,
     JiraCloudCaptureSummaryV1,
     JiraCloudTrialInstallationConfigV1,
-    validate_jira_cloud_discovery_base_url,
+    jira_cloud_http_route,
 )
 
 
@@ -35,7 +35,7 @@ def jira_trial_configuration_digest_v1(
     limits: JiraCloudCaptureLimitsV1,
 ) -> str:
     basis = {
-        "account_email": configuration.account_email,
+        "auth_mode": configuration.auth_mode,
         "allowed_project_ids": sorted(configuration.allowed_project_ids),
         "expected_account_id": configuration.expected_account_id,
         "http_limits": configuration.http_limits.model_dump(mode="json"),
@@ -45,6 +45,24 @@ def jira_trial_configuration_digest_v1(
     return hashlib.sha256(
         json.dumps(basis, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
+
+
+def _json(raw: bytes, label: str) -> dict[str, object]:
+    def reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate field")
+            result[key] = value
+        return result
+
+    try:
+        value = json.loads(raw, object_pairs_hook=reject_duplicates)
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
+        raise JiraAcquisitionError(f"captured Jira {label} is malformed") from error
+    if type(value) is not dict:
+        raise JiraAcquisitionError(f"captured Jira {label} is malformed")
+    return value
 
 
 def _list(value: object, label: str) -> list[object]:
@@ -86,31 +104,47 @@ class JiraCloudCaptureClientV1:
     ) -> None:
         self._configuration = configuration
         self._limits = limits or JiraCloudCaptureLimitsV1()
-        base_url = provider_free_base_url or configuration.site_url
-        validate_jira_cloud_discovery_base_url(base_url, site_url=configuration.site_url)
-        token = credential.secret.get_secret_value()
-        basic = base64.b64encode(f"{configuration.account_email}:{token}".encode()).decode()
+        base_url = provider_free_base_url or (
+            f"https://api.atlassian.com/ex/jira/{configuration.cloud_id}"
+            if configuration.auth_mode is JiraAuthModeV1.OAUTH_BEARER
+            else configuration.site_url
+        )
+        http_origin, self._path_prefix = jira_cloud_http_route(
+            base_url,
+            site_url=configuration.site_url,
+            cloud_id=configuration.cloud_id,
+        )
         kwargs: dict[str, Any] = {}
         if sleep is not None:
             kwargs["sleep"] = sleep
+        runtime_credential = credential
+        authorization_scheme = "Bearer"
+        if configuration.auth_mode is JiraAuthModeV1.BASIC_API_TOKEN:
+            if configuration.account_email is None:
+                raise ValueError("Jira Basic compatibility mode requires an account email")
+            token = base64.b64encode(
+                f"{configuration.account_email}:{credential.secret.get_secret_value()}".encode()
+            ).decode()
+            runtime_credential = SourceRuntimeCredentialV1(secret=SecretStr(token))
+            authorization_scheme = "Basic"
         self._http = SourceHttpClient(
-            base_url=base_url,
-            credential=SourceRuntimeCredentialV1(secret=SecretStr(basic)),
+            base_url=http_origin,
+            credential=runtime_credential,
             limits=configuration.http_limits,
-            authorization_scheme="Basic",
+            authorization_scheme=authorization_scheme,
             request_budget=self._limits.max_requests,
             **kwargs,
         )
 
     def _get(self, path: str, query: Mapping[str, str | int] | None = None) -> SourceJsonResponseV1:
         try:
-            return self._http.get(path, query=query)
+            return self._http.get(f"{self._path_prefix}{path}", query=query)
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise JiraAcquisitionError(str(error)) from error
 
     def _post(self, path: str, payload: Mapping[str, object]) -> SourceJsonResponseV1:
         try:
-            return self._http.post_json(path, payload)
+            return self._http.post_json(f"{self._path_prefix}{path}", payload)
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise JiraAcquisitionError(str(error)) from error
 
@@ -125,11 +159,36 @@ class JiraCloudCaptureClientV1:
             ),
         )
 
+    def probe_disabled_selection(self, *, item_limit: int) -> int:
+        """Verify authority and read one bounded issue page without custody or activation."""
+
+        if self._configuration.enabled:
+            raise JiraAcquisitionError("Jira onboarding probe requires a disabled installation")
+        if type(item_limit) is not int or not 1 <= item_limit <= 100:
+            raise ValueError("Jira onboarding probe item limit is invalid")
+        identity = self._get("/rest/api/3/myself").payload
+        account_id = _string(identity.get("accountId"), "account identity")
+        if account_id != self._configuration.expected_account_id:
+            raise JiraAcquisitionError("Jira provider principal does not match authority")
+        project_id = min(self._configuration.allowed_project_ids, key=int)
+        response = self._post(
+            "/rest/api/3/search/jql",
+            {
+                "fields": ["id"],
+                "jql": f"project = {project_id} ORDER BY id ASC",
+                "maxResults": item_limit,
+            },
+        )
+        issues = _list(response.payload.get("issues"), "issues")
+        if len(issues) > item_limit or any(type(item) is not dict for item in issues):
+            raise JiraAcquisitionError("Jira returned malformed bounded issue page")
+        return len(issues)
+
     def _stored_issue_pages(
         self, custody: TrialFileCustody, resource_id: str
     ) -> Iterator[dict[str, object]]:
         for _, raw in custody.iter_resource_pages("jira", resource_id):
-            yield captured_json(raw, "issue page")
+            yield _json(raw, "issue page")
 
     def _stored_summary(self, custody: TrialFileCustody) -> JiraCloudCaptureSummaryV1:
         manifest = custody.verify_sealed()
@@ -141,14 +200,12 @@ class JiraCloudCaptureClientV1:
             if resource_id.startswith("issues:"):
                 issue_pages += len(pages)
                 for _, raw in pages:
-                    for item in _list(captured_json(raw, "issue page").get("issues"), "issues"):
+                    for item in _list(_json(raw, "issue page").get("issues"), "issues"):
                         issue_ids.add(_identifier(_object(item, "issue").get("id"), "issue ID"))
             elif resource_id.startswith("comments:"):
                 comment_pages += len(pages)
                 for _, raw in pages:
-                    for item in _list(
-                        captured_json(raw, "comment page").get("comments"), "comments"
-                    ):
+                    for item in _list(_json(raw, "comment page").get("comments"), "comments"):
                         comment_ids.add(
                             _identifier(_object(item, "comment").get("id"), "comment ID")
                         )
@@ -328,9 +385,7 @@ class JiraCloudCaptureClientV1:
             resource_id = f"comments:{issue_id}"
             resources.append(resource_id)
             for _, raw in custody.iter_resource_pages("jira", resource_id):
-                comment_count += len(
-                    _list(captured_json(raw, "comment page").get("comments"), "comments")
-                )
+                comment_count += len(_list(_json(raw, "comment page").get("comments"), "comments"))
             if comment_count > self._limits.max_comments:
                 raise JiraAcquisitionError("Jira comment bound exceeded")
         custody.seal("jira", tuple(resources))

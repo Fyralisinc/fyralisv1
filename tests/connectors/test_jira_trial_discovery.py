@@ -14,7 +14,8 @@ from fyralis.connectors import (
     SourceRuntimeCredentialV1,
 )
 from fyralis.connectors.jira import JiraAcquisitionError
-from tests.support.connectors_source_http import mock_source
+from fyralis.connectors.jira.types import jira_cloud_http_route
+from tests.connectors.test_source_http import mock_source
 
 
 def test_jira_cloud_discovery_verifies_user_and_paginates_visible_projects() -> None:
@@ -84,6 +85,14 @@ def test_jira_cloud_discovery_verifies_user_and_paginates_visible_projects() -> 
     assert [item.project_id for item in result.projects] == ["10001", "10002", "10003"]
     assert token not in result.model_dump_json()
     assert "owner@example.invalid" not in result.model_dump_json()
+
+
+def test_jira_oauth_gateway_is_split_into_strict_origin_and_cloud_path() -> None:
+    assert jira_cloud_http_route(
+        "https://api.atlassian.com/ex/jira/cloud-123",
+        site_url="https://synthetic.atlassian.net",
+        cloud_id="cloud-123",
+    ) == ("https://api.atlassian.com", "/ex/jira/cloud-123")
 
 
 @pytest.mark.parametrize(

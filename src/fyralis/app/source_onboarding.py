@@ -1,4 +1,3 @@
-import hashlib
 import json
 import os
 import tempfile
@@ -15,6 +14,9 @@ from fyralis.connectors import (
     SlackInstallationConfigV1,
     SlackTrialLimitsV1,
     SourceHttpLimitsV1,
+)
+from fyralis.connectors import (
+    JiraAuthModeV1,
 )
 from fyralis.foundation import Contract, SourceInstanceId, TenantId
 
@@ -101,16 +103,11 @@ def build_jira_cloud_trial_configuration(
     source_instance_id: str,
     connector_installation_id: str,
     installation_generation: int,
-    account_email: str,
     credential_variable_name: str,
 ) -> JiraCloudTrialInstallationConfigV1:
     discovered = {item.project_id for item in inventory.projects}
     if not selected_project_ids or not selected_project_ids <= discovered:
         raise TrialOnboardingError("selected resource is outside Jira discovery")
-    if hashlib.sha256(account_email.encode("utf-8")).hexdigest() != (
-        inventory.account_email_digest
-    ):
-        raise TrialOnboardingError("Jira account email does not match discovery")
     return JiraCloudTrialInstallationConfigV1(
         tenant_id=TenantId(tenant_id),
         source_instance_id=SourceInstanceId(source_instance_id),
@@ -118,9 +115,12 @@ def build_jira_cloud_trial_configuration(
         installation_generation=installation_generation,
         enabled=False,
         site_url=inventory.site_url,
-        account_email=account_email,
+        cloud_id=inventory.cloud_id,
+        auth_mode=JiraAuthModeV1.OAUTH_BEARER,
         expected_account_id=inventory.account_id,
-        credential_reference=EnvironmentSecretReferenceV1(variable_name=credential_variable_name),
+        credential_reference=EnvironmentSecretReferenceV1(
+            variable_name=credential_variable_name
+        ),
         allowed_project_ids=selected_project_ids,
         http_limits=SourceHttpLimitsV1(),
     )

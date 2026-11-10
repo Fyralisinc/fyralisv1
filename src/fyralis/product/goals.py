@@ -2,8 +2,10 @@
 
 import asyncio
 import base64
+import hashlib
 import json
 from collections.abc import Awaitable, Callable, Mapping
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import suppress
 from typing import Any, Literal, Protocol
 from urllib.parse import parse_qs
@@ -13,9 +15,9 @@ from psycopg import Connection
 from pydantic import Field, SecretStr, ValidationError
 
 from fyralis.answering import (
-    GroundedAnswer,
     GoalNextDenied,
     GoalNextRun,
+    GroundedAnswer,
     PostgresGoalGapStore,
     PostgresGoalNextStore,
     QuestionRequest,
@@ -41,7 +43,15 @@ from fyralis.app import (
     unique_inputs,
 )
 from fyralis.evidence import EvidenceLedger
-from fyralis.foundation import Contract, EvidenceId, ObjectId, PrincipalContext, RunHandle, RunId
+from fyralis.foundation import (
+    Contract,
+    EvidenceId,
+    HandleKind,
+    ObjectId,
+    PrincipalContext,
+    RunHandle,
+    RunId,
+)
 from fyralis.product.artifacts import ProductArtifactHttpApp
 from fyralis.product.ask import ProductAskHttpApp
 from fyralis.product.availability import product_availability
@@ -49,9 +59,9 @@ from fyralis.product.changes import ProductChangeReader
 from fyralis.product.demonstrations import ProductDemonstrationHttpApp
 from fyralis.product.feedback import ProductFeedbackHttpApp
 from fyralis.product.goal_work import ProductGoalWorkHttpApp
-from fyralis.product.session import ProductBrowserSessionApp
+from fyralis.product.session import BrowserIdentity, ProductBrowserSessionApp
 from fyralis.product.work import ProductWorkHttpApp
-from fyralis.retrieval import PostgresRetrieval, RetrievalSnapshot
+from fyralis.retrieval import PostgresRetrieval, RetrievalSnapshot, make_run_handle
 from fyralis.semantic_loop import (
     GoalGraphSnapshot,
     GoalNextAction,
@@ -677,7 +687,11 @@ class ProductGoalService:
             raise GoalGapDenied("Goal is inaccessible")
         if (request.message_goal_version_id is not None
                 and request.message_goal_version_id != current.goal.version_id):
-            raise GoalGapDenied("Selected Goal version changed before reading its assessment")
+            # The message still refers to the founder's original version. Do not
+            # relabel it or attach a different version's saved assessment. Ordinary
+            # authorized Ask can answer; report admission separately returns the
+            # existing needs-review receipt for explicit correction.
+            return request
         records = []
         dependencies = list(request.goal_feedback_inputs)
         originals = list(request.context_evidence_ids)
@@ -1009,6 +1023,7 @@ class ProductGoalService:
                     goal.goal_id,
                     snapshot=snapshot,
                     publication_sequence=publication,
+                    include_connections=False,
                 ).current_gap
             except GoalGapDenied:
                 return False
@@ -1042,18 +1057,9 @@ class ProductGoalService:
         # participation. Candidate selection is not authorization; each current Gap is re-read.
         with self._connect() as connection:
             assessed = connection.execute(
-                """SELECT DISTINCT v.goal_id
-                   FROM semantic_runs.goal_gap_views v
-                   JOIN semantic_runs.goal_gap_assessments a
-                     ON a.tenant_id=v.tenant_id AND a.assessment_id=v.latest_assessment_id
-                   WHERE v.tenant_id=%s AND v.principal_digest=%s
-                     AND ((COALESCE(a.record->'released'->'receipt'->'inputs'->'object_ids',
-                                  '[]'::jsonb) ? %s
-                     AND EXISTS (
-                     SELECT 1 FROM jsonb_array_elements(
-                       a.record->'released'->'answer'->'goal_gap'->'conditions') c,
-                       jsonb_array_elements(COALESCE(c->'interventions','[]'::jsonb)) i
-                     )) OR EXISTS (
+                """WITH saved AS (
+                   SELECT v.goal_id, a.record,
+                     EXISTS (
                        SELECT 1 FROM evidence.items reply
                        WHERE reply.tenant_id=v.tenant_id
                          AND reply.source_instance_id IN (
@@ -1062,17 +1068,46 @@ class ProductGoalService:
                          AND reply.attributes @> jsonb_build_array(
                            jsonb_build_array('goal_id',v.goal_id),
                            jsonb_build_array('authenticated_principal_id',%s::text))
-                     ))
-                   ORDER BY v.goal_id""",
+                     ) AS contributed
+                   FROM semantic_runs.goal_gap_views v
+                   JOIN semantic_runs.goal_gap_assessments a
+                     ON a.tenant_id=v.tenant_id AND a.assessment_id=v.latest_assessment_id
+                   WHERE v.tenant_id=%s AND v.principal_digest=%s
+                   )
+                   SELECT goal_id, record->'released'->'receipt'->'inputs'->'exposure'->'snapshot',
+                     jsonb_path_query_array(record,
+                       '$.released.answer.goal_gap.conditions[*].interventions[*].person.token'),
+                     contributed
+                   FROM saved
+                   WHERE ((COALESCE(record->'released'->'receipt'->'inputs'->'object_ids',
+                                  '[]'::jsonb) ? %s
+                     AND EXISTS (
+                     SELECT 1 FROM jsonb_array_elements(
+                       record->'released'->'answer'->'goal_gap'->'conditions') c,
+                       jsonb_array_elements(COALESCE(c->'interventions','[]'::jsonb)) i
+                     )) OR contributed)
+                   ORDER BY goal_id""",
                 (
+                    "person-object:" + str(person),
+                    str(principal.principal_id),
                     str(principal.tenant_id),
                     gap_principal_digest(principal),
                     str(person),
-                    "person-object:" + str(person),
-                    str(principal.principal_id),
                 ),
             ).fetchall()
-        for (goal_id,) in assessed:
+        for goal_id, issued_snapshot, intervention_handles, contributed in assessed:
+            # Match the same issued Person handle used by the canonical Gap projection,
+            # including People issued through State beyond exposure.objects. This only
+            # excludes unrelated candidates; every retained candidate is freshly authorized.
+            if not contributed:
+                person_handle = make_run_handle(
+                    principal.tenant_id,
+                    RetrievalSnapshot.model_validate_json(json.dumps(issued_snapshot)),
+                    HandleKind.OBJECT,
+                    str(person),
+                )
+                if person_handle.token not in intervention_handles:
+                    continue
             selected = self._goals.load(
                 principal.tenant_id,
                 principal,
@@ -2026,17 +2061,27 @@ class ProductGoalService:
             standing=standing,
             pinned=pinned,
         )
-        gap_views = {
-            summary.goal_id: self._gaps.get(
+        active_goals = tuple(summary for summary in index.goals if summary.status == "active")
+
+        def read_gap(summary: ProductGoalSummary) -> GoalWithGap:
+            return self._gaps.get(
                 principal,
                 summary.goal_id,
                 snapshot=index.snapshot,
                 publication_sequence=index.publication_sequence,
                 include_connections=False,
             )
-            for summary in index.goals
-            if summary.status == "active"
-        }
+
+        # These are independent read-only boundaries with their own connections and fresh
+        # authorization. Keep the page order and bound fan-out below the host's pool size.
+        with ThreadPoolExecutor(max_workers=4, thread_name_prefix="goal-card-read") as reads:
+            gap_views = dict(
+                zip(
+                    (summary.goal_id for summary in active_goals),
+                    reads.map(read_gap, active_goals),
+                    strict=True,
+                )
+            )
         review_items = self._review_items(principal, index, gap_views=gap_views)
         read_ids = self._read_notification_ids(principal)
         changes = tuple(
@@ -2723,6 +2768,7 @@ class ProductGoalApiHttpApp:
         *,
         bearer_secret: SecretStr,
         policy: GoalHostPolicy,
+        ask_enabled: bool = True,
     ) -> None:
         self._legacy = GoalApiHttpApp(runtime, bearer_secret=bearer_secret, policy=policy)
         from fyralis.product.runtime_settings import ProductRuntimeSettingsHttpApp
@@ -2812,6 +2858,7 @@ class ProductGoalApiHttpApp:
         self._ask = ProductAskHttpApp(
             runtime.answering,
             question_config=(runtime.answering.product_config if runtime.runtime_settings else None),
+            allow_execution=ask_enabled,
             work=runtime.work,
             conversation=ProductConversation(
                 runtime.goal_clarifications,
@@ -2937,6 +2984,8 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
         secure_cookie: bool = True,
         operation_availability: Mapping[str, bool] | None = None,
         direct_local_access: bool = False,
+        require_session_context: bool = False,
+        release_id: str | None = None,
     ) -> None:
         operations, owner_options = product_availability(runtime, policy)
         if runtime.runtime_settings is not None:
@@ -2959,7 +3008,8 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
                     {"object_id": str(provider.object_id), "name": provider.canonical_name},
                 )
         super().__init__(
-            ProductGoalApiHttpApp(runtime, bearer_secret=bearer_secret, policy=policy),
+            ProductGoalApiHttpApp(runtime, bearer_secret=bearer_secret, policy=policy,
+                                  ask_enabled=operations["ask"]),
             bearer_secret=bearer_secret,
             origin=origin,
             secure_cookie=secure_cookie,
@@ -2968,4 +3018,12 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
             goal_owner_options=owner_options if operations["goal_create"] else (),
             direct_local_access=direct_local_access,
             capability_provider_options=capability_options,
+            identity=BrowserIdentity(
+                tenant_id=str(policy.principal.tenant_id),
+                principal_id=str(policy.principal.principal_id),
+                actor_object_id=None if policy.actor_object_id is None else str(policy.actor_object_id),
+                policy_revision=hashlib.sha256(policy.model_dump_json().encode()).hexdigest(),
+            ),
+            require_session_context=require_session_context,
+            release_id=release_id,
         )

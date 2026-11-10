@@ -107,7 +107,11 @@ describe("clear answers and continued conversation", () => {
     fireEvent.click(screen.getByText("4 supporting sources"));
     expect(disclosure.open).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Original 4 ↗" }));
-    expect(open).toHaveBeenCalledWith("source-4");
+    expect(open).toHaveBeenCalledWith("source-4", {
+      title: "Original 4",
+      claim:
+        "**Still proposed.**\n\n- Price is unresolved.\n- Approval is not recorded.",
+    });
   });
 
   it("shows the supported saved brief with the full record available intact", () => {
@@ -131,8 +135,27 @@ describe("clear answers and continued conversation", () => {
     );
     expect(screen.getByText(summary.text)).toBeVisible();
     expect(screen.getByText(detail.text)).not.toBeVisible();
-    fireEvent.click(screen.getByText("Full saved assessment"));
+    fireEvent.click(screen.getByText("Read full answer"));
     expect(screen.getByText(detail.text)).toBeVisible();
     expect(screen.queryByText("Duplicate serialization")).toBeNull();
   });
+});
+
+it("retains every citation when a supported summary repeats a full segment's exact words", () => {
+  const text = "A route choice does not itself authorize launch.";
+  const onOpenEvidence = vi.fn();
+  render(
+    <CitedAnswer
+      summary={{ text, factual: true, citations: [citation(1)] }}
+      segments={[{ text, factual: true, citations: [citation(2)] }]}
+      onOpenEvidence={onOpenEvidence}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Original 2 ↗" }));
+  expect(onOpenEvidence).toHaveBeenCalledWith("source-2", {
+    title: "Original 2",
+    claim: text,
+  });
+  expect(screen.getByRole("button", { name: "Original 1 ↗" })).toBeVisible();
+  expect(screen.getAllByText(text)).toHaveLength(1);
 });

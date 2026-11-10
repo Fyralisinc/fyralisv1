@@ -2,7 +2,7 @@
   width: min(800px, 100%);
   background: #f6f7f2;
 }
-.company-news-panel > h2 {
+.company-news-panel > h1 {
   margin: 0.5rem 0;
   font-family: Georgia, serif;
   font-size: 2.2rem;
@@ -10,7 +10,7 @@
 }
 .feed-intro {
   margin: 0.25rem 0 1.4rem;
-  color: #6a7367;
+  color: var(--muted);
   font-size: 0.95rem;
   line-height: 1.6;
   max-width: 38rem;
@@ -43,7 +43,7 @@
 .feed-filters button {
   border: 1px solid transparent;
   background: transparent;
-  color: #6d7668;
+  color: var(--muted);
   border-radius: 999px;
   padding: 0.5rem 0.85rem;
   font-size: 0.85rem;
@@ -70,8 +70,8 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 0.65rem;
-  font-size: 0.72rem;
-  color: #87907f;
+  font-size: 0.8rem;
+  color: var(--muted);
 }
 .feed-kind {
   color: #526f59;
@@ -89,7 +89,7 @@
   border-radius: 5px;
   padding: 0.15rem 0.4rem;
 }
-.feed-card h3 {
+.feed-card h2 {
   font-family: Georgia, serif;
   font-weight: 400;
   font-size: 1.35rem;
@@ -146,7 +146,7 @@
 }
 .feed-actions .feed-mark-read {
   margin-left: auto;
-  color: #839079;
+  color: var(--muted);
 }
 .feed-actions button:disabled {
   opacity: 0.5;
@@ -177,7 +177,7 @@
 .feed-status,
 .feed-empty,
 .feed-coverage {
-  color: #7f8b74;
+  color: var(--muted);
   font-size: 0.82rem;
   line-height: 1.6;
 }
@@ -210,7 +210,7 @@
   .feed-meta time {
     margin-left: 0;
   }
-  .feed-card h3 {
+  .feed-card h2 {
     font-size: 1.22rem;
   }
   .feed-actions {

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 import { fileURLToPath } from "node:url";
+import { JSDOM } from "jsdom";
 
 // Exercise the same client and attention selector as the browser, across rereads.
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -14,6 +15,10 @@ const built = await build({
     loader: "ts",
   },
   bundle: true,
+  define: {
+    "import.meta.env.DEV": "false",
+    "import.meta.env.VITE_FYRALIS_RELEASE_ID": "undefined",
+  },
   format: "esm",
   write: false,
 });
@@ -23,6 +28,25 @@ const { createPreviewApi, api, homeAttention } = await import(
 const preview = createPreviewApi();
 preview.delay(0);
 const originalFetch = globalThis.fetch;
+const originalStorage = Object.getOwnPropertyDescriptor(
+  globalThis,
+  "sessionStorage",
+);
+const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+const originalHistory = Object.getOwnPropertyDescriptor(globalThis, "history");
+const storageWindow = new JSDOM("", { url: "http://127.0.0.1:5187/" }).window;
+Object.defineProperty(globalThis, "sessionStorage", {
+  configurable: true,
+  value: storageWindow.sessionStorage,
+});
+Object.defineProperty(globalThis, "window", {
+  configurable: true,
+  value: storageWindow,
+});
+Object.defineProperty(globalThis, "history", {
+  configurable: true,
+  value: storageWindow.history,
+});
 globalThis.fetch = preview.fetch;
 const proved = [];
 try {
@@ -149,7 +173,16 @@ try {
   preview.failPersonal(true);
   await assert.rejects(api.personalGoals(), (e) => e.status === 503);
   preview.failPersonal(false);
-  assert.equal(homeAttention(await api.personalGoals()).length, 4);
+  assert.deepEqual(
+    homeAttention(await api.personalGoals()).map((item) => item.goal.goal_id),
+    ["acme", "growth", "atlas"],
+  );
+  assert.equal(
+    (await api.focus("onboarding")).gap.conditions.some(
+      (item) => item.status === "unknown",
+    ),
+    true,
+  );
   preview.incomplete(true);
   assert.equal((await api.personalGoals()).core.items.length, 0);
   preview.incomplete(false);
@@ -158,7 +191,15 @@ try {
   );
 
   const answer = await api.ask("What needs my attention first?");
-  assert.equal(answer.segments.length, 3);
+  assert.deepEqual(
+    answer.segments.map((segment) => segment.citations[0].evidence_id),
+    [
+      "synthetic-acme-source",
+      "synthetic-growth-source",
+      "synthetic-atlas-source",
+      "synthetic-hiring-source",
+    ],
+  );
   for (const segment of answer.segments) {
     for (const citation of segment.citations)
       await api.evidence(citation.evidence_id);
@@ -174,7 +215,7 @@ try {
   preview.resolveAcme();
   assert.deepEqual(
     homeAttention(await api.personalGoals()).map((g) => g.goal.goal_id),
-    ["growth", "atlas", "onboarding"],
+    ["growth", "atlas"],
   );
   const resolved = await api.focus("acme");
   assert.equal(resolved.latest_next, null);
@@ -209,4 +250,14 @@ try {
   );
 } finally {
   globalThis.fetch = originalFetch;
+  if (originalStorage)
+    Object.defineProperty(globalThis, "sessionStorage", originalStorage);
+  else delete globalThis.sessionStorage;
+  if (originalWindow)
+    Object.defineProperty(globalThis, "window", originalWindow);
+  else delete globalThis.window;
+  if (originalHistory)
+    Object.defineProperty(globalThis, "history", originalHistory);
+  else delete globalThis.history;
+  storageWindow.close();
 }

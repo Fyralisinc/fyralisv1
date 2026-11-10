@@ -13766,3 +13766,14 @@ The independent live-test replay exercises the lock, rejects writes and preserve
 fingerprints. Validate receipt-query columns at the actual native schema before paid dispatch;
 the preserved preparatory lookup fault had0provider/native effects, so it required no model
 retry or native reset. [Executed boundaries and failures](../reports/learning-simplification-live-20261106.md).
+
+## 2026-11-09 — Clean merges still need positive native replay proof
+
+Conflict-free composition dropped a document entitlement replay parameter and left a Jira actor
+lookup undefined. Static conflict resolution was insufficient. Runtime name and unchanged
+architecture checks now precede scoped pilot gates; the preservation manifest binds successful
+native document checkpoint/revocation replay, exact Jira actor bindings, stale-report correction,
+OAuth projection correction and frozen artifact consumers. Migrate retained scripted authors to
+the schema actually issued to them; do not weaken the current runtime to accept retired fields.
+Public connector rewiring retained exact imported object identity and passed actual coordinator/
+source-control flows. [Consolidation report](../reports/pilot-understand-ask-consolidation-20261109.md).

@@ -60,26 +60,34 @@ async function setup(goal?: string) {
 
 it("remembers an acknowledged answer through remount and permits an edited update", async () => {
   const { user, fetch } = await setup("onboarding");
-  const answer = await screen.findByRole("textbox", { name: "Your answer" });
+  const answer = await screen.findByRole("textbox", {
+    name: "Your contribution (optional)",
+  });
   await waitFor(() => expect(answer).toBeEnabled());
   await user.type(answer, "The date is still unknown.");
-  await user.click(screen.getByRole("button", { name: "Save answer" }));
+  await user.click(screen.getByRole("button", { name: "Save contribution" }));
   await screen.findByText("Your answer is saved");
   await user.click(screen.getByText("Leave or return"));
   await user.click(screen.getByText("Leave or return"));
-  expect(screen.queryByRole("button", { name: "Save answer" })).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "Save contribution" }),
+  ).toBeNull();
   expect(screen.getByText("Safe to leave")).toBeVisible();
-  expect(screen.queryByRole("textbox", { name: "Your answer" })).toBeNull();
+  expect(
+    screen.queryByRole("textbox", { name: "Your contribution (optional)" }),
+  ).toBeNull();
   await user.click(screen.getByText("Your answer is saved"));
   await user.click(screen.getByRole("button", { name: "Edit answer" }));
   await user.type(
-    screen.getByRole("textbox", { name: "Your answer" }),
+    screen.getByRole("textbox", { name: "Your contribution (optional)" }),
     " Maya will confirm.",
   );
   expect(screen.getByText("Unsent draft")).toBeVisible();
-  await user.click(screen.getByRole("button", { name: "Save answer" }));
+  await user.click(screen.getByRole("button", { name: "Save contribution" }));
   await waitFor(() =>
-    expect(screen.queryByRole("button", { name: "Save answer" })).toBeNull(),
+    expect(
+      screen.queryByRole("button", { name: "Save contribution" }),
+    ).toBeNull(),
   );
   expect(
     fetch.mock.calls.filter(
@@ -156,13 +164,17 @@ it("keeps pending and failed saves through remount, then completes a successful 
     return preview.fetch(path, init);
   });
   preview.failNextReport();
-  const answer = await screen.findByRole("textbox", { name: "Your answer" });
+  const answer = await screen.findByRole("textbox", {
+    name: "Your contribution (optional)",
+  });
   await waitFor(() => expect(answer).toBeEnabled());
   await user.type(answer, "The date is still unknown.");
-  await user.click(screen.getByRole("button", { name: "Save answer" }));
+  await user.click(screen.getByRole("button", { name: "Save contribution" }));
   await user.click(screen.getByText("Leave or return"));
   await user.click(screen.getByText("Leave or return"));
-  expect(screen.getByRole("textbox", { name: "Your answer" })).toBeDisabled();
+  expect(
+    screen.getByRole("textbox", { name: "Your contribution (optional)" }),
+  ).toBeDisabled();
   expect(screen.getByRole("button", { name: "Saving…" })).toBeDisabled();
   release();
   await screen.findByRole("alert");
@@ -171,6 +183,8 @@ it("keeps pending and failed saves through remount, then completes a successful 
   expect(screen.getByRole("alert")).toHaveTextContent("could not be saved");
   await user.click(screen.getByRole("button", { name: "Try saving again" }));
   await screen.findByText("Your answer is saved");
-  expect(screen.queryByRole("button", { name: "Save answer" })).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "Save contribution" }),
+  ).toBeNull();
   expect(screen.getByText("Safe to leave")).toBeVisible();
 });

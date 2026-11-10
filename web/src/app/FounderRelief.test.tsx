@@ -48,7 +48,7 @@ it("all met checks end the work prompt, while an independent decision stays acti
     />,
   );
   expect(
-    screen.getByRole("button", { name: "Review decision →" }),
+    screen.getByRole("button", { name: /^Review decision(?::| →)/ }),
   ).toBeVisible();
 });
 it("a choice newer than the assessment withdraws current blocked counts and generic follow-ups, then a new assessment restores current checks", () => {
@@ -98,7 +98,9 @@ it("team work stays optional, and stale or closed checks cannot establish closur
   expect(
     screen.queryByRole("region", { name: "Your next move" }),
   ).not.toBeInTheDocument();
-  expect(screen.getByText("Explore next steps for this goal")).toBeVisible();
+  expect(
+    screen.getByRole("region", { name: "Suggested next action for this goal" }),
+  ).toBeVisible();
   const met = createScenario().focuses.pipeline;
   expect(allGoalChecksMet(met.goal, met.gap)).toBe(true);
   expect(allGoalChecksMet(met.goal, { ...met.gap, freshness: "stale" })).toBe(

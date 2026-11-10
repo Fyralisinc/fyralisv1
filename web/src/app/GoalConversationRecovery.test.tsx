@@ -10,7 +10,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { fixtureFocus } from "../data/fixture";
 import type { AskResponse } from "../model";
-import { GoalConversation } from "./GoalConversation";
+import { GoalConversationDock as GoalConversation } from "../test/GoalConversationDock";
 import { GoalDraftProvider } from "./GoalDrafts";
 import { api } from "../api/client";
 
@@ -98,17 +98,17 @@ it("restores completed replies after another Goal reload from protected native I
   vi.stubGlobal("fetch", fetch);
   const user = userEvent.setup();
   const first = mount();
-  await user.click(screen.getByRole("button", { name: /Explain more/ }));
+  await user.click(screen.getByRole("button", { name: "Ask Fyralis" }));
   await screen.findByText("Authorized reply to What remains unverified?");
   first.show(secondGoal);
-  await user.click(screen.getByRole("button", { name: /Explain more/ }));
+  await user.click(screen.getByRole("button", { name: "Ask Fyralis" }));
   await screen.findByText("Authorized reply to Other Goal question");
   first.unmount(); // Reload B, then return to A in the fresh app lifetime.
   const afterReload = mount(secondGoal);
-  await user.click(screen.getByRole("button", { name: /Explain more/ }));
+  await user.click(screen.getByRole("button", { name: "Ask Fyralis" }));
   await screen.findByText("Authorized reply to Other Goal question");
   afterReload.show(goal);
-  await user.click(screen.getByRole("button", { name: /Explain more/ }));
+  await user.click(screen.getByRole("button", { name: "Ask Fyralis" }));
   await screen.findByText(
     "Authorized reply to What is the next useful question?",
   );
@@ -143,7 +143,7 @@ it("authorizes only eight recent replies at a time and follows issued history cu
   vi.stubGlobal("fetch", fetch);
   const user = userEvent.setup();
   mount();
-  await user.click(screen.getByRole("button", { name: /Explain more/ }));
+  await user.click(screen.getByRole("button", { name: "Ask Fyralis" }));
   await screen.findByText("Authorized reply to saved-33");
   expect(screen.getAllByRole("article")).toHaveLength(8);
   expect(
@@ -192,10 +192,10 @@ it("withholds a withdrawn saved reply on return and isolates a changed Goal vers
   vi.stubGlobal("fetch", fetch);
   const user = userEvent.setup();
   const view = mount();
-  await user.click(screen.getByRole("button", { name: /Explain more/ }));
+  await user.click(screen.getByRole("button", { name: "Ask Fyralis" }));
   await screen.findByText("Authorized reply to Secret source question");
   view.show({ ...goal, version_id: "changed-version" });
-  await user.click(screen.getByRole("button", { name: /Explain more/ }));
+  await user.click(screen.getByRole("button", { name: "Ask Fyralis" }));
   await waitFor(() =>
     expect(screen.queryByRole("status")).not.toBeInTheDocument(),
   );
@@ -248,10 +248,10 @@ it("preserves an unsent draft when history is denied and retries only protected 
   vi.stubGlobal("fetch", fetch);
   const user = userEvent.setup();
   mount();
-  await user.click(screen.getByRole("button", { name: /Explain more/ }));
+  await user.click(screen.getByRole("button", { name: "Ask Fyralis" }));
   await screen.findByRole("button", { name: "Retry saved conversation" });
   fireEvent.change(
-    screen.getByRole("textbox", { name: "Follow up about this goal" }),
+    screen.getByRole("textbox", { name: "Ask Fyralis" }),
     { target: { value: "Keep my unsubmitted question" } },
   );
   denied = false;
@@ -262,7 +262,7 @@ it("preserves an unsent draft when history is denied and retries only protected 
     "Authorized reply to Restored after permission grant",
   );
   expect(
-    screen.getByRole("textbox", { name: "Follow up about this goal" }),
+    screen.getByRole("textbox", { name: "Ask Fyralis" }),
   ).toHaveValue("Keep my unsubmitted question");
   expect(
     fetch.mock.calls.every(
@@ -282,7 +282,7 @@ it("discards a previous session's late history response before reading any answe
   vi.stubGlobal("fetch", fetch);
   const user = userEvent.setup();
   mount();
-  await user.click(screen.getByRole("button", { name: /Explain more/ }));
+  await user.click(screen.getByRole("button", { name: "Ask Fyralis" }));
   await screen.findByText("Reading saved conversation…");
   await api.logout();
   await act(async () => {

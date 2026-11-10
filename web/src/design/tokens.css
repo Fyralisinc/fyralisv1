@@ -1,18 +1,30 @@
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("./fonts/instrument-sans-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
 :root {
-  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display:
-    "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-body: "Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-body);
+  --type-page-title: 1.75rem;
+  --type-page-title-compact: 1.5rem;
+  --type-section-title: 1.125rem;
+  --type-reading: 1rem;
+  --type-control: 0.875rem;
+  --type-meta: 0.8125rem;
   font-family: var(--font-body);
   font-synthesis: none;
   color: var(--ink);
   background: var(--paper);
-  --paper: #f4f3ee;
-  --paper-2: #eeefe8;
-  --surface: #fffefa;
-  --surface-soft: #f0f2eb;
-  --line: #dce0d6;
-  --muted: #626e66;
-  --ink: #22382e;
+  --paper: #f8f9fa;
+  --paper-2: #f0f2f3;
+  --surface: #ffffff;
+  --surface-soft: #f2f5f3;
+  --line: #e3e8e5;
+  --muted: #59665f;
+  --ink: #1e2c26;
   --accent: #294f43;
   --accent-hover: #1e3f34;
   --accent-soft: #eaf0e7;
@@ -44,6 +56,10 @@ textarea,
 select {
   font: inherit;
 }
+input,
+textarea {
+  caret-color: var(--accent);
+}
 button {
   color: inherit;
   cursor: pointer;
@@ -65,4 +81,9 @@ select {
 ::selection {
   background: #d7e4d4;
   color: #1b3828;
+}
+@media (forced-colors: active) {
+  :where(button, summary, a, input, textarea, select):focus-visible {
+    outline-color: Highlight;
+  }
 }

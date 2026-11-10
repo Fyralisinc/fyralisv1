@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["image", "gates", "roles", "sourceOnboarding", "migration"],
+  "properties": {
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "digest"],
+      "properties": {
+        "repository": {"const": "ghcr.io/fyralisinc/fyralis"},
+        "digest": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"}
+      }
+    },
+    "gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceIntake", "routeRelease", "think"],
+      "properties": {
+        "sourceIntake": {"type": "boolean"},
+        "routeRelease": {"type": "boolean"},
+        "think": {"type": "boolean"}
+      }
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["webhookApi", "pollBackfill", "rawNormalizer", "evidenceCoordinator", "notionAggregate", "identityRepairRedrive", "assimilation", "reconciliation"],
+      "properties": {
+        "webhookApi": {"$ref": "#/$defs/noDatabaseRole"},
+        "pollBackfill": {"$ref": "#/$defs/noDatabaseRole"},
+        "rawNormalizer": {"$ref": "#/$defs/noDatabaseRole"},
+        "evidenceCoordinator": {"$ref": "#/$defs/databaseRole"},
+        "notionAggregate": {"$ref": "#/$defs/notionAggregateRole"},
+        "identityRepairRedrive": {"$ref": "#/$defs/databaseRole"},
+        "assimilation": {"$ref": "#/$defs/databaseRole"},
+        "reconciliation": {"$ref": "#/$defs/databaseRole"}
+      }
+    },
+    "sourceOnboarding": {"$ref": "#/$defs/sourceOnboarding"},
+    "migration": {"$ref": "#/$defs/migration"}
+  },
+  "$defs": {
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requests", "limits"],
+      "properties": {
+        "requests": {"$ref": "#/$defs/resourcePair"},
+        "limits": {"$ref": "#/$defs/resourcePair"}
+      }
+    },
+    "resourcePair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cpu", "memory"],
+      "properties": {
+        "cpu": {"type": "string", "pattern": "^([1-9][0-9]*|[1-9][0-9]*m)$"},
+        "memory": {"type": "string", "pattern": "^[1-9][0-9]*(Mi|Gi)$"}
+      }
+    },
+    "probes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["initialDelaySeconds", "periodSeconds", "timeoutSeconds", "failureThreshold"],
+      "properties": {
+        "initialDelaySeconds": {"type": "integer", "minimum": 0, "maximum": 300},
+        "periodSeconds": {"type": "integer", "minimum": 1, "maximum": 300},
+        "timeoutSeconds": {"type": "integer", "minimum": 1, "maximum": 60},
+        "failureThreshold": {"type": "integer", "minimum": 1, "maximum": 30}
+      }
+    },
+    "autoscaling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "minReplicas", "maxReplicas", "targetCPUUtilizationPercentage"],
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "minReplicas": {"type": "integer", "minimum": 1, "maximum": 100},
+        "maxReplicas": {"type": "integer", "minimum": 1, "maximum": 100},
+        "targetCPUUtilizationPercentage": {"type": "integer", "minimum": 1, "maximum": 100}
+      }
+    },
+    "podDisruptionBudget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "maxUnavailable"],
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "maxUnavailable": {"type": "integer", "minimum": 0, "maximum": 1}
+      }
+    },
+    "roleBase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "replicas", "databaseConnectionsPerPod", "resources", "probes", "autoscaling", "podDisruptionBudget"],
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "replicas": {"type": "integer", "minimum": 0, "maximum": 100},
+        "databaseConnectionsPerPod": {"type": "integer"},
+        "resources": {"$ref": "#/$defs/resources"},
+        "probes": {"$ref": "#/$defs/probes"},
+        "autoscaling": {"$ref": "#/$defs/autoscaling"},
+        "podDisruptionBudget": {"$ref": "#/$defs/podDisruptionBudget"}
+      }
+    },
+    "noDatabaseRole": {
+      "allOf": [
+        {"$ref": "#/$defs/roleBase"},
+        {"properties": {"databaseConnectionsPerPod": {"const": 0}}}
+      ]
+    },
+    "databaseRole": {
+      "allOf": [
+        {"$ref": "#/$defs/roleBase"},
+        {"properties": {"databaseConnectionsPerPod": {"const": 1}}}
+      ]
+    },
+    "notionAggregateRuntime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rawKafkaBootstrapServers",
+        "rawKafkaSecurityProtocol",
+        "rawKafkaSaslMechanism",
+        "rawKafkaSaslUsername",
+        "rawS3Bucket",
+        "rawS3EndpointUrl",
+        "rawS3Region",
+        "rawS3AddressingStyle",
+        "rawS3RetentionClass",
+        "rawS3ServerSideEncryption",
+        "rawS3KmsKeyId",
+        "consumerGroupId",
+        "databaseConnectTimeoutSeconds"
+      ],
+      "properties": {
+        "rawKafkaBootstrapServers": {"type": "string", "maxLength": 4096},
+        "rawKafkaSecurityProtocol": {"enum": ["SSL", "SASL_SSL"]},
+        "rawKafkaSaslMechanism": {"enum": ["PLAIN", "SCRAM-SHA-256", "SCRAM-SHA-512"]},
+        "rawKafkaSaslUsername": {"type": "string", "maxLength": 1024},
+        "rawS3Bucket": {"type": "string", "maxLength": 63},
+        "rawS3EndpointUrl": {"type": "string", "maxLength": 2048, "pattern": "^$|^https://"},
+        "rawS3Region": {"type": "string", "maxLength": 256},
+        "rawS3AddressingStyle": {"enum": ["auto", "path", "virtual"]},
+        "rawS3RetentionClass": {"type": "string", "maxLength": 64},
+        "rawS3ServerSideEncryption": {"enum": ["", "AES256", "aws:kms"]},
+        "rawS3KmsKeyId": {"type": "string", "maxLength": 2048},
+        "consumerGroupId": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,255}$"},
+        "databaseConnectTimeoutSeconds": {"type": "integer", "minimum": 1, "maximum": 300}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"rawKafkaSecurityProtocol": {"const": "SASL_SSL"}}},
+          "then": {"properties": {"rawKafkaSaslUsername": {"minLength": 1, "pattern": "^\\S(?:.*\\S)?$"}}}
+        },
+        {
+          "if": {"properties": {"rawS3ServerSideEncryption": {"const": "aws:kms"}}},
+          "then": {"properties": {"rawS3KmsKeyId": {"minLength": 1}}},
+          "else": {"properties": {"rawS3KmsKeyId": {"const": ""}}}
+        }
+      ]
+    },
+    "notionAggregateRole": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "replicas", "databaseConnectionsPerPod", "resources", "probes", "autoscaling", "podDisruptionBudget", "runtime"],
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "replicas": {"type": "integer", "minimum": 0, "maximum": 100},
+        "databaseConnectionsPerPod": {"const": 1},
+        "resources": {"$ref": "#/$defs/resources"},
+        "probes": {"$ref": "#/$defs/probes"},
+        "autoscaling": {"$ref": "#/$defs/autoscaling"},
+        "podDisruptionBudget": {"$ref": "#/$defs/podDisruptionBudget"},
+        "runtime": {"$ref": "#/$defs/notionAggregateRuntime"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"enabled": {"const": true}}},
+          "then": {
+            "properties": {
+              "runtime": {
+                "properties": {
+                  "rawKafkaBootstrapServers": {"minLength": 1, "pattern": "^\\S(?:.*\\S)?$"},
+                  "rawS3Bucket": {"pattern": "^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$"},
+                  "rawS3Region": {"minLength": 1, "pattern": "^\\S+$"},
+                  "rawS3RetentionClass": {"pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"}
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "sourceOnboardingCredentialSecret": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "key", "mountPath"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$", "maxLength": 253},
+        "key": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,253}$"},
+        "mountPath": {"type": "string", "pattern": "^/var/run/secrets/fyralis/sources/[A-Za-z0-9._/-]+$", "maxLength": 4096}
+      }
+    },
+    "sourceOnboardingEnvironmentSecret": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "key", "environmentVariable"],
+      "properties": {
+        "name": {"type": "string", "pattern": "^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$", "maxLength": 253},
+        "key": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,253}$"},
+        "environmentVariable": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,127}$"}
+      }
+    },
+    "sourceOnboardingNetwork": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["namespace", "podLabel"],
+      "properties": {
+        "namespace": {"type": "string", "pattern": "^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?$", "maxLength": 63},
+        "podLabel": {"type": "string", "pattern": "^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$", "maxLength": 63}
+      }
+    },
+    "sourceOnboarding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "replicas", "configMapName", "configMapKey", "databaseSecretName", "databaseSecretKey", "bootstrapSecretName", "bootstrapSecretKey", "tlsSecretName", "tlsCertificateKey", "tlsPrivateKeyKey", "stateClaimName", "runtimeClaimName", "credentialSecrets", "environmentSecrets", "ingressNetwork", "databaseNetwork", "providerNetwork", "resources"],
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "replicas": {"type": "integer", "minimum": 0, "maximum": 1},
+        "configMapName": {"type": "string", "pattern": "^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$", "maxLength": 253},
+        "configMapKey": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,253}$"},
+        "databaseSecretName": {"type": "string", "pattern": "^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$", "maxLength": 253},
+        "databaseSecretKey": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,253}$"},
+        "bootstrapSecretName": {"type": "string", "pattern": "^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$", "maxLength": 253},
+        "bootstrapSecretKey": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,253}$"},
+        "tlsSecretName": {"type": "string", "pattern": "^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$", "maxLength": 253},
+        "tlsCertificateKey": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,253}$"},
+        "tlsPrivateKeyKey": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,253}$"},
+        "stateClaimName": {"type": "string", "pattern": "^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$", "maxLength": 253},
+        "runtimeClaimName": {"type": "string", "pattern": "^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$", "maxLength": 253},
+        "credentialSecrets": {"type": "array", "items": {"$ref": "#/$defs/sourceOnboardingCredentialSecret"}, "maxItems": 64},
+        "environmentSecrets": {"type": "array", "items": {"$ref": "#/$defs/sourceOnboardingEnvironmentSecret"}, "maxItems": 64},
+        "ingressNetwork": {"$ref": "#/$defs/sourceOnboardingNetwork"},
+        "databaseNetwork": {"$ref": "#/$defs/sourceOnboardingNetwork"},
+        "providerNetwork": {"$ref": "#/$defs/sourceOnboardingNetwork"},
+        "resources": {"$ref": "#/$defs/resources"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"enabled": {"const": true}}},
+          "then": {
+            "properties": {
+              "replicas": {"const": 1},
+              "configMapName": {"minLength": 1},
+              "databaseSecretName": {"minLength": 1},
+              "bootstrapSecretName": {"minLength": 1},
+              "tlsSecretName": {"minLength": 1},
+              "stateClaimName": {"minLength": 1},
+              "credentialSecrets": {"minItems": 1},
+              "ingressNetwork": {"properties": {"namespace": {"minLength": 1}, "podLabel": {"minLength": 1}}},
+              "databaseNetwork": {"properties": {"namespace": {"minLength": 1}, "podLabel": {"minLength": 1}}},
+              "providerNetwork": {"properties": {"namespace": {"minLength": 1}, "podLabel": {"minLength": 1}}}
+            }
+          }
+        }
+      ]
+    },
+    "migration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled", "attemptId", "migrationSetDigest", "databaseNetwork", "databaseConnectionsPerPod", "resources"],
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "attemptId": {"type": "string", "pattern": "^$|^[a-f0-9]{32}$"},
+        "migrationSetDigest": {"type": "string", "pattern": "^$|^[a-f0-9]{64}$"},
+        "databaseNetwork": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["namespace", "podLabel"],
+          "properties": {
+            "namespace": {"type": "string", "pattern": "^$|^[a-z0-9]([-a-z0-9]*[a-z0-9])?$", "maxLength": 63},
+            "podLabel": {"type": "string", "pattern": "^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$", "maxLength": 63}
+          }
+        },
+        "databaseConnectionsPerPod": {"const": 1},
+        "resources": {"$ref": "#/$defs/resources"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"enabled": {"const": true}}},
+          "then": {
+            "properties": {
+              "attemptId": {"pattern": "^[a-f0-9]{32}$"},
+              "migrationSetDigest": {"pattern": "^[a-f0-9]{64}$"},
+              "databaseNetwork": {
+                "properties": {
+                  "namespace": {"pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"},
+                  "podLabel": {"pattern": "^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"}
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

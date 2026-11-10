@@ -1,3 +1,5 @@
+import hashlib
+import json
 import unicodedata
 from enum import StrEnum
 from typing import Annotated, Final, Literal
@@ -30,13 +32,22 @@ RevisionCapabilityV1 = Literal[
     RevisionCapability.PATCH_PREDECESSOR_CHAIN,
     RevisionCapability.IMMUTABLE_EVENT,
 ]
-JiraNativeSignalTypeV1 = Literal["issue_tracker.issue.fields.description", "jira.issue.snapshot"]
+JiraNativeSignalTypeV1 = Literal[
+    "issue_tracker.issue.fields.description",
+    "jira.issue.snapshot",
+    "jira.comment.body",
+]
 TICKET_EVIDENCE_KIND_V1: Final = EvidenceKind.TICKET
+MESSAGE_EVIDENCE_KIND_V1: Final = EvidenceKind.MESSAGE
+DOCUMENT_EVIDENCE_KIND_V1: Final = EvidenceKind.DOCUMENT
+EVENT_EVIDENCE_KIND_V1: Final = EvidenceKind.EVENT
 FULL_SNAPSHOT_TOTAL_ORDER_V1: Final = RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER
+DOCUMENT_PROJECTION_COMMAND_DOMAIN_V1: Final = "fyralis.document.project.v1"
 
 
 class NormalizedRecordKindV1(StrEnum):
     EVIDENCE_SNAPSHOT = "evidence_snapshot"
+    DOCUMENT_PROJECTION = "document_projection"
     ACCESS_TRANSITION = "access_transition"
     ITEM_LIFECYCLE_TRANSITION = "item_lifecycle_transition"
     PROJECT_LIFECYCLE_TRANSITION = "project_lifecycle_transition"
@@ -122,13 +133,202 @@ class AccessAssertionV1(Contract):
 
 
 class SourceGroundedPrimaryObjectClaimV1(Contract):
-    """Source-native Project relationship, distinct from a literal text mention."""
+    """Source-native primary relationship, distinct from a literal text mention."""
 
     claim_kind: Literal["source_grounded_primary_object"]
-    relationship: Literal["issue_belongs_to_project"]
-    object_kind: Literal["project"]
-    reference_namespace: Literal["jira.project.id"]
+    relationship: Literal[
+        "issue_belongs_to_project",
+        "repository_is_primary_subject",
+        "issue_belongs_to_repository",
+        "comment_belongs_to_repository",
+        "pr_targets_repository",
+        "review_belongs_to_repository",
+        "review_comment_belongs_to_repository",
+        "message_belongs_to_channel",
+        "file_shared_in_channel",
+        "document_is_notion_page",
+        "document_is_google_drive_file",
+        "meeting_is_fireflies_transcript",
+        "document_is_gmail_message_occurrence",
+        "document_is_gmail_attachment_occurrence",
+        "document_is_google_calendar_event_copy",
+        "message_belongs_to_telegram_dialog",
+        "document_is_telegram_media_occurrence",
+        "message_belongs_to_discord_channel",
+        "message_belongs_to_signal_conversation",
+        "alert_is_grafana_occurrence",
+        "annotation_is_grafana_occurrence",
+        "document_is_hibob_employee_profile",
+        "document_is_ashby_job_record",
+        "resource_is_aws_tagged_resource",
+        "document_is_figma_file",
+        "board_is_miro_board",
+        "item_belongs_to_miro_board",
+    ]
+    object_kind: Literal["project", "repository", "document", "meeting", "other"]
+    reference_namespace: Literal[
+        "jira.project.id",
+        "github.repository.id",
+        "slack.channel.id",
+        "notion.page.id",
+        "google_drive.file.id",
+        "fireflies.transcript.id",
+        "gmail.mailbox_message.identity.v1",
+        "gmail.mailbox_attachment.identity.v1",
+        "google_calendar.event_copy.identity.v1",
+        "telegram.dialog.identity.v1",
+        "telegram.media.identity.v1",
+        "discord.channel.identity.v1",
+        "signal.conversation.identity.v1",
+        "grafana.alert.occurrence.identity.v1",
+        "grafana.annotation.identity.v1",
+        "hibob.employee.id",
+        "ashby.job.id",
+        "aws.resource.arn",
+        "figma.file.key",
+        "miro.board.id",
+    ]
     reference_value: NonBlank
+
+    @model_validator(mode="after")
+    def source_contract_is_correlated(self) -> "SourceGroundedPrimaryObjectClaimV1":
+        if self.reference_namespace == "jira.project.id":
+            if self.object_kind != "project" or self.relationship != "issue_belongs_to_project":
+                raise ValueError("Jira primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "slack.channel.id":
+            if self.object_kind != "other" or self.relationship not in {
+                "message_belongs_to_channel",
+                "file_shared_in_channel",
+            }:
+                raise ValueError("Slack primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "notion.page.id":
+            if self.object_kind != "document" or self.relationship != "document_is_notion_page":
+                raise ValueError("Notion primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "google_drive.file.id":
+            if (
+                self.object_kind != "document"
+                or self.relationship != "document_is_google_drive_file"
+            ):
+                raise ValueError("Google Drive primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "fireflies.transcript.id":
+            if (
+                self.object_kind != "meeting"
+                or self.relationship != "meeting_is_fireflies_transcript"
+            ):
+                raise ValueError("Fireflies primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "gmail.mailbox_message.identity.v1":
+            if (
+                self.object_kind != "document"
+                or self.relationship != "document_is_gmail_message_occurrence"
+            ):
+                raise ValueError("Gmail primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "gmail.mailbox_attachment.identity.v1":
+            if (
+                self.object_kind != "document"
+                or self.relationship != "document_is_gmail_attachment_occurrence"
+            ):
+                raise ValueError("Gmail attachment primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "google_calendar.event_copy.identity.v1":
+            if (
+                self.object_kind != "other"
+                or self.relationship != "document_is_google_calendar_event_copy"
+            ):
+                raise ValueError("Google Calendar primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "telegram.dialog.identity.v1":
+            if (
+                self.object_kind != "other"
+                or self.relationship != "message_belongs_to_telegram_dialog"
+            ):
+                raise ValueError("Telegram primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "telegram.media.identity.v1":
+            if (
+                self.object_kind != "document"
+                or self.relationship != "document_is_telegram_media_occurrence"
+            ):
+                raise ValueError("Telegram media primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "discord.channel.identity.v1":
+            if (
+                self.object_kind != "other"
+                or self.relationship != "message_belongs_to_discord_channel"
+            ):
+                raise ValueError("Discord primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "signal.conversation.identity.v1":
+            if (
+                self.object_kind != "other"
+                or self.relationship != "message_belongs_to_signal_conversation"
+            ):
+                raise ValueError("Signal primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "grafana.alert.occurrence.identity.v1":
+            if self.object_kind != "other" or self.relationship != "alert_is_grafana_occurrence":
+                raise ValueError("Grafana alert primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "grafana.annotation.identity.v1":
+            if (
+                self.object_kind != "other"
+                or self.relationship != "annotation_is_grafana_occurrence"
+            ):
+                raise ValueError("Grafana annotation primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "hibob.employee.id":
+            if (
+                self.object_kind != "document"
+                or self.relationship != "document_is_hibob_employee_profile"
+            ):
+                raise ValueError("HiBob employee primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "ashby.job.id":
+            if (
+                self.object_kind != "document"
+                or self.relationship != "document_is_ashby_job_record"
+            ):
+                raise ValueError("Ashby job primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "aws.resource.arn":
+            if (
+                self.object_kind != "other"
+                or self.relationship != "resource_is_aws_tagged_resource"
+            ):
+                raise ValueError("AWS resource primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "figma.file.key":
+            if self.object_kind != "document" or self.relationship != "document_is_figma_file":
+                raise ValueError("Figma file primary Object claim fields do not match")
+            return self
+        if self.reference_namespace == "miro.board.id":
+            if self.object_kind != "other" or self.relationship not in {
+                "board_is_miro_board",
+                "item_belongs_to_miro_board",
+            }:
+                raise ValueError("Miro board primary Object claim fields do not match")
+            return self
+        if self.object_kind != "repository" or self.relationship not in {
+            "repository_is_primary_subject",
+            "issue_belongs_to_repository",
+            "comment_belongs_to_repository",
+            "pr_targets_repository",
+            "review_belongs_to_repository",
+            "review_comment_belongs_to_repository",
+        }:
+            raise ValueError("GitHub primary Object claim fields do not match")
+        if (
+            not self.reference_value.isascii()
+            or not self.reference_value.isdecimal()
+            or self.reference_value.startswith("0")
+        ):
+            raise ValueError("GitHub Repository reference must be a positive ASCII decimal")
+        return self
 
 
 class TrustedSourceAuthorityV1(Contract):
@@ -147,6 +347,117 @@ class TrustedSourceAuthorityV1(Contract):
         if not value.strip():
             raise ValueError("trusted identity cannot be blank")
         return value
+
+
+class TrustedNativeChatReferenceV1(Contract):
+    """Reloaded access for one selected Telegram, Discord, or Signal conversation."""
+
+    reference_namespace: Literal[
+        "telegram.dialog.identity.v1",
+        "discord.channel.identity.v1",
+        "signal.conversation.identity.v1",
+    ]
+    reference_value: NonBlank
+    access: AccessLabel
+
+
+class TrustedNativeChatAuthorityV1(Contract):
+    """Trusted selected-conversation scope for the three native chat transports."""
+
+    installation: TrustedSourceAuthorityV1
+    authority_digest: Sha256Hex
+    accepted_references: tuple[TrustedNativeChatReferenceV1, ...]
+
+    @field_validator("accepted_references")
+    @classmethod
+    def references_are_unique_and_sorted(
+        cls, values: tuple[TrustedNativeChatReferenceV1, ...]
+    ) -> tuple[TrustedNativeChatReferenceV1, ...]:
+        keys = tuple((value.reference_namespace, value.reference_value) for value in values)
+        if len(keys) != len(set(keys)):
+            raise ValueError("native chat references must be unique")
+        return tuple(
+            sorted(values, key=lambda value: (value.reference_namespace, value.reference_value))
+        )
+
+    @model_validator(mode="after")
+    def scope_matches_source_and_tenant(self) -> "TrustedNativeChatAuthorityV1":
+        expected_namespace = {
+            "telegram": "telegram.dialog.identity.v1",
+            "discord": "discord.channel.identity.v1",
+            "signal": "signal.conversation.identity.v1",
+        }.get(self.installation.source_type)
+        if expected_namespace is None:
+            raise ValueError("unsupported native chat source authority")
+        if not self.accepted_references:
+            raise ValueError("native chat authority requires a selected conversation")
+        for reference in self.accepted_references:
+            if (
+                reference.reference_namespace != expected_namespace
+                or reference.access.tenant_id != self.installation.tenant_id
+            ):
+                raise ValueError("native chat reference differs from installation authority")
+        return self
+
+
+class TrustedBoundedSourceAuthorityV1(Contract):
+    """Reloaded scope for the five bounded native V1 source capabilities."""
+
+    installation: TrustedSourceAuthorityV1
+    authority_digest: Sha256Hex
+    required_compartments: frozenset[NonBlank]
+    allowed_primary_references: tuple[NonBlank, ...]
+    scope_attributes: tuple[tuple[NonBlank, NonBlank], ...]
+
+    @field_validator("required_compartments", mode="before")
+    @classmethod
+    def reject_normalized_compartment_collisions(
+        cls, value: object, info: ValidationInfo
+    ) -> object:
+        if isinstance(value, (list, tuple, set, frozenset)) and all(
+            isinstance(item, str) for item in value
+        ):
+            normalized = [unicodedata.normalize("NFC", item) for item in value]
+            if len(normalized) != len(set(normalized)):
+                raise ValueError("bounded source compartments collide after normalization")
+            if info.mode == "json" and isinstance(value, list):
+                return frozenset(normalized)
+        return value
+
+    @field_validator("required_compartments")
+    @classmethod
+    def compartments_are_nonempty(cls, values: frozenset[str]) -> frozenset[str]:
+        if not values:
+            raise ValueError("bounded source authority requires an access compartment")
+        return frozenset(unicodedata.normalize("NFC", value) for value in values)
+
+    @field_validator("allowed_primary_references")
+    @classmethod
+    def references_are_unique_and_sorted(cls, values: tuple[str, ...]) -> tuple[str, ...]:
+        normalized = tuple(unicodedata.normalize("NFC", value) for value in values)
+        if len(normalized) != len(set(normalized)):
+            raise ValueError("bounded source references must be unique")
+        return tuple(sorted(normalized))
+
+    @field_validator("scope_attributes")
+    @classmethod
+    def scope_is_unique_and_sorted(
+        cls, values: tuple[tuple[str, str], ...]
+    ) -> tuple[tuple[str, str], ...]:
+        normalized = tuple(
+            (unicodedata.normalize("NFC", key), unicodedata.normalize("NFC", value))
+            for key, value in values
+        )
+        keys = [key for key, _value in normalized]
+        if len(keys) != len(set(keys)):
+            raise ValueError("bounded source scope keys must be unique")
+        return tuple(sorted(normalized))
+
+    @model_validator(mode="after")
+    def source_is_one_of_the_bounded_native_set(self) -> "TrustedBoundedSourceAuthorityV1":
+        if self.installation.source_type not in {"ashby", "aws", "figma", "hibob", "miro"}:
+            raise ValueError("unsupported bounded native source authority")
+        return self
 
 
 class TrustedJiraProjectAccessV1(Contract):
@@ -204,6 +515,177 @@ class TrustedJiraAuthorityV1(Contract):
                 raise ValueError("accepted Jira project access must be allowlisted")
             if item.access.tenant_id != self.installation.tenant_id:
                 raise ValueError("trusted Jira project access must match the installation tenant")
+        return self
+
+
+class TrustedGitHubRepositoryAccessV1(Contract):
+    repository_id: PositiveInteger
+    access: AccessLabel
+
+
+class TrustedGitHubAuthorityV1(Contract):
+    """Reloaded GitHub installation scope and accepted Repository access."""
+
+    installation: TrustedSourceAuthorityV1
+    allowed_repository_ids: Annotated[tuple[PositiveInteger, ...], Field(min_length=1)]
+    accepted_repository_access: tuple[TrustedGitHubRepositoryAccessV1, ...]
+
+    @field_validator("allowed_repository_ids", mode="before")
+    @classmethod
+    def repositories_are_unique_and_sorted(cls, value: object) -> object:
+        if isinstance(value, (list, tuple)) and all(type(item) is int for item in value):
+            if len(value) != len(set(value)):
+                raise ValueError("trusted GitHub Repository IDs must be unique")
+            return tuple(sorted(value))
+        return value
+
+    @field_validator("accepted_repository_access")
+    @classmethod
+    def accepted_repositories_are_unique_and_sorted(
+        cls, values: tuple[TrustedGitHubRepositoryAccessV1, ...]
+    ) -> tuple[TrustedGitHubRepositoryAccessV1, ...]:
+        repository_ids = [value.repository_id for value in values]
+        if len(repository_ids) != len(set(repository_ids)):
+            raise ValueError("accepted GitHub Repository access must be unique")
+        return tuple(sorted(values, key=lambda value: value.repository_id))
+
+    @model_validator(mode="after")
+    def accepted_access_is_bound_to_installation(self) -> "TrustedGitHubAuthorityV1":
+        if self.installation.source_type != "github":
+            raise ValueError("trusted GitHub authority requires GitHub source type")
+        for item in self.accepted_repository_access:
+            if item.repository_id not in self.allowed_repository_ids:
+                raise ValueError("accepted GitHub Repository access must be allowlisted")
+            if item.access.tenant_id != self.installation.tenant_id:
+                raise ValueError("trusted GitHub Repository access must match installation tenant")
+        return self
+
+
+class TrustedSlackChannelAccessV1(Contract):
+    channel_id: NonBlank
+    access: AccessLabel
+    conversation_kind: Literal[
+        "public_channel", "private_channel", "direct_message", "group_direct_message"
+    ] = "public_channel"
+
+    @field_validator("channel_id")
+    @classmethod
+    def normalize_channel_id(cls, value: str) -> str:
+        return unicodedata.normalize("NFC", value)
+
+
+class TrustedSlackAuthorityV1(Contract):
+    """Reloaded Slack workspace scope and accepted public-channel access."""
+
+    installation: TrustedSourceAuthorityV1
+    workspace_id: NonBlank
+    allowed_channel_ids: Annotated[tuple[NonBlank, ...], Field(min_length=1)]
+    accepted_channel_access: tuple[TrustedSlackChannelAccessV1, ...]
+
+    @field_validator("allowed_channel_ids")
+    @classmethod
+    def channels_are_unique_and_sorted(cls, values: tuple[str, ...]) -> tuple[str, ...]:
+        normalized = tuple(unicodedata.normalize("NFC", value) for value in values)
+        if len(normalized) != len(set(normalized)):
+            raise ValueError("trusted Slack channel IDs must be unique")
+        return tuple(sorted(normalized))
+
+    @field_validator("accepted_channel_access")
+    @classmethod
+    def accepted_channels_are_unique_and_sorted(
+        cls, values: tuple[TrustedSlackChannelAccessV1, ...]
+    ) -> tuple[TrustedSlackChannelAccessV1, ...]:
+        identifiers = [value.channel_id for value in values]
+        if len(identifiers) != len(set(identifiers)):
+            raise ValueError("accepted Slack channel access must be unique")
+        return tuple(sorted(values, key=lambda value: value.channel_id))
+
+    @model_validator(mode="after")
+    def accepted_access_is_bound_to_installation(self) -> "TrustedSlackAuthorityV1":
+        if self.installation.source_type != "slack":
+            raise ValueError("trusted Slack authority requires Slack source type")
+        for item in self.accepted_channel_access:
+            if item.channel_id not in self.allowed_channel_ids:
+                raise ValueError("accepted Slack channel access must be allowlisted")
+            if item.access.tenant_id != self.installation.tenant_id:
+                raise ValueError("trusted Slack channel access must match installation tenant")
+            if item.conversation_kind != "public_channel" and not item.access.required_compartments:
+                raise ValueError("trusted restricted Slack access must be non-empty")
+        return self
+
+
+class TrustedNotionResourceAccessV1(Contract):
+    resource_id: NonBlank
+    access: AccessLabel
+
+    @field_validator("resource_id")
+    @classmethod
+    def normalize_resource_id(cls, value: str) -> str:
+        return unicodedata.normalize("NFC", value)
+
+
+class TrustedNotionAuthorityV1(Contract):
+    """Reloaded selected-page or selected-data-source scope for Notion sections."""
+
+    installation: TrustedSourceAuthorityV1
+    workspace_id: NonBlank
+    authority_kind: Literal["pages", "data_sources"]
+    allowed_resource_ids: Annotated[tuple[NonBlank, ...], Field(min_length=1)]
+    accepted_resource_access: tuple[TrustedNotionResourceAccessV1, ...]
+
+    @field_validator("allowed_resource_ids")
+    @classmethod
+    def resources_are_unique_and_sorted(cls, values: tuple[str, ...]) -> tuple[str, ...]:
+        normalized = tuple(unicodedata.normalize("NFC", value) for value in values)
+        if len(normalized) != len(set(normalized)):
+            raise ValueError("trusted Notion resource IDs must be unique")
+        return tuple(sorted(normalized))
+
+    @field_validator("accepted_resource_access")
+    @classmethod
+    def accepted_resources_are_unique_and_sorted(
+        cls, values: tuple[TrustedNotionResourceAccessV1, ...]
+    ) -> tuple[TrustedNotionResourceAccessV1, ...]:
+        identifiers = [value.resource_id for value in values]
+        if len(identifiers) != len(set(identifiers)):
+            raise ValueError("accepted Notion resource access must be unique")
+        return tuple(sorted(values, key=lambda value: value.resource_id))
+
+    @model_validator(mode="after")
+    def accepted_access_is_bound_to_installation(self) -> "TrustedNotionAuthorityV1":
+        if self.installation.source_type != "notion":
+            raise ValueError("trusted Notion authority requires Notion source type")
+        for item in self.accepted_resource_access:
+            if item.resource_id not in self.allowed_resource_ids:
+                raise ValueError("accepted Notion resource access must be allowlisted")
+            if item.access.tenant_id != self.installation.tenant_id:
+                raise ValueError("trusted Notion access must match installation tenant")
+        return self
+
+
+class TrustedGrafanaAuthorityV1(Contract):
+    """Reloaded Grafana installation scope before current audience qualification."""
+
+    installation: TrustedSourceAuthorityV1
+    organization_id: PositiveInteger
+    authority_digest: Sha256Hex
+    selected_dashboard_uids: tuple[NonBlank, ...]
+    selected_alert_rule_uids: tuple[NonBlank, ...]
+
+    @field_validator("selected_dashboard_uids", "selected_alert_rule_uids")
+    @classmethod
+    def resources_are_unique_and_sorted(cls, values: tuple[str, ...]) -> tuple[str, ...]:
+        normalized = tuple(unicodedata.normalize("NFC", value) for value in values)
+        if len(normalized) != len(set(normalized)):
+            raise ValueError("trusted Grafana resource UIDs must be unique")
+        return tuple(sorted(normalized))
+
+    @model_validator(mode="after")
+    def authority_is_bound_to_grafana(self) -> "TrustedGrafanaAuthorityV1":
+        if self.installation.source_type != "grafana":
+            raise ValueError("trusted Grafana authority requires Grafana source type")
+        if not self.selected_dashboard_uids and not self.selected_alert_rule_uids:
+            raise ValueError("trusted Grafana authority requires a selected resource")
         return self
 
 
@@ -295,6 +777,46 @@ class ProjectLifecycleTransitionPayloadV1(Contract):
     authority_version: PositiveInteger
 
 
+DocumentProjectionContractV1 = Literal[
+    "fireflies.transcript.document.v1",
+    "gmail.message.document.v1",
+    "google_calendar.event.document.v1",
+]
+
+
+class DocumentProjectionPayloadV1(Contract):
+    """Canonical transport for one already-normalized source document adaptation."""
+
+    projection_contract: DocumentProjectionContractV1
+    projection_json: Annotated[str, Field(min_length=2, max_length=20_000_000)]
+    projection_digest: Sha256Hex
+
+    @model_validator(mode="after")
+    def projection_is_canonical_and_digest_bound(self) -> "DocumentProjectionPayloadV1":
+        try:
+            value = json.loads(
+                self.projection_json,
+                object_pairs_hook=_reject_projection_duplicate_keys,
+                parse_constant=_reject_projection_non_finite,
+            )
+        except json.JSONDecodeError as error:
+            raise ValueError("document projection payload must be JSON") from error
+        if not isinstance(value, dict):
+            raise ValueError("document projection payload must be a JSON object")
+        canonical = json.dumps(
+            value,
+            allow_nan=False,
+            ensure_ascii=False,
+            separators=(",", ":"),
+            sort_keys=True,
+        )
+        if canonical != self.projection_json:
+            raise ValueError("document projection payload must use canonical JSON")
+        if hashlib.sha256(canonical.encode("utf-8")).hexdigest() != self.projection_digest:
+            raise ValueError("document projection payload digest does not match")
+        return self
+
+
 class AdaptedEvidenceCommandV1(Contract):
     """Pure verified handoff; the Evidence ledger still recomputes the candidate digest."""
 
@@ -303,10 +825,20 @@ class AdaptedEvidenceCommandV1(Contract):
     primary_object_claim: SourceGroundedPrimaryObjectClaimV1
     command_id: Annotated[str, Field(pattern=r"^evappend_v1_[a-f0-9]{64}$")]
     command_basis_digest: Sha256Hex
+    custody_fence_compartments: frozenset[NonBlank] = frozenset()
+
+    @model_validator(mode="after")
+    def custody_fence_is_exact_candidate_access(self) -> "AdaptedEvidenceCommandV1":
+        if self.custody_fence_compartments and (
+            self.candidate.access.required_compartments != self.custody_fence_compartments
+        ):
+            raise ValueError("custody fence must exactly match candidate access")
+        return self
 
 
 NormalizedPayloadV1 = (
     EvidenceSnapshotPayloadV1
+    | DocumentProjectionPayloadV1
     | AccessTransitionPayloadV1
     | ItemLifecycleTransitionPayloadV1
     | ProjectLifecycleTransitionPayloadV1
@@ -334,6 +866,11 @@ class EvidenceSnapshotEnvelopeV1(_NormalizedEnvelopeHeaderV1):
         return self
 
 
+class DocumentProjectionEnvelopeV1(_NormalizedEnvelopeHeaderV1):
+    record_kind: Literal[NormalizedRecordKindV1.DOCUMENT_PROJECTION]
+    payload: DocumentProjectionPayloadV1
+
+
 class AccessTransitionEnvelopeV1(_NormalizedEnvelopeHeaderV1):
     record_kind: Literal[NormalizedRecordKindV1.ACCESS_TRANSITION]
     payload: AccessTransitionPayloadV1
@@ -351,6 +888,7 @@ class ProjectLifecycleTransitionEnvelopeV1(_NormalizedEnvelopeHeaderV1):
 
 NormalizedEnvelopeVariantV1 = Annotated[
     EvidenceSnapshotEnvelopeV1
+    | DocumentProjectionEnvelopeV1
     | AccessTransitionEnvelopeV1
     | ItemLifecycleTransitionEnvelopeV1
     | ProjectLifecycleTransitionEnvelopeV1,
@@ -398,3 +936,16 @@ class NormalizedEnvelopeV1(RootModel[NormalizedEnvelopeVariantV1]):
     @property
     def payload(self) -> NormalizedPayloadV1:
         return self.root.payload
+
+
+def _reject_projection_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    value: dict[str, object] = {}
+    for key, item in pairs:
+        if key in value:
+            raise ValueError(f"duplicate document projection field: {key}")
+        value[key] = item
+    return value
+
+
+def _reject_projection_non_finite(value: str) -> None:
+    raise ValueError(f"non-finite document projection number is forbidden: {value}")

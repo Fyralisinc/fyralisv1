@@ -1,0 +1,6 @@
+tools/scip/*.patch -whitespace
+
+# Preserve exact imported migration and upstream license bytes.
+migrations/connector_runtime/020_github_installation_authority.sql whitespace=-blank-at-eof
+migrations/security/014_github_installation_authority_rls.sql whitespace=-blank-at-eof
+web/src/design/fonts/OFL.txt whitespace=-blank-at-eol

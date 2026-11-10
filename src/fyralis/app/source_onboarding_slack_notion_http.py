@@ -1,0 +1,371 @@
+"""Slack and Notion OAuth setup mounted behind the shared Sources hub."""
+
+from __future__ import annotations
+
+import html
+import secrets
+from collections.abc import Mapping
+from urllib.parse import parse_qs, urlsplit
+
+from fyralis.app.source_connection_lifecycle import SourceConnectionStateV1
+from fyralis.app.source_onboarding import TrialOnboardingError
+from fyralis.app.source_onboarding_admin_http import SourceOnboardingAdminHttpResponse
+from fyralis.app.source_onboarding_credential_custody import SourceCredentialProjectionPendingError
+from fyralis.app.source_onboarding_slack_notion import SlackNotionSourceOnboardingBridgeV1
+from fyralis.app.trial_onboarding_oauth import (
+    TrialOAuthError,
+    TrialOAuthProvider,
+)
+
+_MAX_FORM_BYTES = 1_048_576
+_FORM_CONTENT_TYPE = "application/x-www-form-urlencoded"
+
+
+class SlackNotionSourceOnboardingHttpApp:
+    """Provider-specific OAuth and selection forms sharing the hub operator session."""
+
+    def __init__(
+        self,
+        bridge: SlackNotionSourceOnboardingBridgeV1,
+        *,
+        provider: TrialOAuthProvider,
+        installation_generation: int,
+        origin: str | None = None,
+    ) -> None:
+        if provider not in {"slack", "notion"}:
+            raise ValueError("source OAuth provider is unsupported")
+        if type(installation_generation) is not int or installation_generation < 1:
+            raise ValueError("source onboarding installation generation is invalid")
+        self._bridge = bridge
+        self._provider = provider
+        self._generation = installation_generation
+        self._origin = origin.rstrip("/") if origin is not None else None
+
+    @staticmethod
+    def allows_unauthenticated(method: str, path: str) -> bool:
+        parsed = urlsplit(path)
+        return method.upper() == "GET" and parsed.path == "/oauth/callback"
+
+    def handle(
+        self,
+        method: str,
+        path: str,
+        headers: Mapping[str, str],
+        body: bytes,
+        *,
+        csrf_token: str,
+    ) -> SourceOnboardingAdminHttpResponse:
+        method = method.upper()
+        parsed = urlsplit(path)
+        if method == "GET" and parsed.path == "/oauth/callback":
+            return self._callback(parsed.query)
+        if method == "GET" and parsed.path == "/oauth/start":
+            try:
+                location = self._bridge.begin_oauth(
+                    self._provider,
+                    installation_generation=self._generation,
+                )
+            except (TrialOAuthError, TrialOnboardingError, ValueError):
+                return self._html(
+                    400,
+                    self._page(csrf_token, failure="Authorization failed safely."),
+                )
+            return self._redirect(location)
+        if method == "GET" and parsed.path == "/" and not parsed.query:
+            return self._html(200, self._page(csrf_token))
+        if method == "POST" and parsed.path in {
+            "/selection",
+            "/canary",
+            "/ready",
+            "/activate",
+        } and not parsed.query:
+            return self._action(parsed.path, headers, body, csrf_token=csrf_token)
+        return self._text(404, "source setup route not found\n")
+
+    def _callback(self, query: str) -> SourceOnboardingAdminHttpResponse:
+        try:
+            values = parse_qs(
+                query,
+                keep_blank_values=False,
+                strict_parsing=True,
+                max_num_fields=4,
+            )
+            state = self._one(values, "state")
+            error = self._optional_one(values, "error")
+            allowed = {"state", "error"} if error is not None else {"state", "code"}
+            if set(values) != allowed:
+                raise ValueError("OAuth callback fields are invalid")
+            if error is not None:
+                self._bridge.deny_oauth(
+                    self._provider,
+                    installation_generation=self._generation,
+                    state=state,
+                    error=error,
+                )
+                return self._text(400, "authorization was denied safely\n")
+            self._bridge.complete_oauth(
+                self._provider,
+                installation_generation=self._generation,
+                state=state,
+                code=self._one(values, "code"),
+            )
+        except SourceCredentialProjectionPendingError:
+            return self._text(
+                409,
+                "credential projection pending; return to setup and restart provider authorization "
+                "after propagation\n",
+            )
+        except (TrialOAuthError, TrialOnboardingError, UnicodeDecodeError, ValueError):
+            return self._text(400, "source callback failed safely\n")
+        return self._redirect(f"/sources/{self._provider}/setup")
+
+    def _action(
+        self,
+        path: str,
+        headers: Mapping[str, str],
+        body: bytes,
+        *,
+        csrf_token: str,
+    ) -> SourceOnboardingAdminHttpResponse:
+        if self._origin is not None and headers.get("origin") != self._origin:
+            return self._text(403, "request origin rejected\n")
+        if headers.get("content-type", "").partition(";")[0].strip().lower() != _FORM_CONTENT_TYPE:
+            return self._text(415, "form content type required\n")
+        try:
+            form = self._form(body)
+            expected_fields = (
+                {"csrf_token", "generation", "resource_id"}
+                if path == "/selection"
+                else {"csrf_token", "generation"}
+            )
+            if set(form) != expected_fields:
+                raise ValueError("source selection fields are invalid")
+            if not secrets.compare_digest(self._one(form, "csrf_token"), csrf_token):
+                return self._text(403, "csrf token required\n")
+            if int(self._one(form, "generation")) != self._generation:
+                raise ValueError("source selection generation is stale")
+            self._apply(path, form)
+        except (TrialOnboardingError, UnicodeDecodeError, ValueError):
+            return self._html(
+                400,
+                self._page(csrf_token, failure="Resource selection failed safely."),
+            )
+        return self._redirect(f"/sources/{self._provider}/setup")
+
+    def _apply(self, path: str, form: Mapping[str, list[str]]) -> None:
+        if path == "/selection":
+            resource_ids = frozenset(form.get("resource_id", ()))
+            if not resource_ids:
+                raise ValueError("at least one source resource is required")
+            if self._provider == "slack":
+                self._bridge.save_slack_selection(
+                    installation_generation=self._generation,
+                    conversation_ids=resource_ids,
+                )
+            else:
+                self._bridge.save_notion_selection(
+                    installation_generation=self._generation,
+                    page_ids=resource_ids,
+                )
+            return
+        if path == "/canary":
+            self._bridge.run_canary(
+                self._provider,
+                installation_generation=self._generation,
+            )
+            return
+        if path == "/ready":
+            self._bridge.mark_ready(
+                self._provider,
+                installation_generation=self._generation,
+            )
+            return
+        if path == "/activate":
+            self._bridge.activate(
+                self._provider,
+                installation_generation=self._generation,
+            )
+            return
+        raise ValueError("source setup action is unavailable")
+
+    def _page(self, csrf_token: str, *, failure: str | None = None) -> str:
+        failure_html = (
+            f'<p class="error">{html.escape(failure)}</p>' if failure is not None else ""
+        )
+        try:
+            lifecycle = self._bridge.lifecycle(self._provider).snapshot
+        except TrialOnboardingError:
+            lifecycle = None
+        if lifecycle is None:
+            content = (
+                f"<h1>Connect {html.escape(self._provider.title())}</h1>"
+                "<p>Authorize the provider, then review the exact resources Fyralis discovered.</p>"
+                f'<p><a class="button" href="/sources/{self._provider}/setup/oauth/start">'
+                f"Connect {html.escape(self._provider.title())}</a></p>"
+            )
+        elif lifecycle.state is SourceConnectionStateV1.AUTHORITY_VERIFIED:
+            content = self._resource_selection(csrf_token)
+        elif lifecycle.state is SourceConnectionStateV1.SCOPE_SELECTED:
+            if self._bridge.lifecycle_callbacks_bound:
+                content = self._step(
+                    f"{self._provider.title()} scope saved",
+                    "The installation is disabled. Run one bounded native canary.",
+                    "/canary",
+                    "Run bounded canary",
+                    csrf_token,
+                )
+            else:
+                content = (
+                    f"<h1>{html.escape(self._provider.title())} scope saved</h1>"
+                    "<p>The installation remains disabled. Its bounded native canary must be bound "
+                    "and reviewed before activation is available.</p>"
+                )
+        elif lifecycle.state is SourceConnectionStateV1.CANARY_PASSED:
+            content = self._step(
+                f"{self._provider.title()} canary passed",
+                f"The disabled canary returned {lifecycle.canary_item_count} item(s).",
+                "/ready",
+                "Approve this result",
+                csrf_token,
+            )
+        elif lifecycle.state is SourceConnectionStateV1.READY:
+            content = self._step(
+                f"{self._provider.title()} is ready",
+                "Activation will enable only the reviewed installation generation.",
+                "/activate",
+                f"Activate {self._provider.title()}",
+                csrf_token,
+            )
+        elif lifecycle.state in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}:
+            content = (
+                f"<h1>{html.escape(self._provider.title())} connected</h1>"
+                "<p>Initial native acquisition may now run.</p>"
+            )
+        else:
+            content = (
+                f"<h1>{html.escape(self._provider.title())} needs attention</h1>"
+                "<p>Review this source from the Sources hub.</p>"
+            )
+        return self._document(f"{failure_html}{content}")
+
+    def _resource_selection(self, csrf_token: str) -> str:
+        snapshot = self._bridge.snapshot
+        options: tuple[tuple[str, str, str], ...]
+        if self._provider == "slack":
+            if snapshot.slack is None:
+                raise TrialOnboardingError("Slack discovery evidence is unavailable")
+            authority = snapshot.slack.workspace_name or snapshot.slack.workspace_id
+            options = tuple(
+                (item.conversation_id, item.display_name, item.kind)
+                for item in snapshot.slack.conversations
+            )
+        else:
+            if snapshot.notion is None:
+                raise TrialOnboardingError("Notion discovery evidence is unavailable")
+            authority = snapshot.notion.workspace_name or snapshot.notion.workspace_identity
+            options = tuple(
+                (item.page_id, item.display_name, "page") for item in snapshot.notion.pages
+            )
+        resources = "".join(
+            '<label class="resource"><input type="checkbox" name="resource_id" '
+            f'value="{html.escape(resource_id, quote=True)}"> '
+            f"<b>{html.escape(display_name)}</b> · {html.escape(kind)}</label>"
+            for resource_id, display_name, kind in options
+        )
+        return (
+            f"<h1>Choose {html.escape(self._provider.title())} resources</h1>"
+            f"<p>Verified authority: <b>{html.escape(authority)}</b></p>"
+            f'<form method="post" action="/sources/{self._provider}/setup/selection">'
+            f'<input type="hidden" name="csrf_token" value="{html.escape(csrf_token, quote=True)}">'
+            f'<input type="hidden" name="generation" value="{self._generation}">'
+            f"{resources}<button>Save disabled scope</button></form>"
+        )
+
+    def _step(self, title: str, copy: str, path: str, action: str, csrf_token: str) -> str:
+        return (
+            f"<h1>{html.escape(title)}</h1><p>{html.escape(copy)}</p>"
+            f'<form method="post" action="/sources/{self._provider}/setup{path}">'
+            f'<input type="hidden" name="csrf_token" '
+            f'value="{html.escape(csrf_token, quote=True)}">'
+            f'<input type="hidden" name="generation" value="{self._generation}">'
+            f"<button>{html.escape(action)}</button></form>"
+        )
+
+    @staticmethod
+    def _form(body: bytes) -> dict[str, list[str]]:
+        if len(body) > _MAX_FORM_BYTES:
+            raise ValueError("source selection exceeded byte bound")
+        return parse_qs(
+            body.decode("utf-8"),
+            keep_blank_values=False,
+            strict_parsing=True,
+            max_num_fields=20_002,
+        )
+
+    @staticmethod
+    def _one(values: Mapping[str, list[str]], name: str) -> str:
+        found = values.get(name, [])
+        if len(found) != 1 or not found[0].strip() or len(found[0]) > 4096:
+            raise ValueError(f"source setup requires exactly one {name}")
+        return found[0]
+
+    @classmethod
+    def _optional_one(cls, values: Mapping[str, list[str]], name: str) -> str | None:
+        if name not in values:
+            return None
+        return cls._one(values, name)
+
+    def _document(self, content: str) -> str:
+        provider = html.escape(self._provider.title())
+        return (
+            '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            f"<title>Fyralis · {provider} setup</title><style>"
+            "body{font:16px system-ui;max-width:760px;margin:40px auto;padding:0 20px}"
+            "form{margin:16px 0}.resource,label{display:block;padding:8px 0}"
+            "button,.button{padding:8px 12px}.error{background:#fee;padding:10px}"
+            '</style></head><body>'
+            f'<p><a href="/sources/{self._provider}">Back to {provider}</a></p>'
+            f"{content}</body></html>"
+        )
+
+    @classmethod
+    def _html(cls, status: int, value: str) -> SourceOnboardingAdminHttpResponse:
+        return SourceOnboardingAdminHttpResponse(
+            status,
+            cls._headers("text/html; charset=utf-8"),
+            value.encode(),
+        )
+
+    @classmethod
+    def _text(cls, status: int, value: str) -> SourceOnboardingAdminHttpResponse:
+        return SourceOnboardingAdminHttpResponse(
+            status,
+            cls._headers("text/plain; charset=utf-8"),
+            value.encode(),
+        )
+
+    @classmethod
+    def _redirect(cls, location: str) -> SourceOnboardingAdminHttpResponse:
+        return SourceOnboardingAdminHttpResponse(
+            303,
+            cls._headers("text/plain; charset=utf-8") | {"Location": location},
+            b"",
+        )
+
+    @staticmethod
+    def _headers(content_type: str) -> dict[str, str]:
+        return {
+            "Cache-Control": "no-store",
+            "Content-Security-Policy": (
+                "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; "
+                "frame-ancestors 'none'"
+            ),
+            "Content-Type": content_type,
+            "Referrer-Policy": "no-referrer",
+            "X-Content-Type-Options": "nosniff",
+            "X-Frame-Options": "DENY",
+        }
+
+
+__all__ = ["SlackNotionSourceOnboardingHttpApp"]

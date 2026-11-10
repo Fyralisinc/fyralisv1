@@ -1,0 +1,17 @@
+{
+  "schema_version": "github-code-context-evaluation-v1",
+  "cases": [
+    {
+      "question": "Where is BlockVerifier verification implemented?",
+      "required_paths": ["consensus.rs", "verifier.go"]
+    },
+    {
+      "question": "Where is the Checkpoint height behavior defined?",
+      "required_paths": ["consensus.rs"]
+    },
+    {
+      "question": "Where is NewVerifier constructed?",
+      "required_paths": ["verifier.go"]
+    }
+  ]
+}

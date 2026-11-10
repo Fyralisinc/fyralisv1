@@ -6,6 +6,7 @@ import { App } from "../app/App";
 import { createPreviewApi } from "./api";
 import "../design/tokens.css";
 import "../design/app.css";
+import "../design/workspace.css";
 import "./preview.css";
 
 const preview = createPreviewApi();

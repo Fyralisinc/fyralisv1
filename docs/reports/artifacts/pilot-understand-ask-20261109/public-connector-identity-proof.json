@@ -1,0 +1,639 @@
+[
+  {
+    "consumer": "src/fyralis/app/source_github_webhook.py",
+    "original_module": "fyralis.connectors.github",
+    "original_symbol": "GitHubInstallationAuthorityV1",
+    "public_symbol": "GitHubInstallationAuthorityV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_github_webhook.py",
+    "original_module": "fyralis.connectors.github",
+    "original_symbol": "github_acquisition_installation_v1",
+    "public_symbol": "github_acquisition_installation_v1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_github_webhook.py",
+    "original_module": "fyralis.connectors.github",
+    "original_symbol": "verify_github_webhook_v1",
+    "public_symbol": "verify_github_webhook_v1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_github_webhook.py",
+    "original_module": "fyralis.connectors.github",
+    "original_symbol": "wake_github_webhook_v1",
+    "public_symbol": "wake_github_webhook_v1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_github_webhook.py",
+    "original_module": "fyralis.connectors.runtime",
+    "original_symbol": "PostgresAcquisitionState",
+    "public_symbol": "PostgresAcquisitionState",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_onboarding_jira.py",
+    "original_module": "fyralis.connectors.jira",
+    "original_symbol": "JiraAuthModeV1",
+    "public_symbol": "JiraAuthModeV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/evidence_coordinator.py",
+    "original_module": "fyralis.connectors.document_projection",
+    "original_symbol": "DocumentNormalizationControlV1",
+    "public_symbol": "DocumentNormalizationControlV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/evidence_coordinator.py",
+    "original_module": "fyralis.connectors.discord.normalization",
+    "original_symbol": "DiscordNativeControlV1",
+    "public_symbol": "DiscordNativeControlV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/evidence_coordinator.py",
+    "original_module": "fyralis.connectors.signal.normalization",
+    "original_symbol": "SignalNativeControlV1",
+    "public_symbol": "SignalNativeControlV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/evidence_coordinator.py",
+    "original_module": "fyralis.connectors.telegram.transport",
+    "original_symbol": "TelegramNativeControlV1",
+    "public_symbol": "TelegramNativeControlV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/fireflies_ingestion_capability.py",
+    "original_module": "fyralis.connectors.document_projection",
+    "original_symbol": "DocumentRawNormalizerV1",
+    "public_symbol": "DocumentRawNormalizerV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/fireflies_ingestion_capability.py",
+    "original_module": "fyralis.connectors.document_projection",
+    "original_symbol": "decode_document_projection_v1",
+    "public_symbol": "decode_document_projection_v1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/fireflies_ingestion_capability.py",
+    "original_module": "fyralis.connectors.fireflies.replay",
+    "original_symbol": "replay_fireflies_documents_v1",
+    "public_symbol": "replay_fireflies_documents_v1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/fireflies_ingestion_capability.py",
+    "original_module": "fyralis.connectors.fireflies.types",
+    "original_symbol": "FirefliesInstallationConfigV1",
+    "public_symbol": "FirefliesInstallationConfigV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/fireflies_ingestion_capability.py",
+    "original_module": "fyralis.connectors.fireflies_documents",
+    "original_symbol": "FirefliesMeetingAnalysisDocumentV1",
+    "public_symbol": "FirefliesMeetingAnalysisDocumentV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/fireflies_ingestion_capability.py",
+    "original_module": "fyralis.connectors.fireflies_documents",
+    "original_symbol": "FirefliesMeetingDocumentV1",
+    "public_symbol": "FirefliesMeetingDocumentV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/fireflies_ingestion_capability.py",
+    "original_module": "fyralis.connectors.runtime",
+    "original_symbol": "RawCaptureMessage",
+    "public_symbol": "RawCaptureMessage",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/fireflies_ingestion_capability.py",
+    "original_module": "fyralis.connectors.runtime",
+    "original_symbol": "RawCaptureMessageV2",
+    "public_symbol": "RawCaptureMessageV2",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/fireflies_ingestion_capability.py",
+    "original_module": "fyralis.connectors.runtime",
+    "original_symbol": "RawCaptureMessageV3",
+    "public_symbol": "RawCaptureMessageV3",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/fireflies_ingestion_capability.py",
+    "original_module": "fyralis.connectors.runtime",
+    "original_symbol": "RawDeliveryV1",
+    "public_symbol": "RawDeliveryV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_onboarding_google_gmail_runtime.py",
+    "original_module": "fyralis.connectors.gmail.types",
+    "original_symbol": "GmailInstallationConfigV1",
+    "public_symbol": "GmailInstallationConfigV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_onboarding_google_gmail_runtime.py",
+    "original_module": "fyralis.connectors.google_workspace.dwd",
+    "original_symbol": "GoogleWorkspaceDwdAuthorityV1",
+    "public_symbol": "GoogleWorkspaceDwdAuthorityV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_onboarding_google_gmail.py",
+    "original_module": "fyralis.connectors.gmail.client",
+    "original_symbol": "_exact_fields",
+    "public_symbol": "gmail_exact_fields",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_onboarding_google_gmail.py",
+    "original_module": "fyralis.connectors.gmail.client",
+    "original_symbol": "_nonblank_string",
+    "public_symbol": "gmail_nonblank_string",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_onboarding_google_gmail.py",
+    "original_module": "fyralis.connectors.gmail.client",
+    "original_symbol": "_nonnegative_integer",
+    "public_symbol": "gmail_nonnegative_integer",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_onboarding_google_gmail.py",
+    "original_module": "fyralis.connectors.gmail.client",
+    "original_symbol": "_references",
+    "public_symbol": "gmail_message_references",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_onboarding_google_gmail.py",
+    "original_module": "fyralis.connectors.gmail.types",
+    "original_symbol": "GMAIL_READONLY_SCOPE",
+    "public_symbol": "GMAIL_READONLY_SCOPE",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_onboarding_google_gmail.py",
+    "original_module": "fyralis.connectors.gmail.types",
+    "original_symbol": "GmailAuthorizationModeV1",
+    "public_symbol": "GmailAuthorizationModeV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_onboarding_google_gmail.py",
+    "original_module": "fyralis.connectors.gmail.types",
+    "original_symbol": "GmailInstallationConfigV1",
+    "public_symbol": "GmailInstallationConfigV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_onboarding_google_gmail.py",
+    "original_module": "fyralis.connectors.gmail.types",
+    "original_symbol": "GmailProfileV1",
+    "public_symbol": "GmailProfileV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_onboarding_google_gmail.py",
+    "original_module": "fyralis.connectors.google_workspace.composition",
+    "original_symbol": "google_workspace_directory_dwd_client_v1",
+    "public_symbol": "google_workspace_directory_dwd_client_v1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_onboarding_google_gmail.py",
+    "original_module": "fyralis.connectors.google_workspace.dwd",
+    "original_symbol": "GOOGLE_DIRECTORY_USER_READONLY_SCOPE",
+    "public_symbol": "GOOGLE_DIRECTORY_USER_READONLY_SCOPE",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_onboarding_google_gmail.py",
+    "original_module": "fyralis.connectors.google_workspace.dwd",
+    "original_symbol": "GoogleWorkspaceDwdAuthorityV1",
+    "public_symbol": "GoogleWorkspaceDwdAuthorityV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_onboarding_google_gmail.py",
+    "original_module": "fyralis.connectors.google_workspace.dwd",
+    "original_symbol": "GoogleWorkspaceDwdTokenIssuerV1",
+    "public_symbol": "GoogleWorkspaceDwdTokenIssuerV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_onboarding_google_gmail.py",
+    "original_module": "fyralis.connectors.http",
+    "original_symbol": "SourceHttpClient",
+    "public_symbol": "SourceHttpClient",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/native_chat_authority.py",
+    "original_module": "fyralis.connectors.discord.normalization",
+    "original_symbol": "DiscordNativeControlV1",
+    "public_symbol": "DiscordNativeControlV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/native_chat_authority.py",
+    "original_module": "fyralis.connectors.signal.normalization",
+    "original_symbol": "SignalNativeControlV1",
+    "public_symbol": "SignalNativeControlV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/native_chat_authority.py",
+    "original_module": "fyralis.connectors.signal.types",
+    "original_symbol": "SignalNativeEventKindV1",
+    "public_symbol": "SignalNativeEventKindV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_github.py",
+    "original_module": "fyralis.connectors.github",
+    "original_symbol": "GitHubAcquisitionError",
+    "public_symbol": "GitHubAcquisitionError",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_github.py",
+    "original_module": "fyralis.connectors.github",
+    "original_symbol": "GitHubAppPrivateKeyV1",
+    "public_symbol": "GitHubAppPrivateKeyV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_github.py",
+    "original_module": "fyralis.connectors.github",
+    "original_symbol": "GitHubAppTokenExchangeConfigV1",
+    "public_symbol": "GitHubAppTokenExchangeConfigV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_github.py",
+    "original_module": "fyralis.connectors.github",
+    "original_symbol": "GitHubCloudAcquisitionConfigV1",
+    "public_symbol": "GitHubCloudAcquisitionConfigV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_github.py",
+    "original_module": "fyralis.connectors.github",
+    "original_symbol": "GitHubGovernedAcquisitionWorker",
+    "public_symbol": "GitHubGovernedAcquisitionWorker",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_github.py",
+    "original_module": "fyralis.connectors.github",
+    "original_symbol": "GitHubInstallationAuthorityV1",
+    "public_symbol": "GitHubInstallationAuthorityV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_github.py",
+    "original_module": "fyralis.connectors.github",
+    "original_symbol": "GitHubInstallationTokenV1",
+    "public_symbol": "GitHubInstallationTokenV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_github.py",
+    "original_module": "fyralis.connectors.github",
+    "original_symbol": "GitHubResourceClientV1",
+    "public_symbol": "GitHubResourceClientV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_github.py",
+    "original_module": "fyralis.connectors.github",
+    "original_symbol": "GitHubRuntimeCredentialV1",
+    "public_symbol": "GitHubRuntimeCredentialV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_github.py",
+    "original_module": "fyralis.connectors.github",
+    "original_symbol": "github_acquisition_installation_v1",
+    "public_symbol": "github_acquisition_installation_v1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_github.py",
+    "original_module": "fyralis.connectors.github",
+    "original_symbol": "github_initial_work_resources_v1",
+    "public_symbol": "github_initial_work_resources_v1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_github.py",
+    "original_module": "fyralis.connectors.github",
+    "original_symbol": "mint_github_installation_token_v1",
+    "public_symbol": "mint_github_installation_token_v1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_github.py",
+    "original_module": "fyralis.connectors.github.governed",
+    "original_symbol": "GitHubRawCustody",
+    "public_symbol": "GitHubRawCustody",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_github.py",
+    "original_module": "fyralis.connectors.http",
+    "original_symbol": "SourceHttpLimitsV1",
+    "public_symbol": "SourceHttpLimitsV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_github.py",
+    "original_module": "fyralis.connectors.runtime",
+    "original_symbol": "PostgresAcquisitionState",
+    "public_symbol": "PostgresAcquisitionState",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_github.py",
+    "original_module": "fyralis.connectors.runtime",
+    "original_symbol": "RawBroker",
+    "public_symbol": "RawBroker",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_onboarding_runtime.py",
+    "original_module": "fyralis.connectors.telegram",
+    "original_symbol": "TelegramProcessTransportV1",
+    "public_symbol": "TelegramProcessTransportV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_fireflies.py",
+    "original_module": "fyralis.connectors.fireflies",
+    "original_symbol": "FirefliesAcquisitionError",
+    "public_symbol": "FirefliesAcquisitionError",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_fireflies.py",
+    "original_module": "fyralis.connectors.fireflies",
+    "original_symbol": "FirefliesGovernedAcquisitionWorker",
+    "public_symbol": "FirefliesGovernedAcquisitionWorker",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_fireflies.py",
+    "original_module": "fyralis.connectors.fireflies",
+    "original_symbol": "FirefliesGraphQLClientV1",
+    "public_symbol": "FirefliesGraphQLClientV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_fireflies.py",
+    "original_module": "fyralis.connectors.fireflies",
+    "original_symbol": "FirefliesInstallationConfigV1",
+    "public_symbol": "FirefliesInstallationConfigV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_fireflies.py",
+    "original_module": "fyralis.connectors.fireflies",
+    "original_symbol": "FirefliesResourceClientV1",
+    "public_symbol": "FirefliesResourceClientV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_fireflies.py",
+    "original_module": "fyralis.connectors.fireflies",
+    "original_symbol": "fireflies_acquisition_installation_v1",
+    "public_symbol": "fireflies_acquisition_installation_v1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_fireflies.py",
+    "original_module": "fyralis.connectors.fireflies",
+    "original_symbol": "fireflies_poll_resource_v1",
+    "public_symbol": "fireflies_poll_resource_v1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_fireflies.py",
+    "original_module": "fyralis.connectors.fireflies.governed",
+    "original_symbol": "FirefliesRawCustody",
+    "public_symbol": "FirefliesRawCustody",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_fireflies.py",
+    "original_module": "fyralis.connectors.http",
+    "original_symbol": "SourceRuntimeCredentialV1",
+    "public_symbol": "SourceRuntimeCredentialV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_fireflies.py",
+    "original_module": "fyralis.connectors.runtime",
+    "original_symbol": "AcquisitionLaneV1",
+    "public_symbol": "AcquisitionLaneV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_fireflies.py",
+    "original_module": "fyralis.connectors.runtime",
+    "original_symbol": "PostgresAcquisitionState",
+    "public_symbol": "PostgresAcquisitionState",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_fireflies.py",
+    "original_module": "fyralis.connectors.runtime",
+    "original_symbol": "RawBroker",
+    "public_symbol": "RawBroker",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_onboarding_telegram_runtime.py",
+    "original_module": "fyralis.connectors.telegram",
+    "original_symbol": "TelegramProcessTransportV1",
+    "public_symbol": "TelegramProcessTransportV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_onboarding_telegram_runtime.py",
+    "original_module": "fyralis.connectors.telegram.errors",
+    "original_symbol": "TelegramAcquisitionError",
+    "public_symbol": "TelegramAcquisitionError",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_onboarding_telegram_runtime.py",
+    "original_module": "fyralis.connectors.telegram.types",
+    "original_symbol": "TelegramProcessCommandV1",
+    "public_symbol": "TelegramProcessCommandV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_onboarding_telegram_runtime.py",
+    "original_module": "fyralis.connectors.telegram.types",
+    "original_symbol": "TelegramProcessMethodV1",
+    "public_symbol": "TelegramProcessMethodV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_onboarding_telegram_runtime.py",
+    "original_module": "fyralis.connectors.telegram.types",
+    "original_symbol": "TelegramRawPageResponseV1",
+    "public_symbol": "TelegramRawPageResponseV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_onboarding_telegram_runtime.py",
+    "original_module": "fyralis.connectors.telegram.types",
+    "original_symbol": "telegram_process_command_bytes_v1",
+    "public_symbol": "telegram_process_command_bytes_v1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_telegram.py",
+    "original_module": "fyralis.connectors.runtime",
+    "original_symbol": "PostgresAcquisitionState",
+    "public_symbol": "PostgresAcquisitionState",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_telegram.py",
+    "original_module": "fyralis.connectors.runtime",
+    "original_symbol": "RawBroker",
+    "public_symbol": "RawBroker",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_telegram.py",
+    "original_module": "fyralis.connectors.telegram",
+    "original_symbol": "TelegramAcquisitionClientV1",
+    "public_symbol": "TelegramAcquisitionClientV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_telegram.py",
+    "original_module": "fyralis.connectors.telegram",
+    "original_symbol": "TelegramAcquisitionError",
+    "public_symbol": "TelegramAcquisitionError",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_telegram.py",
+    "original_module": "fyralis.connectors.telegram",
+    "original_symbol": "TelegramGovernedAcquisitionWorker",
+    "public_symbol": "TelegramGovernedAcquisitionWorker",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_telegram.py",
+    "original_module": "fyralis.connectors.telegram",
+    "original_symbol": "TelegramInstallationConfigV1",
+    "public_symbol": "TelegramInstallationConfigV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_telegram.py",
+    "original_module": "fyralis.connectors.telegram",
+    "original_symbol": "TelegramProcessTransportV1",
+    "public_symbol": "TelegramProcessTransportV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_telegram.py",
+    "original_module": "fyralis.connectors.telegram",
+    "original_symbol": "telegram_acquisition_installation_v1",
+    "public_symbol": "telegram_acquisition_installation_v1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_telegram.py",
+    "original_module": "fyralis.connectors.telegram",
+    "original_symbol": "telegram_live_resources_v1",
+    "public_symbol": "telegram_live_resources_v1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_activation_telegram.py",
+    "original_module": "fyralis.connectors.telegram.governed",
+    "original_symbol": "TelegramRawCustody",
+    "public_symbol": "TelegramRawCustody",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/telegram_lifecycle_control.py",
+    "original_module": "fyralis.connectors.telegram.lifecycle",
+    "original_symbol": "PostgresTelegramLifecycleState",
+    "public_symbol": "PostgresTelegramLifecycleState",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/telegram_lifecycle_control.py",
+    "original_module": "fyralis.connectors.telegram.transport",
+    "original_symbol": "TelegramNativeControlV1",
+    "public_symbol": "TelegramNativeControlV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/telegram_lifecycle_control.py",
+    "original_module": "fyralis.connectors.telegram.types",
+    "original_symbol": "TelegramInstallationConfigV1",
+    "public_symbol": "TelegramInstallationConfigV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/telegram_lifecycle_control.py",
+    "original_module": "fyralis.connectors.telegram.types",
+    "original_symbol": "telegram_authority_digest_v1",
+    "public_symbol": "telegram_authority_digest_v1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_onboarding.py",
+    "original_module": "fyralis.connectors.jira",
+    "original_symbol": "JiraAuthModeV1",
+    "public_symbol": "JiraAuthModeV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_native_runner.py",
+    "original_module": "fyralis.connectors.runtime",
+    "original_symbol": "AcquisitionInstallationV1",
+    "public_symbol": "AcquisitionInstallationV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_native_runner.py",
+    "original_module": "fyralis.connectors.runtime",
+    "original_symbol": "AcquisitionResourceV1",
+    "public_symbol": "AcquisitionResourceV1",
+    "same_object": true
+  },
+  {
+    "consumer": "src/fyralis/app/source_native_runner.py",
+    "original_module": "fyralis.connectors.runtime",
+    "original_symbol": "AcquisitionStateConflict",
+    "public_symbol": "AcquisitionStateConflict",
+    "same_object": true
+  }
+]

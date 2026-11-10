@@ -3,7 +3,7 @@ from contextlib import AbstractContextManager
 from datetime import datetime
 from typing import Any, Protocol, cast
 
-from psycopg import Connection
+from psycopg import Connection, sql
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
@@ -11,6 +11,7 @@ from fyralis.evidence.document_types import (
     DocumentCitationMetadata,
     DocumentEntitlement,
     DocumentEntitlementReceipt,
+    DocumentHeadLineage,
     DocumentIngestReceipt,
     DocumentManifest,
     DocumentRouteEvent,
@@ -487,37 +488,84 @@ class EvidenceLedger:
     def get(
         self, tenant_id: TenantId, evidence_id: EvidenceId, principal: PrincipalContext
     ) -> Evidence | None:
-        return next(iter(self.get_many(tenant_id, (evidence_id,), principal)), None)
+        return self._get_with_visibility(
+            tenant_id,
+            evidence_id,
+            principal,
+            visibility_function="current_document_evidence_visible",
+        )
 
-    def visible_ids(
-        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
-    ) -> frozenset[EvidenceId]:
-        """The current get_many access check without loading source content.
+    def get_for_grounding(
+        self, tenant_id: TenantId, evidence_id: EvidenceId, principal: PrincipalContext
+    ) -> Evidence | None:
+        """Read pending source Evidence for exact grounding without granting ordinary visibility."""
+        return self._get_with_visibility(
+            tenant_id,
+            evidence_id,
+            principal,
+            visibility_function="current_grounding_evidence_visible",
+        )
 
-        Current document entitlement is evaluated in the same SQL statement as the IDs.
-        No earlier version lookup or reusable permission result can outlive a revocation.
-        """
-        if principal.tenant_id != tenant_id or not evidence_ids:
-            return frozenset()
+    def _get_with_visibility(
+        self,
+        tenant_id: TenantId,
+        evidence_id: EvidenceId,
+        principal: PrincipalContext,
+        *,
+        visibility_function: str,
+    ) -> Evidence | None:
+        if principal.tenant_id != tenant_id:
+            return None
+        if visibility_function not in {
+            "current_document_evidence_visible",
+            "current_grounding_evidence_visible",
+        }:
+            raise ValueError("unsupported Evidence visibility function")
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
-                """SELECT item.evidence_id FROM evidence.items AS item
-                WHERE item.tenant_id=%s AND item.evidence_id=ANY(%s::text[])
-                  AND item.access_compartments <@ %s::text[]
-                  AND (NOT EXISTS (
-                    SELECT 1 FROM evidence.document_revision_sections AS section
-                    WHERE section.tenant_id=item.tenant_id AND section.evidence_id=item.evidence_id
-                  ) OR evidence.current_document_evidence_visible(
-                    item.tenant_id,item.evidence_id,%s,%s::text[]))""",
+                """
+                SELECT item.*, auth_head.authorized AS current_authorized
+                FROM evidence.items AS item
+                LEFT JOIN evidence.evidence_authorization_heads AS auth_head
+                  ON auth_head.tenant_id = item.tenant_id
+                 AND auth_head.evidence_id = item.evidence_id
+                WHERE item.tenant_id = %s AND item.evidence_id = %s
+                """,
+                (str(tenant_id), str(evidence_id)),
+            )
+            row = cursor.fetchone()
+            if row is None:
+                return None
+            evidence = _row_to_evidence(row)
+            cursor.execute(
+                sql.SQL("SELECT evidence.{}(%s, %s, %s, %s::text[]) AS visible").format(
+                    sql.Identifier(visibility_function)
+                ),
                 (
                     str(tenant_id),
-                    list(map(str, evidence_ids)),
-                    sorted(principal.compartments),
+                    str(evidence_id),
                     str(principal.principal_id),
                     sorted(principal.compartments),
                 ),
             )
-            return frozenset(EvidenceId(row["evidence_id"]) for row in cursor.fetchall())
+            visibility = cursor.fetchone()
+            if visibility is None or not visibility["visible"]:
+                return None
+            if can_read(evidence.candidate.access, principal):
+                return evidence
+            if visibility_function != "current_document_evidence_visible" or not _custody_fenced(
+                evidence.candidate
+            ):
+                return None
+            return evidence if row["current_authorized"] is True else None
+
+    def visible_ids(
+        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
+    ) -> frozenset[EvidenceId]:
+        """Return IDs visible under the same current checks as ``get_many``."""
+        return frozenset(
+            evidence.evidence_id for evidence in self.get_many(tenant_id, evidence_ids, principal)
+        )
 
     def source_locators(
         self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
@@ -555,7 +603,11 @@ class EvidenceLedger:
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
                 """
-                SELECT item.* FROM evidence.items AS item
+                SELECT item.*, auth_head.authorized AS current_authorized
+                FROM evidence.items AS item
+                LEFT JOIN evidence.evidence_authorization_heads AS auth_head
+                  ON auth_head.tenant_id = item.tenant_id
+                 AND auth_head.evidence_id = item.evidence_id
                 WHERE item.tenant_id = %s AND item.evidence_id = ANY(%s)
                   AND (
                       NOT EXISTS (
@@ -576,11 +628,14 @@ class EvidenceLedger:
                     sorted(principal.compartments),
                 ),
             )
-            return tuple(
-                evidence
-                for row in cursor.fetchall()
-                if can_read((evidence := _row_to_evidence(row)).candidate.access, principal)
-            )
+            visible: list[Evidence] = []
+            for row in cursor.fetchall():
+                evidence = _row_to_evidence(row)
+                if can_read(evidence.candidate.access, principal) or (
+                    _custody_fenced(evidence.candidate) and row["current_authorized"] is True
+                ):
+                    visible.append(evidence)
+            return tuple(visible)
 
     def through_sequence(
         self, tenant_id: TenantId, maximum_sequence: int, principal: PrincipalContext
@@ -592,12 +647,16 @@ class EvidenceLedger:
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
                 """
-                    SELECT * FROM evidence.items
-                    WHERE tenant_id = %s AND evidence_sequence <= %s
+                    SELECT item.*, auth_head.authorized AS current_authorized
+                    FROM evidence.items AS item
+                    LEFT JOIN evidence.evidence_authorization_heads AS auth_head
+                      ON auth_head.tenant_id = item.tenant_id
+                     AND auth_head.evidence_id = item.evidence_id
+                    WHERE item.tenant_id = %s AND item.evidence_sequence <= %s
                       AND evidence.current_document_evidence_visible(
-                          tenant_id, evidence_id, %s, %s::text[]
+                          item.tenant_id, item.evidence_id, %s, %s::text[]
                       )
-                    ORDER BY evidence_sequence
+                    ORDER BY item.evidence_sequence
                     """,
                 (
                     str(tenant_id),
@@ -606,14 +665,17 @@ class EvidenceLedger:
                     sorted(principal.compartments),
                 ),
             )
-            return tuple(
-                evidence
-                for row in cursor.fetchall()
-                if can_read(
-                    (evidence := _row_to_evidence(row)).candidate.access,
-                    principal,
-                )
-            )
+            result: list[Evidence] = []
+            for row in cursor.fetchall():
+                evidence = _row_to_evidence(row)
+                if can_read(evidence.candidate.access, principal):
+                    result.append(evidence)
+                    continue
+                if not _custody_fenced(evidence.candidate):
+                    continue
+                if row["current_authorized"] is True:
+                    result.append(evidence)
+            return tuple(result)
 
     def append_document_revision(
         self,
@@ -654,6 +716,34 @@ class EvidenceLedger:
             legacy_command_id=legacy_command_id,
         )
 
+    def append_document_entitlement_if_current_attribute(
+        self,
+        tenant_id: TenantId,
+        source_instance_id: SourceInstanceId,
+        document_key: str,
+        entitlement: DocumentEntitlement,
+        command_id: str,
+        *,
+        attribute_key: str,
+        attribute_value: str,
+    ) -> DocumentEntitlementReceipt | None:
+        from fyralis.evidence.document_store import (
+            append_document_entitlement_if_current_attribute,
+        )
+
+        return append_document_entitlement_if_current_attribute(
+            self._connect,
+            self._clock,
+            self._fault_injector,
+            tenant_id,
+            source_instance_id,
+            document_key,
+            entitlement,
+            command_id,
+            attribute_key=attribute_key,
+            attribute_value=attribute_value,
+        )
+
     def prior_document_sections(
         self,
         tenant_id: TenantId,
@@ -669,6 +759,38 @@ class EvidenceLedger:
             source_instance_id,
             document_key,
             revision_key,
+        )
+
+    def current_document_lineage(
+        self,
+        tenant_id: TenantId,
+        source_instance_id: SourceInstanceId,
+        document_key: str,
+    ) -> DocumentHeadLineage | None:
+        from fyralis.evidence.document_store import current_document_lineage
+
+        return current_document_lineage(
+            self._connect,
+            tenant_id,
+            source_instance_id,
+            document_key,
+        )
+
+    def current_document_keys_by_attribute(
+        self,
+        tenant_id: TenantId,
+        source_instance_id: SourceInstanceId,
+        attribute_key: str,
+        attribute_value: str,
+    ) -> tuple[str, ...]:
+        from fyralis.evidence.document_store import current_document_keys_by_attribute
+
+        return current_document_keys_by_attribute(
+            self._connect,
+            tenant_id,
+            source_instance_id,
+            attribute_key,
+            attribute_value,
         )
 
     def document_manifest(
@@ -843,6 +965,13 @@ class EvidenceLedger:
                                             route_outbox.route_readiness_policy
                                         AND readiness.current_decision = 'READY_FOR_THINK'
                                   )
+                                  AND EXISTS (
+                                      SELECT 1
+                                      FROM evidence.route_authorization_heads AS auth_head
+                                      WHERE auth_head.tenant_id = route_outbox.tenant_id
+                                        AND auth_head.route_event_id = route_outbox.event_id
+                                        AND auth_head.authorized
+                                  )
                               )
                           )
                           AND (
@@ -977,6 +1106,13 @@ class EvidenceLedger:
                                         AND readiness.readiness_policy =
                                             route_outbox.route_readiness_policy
                                         AND readiness.current_decision = 'READY_FOR_THINK'
+                                  )
+                                  AND EXISTS (
+                                      SELECT 1
+                                      FROM evidence.route_authorization_heads AS auth_head
+                                      WHERE auth_head.tenant_id = route_outbox.tenant_id
+                                        AND auth_head.route_event_id = route_outbox.event_id
+                                        AND auth_head.authorized
                                   )
                               )
                           )
@@ -1211,6 +1347,22 @@ def _insert_outbox(
             now,
         ),
     )
+    if readiness_policy == RouteReadinessPolicy.SOURCE_INGESTION_V1:
+        cursor.execute(
+            """
+            INSERT INTO evidence.evidence_authorization_heads (
+                tenant_id, evidence_id, authorized, required_compartments,
+                authority_snapshot, updated_at
+            ) VALUES (%s, %s, false, ARRAY[]::text[], %s, %s)
+            ON CONFLICT (tenant_id, evidence_id) DO NOTHING
+            """,
+            (
+                str(result.evidence.candidate.tenant_id),
+                str(result.evidence.evidence_id),
+                Jsonb({"reason": "pending_current_authorization"}),
+                now,
+            ),
+        )
 
 
 def _insert_receipt(
@@ -1332,3 +1484,15 @@ def _row_to_route_event(row: dict[str, Any]) -> EvidenceRouteEvent:
 
 def _optional_evidence_id(value: str | None) -> EvidenceId | None:
     return None if value is None else EvidenceId(value)
+
+
+def _custody_fenced(candidate: EvidenceCandidate) -> bool:
+    return (
+        dict(candidate.attributes).get("ingestion_access_mode")
+        == "grafana_pending_authorization_custody_v1"
+        and bool(candidate.access.required_compartments)
+        and all(
+            value.startswith("grafana-pending-authorization:")
+            for value in candidate.access.required_compartments
+        )
+    )

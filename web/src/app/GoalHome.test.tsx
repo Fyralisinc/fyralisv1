@@ -16,6 +16,51 @@ const handlers = () => ({
   onAsk: vi.fn(),
 });
 
+it("keeps one continuation control through local rows, native loading and the final page", async () => {
+  const goals = Array.from({ length: 21 }, (_, i) => ({
+    ...fixtureCompany.goal_index.goals[0],
+    goal_id: `continuation-${i}`,
+    version_id: `version-${i}`,
+  }));
+  const props = {
+    loading: false,
+    failed: false,
+    waiting: [],
+    preview: false,
+    ...handlers(),
+    onLoadMore: vi.fn(),
+  };
+  const page = (count: number, cursor: string | null) => ({
+    ...fixtureCompany,
+    goal_index: { goals: goals.slice(0, count), next_cursor: cursor },
+    goal_gaps: [],
+  });
+  const view = render(<GoalHome {...props} company={page(20, "next")} />);
+  const more = screen.getByRole("button", { name: "Show more goals" });
+  const user = userEvent.setup();
+  await user.click(more);
+  await user.click(more);
+  expect(screen.getByRole("button", { name: "Show more goals" })).toBe(more);
+  expect(more).toHaveFocus();
+  await user.click(more);
+  expect(props.onLoadMore).toHaveBeenCalledOnce();
+  view.rerender(<GoalHome {...props} company={page(20, "next")} loadingMore />);
+  expect(screen.getByRole("button", { name: "Loading more goals…" })).toBe(
+    more,
+  );
+  expect(more).toHaveAttribute("aria-disabled", "true");
+  expect(more).toHaveFocus();
+  await user.click(more);
+  expect(props.onLoadMore).toHaveBeenCalledOnce();
+  view.rerender(<GoalHome {...props} company={page(21, null)} />);
+  expect(screen.getByRole("button", { name: "All results shown" })).toBe(more);
+  expect(more).toHaveAttribute("aria-disabled", "true");
+  expect(more).toHaveFocus();
+  await user.click(more);
+  expect(props.onLoadMore).toHaveBeenCalledOnce();
+  expect(screen.getAllByRole("button", { name: /^Open / })).toHaveLength(21);
+});
+
 describe("grouped goals and shared personal progress", () => {
   beforeEach(() => window.history.replaceState({}, "", "/"));
   it("filters recorded decision relationships without treating unknown progress as a request", async () => {
@@ -31,6 +76,7 @@ describe("grouped goals and shared personal progress", () => {
       />,
     );
     const user = userEvent.setup();
+    await user.click(screen.getByText("More filters", { exact: true }));
     await user.click(
       screen.getByRole("button", { name: "Needs your decision" }),
     );
@@ -38,8 +84,10 @@ describe("grouped goals and shared personal progress", () => {
       "decisions",
     );
     const cards = within(
-      screen.getByRole("region", { name: "Goal cards" }),
+      screen.getByRole("region", { name: "Company goal list" }),
     ).getAllByRole("article");
+    for (const card of cards)
+      await user.click(within(card).getByText("Preview"));
     expect(
       cards.every(
         (card) =>
@@ -70,12 +118,13 @@ describe("grouped goals and shared personal progress", () => {
         {...events}
       />,
     );
-    const cards = screen.getByRole("region", { name: "Goal cards" });
+    const cards = screen.getByRole("region", { name: "Company goal list" });
     expect(within(cards).getAllByRole("article")).toHaveLength(7);
     expect(screen.getByRole("button", { name: "All goals" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
+    await user.click(screen.getByText("More filters", { exact: true }));
     await user.click(screen.getByRole("button", { name: "Grouped" }));
     expect(new URLSearchParams(window.location.search).get("filter")).toBe(
       "grouped",
@@ -84,6 +133,7 @@ describe("grouped goals and shared personal progress", () => {
     expect(
       screen.queryByRole("region", { name: "Decisions requested from you" }),
     ).not.toBeInTheDocument();
+    await user.click(within(cards).getByText("Preview"));
     expect(
       screen.getByRole("button", { name: /Decision on supporting work/ }),
     ).toBeVisible();
@@ -95,7 +145,7 @@ describe("grouped goals and shared personal progress", () => {
     await user.type(screen.getByLabelText("Search Goals"), "Atlas");
     expect(
       screen.getByRole("button", {
-        name: "Open Atlas is live for enterprise customers",
+        name: /^Open (?:goal: )?Atlas is live for enterprise customers$/,
       }),
     ).toBeVisible();
     await user.clear(screen.getByLabelText("Search Goals"));
@@ -147,7 +197,7 @@ describe("grouped goals and shared personal progress", () => {
       );
       expect(
         screen.getByRole("button", {
-          name: "Open Atlas is live for enterprise customers",
+          name: /^Open (?:goal: )?Atlas is live for enterprise customers$/,
         }),
       ).toBeVisible();
     },
@@ -248,10 +298,13 @@ describe("grouped goals and shared personal progress", () => {
     );
     expect(screen.getByText("Progress unknown")).toBeVisible();
     expect(screen.queryByText("Earlier assessment")).not.toBeInTheDocument();
+    expect(
+      screen.getByText("No progress assessment saved yet."),
+    ).not.toBeVisible();
+    const user = userEvent.setup();
+    await user.click(screen.getByText("Preview"));
     expect(screen.getByText("No progress assessment saved yet.")).toBeVisible();
-    await userEvent
-      .setup()
-      .click(screen.getByRole("button", { name: "Read source ↗" }));
+    await user.click(screen.getByRole("button", { name: "Read source ↗" }));
     expect(events.onOpenEvidence).toHaveBeenCalledWith("current-goal-source");
   });
 
@@ -311,7 +364,6 @@ describe("grouped goals and shared personal progress", () => {
         waiting={[]}
         onRetry={vi.fn()}
         onOpenGoal={open}
-        onOpenSource={vi.fn()}
         onOpenDecision={vi.fn()}
         onBrowseCompany={vi.fn()}
       />,
@@ -324,7 +376,7 @@ describe("grouped goals and shared personal progress", () => {
     ).toBeVisible();
     await userEvent.setup().click(
       screen.getByRole("button", {
-        name: "Open Atlas is live for enterprise customers",
+        name: /^Open (?:goal: )?Atlas is live for enterprise customers$/,
       }),
     );
     expect(open).toHaveBeenCalledWith("atlas");
@@ -353,7 +405,7 @@ describe("grouped goals and shared personal progress", () => {
   });
 });
 
-it("distinguishes an unavailable current assessment from a goal never assessed", () => {
+it("distinguishes an unavailable current assessment from a goal never assessed", async () => {
   const data = fixtureFocus("atlas");
   data.gap = {
     goal_version_id: data.goal.version_id,
@@ -376,6 +428,10 @@ it("distinguishes an unavailable current assessment from a goal never assessed",
       {...handlers()}
     />,
   );
+  expect(
+    screen.getByText(/A current assessment is unavailable/),
+  ).not.toBeVisible();
+  await userEvent.setup().click(screen.getByText("Preview"));
   expect(screen.getByText(/A current assessment is unavailable/)).toBeVisible();
   expect(
     screen.queryByText("No progress assessment saved yet."),

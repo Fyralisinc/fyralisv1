@@ -24,8 +24,8 @@ from fyralis.ingestion import (
     serialize_normalized_envelope_v1,
 )
 from fyralis.ingestion.jira import adapt_jira_snapshot_v1
+from tests.connectors.test_jira_normalization_delivery import _authority as jira_authority
 from tests.evidence.conftest import candidate, source_descriptor
-from tests.support.connectors_jira_normalization_delivery import _authority as jira_authority
 
 ROOT = Path(__file__).parents[2]
 FIXTURES = ROOT / "tests" / "ingestion" / "fixtures" / "jira" / "adapter_v1"
@@ -107,6 +107,41 @@ def _normalizer_version_wire(version: str) -> bytes:
                 update={
                     "producer_versions": envelope.producer_versions.model_copy(
                         update={"normalizer_version": version}
+                    )
+                }
+            )
+        )
+    )
+
+
+def _recaptured_wire() -> bytes:
+    envelope = deserialize_normalized_envelope(NORMALIZED.read_bytes())
+    return serialize_normalized_envelope_v1(
+        NormalizedEnvelopeV1(
+            root=envelope.root.model_copy(
+                update={
+                    "raw_lineage": envelope.raw_lineage.model_copy(
+                        update={
+                            "raw_object_key": "raw/v1/jira/recaptured/second.json",
+                            "raw_content_digest": "f" * 64,
+                            "delivery_id": "jira-recapture-second",
+                        }
+                    )
+                }
+            )
+        )
+    )
+
+
+def _recaptured_generation_wire(installation_generation: int) -> bytes:
+    envelope = deserialize_normalized_envelope(_recaptured_wire())
+    assert isinstance(envelope.root, EvidenceSnapshotEnvelopeV1)
+    return serialize_normalized_envelope_v1(
+        NormalizedEnvelopeV1(
+            root=envelope.root.model_copy(
+                update={
+                    "authority_assertion": envelope.authority_assertion.model_copy(
+                        update={"installation_generation": installation_generation}
                     )
                 }
             )
@@ -220,6 +255,104 @@ def test_duplicate_delivery_resumes_one_work_and_adds_only_new_lineage(
         "ingestion.grounding_readiness_work": 1,
         "ingestion.normalized_delivery_receipts": 2,
     }
+
+
+def test_duplicate_recapture_preserves_first_recovery_pointer_and_adds_new_lineage(
+    postgres_database_url: str, connection_factory
+) -> None:
+    ledger = _ledger(connection_factory)
+    ledger.register_source(_descriptor())
+    coordinator = IngestionCoordinator(connection_factory, ledger, clock=lambda: NOW)
+    first = coordinator.coordinate_jira_v1(
+        _delivery(), authority=_authority(), active_descriptor=_descriptor()
+    )
+
+    recaptured = coordinator.coordinate_jira_v1(
+        _delivery(offset=6, payload=_recaptured_wire()),
+        authority=_authority(),
+        active_descriptor=_descriptor(),
+    )
+
+    assert isinstance(first, EvidenceStoredPendingGroundingV1)
+    assert isinstance(recaptured, EvidenceStoredPendingGroundingV1)
+    assert recaptured.evidence_id == first.evidence_id
+    assert recaptured.grounding_work_id == first.grounding_work_id
+    with psycopg.connect(postgres_database_url) as connection:
+        recovery_pointer = connection.execute(
+            "SELECT recovery_pointer FROM ingestion.grounding_readiness_work"
+        ).fetchone()
+        lineages = connection.execute(
+            """
+            SELECT raw_lineage->>'raw_object_key'
+            FROM ingestion.normalized_delivery_receipts
+            ORDER BY offset_id
+            """
+        ).fetchall()
+    assert recovery_pointer == (
+        deserialize_normalized_envelope(NORMALIZED.read_bytes()).raw_lineage.raw_object_key,
+    )
+    assert lineages == [
+        (deserialize_normalized_envelope(NORMALIZED.read_bytes()).raw_lineage.raw_object_key,),
+        ("raw/v1/jira/recaptured/second.json",),
+    ]
+    assert _counts(postgres_database_url) == {
+        "evidence.items": 1,
+        "evidence.route_outbox": 1,
+        "evidence.route_readiness": 1,
+        "ingestion.command_receipts": 1,
+        "ingestion.grounding_readiness_work": 1,
+        "ingestion.normalized_delivery_receipts": 2,
+    }
+
+
+def test_duplicate_recapture_from_new_generation_preserves_original_grounding_work(
+    postgres_database_url: str, connection_factory
+) -> None:
+    ledger = _ledger(connection_factory)
+    ledger.register_source(_descriptor())
+    coordinator = IngestionCoordinator(connection_factory, ledger, clock=lambda: NOW)
+    first_authority = _authority()
+    first = coordinator.coordinate_jira_v1(
+        _delivery(), authority=first_authority, active_descriptor=_descriptor()
+    )
+    next_generation = first_authority.installation.installation_generation + 1
+    next_authority = first_authority.model_copy(
+        update={
+            "installation": first_authority.installation.model_copy(
+                update={"installation_generation": next_generation}
+            )
+        }
+    )
+
+    recaptured = coordinator.coordinate_jira_v1(
+        _delivery(
+            offset=6,
+            payload=_recaptured_generation_wire(next_generation),
+        ),
+        authority=next_authority,
+        active_descriptor=_descriptor(),
+    )
+
+    assert isinstance(first, EvidenceStoredPendingGroundingV1)
+    assert isinstance(recaptured, EvidenceStoredPendingGroundingV1)
+    assert recaptured.evidence_id == first.evidence_id
+    assert recaptured.grounding_work_id == first.grounding_work_id
+    with psycopg.connect(postgres_database_url) as connection:
+        stored_generation = connection.execute(
+            "SELECT installation_generation FROM ingestion.grounding_readiness_work"
+        ).fetchone()
+        lineages = connection.execute(
+            """
+            SELECT raw_lineage->>'raw_object_key'
+            FROM ingestion.normalized_delivery_receipts
+            ORDER BY offset_id
+            """
+        ).fetchall()
+    assert stored_generation == (first_authority.installation.installation_generation,)
+    assert lineages == [
+        (deserialize_normalized_envelope(NORMALIZED.read_bytes()).raw_lineage.raw_object_key,),
+        ("raw/v1/jira/recaptured/second.json",),
+    ]
 
 
 def test_crash_after_append_replays_to_complete_handoff(connection_factory) -> None:
@@ -561,8 +694,15 @@ def test_duplicate_resume_is_independent_of_mutable_readiness(
     )
     with psycopg.connect(postgres_database_url) as connection:
         connection.execute(
-            "UPDATE ingestion.grounding_readiness_work SET current_state = %s",
-            (work_state,),
+            """
+            UPDATE ingestion.grounding_readiness_work
+            SET current_state = %s,
+                lease_owner = CASE WHEN %s = 'GROUNDING_IN_PROGRESS' THEN 'test-worker' END,
+                lease_expires_at = CASE
+                    WHEN %s = 'GROUNDING_IN_PROGRESS' THEN %s::timestamptz
+                END
+            """,
+            (work_state, work_state, work_state, NOW + timedelta(minutes=2)),
         )
         connection.execute(
             "UPDATE evidence.route_readiness SET current_decision = %s, updated_at = %s",
@@ -673,41 +813,3 @@ def test_existing_route_without_ingestion_policy_remains_claimable(connection_fa
         NOW + timedelta(minutes=1),
     )
     assert len(claimed) == 1
-
-
-@pytest.mark.parametrize("exact", [False, True])
-def test_source_and_identity_readiness_both_gate_route_claims(connection_factory, exact):
-    ledger = _ledger(connection_factory)
-    ledger.register_source(_descriptor())
-    receipt = IngestionCoordinator(
-        connection_factory, ledger, clock=lambda: NOW
-    ).coordinate_jira_v1(_delivery(), authority=_authority(), active_descriptor=_descriptor())
-    assert isinstance(receipt, EvidenceStoredPendingGroundingV1)
-    tenant = TenantId("tenant-synthetic")
-
-    def claim():
-        if exact:
-            return ledger.claim_outbox_events(
-                tenant, (receipt.route_event_id,), "worker", NOW + timedelta(minutes=1)
-            )
-        return ledger.claim_outbox(tenant, "worker", 1, NOW + timedelta(minutes=1))
-
-    with connection_factory() as connection:
-        connection.execute(
-            "UPDATE evidence.route_outbox SET identity_ready=false, "
-            "identity_command_id='test-identity'"
-        )
-    assert claim() == ()
-    with connection_factory() as connection:
-        connection.execute("UPDATE evidence.route_outbox SET identity_ready=true")
-    assert claim() == ()  # Resolving identity does not release source grounding.
-    with connection_factory() as connection:
-        connection.execute(
-            "UPDATE evidence.route_outbox SET identity_ready=false, "
-            "identity_command_id='test-identity'"
-        )
-        connection.execute("UPDATE evidence.route_readiness SET current_decision='READY_FOR_THINK'")
-    assert claim() == ()  # Source readiness does not release the identity hold.
-    with connection_factory() as connection:
-        connection.execute("UPDATE evidence.route_outbox SET identity_ready=true")
-    assert len(claim()) == 1

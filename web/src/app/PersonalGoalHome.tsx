@@ -1,23 +1,22 @@
 import { useAssessmentCoverage } from "./useProductData";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { CompanyProjection, PersonalGoals, WaitingItem } from "../model";
 import { DecisionRequests } from "./DecisionRequests";
-import { GoalFollowUp } from "./GoalFollowUp";
 import { HomeGoalCard } from "./HomeGoalCard";
-import { homeAgenda, homeAttention } from "./homeAttention";
-import { useGoalReplyReader } from "./GoalDrafts";
-import { replyRequestKey } from "./goalReplies";
 import {
-  savedGoalCondition,
-  currentGoalConditions,
-  goalStructure,
-} from "./goalStructure";
+  homeAgenda,
+  homeAttention,
+  type GoalAttentionTarget,
+} from "./homeAttention";
+import { goalStructure, savedGoalCondition, currentGoalConditions } from "./goalStructure";
 import {
   decisionsAfterAssessment,
   type DecisionAcknowledgement,
 } from "./decisionAcknowledgements";
 import { goalTitle } from "./goalPresentation";
+import { useUI } from "../state/ui";
 import "../design/personal-goals.css";
+import "../design/home-navigation.css";
 export function personalCompany(
   data?: PersonalGoals,
 ): CompanyProjection | undefined {
@@ -58,10 +57,13 @@ export function PersonalGoalHome({
   waiting,
   onRetry,
   onOpenGoal,
-  onOpenSource,
   onOpenDecision,
   onBrowseCompany,
-  onAsk,
+  onCreateGoal,
+  readOnly = false,
+  additionalAttention,
+  hasOperationalAttention = false,
+  operationalCount = 0,
 }: {
   data?: PersonalGoals;
   personName?: string;
@@ -78,31 +80,46 @@ export function PersonalGoalHome({
   failed: boolean;
   waiting: WaitingItem[];
   onRetry: () => void;
-  onOpenGoal: (id: string) => void;
-  onOpenSource: (id: string) => void;
+  onOpenGoal: (id: string, target?: GoalAttentionTarget) => void;
   onOpenDecision: (id: string) => void;
   onBrowseCompany: () => void;
+  onCreateGoal?: () => void;
+  readOnly?: boolean;
+  additionalAttention?: ReactNode;
+  hasOperationalAttention?: boolean;
+  operationalCount?: number;
   onAsk?: () => void;
 }) {
   const mainRef = useRef<HTMLElement>(null);
-  const replies = useGoalReplyReader();
-  const [visible, setVisible] = useState(6);
-  const [companyContextOpen, setCompanyContextOpen] = useState(false);
+  const focusedEntry = useRef<
+    { element: HTMLElement; index: number } | undefined
+  >(undefined);
+  // A refreshed queue can remove the row that just received return focus.
   useEffect(() => {
-    if (data && !loading && !failed && !data.core?.items.length) {
-      setCompanyContextOpen(true);
-      onReadCompanyContext?.();
-    }
-  }, [Boolean(data), loading, failed, data?.core?.items.length]);
-  const [savedReplyGoal, setSavedReplyGoal] = useState<string>();
-  const [followUp, setFollowUp] = useState<{
-    goalId: string;
-    versionId: string;
-    assessmentId: string;
-    scope: string;
-    conditionId: string;
-    interventionIndex?: number;
-  }>();
+    const previous = focusedEntry.current;
+    const main = mainRef.current;
+    if (
+      !previous ||
+      previous.element.isConnected ||
+      !main ||
+      main.closest(".workspace-hidden, [hidden], [inert]") ||
+      document.activeElement !== document.body
+    )
+      return;
+    const entries = [
+      ...main.querySelectorAll<HTMLElement>("[data-home-goal-entry]"),
+    ].filter((element) => !element.closest("[hidden]"));
+    focusedEntry.current = undefined;
+    (entries[Math.min(previous.index, entries.length - 1)] ?? main).focus({
+      preventScroll: true,
+    });
+  });
+  const filter = useUI((state) => state.homeFilter);
+  const setFilter = useUI((state) => state.setHomeFilter);
+  const decisionsOnly = filter === "decisions";
+  const [visible, setVisible] = useState(3);
+  const [companyContextOpen, setCompanyContextOpen] = useState(false);
+  const [decisionsVisible, setDecisionsVisible] = useState(3);
   const linked = failed ? [] : (data?.core?.items ?? []);
   const personalMode = linked.length > 0;
   const allLinkedChecksMet =
@@ -125,21 +142,21 @@ export function PersonalGoalHome({
   );
   // A goal-level decision link does not establish that it resolves every check.
   const actions = eligible;
-  const active = eligible.find(
-    (item) =>
-      item.goal.goal_id === followUp?.goalId &&
-      item.goal.version_id === followUp.versionId &&
-      item.gap.assessment_id === followUp.assessmentId &&
-      item.scope === followUp.scope &&
-      item.interventions.some(
-        (intervention) =>
-          intervention.conditionId === followUp.conditionId &&
-          intervention.interventionIndex === followUp.interventionIndex,
-      ),
-  );
   const allGoals = personalMode
     ? linked.map((item) => item.goal)
     : (companyRecords?.goal_index.goals ?? []);
+  const savedCompanyAssessments = (
+    companyRecords?.goal_index.goals ?? []
+  ).flatMap((goal) => {
+    const gap = companyRecords?.goal_gaps?.find(
+      (entry) => entry.goal_id === goal.goal_id,
+    )?.gap;
+    return gap?.assessment_id &&
+      gap.goal_version_id === goal.version_id &&
+      gap.freshness !== "unavailable"
+      ? [{ goal, gap }]
+      : [];
+  });
   const currentActions = new Set([
     ...eligible.map((item) => item.goal.goal_id),
     ...requestedGoalIds,
@@ -153,27 +170,6 @@ export function PersonalGoalHome({
   const retryFocus = useRef(false);
   const previousCount = useRef<number | undefined>(undefined);
   useEffect(() => {
-    if (!followUp || active) return;
-    const returned = linked.find(
-      ({ goal, gap }) =>
-        goal.goal_id === followUp.goalId &&
-        goal.version_id === followUp.versionId &&
-        gap.assessment_id === followUp.assessmentId,
-    );
-    if (
-      returned?.gap.clarification_replies?.some(
-        (reply) =>
-          followUp.interventionIndex !== undefined &&
-          reply.request_key ===
-            replyRequestKey(followUp.conditionId, followUp.interventionIndex),
-      )
-    )
-      setSavedReplyGoal(followUp.goalId);
-    setFollowUp(undefined);
-    if (document.activeElement === document.body)
-      mainRef.current?.focus({ preventScroll: true });
-  }, [followUp, active, linked]);
-  useEffect(() => {
     if (!retryFocus.current || loading || failed) return;
     retryFocus.current = false;
     if (document.activeElement === document.body)
@@ -181,11 +177,15 @@ export function PersonalGoalHome({
   }, [loading, failed]);
   useEffect(() => {
     if (previousCount.current === undefined) return;
-    mainRef.current
-      ?.querySelectorAll<HTMLElement>(".home-action-card h3 button")
+    [
+      ...(mainRef.current?.querySelectorAll<HTMLElement>(
+        "[data-home-goal-entry]",
+      ) ?? []),
+    ]
+      .filter((element) => !element.closest("[hidden]"))
       [previousCount.current]?.focus();
     previousCount.current = undefined;
-  }, [visible]);
+  }, [visible, decisionsVisible]);
   const requestGoals = [
     ...new Map(
       [
@@ -195,8 +195,8 @@ export function PersonalGoalHome({
     ).values(),
   ];
   const agenda = homeAgenda(
-    actions,
-    personalMode ? currentRequests : [],
+    personalMode ? actions : [],
+    currentRequests,
     requestGoals,
   );
   const recordedSupport = goalStructure(
@@ -212,251 +212,232 @@ export function PersonalGoalHome({
       (receipt) => ({ receipt, goal, gap }),
     ),
   );
-  const outstandingCount = agenda.entries.filter(
-    (entry) =>
-      entry.requests.length > 0 ||
-      !entry.action ||
-      entry.action.next ||
-      entry.action.interventions.some(
-        (i) =>
-          !replies(
-            entry.goal,
-            entry.action?.gap,
-            replyRequestKey(i.conditionId, i.interventionIndex),
-          ).complete,
-      ),
-  ).length;
   const pendingGoalIds = new Set(
     pendingChoices.map(({ goal }) => goal.goal_id),
   );
-  const uncertainGoals = otherLinked.filter(
-    ({ goal, gap }) =>
-      !currentGoalConditions(goal, gap, decisionAcknowledgements).length,
-  );
-  const otherGoalsRef = useRef<HTMLDetailsElement>(null);
-  const showOtherGoals = () => {
-    if (!otherGoalsRef.current) return;
-    otherGoalsRef.current.open = true;
-    otherGoalsRef.current.querySelector("summary")?.focus();
-    otherGoalsRef.current.scrollIntoView({ block: "start" });
-  };
-  const companyCards = (
-    <>
-      {agenda.entries.length > 0 && (
-        <section
-          className="home-interventions"
-          aria-label={
-            personalMode
-              ? "Ways to move your goals forward"
-              : "Company assessments"
-          }
-        >
-          {!personalMode && (
-            <div className="home-section-heading">
-              <h2>
-                {personalMode
-                  ? "Ways to move your goals forward"
-                  : "Company assessments"}
-              </h2>
-              <span>
-                {agenda.entries.length}{" "}
-                {agenda.entries.length === 1 ? "goal" : "goals"}
-                {personalMode && currentRequests.length > 0
-                  ? ` · ${currentRequests.length} ${currentRequests.length === 1 ? "decision" : "decisions"}`
-                  : ""}
-                {partial ? " in the records loaded so far" : ""}
-              </span>
-            </div>
-          )}
-          <div className="home-action-grid">
-            {agenda.entries.slice(0, visible).map((entry) => (
-              <HomeGoalCard
-                key={`${entry.goal.version_id}:${entry.action?.gap.assessment_id}`}
-                entry={entry}
-                overviewGap={
-                  data?.core?.items.find(
-                    (item) => item.goal.goal_id === entry.goal.goal_id,
-                  )?.gap ??
-                  companyRecords?.goal_gaps?.find(
-                    (item) => item.goal_id === entry.goal.goal_id,
-                  )?.gap
-                }
-                assessmentBeforeDecision={pendingGoalIds.has(
-                  entry.goal.goal_id,
-                )}
-                supportedGoals={requestGoals.filter(
-                  (goal) =>
-                    goal.goal_id !== entry.goal.goal_id &&
-                    recordedSupport.some(
-                      (relation) =>
-                        relation.child_goal_id === entry.goal.goal_id &&
-                        relation.parent_goal_id === goal.goal_id,
-                    ),
-                )}
-                onOpenDecision={onOpenDecision}
-                onOpenGoal={onOpenGoal}
-                onOpenSource={onOpenSource}
-                onFollowUp={(conditionId, interventionIndex) => {
-                  setSavedReplyGoal(undefined);
-                  setFollowUp({
-                    goalId: entry.goal.goal_id,
-                    versionId: entry.goal.version_id,
-                    assessmentId: entry.action!.gap.assessment_id!,
-                    scope: entry.action!.scope,
-                    conditionId,
-                    interventionIndex,
-                  });
-                }}
-              />
-            ))}
-          </div>
-          {agenda.entries.length > visible && (
-            <button
-              className="home-more"
-              onClick={() => {
-                previousCount.current = visible;
-                setVisible((count) => count + 6);
-              }}
-            >
-              Show {Math.min(6, agenda.entries.length - visible)} more goals
-            </button>
-          )}
-        </section>
-      )}
-    </>
-  );
+  const decisionAgenda = homeAgenda([], currentRequests, requestGoals);
+  const goalCards = (
+    entries: ReturnType<typeof homeAgenda>["entries"],
+    limit: number,
+    more: () => void,
+  ) =>
+    entries.length > 0 && (
+      <section
+        className="home-interventions"
+        aria-label="Goals needing your attention"
+      >
+        <div className="home-action-grid">
+          {entries.slice(0, limit).map((entry) => (
+            <HomeGoalCard
+              key={entry.goal.goal_id}
+              entry={entry}
+              overviewGap={
+                linked.find((item) => item.goal.goal_id === entry.goal.goal_id)
+                  ?.gap ??
+                companyRecords?.goal_gaps?.find(
+                  (item) => item.goal_id === entry.goal.goal_id,
+                )?.gap
+              }
+              assessmentBeforeDecision={pendingGoalIds.has(entry.goal.goal_id)}
+              consequence={
+                data?.view?.freshness === "current"
+                  ? data.view.cards.find(
+                      (card) => card.goal_version_id === entry.goal.version_id,
+                    )?.priority_reason
+                  : undefined
+              }
+              onOpenGoal={onOpenGoal}
+            />
+          ))}
+        </div>
+        {entries.length > limit && (
+          <button
+            className="home-more"
+            onClick={() => {
+              previousCount.current = limit;
+              more();
+            }}
+          >
+            Show {Math.min(3, entries.length - limit)} more
+          </button>
+        )}
+      </section>
+    );
   return (
     <main
       className="goal-home founder-home"
       aria-label="Your relevant goals"
       ref={mainRef}
       tabIndex={-1}
+      onFocusCapture={(event) => {
+        const element = (event.target as HTMLElement).closest<HTMLElement>(
+          "[data-home-goal-entry]",
+        );
+        focusedEntry.current = element
+          ? {
+              element,
+              index: [
+                ...event.currentTarget.querySelectorAll(
+                  "[data-home-goal-entry]",
+                ),
+              ]
+                .filter((item) => !item.closest("[hidden]"))
+                .indexOf(element),
+            }
+          : undefined;
+      }}
+      onBlurCapture={(event) => {
+        if (
+          event.relatedTarget &&
+          !event.currentTarget.contains(event.relatedTarget as Node)
+        )
+          focusedEntry.current = undefined;
+      }}
     >
       <div className="goal-home-inner">
         <header className="home-focus-heading">
           <div>
-            <p>
-              {(personName ?? data?.core?.person_name)
-                ? `For ${personName ?? data?.core?.person_name}`
-                : "Your workspace"}
-            </p>
             <h1>
-              {(personalMode && actions.length) || currentRequests.length
-                ? "Where you’re needed"
-                : personalMode
-                  ? "Your goals"
-                  : "Where would you like to start?"}
+              {readOnly
+                ? "For your awareness"
+                : !(loading && !data) &&
+                    !failed &&
+                    !personalMode &&
+                    !currentRequests.length &&
+                    !hasOperationalAttention
+                  ? "Start with a goal"
+                  : "Needs your attention"}
             </h1>
+            {readOnly && (
+              <p className="home-coverage">
+                You can review saved goals. Recording a change requires write
+                access.
+              </p>
+            )}
           </div>
         </header>
-        {personalMode && (
-          <nav className="home-overview" aria-label="Attention overview">
-            <strong>
-              {outstandingCount === 0
-                ? "No requests for you in this view"
-                : `${outstandingCount} ${outstandingCount === 1 ? "goal needs" : "goals need"} your involvement`}
-            </strong>
-            {otherLinked.length > 0 && (
-              <button onClick={showOtherGoals}>
-                {otherLinked.length} other{" "}
-                {otherLinked.length === 1 ? "goal" : "goals"}
-                {uncertainGoals.length > 0
-                  ? ` · ${uncertainGoals.length} ${uncertainGoals.length === 1 ? "needs" : "need"} a current assessment`
-                  : ""}
-              </button>
-            )}
-          </nav>
-        )}
-        {savedReplyGoal && (
-          <p className="home-save-confirmation" role="status">
-            Your answer is saved.{" "}
-            <button onClick={() => onOpenGoal(savedReplyGoal)}>
-              View answer
-            </button>
-          </p>
-        )}
-        {(waitingLoading ||
+        {(decisionsOnly ||
+          (loading && !data) ||
+          failed ||
+          personalMode ||
+          waitingLoading ||
           waitingFailed ||
-          (!personalMode && waiting.length > 0) ||
-          agenda.unlinked.length > 0) && (
-          <DecisionRequests
-            items={personalMode ? agenda.unlinked : waiting}
-            loading={waitingLoading}
-            failed={waitingFailed}
-            onRetry={onRetryWaiting}
-            onOpen={onOpenDecision}
-            goals={requestGoals}
-            onOpenGoal={onOpenGoal}
-          />
-        )}
-        {failed ? (
-          <p className="home-coverage home-coverage-error" role="alert">
-            Your personal goals couldn’t be loaded.{" "}
+          currentRequests.length > 0) && (
+          <div className="home-filters" role="group" aria-label="Filter Home">
             <button
-              onClick={() => {
-                retryFocus.current = true;
-                onRetry();
-              }}
+              type="button"
+              aria-pressed={!decisionsOnly}
+              onClick={() => setFilter("all")}
             >
-              Try again
-            </button>
-          </p>
-        ) : loading && !data ? (
-          <p className="home-coverage" role="status">
-            Reading your goal connections and saved next moves…
-          </p>
-        ) : !personalMode ? (
-          <div className="home-no-actions">
-            <h2>Get your bearings, then move forward</h2>
-            <p>
-              Your personal goal connections haven’t been established yet. You
-              can still ask about the company, find a goal, or explore saved
-              assessments.
-            </p>
-            {onAsk && (
-              <button className="home-primary" onClick={onAsk}>
-                Ask Fyralis
-              </button>
-            )}
-            <button className="home-refresh" onClick={onBrowseCompany}>
-              Find a company goal
+              All
             </button>
             <button
-              className="home-refresh"
-              disabled={loading}
-              onClick={onRetry}
+              type="button"
+              aria-pressed={decisionsOnly}
+              onClick={() => setFilter("decisions")}
             >
-              {loading
-                ? "Checking saved updates…"
-                : "Check personal connections"}
+              Decisions
             </button>
           </div>
-        ) : null}
-        {!personalMode && (
-          <section
-            className="home-company-context"
-            aria-label="Saved company assessments"
-          >
-            <h2>Saved company assessments</h2>
-            <p className="brief-scope-note">
-              Company records, shown without a personal priority ranking.
-            </p>
-            {companyLoading && !companyRecords && (
-              <p role="status">Reading available assessments…</p>
+        )}
+        {decisionsOnly && (
+          <>
+            {goalCards(decisionAgenda.entries, decisionsVisible, () =>
+              setDecisionsVisible((count) => count + 3),
             )}
-            {(companyRecords?.goal_index.goals ?? [])
-              .flatMap((goal) => {
-                const gap = companyRecords?.goal_gaps?.find(
-                  (entry) => entry.goal_id === goal.goal_id,
-                )?.gap;
-                return gap?.assessment_id &&
-                  gap.goal_version_id === goal.version_id &&
-                  gap.freshness !== "unavailable"
-                  ? [{ goal, gap }]
-                  : [];
-              })
-              .slice(0, 3)
-              .map(({ goal, gap }) => (
+            {(waitingLoading ||
+              waitingFailed ||
+              decisionAgenda.unlinked.length > 0 ||
+              !decisionAgenda.entries.length) && (
+              <DecisionRequests
+                items={decisionAgenda.unlinked}
+                loading={waitingLoading}
+                failed={waitingFailed}
+                onRetry={onRetryWaiting}
+                onOpen={onOpenDecision}
+              />
+            )}
+          </>
+        )}
+        <div hidden={decisionsOnly}>
+          {(waitingFailed || waitingLoading || agenda.unlinked.length > 0) && (
+            <DecisionRequests
+              items={agenda.unlinked}
+              loading={waitingLoading}
+              failed={waitingFailed}
+              onRetry={onRetryWaiting}
+              onOpen={onOpenDecision}
+            />
+          )}
+          {failed ? (
+            <p className="home-coverage home-coverage-error" role="alert">
+              Your personal goals couldn’t be loaded.{" "}
+              <button
+                onClick={() => {
+                  retryFocus.current = true;
+                  onRetry();
+                }}
+              >
+                Try again
+              </button>
+            </p>
+          ) : loading && !data ? (
+            <p className="home-coverage" role="status">
+              Reading your goals…
+            </p>
+          ) : !personalMode && operationalCount === 0 ? (
+            <div className="home-no-actions">
+              <p>
+                Your personal priorities aren’t available yet. Open a company
+                goal to see its progress and next steps.
+              </p>
+              <button className="home-primary" onClick={onBrowseCompany}>
+                Browse company goals
+              </button>
+              {onCreateGoal && (
+                <button className="home-refresh" onClick={onCreateGoal}>
+                  Add a goal
+                </button>
+              )}
+              <details className="home-connection-detail">
+                <summary>How personal priorities work</summary>
+                <p>
+                  Fyralis uses recorded ownership, involvement and requests to
+                  establish your priorities. Pin a goal from its options to keep
+                  it easy to find; a pin does not assign responsibility.
+                </p>
+                <button
+                  className="home-refresh"
+                  disabled={loading}
+                  onClick={onRetry}
+                >
+                  {loading
+                    ? "Checking saved updates…"
+                    : "Check for updated priorities"}
+                </button>
+              </details>
+            </div>
+          ) : null}
+          {!personalMode && !loading && !failed && (
+            <details
+              className="home-company-context"
+              role="group"
+              aria-label="Saved company assessments"
+              onToggle={(event) => {
+                if (event.currentTarget.open) {
+                  setCompanyContextOpen(true);
+                  onReadCompanyContext?.();
+                }
+              }}
+            >
+              <summary>Browse saved company context</summary>
+              <p className="brief-scope-note">
+                Company records, shown without a personal priority ranking.
+              </p>
+              {companyLoading && !companyRecords && (
+                <p role="status">Reading available assessments…</p>
+              )}
+              {savedCompanyAssessments.slice(0, 3).map(({ goal, gap }) => (
                 <button
                   className="home-saved-assessment"
                   key={goal.goal_id}
@@ -468,145 +449,136 @@ export function PersonalGoalHome({
                   </span>
                 </button>
               ))}
-            {companyRecords &&
-              !companyLoading &&
-              !companyFailed &&
-              !companyRecords.goal_gaps?.some(
-                (entry) =>
-                  entry.gap.assessment_id &&
-                  entry.gap.freshness !== "unavailable",
-              ) && (
-                <p>
-                  No saved assessments are available in these loaded records.
-                </p>
-              )}
-            <button className="home-refresh" onClick={onBrowseCompany}>
-              Explore company goals →
-            </button>
-          </section>
-        )}
-        {personalMode && companyCards}
-        {personalMode &&
-          !actions.length &&
-          !currentRequests.length &&
-          !(loading && !data) && (
-            <div className="home-no-actions">
-              <h2>
-                {allLinkedChecksMet
-                  ? "No requests for you in these assessments"
-                  : "No requests for you in this view"}
-              </h2>
-              <p>
-                {allLinkedChecksMet
-                  ? "The checks in these assessments are met."
-                  : "You can review your other goals below, including any that need updated information."}
-              </p>
-            </div>
-          )}
-        {companyContextOpen && companyFailed && (
-          <p className="home-coverage home-coverage-error" role="alert">
-            Company context couldn’t be refreshed.{" "}
-            {onRetryCompany && (
-              <button onClick={onRetryCompany}>Try again</button>
-            )}
-          </p>
-        )}
-        {companyContextOpen &&
-          !personalMode &&
-          partial &&
-          companyLoading &&
-          actions.length > 0 && (
-            <p className="home-coverage" role="status">
-              Showing the company goals loaded so far. Explore company goals to
-              load more.
-            </p>
-          )}
-        {otherLinked.length > 0 && (
-          <details
-            className="home-other-goals home-other-summary"
-            open={
-              otherLinked.some(({ gap }) => gap.freshness === "unavailable") &&
-              actions.length === 0
-            }
-            ref={otherGoalsRef}
-          >
-            <summary>
-              Other goals <span>{otherLinked.length}</span>
-            </summary>
-            {otherLinked.map(({ goal, gap }) => (
-              <button
-                key={goal.goal_id}
-                onClick={() => onOpenGoal(goal.goal_id)}
-                aria-label={`Open ${goalTitle(goal, gap)}`}
-              >
-                <strong>{goalTitle(goal, gap)}</strong>
-                <span>
-                  {pendingGoalIds.has(goal.goal_id)
-                    ? "Decision recorded · update needed"
-                    : gap.clarification_replies?.length
-                      ? "Reply saved · update needed"
-                      : gap.freshness === "unavailable"
-                        ? "Current assessment needed"
-                        : savedGoalCondition(
-                            goal,
-                            gap,
-                            decisionAcknowledgements,
-                          )}{" "}
-                  →
-                </span>
+              {companyRecords &&
+                !companyLoading &&
+                !companyFailed &&
+                !savedCompanyAssessments.length && (
+                  <p>
+                    No saved assessments are available in these loaded records.
+                  </p>
+                )}
+              <button className="home-refresh" onClick={onBrowseCompany}>
+                Explore company goals →
               </button>
-            ))}
-          </details>
-        )}
-        {personalMode && (
-          <details className="home-coverage home-coverage-footer">
-            <summary>About this view</summary>
-            <p>{data?.core?.coverage}</p>
-            <CompanyAssessmentCoverage
-              preloaded={data?.core?.assessment_coverage}
-              available={data?.core?.assessment_coverage_available ?? false}
-            />
-          </details>
-        )}
-        {!personalMode &&
-          companyRecords?.attention.some(
-            (item) => item.source === "pinned",
-          ) && (
-            <details className="home-pinned">
-              <summary>Pinned goals</summary>
-              {companyRecords.attention
-                .filter((item) => item.source === "pinned")
-                .map((pin) => {
-                  const goal = allGoals.find(
-                    (item) => item.goal_id === pin.goal_id,
-                  );
-                  return goal ? (
-                    <button
-                      key={goal.goal_id}
-                      onClick={() => onOpenGoal(goal.goal_id)}
-                    >
-                      {goalTitle(goal)} →
-                    </button>
-                  ) : null;
-                })}
             </details>
           )}
-        {active && followUp && (
-          <GoalFollowUp
-            key={`${active.goal.version_id}:${active.gap.assessment_id}`}
-            goal={active.goal}
-            gap={active.gap}
-            personId={data?.person_id}
-            onOpenSource={onOpenSource}
-            request={followUp}
-            onRefresh={onRetry}
-            onClose={() => setFollowUp(undefined)}
-            onOpenGoal={() => {
-              setFollowUp(undefined);
-              onOpenGoal(active.goal.goal_id);
-            }}
-          />
-        )}
+          {personalMode &&
+            linked.some(
+              ({ goal, gap }) =>
+                !gap?.assessment_id ||
+                gap.goal_version_id !== goal.version_id ||
+                gap.freshness !== "current",
+            ) && (
+              <p className="home-coverage" role="status">
+                Some goals need an updated assessment. Your attention list may
+                be incomplete.{" "}
+                <button onClick={onBrowseCompany}>Review company goals</button>
+              </p>
+            )}
+          {goalCards(agenda.entries, visible, () =>
+            setVisible((count) => count + 3),
+          )}
+          {additionalAttention}
+          {personalMode &&
+            !hasOperationalAttention &&
+            !actions.length &&
+            !currentRequests.length &&
+            !(loading && !data) && (
+              <div className="home-no-actions">
+                <h2>
+                  {allLinkedChecksMet
+                    ? "No requests for you in these assessments"
+                    : "No requests for you in this view"}
+                </h2>
+                <p>
+                  {allLinkedChecksMet
+                    ? "The checks in these assessments are met."
+                    : "You can review your other goals below, including any that need updated information."}
+                </p>
+              </div>
+            )}
+          {companyContextOpen && companyFailed && (
+            <p className="home-coverage home-coverage-error" role="alert">
+              Company context couldn’t be refreshed.{" "}
+              {onRetryCompany && (
+                <button onClick={onRetryCompany}>Try again</button>
+              )}
+            </p>
+          )}
+          {companyContextOpen &&
+            !personalMode &&
+            partial &&
+            companyLoading &&
+            actions.length > 0 && (
+              <p className="home-coverage" role="status">
+                Showing the company goals loaded so far. Explore company goals
+                to load more.
+              </p>
+            )}
+          {otherLinked.length > 0 && (
+            <details className="home-other-goals home-other-summary">
+              <summary>
+                Other goals <span>{otherLinked.length}</span>
+              </summary>
+              {otherLinked.map(({ goal, gap }) => (
+                <button
+                  key={goal.goal_id}
+                  onClick={() => onOpenGoal(goal.goal_id)}
+                  aria-label={`Open ${goalTitle(goal, gap)}`}
+                >
+                  <strong>{goalTitle(goal, gap)}</strong>
+                  <span>
+                    {pendingGoalIds.has(goal.goal_id)
+                      ? "Decision recorded · update needed"
+                      : gap.clarification_replies?.length
+                        ? "Reply saved · update needed"
+                        : gap.freshness === "unavailable"
+                          ? "Current assessment needed"
+                          : savedGoalCondition(
+                              goal,
+                              gap,
+                              decisionAcknowledgements,
+                            )}{" "}
+                    →
+                  </span>
+                </button>
+              ))}
+            </details>
+          )}
+          {personalMode && (
+            <details className="home-coverage home-coverage-footer">
+              <summary>About this view</summary>
+              <p>{data?.core?.coverage}</p>
+              <CompanyAssessmentCoverage
+                preloaded={data?.core?.assessment_coverage}
+                available={data?.core?.assessment_coverage_available ?? false}
+              />
+            </details>
+          )}
+          {!personalMode &&
+            companyRecords?.attention.some(
+              (item) => item.source === "pinned",
+            ) && (
+              <details className="home-pinned">
+                <summary>Pinned goals</summary>
+                {companyRecords.attention
+                  .filter((item) => item.source === "pinned")
+                  .map((pin) => {
+                    const goal = allGoals.find(
+                      (item) => item.goal_id === pin.goal_id,
+                    );
+                    return goal ? (
+                      <button
+                        key={goal.goal_id}
+                        onClick={() => onOpenGoal(goal.goal_id)}
+                      >
+                        {goalTitle(goal)} →
+                      </button>
+                    ) : null;
+                  })}
+              </details>
+            )}
+        </div>
       </div>
     </main>
   );

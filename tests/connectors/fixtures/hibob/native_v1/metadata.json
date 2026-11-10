@@ -1,0 +1,5 @@
+[
+  {"id":"root.id","categoryId":"root","type":"text","name":"ID","historical":false},
+  {"id":"root.firstName","categoryId":"root","type":"text","name":"First name"},
+  {"id":"work.department","categoryId":"work","type":"list","name":"Department","typeData":{"listId":"department"}}
+]

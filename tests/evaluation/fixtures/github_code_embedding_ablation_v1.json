@@ -1,0 +1,68 @@
+{
+  "schema_version": "github-code-embedding-ablation-v1",
+  "claim_boundary": "Synthetic Python structural-chunk retrieval only; no provider, learned model, company code, canonical write, runtime activation, or production-quality claim.",
+  "files": [
+    {
+      "path": "src/rate_limit.py",
+      "content": "class RateWindow:\n    def restore_from_checkpoint(self, snapshot: str) -> str:\n        \"\"\"Rehydrate the paused request budget after a process restart.\"\"\"\n        return snapshot\n"
+    },
+    {
+      "path": "src/cursor_store.py",
+      "content": "def persist_cursor(position: str) -> str:\n    \"\"\"Store the pagination position so collection can recover after a crash.\"\"\"\n    return position\n"
+    },
+    {
+      "path": "src/access.py",
+      "content": "def hide_revoked_repository(repository_id: int) -> int:\n    \"\"\"Remove searchable code when installation permission is withdrawn.\"\"\"\n    return repository_id\n"
+    },
+    {
+      "path": "src/notifications.py",
+      "content": "def deliver_digest(recipient: str) -> str:\n    \"\"\"Send a daily notification summary to one recipient.\"\"\"\n    return recipient\n"
+    },
+    {
+      "path": "src/billing.py",
+      "content": "def calculate_invoice_total(subtotal: int, tax: int) -> int:\n    \"\"\"Compute the payable invoice amount.\"\"\"\n    return subtotal + tax\n"
+    },
+    {
+      "path": "src/cache.py",
+      "content": "def evict_expired_entry(key: str) -> str:\n    \"\"\"Delete an obsolete cache value.\"\"\"\n    return key\n"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "exact-symbol",
+      "category": "control",
+      "query": "restore_from_checkpoint",
+      "target_qualified_name": "src.rate_limit.RateWindow.restore_from_checkpoint"
+    },
+    {
+      "case_id": "lexical-permission",
+      "category": "control",
+      "query": "installation permission withdrawn",
+      "target_qualified_name": "src.access.hide_revoked_repository"
+    },
+    {
+      "case_id": "lexical-invoice",
+      "category": "control",
+      "query": "invoice amount",
+      "target_qualified_name": "src.billing.calculate_invoice_total"
+    },
+    {
+      "case_id": "semantic-rate-resume",
+      "category": "semantic",
+      "query": "continue throttled requests after reboot",
+      "target_qualified_name": "src.rate_limit.RateWindow.restore_from_checkpoint"
+    },
+    {
+      "case_id": "semantic-cursor-recovery",
+      "category": "semantic",
+      "query": "save the page checkpoint between failures",
+      "target_qualified_name": "src.cursor_store.persist_cursor"
+    },
+    {
+      "case_id": "semantic-access-revocation",
+      "category": "semantic",
+      "query": "stop returning results after access revocation",
+      "target_qualified_name": "src.access.hide_revoked_repository"
+    }
+  ]
+}

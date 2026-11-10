@@ -55,6 +55,16 @@ export type ProductOperation =
   | "route_transition"
   | "delegation_transition";
 export interface ProductSession {
+  schema_version?: "product-browser-session-v1";
+  identity?: {
+    tenant_id: string;
+    principal_id: string;
+    actor_object_id: string | null;
+    policy_revision: string;
+  } | null;
+  session_context?: string;
+  context_required?: boolean;
+  release_id?: string | null;
   authenticated: true;
   csrf_token: string;
   actor_object_id?: string | null;

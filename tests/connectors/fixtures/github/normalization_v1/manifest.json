@@ -1,0 +1,9 @@
+{
+  "files": {
+    "issue_comments.json": "055903c896b6a4fbab43f400bad4c545e08eeebcc05e03974f6b263bc085f1b1",
+    "pull_reviews.json": "976cac8fbe0b93636ce48619c9fea67db6e061a320dc718bce64db889297d3a6",
+    "review_comments.json": "8e10f0cb69b9c0932e95d1568d238de0943b23ab217a2a7ff788128730aaab7e",
+    "work_items.json": "bf6cbe4ae4a89f00ac24c1587f6247d81dd0bef2b233f311103d21cace18f960"
+  },
+  "fixture_set": "github-normalization-v1"
+}

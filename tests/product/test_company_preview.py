@@ -1,12 +1,20 @@
 import json
+import os
+import shutil
 import subprocess
+import uuid
 from dataclasses import replace
 from pathlib import Path
 
+import psycopg
 import pytest
+from psycopg import sql
+from psycopg.conninfo import make_conninfo
 from pydantic import SecretStr
 
 from fyralis.app import GoalHostPolicy, compose_runtime
+from fyralis.app.migrations import apply_migrations as apply_migration_bundle
+from fyralis.app.migrations import load_migration_bundle
 from fyralis.foundation import TenantId
 from fyralis.objects import ObjectKind
 from fyralis.product import ProductAskHttpApp, ProductBrowserSessionApp, ProductGoalBrowserHttpApp
@@ -116,7 +124,7 @@ def test_actual_preview_startup_records_product_and_native_goal_roles(
         assert runtime.identities is None
 
 
-def test_preview_rejects_old_schema_then_accepts_the_actual_forward_upgrade(
+def test_preview_rejects_older_semantic_prefix_then_accepts_forward_upgrade(
     request, monkeypatch, tmp_path
 ):
     from scripts import migrate
@@ -158,6 +166,107 @@ def test_preview_rejects_old_schema_then_accepts_the_actual_forward_upgrade(
             "SELECT component,migration_id,checksum FROM fyralis_migrations.applied_migrations"
         ).fetchall()
         assert set(before) < set(after)
+@pytest.mark.postgres
+def test_preview_rejects_old_schema_then_accepts_the_actual_forward_upgrade(
+    tmp_path, record_property
+):
+    from scripts.migrate import MIGRATIONS, apply_migrations
+
+    # Build the actual pre-091 schema. Deleting four middle history rows from a
+    # current database leaves later migrations applied and is not an old release.
+    manifest = json.loads(
+        Path("tests/tools/fixtures/baseline-migrations-20261023.json").read_text()
+    )
+    semantic = next(c for c in manifest["components"] if c["name"] == "semantic_runs")
+    semantic["migrations"] = semantic["migrations"][
+        : semantic["migrations"].index("semantic_runs/091_investigation_input_provenance.sql")
+    ]
+    old = tmp_path / "old"
+    old.mkdir()
+    (old / "manifest.json").write_text(json.dumps(manifest))
+    current = load_migration_bundle(MIGRATIONS)
+    for component in manifest["components"]:
+        expected = next(c for c in current.components if c.name == component["name"])
+        assert tuple(component["migrations"]) == expected.migrations[: len(component["migrations"])]
+        for relative in component["migrations"]:
+            target = old / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(MIGRATIONS / relative, target)
+    baseline = load_migration_bundle(old)
+    admin_dsn = os.environ.get("FYRALIS_TEST_ADMIN_DSN", "postgresql:///postgres")
+    name = "fyralis_preview_upgrade_" + uuid.uuid4().hex[:12]
+    with psycopg.connect(admin_dsn, autocommit=True) as admin:
+        admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+        oid = admin.execute("SELECT oid FROM pg_database WHERE datname=%s", (name,)).fetchone()[0]
+    record_property("owned_database", name)
+    record_property("owned_oid", oid)
+    record_property("baseline_migration_set_digest", baseline.migration_set_digest)
+    record_property("current_migration_set_digest", current.migration_set_digest)
+    record_property("baseline_migration_count", baseline.migration_count)
+    record_property("current_migration_count", current.migration_count)
+    try:
+        with psycopg.connect(make_conninfo(admin_dsn, dbname=name)) as connection:
+            apply_migration_bundle(connection, baseline)
+            assert connection.execute(
+                "SELECT to_regclass('semantic_runs.product_ask_requests')"
+            ).fetchone() == (None,)
+            assert (
+                connection.execute(
+                    "SELECT column_name FROM information_schema.columns "
+                    "WHERE table_schema='semantic_runs' AND table_name='investigations' "
+                    "AND column_name IN ('input_evidence_ids','input_object_ids')"
+                ).fetchall()
+                == []
+            )
+            with pytest.raises(RuntimeError, match="Apply its existing migration bundle"):
+                assert_preview_schema(connection)
+            connection.commit()
+            apply_migrations(connection)
+            assert_preview_schema(connection)
+            connection.execute(
+                "SELECT message_receipt FROM semantic_runs.product_ask_requests LIMIT 0"
+            )
+            connection.execute(
+                "SELECT input_evidence_ids,input_object_ids "
+                "FROM semantic_runs.investigations LIMIT 0"
+            )
+            history_sql = (
+                "SELECT component,migration_id,checksum,applied_at "
+                "FROM fyralis_migrations.applied_migrations ORDER BY 1,2"
+            )
+            history = connection.execute(history_sql).fetchall()
+            apply_migrations(connection)
+            assert connection.execute(history_sql).fetchall() == history
+            # Keep the strict-prefix rejection: a middle hole is corruption, not
+            # a supported upgrade. Roll it back instead of inventing applied rows.
+            with connection.transaction(force_rollback=True):
+                connection.execute(
+                    "DELETE FROM fyralis_migrations.applied_migrations WHERE migration_id=%s",
+                    ("semantic_runs/091_investigation_input_provenance.sql",),
+                )
+                with pytest.raises(RuntimeError, match="not an artifact-order prefix"):
+                    apply_migrations(connection)
+            assert connection.execute(history_sql).fetchall() == history
+            assert_preview_schema(connection)
+        with psycopg.connect(make_conninfo(admin_dsn, dbname=name)) as readback:
+            assert_preview_schema(readback)
+            readback.execute(
+                "SELECT message_receipt FROM semantic_runs.product_ask_requests LIMIT 0"
+            )
+    finally:
+        with psycopg.connect(admin_dsn, autocommit=True) as admin:
+            assert admin.execute(
+                "SELECT oid FROM pg_database WHERE datname=%s", (name,)
+            ).fetchone() == (oid,)
+            assert admin.execute(
+                "SELECT count(*) FROM pg_stat_activity WHERE datid=%s", (oid,)
+            ).fetchone() == (0,)
+            admin.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(name)))
+            assert (
+                admin.execute("SELECT 1 FROM pg_database WHERE datname=%s", (name,)).fetchone()
+                is None
+            )
+        record_property("owned_database_retired", True)
 
 
 def test_preview_serves_the_production_build_assets(tmp_path):
@@ -168,15 +277,19 @@ def test_preview_serves_the_production_build_assets(tmp_path):
     assets.mkdir()
     (assets / "index-a1.js").write_text("export const product = true;")
     (assets / "index-b2.css").write_text("body { color: black; }")
+    (assets / "instrument-c3.woff2").write_bytes(b"wOF2-qualified-font")
     (tmp_path / "private.json").write_text('{"private":true}')
     app = preview_host(unused_api, tmp_path)
     for path, expected in (
         ("/assets/index-a1.js", b"export const product = true;"),
         ("/assets/index-b2.css", b"body { color: black; }"),
+        ("/assets/instrument-c3.woff2", b"wOF2-qualified-font"),
     ):
         status, headers, body = invoke(app, method="GET", path=path)
         assert status == 200 and body == expected
         assert headers["cache-control"] == "no-store"
+        if path.endswith(".woff2"):
+            assert headers["content-type"] == "font/woff2"
     assert invoke(app, method="GET", path="/private.json")[0] == 404
     assert invoke(app, method="GET", path="/assets/../private.json")[0] == 404
 
@@ -193,6 +306,7 @@ def test_preview_keeps_serving_static_and_api_after_release_files_are_unavailabl
     assets = tmp_path / "assets"
     assets.mkdir()
     (assets / "index-a1.js").write_bytes(b"export const product = true;")
+    (assets / "instrument-c3.woff2").write_bytes(b"wOF2-qualified-font")
     app = preview_host(api, tmp_path)
 
     def unavailable_read(path):
@@ -202,6 +316,7 @@ def test_preview_keeps_serving_static_and_api_after_release_files_are_unavailabl
     for path, expected in (
         ("/", b"<html>qualified release</html>"),
         ("/assets/index-a1.js", b"export const product = true;"),
+        ("/assets/instrument-c3.woff2", b"wOF2-qualified-font"),
     ):
         assert invoke(app, method="GET", path=path)[::2] == (200, expected)
         assert invoke(app, method="HEAD", path=path)[::2] == (200, b"")

@@ -15,23 +15,77 @@ export function useDialogFocus(
     const previousPanel = previous?.closest<HTMLElement>(
       '[role="dialog"], .inspector',
     );
+    const visible = (element: HTMLElement) => {
+      if (
+        element.closest(
+          '[hidden], [inert], [aria-hidden="true"], .workspace-hidden',
+        )
+      )
+        return false;
+      for (
+        let parent: HTMLElement | null = element;
+        parent;
+        parent = parent.parentElement
+      ) {
+        const style = getComputedStyle(parent);
+        if (style.display === "none" || style.visibility === "hidden")
+          return false;
+        if (
+          parent instanceof HTMLDetailsElement &&
+          !parent.open &&
+          !parent.querySelector(":scope > summary")?.contains(element)
+        )
+          return false;
+      }
+      return true;
+    };
     const controls = () =>
       [
         ...dialog.querySelectorAll<HTMLElement>(
-          'button:not(:disabled), a[href], input, textarea, select, summary, [tabindex="0"]',
+          'button, a[href], input:not([type="hidden"]), textarea, select, summary, [tabindex="0"]',
         ),
-      ].filter((element) => {
-        const closed = element.closest("details:not([open])");
-        return (
-          !closed ||
-          (element.tagName === "SUMMARY" && element.parentElement === closed)
-        );
-      });
+      ].filter(
+        (element) =>
+          !element.matches(":disabled") &&
+          !element.matches('[tabindex^="-"]') &&
+          visible(element),
+      );
+    const initial = controls();
     (
-      dialog.querySelector<HTMLElement>("[data-dialog-initial-focus]") ??
-      controls()[0] ??
+      initial.find((element) =>
+        element.hasAttribute("data-dialog-initial-focus"),
+      ) ??
+      initial[0] ??
       dialog
     ).focus({ preventScroll: true });
+    let focused = document.activeElement as HTMLElement | null;
+    const rememberFocus = (event: FocusEvent) => {
+      if (!(event.target instanceof HTMLElement)) return;
+      if (dialog.contains(event.target)) focused = event.target;
+      else if (event.target !== document.body) focused = null;
+    };
+    // Disabling/removing the clicked submitter can leave native focus on body.
+    // Recover only that lost control; an explicit handoff to another surface wins.
+    const recoverFocus = () => {
+      if (!focused || !dialog.isConnected || !visible(dialog)) return;
+      const active = document.activeElement;
+      if (active !== document.body && active !== focused) return;
+      if (
+        focused.isConnected &&
+        !focused.matches(":disabled") &&
+        visible(focused)
+      )
+        return;
+      (controls()[0] ?? dialog).focus({ preventScroll: true });
+    };
+    const changes = new MutationObserver(recoverFocus);
+    changes.observe(dialog, {
+      attributes: true,
+      attributeFilter: ["disabled"],
+      childList: true,
+      subtree: true,
+    });
+    window.addEventListener("focusin", rememberFocus, true);
     const keydown = (event: KeyboardEvent) => {
       if (!dialog.contains(document.activeElement)) return;
       if (event.key === "Escape") {
@@ -60,10 +114,29 @@ export function useDialogFocus(
     };
     window.addEventListener("keydown", keydown, true);
     return () => {
+      changes.disconnect();
+      window.removeEventListener("focusin", rememberFocus, true);
       window.removeEventListener("keydown", keydown, true);
-      if (previous?.isConnected) previous.focus({ preventScroll: true });
-      else if (previousPanel?.isConnected)
-        previousPanel.focus({ preventScroll: true });
+      const active = document.activeElement;
+      if (
+        active !== document.body &&
+        active?.isConnected &&
+        !dialog.contains(active)
+      )
+        return;
+      const available = (element: HTMLElement | null | undefined) =>
+        element?.isConnected &&
+        !element.closest(
+          '[hidden], [inert], [aria-hidden="true"], .workspace-hidden',
+        );
+      const closedMenu = previous?.closest<HTMLDetailsElement>(
+        "details:not([open])",
+      );
+      const target =
+        closedMenu?.querySelector<HTMLElement>("summary") ?? previous;
+      if (available(target)) target?.focus({ preventScroll: true });
+      else if (available(previousPanel))
+        previousPanel?.focus({ preventScroll: true });
     };
   }, [open, ref]);
 }

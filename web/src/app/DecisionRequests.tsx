@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import type { GoalSummary, WaitingItem } from "../model";
-import { goalTitle } from "./goalPresentation";
+import { ForwardIcon } from "./GoalVisuals";
+import type { WaitingItem } from "../model";
 
 /** Independent requests remain actionable even when goal context is unavailable. */
 export function DecisionRequests({
@@ -9,16 +9,12 @@ export function DecisionRequests({
   failed = false,
   onRetry,
   onOpen,
-  goals = [],
-  onOpenGoal,
 }: {
   items: WaitingItem[];
   loading?: boolean;
   failed?: boolean;
   onRetry?: () => void;
   onOpen: (id: string) => void;
-  goals?: GoalSummary[];
-  onOpenGoal?: (id: string) => void;
 }) {
   const [visible, setVisible] = useState(3);
   const regionRef = useRef<HTMLElement>(null);
@@ -63,48 +59,26 @@ export function DecisionRequests({
       ) : items.length ? (
         <>
           <h2>
-            Needs your decision <span>{items.length}</span>
+            Other requests <span>{items.length}</span>
           </h2>
           <div className="decision-request-list">
             {items.slice(0, visible).map((item) => (
               <article key={item.item_id}>
-                <div>
-                  <h3>{item.title}</h3>
-                  <p>{item.why}</p>
-                  {item.required_input &&
-                    item.required_input !==
-                      "Choose a path after reviewing the constraints." && (
-                      <p className="decision-required">
-                        <strong>Your input:</strong> {item.required_input}
-                      </p>
-                    )}
-                  <div className="decision-request-goals">
-                    {goals
-                      .filter((goal) =>
-                        item.blocking_goal_ids.includes(goal.goal_id),
-                      )
-                      .map((goal) =>
-                        onOpenGoal ? (
-                          <button
-                            key={goal.goal_id}
-                            onClick={() => onOpenGoal(goal.goal_id)}
-                            aria-label={`Open linked goal ${goalTitle(goal)}`}
-                          >
-                            Waiting on this · {goalTitle(goal)} ↗
-                          </button>
-                        ) : (
-                          <span key={goal.goal_id}>
-                            Waiting on this · {goalTitle(goal)}
-                          </span>
-                        ),
-                      )}
-                  </div>
-                </div>
                 <button
+                  className="home-unlinked-request"
                   data-request-review
+                  aria-label={`Open ${item.type}: ${item.title}`}
                   onClick={() => onOpen(item.item_id)}
                 >
-                  Review {item.type} →
+                  <span>
+                    <strong>{item.title}</strong>
+                    <small>
+                      {item.blocking_goal_ids.length
+                        ? "Related goal unavailable"
+                        : "Not linked to a goal"}
+                    </small>
+                  </span>
+                  <ForwardIcon />
                 </button>
               </article>
             ))}

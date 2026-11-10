@@ -5,6 +5,7 @@ import copy
 import hashlib
 import hmac
 import json
+import re
 import secrets
 import socket
 import time
@@ -21,7 +22,15 @@ from mcp.server.context import CallNext, HandlerResult, ServerRequestContext
 from mcp.server.extension import Extension
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp_types import CallToolRequestParams, CallToolResult, TextContent
-from pydantic import BeforeValidator, Field, RootModel, ValidationError, WithJsonSchema
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    RootModel,
+    ValidationError,
+    WithJsonSchema,
+)
 from uvicorn import Config, Server
 
 from fyralis.foundation import FyralisError
@@ -58,6 +67,8 @@ from fyralis.semantic_loop import (
     IDENTITY_REVIEW_TOOL_LIMIT,
     GoalReviewSession,
     IdentityReviewSession,
+    InlineCodeSearchExecutorV2,
+    InlineCodeSearchToolRequestV2,
     InlineSearchExecutor,
     InlineSearchQuestions,
     LearningBudgetPaused,
@@ -72,6 +83,9 @@ from fyralis.semantic_loop import (
 from fyralis.semantic_loop import LearningSourcePage as SourceReadPage
 
 _HOST = "127.0.0.1"
+_SHA256 = re.compile(r"^[a-f0-9]{64}$")
+_COMMIT_SHA = re.compile(r"^[a-f0-9]{40}$")
+_GENERATION_ID = re.compile(r"^gix_v1_[a-f0-9]{64}$")
 _LEARNING_PASS_TOOL_LIMIT = 128  # One shared resource allowance, independent of Search depth.
 McpEventSink = Callable[[dict[str, object]], None]
 
@@ -226,6 +240,13 @@ class _ReadContinuations:
                 "goal-source", self.goal_resource(source), card["next_offset"]
             )
         return result
+class _CodeSearchNeedArguments(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    question: Annotated[str, Field(min_length=1, max_length=512)]
+    evidence_handles: Annotated[list[str], Field(min_length=1, max_length=8)]
+
+
 
 
 def _identity_json_input(value: object) -> IdentityModelOutput:
@@ -755,6 +776,7 @@ class CodexSearchMcpServer:
         self,
         execute_search: InlineSearchExecutor | None,
         *,
+        execute_code_search_v2: InlineCodeSearchExecutorV2 | None = None,
         refresh_context: Callable[[], dict[str, Any]] | None = None,
         evidence_navigation: EvidenceNavigation | None = None,
         event_sink: McpEventSink | None = None,
@@ -786,14 +808,19 @@ class CodexSearchMcpServer:
         person_goals_review: bool = False,
         references: AssimilationHandles | None = None,
         tool_call_limit: int = _LEARNING_PASS_TOOL_LIMIT,
+        code_receipt_sink: McpEventSink | None = None,
+        maximum_code_searches: int = 2,
     ) -> None:
         if type(tool_call_limit) is not int or tool_call_limit < 1:
             raise ValueError("Native tool limit must be a positive integer")
         self._tool_call_limit = tool_call_limit
+        if not 1 <= maximum_code_searches <= 4:
+            raise ValueError("code Search call limit must be bounded")
         if any(x is not None for x in (identity_review, goal_review, person_goals)) and any(
             x is not None
             for x in (
                 execute_search,
+                execute_code_search_v2,
                 refresh_context,
                 evidence_navigation,
                 apply_identity,
@@ -822,7 +849,13 @@ class CodexSearchMcpServer:
         if learning_pass_tools is not None:
             if any(
                 item is not None
-                for item in (execute_search, apply_identity, learning_search, submit_learning)
+                for item in (
+                    execute_search,
+                    execute_code_search_v2,
+                    apply_identity,
+                    learning_search,
+                    submit_learning,
+                )
             ):
                 raise ValueError("Learning pass owns its separate four-tool surface")
         elif learning_search is not None or submit_learning is not None:
@@ -830,6 +863,7 @@ class CodexSearchMcpServer:
                 learning_search is None
                 or submit_learning is None
                 or execute_search is not None
+                or execute_code_search_v2 is not None
                 or apply_identity is not None
             ):
                 raise ValueError("Learning requires its own Search and submission tools only")
@@ -851,8 +885,10 @@ class CodexSearchMcpServer:
         self._navigation = evidence_navigation
         self._refresh_context = refresh_context
         self._execute_search = execute_search
+        self._execute_code_search_v2 = execute_code_search_v2
         self._event_sink = event_sink
         self._tool_result_sink = tool_result_sink
+        self._code_receipt_sink = code_receipt_sink
         self._event_context = dict(event_context or {})
         self._execution_lock = Lock()
         self._host_defect: SemanticHostDefect | None = None
@@ -865,6 +901,9 @@ class CodexSearchMcpServer:
         self._material_tools = learning_pass_tools or {}
         config = self._material_tools.get("_material_delivery_config")
         self._material_limit = int(cast(int, config({})["characters"])) if config else 100_000
+        self._code_call_count = 0
+        self._completed_code_call_count = 0
+        self._maximum_code_searches = maximum_code_searches
         self._socket: socket.socket | None = None
         self._server: Server | None = None
         self._thread: Thread | None = None
@@ -907,6 +946,7 @@ class CodexSearchMcpServer:
 
             strict_arguments.refresh_state_draft = refresh_state_draft
         self._register_search(execute_search)
+        self._register_code_search_v2()
 
         if goal_review is not None:
             strict_arguments.pass_budget_enabled = True
@@ -1611,6 +1651,107 @@ class CodexSearchMcpServer:
                             error_code=safe_code[:160],
                         )
                         raise ToolError(safe_code[:160]) from None
+
+    def _register_code_search_v2(self) -> None:
+        if self._execute_code_search_v2 is None:
+            return
+
+        @self._mcp.tool(
+            name="search_code_v2",
+            description=(
+                "Search exact authorized default or unmerged pull-request code using one to "
+                "four focused needs. Each need must cite Evidence handles issued in this turn; "
+                "Fyralis—not question text—selects Repository and snapshot. Results are "
+                "supporting context, not canonical Evidence."
+            ),
+            structured_output=True,
+        )
+        def search_code_v2(
+            needs: Annotated[
+                list[_CodeSearchNeedArguments],
+                Field(min_length=1, max_length=4),
+            ],
+        ) -> dict[str, object]:
+            assert self._execute_code_search_v2 is not None
+            value = InlineCodeSearchToolRequestV2.model_validate(
+                {"needs": [item.model_dump(mode="python") for item in needs]}, strict=False
+            )
+            normalized = tuple(" ".join(item.question.split()) for item in value.needs)
+            return self._execute_code_tool(normalized, value)
+
+    def _execute_code_tool(
+        self,
+        normalized_questions: tuple[str, ...],
+        value: InlineCodeSearchToolRequestV2,
+    ) -> dict[str, object]:
+        with self._execution_lock:
+            self._call_ordinal += 1
+            ordinal = self._call_ordinal
+            started = time.monotonic()
+            if self._code_call_count >= self._maximum_code_searches:
+                self._emit(
+                    "code_tool_call_rejected",
+                    tool_call_ordinal=ordinal,
+                    code_tool_name="search_code_v2",
+                    error_code="search_code_budget_exhausted",
+                )
+                raise ToolError("search_code_budget_exhausted")
+            self._code_call_count += 1
+            self._emit(
+                "code_tool_call_started",
+                tool_call_ordinal=ordinal,
+                code_tool_name="search_code_v2",
+                questions=normalized_questions,
+            )
+            try:
+                assert self._execute_code_search_v2 is not None
+                result = self._execute_code_search_v2(value)
+                payload = result.model_dump(mode="json")
+                if not isinstance(payload, dict):
+                    raise ValueError("code search returned an invalid result")
+                summary = _code_result_summary(payload)
+                receipt_summary = dict(summary)
+                receipt_summary["code_needs"] = _code_need_provenance(payload)
+                receipt_summary["code_excerpts"] = _code_excerpt_provenance(payload)
+                self._emit(
+                    "code_tool_call_completed",
+                    tool_call_ordinal=ordinal,
+                    code_tool_name="search_code_v2",
+                    questions=normalized_questions,
+                    elapsed_milliseconds=max(0, round((time.monotonic() - started) * 1_000)),
+                    **summary,
+                )
+                self._emit_code_receipt(ordinal, receipt_summary)
+                self._completed_code_call_count += 1
+                self._emit_tool_result(
+                    {
+                        "event": "code_tool_result",
+                        "mcp_session_id": self.session_id,
+                        "tool_call_ordinal": ordinal,
+                        "questions": normalized_questions,
+                        "result": payload,
+                        **self._event_context,
+                    }
+                )
+                return payload
+            except SemanticHostDefect as error:
+                self._abort_host_defect(error)
+            except (FyralisError, ValueError, RuntimeError, OSError) as error:
+                code = getattr(error, "code", None)
+                safe_code = code if isinstance(code, str) and code else "search_code_v2_rejected"
+                self._emit(
+                    "code_tool_call_rejected",
+                    tool_call_ordinal=ordinal,
+                    code_tool_name="search_code_v2",
+                    questions=normalized_questions,
+                    elapsed_milliseconds=max(0, round((time.monotonic() - started) * 1_000)),
+                    error_code=safe_code[:160],
+                )
+                raise ToolError(safe_code[:160]) from None
+
+    @property
+    def code_call_count(self) -> int:
+        return self._completed_code_call_count
 
     def _register_identity_batch(
         self,
@@ -3141,6 +3282,19 @@ class CodexSearchMcpServer:
             with suppress(Exception):
                 self._tool_result_sink(value)
 
+    def _emit_code_receipt(self, ordinal: int, summary: dict[str, object]) -> None:
+        if self._code_receipt_sink is None:
+            return
+        value = {
+            "schema_version": "github-code-context-use-v4",
+            "code_tool_version": "search_code_v2",
+            "mcp_session_id": self.session_id,
+            "tool_call_ordinal": ordinal,
+            **self._event_context,
+            **summary,
+        }
+        self._code_receipt_sink(value)
+
 
 def _shutdown_reason(exc_type: object) -> str:
     name = getattr(exc_type, "__name__", "provider_failure")
@@ -3203,6 +3357,175 @@ def _result_summary(payload: dict[str, object]) -> dict[str, object]:
         "tool_result_digest": payload.get("tool_result_digest") or _digest(payload),
         "coverage": coverage,
     }
+
+
+def _code_result_summary(payload: dict[str, object]) -> dict[str, object]:
+    excerpts = payload.get("excerpts")
+    repositories = payload.get("repository_ids_searched")
+    return {
+        "code_request_digest": payload.get("request_digest"),
+        "code_result_digest": payload.get("result_digest") or _digest(payload),
+        "code_excerpt_count": len(excerpts) if isinstance(excerpts, list) else 0,
+        "code_repository_count": len(repositories) if isinstance(repositories, list) else 0,
+        "code_excerpt_characters": payload.get("total_excerpt_characters", 0),
+    }
+
+
+def _code_need_provenance(payload: dict[str, object]) -> list[dict[str, object]]:
+    needs = payload.get("needs")
+    excerpts = payload.get("excerpts")
+    if not isinstance(needs, list) or not 1 <= len(needs) <= 4:
+        raise ValueError("V2 code context need provenance is missing")
+    if not isinstance(excerpts, list):
+        raise ValueError("V2 code context need provenance is missing")
+    provenance: list[dict[str, object]] = []
+    expected_excerpt_counts: list[int] = []
+    for expected_ordinal, value in enumerate(needs, 1):
+        if not isinstance(value, dict):
+            raise ValueError("V2 code context need provenance is invalid")
+        ordinal = value.get("need_ordinal")
+        snapshot_kind = value.get("snapshot_kind")
+        pull_number = value.get("pull_number")
+        unmerged = value.get("unmerged")
+        excerpt_count = value.get("excerpt_count")
+        truncated = value.get("truncated")
+        unavailable_reason = value.get("unavailable_reason")
+        overlay = snapshot_kind == "pull_request_head_overlay"
+        if (
+            type(ordinal) is not int
+            or ordinal != expected_ordinal
+            or not isinstance(snapshot_kind, str)
+            or snapshot_kind not in {"default_branch", "pull_request_head_overlay"}
+            or type(unmerged) is not bool
+            or unmerged != overlay
+            or (overlay and (type(pull_number) is not int or pull_number < 1))
+            or (not overlay and pull_number is not None)
+            or type(excerpt_count) is not int
+            or excerpt_count < 0
+            or type(truncated) is not bool
+            or (
+                unavailable_reason is not None
+                and (
+                    not isinstance(unavailable_reason, str)
+                    or unavailable_reason not in {"no_match", "budget_exhausted"}
+                )
+            )
+            or (excerpt_count and unavailable_reason is not None)
+            or (not excerpt_count and unavailable_reason is None)
+        ):
+            raise ValueError("V2 code context need provenance is invalid")
+        provenance.append(
+            {
+                "need_ordinal": ordinal,
+                "snapshot_kind": snapshot_kind,
+                "pull_number": pull_number,
+                "unmerged": unmerged,
+                "excerpt_count": excerpt_count,
+                "truncated": truncated,
+                "unavailable_reason": unavailable_reason,
+            }
+        )
+        expected_excerpt_counts.append(excerpt_count)
+    observed_counts = {ordinal: 0 for ordinal in range(1, len(needs) + 1)}
+    for excerpt in excerpts:
+        if not isinstance(excerpt, dict):
+            raise ValueError("V2 code context need provenance is invalid")
+        matched = excerpt.get("matched_question_ordinals")
+        if (
+            not isinstance(matched, list)
+            or not matched
+            or matched != sorted(set(matched))
+            or any(type(value) is not int or value not in observed_counts for value in matched)
+        ):
+            raise ValueError("V2 code context need provenance is invalid")
+        for ordinal in matched:
+            observed_counts[ordinal] += 1
+    if any(
+        observed_counts[ordinal] != expected
+        for ordinal, expected in enumerate(expected_excerpt_counts, 1)
+    ):
+        raise ValueError("V2 code context need provenance is invalid")
+    return provenance
+
+
+def _code_excerpt_provenance(payload: dict[str, object]) -> list[dict[str, object]]:
+    repositories = payload.get("repository_ids_searched")
+    excerpts = payload.get("excerpts")
+    request_digest = payload.get("request_digest")
+    result_digest = payload.get("result_digest")
+    total_characters = payload.get("total_excerpt_characters")
+    if (
+        payload.get("schema_version") != "github-effective-code-context-v2"
+        or not isinstance(repositories, list)
+        or not repositories
+        or not isinstance(excerpts, list)
+        or not isinstance(request_digest, str)
+        or _SHA256.fullmatch(request_digest) is None
+        or not isinstance(result_digest, str)
+        or _SHA256.fullmatch(result_digest) is None
+        or type(total_characters) is not int
+        or total_characters < 0
+    ):
+        raise ValueError("V2 code context is missing provenance")
+    repository_ids = set()
+    for value in repositories:
+        if type(value) is not int or value < 1:
+            raise ValueError("V2 code context Repository provenance is invalid")
+        repository_ids.add(value)
+    if len(repository_ids) != len(repositories) or repositories != sorted(repository_ids):
+        raise ValueError("V2 code context Repository provenance is duplicated")
+
+    provenance: list[dict[str, object]] = []
+    observed_characters = 0
+    for value in excerpts:
+        if not isinstance(value, dict):
+            raise ValueError("V2 code excerpt provenance is invalid")
+        repository_id = value.get("provider_repository_id")
+        commit_sha = value.get("repository_commit_sha")
+        generation_id = value.get("code_generation_id")
+        path = value.get("path")
+        start_line = value.get("start_line")
+        end_line = value.get("end_line")
+        content_digest = value.get("content_digest")
+        text = value.get("text")
+        if type(repository_id) is not int or repository_id not in repository_ids:
+            raise ValueError("V2 code excerpt Repository provenance is invalid")
+        if not isinstance(commit_sha, str) or _COMMIT_SHA.fullmatch(commit_sha) is None:
+            raise ValueError("V2 code excerpt commit provenance is invalid")
+        if not isinstance(generation_id, str) or _GENERATION_ID.fullmatch(generation_id) is None:
+            raise ValueError("V2 code excerpt generation provenance is invalid")
+        if not isinstance(path, str) or not path or len(path) > 4_096:
+            raise ValueError("V2 code excerpt path provenance is invalid")
+        if (
+            type(start_line) is not int
+            or type(end_line) is not int
+            or start_line < 1
+            or end_line < start_line
+        ):
+            raise ValueError("V2 code excerpt line provenance is invalid")
+        if not isinstance(content_digest, str) or _SHA256.fullmatch(content_digest) is None:
+            raise ValueError("V2 code excerpt digest provenance is invalid")
+        if (
+            not isinstance(text, str)
+            or not text
+            or hashlib.sha256(text.encode("utf-8")).hexdigest() != content_digest
+        ):
+            raise ValueError("V2 code excerpt content provenance is invalid")
+        observed_characters += len(text)
+        provenance.append(
+            {
+                "provider_repository_id": repository_id,
+                "repository_commit_sha": commit_sha,
+                "code_generation_id": generation_id,
+                "path": path,
+                "start_line": start_line,
+                "end_line": end_line,
+                "content_digest": content_digest,
+            }
+        )
+    if observed_characters != total_characters:
+        raise ValueError("V2 code excerpt character provenance is invalid")
+    return provenance
 
 
 def _digest(value: object) -> str:

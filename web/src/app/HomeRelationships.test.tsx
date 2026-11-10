@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import { renderProduct as render } from "../test/render";
 import { createScenario, personal, waiting } from "../preview/scenario";
+import { GoalConnections } from "./GoalConnections";
 import { PersonalGoalHome } from "./PersonalGoalHome";
 
 it("shows recorded downstream goals without merging their independent needs", async () => {
@@ -32,7 +33,7 @@ it("shows recorded downstream goals without merging their independent needs", as
   });
   const onOpenGoal = vi.fn();
   const onOpenDecision = vi.fn();
-  render(
+  const view = render(
     <PersonalGoalHome
       data={data}
       loading={false}
@@ -40,46 +41,59 @@ it("shows recorded downstream goals without merging their independent needs", as
       waiting={waiting(scenario)}
       onRetry={vi.fn()}
       onOpenGoal={onOpenGoal}
-      onOpenSource={vi.fn()}
       onOpenDecision={onOpenDecision}
       onBrowseCompany={vi.fn()}
     />,
   );
+  const user = userEvent.setup();
   const queue = within(
-    screen.getByRole("region", { name: "Ways to move your goals forward" }),
+    screen.getByRole("region", { name: "Goals needing your attention" }),
   );
+  expect(queue.getAllByRole("article")).toHaveLength(3);
+  await user.click(screen.getByRole("button", { name: "Show 2 more" }));
   expect(queue.getAllByRole("article")).toHaveLength(5);
   const atlas = within(
     queue.getByRole("article", {
       name: "Launch Atlas for enterprise customers",
     }),
   );
-  const user = userEvent.setup();
-  await user.click(atlas.getByText("Supports 2 other goals"));
+  expect(atlas.queryByText(/checks met/)).toBeNull();
+  expect(atlas.queryByText("Goal context")).toBeNull();
+  expect(atlas.getByText("2 requests")).toBeVisible();
   expect(
-    atlas.getByText(
-      "Recorded connections. Each goal keeps its own requests and checks.",
-    ),
+    queue.getByText("Set the solutions lead’s offer ceiling"),
   ).toBeVisible();
   await user.click(
     atlas.getByRole("button", {
-      name: "Open supported goal Keep enterprise retention above 95%",
+      name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
+    }),
+  );
+  expect(onOpenGoal).toHaveBeenLastCalledWith("atlas", {
+    kind: "decision",
+    id: "atlas-route",
+  });
+  expect(onOpenDecision).not.toHaveBeenCalled();
+  view.rerender(
+    <GoalConnections
+      goal={scenario.goals.find((goal) => goal.goal_id === "atlas")!}
+      goals={scenario.goals}
+      graph={graph}
+      personal={data}
+      onOpenGoal={onOpenGoal}
+      onOpenSource={vi.fn()}
+    />,
+  );
+  const connections = within(
+    screen.getByRole("region", { name: "Goal connections" }),
+  );
+  await user.click(
+    connections.getByRole("button", {
+      name: "Contributes to Keep enterprise retention above 95%",
     }),
   );
   expect(onOpenGoal).toHaveBeenLastCalledWith("retention");
   expect(
-    atlas.queryByRole("button", { name: /Open supported goal Hire/ }),
+    connections.queryByRole("button", { name: /Required for Hire/ }),
   ).toBeNull();
-  expect(atlas.queryByText("not-readable")).toBeNull();
-  await user.click(
-    atlas.getByRole("button", {
-      name: "Review decision: Choose Atlas’s certification route",
-    }),
-  );
-  expect(onOpenDecision).toHaveBeenCalledWith("atlas-route");
-  expect(
-    queue.getByRole("button", {
-      name: "Review decision: Set the solutions lead’s offer ceiling",
-    }),
-  ).toBeVisible();
+  expect(connections.queryByText("not-readable")).toBeNull();
 });

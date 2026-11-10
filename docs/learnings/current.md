@@ -1,5 +1,28 @@
 # Current implementation context
 
+## Current position — 2026-11-09 — Isolated pilot consolidation candidate
+
+`codex/pilot-understand-ask-20261109` combines accepted Home/Goals/contextual Ask with native
+source ingestion and source onboarding, retaining the newer published native proof boundaries.
+Scoped native founder, source/release, frontend and desktop/phone checks pass; matching frozen
+model-disabled two-user host passes restart/isolation/saved-answer proof. Original dirty inputs,
+all156 original migration bytes and baseline Work paths remain unchanged. Work integration stays
+human-deferred. All original Learning pauses/allowances remain authoritative; this candidate does
+not resume or repin a run. No real source/model/customer DB/deployment/Git publication activated.
+Actual company upgrade, model-enabled team Ask and live semantic/source qualification remain open.
+[Consolidation report](../reports/pilot-understand-ask-consolidation-20261109.md).
+
+## Current position — 2026-11-06 — Human pause settled at3392
+
+Latest human says pause the run.036stopped after its active call settled:12physical/12reported,
+0unknown/0inflight. Driver/sleepguard/provider group exited, both leases free; native job retains
+its ordinary question_yield checkpoint. Operator-stop remains; follow-up automation PAUSED.
+All105oldledgerpins/profile/snapshot/settings/later1255+pause exact; seven old apps alive.
+No037created; unused036allowance retired unchanged. No resumption without new direct human
+authorization and inspected fresh entry; old10393/fresh11110504/GoalAsk proof remains open.
+Private latest-human-pause.json links exact request/settlement receipts. Older active-run entries
+below are historical; this pause supersedes continuation authority.
+
 ## Current position — 2026-11-06 — Normal-terminal custody repaired; same-Alpen recovery resumed
 
 Final31-r1 passes374 Learning audit checks and16 fresh frozen native cases. Clean standalone

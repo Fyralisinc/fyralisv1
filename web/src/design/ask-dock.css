@@ -1,0 +1,294 @@
+/* One anchor for a new thought and the conversation it becomes. */
+.ask-dock {
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 12px 28px 20px;
+  background: var(--paper);
+  z-index: 10;
+}
+.ask-dock[hidden] {
+  display: none;
+}
+.ask-dock-inner {
+  max-width: 760px;
+  margin-inline: auto;
+  background: var(--surface);
+  border-radius: 16px;
+  box-shadow: 0 4px 24px #173b2b14;
+  overflow: hidden;
+}
+.ask-launcher {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 56px;
+  padding: 0 20px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 15px;
+  text-align: left;
+  transition:
+    height 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 120ms ease;
+}
+.ask-launcher span {
+  flex: 1;
+}
+.ask-launcher:focus-visible {
+  outline-offset: -3px;
+}
+.ask-launcher-row {
+  position: relative;
+}
+.ask-launcher-row .ask-launcher {
+  padding-inline-end: 66px;
+}
+.ask-launcher-row:has(.ask-draft-indicator) .ask-launcher {
+  padding-inline-end: 114px;
+}
+.ask-launcher-row > kbd,
+.ask-launcher-row > .ask-draft-indicator {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.ask-launcher-row > .ask-draft-indicator {
+  inset-inline-end: 64px;
+}
+.ask-launcher-row[aria-hidden="true"] > kbd,
+.ask-launcher-row[aria-hidden="true"] > .ask-draft-indicator {
+  visibility: hidden;
+}
+.ask-launcher-row > kbd {
+  inset-inline-end: 20px;
+  flex-shrink: 0;
+  font: inherit;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ask-dock.is-open .ask-launcher {
+  height: 0;
+  opacity: 0;
+}
+.ask-entry {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.ask-entry.is-open {
+  grid-template-rows: 1fr;
+}
+.ask-entry-reveal {
+  min-height: 0;
+  overflow: hidden;
+}
+.ask-dock .ask-panel {
+  width: 100%;
+  max-width: none;
+  max-height: min(420px, 48dvh);
+  margin: 0;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  box-shadow: none;
+  animation: none;
+  overscroll-behavior: contain;
+}
+.ask-dock .ask-panel:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.ask-dock .ask-panel .ask-scope {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 0;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--type-meta);
+  line-height: 1.5;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.ask-dock .ask-composer-heading {
+  display: grid;
+  gap: 3px;
+  margin: 0 38px 12px 0;
+}
+.ask-dock .ask-composer-heading > strong {
+  color: var(--ink);
+  font-size: var(--type-control);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.ask-dock .ask-panel.ask-inline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 16px;
+}
+.ask-dock .ask-panel.ask-inline > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.ask-dock .ask-inline .ask-composer-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+}
+.ask-dock .ask-panel.ask-inline > textarea {
+  grid-column: 1;
+  align-self: end;
+  min-height: 44px;
+  padding-block: 8px;
+}
+.ask-dock .ask-panel.ask-inline > .ask-mode-shortcuts {
+  grid-column: 2;
+  align-self: end;
+  margin: 0;
+}
+.ask-dock .ask-inline .ask-composer-hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.app-shell .ask-result-content .answer-summary .answer-segment {
+  font-size: var(--type-section-title);
+  line-height: 1.6;
+}
+.app-shell .ask-result-content .ask-goal-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  min-height: 64px;
+  margin: 20px 0 24px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+}
+.app-shell .ask-result-content .ask-goal-action > strong {
+  order: 2;
+}
+.app-shell .ask-result-content .ask-goal-action > span {
+  order: 1;
+}
+.app-shell .ask-result-content .ask-goal-action > span {
+  min-width: 0;
+  font-size: var(--type-reading);
+  line-height: 1.5;
+  font-weight: 500;
+}
+.app-shell .ask-result-content .ask-goal-action > strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  color: var(--accent);
+  font-size: var(--type-control);
+  font-weight: 550;
+}
+.app-shell .ask-result-content .ask-goal-action:hover {
+  background: var(--surface-soft);
+}
+.ask-dock .ask-panel > .close {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+  width: 44px;
+  height: 44px;
+}
+.ask-dock .ask-panel textarea {
+  min-height: 32px;
+  max-height: 20dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.65;
+  resize: none;
+  outline: none;
+  box-shadow: none;
+}
+.ask-dock textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.ask-dock .ask-mode-shortcuts {
+  margin-top: 8px;
+}
+.ask-dock .ask-mode-shortcuts .primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 88px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.ask-dock[data-motion="instant"] .ask-launcher,
+.ask-dock[data-motion="instant"] .ask-entry {
+  transition: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ask-launcher:hover {
+    color: var(--ink);
+    background: var(--surface-soft);
+  }
+  .ask-dock .primary:not(:disabled):active {
+    transform: scale(0.97);
+  }
+}
+@media (max-width: 700px) {
+  .app-shell .ask-result-content .ask-goal-action {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+  }
+  .app-shell .ask-result-content .ask-goal-action > strong {
+    align-self: flex-end;
+  }
+  .ask-dock {
+    padding: 8px 12px max(12px, env(safe-area-inset-bottom));
+  }
+  .ask-launcher {
+    padding-inline: 16px;
+    font-size: 14px;
+  }
+  .ask-dock .ask-panel {
+    padding: 10px 16px 12px;
+    max-height: 44dvh;
+  }
+  .ask-dock .ask-panel .ask-scope {
+    margin-bottom: 4px;
+  }
+  .ask-dock .ask-mode-shortcuts .ask-composer-hint {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

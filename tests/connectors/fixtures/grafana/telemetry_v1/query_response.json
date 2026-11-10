@@ -1,0 +1,1 @@
+{"results":{"A":{"frames":[{"data":{"values":[[1793706300000,1793706360000],[0.42,0.37]]},"schema":{"fields":[{"name":"Time","type":"time"},{"labels":{"service":"checkout"},"name":"Value","type":"number"}]}}]}}}

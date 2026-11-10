@@ -1,0 +1,37 @@
+{
+  "authorizes_live_fireflies": false,
+  "authorizes_production_capacity": false,
+  "component_proof": {
+    "absence_never_implies_deletion": true,
+    "bounded_retry_after": true,
+    "crash_after_custody_restarts_without_page_refetch": true,
+    "live_work_precedes_backfill": true,
+    "webhook_acknowledges_only_after_exact_raw_custody": true,
+    "webhook_poll_overlap_converges": true
+  },
+  "generated_at": "2026-10-29T00:00:00Z",
+  "network_access_performed": false,
+  "observed": {
+    "aggregate_digest": "788a323d1c3254ac62f4c52c757377f97445975f3f4e6f0f44eeec7b522f25fc",
+    "dossier_revisions": 2200,
+    "elapsed_milliseconds": 6701,
+    "evidence_revisions": 8165,
+    "long_transcripts": 10,
+    "maximum_processing_lag_milliseconds": 6701,
+    "maximum_rss_bytes": 530432000,
+    "meetings": 2000,
+    "raw_bytes": 34135660,
+    "retry_count": 0,
+    "sections": 4165,
+    "sentences": 85600,
+    "summary_later_updates": 200
+  },
+  "physical_model_calls": 0,
+  "provider_free": true,
+  "receipt_digest": "36f4d76d979f4139affbff790acb69a193cce001404b27ba9b2abeb6417c8013",
+  "schema_version": "fireflies-representative-load-receipt-v1",
+  "workload": {
+    "meetings": 2000,
+    "sentences_per_meeting": 40
+  }
+}

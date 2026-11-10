@@ -104,6 +104,9 @@ def test_stale_report_basis_is_corrected_in_place_without_regenerating_answer(cl
     async def workflow():
         answer=await ask(app,headers,body);calls=model.calls
         assert answer["message_receipt"]["report"]["status"]=="needs_review"
+        row=runtime.answering.product_requests.read(viewer,answer["conversation_id"])
+        assert row["question_request"]["message_goal_version_id"]=="stale-goal-version"
+        assert row["question_request"].get("goal_saved_context") is None
         status,fixed=await request(app,headers,"/ask/"+answer["conversation_id"]+"/report","POST",{"goal_version_id":goal.version_id})
         assert status==200 and fixed["message_receipt"]["report"]["status"]=="saved_for_processing"
         assert fixed["segments"]==answer["segments"] and model.calls==calls

@@ -73,7 +73,7 @@ it("keeps the visible goal editor in control of Cmd+K and resumes its private wr
   });
   fireEvent.keyDown(writing, { key: "k", metaKey: true });
   expect(
-    screen.queryByRole("dialog", { name: "Ask Fyralis" }),
+    screen.queryByRole("region", { name: "Ask Fyralis" }),
   ).not.toBeInTheDocument();
   expect(writing).toHaveFocus();
   await user.keyboard(" More context.");
@@ -141,14 +141,14 @@ it("reveals and focuses the exact earlier method writing on every explicit resum
       });
     }
   });
-  await user.click(
-    await screen.findByRole("button", { name: /Ask about this goal/ }),
+  fireEvent.click(
+    await screen.findByRole("button", { name: /Ask Fyralis about/ }),
   );
-  const composer = screen.getByRole("dialog", { name: "Ask Fyralis" });
+  const composer = screen.getByRole("region", { name: "Ask Fyralis" });
   fireEvent.change(within(composer).getByRole("textbox"), {
     target: { value: "Prepare supplier exceptions" },
   });
-  await user.click(
+  fireEvent.click(
     within(composer).getByRole("button", { name: "Send to Fyralis" }),
   );
   fireEvent.change(
@@ -157,37 +157,52 @@ it("reveals and focuses the exact earlier method writing on every explicit resum
       target: { value: "Use the finance cutoff at 5pm." },
     },
   );
-  const result = screen.getByRole("region", { name: "Ask result" });
+  const result = screen.getByRole("main", { name: "Ask result" });
   fireEvent.change(
     within(result).getByRole("textbox", { name: "Ask Fyralis" }),
     {
       target: { value: "Prepare onboarding" },
     },
   );
-  await user.click(
+  fireEvent.click(
     within(result).getByRole("button", { name: "Send to Fyralis" }),
   );
   await screen.findByText("Who owns onboarding?");
   const resume = async () => {
-    await user.click(
-      screen.getAllByRole("button", { name: "Unsent writing" })[0],
+    fireEvent.click(
+      screen.getByText("Unsent writing", { selector: ".drafts-entry" }),
     );
-    await user.click(
-      screen.getByRole("button", { name: "Resume method correction" }),
+    fireEvent.click(
+      within(screen.getByRole("dialog", { name: "Unsent writing" })).getByText(
+        "Resume method correction",
+        { selector: "button" },
+      ),
     );
     const recovered = screen.getByDisplayValue(
       "Use the finance cutoff at 5pm.",
     );
-    await waitFor(() => expect(recovered).toHaveFocus());
-    expect(recovered).toBeVisible();
-    expect(recovered.closest("details")).toHaveAttribute("open");
+    await waitFor(() => {
+      expect(recovered).toHaveFocus();
+      expect(recovered).toBeVisible();
+      expect(recovered.closest("details")).toHaveAttribute("open");
+    });
     expect(scroll.mock.contexts.at(-1)).toBe(recovered);
     return recovered;
   };
+  const recovered = await resume();
+  const history = within(result)
+    .getByText(/Earlier messages/)
+    .closest("details")!;
+  await user.click(within(result).getByText(/Earlier messages/));
+  expect(history.open).toBe(false);
+  expect(recovered).not.toBeVisible();
   await resume();
-  const other = within(result).getAllByRole("textbox", {
-    name: "Your answer",
-  })[1];
+  expect(history.open).toBe(true);
+  const other = within(result)
+    .getAllByRole("textbox", {
+      name: "Your answer",
+    })
+    .find((input) => input !== recovered)!;
   other.focus();
   await resume();
   expect(
@@ -214,14 +229,14 @@ it("returns to Home from an answer even when Home is already the underlying sect
   await user.click(
     await screen.findByRole("button", { name: /Ask about your company/ }),
   );
-  const composer = screen.getByRole("dialog", { name: "Ask Fyralis" });
+  const composer = screen.getByRole("region", { name: "Ask Fyralis" });
   fireEvent.change(within(composer).getByRole("textbox"), {
     target: { value: "What needs my attention?" },
   });
   await user.click(
     within(composer).getByRole("button", { name: "Send to Fyralis" }),
   );
-  const answer = await screen.findByRole("region", { name: "Ask result" });
+  const answer = await screen.findByRole("main", { name: "Ask result" });
   await user.click(screen.getByRole("button", { name: "Home" }));
   expect(answer).not.toBeVisible();
   expect(

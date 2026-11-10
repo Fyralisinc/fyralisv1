@@ -154,7 +154,8 @@ def test_jira_issue_and_comment_contract_shapes_freeze_exact_source_identities()
         }
         assert value["attributes"] == sorted(value["attributes"])
         assert all(
-            not key.startswith(("trial_", "source_primary_")) for key, _ in value["attributes"]
+            not key.startswith(("trial_", "source_primary_"))
+            for key, _ in value["attributes"]
         )
 
     assert issue["provider_item_id"] == "jira:issue:20001"

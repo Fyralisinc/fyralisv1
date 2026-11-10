@@ -241,6 +241,17 @@ export function createPreviewApi() {
       return authenticated
         ? json(method === "POST" ? 201 : 200, {
             authenticated: true,
+            schema_version: "product-browser-session-v1",
+            session_context: "synthetic-context",
+            context_required: false,
+            release_id: null,
+            identity: {
+              tenant_id: "synthetic",
+              principal_id: founder,
+              actor_object_id: founder,
+              policy_revision: "1",
+            },
+            capability_provider_options: [],
             csrf_token: "synthetic-session",
             actor_object_id: founder,
             operations,
@@ -251,13 +262,21 @@ export function createPreviewApi() {
           : json(401, { error: "authentication_required" });
     }
     if (!authenticated) return json(401, { error: "authentication_required" });
+    if (path === "/api/events")
+      return new Response(
+        `retry: 15000\nevent: invalidate\ndata: ${JSON.stringify({ publication_sequence: `synthetic-${revision}` })}\n\n`,
+        { headers: { "Content-Type": "text/event-stream" } },
+      );
     if (path === "/api/company/personal-goals")
       return personalFailure
         ? json(503, { error: "synthetic_personal_read_failure" })
         : json(200, personal(data, incomplete));
     if (path === "/api/company/assessment-coverage")
       return json(200, personal(data, incomplete).core?.assessment_coverage);
-    if (path === "/api/company/cards") {
+    if (
+      path === "/api/company/cards" ||
+      (path === "/api/goals" && method === "GET")
+    ) {
       const projection = company(data);
       const q = (url.searchParams.get("q") ?? "").toLowerCase();
       const found = projection.goal_index.goals.filter(
@@ -270,6 +289,8 @@ export function createPreviewApi() {
       const page = found.slice(offset, offset + limit);
       const cursor =
         offset + limit < found.length ? String(offset + limit) : null;
+      if (path === "/api/goals")
+        return json(200, { goals: page, next_cursor: cursor });
       return json(200, {
         ...projection,
         goal_index: { goals: page, next_cursor: cursor },
@@ -371,7 +392,7 @@ export function createPreviewApi() {
         data.goals.find((g) => text.includes(g.goal_id))?.goal_id;
       const result = {
         conversation_id: `synthetic-${requests.length}`,
-        query,
+        query: String(body.message_text ?? query),
         goal_id: goalId ?? null,
       };
       const requestsFor = (id: string) => {
@@ -512,7 +533,7 @@ export function createPreviewApi() {
             update.committed_at > focus.gap.assessed_at,
         );
         return {
-          text: `${focus.goal.desired_state.replace(/[.!?]+$/, "")}. ${parts.length ? parts.join(" ") : "No open request for you is recorded in this synthetic view."}${recorded?.length ? " Your choice is recorded; the assessment predates that choice and needs updating." : ""}`,
+          text: `${focus.goal.desired_state.replace(/[.!?]+$/, "")}. ${parts.length ? parts.map((part) => (/[.!?]$/.test(part) ? part : `${part}.`)).join(" ") : "No open request for you is recorded in this synthetic view."}${recorded?.length ? " Your choice is recorded; the assessment predates that choice and needs updating." : ""}`,
           factual: true,
           citations: focus.gap.answer?.segments[0].citations ?? [],
         };
@@ -520,7 +541,7 @@ export function createPreviewApi() {
       const answer: AskResponse = {
         conversation_id: `synthetic-${requests.length}`,
         mode: "quick_answer",
-        query,
+        query: String(body.message_text ?? query),
         goal_id: goalId ?? null,
         answer: segments.length
           ? segments.map((s) => s.text).join("\n\n")

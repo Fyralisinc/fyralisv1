@@ -107,6 +107,7 @@ def test_scale_wrapper_freezes_effective_config_and_runtime_digest_paths(
         "migrations/semantic_runs/023_scientific_learning_v10.sql",
         "migrations/semantic_runs/024_scientific_learning_v11.sql",
         "migrations/semantic_runs/025_investigation_question_capacity.sql",
+        "migrations/semantic_runs/026_inline_search_replay.sql",
         "scripts/migrate.py",
     }
     assert required_runtime_paths <= set(full._RUNTIME_PATHS)

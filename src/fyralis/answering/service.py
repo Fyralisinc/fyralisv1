@@ -306,6 +306,7 @@ class QuestionAnsweringService:
             from fyralis.semantic_loop import (
                 recent_company_question,
                 requires_originals,
+                explicit_source_read,
                 state_retrieval_question,
             )
 
@@ -346,9 +347,17 @@ class QuestionAnsweringService:
                         )
                         .results
                     )
-                except (RetrievalNotFound, RetrievalHandleError) as error:
+                except RetrievalNotFound as error:
+                    if explicit_source_read(request.question):
+                        raise QuestionNotAnswered(str(error)) from error
+                    # An incidental ticket/incident ID may not have its own captured record.
+                    # Preserve the authorized State nomination and ordinary semantic search.
+                    source_reads = ()
+                    found = context
+                except RetrievalHandleError as error:
                     raise QuestionNotAnswered(str(error)) from error
-                state_candidate_version_ids = ()
+                if source_reads:
+                    state_candidate_version_ids = ()
                 if (
                     len(source_reads) == 1
                     and not requires_originals(request.question)

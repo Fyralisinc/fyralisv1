@@ -43,6 +43,57 @@ context; words such as complete or blocked do not by themselves establish broade
 A human-authored GitHub pull-request review body. It records the reviewer's assessment in that code
 review and does not automatically establish company-wide delivery or Project status.
 
+## `github.issue.authored_content`
+
+The title, description, labels and displayed context of a GitHub issue. It establishes what the
+issue and its author report; lifecycle words in authored prose or duplicated display fields remain
+attributed and do not independently establish provider lifecycle truth.
+
+## `github.issue.provider_lifecycle`
+
+Epistemic-Ceiling: `governing_fact`
+The current open-or-closed lifecycle value returned by GitHub for one identified issue and
+Repository at the captured revision. It establishes only that provider-owned lifecycle value, not
+the truth of the issue's authored description, completion of mentioned work or broader Project
+status.
+
+## `github.issue_comment.authored_content`
+
+A human-authored GitHub issue comment. It establishes that the identified author communicated the
+content in that issue thread; claims about code, delivery or company state remain attributed.
+
+## `github.pull_request.authored_content`
+
+The title, description, labels and displayed context of a GitHub pull request. It establishes what
+the pull request and its author report; it does not prove that described code works, was deployed or
+changed a broader Project state.
+
+## `github.pull_request.provider_lifecycle`
+
+Epistemic-Ceiling: `governing_fact`
+The current open-or-closed lifecycle value returned by GitHub for one identified pull request and
+Repository at the captured revision. It establishes only that provider-owned lifecycle value, not
+merge correctness, deployment, described implementation behavior or broader Project status.
+
+## `github.pull_request_review.authored_content`
+
+The human-authored body and displayed context of a submitted GitHub pull-request review. It records
+the reviewer's assessment and preserves its attribution; it does not prove implementation behavior
+or company-wide delivery status.
+
+## `github.pull_request_review.provider_disposition`
+
+Epistemic-Ceiling: `governing_fact`
+The submitted review disposition and commit identifier returned by GitHub for one identified review
+and pull request. It establishes that source-local disposition at the captured revision, not the
+truth of the review body, implementation correctness, merge or deployment.
+
+## `github.pull_request_review_comment.authored_content`
+
+A human-authored GitHub inline pull-request review comment with its source path and line context. It
+establishes that the identified author communicated the comment there; requested changes and code
+claims remain attributed and do not prove that the implementation changed.
+
 ## `ci_cd.build.message`
 
 A Buildkite build message associated with one build. It describes that build execution; build-local
