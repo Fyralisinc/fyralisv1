@@ -1,5 +1,16 @@
 # Engineering learnings
 
+## 2026-11-10 — Useful semantic output can precede an unqualified terminal handoff
+
+A real-model inquiry recovered an undocumented requirement and native intake retained it with
+attribution. The later contact acknowledged its result before late backend usage crossed the local
+token threshold. Preserve that semantic and charge evidence, block new dispatch, and do not equate
+acknowledged effects with successful whole-pass/worker completion. A reported-input threshold is
+not a hard in-flight provider ceiling. Reserve realistic context headroom before a value experiment;
+keep a real-model semantic success distinct from unexecuted colleague read, recovery and independent
+quality comparison. Also, an ordinary investigation need not issue a human question: inspect the
+actual interaction projection before reading a recipient card. [Evidence](../reports/human-inquiry-live-20261110.md).
+
 ## 2026-11-09 — A saved report needs a semantic trigger and an end-to-end host boundary
 
 An answer can be valuable without creating a new State entry. Use the original report as native

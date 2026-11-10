@@ -1,5 +1,15 @@
 # Implementation journey
 
+## Current position — 2026-11-10 — Real-model human inquiry adds knowledge; full loop held
+
+One synthetic episode produced a grounded question for Maya, recovered an unrecorded acceptance
+requirement/ownership gap, and updated native State/inquiry meaning with attribution and uncertainty.
+The targeted review acknowledged a narrower follow-up to Noor. The sixth contact's late reported
+usage crossed the 1M threshold and interrupted outer settlement; final colleague Ask/cold replay,
+second case and independent evaluator were not reached. Six contacts are settled, 0 unknown/in
+flight; no further dispatch. This is useful semantic evidence, not full-loop or real-employee
+qualification. [Actual outcome, bounds and gaps](../reports/human-inquiry-live-20261110.md).
+
 ## Current position — 2026-11-09 — Learning from people implemented on isolated fork
 
 `codex/learning-from-people-20261109` adds ordinary grounded human questions, save-only replies,
@@ -30244,3 +30254,14 @@ ordinary and specialized capability paths retain one service and existing journa
 prompt guidance and separated development/held-out review cases. Scoped receipts and remaining
 semantic/company/deployment gates are in the [implementation report](../reports/learning-from-people-20261109.md).
 No customer run, paid inference, company DB copy, deployment or pause resumption was performed.
+
+## 2026-11-10 — Bound live inquiry/value qualification and retain the incomplete result
+
+Ran current native intake, source-anchored inquiry, simulated employee answering, immutable save,
+reply intake and targeted Learning with real models. The answer added useful new company context
+without asserting the whole interval's cause. Fixed a harness assumption that every investigation
+contains a human question; carried the same allowance and replayed recorded native intake instead
+of paying again. Six contacts reported 1,206,924 input tokens; late usage interrupted the returning
+review after acknowledged effects. Stopped all further models and kept the full-loop claim open.
+Owned synthetic DBs retired; original company data/pauses/allowances untouched. No runtime/prompt
+change or deployment. [Executed boundaries and failures](../reports/human-inquiry-live-20261110.md).

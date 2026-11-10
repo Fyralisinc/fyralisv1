@@ -1,0 +1,60 @@
+{
+  "user_request": "now prove the full loop with real models, including whether the inquiries lead to valuable answers and better company understanding. keep the run bounded.",
+  "profile": {
+    "model": "gpt-6-sol",
+    "reasoning_effort": "medium",
+    "timeout_seconds": 240.0,
+    "learning_goal_timeout_seconds": 240.0,
+    "calls": 16,
+    "input_tokens": 1000000,
+    "input_bytes": 20000000,
+    "wall_seconds": 1800
+  },
+  "fingerprint": {
+    "parent_receipts": {
+      "receipt.json": "f9163235e2673afc2850f9b747f6f8ba20356f314a98b60fab2bc37760527118",
+      "calls/events.jsonl": "b2751358a83aedb0c05ded4e3526cebb4d143e565e626db05b3d6f4bf5172a97",
+      "calls/call-0001-request.json": "53e8627a9e48da8629c5d586f574e4c2b1d7203bf8ea0accb7c95e336f9b25d5",
+      "calls/call-0001-response.json": "f4dbbb5b005e38b4081741aef4ccf4ffb94b9a3702b36adab905a0c5ddd1e459"
+    },
+    "runner": "5ffd5e4f413076980cc49f00049616b639259af6f83e3cd044e92d16cbb7155f",
+    "cases": "c9f97d9cb9e1e070ea175af1ade3dc18ee2f5802b3b239b4e84501c30f2e0407",
+    "profile": {
+      "model": "gpt-6-sol",
+      "reasoning_effort": "medium",
+      "timeout_seconds": 240.0,
+      "learning_goal_timeout_seconds": 240.0,
+      "calls": 16,
+      "input_tokens": 1000000,
+      "input_bytes": 20000000,
+      "wall_seconds": 1800
+    },
+    "semantic_config": {
+      "provider_id": "codex-cli",
+      "model_version": "gpt-6-sol:medium",
+      "prompt_version": "semantic-object-state-only-v145-host-inquiry-coverage",
+      "protocol_version": "capability-calls-v56",
+      "retrieval_version": "deterministic-algebra-v2",
+      "investigation_frontier_version": "investigation-frontier-v2",
+      "bootstrap_max_characters": 20000,
+      "max_search_rounds": 2,
+      "max_questions_per_search": 4,
+      "search_max_results": 40,
+      "search_max_characters": 40000,
+      "max_protocol_corrections": 1,
+      "max_semantic_repairs": 1,
+      "max_actions_per_finalization": 16,
+      "max_evidence_references_per_finalization": 64,
+      "max_basis_evidence_per_action": 8,
+      "max_new_investigations_per_run": 2,
+      "max_activated_investigations_per_run": 3,
+      "max_seed_evidence_per_investigation": 8,
+      "max_open_investigations_per_tenant": 1000,
+      "investigation_inactivity_window": 5000,
+      "investigation_focus_suppression_after_no_progress": 3
+    },
+    "native_proof": "fab86e5dfafb164c14b66334153bbaf005be963890bf1ef716050481eb1d3c2b"
+  },
+  "employee_participation": "simulated; no external messages",
+  "old_pauses_and_allowances": "untouched"
+}

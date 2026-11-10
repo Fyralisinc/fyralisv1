@@ -1,0 +1,5 @@
+{
+  "case": "unrecorded-prerequisite",
+  "records": "Northstar release log: Orion issue OR-42 was marked Done on Tuesday at 14:00. Orion deployed Friday at 10:00. The log does not define Done or explain the interval. Maya implemented OR-42 and led the release review. Noor joined on Thursday to coordinate deployment. No earlier release discussion is available in the connected records.",
+  "raw_evidence_id": "ev_f808282e3000b180bfb225b4497bc035"
+}

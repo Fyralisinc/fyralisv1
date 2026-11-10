@@ -1,5 +1,15 @@
 # Current implementation context
 
+## Current position — 2026-11-10 — Real-model human inquiry adds knowledge; full loop held
+
+One synthetic episode produced a grounded question for Maya, recovered an unrecorded acceptance
+requirement/ownership gap, and updated native State/inquiry meaning with attribution and uncertainty.
+The targeted review acknowledged a narrower follow-up to Noor. The sixth contact's late reported
+usage crossed the 1M threshold and interrupted outer settlement; final colleague Ask/cold replay,
+second case and independent evaluator were not reached. Six contacts are settled, 0 unknown/in
+flight; no further dispatch. This is useful semantic evidence, not full-loop or real-employee
+qualification. [Actual outcome, bounds and gaps](../reports/human-inquiry-live-20261110.md).
+
 ## Current position — 2026-11-09 — Learning from people implemented on isolated fork
 
 `codex/learning-from-people-20261109` adds ordinary grounded human questions, save-only replies,

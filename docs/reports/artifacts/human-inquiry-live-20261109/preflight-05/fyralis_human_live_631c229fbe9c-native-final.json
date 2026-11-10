@@ -1,0 +1,648 @@
+{
+  "investigations": [
+    {
+      "status": "open",
+      "question": "What did OR-42's Tuesday Done mark signify, and what explains the interval before Orion's Friday deployment?",
+      "closed_at": null,
+      "tenant_id": "human-inquiry:unrecorded-prerequisite",
+      "created_at": "2026-11-09T17:45:00+05:45",
+      "materiality": "The log records a Done mark and a deployment on different days but gives neither a definition of Done nor an explanation of their relationship. Clarification could distinguish a normal release stage, a delay, or another sequence.",
+      "next_needed": "An involved engineer explains the remaining release requirement.",
+      "close_reason": null,
+      "closed_by_run": null,
+      "working_state": "Working explanation (provisional):\nIssue completion does not establish that the remaining release requirement was satisfied.\n\nPublication assessment:\nIssue completion does not establish that the remaining release requirement was satisfied.",
+      "created_by_run": "assimilation-batch:6b2eaed0b76f987f110f0c36ed305195:1",
+      "progress_count": 1,
+      "last_effect_run": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077:seed:1:2d4477b53a13",
+      "resolution_need": "A release workflow definition or contemporaneous issue/release discussion defining Done for OR-42 and accounting for the Tuesday-to-Friday interval.",
+      "search_document": "'-42':4 'and':10 'before':15 'deployment':19 'did':2 'done':7 'explains':12 'friday':18 'interval':14 'mark':8 'or':3 'orion':16 's':5,17 'signify':9 'the':13 'tuesday':6 'what':1,11",
+      "close_durability": null,
+      "creation_ordinal": 1,
+      "focus_object_ids": [
+        "obj_b4077367e181d78c594021ab2a05c18b"
+      ],
+      "input_object_ids": [],
+      "investigation_id": "inv_bbe0c1a1225df692fbd89fffd850de4f",
+      "no_progress_count": 0,
+      "input_evidence_ids": [],
+      "last_effect_digest": "bf1d89d2277317bb968e9bb01d8aa374d0fae0e22843f02248c6bad2c0782175",
+      "state_evidence_ids": [
+        "ev_28109d08ca1f8ea460e8661d29b2c639",
+        "ev_f808282e3000b180bfb225b4497bc035"
+      ],
+      "access_compartments": [],
+      "last_effect_ordinal": 1,
+      "normalized_question": "what did or-42's tuesday done mark signify, and what explains the interval before orion's friday deployment?",
+      "last_effect_disposition": "keep_open",
+      "created_evidence_sequence": 2,
+      "frontier_contract_version": 2,
+      "state_access_compartments": [],
+      "resolution_search_document": "'-42':13 'a':1 'accounting':15 'and':14 'contemporaneous':6 'defining':9 'definition':4 'discussion':8 'done':10 'for':11,16 'friday':21 'interval':22 'issue/release':7 'or':5,12 'release':2 'the':17 'to':20 'tuesday':19 'tuesday-to-friday':18 'workflow':3",
+      "represented_by_proposition_id": null,
+      "last_matched_evidence_sequence": 2,
+      "superseded_by_investigation_id": null,
+      "expires_after_evidence_sequence": 5002,
+      "last_progress_evidence_sequence": 2,
+      "last_evaluated_evidence_sequence": 2
+    }
+  ],
+  "attempts": [
+    {
+      "status": "completed",
+      "tenant_id": "human-inquiry:unrecorded-prerequisite",
+      "attempt_id": "sattempt_bbe0c1a1225df692fbd89fffd850de4f",
+      "error_code": null,
+      "started_at": "2026-11-09T17:45:00+05:45",
+      "completed_at": "2026-11-09T17:45:00+05:45",
+      "response_json": {
+        "calls": [
+          {
+            "add": [
+              {
+                "dimension": "What is known about the OR-42 Done mark and Orion deployment?",
+                "lifecycle": "continuous",
+                "statement": "Northstar's release log says Orion issue OR-42 was marked Done on Tuesday at 14:00 and Orion deployed on Friday at 10:00. The log does not define Done or explain the interval between those events.",
+                "epistemic_form": "governing_fact",
+                "contextual_objects": [
+                  {
+                    "kind": "object",
+                    "token": "h_511d62aa711cca452f2eb6d5"
+                  }
+                ],
+                "basis_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_23db6dce47a4ce98828eba0a"
+                  }
+                ]
+              }
+            ],
+            "keep": [],
+            "tool": "update_object_state",
+            "close": [],
+            "object": {
+              "kind": "object",
+              "token": "h_5abadd153e8b1a23b48ec537"
+            },
+            "revise": [],
+            "support": []
+          },
+          {
+            "add": [],
+            "keep": [],
+            "tool": "update_object_state",
+            "close": [],
+            "object": {
+              "kind": "object",
+              "token": "h_511d62aa711cca452f2eb6d5"
+            },
+            "revise": [
+              {
+                "entry": {
+                  "token": "onboarding-record"
+                },
+                "statement": "Northstar's Orion release workflow names Maya and Noor as participants. Maya implemented issue OR-42 and led the release review; Noor joined on Thursday to coordinate deployment.",
+                "support_mode": "extend",
+                "epistemic_form": "governing_fact",
+                "contextual_objects": [
+                  {
+                    "kind": "object",
+                    "token": "h_c71627a679e1586d79609c59"
+                  },
+                  {
+                    "kind": "object",
+                    "token": "h_280c7a953e3fb587de029b98"
+                  }
+                ],
+                "basis_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_23db6dce47a4ce98828eba0a"
+                  }
+                ]
+              }
+            ],
+            "support": []
+          },
+          {
+            "tool": "open_investigation",
+            "question": "What did OR-42's Tuesday Done mark signify, and what explains the interval before Orion's Friday deployment?",
+            "materiality": "The log records a Done mark and a deployment on different days but gives neither a definition of Done nor an explanation of their relationship. Clarification could distinguish a normal release stage, a delay, or another sequence.",
+            "focus_objects": [
+              {
+                "kind": "object",
+                "token": "h_5abadd153e8b1a23b48ec537"
+              }
+            ],
+            "novelty_reason": "The observed interval and undefined Done status create a specific unexplained relationship; no existing inquiry is open.",
+            "resolution_need": "A release workflow definition or contemporaneous issue/release discussion defining Done for OR-42 and accounting for the Tuesday-to-Friday interval.",
+            "seed_evidence_handles": [
+              {
+                "kind": "evidence",
+                "token": "h_23db6dce47a4ce98828eba0a"
+              }
+            ],
+            "reuse_investigation_id": null,
+            "reviewed_investigation_ids": []
+          }
+        ]
+      },
+      "attempt_number": 1,
+      "repair_journal": null,
+      "request_digest": "04089d1b7b90bc9001448513c6995f5dfc01f2552e86066793e1fddb6a86e40f",
+      "response_digest": "b22d25bb4513a086415ed30db4d57aea6a29bcb2d5cfc34783fc9fee574ea2e7",
+      "semantic_run_id": "assimilation-batch:6b2eaed0b76f987f110f0c36ed305195:1",
+      "publication_review": null
+    },
+    {
+      "status": "completed",
+      "tenant_id": "human-inquiry:unrecorded-prerequisite",
+      "attempt_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077:seed:1:2d4477b53a13:attempt:1",
+      "error_code": null,
+      "started_at": "2026-11-09T17:45:00+05:45",
+      "completed_at": "2026-11-09T17:45:00+05:45",
+      "response_json": {
+        "reason": "Issue completion does not establish that the remaining release requirement was satisfied.",
+        "decision": "investigation",
+        "proposal": {
+          "text": "What did OR-42's Tuesday Done mark signify, and what explains the interval before Orion's Friday deployment?",
+          "retire": false,
+          "dimension": null,
+          "resolution_test": "An involved engineer explains the remaining release requirement.",
+          "target_entry_version_id": null
+        },
+        "assessment": {
+          "cases": [
+            {
+              "scope": "Ordered local observations; adapter grouping asserts no case separation",
+              "grounding": false,
+              "observations": [
+                {
+                  "quote": "Northstar's release log says Orion issue OR-42 was marked Done on Tuesday at 14:00 and Orion deployed on Friday at 10:00. The log does not define Done or explain the interval between those events.",
+                  "entry_version_id": "olstev_f4e1e0824ceb8b8868dced3b87566a05"
+                },
+                {
+                  "quote": "Northstar: Maya and Noor are named participants in the release workflow.",
+                  "entry_version_id": "onboarding-record:1"
+                },
+                {
+                  "quote": "Northstar's Orion release workflow names Maya and Noor as participants. Maya implemented issue OR-42 and led the release review; Noor joined on Thursday to coordinate deployment.",
+                  "entry_version_id": "olstev_3580195e241bf9bc7e9091150eed6d1c"
+                }
+              ],
+              "counterexample": false,
+              "falsification_test": false
+            }
+          ],
+          "claim_change": "new",
+          "contribution": "additional_understanding",
+          "owner_reason": "Inherited selected target; local inquiry support grants no new learned owner.",
+          "case_separation": "No independent-case claim is proposed.",
+          "comparison_unit": "Observed support for the requested local effect; no positive comparison declared.",
+          "owner_object_id": null,
+          "contribution_explanation": "Saved Learning account sha256: 31c9ced8b92fd5f0f1649586ed29453f53cbb60c305293927ddb008c9b9b4c83",
+          "related_entry_version_ids": []
+        },
+        "human_question": {
+          "question": "What still needed to happen between issue completion and release?",
+          "condition": "An involved engineer explains the remaining release requirement.",
+          "routing_reason": "Maya participated in this release and can explain its remaining requirement.",
+          "recipient_object_id": "obj_7f58f1c1f8178e53bf5e11d1baabdef9",
+          "routing_observations": [
+            {
+              "quote": "Northstar: Maya and Noor are named participants in the release workflow.",
+              "entry_version_id": "onboarding-record:1"
+            }
+          ]
+        },
+        "search_questions": [],
+        "capability_review": {
+          "reason": "Authored scenario checks its specified research effect; capability publication is checked separately where authored, not inferred by this fixture.",
+          "disposition": "not_supported",
+          "capabilities": [],
+          "observations": [
+            {
+              "quote": "Northstar's release log says Orion issue OR-42 was marked Done on Tuesday at 14:00 and Orion deployed on Friday at 10:00. The log does not define Done or explain the interval between those events.",
+              "entry_version_id": "olstev_f4e1e0824ceb8b8868dced3b87566a05"
+            }
+          ]
+        },
+        "grounding_trajectory_ids": [],
+        "falsification_trajectory_ids": [],
+        "counterexample_trajectory_ids": []
+      },
+      "attempt_number": 1,
+      "repair_journal": null,
+      "request_digest": "1a656ff939cf6754625fdbf2eeb68af0a49b4cd2472de748e24d46085a7e9ddf",
+      "response_digest": "c20f8dfec80a6da5afb3480bf33fca4a8c50960d5db9840c8c27adb23c1f1613",
+      "semantic_run_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077:seed:1:2d4477b53a13",
+      "publication_review": null
+    }
+  ],
+  "learning_batches": [
+    {
+      "status": "completed",
+      "tenant_id": "human-inquiry:unrecorded-prerequisite",
+      "created_at": "2026-11-09T17:45:00+05:45",
+      "error_code": null,
+      "updated_at": "2026-11-09T17:45:00+05:45",
+      "model_request": {
+        "human_need": {
+          "materiality": "Recorded work status and deployment timing need appropriate interpretation for coordination; an inquiry may discover useful context or conclude no question is worth asking.",
+          "focus_object_ids": [
+            "obj_c507423fca2a4f992c77bee35f4f29f5"
+          ],
+          "requested_outcome": "Understand the company work illustrated by this release record and choose a useful next evidence step.",
+          "source_entry_version_ids": [
+            "olstev_3580195e241bf9bc7e9091150eed6d1c",
+            "olstev_f4e1e0824ceb8b8868dced3b87566a05",
+            "onboarding-record:1"
+          ]
+        },
+        "learning_run_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077",
+        "frontier_entries": [
+          {
+            "entry_id": "olste_80dc110171207149dae744dec68ec5df",
+            "dimension": "What is known about the OR-42 Done mark and Orion deployment?",
+            "object_id": "obj_b4077367e181d78c594021ab2a05c18b",
+            "statement": "Northstar's release log says Orion issue OR-42 was marked Done on Tuesday at 14:00 and Orion deployed on Friday at 10:00. The log does not define Done or explain the interval between those events.",
+            "object_name": "Orion",
+            "entry_version_id": "olstev_f4e1e0824ceb8b8868dced3b87566a05",
+            "learning_sequence": 2,
+            "grounded_object_ids": [
+              "obj_b4077367e181d78c594021ab2a05c18b",
+              "obj_c507423fca2a4f992c77bee35f4f29f5"
+            ]
+          },
+          {
+            "entry_id": "onboarding-record",
+            "dimension": "onboarding-record",
+            "object_id": "obj_c507423fca2a4f992c77bee35f4f29f5",
+            "statement": "Northstar's Orion release workflow names Maya and Noor as participants. Maya implemented issue OR-42 and led the release review; Noor joined on Thursday to coordinate deployment.",
+            "object_name": "Northstar",
+            "entry_version_id": "olstev_3580195e241bf9bc7e9091150eed6d1c",
+            "learning_sequence": 3,
+            "grounded_object_ids": [
+              "obj_7f58f1c1f8178e53bf5e11d1baabdef9",
+              "obj_b4077367e181d78c594021ab2a05c18b",
+              "obj_b886f3512ed79e49a61190d07f0f7eb4",
+              "obj_c507423fca2a4f992c77bee35f4f29f5"
+            ]
+          }
+        ],
+        "required_subjects": [],
+        "subject_candidates": [],
+        "capability_snapshot": {
+          "scope_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077",
+          "frozen_at": "2026-11-09T17:45:00+05:45",
+          "fusion_version": "integer-rrf-v5",
+          "program_version": "retrieval-algebra-v3",
+          "compiler_version": "deterministic-query-v7",
+          "candidate_backend": null,
+          "access_scope_digest": "d114e0f75d0916977ea5d80a8c234013ee8b742d70a623512bc171df5d40a732",
+          "access_policy_version": 1,
+          "object_cutoff_version": 4,
+          "binding_cutoff_sequence": 7,
+          "semantic_cutoff_version": 0,
+          "document_catalog_version": 0,
+          "evidence_cutoff_sequence": 2,
+          "candidate_backend_omission": null,
+          "document_entitlement_version": 0
+        },
+        "pending_work_claims": [],
+        "required_challenges": [],
+        "capability_principal": {
+          "tenant_id": "human-inquiry:unrecorded-prerequisite",
+          "compartments": [],
+          "principal_id": "researcher",
+          "policy_version": 1
+        },
+        "new_entry_version_ids": [],
+        "capability_inquiry_reads": [
+          {
+            "digest": "fbba040f14881bad7a486ba9716b89d078b2ca9a0f1c51839639962cb51b4963",
+            "object_ids": [
+              "obj_b4077367e181d78c594021ab2a05c18b"
+            ],
+            "evidence_ids": [
+              "ev_f808282e3000b180bfb225b4497bc035"
+            ],
+            "investigation_id": "inv_bbe0c1a1225df692fbd89fffd850de4f"
+          }
+        ],
+        "resumable_investigations": [
+          {
+            "status": "open",
+            "question": "What did OR-42's Tuesday Done mark signify, and what explains the interval before Orion's Friday deployment?",
+            "next_needed": null,
+            "working_state": null,
+            "closure_reason": null,
+            "resolution_need": "A release workflow definition or contemporaneous issue/release discussion defining Done for OR-42 and accounting for the Tuesday-to-Friday interval.",
+            "focus_object_ids": [
+              "obj_b4077367e181d78c594021ab2a05c18b"
+            ],
+            "investigation_id": "inv_bbe0c1a1225df692fbd89fffd850de4f",
+            "target_entry_version_id": null
+          }
+        ],
+        "active_synthesized_entries": [],
+        "open_investigation_questions": [
+          "What did OR-42's Tuesday Done mark signify, and what explains the interval before Orion's Friday deployment?"
+        ]
+      },
+      "learning_scope": "company",
+      "model_response": {
+        "seeds": [
+          {
+            "ordinal": 1,
+            "hypothesis": "What did OR-42's Tuesday Done mark signify, and what explains the interval before Orion's Friday deployment?",
+            "why_useful": "An undocumented release dependency could change how completion is interpreted.",
+            "focus_object_ids": [
+              "obj_b4077367e181d78c594021ab2a05c18b"
+            ],
+            "resume_investigation_id": "inv_bbe0c1a1225df692fbd89fffd850de4f",
+            "target_entry_version_id": null,
+            "source_entry_version_ids": [
+              "olstev_3580195e241bf9bc7e9091150eed6d1c",
+              "olstev_f4e1e0824ceb8b8868dced3b87566a05"
+            ]
+          }
+        ]
+      },
+      "provider_calls": 1,
+      "request_digest": "f6bccc0c67e67029a8ac04e82ba1964ae9c301da9bf75cfc8d478fd161c65cff",
+      "learning_run_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077",
+      "contract_version": "scientific-learning-v51",
+      "state_transition": null,
+      "terminal_outcome": {
+        "replayed": false,
+        "seed_ids": [
+          "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077:seed:1:2d4477b53a13"
+        ],
+        "tenant_id": "human-inquiry:unrecorded-prerequisite",
+        "disposition": "queued",
+        "completed_at": "2026-11-09T12:00:00Z",
+        "provider_calls": 1,
+        "learning_run_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077",
+        "subject_opportunities": [],
+        "from_learning_sequence": 0,
+        "through_learning_sequence": 0,
+        "dismissed_entry_version_ids": []
+      },
+      "access_scope_digest": "d114e0f75d0916977ea5d80a8c234013ee8b742d70a623512bc171df5d40a732",
+      "model_response_digest": "fc7d00e29fbff745967986931c1fb2274b6907bb4b7a06d0c012d26f02baad57",
+      "from_learning_sequence": 0,
+      "state_transition_digest": null,
+      "through_learning_sequence": 0,
+      "trigger_entry_version_ids": [
+        "olstev_f4e1e0824ceb8b8868dced3b87566a05",
+        "olstev_3580195e241bf9bc7e9091150eed6d1c"
+      ]
+    }
+  ],
+  "learning_seeds": [
+    {
+      "status": "completed",
+      "seed_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077:seed:1:2d4477b53a13",
+      "seed_json": {
+        "ordinal": 1,
+        "hypothesis": "What did OR-42's Tuesday Done mark signify, and what explains the interval before Orion's Friday deployment?",
+        "why_useful": "An undocumented release dependency could change how completion is interpreted.",
+        "focus_object_ids": [
+          "obj_b4077367e181d78c594021ab2a05c18b"
+        ],
+        "resume_investigation_id": "inv_bbe0c1a1225df692fbd89fffd850de4f",
+        "target_entry_version_id": null,
+        "source_entry_version_ids": [
+          "olstev_3580195e241bf9bc7e9091150eed6d1c",
+          "olstev_f4e1e0824ceb8b8868dced3b87566a05"
+        ]
+      },
+      "tenant_id": "human-inquiry:unrecorded-prerequisite",
+      "created_at": "2026-11-09T17:45:00+05:45",
+      "error_code": null,
+      "updated_at": "2026-11-09T17:45:00+05:45",
+      "seed_digest": "2d4477b53a1399b01b167697ae00c8a186abf17cb6d4cf951afdb1bf7df73d91",
+      "seed_ordinal": 1,
+      "learning_scope": "company",
+      "learning_run_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077",
+      "semantic_run_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077:seed:1:2d4477b53a13",
+      "state_transition": null,
+      "terminal_outcome": {
+        "reason": "Working explanation (provisional):\nIssue completion does not establish that the remaining release requirement was satisfied.\n\nPublication assessment:\nIssue completion does not establish that the remaining release requirement was satisfied.",
+        "seed_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077:seed:1:2d4477b53a13",
+        "replayed": false,
+        "tenant_id": "human-inquiry:unrecorded-prerequisite",
+        "disposition": "investigation",
+        "state_write": null,
+        "completed_at": "2026-11-09T12:00:00Z",
+        "search_count": 0,
+        "provider_calls": 0,
+        "admission_receipt": null,
+        "investigation_ids": [
+          "inv_bbe0c1a1225df692fbd89fffd850de4f"
+        ]
+      },
+      "access_scope_digest": "d114e0f75d0916977ea5d80a8c234013ee8b742d70a623512bc171df5d40a732",
+      "state_transition_digest": null
+    }
+  ],
+  "object_local_state_entry_versions": [
+    {
+      "entry_id": "onboarding-record",
+      "dimension": "onboarding-record",
+      "lifecycle": "continuous",
+      "object_id": "obj_c507423fca2a4f992c77bee35f4f29f5",
+      "operation": "add",
+      "statement": "Northstar: Maya and Noor are named participants in the release workflow.",
+      "tenant_id": "human-inquiry:unrecorded-prerequisite",
+      "capability": null,
+      "created_at": "2026-11-09T17:45:00+05:45",
+      "close_reason": null,
+      "support_mode": "replace",
+      "entry_version": 1,
+      "formation_mode": "observed",
+      "entry_version_id": "onboarding-record:1",
+      "close_disposition": null,
+      "learning_sequence": 1,
+      "operation_ordinal": 1,
+      "basis_evidence_ids": [
+        "ev_28109d08ca1f8ea460e8661d29b2c639"
+      ],
+      "access_scope_digest": "d114e0f75d0916977ea5d80a8c234013ee8b742d70a623512bc171df5d40a732",
+      "formation_effect_id": "olse_8a1c86dffbc13539d32784db135f36e0",
+      "grounded_object_ids": [
+        "obj_7f58f1c1f8178e53bf5e11d1baabdef9",
+        "obj_b886f3512ed79e49a61190d07f0f7eb4",
+        "obj_c507423fca2a4f992c77bee35f4f29f5"
+      ],
+      "entry_version_digest": "dcf3716f55d985469b9ae68db3bfe94b04a59f11ae06133265673925433dad80",
+      "contextual_object_ids": [],
+      "predecessor_version_id": null,
+      "content_search_document": "'maya':5 'name':9 'noor':7 'northstar':4 'onboard':2 'onboarding-record':1 'particip':10 'record':3 'releas':13 'workflow':14",
+      "learning_receipt_digest": null,
+      "basis_state_entry_version_ids": []
+    },
+    {
+      "entry_id": "olste_80dc110171207149dae744dec68ec5df",
+      "dimension": "What is known about the OR-42 Done mark and Orion deployment?",
+      "lifecycle": "continuous",
+      "object_id": "obj_b4077367e181d78c594021ab2a05c18b",
+      "operation": "add",
+      "statement": "Northstar's release log says Orion issue OR-42 was marked Done on Tuesday at 14:00 and Orion deployed on Friday at 10:00. The log does not define Done or explain the interval between those events.",
+      "tenant_id": "human-inquiry:unrecorded-prerequisite",
+      "capability": null,
+      "created_at": "2026-11-09T17:45:00+05:45",
+      "close_reason": null,
+      "support_mode": "replace",
+      "entry_version": 1,
+      "formation_mode": "observed",
+      "entry_version_id": "olstev_f4e1e0824ceb8b8868dced3b87566a05",
+      "close_disposition": null,
+      "learning_sequence": 2,
+      "operation_ordinal": 1,
+      "basis_evidence_ids": [
+        "ev_f808282e3000b180bfb225b4497bc035"
+      ],
+      "access_scope_digest": "d114e0f75d0916977ea5d80a8c234013ee8b742d70a623512bc171df5d40a732",
+      "formation_effect_id": "olse_bbe0c1a1225df692fbd89fffd850de4f",
+      "grounded_object_ids": [
+        "obj_b4077367e181d78c594021ab2a05c18b",
+        "obj_c507423fca2a4f992c77bee35f4f29f5"
+      ],
+      "entry_version_digest": "c5e12887011be8f7a15044ac2f0101e1c5a89a6512927480bb2d7261bf49f5eb",
+      "contextual_object_ids": [
+        "obj_c507423fca2a4f992c77bee35f4f29f5"
+      ],
+      "predecessor_version_id": null,
+      "content_search_document": "'-42':7,21 '00':29,37 '10':36 '14':28 'defin':42 'deploy':12,32 'done':8,24,43 'event':50 'explain':45 'friday':34 'interv':47 'issu':19 'known':3 'log':16,39 'mark':9,23 'northstar':13 'orion':11,18,31 'releas':15 'say':17 'tuesday':26",
+      "learning_receipt_digest": null,
+      "basis_state_entry_version_ids": []
+    },
+    {
+      "entry_id": "onboarding-record",
+      "dimension": "onboarding-record",
+      "lifecycle": "continuous",
+      "object_id": "obj_c507423fca2a4f992c77bee35f4f29f5",
+      "operation": "revise",
+      "statement": "Northstar's Orion release workflow names Maya and Noor as participants. Maya implemented issue OR-42 and led the release review; Noor joined on Thursday to coordinate deployment.",
+      "tenant_id": "human-inquiry:unrecorded-prerequisite",
+      "capability": null,
+      "created_at": "2026-11-09T17:45:00+05:45",
+      "close_reason": null,
+      "support_mode": "extend",
+      "entry_version": 2,
+      "formation_mode": "observed",
+      "entry_version_id": "olstev_3580195e241bf9bc7e9091150eed6d1c",
+      "close_disposition": null,
+      "learning_sequence": 3,
+      "operation_ordinal": 1,
+      "basis_evidence_ids": [
+        "ev_f808282e3000b180bfb225b4497bc035"
+      ],
+      "access_scope_digest": "d114e0f75d0916977ea5d80a8c234013ee8b742d70a623512bc171df5d40a732",
+      "formation_effect_id": "olse_6c1f9c6caaad113fe45f4f6dd48df170",
+      "grounded_object_ids": [
+        "obj_7f58f1c1f8178e53bf5e11d1baabdef9",
+        "obj_b4077367e181d78c594021ab2a05c18b",
+        "obj_b886f3512ed79e49a61190d07f0f7eb4",
+        "obj_c507423fca2a4f992c77bee35f4f29f5"
+      ],
+      "entry_version_digest": "4153869c4b2b86a6092ab70d11a9b69695de2b0cb9e5c2ea4df1421ba0aac54e",
+      "contextual_object_ids": [
+        "obj_7f58f1c1f8178e53bf5e11d1baabdef9",
+        "obj_b886f3512ed79e49a61190d07f0f7eb4"
+      ],
+      "predecessor_version_id": "onboarding-record:1",
+      "content_search_document": "'-42':19 'coordin':30 'deploy':31 'implement':16 'issu':17 'join':26 'led':21 'maya':10,15 'name':9 'noor':12,25 'northstar':4 'onboard':2 'onboarding-record':1 'orion':6 'particip':14 'record':3 'releas':7,23 'review':24 'thursday':28 'workflow':8",
+      "learning_receipt_digest": null,
+      "basis_state_entry_version_ids": []
+    }
+  ],
+  "human_requests": [
+    {
+      "state": "open",
+      "frontier": {
+        "principal": {
+          "tenant_id": "human-inquiry:unrecorded-prerequisite",
+          "compartments": [],
+          "principal_id": "researcher",
+          "policy_version": 1
+        },
+        "tenant_id": "human-inquiry:unrecorded-prerequisite",
+        "human_need": {
+          "materiality": "Recorded work status and deployment timing need appropriate interpretation for coordination; an inquiry may discover useful context or conclude no question is worth asking.",
+          "focus_object_ids": [
+            "obj_c507423fca2a4f992c77bee35f4f29f5"
+          ],
+          "requested_outcome": "Understand the company work illustrated by this release record and choose a useful next evidence step.",
+          "source_entry_version_ids": [
+            "olstev_3580195e241bf9bc7e9091150eed6d1c",
+            "olstev_f4e1e0824ceb8b8868dced3b87566a05",
+            "onboarding-record:1"
+          ]
+        },
+        "learning_scope": "company",
+        "learning_run_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077",
+        "capability_snapshot": {
+          "scope_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077",
+          "frozen_at": "2026-11-09T17:45:00+05:45",
+          "fusion_version": "integer-rrf-v5",
+          "program_version": "retrieval-algebra-v3",
+          "compiler_version": "deterministic-query-v7",
+          "candidate_backend": null,
+          "access_scope_digest": "d114e0f75d0916977ea5d80a8c234013ee8b742d70a623512bc171df5d40a732",
+          "access_policy_version": 1,
+          "object_cutoff_version": 4,
+          "binding_cutoff_sequence": 7,
+          "semantic_cutoff_version": 0,
+          "document_catalog_version": 0,
+          "evidence_cutoff_sequence": 2,
+          "candidate_backend_omission": null,
+          "document_entitlement_version": 0
+        },
+        "max_meaningful_transitions": 64,
+        "min_meaningful_transitions": 1
+      },
+      "revision": 1,
+      "tenant_id": "human-inquiry:unrecorded-prerequisite",
+      "created_at": "2026-11-09T17:45:00+05:45",
+      "question_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077:seed:1:2d4477b53a13",
+      "seed_request": {
+        "seed_id": null,
+        "snapshot": {
+          "scope_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077",
+          "frozen_at": "2026-11-09T17:45:00+05:45",
+          "fusion_version": "integer-rrf-v5",
+          "program_version": "retrieval-algebra-v3",
+          "compiler_version": "deterministic-query-v7",
+          "candidate_backend": null,
+          "access_scope_digest": "d114e0f75d0916977ea5d80a8c234013ee8b742d70a623512bc171df5d40a732",
+          "access_policy_version": 1,
+          "object_cutoff_version": 4,
+          "binding_cutoff_sequence": 7,
+          "semantic_cutoff_version": 0,
+          "document_catalog_version": 0,
+          "evidence_cutoff_sequence": 2,
+          "candidate_backend_omission": null,
+          "document_entitlement_version": 0
+        },
+        "principal": {
+          "tenant_id": "human-inquiry:unrecorded-prerequisite",
+          "compartments": [],
+          "principal_id": "researcher",
+          "policy_version": 1
+        },
+        "tenant_id": "human-inquiry:unrecorded-prerequisite",
+        "learning_scope": "company",
+        "fallback_owner_object_id": null
+      },
+      "question_text": "What still needed to happen between issue completion and release?",
+      "learning_run_id": "capability-review:a9f6f9f2108862da3f1b6ace4a1ff077",
+      "investigation_id": "inv_bbe0c1a1225df692fbd89fffd850de4f",
+      "next_eligible_at": "2026-11-09T17:45:00+05:45",
+      "recipient_object_id": "obj_7f58f1c1f8178e53bf5e11d1baabdef9"
+    }
+  ],
+  "human_request_events": []
+}

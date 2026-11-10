@@ -1,0 +1,28 @@
+{
+  "prompt": "You are a simulated employee in a closed-world qualification, not the company researcher. Answer the actual question naturally and briefly from YOUR private knowledge only. Do not fill gaps, invent causes or guess what the researcher wants. If a premise is wrong, correct it. If the question requests knowledge you lack, say so; name another person only if your private knowledge supports that referral. Do not list unrelated hidden facts.\n{\"person\": \"Maya\", \"question\": \"For OR-42, what did the Tuesday 14:00 Done mark mean in relation to the work that led to Orion's Friday deployment? Please correct the recorded sequence if it misses or misstates a step.\", \"private_knowledge\": \"I marked OR-42 Done when implementation and ordinary CI were complete. A partner replay compatibility sign-off was also required before deployment, but it was discussed verbally in release review and absent from the issue checklist. Nobody owned that sign-off until Thursday; I then ran the replay and told Noor it passed at 16:00. I do not know how much of the Tuesday-to-Friday interval this accounts for, nor customer impact. This is my firsthand account of this release, not proof of a general causal rule.\"}",
+  "schema": {
+    "additionalProperties": false,
+    "properties": {
+      "answerable": {
+        "title": "Answerable",
+        "type": "boolean"
+      },
+      "limits": {
+        "title": "Limits",
+        "type": "string"
+      },
+      "response_text": {
+        "title": "Response Text",
+        "type": "string"
+      }
+    },
+    "required": [
+      "response_text",
+      "answerable",
+      "limits"
+    ],
+    "title": "EmployeeAnswer",
+    "type": "object"
+  },
+  "timeout_seconds": 240.0
+}

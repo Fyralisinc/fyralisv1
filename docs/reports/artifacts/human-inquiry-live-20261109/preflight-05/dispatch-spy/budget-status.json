@@ -1,0 +1,17 @@
+{
+  "dispatch": "available",
+  "native_context_work": {
+    "complete": true,
+    "completed_tool_operations": 0,
+    "cumulative_tool_context_bytes": 0,
+    "delivered_context_bytes": 0,
+    "is_backend_token_usage": false,
+    "meaning": "Initial delivered bytes plus visible context at each completed MCP operation. Batched operations may share inference; hidden backend overhead is unavailable. This is a work ledger, not a token estimate or cap.",
+    "prior_calls_unmeasured": 0,
+    "scope": "current_host_only",
+    "unattributed_context_bytes": 0
+  },
+  "reason": null,
+  "remaining_calls": 1,
+  "token_enforcement": "reported usage and reservations before dispatch; backend in-flight inference is not observable or hard-capped"
+}
