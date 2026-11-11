@@ -1,5 +1,9 @@
 # Multimodal reading core — 2026-11-11
 
+Superseded transport: the user selected CLI. The direct API adapter and key requirement described
+below are removed by the [CLI correction](multimodal-cli-20261111.md). This report and its proof
+remain historical evidence, not current transport qualification.
+
 Branch: `codex/multimodal-ingestion-20261111`, forked from the clean isolated learning branch
 at `89c4e68b125649ff4f6586fbb61097280489e929`. The parent and original dirty checkout were not
 implementation inputs to overwrite. This implements packet 0's provider-free core; **the full

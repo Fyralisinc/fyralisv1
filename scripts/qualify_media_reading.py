@@ -14,6 +14,7 @@ TESTS = (
     "tests/connectors/test_media_reading_core.py",
     "tests/connectors/test_media_document_flow.py",
     "tests/connectors/test_media_probe.py",
+    "tests/providers/test_codex_media.py",
 )
 CHECKS = ("native_core", "contracts", "architecture", "typing", "lint", "preservation")
 
@@ -64,7 +65,8 @@ def require_proof(proof: Path, root: Path = ROOT) -> None:
         for name in (
             "fyralis.ingestion.media",
             "fyralis.connectors.media",
-            "fyralis.connectors.openai_media",
+            "fyralis.app.media_reading",
+            "fyralis.providers.codex_media",
         ):
             actual = Path(importlib.import_module(name).__file__).resolve()
             expected = (root / "src" / Path(*name.split("."))).with_suffix(".py").resolve()
@@ -82,7 +84,8 @@ def main() -> int:
     targets = [
         "src/fyralis/ingestion/media.py",
         "src/fyralis/connectors/media.py",
-        "src/fyralis/connectors/openai_media.py",
+        "src/fyralis/app/media_reading.py",
+        "src/fyralis/providers/codex_media.py",
     ]
     commands = {
         "native_core": [sys.executable, "-m", "pytest", *TESTS],

@@ -1,5 +1,14 @@
 # Implementation journey
 
+## Current position — 2026-11-11 — CLI media replaces the API adapter
+
+The media fork now reuses existing CLI authentication/model settings, with native audio/image
+file inputs and local PDF page rendering. API/key admission is deleted. Focused native
+correction/access/replay and the real model-free session preflight pass. The first paid-turn
+attempt stopped on a protocol consumer bug, now fixed with regressions; usage is unreported,
+the ledger is closed and no later model turn occurred. Source-reading quality remains open.
+[Current implementation and exact proof boundaries](../reports/multimodal-cli-20261111.md).
+
 ## Current position — 2026-11-11 — Multimodal native reading core implemented
 
 The new fork `codex/multimodal-ingestion-20261111` adds one bounded reading core over existing
@@ -30454,3 +30463,12 @@ probe controls pass. Actual reading quality remains open; the plan deliberately 
 persistence, workers and employee surfaces behind it. Six synthetic originals are prepared, with
 no customer data or paid contacts. Records and exact limits are in the
 [core report](../reports/multimodal-reading-core-20261111.md).
+
+## 2026-11-11 — Replace media API transport with CLI and preserve the failed first attempt
+
+User corrected the API choice to the existing CLI. Removed API/key admission and implemented
+bounded native file turns. A first live attempt exposed normal userMessage acknowledgement
+misclassification and merged integration config. Retained the original closed/unknown-usage
+bundle, fixed both boundaries and passed focused native gates plus a real zero-model-turn
+configuration preflight. No additional model dispatch, budget reset or pause change occurred.
+[Receipts, remaining source-fidelity gate and lifecycle inventory](../reports/multimodal-cli-20261111.md).

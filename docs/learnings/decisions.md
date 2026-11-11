@@ -15244,3 +15244,13 @@ renderer/OCR subsystem now. Require every page's coverage and retain whole-image
 positions when no real alignment exists. No State reviewer, parallel semantic store, inference
 inside deterministic normalization, or production composition path is added before the reading
 core's actual-source gate. [Scope and evidence](../reports/multimodal-reading-core-20261111.md).
+
+## 2026-11-11 — Media must preserve CLI-backed execution
+
+Supersede today's direct API media adapter and API-native PDF input choice. The user's established
+CLI-first requirement governs media too. Reuse the current Codex executable/login/model config;
+use its app-server stdio file-input interface for localAudio/localImage and render bounded PDF
+pages locally. Keep company author exec unchanged. Delete the API adapter/key requirement and
+its active imports instead of maintaining a fallback. Contracts, custody and document writers
+remain unchanged. Native protocol support is not source-fidelity qualification.
+[Implementation and actual proof](../reports/multimodal-cli-20261111.md).

@@ -1,17 +1,23 @@
-"""No live dispatch through missing proof, authority, key, changed input or reused study."""
+"""No live dispatch through missing proof, authority, changed input or reused study."""
 
 import ast
 import hashlib
 import json
 import subprocess
 
-import httpx2
 import pytest
 
-from fyralis.connectors.openai_media import OpenAIMediaReader
+from fyralis.app.media_reading import CliMediaReader
+from fyralis.providers import CodexCliProtocolError
 from scripts import qualify_media_reading as qualification
 from scripts import run_media_reading_probe as probe
-from tests.connectors.test_media_reading_core import audio, image, pdf, visual_reply
+from tests.connectors.test_media_reading_core import (
+    FakeMediaTransport,
+    audio,
+    image,
+    pdf,
+    visual_reply,
+)
 
 
 def test_ingestion_public_surface_only_adds_media_contracts():
@@ -63,6 +69,40 @@ def test_ingestion_public_surface_only_adds_media_contracts():
     }
 
 
+@pytest.mark.parametrize(
+    "path,module,added",
+    [
+        (
+            "src/fyralis/connectors/__init__.py",
+            "fyralis.connectors.media",
+            {"capture_media", "inspect_media", "media_document"},
+        ),
+        (
+            "src/fyralis/providers/__init__.py",
+            "fyralis.providers.codex_media",
+            {"CliMediaResult", "CodexMediaTransport"},
+        ),
+    ],
+)
+def test_cli_exports_preserve_existing_surface(path, module, added):
+    baseline = subprocess.check_output(
+        ["git", "show", "3b815cb1:" + path], cwd=qualification.ROOT, text=True
+    )
+    old, new = ast.parse(baseline), ast.parse((qualification.ROOT / path).read_text())
+
+    def without_added(tree):
+        for node in tree.body:
+            if isinstance(node, ast.ImportFrom) and node.module == module:
+                continue
+            if isinstance(node, ast.Assign) and any(
+                isinstance(t, ast.Name) and t.id == "__all__" for t in node.targets
+            ):
+                node.value.elts = [e for e in node.value.elts if e.value not in added]
+            yield ast.dump(node)
+
+    assert list(without_added(old)) == list(without_added(new))
+
+
 def fixtures(directory):
     directory.mkdir()
     sources = [audio(), audio(), image(), image(), pdf(1), pdf(2)]
@@ -100,7 +140,7 @@ def test_source_gate_blocks_before_authority_and_client(tmp_path, monkeypatch, f
     if flaw != "missing":
         proof.write_text(json.dumps(value))
     touched = []
-    monkeypatch.setattr(probe, "OpenAIMediaReader", lambda **kw: touched.append(kw))
+    monkeypatch.setattr(probe, "CliMediaReader", lambda **kw: touched.append(kw))
     with pytest.raises(PermissionError, match="dispatch held"):
         probe.run(tmp_path / "absent", proof, tmp_path / "run", authorize_live=True)
     assert not touched
@@ -123,18 +163,15 @@ def test_valid_source_proof_is_accepted_and_missing_check_is_held(tmp_path):
         qualification.require_proof(proof)
 
 
-def test_authority_key_and_changed_original_block_before_contact(tmp_path, monkeypatch):
+def test_authority_and_changed_original_block_before_contact(tmp_path, monkeypatch):
     directory = fixtures(tmp_path / "fixtures")
     monkeypatch.setattr(probe, "require_proof", lambda _: None)
     touched = []
-    monkeypatch.setattr(probe, "OpenAIMediaReader", lambda **kw: touched.append(kw))
+    monkeypatch.setattr(probe, "CliMediaReader", lambda **kw: touched.append(kw))
     proof = tmp_path / "proof"
     proof.write_text("proof")
     with pytest.raises(PermissionError, match="authority"):
         probe.run(directory, proof, tmp_path / "run", authorize_live=False)
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    with pytest.raises(PermissionError, match="OPENAI_API_KEY"):
-        probe.run(directory, proof, tmp_path / "run", authorize_live=True)
     (directory / probe.NAMES[0]).write_bytes(b"changed")
     with pytest.raises(ValueError, match="digest changed"):
         probe.plan(directory, proof)
@@ -142,40 +179,34 @@ def test_authority_key_and_changed_original_block_before_contact(tmp_path, monke
     assert not (tmp_path / "run").exists()
 
 
-@pytest.mark.parametrize("fail", [False, "http", "protocol"])
+@pytest.mark.parametrize("fail", [False, "transport", "protocol"])
 def test_probe_saves_outputs_closes_allowance_and_never_reopens(tmp_path, monkeypatch, fail):
     directory = fixtures(tmp_path / "fixtures")
     proof, output = tmp_path / "proof", tmp_path / "run"
     proof.write_text("proof")
-    monkeypatch.setenv("OPENAI_API_KEY", "fake-only")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     gates, calls = [], []
     monkeypatch.setattr(probe, "require_proof", lambda _: gates.append(True))
 
     def send(request):
         calls.append(request)
-        assert b"DO NOT SEND THIS PRIVATE ANSWER" not in request.content
-        if fail == "http":
-            return httpx2.Response(500, json={"error": "synthetic"})
+        assert "DO NOT SEND THIS PRIVATE ANSWER" not in request["prompt"]
+        if fail == "transport":
+            raise CodexCliProtocolError("synthetic CLI failure")
         if fail == "protocol":
-            return httpx2.Response(200, json={"text": "", "usage": {"input_tokens": 77}})
-        if request.url.path.endswith("transcriptions"):
-            return httpx2.Response(200, json={"text": "Some spoken source material"})
-        body = json.loads(request.content)
-        part = body["input"][0]["content"][1]
-        pages = 2 if len(calls) == 6 else 1
-        assert part["type"] in {"input_image", "input_file"}
-        return httpx2.Response(200, json=visual_reply(pages))
+            return {"units": []}
+        return visual_reply(2 if len(calls) == 6 else 1)
 
     def factory(**kwargs):
-        return OpenAIMediaReader(
-            **kwargs, client=httpx2.Client(transport=httpx2.MockTransport(send))
-        )
+        assert "api_key" not in kwargs
+        kwargs["transport"] = FakeMediaTransport(send)
+        return CliMediaReader(**kwargs)
 
-    monkeypatch.setattr(probe, "OpenAIMediaReader", factory)
+    monkeypatch.setattr(probe, "CliMediaReader", factory)
     if fail:
-        from fyralis.connectors.openai_media import MediaReadError
+        from fyralis.app.media_reading import MediaReadError
 
-        with pytest.raises(MediaReadError):
+        with pytest.raises((MediaReadError, CodexCliProtocolError)):
             probe.run(directory, proof, output, authorize_live=True)
     else:
         result = probe.run(directory, proof, output, authorize_live=True)
@@ -185,7 +216,7 @@ def test_probe_saves_outputs_closes_allowance_and_never_reopens(tmp_path, monkey
     close = json.loads((output / "allowance-closeout.json").read_text())
     assert close["closed"] is True
     assert close["contacts_used"] == (1 if fail else 6)
-    assert close["reported_input_tokens"] == (77 if fail == "protocol" else 0 if fail else 492)
+    assert close["reported_input_tokens"] == (123 if fail == "protocol" else 0 if fail else 738)
     assert len(gates) >= 2
     previous = len(calls)
     with pytest.raises(FileExistsError):

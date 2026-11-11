@@ -6,6 +6,10 @@ Planning baseline: `codex/learning-from-people-20261109` at `92731dea`.
 
 Implementation fork: `codex/multimodal-ingestion-20261111` from `89c4e68b`.
 [Current changes, executed gate and next dependency](../reports/multimodal-reading-core-20261111.md).
+The user selected CLI; the API adapter is removed. The shared CLI media path and local PDF
+rendering pass native checks and a model-free CLI setup preflight. One live attempt stopped on
+a now-fixed lifecycle-event bug with unreported usage. Actual source fidelity remains open.
+[Current CLI implementation, proof and remaining gate](../reports/multimodal-cli-20261111.md).
 
 Goal: employees can answer an existing inquiry or explain work with a voice note, photo,
 PDF, caption or combination. Slack attachments enter the same Evidence and learning system.

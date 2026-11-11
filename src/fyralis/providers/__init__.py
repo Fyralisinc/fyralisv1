@@ -10,6 +10,7 @@ from fyralis.providers.codex_cli import (
 from fyralis.providers.codex_cli import (
     _parse_belief_reconciliation_response as parse_belief_reconciliation_response,
 )
+from fyralis.providers.codex_media import CliMediaResult, CodexMediaTransport
 from fyralis.providers.codex_transport import (
     CodexCliConfig,
     CodexCliExecutionError,
@@ -78,6 +79,7 @@ __all__ = [
     "STATE_MEANING_GUIDANCE",
     "STATE_REVIEW_GUIDANCE",
     "BudgetedModelAdapter",
+    "CliMediaResult",
     "CodexCliConfig",
     "CodexCliExecutionError",
     "CodexCliProtocolError",
@@ -85,6 +87,7 @@ __all__ = [
     "CodexCliProviderError",
     "CodexCliTimeout",
     "CodexCliUnavailable",
+    "CodexMediaTransport",
     "CodexWorkModel",
     "CodexWorkflowAuthoringModel",
     "CompanyTrialProvider",

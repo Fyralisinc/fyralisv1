@@ -6,14 +6,16 @@ import json
 import os
 import signal
 import time
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
+from fyralis.app.media_reading import PROFILE_DIGEST, CliMediaReader, MediaReadError
 from fyralis.connectors.media import capture_media, inspect_media, media_document
-from fyralis.connectors.openai_media import PROFILE_DIGEST, MediaReadError, OpenAIMediaReader
 from fyralis.connectors.runtime.fakes import InMemoryRawObjectStore
 from fyralis.evidence import DocumentEntitlement, EntitlementCapability
 from fyralis.foundation import AccessLabel, SourceInstanceId, TenantId
+from fyralis.providers import CodexCliConfig, CodexMediaTransport
 from scripts.qualify_media_reading import require_proof
 
 LIMITS = {
@@ -62,6 +64,7 @@ def plan(directory: Path, proof: Path) -> dict:
     require_proof(proof)
     return {
         "limits": LIMITS,
+        "transport": "codex-cli-app-server-v1",
         "profile_digest": PROFILE_DIGEST,
         "native_proof_sha256": hashlib.sha256(proof.read_bytes()).hexdigest(),
         "fixtures": [
@@ -90,9 +93,6 @@ def run(directory: Path, proof: Path, output: Path, *, authorize_live: bool) -> 
     frozen = plan(directory, proof)  # Before credentials, allowance creation or HTTP client.
     if not authorize_live:
         raise PermissionError("fresh explicit authority required for this six-contact study")
-    key = os.environ.get("OPENAI_API_KEY", "")
-    if not key.strip():
-        raise PermissionError("configure OPENAI_API_KEY before authorized media execution")
     sources = freeze_inputs(directory)
     output.mkdir(parents=True, exist_ok=False, mode=0o700)
     save(output / "authority.json", {"explicit_cli_authority": True, **frozen})
@@ -148,8 +148,11 @@ def run(directory: Path, proof: Path, output: Path, *, authorize_live: bool) -> 
                     stream.flush()
                     os.fsync(stream.fileno())
 
-            reader = OpenAIMediaReader(
-                api_key=key, receipt_sink=receipt, timeout_seconds=min(120, remaining)
+            reader = CliMediaReader(
+                receipt_sink=receipt,
+                transport=CodexMediaTransport(
+                    replace(CodexCliConfig(), timeout_seconds=min(120, remaining))
+                ),
             )
             contact = {"ordinal": ordinal, "name": name, "state": "in_flight"}
             save(attempt / "contact-started.json", contact)
@@ -164,8 +167,8 @@ def run(directory: Path, proof: Path, output: Path, *, authorize_live: bool) -> 
                 save(attempt / "interpretation.json", result.model_dump(mode="json"))
                 document = media_document(occurrence, result, revision_order=1)
                 save(attempt / "document.json", document.model_dump(mode="json"))
-                if result.usage.input_tokens is None and occurrence.inspection.kind != "audio":
-                    raise MediaReadError("vision token usage unknown; no next contact")
+                if result.usage.input_tokens is None:
+                    raise MediaReadError("CLI token usage unknown; no next contact")
             except BaseException as error:
                 contact.update(state="failed_no_retry", error=type(error).__name__)
                 if isinstance(error, MediaReadError) and error.usage is not None:
@@ -189,7 +192,7 @@ def run(directory: Path, proof: Path, output: Path, *, authorize_live: bool) -> 
                 "calls": calls,
                 "reported_input_tokens": tokens,
                 "elapsed_seconds": time.monotonic() - started,
-                "missing_audio_token_usage_is_zero": False,
+                "missing_token_usage_is_zero": False,
                 "old_allowances_and_pauses": "untouched",
                 "company_loop_executed": False,
             },

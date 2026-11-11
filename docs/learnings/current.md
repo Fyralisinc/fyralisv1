@@ -1,5 +1,17 @@
 # Current implementation context
 
+## Current position — 2026-11-11 — Media uses the existing CLI login
+
+The API media adapter/key requirement is removed on `codex/multimodal-ingestion-20261111`.
+Typed local audio/images and locally rendered PDF pages use the bundled CLI's stdio interface.
+The repaired native gate passes; real CLI setup confirms the expected model/policy and zero
+integrations without starting a model turn. The first authorized recording attempt stopped on
+an input-acknowledgement consumer bug and exposed merged global integration settings; both have
+native regressions/fixes. One initiated turn has unreported usage, its allowance is closed and
+five unused contacts are retired. Actual media fidelity remains unqualified; full ingestion,
+inquiry/Slack/UI wiring and the known Line 2 semantic defect remain open. No API key setup is needed.
+[Changes, executed native evidence and failed-turn boundary](../reports/multimodal-cli-20261111.md).
+
 ## Current position — 2026-11-11 — Multimodal reading core on isolated fork
 
 `codex/multimodal-ingestion-20261111` forks the clean learning branch at `89c4e68b`.

@@ -5,12 +5,11 @@ Scripted readings establish mechanics, not autonomous source fidelity or company
 
 from datetime import timedelta
 
-import httpx2
 import pytest
 
+from fyralis.app.media_reading import CliMediaReader
 from fyralis.connectors import normalize_document
 from fyralis.connectors.media import media_document
-from fyralis.connectors.openai_media import OpenAIMediaReader
 from fyralis.evidence import (
     DocumentEntitlement,
     EntitlementCapability,
@@ -19,13 +18,16 @@ from fyralis.evidence import (
     SourceDescriptor,
 )
 from fyralis.foundation import FrozenClock, PrincipalContext, PrincipalId
+from fyralis.providers import CodexMediaTransport
 from tests.connectors.test_media_reading_core import capture, pdf, visual_reply
+from tests.providers.test_codex_media import fake_media_cli
 
 
 def test_media_publish_correction_rollback_authority_and_cold_replay(
     connection_factory,
     instant,
     postgres_database_url,
+    tmp_path,
 ):
     original_bytes = pdf()
     occurrence = capture(original_bytes)
@@ -45,17 +47,18 @@ def test_media_publish_correction_rollback_authority_and_cold_replay(
     )
     calls = []
 
-    def send(request):
-        calls.append(request)
-        reply = visual_reply(2)
-        if len(calls) == 2:
-            text = reply["output"][0]["content"][0]["text"]
-            reply["output"][0]["content"][0]["text"] = text.replace("12 tonnes", "17 tonnes")
-        return httpx2.Response(200, json=reply)
+    class WriterCli(CodexMediaTransport):
+        def read(self, **request):
+            calls.append(request)
+            reply = visual_reply(2)
+            if len(calls) == 2:
+                for unit in reply["units"]:
+                    unit["fragments"][0]["text"] = unit["fragments"][0]["text"].replace(
+                        "12 tonnes", "17 tonnes"
+                    )
+            return fake_media_cli(tmp_path, reply).read(**request)
 
-    reader = OpenAIMediaReader(
-        api_key="fake", client=httpx2.Client(transport=httpx2.MockTransport(send))
-    )
+    reader = CliMediaReader(transport=WriterCli())
     first_reading = reader.read(occurrence, original_bytes)
     first_doc = media_document(occurrence, first_reading, revision_order=1)
     first = ledger.append_document_revision(normalize_document(first_doc), "media:first")

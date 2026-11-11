@@ -33,6 +33,7 @@ dependencies = [
 [project.optional-dependencies]
 media-ingestion = [
   "av==19.0.2",
+  "pypdfium2==5.15.2",
   "pillow==13.0.0",
 ]
 code-index = [

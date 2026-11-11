@@ -479,6 +479,7 @@ from fyralis.connectors.jira import (
     normalize_jira_resource_page_v3,
     normalize_jira_trial_capture_v2,
 )
+from fyralis.connectors.media import capture_media, inspect_media, media_document
 from fyralis.connectors.miro import (
     MiroCanaryReceiptV1,
     MiroCheckpointV1,
@@ -1183,6 +1184,7 @@ __all__ = [
     "capture_google_calendar_list_page_v1",
     "capture_grafana_raw_page_v1",
     "capture_grafana_webhook_v1",
+    "capture_media",
     "capture_next_aws",
     "capture_next_hibob",
     "capture_verified_slack_event_v1",
@@ -1242,8 +1244,10 @@ __all__ = [
     "grafana_resource_lifecycle_mutation_v1",
     "hibob_authority_digest",
     "ingestion_topic_v1",
+    "inspect_media",
     "load_notion_v3_capture_receipts",
     "load_tdlib_native_pin_v1",
+    "media_document",
     "mint_github_installation_token_v1",
     "miro_authority_digest",
     "normalize_document",

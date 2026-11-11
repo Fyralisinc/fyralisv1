@@ -13916,3 +13916,14 @@ through emitted sections as well as table fragments. Freeze original fixture byt
 retries; regenerating a timestamped PDF can correctly fail integrity despite identical visible
 text. These are native fidelity mechanics, not proof that a model read the original correctly.
 [Executed checks and limitations](../reports/multimodal-reading-core-20261111.md).
+
+## 2026-11-11 — Match the actual CLI lifecycle and disable integration tables explicitly
+
+A media-only consumer must admit its own userMessage completion event; it is input custody, not
+a tool action. The initial fake protocol omitted it and allowed a broken consumer to pass.
+Replay observed lifecycle items in the fake stdio server and prove successful document correction
+and recovery while preserving real action/foreign-turn rejection. An empty MCP table does not
+clear inherited entries: disable configured MCP/plugin names without copying secrets, reject
+unexpected startup, and verify real session setup before another paid turn. Preserve unreported
+usage as unknown, not zero, and keep the stopped allowance closed.
+[Failure, regressions and model-free native preflight](../reports/multimodal-cli-20261111.md).
