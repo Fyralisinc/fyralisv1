@@ -15,7 +15,7 @@ from fyralis.providers.native_joint_wire import expand
 from fyralis.providers.state_review_session import StateReviewSession, draft_edit_schema
 from tests.providers.test_native_joint_wire import _schema
 from tests.providers.test_native_staging_consistency import proposal, sdk_client
-from tests.support.draft_edit_choices import draft_choice
+from tests.support.draft_edit_choices import assess_fixture_support, draft_choice
 
 
 def test_identity_current_omission_defaults_do_not_change_canonical_saved_decisions():
@@ -63,31 +63,31 @@ def test_typed_native_correction_preserves_siblings_and_current_authority():
 
     async def drive():
         async with sdk_client(server) as sdk:
-            rejected = await sdk.call_tool("stage_state_changes", {"submission": compact})
+            rejected = await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": compact}))
             assert not rejected.is_error and not rejected.structured_content["settled"]
             target = draft_choice(rejected.structured_content, fields=("current_answer",),
                                   stable_question="What limits release?")
             before = len(contexts)
             for fields in ({"current_answer": []}, {"draft_digest": "invented"}, {"beliefs": []}):
-                malformed = await sdk.call_tool("amend_state_changes", {"amendment": {
+                malformed = await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": {
                     "updates": [{"target": target, "fields": fields}],
-                }})
+                }}))
                 assert malformed.is_error, malformed
                 assert len(contexts) == before
-            stale = await sdk.call_tool("amend_state_changes", {"amendment": {
+            stale = await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": {
                 "updates": [{"target": "Dforeign", "fields": {"current_answer": "Supported."}}],
-            }})
+            }}))
             assert not stale.is_error and not stale.structured_content["settled"]
             revoked[0] = True
-            denied = await sdk.call_tool("amend_state_changes", {"amendment": {
+            denied = await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": {
                 "updates": [{"target": target, "fields": {
                     "current_answer": "Capacity is 14 jobs; approval remains unknown.",
                 }}],
-            }})
+            }}))
             assert not denied.is_error and not denied.structured_content["settled"]
             assert "authority withdrawn" in str(denied.structured_content)
             revoked[0] = False
-            accepted = await sdk.call_tool("amend_state_changes", {"amendment": {}})
+            accepted = await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": {}}))
             assert not accepted.is_error and accepted.structured_content["settled"], accepted
 
     with server:

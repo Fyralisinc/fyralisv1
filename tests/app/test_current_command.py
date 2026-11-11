@@ -12,7 +12,7 @@ from fyralis.semantic_loop import INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION, RunCa
 from scripts import run_current
 from tests.providers.state_review_fixture import ScriptedReviewProvider
 from tests.support.app_shared_identity_batch import TwoSources, staged
-from tests.support.draft_edit_choices import draft_choice
+from tests.support.draft_edit_choices import assess_fixture_support, draft_choice
 from tests.support.native_mcp import client
 
 
@@ -239,9 +239,9 @@ def test_current_atomic_cli_wire_publishes_identity_state_goal_and_replays(
                     assert "apply_identity_decisions" not in listed
                     assert "submit_core_goal_participation" not in listed
                     assert "identity_batch" in str(listed["stage_state_changes"].input_schema)
-                    packet = (await sdk.call_tool("stage_state_changes", {
+                    packet = (await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {
                         "submission": wrong
-                    })).structured_content
+                    }))).structured_content
                     if mistake in mistakes:
                         if "settled" in packet:
                             assert packet["settled"] is False, packet
@@ -258,9 +258,9 @@ def test_current_atomic_cli_wire_publishes_identity_state_goal_and_replays(
                         if not packet.get("edit_targets"):
                             # Wire rejection precedes a retained draft. Explicitly
                             # correct the initial envelope with the issued reference.
-                            packet = (await sdk.call_tool("stage_state_changes", {
+                            packet = (await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {
                                 "submission": proposal,
-                            })).structured_content
+                            }))).structured_content
                             amendment = None
                         elif mistake == "locator":
                             amendment = {"updates": [{
@@ -282,9 +282,9 @@ def test_current_atomic_cli_wire_publishes_identity_state_goal_and_replays(
                                 }],
                             }
                         if amendment is not None:
-                            packet = (await sdk.call_tool("amend_state_changes", {
+                            packet = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {
                                 "amendment": amendment,
-                            })).structured_content
+                            }))).structured_content
                     assert packet["settled"], packet
                     with connection_factory() as c:
                         assert c.execute("SELECT count(*) FROM objects.objects").fetchone() == (0,)

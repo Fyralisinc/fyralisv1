@@ -21,7 +21,7 @@ from fyralis.semantic_loop import (
     reconciliation_request,
 )
 from fyralis.semantic_loop.belief_reconciliation import compile_reconciliation
-from tests.support.draft_edit_choices import draft_choice
+from tests.support.draft_edit_choices import assess_fixture_support, draft_choice
 from tests.support.native_mcp import client
 from tests.support.providers_native_belief_search import native_turn
 
@@ -110,16 +110,16 @@ def _exercise(kind):
             async with client(command, environment) as sdk:
                 draft = (await sdk.call_tool("read_state_draft", {"query": {}})).structured_content
                 # An unissued choice is actionable and cannot reach canonical validation.
-                foreign = (await sdk.call_tool("amend_state_changes", {"amendment": {
+                foreign = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": {
                     "updates": [{"target": "Dnot-issued", "fields": {answer_field: "bad"}}],
-                }})).structured_content
+                }}))).structured_content
                 assert not foreign["settled"] and "current edit_targets" in str(foreign)
                 assert validations == []
                 # Selecting a real sibling does not authorize changing that sibling.
-                denied = (await sdk.call_tool("amend_state_changes", {"amendment": {
+                denied = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": {
                     "updates": [{"target": draft_choice(draft, label=sibling_question),
                                  "fields": {answer_field: "Silently changed sibling."}}],
-                }})).structured_content
+                }}))).structured_content
                 assert not denied["settled"] and "unselected sibling" in str(denied)
                 assert validations == []
                 pending = denied
@@ -155,12 +155,12 @@ def _exercise(kind):
                     collection = draft_choice(pending, kind="collection", label="goal_updates")
                 # Replacing the selected row may append it after a sibling. The host
                 # owns alignment; the actor does not count or reconstruct sibling rows.
-                accepted = (await sdk.call_tool("amend_state_changes", {"amendment": {
+                accepted = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": {
                     "updates": [{"target": draft_choice(pending, label=sibling_question),
                                  "fields": {answer_field: original_sibling[answer_field]}}],
                     "removals": [draft_choice(pending, label=selected_question)],
                     "additions": [{"target": collection, "value": replacement}],
-                }})).structured_content
+                }}))).structured_content
                 assert accepted["settled"], accepted
                 assert len(validations) == 1
 
@@ -181,9 +181,9 @@ def _exercise(kind):
             async with client(command, environment) as sdk:
                 draft = (await sdk.call_tool("read_state_draft", {"query": {}})).structured_content
                 assert draft["requires_validation"] and draft["edit_targets"]
-                receipt = (await sdk.call_tool("amend_state_changes", {
+                receipt = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {
                     "amendment": {"updates": []},
-                })).structured_content
+                }))).structured_content
                 assert receipt["settled"]
                 return {"result": {"done": True}}
 

@@ -26,7 +26,7 @@ from tests.app.test_catalog_state_lookup_flow import _seed_state
 from tests.app.test_native_required_review_contract import rows
 from tests.retrieval.conftest import bind_objects, register_object
 from tests.support.app_shared_identity_batch import CONFIG, staged
-from tests.support.draft_edit_choices import draft_choice
+from tests.support.draft_edit_choices import assess_fixture_support, draft_choice
 from tests.support.native_mcp import client
 from tests.support.providers_state_change_review import case
 
@@ -181,19 +181,19 @@ def test_source_review_sdk_correction_publication_and_cold_recovery(
                 async with client(command, environment) as sdk:
                     tools = {tool.name for tool in (await sdk.list_tools()).tools}
                     assert not any("approve" in name or "source_review" in name for name in tools)
-                    missing = (await sdk.call_tool("stage_state_changes", {
+                    missing = (await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {
                         "submission": proposal,
-                    })).structured_content
+                    }))).structured_content
                     assert not missing["settled"] and missing["required_state_reviews"], missing
                     (required,) = missing["required_state_reviews"]
-                    staged_wrong = (await sdk.call_tool("amend_state_changes", {"amendment": {
+                    staged_wrong = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": {
                         "additions": [{
                             "target": draft_choice(missing, kind="collection", label="objects"),
                             "value": {"object": required["object"], "beliefs": [{
                                 "belief": required["belief"], "decision": "unaffected",
                             }], "remove": []},
                         }],
-                    }})).structured_content
+                    }}))).structured_content
                     assert staged_wrong["settled"], staged_wrong
                     rejection = session.require_source_review(FINDING)
                     assert not rejection["settled"] and "same reporter" in str(rejection)
@@ -207,9 +207,9 @@ def test_source_review_sdk_correction_publication_and_cold_recovery(
                         updates = [] if not change else [{
                             "target": draft_choice(view, fields=tuple(change)), "fields": change,
                         }]
-                        pending = (await sdk.call_tool("amend_state_changes", {
+                        pending = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {
                             "amendment": {"updates": updates},
-                        })).structured_content
+                        }))).structured_content
                         assert not pending["settled"] and "same reporter" in str(pending), pending
                         assert rows(connection_factory) == before
                         with pytest.raises(ValueError, match="pending"):
@@ -232,10 +232,11 @@ def test_source_review_sdk_correction_publication_and_cold_recovery(
                     # This explicit trusted fixture judgment compares the exact candidate
                     # with both actual originals. It is not an automated semantic oracle.
                     approved = session.approve_source_review(candidate)
-                    assert approved["settled"], approved
-                    acknowledged = (await sdk.call_tool("amend_state_changes", {
+                    assert not approved["settled"] and approved["source_support_required"], approved
+                    assert session._source_review["approved"]
+                    acknowledged = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {
                         "amendment": {"updates": []},
-                    })).structured_content
+                    }))).structured_content
                     assert acknowledged["settled"], acknowledged
                     assert rows(connection_factory) == before
                     proof.update(source_reviewed=True, sdk_acknowledged=True)

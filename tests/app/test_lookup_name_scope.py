@@ -20,7 +20,7 @@ from tests.app.test_catalog_state_lookup_flow import _seed_state
 from tests.app.test_late_required_review_recovery import state_rows
 from tests.retrieval.conftest import bind_objects, register_object
 from tests.support.app_shared_identity_batch import CONFIG, staged
-from tests.support.draft_edit_choices import draft_choice
+from tests.support.draft_edit_choices import assess_fixture_support, draft_choice
 from tests.support.native_mcp import client
 from tests.support.retrieval_document_retrieval import _entitlement, _ledger, _occurrence
 
@@ -161,12 +161,12 @@ def test_native_broad_then_new_exact_name_reads_state_after_rollback_and_publish
                         },
                     }
                     accepted = (
-                        await sdk.call_tool(
+                        await assess_fixture_support(sdk, await sdk.call_tool(
                             "stage_state_changes",
                             {
                                 "submission": proposal,
                             },
-                        )
+                        ))
                     ).structured_content
                     assert accepted["settled"], accepted
                     broad = (
@@ -236,7 +236,7 @@ def test_native_broad_then_new_exact_name_reads_state_after_rollback_and_publish
                     assert recipe(inspected_sessions[0])[1:] == before_repeat
                     assert state_rows(connection_factory) == before
                     amended = (
-                        await sdk.call_tool(
+                        await assess_fixture_support(sdk, await sdk.call_tool(
                             "amend_state_changes",
                             {
                                 "amendment": {
@@ -261,7 +261,7 @@ def test_native_broad_then_new_exact_name_reads_state_after_rollback_and_publish
                                     ],
                                 }
                             },
-                        )
+                        ))
                     ).structured_content
                     assert amended["settled"], amended
                     return {"result": {"done": True}}

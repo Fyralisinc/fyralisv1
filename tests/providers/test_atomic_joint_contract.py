@@ -29,7 +29,7 @@ from fyralis.semantic_loop import RunCapability, SemanticToolName, reconciliatio
 from fyralis.semantic_loop.question_review import direct_schema
 from tests.providers.shared_identity_fixture import SharedFixture
 from tests.providers.test_goal_reconciliation import request as goal_request
-from tests.support.draft_edit_choices import draft_choice
+from tests.support.draft_edit_choices import assess_fixture_support, draft_choice
 from tests.support.native_mcp import client, reference_choices
 from tests.support.providers_question_review import fixture
 from tests.support.providers_shared_identity_core import final
@@ -227,7 +227,7 @@ def test_atomic_provider_stages_in_one_native_author_turn() -> None:
                 tools = await sdk.list_tools()
                 tool = next(item for item in tools.tools if item.name == "stage_state_changes")
                 assert tool.input_schema["properties"]["submission"] == visible_schema
-                receipt = await sdk.call_tool("stage_state_changes", {"submission": submission})
+                receipt = await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": submission}))
                 assert receipt.structured_content.get("settled"), receipt.structured_content
                 return {"result": {"done": True}}
 
@@ -340,12 +340,12 @@ def test_atomic_corrector_exposes_the_selected_goal_replacement_schema() -> None
                 tool = next(item for item in tools.tools if item.name == "stage_state_changes")
                 assert tool.input_schema["properties"]["submission"] == visible_schema
                 draft = (await sdk.call_tool("read_state_draft", {"query": {}})).structured_content
-                receipt = await sdk.call_tool("amend_state_changes", {"amendment": {
+                receipt = await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": {
                     "updates": [{
                         "target": draft_choice(draft, fields=("desired_state",)),
                         "fields": {"reason": repair["edits"][0]["replacement"]["reason"]},
                     }],
-                }})
+                }}))
                 assert receipt.structured_content["settled"], receipt
                 return {"result": {"done": True}}
 
@@ -446,13 +446,13 @@ def test_atomic_saved_checkpoint_recovers_through_native_read_and_empty_amendmen
                         await sdk.call_tool("read_state_draft", {"query": {}})
                     ).structured_content
                     assert draft["edit_targets"]
-                    receipt = await sdk.call_tool(
+                    receipt = await assess_fixture_support(sdk, await sdk.call_tool(
                         "amend_state_changes", {"amendment": {"updates": []}}
-                    )
+                    ))
                 else:
-                    receipt = await sdk.call_tool(
+                    receipt = await assess_fixture_support(sdk, await sdk.call_tool(
                         "stage_state_changes", {"submission": choices.display(submission)}
-                    )
+                    ))
                 assert receipt.structured_content["settled"], receipt
 
         asyncio.run(stage())
@@ -501,14 +501,14 @@ def test_atomic_saved_checkpoint_recovers_through_native_read_and_empty_amendmen
                 assert choices.decode(pending["submission"]) == saved["payload"]
                 assert pending["requires_validation"]
                 operations.append("amend")
-                receipt = await sdk.call_tool(
+                receipt = await assess_fixture_support(sdk, await sdk.call_tool(
                     "amend_state_changes",
                     {
                         "amendment": {
                             "updates": [],
                         }
                     },
-                )
+                ))
                 assert receipt.structured_content["settled"], receipt
                 return {"result": {"done": True}}
 
@@ -523,7 +523,12 @@ def test_atomic_saved_checkpoint_recovers_through_native_read_and_empty_amendmen
     from fyralis.providers.native_joint_wire import expand
 
     assert validations[-1] == result == expand(saved["payload"])
-    assert saved == checkpoints[-1]
+    if historical and not corrector:
+        assert saved == {k: v for k, v in checkpoints[-1].items()
+                         if k != "source_support_assessments"}
+    else:
+        assert saved == checkpoints[-1]
+    assert checkpoints[-1]["source_support_assessments"]
 
 
 def test_context_review_keeps_unchanged_rows_and_rejects_bad_edits() -> None:

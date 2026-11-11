@@ -1,0 +1,77 @@
+......F..........................................F...................... [ 93%]
+.....                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_revision_retains_host_validation_with_direct_native_or_staged_submission[True-False-False] _
+  + Exception Group Traceback (most recent call last):
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 239, in test_revision_retains_host_validation_with_direct_native_or_staged_submission
+  |     result = run()
+  |              ^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 222, in run
+  |     return provider.reconcile_identity_batch(
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2047, in reconcile_identity_batch
+  |     raw = self._run_structured_stage(
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2566, in _run_structured_stage
+  |     completed = (runner or self._runner)(
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 624, in run
+  |     completed = self._tool_runner(
+  |                 ^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 203, in runner
+  |     asyncio.run(invoke())
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 140, in invoke
+  |     streamable_http_client(url, http_client=http) as streams,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 736, in streamable_http_client
+  |     anyio.create_task_group() as tg,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 753, in streamable_http_client
+    |     yield read_stream, write_stream
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 141, in invoke
+    |     ClientSession(*streams) as client,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/providers/test_state_review_native.py", line 175, in invoke
+      |     assert retained.structured_content["submission"] == terminal
+      |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+      | KeyError: 'submission'
+      +------------------------------------
+______ test_atomic_corrector_exposes_the_selected_goal_replacement_schema ______
+tests/providers/test_atomic_joint_contract.py:358: in test_atomic_corrector_exposes_the_selected_goal_replacement_schema
+    corrected = provider.review_atomic_joint_proposal(
+src/fyralis/providers/codex_cli.py:1339: in review_atomic_joint_proposal
+    raw = self._run_structured_stage(
+src/fyralis/providers/codex_cli.py:2566: in _run_structured_stage
+    completed = (runner or self._runner)(
+src/fyralis/providers/codex_cli.py:624: in run
+    completed = self._tool_runner(
+tests/providers/test_atomic_joint_contract.py:318: in runner
+    assert "current_beliefs may be a keyed delta" in prompt
+E   AssertionError: assert 'current_beliefs may be a keyed delta' in 'References such as R1 are stable within this conversation. Copy issued references exactly; never invent or expand the...equired. If the correction cannot be expressed, finish result:{full_repair_required:true}; this grants no publication.'
+=========================== short test summary info ============================
+FAILED tests/providers/test_state_review_native.py::test_revision_retains_host_validation_with_direct_native_or_staged_submission[True-False-False]
+FAILED tests/providers/test_atomic_joint_contract.py::test_atomic_corrector_exposes_the_selected_goal_replacement_schema

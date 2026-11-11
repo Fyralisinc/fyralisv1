@@ -12,6 +12,9 @@ from typing import Any
 from jsonschema import Draft202012Validator  # type: ignore[import-untyped]
 from jsonschema.exceptions import best_match  # type: ignore[import-untyped]
 
+from fyralis.providers.state_source_support import ASSESSMENTS_SCHEMA
+from fyralis.providers.state_source_support import GUIDANCE as SUPPORT_GUIDANCE
+from fyralis.providers.state_source_support import requirements as support_requirements
 from fyralis.semantic_loop import (
     BeliefReconciliationRequest,
     JointResponsePathError,
@@ -249,6 +252,7 @@ def draft_edit_schema(submission: dict[str, Any] | None = None) -> dict[str, Any
     return {
         "type": "object", "additionalProperties": False,
         "properties": {
+            "support_checks": copy.deepcopy(ASSESSMENTS_SCHEMA),
             "candidate": {"type": "string", "enum": ["last_settled"]},
             "updates": {"type": "array", "items": {
                 "type": "object", "additionalProperties": False,
@@ -298,7 +302,7 @@ def restore_truncated_belief_refs(
                 row["belief"] = matches[0]
     return result
 
-GUIDANCE = """
+GUIDANCE = SUPPORT_GUIDANCE + """
 MECHANICAL STATE VALIDATION
 Compare source meaning with issued existing State and Goals before proposing changes.
 The host validates structure, issued handles, source access and writable scope. Mechanical validity
@@ -325,7 +329,7 @@ output. Canonical admission, current-context validation, budgets and commit-time
 """
 
 
-NATIVE_GUIDANCE = """
+NATIVE_GUIDANCE = SUPPORT_GUIDANCE + """
 NATIVE JOINT SUBMISSION
 Read source meaning and relevant issued State/Goals. Return a complete initial result:
 {"result":{"response":<State and Goal decisions>,"identity_batch":<identity decisions or null>}}.
@@ -443,6 +447,7 @@ class StateReviewSession:
         restored: dict[str, Any] | None = None,
         normalize: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
         schema: dict[str, Any] | None = None,
+        require_source_support: bool = False,
     ) -> None:
         self._request = current_request
         self._ordinary = ordinary
@@ -454,6 +459,18 @@ class StateReviewSession:
         self._checkpoint = checkpoint
         self._normalize = normalize
         self._schema = copy.deepcopy(schema)
+        # Current provider composition enables this contract explicitly. Legacy component and
+        # saved-reader adapters retain their old mechanics without becoming fresh author paths.
+        if require_source_support and schema is None:
+            raise ValueError("Source support assessment requires the issued consumer schema")
+        self._require_source_support = require_source_support
+        self._support_assessments = copy.deepcopy(
+            restored.get("source_support_assessments", {}) if restored is not None else {}
+        )
+        # Only a same-session assessment may reuse an exact, already validated candidate.
+        # Recovery and every ordinary amendment still perform current validation.
+        self._support_validated: tuple[dict[str, Any], BeliefReconciliationRequest,
+                                       dict[str, Any] | None, dict[str, Any]] | None = None
         self._source_review = copy.deepcopy(
             restored.get("source_review") if restored is not None else None
         )
@@ -531,6 +548,20 @@ class StateReviewSession:
                 "Additional issued edits apply to this displayed candidate. Current validation "
                 "and authority still apply. Read it again if the last settled candidate changes."
             )
+
+        if self._require_source_support and payload is not None:
+            assert self._issued_request is not None
+            targets, originals = support_requirements(
+                payload, self._issued_request, self._edit_scope(),
+            )
+            pending = [item for item in targets.values() if not self._support_satisfied(item)]
+            if pending:
+                result["source_support_checks"] = [
+                    {k: v for k, v in item.items() if k != "binding"} for item in pending
+                ]
+                refs = {h for item in pending for h in item["basis_evidence_handles"]}
+                result["source_support_originals"] = [v for h, v in originals.items() if h in refs]
+                result["instructions"] += SUPPORT_GUIDANCE
 
         def current_feedback(value: Any) -> Any:
             if isinstance(value, dict):
@@ -657,6 +688,8 @@ class StateReviewSession:
         payload = self._draft_payload()
         if payload is None:
             raise ValueError("No draft exists; stage the complete initial proposal first")
+        if "support_checks" in edits:
+            return self._assess_support(payload, edits)
         signature = hashlib.sha256(json.dumps(edits, sort_keys=True).encode()).hexdigest()
         current = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
         if self._last_issued_edit == (signature, current) and self._pending is None:
@@ -699,6 +732,73 @@ class StateReviewSession:
                 signature, hashlib.sha256(json.dumps(changed, sort_keys=True).encode()).hexdigest()
             )
         return result
+
+    def _support_satisfied(self, item: dict[str, Any]) -> bool:
+        saved = self._support_assessments.get(item["target"], {})
+        return bool(
+            saved.get("binding") == item["binding"]
+            and saved.get("assessment") == "supported"
+        )
+
+
+    def _assess_support(self, payload: dict[str, Any], edits: dict[str, Any]) -> dict[str, Any]:
+        """Bind the author's assessment to exact issued claims and their original sources."""
+        try:
+            if not self._require_source_support:
+                raise ValueError(
+                    "Source assessments require the current schema-bound author contract"
+                )
+            if set(edits) - {"support_checks", "updates", "additions", "removals"} or any(
+                edits.get(key) for key in ("updates", "additions", "removals")
+            ):
+                raise ValueError(
+                    "Do not mix source assessments with edits; assess the resulting new targets"
+                )
+            checks = edits["support_checks"]
+            error = best_match(Draft202012Validator(ASSESSMENTS_SCHEMA).iter_errors(checks))
+            if error is not None:
+                raise ValueError("Invalid source assessment: " + error.message)
+            request = self._request()
+            targets, originals = support_requirements(payload, request, self._edit_scope())
+            accepted = {}
+            for check in checks:
+                target = check["target"]
+                if target not in targets or target in accepted:
+                    raise ValueError(
+                        "Choose each current source_support_checks target once; "
+                        "stale or foreign target"
+                    )
+                item = targets[target]
+                previous = self._support_assessments.get(target, {})
+                if (
+                    previous.get("binding") == item["binding"]
+                    and previous.get("assessment") == "unsupported"
+                    and check["assessment"] == "supported"
+                ):
+                    raise ValueError(
+                        "This unchanged claim was assessed unsupported. Qualify or "
+                        "remove it, or establish new original support before reassessment"
+                    )
+                eligible = set(item["basis_evidence_handles"]) & originals.keys()
+                if not set(check["evidence"]) <= eligible:
+                    raise ValueError(
+                        "Assess this claim using its issued accessible original Evidence"
+                    )
+                if not check["reason"].strip():
+                    raise ValueError("Explain whether the original supports the connection")
+                accepted[target] = {**copy.deepcopy(check), "binding": item["binding"]}
+            self._support_assessments.update(accepted)
+            return self._issued_result(self._submit(copy.deepcopy(payload), assessment_only=True))
+        except (ValueError, KeyError, TypeError) as error:
+            return self._issued_result(
+                self._remember(
+                    payload,
+                    {
+                        "settled": False,
+                        "admission_errors": (str(error),),
+                    },
+                )
+            )
 
     def read(self, query: dict[str, Any]) -> dict[str, Any]:
         """Return only requested source rows; stored proposals grant no publication authority."""
@@ -801,6 +901,8 @@ class StateReviewSession:
             )
             if self._source_review is not None:
                 checkpoint["source_review"] = copy.deepcopy(self._source_review)
+            if self._support_assessments:
+                checkpoint["source_support_assessments"] = copy.deepcopy(self._support_assessments)
             self._checkpoint(checkpoint)
         self._pending = None if result.get("settled") else saved
         if self._pending is not None:
@@ -846,7 +948,7 @@ class StateReviewSession:
         # through the same current-context validation as a scoped amendment.
         return self._submit(payload)
 
-    def _submit(self, payload: dict[str, Any]) -> dict[str, Any]:
+    def _submit(self, payload: dict[str, Any], *, assessment_only: bool = False) -> dict[str, Any]:
         checked_request: BeliefReconciliationRequest | None = None
         try:
             # Every producer, including amendments and restored candidates, uses
@@ -867,7 +969,32 @@ class StateReviewSession:
                 error = submission_schema_error(self._schema, checked)
                 if error is not None:
                     raise ValueError(error)
-            result = self._stage(prepared, request=checked_request)
+            cached = self._support_validated if assessment_only else None
+            current = self._request() if cached is not None else None
+            if (cached is not None and cached[0] == payload and cached[1] == current
+                    and cached[2] == self._source_review):
+                self._issued_request = current
+                result = copy.deepcopy(cached[3])
+            else:
+                self._support_validated = None
+                result = self._stage(prepared, request=checked_request)
+                if result.get("settled") and self._require_source_support:
+                    assert self._validated_request is not None
+                    self._support_validated = (copy.deepcopy(payload), self._validated_request,
+                                               copy.deepcopy(self._source_review),
+                                               copy.deepcopy(result))
+            if result.get("settled") and self._require_source_support:
+                assert self._issued_request is not None
+                targets, _ = support_requirements(
+                    payload, self._issued_request, self._edit_scope(),
+                )
+                if any(not self._support_satisfied(item) for item in targets.values()):
+                    result = self._rejection((
+                        "Assess the current question and claim against original sources before "
+                        "publication. Qualify or remove unsupported connections, "
+                        "preserving useful meaning.",
+                    ), payload)
+                    result["source_support_required"] = True
         except (ValueError, KeyError, TypeError) as error:
             if "response" not in payload and "source_reviews" not in payload:
                 raise  # No proposal envelope exists to amend locally.
@@ -1138,6 +1265,15 @@ class StateReviewSession:
         if set(payload) != {"result"} or not isinstance(payload["result"], dict):
             raise ValueError("State finalization requires the result envelope")
         payload = payload["result"]
+        if (self._require_source_support and not self._core.has_draft
+                and set(payload) != {"done"}):
+            # Preserve the existing direct-terminal correction path, but treat its data as
+            # an unpublished draft. It cannot bypass the current source-assessment gate.
+            staged = self.stage_issued(payload)
+            if not staged.get("settled"):
+                raise ValueError("A source-support or admission correction is pending; "
+                                 "read_state_draft and amend the retained candidate")
+            payload = {"reviewed_draft": self._core.draft_digest}
         if set(payload) == {"done"} and payload["done"] is True:
             payload = {"reviewed_draft": self._core.draft_digest}
         if set(payload) == {"reviewed_draft"}:
@@ -1155,6 +1291,7 @@ class StateReviewSession:
             if (
                 SemanticToolName.UPDATE_GOAL in self._request().allowed_tools
                 or self._validator is not None
+                or self._require_source_support
             ):
                 raise ValueError(
                     "Canonical or Goal-enabled validation requires staging and result:{done:true}"

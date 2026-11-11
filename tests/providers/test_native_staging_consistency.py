@@ -16,7 +16,7 @@ from fyralis.providers.state_review_session import StateReviewSession
 from fyralis.semantic_loop import SemanticToolName, compile_reconciliation
 from tests.providers.test_interaction_contracts import sdk_client
 from tests.providers.test_native_joint_wire import _schema
-from tests.support.draft_edit_choices import draft_choice
+from tests.support.draft_edit_choices import assess_fixture_support, draft_choice
 from tests.support.providers_question_review import fixture
 
 
@@ -115,10 +115,10 @@ def test_native_nested_schema_feedback_precedes_context_and_corrected_stage_comp
         async with sdk_client(server) as sdk:
             invalid = copy.deepcopy(compact)
             invalid["response"]["objects"][0]["beliefs"][0]["current_answer"] = []
-            rejected = await sdk.call_tool("stage_state_changes", {"submission": invalid})
+            rejected = await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": invalid}))
             assert rejected.is_error and calls == []
             assert rejected.structured_content["issues"]
-            accepted = await sdk.call_tool("stage_state_changes", {"submission": compact})
+            accepted = await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": compact}))
             assert not accepted.is_error and accepted.structured_content["settled"]
             # Current direct issuance offers semantic selections; historical readers remain.
             contracts = {t.name: t.input_schema for t in (await sdk.list_tools()).tools}
@@ -194,7 +194,7 @@ def test_native_bad_evidence_corrects_before_validator_and_late_read_preserves_a
             wrong["response"]["objects"][0]["beliefs"][0]["basis_evidence_handles"] = [
                 good_basis[0][:-1]
             ]
-            rejected = await sdk.call_tool("stage_state_changes", {"submission": wrong})
+            rejected = await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": wrong}))
             feedback = rejected.structured_content
             assert not rejected.is_error and not feedback["settled"]
             assert "issued Evidence" in str(feedback["admission_errors"])
@@ -202,12 +202,12 @@ def test_native_bad_evidence_corrects_before_validator_and_late_read_preserves_a
                 "path": "/response/objects/0/beliefs/0", "kind": "state_belief",
             }]
             assert validations == [], "an issued-reference typo must precede costly validation"
-            corrected = await sdk.call_tool("amend_state_changes", {"amendment": {
+            corrected = await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": {
                 "updates": [{
                     "target": draft_choice(feedback, fields=("current_answer",)),
                     "fields": {"basis_evidence_handles": good_basis},
                 }],
-            }})
+            }}))
             accepted = corrected.structured_content
             assert not corrected.is_error and accepted["settled"]
             assert validations == [expand(compact)]

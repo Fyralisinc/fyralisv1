@@ -24,7 +24,7 @@ from fyralis.semantic_loop import (
 )
 from tests.retrieval.conftest import bind_objects, register_object
 from tests.support.app_shared_identity_batch import CONFIG, staged
-from tests.support.draft_edit_choices import draft_choice
+from tests.support.draft_edit_choices import assess_fixture_support, draft_choice
 from tests.support.native_mcp import client, short_context
 from tests.support.retrieval_document_retrieval import _entitlement, _ledger, _occurrence
 from tests.support.semantic_loop_object_states import _start_run
@@ -122,7 +122,7 @@ class OneNativeAuthor(ForbiddenReviewer):
                 assert "stage_state_changes" in tools
                 assert "submit_core_goal_participation" not in tools
                 reply = (
-                    await sdk.call_tool("stage_state_changes", {"submission": proposal})
+                    await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": proposal}))
                 ).structured_content
                 if self.correction:
                     assert not reply["settled"]
@@ -140,7 +140,7 @@ class OneNativeAuthor(ForbiddenReviewer):
                     ).structured_content
                     assert read["reads"][0]["evidence"] == basis
                     reply = (
-                        await sdk.call_tool(
+                        await assess_fixture_support(sdk, await sdk.call_tool(
                             "amend_state_changes",
                             {
                                 "amendment": {
@@ -150,7 +150,7 @@ class OneNativeAuthor(ForbiddenReviewer):
                                     }],
                                 }
                             },
-                        )
+                        ))
                     ).structured_content
                 assert reply.get("settled"), json.dumps(
                     {k: v for k, v in reply.items() if k != "input_schema"}
@@ -344,7 +344,7 @@ def test_native_author_only_publication_and_cold_replay(
     saved = runner.sessions.load(tenant, result.batch.batch_id)
     assert saved["request"]["contract"] == "shared-identity-batch-v35-single-admission"
     assert (saved["request"]["native_author_contract"]
-            == "native-subject-state-v6-source-claim-precision")
+            == "native-subject-state-v7-source-support-assessment")
     assert "core_goal_participation_contract" not in saved["request"]
     assert "core_participation_review" not in saved["recovery"]["state_draft"]
     before = _rows(connection_factory)

@@ -34,7 +34,7 @@ from tests.evidence.conftest import candidate
 from tests.retrieval.conftest import bind_objects, commit_evidence, register_object
 from tests.support.app_identity_ingestion import NoModel
 from tests.support.app_shared_identity_batch import CONFIG, staged
-from tests.support.draft_edit_choices import draft_choice
+from tests.support.draft_edit_choices import assess_fixture_support, draft_choice
 from tests.support.native_mcp import client, reference_choices, short_context
 from tests.support.providers_shared_identity_core import final
 from tests.support.retrieval_document_retrieval import _entitlement, _ledger, _occurrence
@@ -1205,9 +1205,9 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                             }
                         before = len(preparations), len(identity_reads)
                         before_work = dict(work)
-                        rejected = await sdk.call_tool(
+                        rejected = await assess_fixture_support(sdk, await sdk.call_tool(
                             "stage_state_changes", {"submission": proposal}
-                        )
+                        ))
                         assert not rejected.is_error, json.dumps(rejected.structured_content)
                         rejection = rejected.structured_content
                         assert not rejection["settled"]
@@ -1246,7 +1246,7 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                             )
                         before = len(preparations), len(identity_reads)
                         before_work = dict(work)
-                        corrected = await sdk.call_tool(
+                        corrected = await assess_fixture_support(sdk, await sdk.call_tool(
                             "amend_state_changes",
                             {
                                 "amendment": {
@@ -1264,7 +1264,7 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                                     }],
                                 }
                             },
-                        )
+                        ))
                         assert not corrected.is_error
                         receipt = corrected.structured_content
                         assert receipt["settled"], json.dumps(receipt)
@@ -1297,7 +1297,7 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                             # Change only Goal rationale after a settled two-creation draft.
                             # The identity/State proposal is byte-for-byte unchanged.
                             before_work = dict(work)
-                            amended = await sdk.call_tool(
+                            amended = await assess_fixture_support(sdk, await sdk.call_tool(
                                 "amend_state_changes",
                                 {
                                     "amendment": {
@@ -1312,7 +1312,7 @@ def test_native_stage_amend_publication_and_cold_replay_bound_total_work(
                                         }],
                                     }
                                 },
-                            )
+                            ))
                             assert not amended.is_error, amended
                             receipt = amended.structured_content
                             assert receipt["settled"], receipt

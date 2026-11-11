@@ -13886,3 +13886,13 @@ specific Line 2 occurrence in the real-model case. The later correction improved
 but recovery is not prevention. Keep scope precision, procedure provenance, useful inquiry and
 knowledge gain as separate verdicts; the mixed review cannot close the failed requirement.
 [Actual outputs, corrected harness proof and bounded verdict](../reports/inquiry-precision-live-20261110.md).
+
+## 2026-11-10 — Check the relationship in the durable question as well as its answer
+
+The saved Line 2 failure was specific in the State question even where its answer was less
+specific. Verify the entire authored question/claim, inquiry account and resolution reason
+against originals; two supported neighboring facts do not support their connection. Preserve
+unknown links as qualified meaning and neutral questions while allowing explicit later evidence
+to settle them. Test the actual native correction and typed finalization, not rejection alone.
+Scripted supported assessments prove workflow mechanics; they cannot establish autonomous inquiry
+quality or semantic prevention. [Acceptance and remaining gap](../reports/state-source-support-20261110.md).

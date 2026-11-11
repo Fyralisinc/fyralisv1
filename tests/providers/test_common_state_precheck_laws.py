@@ -22,6 +22,7 @@ from fyralis.semantic_loop import (
 )
 from fyralis.semantic_loop.belief_reconciliation import compile_reconciliation
 from tests.providers.test_native_state_precheck_laws import law_case, validated_turn
+from tests.support.draft_edit_choices import assess_fixture_support
 
 
 def common_case(shared, provenance, fault):
@@ -161,12 +162,12 @@ def test_actual_native_common_root_corrects_rejected_state_and_returns_canonical
                 )
                 validate({"submission": payload}, tool.input_schema)
                 rejected = (
-                    await sdk.call_tool(
+                    await assess_fixture_support(sdk, await sdk.call_tool(
                         "stage_state_changes",
                         {
                             "submission": payload,
                         },
-                    )
+                    ))
                 ).structured_content
                 calls.append(copy.deepcopy(rejected))
                 assert not rejected["settled"], rejected
@@ -198,12 +199,12 @@ def test_actual_native_common_root_corrects_rejected_state_and_returns_canonical
                         ]
                     }
                 accepted = (
-                    await sdk.call_tool(
+                    await assess_fixture_support(sdk, await sdk.call_tool(
                         "amend_state_changes",
                         {
                             "amendment": correction,
                         },
-                    )
+                    ))
                 ).structured_content
                 assert accepted["settled"], accepted
                 return {"result": {"done": True}}

@@ -16,6 +16,7 @@ from tests.providers.shared_identity_fixture import SharedFixture
 from tests.providers.test_interaction_contracts import sdk_client
 from tests.providers.test_native_staging_consistency import proposal
 from tests.support.native_mcp import client
+from tests.support.draft_edit_choices import assess_fixture_support
 
 
 @pytest.mark.parametrize("path,value", [
@@ -75,11 +76,11 @@ def test_unknown_mcp_choice_never_reaches_staging_and_host_digest_stays_canonica
             tools = {t.name: t for t in (await sdk.list_tools()).tools}
             schema = tools["stage_state_changes"].input_schema
             assert "^R" in json.dumps(schema) and "^h_" not in json.dumps(schema)
-            unknown = await sdk.call_tool("stage_state_changes", {
-                "submission": {"object": "R999"}})
+            unknown = await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {
+                "submission": {"object": "R999"}}))
             assert unknown.structured_content["code"] == "unissued_reference"
             assert calls == []
-            good = await sdk.call_tool("stage_state_changes", {"submission": {"object": owner}})
+            good = await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": {"object": owner}}))
             receipt = good.structured_content
             assert receipt["draft_digest"].startswith("R")
             assert digest not in json.dumps(receipt)
@@ -107,10 +108,10 @@ def test_actual_atomic_author_prompt_schema_tools_and_terminal_use_one_map():
                     "open_investigations": [], "investigation_decisions": []}}
                 bad = copy.deepcopy(good)
                 bad["response"]["objects"] = [{"object": "R999", "beliefs": [], "remove": []}]
-                rejected = await sdk.call_tool("stage_state_changes", {"submission": bad})
+                rejected = await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": bad}))
                 assert rejected.structured_content["code"] == "unissued_reference"
                 assert seen == [] and checkpoints == []
-                accepted = await sdk.call_tool("stage_state_changes", {"submission": good})
+                accepted = await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": good}))
                 assert accepted.structured_content["settled"]
                 assert accepted.structured_content["draft_digest"].startswith("R")
                 return {"result": {"done": True}}
@@ -177,15 +178,15 @@ def test_dynamic_mcp_context_issues_choices_without_issuing_rejected_proposal_id
 
     async def exercise():
         async with sdk_client(server) as sdk:
-            reply = (await sdk.call_tool("stage_state_changes", {
-                "submission": {"object": owner}})).structured_content
+            reply = (await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {
+                "submission": {"object": owner}}))).structured_content
             source = reply["canonical_feedback"]["context_delta"]["evidence"][0]["handle"]
             assert source.startswith("R")
             assert refs.decode({"evidence": source}) == {"evidence": "h_discovered"}
             assert reply["repair_digest"].startswith("R")
             assert reply["available_objects"] == ["h_forged"]
             assert refs.display({"object": "h_forged"}) == {"object": "h_forged"}
-            await sdk.call_tool("stage_state_changes", {"submission": {"evidence": source}})
+            await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": {"evidence": source}}))
             assert staged[-1] == {"evidence": "h_discovered"}
     with server:
         asyncio.run(exercise())

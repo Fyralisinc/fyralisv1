@@ -1875,7 +1875,8 @@ class CodexSearchMcpServer:
             self._mcp.tool(
                 name="stage_state_changes", structured_output=True,
                 description="Stage the complete proposed final submission without publishing. "
-                "Mechanically validate issued references and operations; no semantic re-review. "
+                "Mechanically validate issued references and operations. Complete any issued "
+                "source support assessments through amend_state_changes before settlement. "
                 "Correct rejected fields through an amendment or corrected submission.",
             )(stage_state_changes)
 

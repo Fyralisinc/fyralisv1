@@ -17,7 +17,7 @@ from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.semantic_loop import GoalOperation, RunCapability, reconciliation_request
 from tests.retrieval.conftest import bind_objects, register_object
 from tests.support.app_shared_identity_batch import CONFIG, staged
-from tests.support.draft_edit_choices import draft_choice
+from tests.support.draft_edit_choices import assess_fixture_support, draft_choice
 from tests.support.native_mcp import client, short_context
 from tests.support.semantic_loop_object_states import _start_run
 
@@ -224,7 +224,7 @@ def test_source_adjudicated_role_correction_retains_identity_uncertainty_and_col
                             "SELECT count(*) FROM semantic_runs.goal_versions"
                         ).fetchone() == (2,)
                     if rejected.get("edit_targets"):
-                        receipt = (await sdk.call_tool("amend_state_changes", {"amendment": {
+                        receipt = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": {
                             "removals": [draft_choice(rejected, fields=("desired_state",))],
                             "additions": [{
                                 "target": draft_choice(
@@ -232,7 +232,7 @@ def test_source_adjudicated_role_correction_retains_identity_uncertainty_and_col
                                 ),
                                 "value": row,
                             }],
-                        }})).structured_content
+                        }}))).structured_content
                     else:
                         receipt = (await sdk.call_tool(tool, argument)).structured_content
                     assert receipt.get("settled"), receipt

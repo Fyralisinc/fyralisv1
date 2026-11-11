@@ -18,7 +18,7 @@ from fyralis.providers.native_joint_repair import apply_targets
 from fyralis.semantic_loop import GoalOperation, RunCapability, reconciliation_request
 from tests.retrieval.conftest import bind_objects, register_object
 from tests.support.app_shared_identity_batch import CONFIG, staged
-from tests.support.draft_edit_choices import draft_choice
+from tests.support.draft_edit_choices import assess_fixture_support, draft_choice
 from tests.support.native_mcp import client, reference_choices, short_context
 from tests.support.providers_shared_identity_core import final
 from tests.support.semantic_loop_object_states import _start_run
@@ -262,7 +262,7 @@ def test_three_goal_correction_publishes_and_fresh_forbidden_provider_replays(
                     mistaken = copy.deepcopy(proposal)
                     mistaken["response"]["goal_updates"][0]["goal"] = "goal-typo-not-issued"
                     rejected = (
-                        await sdk.call_tool("stage_state_changes", {"submission": mistaken})
+                        await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": mistaken}))
                     ).structured_content
                     assert rejected["code"] == "unissued_reference", rejected
                     # Unknown choices are refused at the wire, before a draft exists.
@@ -272,12 +272,12 @@ def test_three_goal_correction_publishes_and_fresh_forbidden_provider_replays(
                         self.context.object_catalog[0].object.token
                     )
                     rejected = (
-                        await sdk.call_tool("stage_state_changes", {"submission": mistaken})
+                        await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": mistaken}))
                     ).structured_content
                     assert not rejected["settled"] and "goal" in str(rejected).lower(), rejected
                     # Complete the ordinary mechanical feedback loop within this author.
                     receipt = (
-                        await sdk.call_tool(
+                        await assess_fixture_support(sdk, await sdk.call_tool(
                             "amend_state_changes",
                             {
                                 "amendment": {
@@ -293,11 +293,11 @@ def test_three_goal_correction_publishes_and_fresh_forbidden_provider_replays(
                                     }],
                                 }
                             },
-                        )
+                        ))
                     ).structured_content
                     assert receipt["settled"], receipt
                     invalid_sibling = (
-                        await sdk.call_tool(
+                        await assess_fixture_support(sdk, await sdk.call_tool(
                             "amend_state_changes",
                             {
                                 "amendment": {
@@ -312,11 +312,11 @@ def test_three_goal_correction_publishes_and_fresh_forbidden_provider_replays(
                                     }],
                                 }
                             },
-                        )
+                        ))
                     ).structured_content
                     assert invalid_sibling["code"] == "unissued_reference", invalid_sibling
                     sibling = (
-                        await sdk.call_tool(
+                        await assess_fixture_support(sdk, await sdk.call_tool(
                             "amend_state_changes",
                             {
                                 "amendment": {
@@ -330,14 +330,14 @@ def test_three_goal_correction_publishes_and_fresh_forbidden_provider_replays(
                                     }],
                                 }
                             },
-                        )
+                        ))
                     ).structured_content
                     assert not sibling["settled"]
                     assert sibling["admission_errors"] == [
                         "State owner is not an issued Object or joint creation"
                     ]
                     restored = (
-                        await sdk.call_tool(
+                        await assess_fixture_support(sdk, await sdk.call_tool(
                             "amend_state_changes",
                             {
                                 "amendment": {
@@ -347,7 +347,7 @@ def test_three_goal_correction_publishes_and_fresh_forbidden_provider_replays(
                                     )],
                                 }
                             },
-                        )
+                        ))
                     ).structured_content
                     assert restored["settled"], restored
                     return {"result": {"done": True}}
@@ -528,7 +528,7 @@ def test_late_identity_context_corrects_in_same_native_author_and_replays(
                 async def exercise():
                     async with client(command, environment) as sdk:
                         packet = (
-                            await sdk.call_tool("stage_state_changes", {"submission": proposal})
+                            await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": proposal}))
                         ).structured_content
                         assert not packet.get("issues"), packet.get("issues")
                         assert packet["settled"], packet
@@ -557,7 +557,7 @@ def test_late_identity_context_corrects_in_same_native_author_and_replays(
                             inherit_prior_support=False,
                         )
                         row.pop("stable_question", None)
-                        packet = (await sdk.call_tool(
+                        packet = (await assess_fixture_support(sdk, await sdk.call_tool(
                             "amend_state_changes", {"amendment": {
                                 "removals": [row_target],
                                 "additions": [{
@@ -567,7 +567,7 @@ def test_late_identity_context_corrects_in_same_native_author_and_replays(
                                     "value": row,
                                 }],
                             }},
-                        )).structured_content
+                        ))).structured_content
                         assert packet["settled"], packet
                         assert counts(connection_factory)[:2] == before[:2]
                         return {"result": {"done": True}}

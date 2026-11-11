@@ -8,7 +8,7 @@ import pytest
 from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
 from fyralis.providers.state_review_session import StateReviewSession, draft_edit_schema
 from tests.providers.test_native_staging_consistency import sdk_client
-from tests.support.draft_edit_choices import draft_choice
+from tests.support.draft_edit_choices import assess_fixture_support, draft_choice
 from tests.support.providers_state_change_review import case
 
 
@@ -109,9 +109,9 @@ def test_registered_native_restore_choice_recovers_without_paths_or_model_digest
             tools = {tool.name: tool for tool in (await sdk.list_tools()).tools}
             assert "refresh" not in tools
             assert "candidate" in str(tools["amend_state_changes"].input_schema)
-            unavailable = (await sdk.call_tool("amend_state_changes", {"amendment": {
+            unavailable = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": {
                 "candidate": "last_settled", "updates": [],
-            }})).structured_content
+            }}))).structured_content
             assert not unavailable["settled"] and "read_state_draft" in str(unavailable)
             read = (await sdk.call_tool("read_state_draft", {
                 "query": {"candidate": "last_settled"},
@@ -120,31 +120,31 @@ def test_registered_native_restore_choice_recovers_without_paths_or_model_digest
             current[0] = request.model_copy(update={
                 "protocol_issue_codes": ("writer_revoked",),
             })
-            denied = (await sdk.call_tool("amend_state_changes", {"amendment": {
+            denied = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": {
                 "candidate": "last_settled", "updates": [],
-            }})).structured_content
+            }}))).structured_content
             assert not denied["settled"] and "authority" in str(denied)
             current[0] = request
             view = (await sdk.call_tool("read_state_draft", {
                 "query": {"candidate": "last_settled"},
             })).structured_content
-            better = (await sdk.call_tool("amend_state_changes", {"amendment": {
+            better = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": {
                 "candidate": "last_settled", "updates": [{
                     "target": draft_choice(view, fields=("current_answer",)),
                     "fields": {"current_answer": "Better supported answer"},
                 }],
-            }})).structured_content
+            }}))).structured_content
             assert better["settled"], better
-            bad = (await sdk.call_tool("amend_state_changes", {"amendment": {
+            bad = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": {
                 "updates": [{
                     "target": draft_choice(better, fields=("current_answer",)),
                     "fields": {"current_answer": "Bad rejected answer"},
                 }],
-            }})).structured_content
+            }}))).structured_content
             assert not bad["settled"]
-            stale = (await sdk.call_tool("amend_state_changes", {"amendment": {
+            stale = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": {
                 "candidate": "last_settled", "updates": [],
-            }})).structured_content
+            }}))).structured_content
             assert not stale["settled"] and "read_state_draft" in str(stale)
             latest = (await sdk.call_tool("read_state_draft", {
                 "query": {"candidate": "last_settled"},
@@ -152,9 +152,9 @@ def test_registered_native_restore_choice_recovers_without_paths_or_model_digest
             assert latest["submission"]["source_reviews"][0]["candidates"][0][
                 "current_answer"
             ] == "Better supported answer"
-            reply = await sdk.call_tool("amend_state_changes", {"amendment": {
+            reply = await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": {
                 "candidate": "last_settled", "updates": [],
-            }})
+            }}))
             assert not reply.is_error and reply.structured_content["settled"], reply
 
     with server:

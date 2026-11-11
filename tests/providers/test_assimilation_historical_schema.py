@@ -10,7 +10,7 @@ from fyralis.providers.state_review_session import StateReviewSession, compatibl
 from fyralis.semantic_loop import question_review
 from tests.providers.test_interaction_contracts import sdk_client
 from tests.providers.test_native_staging_consistency import _schema, proposal
-from tests.support.draft_edit_choices import draft_choice
+from tests.support.draft_edit_choices import assess_fixture_support, draft_choice
 from tests.support.providers_state_change_review import case
 
 
@@ -37,11 +37,11 @@ def test_registered_native_amendment_cannot_switch_into_a_historical_generation_
 
     async def drive():
         async with sdk_client(server) as sdk:
-            accepted = (await sdk.call_tool("stage_state_changes", {
+            accepted = (await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {
                 "submission": compact,
-            })).structured_content
+            }))).structured_content
             assert accepted["settled"]
-            rejected = (await sdk.call_tool("amend_state_changes", {"amendment": {
+            rejected = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": {
                 "updates": [{
                     "target": draft_choice(accepted, fields=("response",)),
                     "fields": {"source_reviews": [{
@@ -50,17 +50,17 @@ def test_registered_native_amendment_cannot_switch_into_a_historical_generation_
                         "no_additional_changes_reason": "No additional question is needed.",
                     }]},
                 }],
-            }})).structured_content
+            }}))).structured_content
             assert not rejected["settled"]
             assert "historical source_reviews wrapper" in str(rejected)
             assert saved[-1]["payload"] == compact
             assert saved[-1]["last_settled"]["payload"] == compact
-            fixed = (await sdk.call_tool("amend_state_changes", {"amendment": {
+            fixed = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": {
                 "updates": [{
                     "target": draft_choice(rejected, fields=("current_answer",)),
                     "fields": {"current_answer": "Capacity is 15 jobs; approval remains unknown."},
                 }],
-            }})).structured_content
+            }}))).structured_content
             assert fixed["settled"], fixed
 
     with server:
@@ -85,10 +85,10 @@ def test_restored_historical_candidate_uses_canonical_schema_without_rewriting_s
         async with sdk_client(server) as sdk:
             view = (await sdk.call_tool("read_state_draft", {"query": {}})).structured_content
             assert view["submission"] == historical
-            fixed = (await sdk.call_tool("amend_state_changes", {"amendment": {"updates": [{
+            fixed = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": {"updates": [{
                 "target": draft_choice(view, fields=("current_answer",)),
                 "fields": {"current_answer": "New supported wording"},
-            }]}})).structured_content
+            }]}}))).structured_content
             assert fixed["settled"], fixed
 
     with server:

@@ -23,6 +23,7 @@ from tests.retrieval.conftest import bind_objects, register_object
 from tests.support.app_shared_identity_batch import CONFIG, staged
 from tests.support.native_mcp import client, short_context
 from tests.support.semantic_loop_object_states import _start_run
+from tests.support.draft_edit_choices import assess_fixture_support
 
 FIXTURE = (
     Path(__file__).parents[1]
@@ -298,12 +299,12 @@ def test_native_source_scope_preserves_participants_state_observation_and_zero_c
                 async def author():
                     async with client(command, environment) as sdk:
                         result = (
-                            await sdk.call_tool(
+                            await assess_fixture_support(sdk, await sdk.call_tool(
                                 "stage_state_changes",
                                 {
                                     "submission": self.proposal,
                                 },
-                            )
+                            ))
                         ).structured_content
                         assert result.get("settled"), result.get("issues", result)
                         return {"result": {"reviewed_draft": result["draft_digest"]}}

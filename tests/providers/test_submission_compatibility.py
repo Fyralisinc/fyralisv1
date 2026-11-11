@@ -18,7 +18,7 @@ from fyralis.providers.state_review_session import (
 from tests.providers.test_interaction_contracts import sdk_client
 from tests.providers.test_native_joint_wire import _schema
 from tests.providers.test_native_staging_consistency import proposal
-from tests.support.draft_edit_choices import draft_choice
+from tests.support.draft_edit_choices import assess_fixture_support, draft_choice
 
 
 def old_draft():
@@ -130,7 +130,7 @@ def test_native_cold_reader_requires_current_authority_and_explicit_null_correct
         async with sdk_client(server) as sdk:
             omitted = copy.deepcopy(proposal()[1])
             omitted["response"]["objects"][0]["beliefs"][0].pop("contextual_objects")
-            refused = await sdk.call_tool("stage_state_changes", {"submission": omitted})
+            refused = await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": omitted}))
             assert refused.is_error and not contexts and not validations
             view = (await sdk.call_tool("read_state_draft", {"query": {}})).structured_content
             assert (
@@ -138,20 +138,20 @@ def test_native_cold_reader_requires_current_authority_and_explicit_null_correct
                 not in view["submission"]["response"]["objects"][0]["beliefs"][0]
             )
             denied = (
-                await sdk.call_tool(
+                await assess_fixture_support(sdk, await sdk.call_tool(
                     "amend_state_changes",
                     {
                         "amendment": {
                             "updates": [],
                         }
                     },
-                )
+                ))
             ).structured_content
             assert not denied["settled"] and "access denied" in str(denied)
             revoked[0] = False
             before = (len(contexts), len(validations))
             explicit_null = (
-                await sdk.call_tool(
+                await assess_fixture_support(sdk, await sdk.call_tool(
                     "amend_state_changes",
                     {
                         "amendment": {
@@ -161,11 +161,11 @@ def test_native_cold_reader_requires_current_authority_and_explicit_null_correct
                             }],
                         }
                     },
-                )
+                ))
             ).structured_content
             assert not explicit_null["settled"] and (len(contexts), len(validations)) == before
             accepted = (
-                await sdk.call_tool(
+                await assess_fixture_support(sdk, await sdk.call_tool(
                     "amend_state_changes",
                     {
                         "amendment": {
@@ -175,7 +175,7 @@ def test_native_cold_reader_requires_current_authority_and_explicit_null_correct
                             }],
                         }
                     },
-                )
+                ))
             ).structured_content
             assert accepted["settled"], accepted
             return accepted

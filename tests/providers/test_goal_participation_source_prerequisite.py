@@ -16,7 +16,7 @@ from fyralis.providers.native_joint_wire import expand
 from fyralis.semantic_loop import SemanticToolName, reconciliation_request
 from fyralis.semantic_loop.goals import GoalContext, GoalHandle
 from tests.providers.test_goal_reconciliation import request as existing_request
-from tests.support.draft_edit_choices import draft_choice
+from tests.support.draft_edit_choices import assess_fixture_support, draft_choice
 from tests.support.native_mcp import client
 from tests.support.providers_native_belief_search import native_turn
 
@@ -227,7 +227,7 @@ def test_native_author_explicit_read_correction_completes_same_contact_and_retai
 
         async def exercise():
             async with client(command, environment) as sdk:
-                rejected = await sdk.call_tool("stage_state_changes", {"submission": submitted})
+                rejected = await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": submitted}))
                 assert "settled" in rejected.structured_content, rejected
                 assert not rejected.structured_content["settled"], rejected
                 assert "issued basis" in json.dumps(rejected.structured_content)
@@ -236,14 +236,14 @@ def test_native_author_explicit_read_correction_completes_same_contact_and_retai
                     "lookup_goals", {"query": {"goal": issued_goal["handle"]}}
                 )
                 assert not found.is_error
-                preview_only = await sdk.call_tool(
+                preview_only = await assess_fixture_support(sdk, await sdk.call_tool(
                     "amend_state_changes",
                     {
                         "amendment": {
                             "updates": [],
                         }
                     },
-                )
+                ))
                 assert not preview_only.structured_content["settled"], preview_only
                 read = await sdk.call_tool(
                     "read_evidence",
@@ -257,14 +257,14 @@ def test_native_author_explicit_read_correction_completes_same_contact_and_retai
                     },
                 )
                 assert not read.is_error
-                corrected = await sdk.call_tool(
+                corrected = await assess_fixture_support(sdk, await sdk.call_tool(
                     "amend_state_changes",
                     {
                         "amendment": {
                             "updates": [],
                         }
                     },
-                )
+                ))
                 assert corrected.structured_content["settled"], corrected
                 return {"result": {"done": True}}
 
@@ -410,7 +410,7 @@ def test_selected_native_correction_receives_existing_goal_basis_and_keeps_unkno
                         read.structured_content["reads"][0]["passages"][0]["text"] == extra.content
                     )
                 draft = (await sdk.call_tool("read_state_draft", {"query": {}})).structured_content
-                receipt = await sdk.call_tool(
+                receipt = await assess_fixture_support(sdk, await sdk.call_tool(
                     "amend_state_changes",
                     {"amendment": {"updates": [{
                         "target": draft_choice(draft, fields=("desired_state",)),
@@ -418,7 +418,7 @@ def test_selected_native_correction_receives_existing_goal_basis_and_keeps_unkno
                             "contextual_objects": [person_ref], "basis_evidence": support_refs,
                         },
                     }]}},
-                )
+                ))
                 assert receipt.structured_content["settled"], receipt
                 return {"result": {"done": True}}
 

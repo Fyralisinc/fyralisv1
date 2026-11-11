@@ -1,5 +1,16 @@
 # Implementation journey
 
+## Current position — 2026-11-10 — Native source assessment implemented; model judgment unqualified
+
+Current native authors explicitly assess exact State questions/answers and inquiry accounts
+against issued originals before settlement, using the existing amendment conversation. Unsupported
+connections remain pending until qualification/removal or changed support. Source/claim changes
+invalidate assessment; recovery and canonical publication retain their existing checks. Native
+intake → neutral inquiry → reply → explicit correction → cited reading → NoModel recovery passes
+with scripted authors. This enforces the procedure, not semantic entailment. No new model calls,
+allowances, company-data copies, deployment or Alpen/Work resumption occurred; the previous live
+incident-scope failure remains open. [Implementation, actual proof and limits](../reports/state-source-support-20261110.md).
+
 ## Current position — 2026-11-10 — Useful real-model gain; incident-scope prevention remains open
 
 The ten-contact real-model study passes procedure provenance, useful inquiries, correction and
@@ -30372,3 +30383,13 @@ reviews/answers replay with seven native table hashes unchanged. The final origi
 contact reviewed saved outputs only; original closed receipts remain exact. Both owned DBs retired
 with final catalog absence. All ledgers closed, no unknown/in-flight calls, no old pause reopened.
 [Mixed verdict, concrete failure, authority and cleanup](../reports/inquiry-precision-live-20261110.md).
+
+## 2026-11-10 — Add source-bound author assessment to native staging
+
+Reproduced the saved unchecked Line 2 question/answer settling before the fix. Added explicit
+same-author assessment through existing issued amendments/checkpoints and all five Codex staging
+roots; qualified correction and later confirmation remain usable. Native v7 supersedes fresh v6
+without changing completed historical requests, canonical schemas, human pauses or closed ledgers.
+Provider-free gate, native full-loop proof, existing baseline gaps and exact source/proof boundaries
+are recorded in the [closeout](../reports/state-source-support-20261110.md). No model-quality or
+production qualification is inferred.

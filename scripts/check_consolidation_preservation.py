@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = Path("scripts/consolidation_guarantees.json")
 REQUIRED_HISTORY_GUARANTEES = frozenset(
     [
+        "native-state-source-assessment",
         "native-simulated-source-founder-recovery",
         "validated-provider-completion-and-native-fault-settlement",
         "learning-host-contact-checkpoint-and-page-reuse",

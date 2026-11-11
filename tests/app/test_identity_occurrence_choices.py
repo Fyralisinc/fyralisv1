@@ -24,6 +24,7 @@ from tests.retrieval.conftest import register_object
 from tests.support.app_identity_ingestion import NoModel
 from tests.support.app_shared_identity_batch import CONFIG, staged
 from tests.support.native_mcp import client
+from tests.support.draft_edit_choices import assess_fixture_support
 
 
 def test_selector_callback_corrects_ambiguous_pending_choice_without_counting(
@@ -174,7 +175,7 @@ def test_native_ambiguous_mention_choices_correct_publish_and_cold_replay(
                         {"submission": proposal}, tools["stage_state_changes"].input_schema
                     )
                     reply = (
-                        await sdk.call_tool("stage_state_changes", {"submission": proposal})
+                        await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": proposal}))
                     ).structured_content
                     assert reply.get("settled") is False, reply
                     feedback = reply["canonical_feedback"]
@@ -193,10 +194,10 @@ def test_native_ambiguous_mention_choices_correct_publish_and_cold_replay(
                             if {"text", "passage"} <= set(row.get("fields", ()))
                         )
                         return (
-                            await sdk.call_tool(
+                            await assess_fixture_support(sdk, await sdk.call_tool(
                                 "amend_state_changes",
                                 {"amendment": {"updates": [{"target": target, "fields": fields}]}},
-                            )
+                            ))
                         ).structured_content
 
                     # A choice cannot be moved to an unissued source passage.

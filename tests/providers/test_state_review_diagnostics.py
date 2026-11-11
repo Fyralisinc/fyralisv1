@@ -11,6 +11,7 @@ from mcp.client.streamable_http import streamable_http_client
 from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
 from fyralis.providers.state_review_session import StateReviewSession
 from tests.support.providers_state_change_review import case
+from tests.support.draft_edit_choices import assess_fixture_support
 
 
 def test_review_receipts_retain_decisions_without_changing_responses_or_metadata():
@@ -91,10 +92,10 @@ def test_review_receipt_preserves_arguments_before_callback_mutation():
             ClientSession(*streams) as client,
         ):
             await client.initialize()
-            await client.call_tool(
+            await assess_fixture_support(client, await client.call_tool(
                 "stage_state_changes",
                 {"submission": {"nested": {"reason": "submitted explanation"}}},
-            )
+            ))
 
     with CodexSearchMcpServer(
         lambda _: None,
@@ -137,7 +138,7 @@ def test_unissued_unchanged_owner_is_rejected_before_it_can_lock_the_draft():
         ):
             await client.initialize()
             rejected = (
-                await client.call_tool("stage_state_changes", {"submission": malformed})
+                await assess_fixture_support(client, await client.call_tool("stage_state_changes", {"submission": malformed}))
             ).structured_content
             assert not rejected["settled"]
             assert "unissued Object handle" in str(rejected["admission_errors"])
@@ -151,7 +152,7 @@ def test_unissued_unchanged_owner_is_rejected_before_it_can_lock_the_draft():
                 if target["kind"] == "collection" and target["label"] == "objects"
             )
             corrected = (
-                await client.call_tool(
+                await assess_fixture_support(client, await client.call_tool(
                     "amend_state_changes",
                     {"amendment": {
                         "removals": [owner],
@@ -159,16 +160,16 @@ def test_unissued_unchanged_owner_is_rejected_before_it_can_lock_the_draft():
                             "target": owners, "value": payload["response"]["objects"][0],
                         }],
                     }},
-                )
+                ))
             ).structured_content
             assert "draft_digest" in corrected
             settled = (
-                await client.call_tool(
+                await assess_fixture_support(client, await client.call_tool(
                     "amend_state_changes",
                     {
                         "amendment": {"updates": []}
                     },
-                )
+                ))
             ).structured_content
             assert settled["settled"]
             final = {"result": {"done": True}}

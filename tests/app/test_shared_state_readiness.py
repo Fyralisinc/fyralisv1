@@ -18,6 +18,7 @@ from tests.support.app_joint_identity_state import setup
 from tests.support.app_shared_identity_batch import CONFIG
 from tests.support.native_mcp import client as native_client
 from tests.support.providers_shared_identity_core import final
+from tests.support.draft_edit_choices import assess_fixture_support
 
 
 @pytest.mark.parametrize("changed", [False, True])
@@ -124,7 +125,7 @@ def test_existing_state_precedes_even_no_change_judgment(connection_factory, ten
         schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
         async def stage():
             async with native_client(command, environment) as session:
-                result = await session.call_tool("stage_state_changes", {"submission": response})
+                result = await assess_fixture_support(session, await session.call_tool("stage_state_changes", {"submission": response}))
                 assert not result.is_error, result.structured_content
                 assert result.structured_content["settled"]
                 return {"reviewed_draft": result.structured_content["draft_digest"]}

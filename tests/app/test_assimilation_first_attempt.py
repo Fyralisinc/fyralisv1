@@ -11,6 +11,7 @@ from fyralis.semantic_loop import RunCapability, reconciliation_request
 from tests.app.test_atomic_joint_validator import SOURCE, AtomicProposalModel
 from tests.support.app_shared_identity_batch import CONFIG, staged
 from tests.support.native_mcp import client, reference_choices
+from tests.support.draft_edit_choices import assess_fixture_support
 
 
 def test_lookup_choice_first_submission_publishes_state_goal_and_replays(
@@ -80,12 +81,12 @@ def test_lookup_choice_first_submission_publishes_state_goal_and_replays(
                     goal = self.proposal["response"]["goal_updates"][0]
                     for field in ("goal", "inherit_prior_support", "close_reason"):
                         goal.pop(field)
-                    staged_result = await sdk.call_tool(
+                    staged_result = await assess_fixture_support(sdk, await sdk.call_tool(
                         "stage_state_changes",
                         {
                             "submission": self.references.display(self.proposal),
                         },
-                    )
+                    ))
                     assert not staged_result.is_error, staged_result
                     assert staged_result.structured_content["settled"], json.dumps({
                         k: v for k, v in staged_result.structured_content.items()

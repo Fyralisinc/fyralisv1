@@ -15,7 +15,7 @@ from fyralis.semantic_loop import RunCapability
 from tests.app.test_catalog_state_lookup_flow import _seed_state
 from tests.retrieval.conftest import bind_objects, register_object
 from tests.support.app_shared_identity_batch import CONFIG, staged
-from tests.support.draft_edit_choices import draft_choice
+from tests.support.draft_edit_choices import assess_fixture_support, draft_choice
 from tests.support.native_mcp import client
 
 SOURCE = "Atlas reports its operating capacity is eight jobs. The cited control remains unchanged."
@@ -93,9 +93,9 @@ def test_required_review_sdk_correction_publication_and_fresh_process_replay(
                     assert "refresh" not in tools
                     if discovery == "lookup":
                         assert not packet.get("required_state_review_entry_handles")
-                        accepted = (await sdk.call_tool("stage_state_changes", {
+                        accepted = (await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {
                             "submission": proposal,
-                        })).structured_content
+                        }))).structured_content
                         assert accepted["settled"], accepted
                         found = (await sdk.call_tool("lookup_objects", {"lookup": {
                             "sources": [{"source": "S1", "names": ["Mosaic"]}],
@@ -107,23 +107,23 @@ def test_required_review_sdk_correction_publication_and_fresh_process_replay(
                     # Repeat the original omission: every stage must reject it
                     # before the single canonical writer or another author contact.
                     for _ in range(2):
-                        rejected = (await sdk.call_tool("stage_state_changes", {
+                        rejected = (await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {
                             "submission": proposal,
-                        })).structured_content
+                        }))).structured_content
                         assert rejected["settled"] is False, rejected
                         assert "required State review" in str(rejected), rejected
                         assert rows(connection_factory) == before
                     (review,) = rejected["required_state_reviews"]
                     assert review["object"].startswith("R") and review["belief"].startswith("R")
                     assert review["question"] == "Recorded control 00"
-                    amended = (await sdk.call_tool("amend_state_changes", {"amendment": {
+                    amended = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": {
                         "additions": [{
                             "target": draft_choice(rejected, kind="collection", label="objects"),
                             "value": {"object": review["object"], "beliefs": [{
                                 "belief": review["belief"], "decision": "unaffected",
                             }], "remove": []},
                         }],
-                    }})).structured_content
+                    }}))).structured_content
                     assert amended["settled"], amended
                     assert rows(connection_factory) == before
                     proof.update(missing_choice=review, corrected_in_contact=True)

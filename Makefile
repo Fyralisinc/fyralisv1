@@ -1323,3 +1323,18 @@ test-inquiry-precision: consolidation-check architecture contracts
 	  tests/app/test_native_author_contract.py::test_author_contract_is_frozen_only_for_native_atomic_staging \
 	  tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay \
 	  tests/app/test_human_inquiry_qualification.py
+
+# Exact-source author assessment and native correction/publication/recovery. No paid contacts.
+.PHONY: test-state-source-support
+test-state-source-support: consolidation-check architecture contracts
+	PYTHONPATH=src:. $(PILOT_PYTHON) -m pytest -x --tb=short \
+	  tests/providers/test_state_source_support.py \
+	  tests/providers/test_state_review_native.py \
+	  tests/providers/test_shared_identity_core.py \
+	  tests/providers/test_dynamic_investigation_schema.py \
+	  tests/providers/test_native_structural_corrections.py \
+	  tests/app/test_source_review_native_recovery.py \
+	  tests/app/test_host_owned_author_version.py \
+	  tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay \
+	  tests/capabilities/test_source_support_loop.py \
+	  tests/app/test_human_inquiry_qualification.py

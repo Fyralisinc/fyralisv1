@@ -21,6 +21,7 @@ from fyralis.semantic_loop.types import (
 )
 from tests.providers.test_native_state_precheck_laws import law_case, validated_turn
 from tests.support.native_mcp import client
+from tests.support.draft_edit_choices import assess_fixture_support
 
 
 def sibling_case(kind):
@@ -128,7 +129,7 @@ def test_common_native_sibling_rejection_corrects_then_completes_without_losing_
                 )
                 validate({"submission": payload}, tool.input_schema)
                 rejected = (
-                    await sdk.call_tool("stage_state_changes", {"submission": payload})
+                    await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": payload}))
                 ).structured_content
                 assert not rejected["settled"], rejected
                 seen.append(rejected)
@@ -153,7 +154,7 @@ def test_common_native_sibling_rejection_corrects_then_completes_without_losing_
                 else:
                     edits = {"updates": [{"target": target, "fields": valid}]}
                 accepted = (
-                    await sdk.call_tool("amend_state_changes", {"amendment": edits})
+                    await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": edits}))
                 ).structured_content
                 assert accepted["settled"], accepted
                 return {"result": {"done": True}}

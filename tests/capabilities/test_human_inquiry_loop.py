@@ -23,9 +23,13 @@ NEED = "An involved engineer explains the remaining release requirement."
 
 
 class HumanLearning:
-    def __init__(self):
+    def __init__(self, *, question=QUESTION, need=NEED,
+                 followup_question="How was the compatibility requirement communicated?",
+                 followup_need="Explain how the compatibility requirement is communicated."):
         self.calls = 0
         self.contexts = []
+        self.question, self.need = question, need
+        self.followup_question, self.followup_need = followup_question, followup_need
 
     def run_learning_pass_with_tools(self, request, select, prepare, **kwargs):
         self.calls += 1
@@ -35,7 +39,7 @@ class HumanLearning:
                 seeds=(
                     LearningSeedProposal(
                         ordinal=1,
-                        hypothesis=inv.question if inv else QUESTION,
+                        hypothesis=inv.question if inv else self.question,
                         why_useful="An undocumented release dependency could change how completion is interpreted.",
                         focus_object_ids=inv.focus_object_ids
                         if inv
@@ -59,12 +63,17 @@ class HumanLearning:
             assert c.capability_need is None
             entry = next(e for t in c.trajectories for e in t.entries if "Maya" in e.statement)
             recipient = next(p for p in c.question_recipients if p.object_name == "Maya")
-            has_reply = bool(c.source_read_pages)
+            has_reply = any(
+                e.source_locator.startswith("fyralis://inquiry-answers/")
+                for page in c.source_read_pages for e in page.context.evidence
+            ) or (c.investigation is not None
+                  and c.investigation.next_needed == self.followup_need)
+            # A later voluntary report must not reset an already established next step.
             next_need = (
-                "Explain how the compatibility requirement is communicated." if has_reply else NEED
+                self.followup_need if has_reply else self.need
             )
             next_question = (
-                "How was the compatibility requirement communicated?" if has_reply else QUESTION
+                self.followup_question if has_reply else self.question
             )
             report_text = c.source_read_pages[0].context.evidence[0].content if has_reply else None
             output = fixture_output(
@@ -74,7 +83,7 @@ class HumanLearning:
                 basis_entry_version_ids=tuple(
                     e.entry_version_id for t in c.trajectories for e in t.entries
                 ),
-                proposal=LearningProposal(text=QUESTION, resolution_test=next_need),
+                proposal=LearningProposal(text=self.question, resolution_test=next_need),
                 reason=(
                     "Maya reports: "
                     + report_text

@@ -20,6 +20,7 @@ from tests.support.app_identity_ingestion import NoModel
 from tests.support.app_shared_identity_batch import CONFIG, staged
 from tests.support.native_mcp import client, reference_choices, short_context
 from tests.support.semantic_loop_object_states import _start_run
+from tests.support.draft_edit_choices import assess_fixture_support
 
 
 def test_native_named_state_scope_reaches_goal_inquiry_original_and_cold_recovery(
@@ -323,7 +324,7 @@ def test_native_named_state_scope_reaches_goal_inquiry_original_and_cold_recover
                             "investigation_decisions": [],
                         },
                     }
-                    receipt = await sdk.call_tool("stage_state_changes", {"submission": response})
+                    receipt = await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": response}))
                     assert not receipt.is_error, receipt
                     assert receipt.structured_content["settled"], receipt
                     return {

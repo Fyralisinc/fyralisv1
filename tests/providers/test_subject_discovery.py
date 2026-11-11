@@ -32,6 +32,7 @@ from tests.semantic_loop.test_explicit_state_read_selection import read_case
 from tests.support.app_identity_ingestion import NoModel
 from tests.support.app_shared_identity_batch import CONFIG, staged
 from tests.support.native_mcp import client
+from tests.support.draft_edit_choices import assess_fixture_support
 
 ANSWER = "At 11:10 UTC vibration was 4.2 mm/s; diagnosis and inspection remain unknown."
 MAPPING = "Operations Log carries Testnet Delta machine observations; a reading is not a diagnosis."
@@ -353,9 +354,9 @@ def test_channel_mapping_subject_read_stages_once_publishes_and_cold_replays(
                                 "investigation_decisions": [],
                             },
                         }
-                        staged_result = await sdk.call_tool(
+                        staged_result = await assess_fixture_support(sdk, await sdk.call_tool(
                             "stage_state_changes", {"submission": proposal}
-                        )
+                        ))
                         self.stages += 1
                         assert not staged_result.is_error, staged_result
                         assert staged_result.structured_content["settled"], staged_result

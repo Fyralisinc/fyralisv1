@@ -5,6 +5,7 @@ import asyncio
 from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
 from fyralis.providers.evidence_navigation import EvidenceNavigation
 from fyralis.semantic_loop.errors import ToolAllowanceExhausted
+from tests.support.draft_edit_choices import assess_fixture_support
 
 
 def test_native_eof_bounds_exhaustion_and_corrected_completion():
@@ -184,7 +185,7 @@ def test_author_registers_document_and_goal_original_reads_before_native_staging
                     "read_evidence", {"reads": [{"evidence": basis_ref, "part": "full"}]}
                 )
                 assert answer.structured_content["reads"][0]["passages"][0]["text"] == original
-                staged = await sdk.call_tool(
+                staged = await assess_fixture_support(sdk, await sdk.call_tool(
                     "stage_state_changes",
                     {
                         "submission": {
@@ -197,7 +198,7 @@ def test_author_registers_document_and_goal_original_reads_before_native_staging
                             },
                         }
                     },
-                )
+                ))
                 assert staged.structured_content.get("settled"), staged.structured_content.get(
                     "issues", staged.structured_content
                 )

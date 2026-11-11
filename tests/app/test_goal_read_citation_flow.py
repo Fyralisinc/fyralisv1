@@ -24,6 +24,7 @@ from tests.support.app_shared_identity_batch import CONFIG, staged
 from tests.support.native_mcp import client, reference_choices, short_context
 from tests.support.retrieval_document_retrieval import _entitlement, _ledger, _occurrence
 from tests.support.semantic_loop_object_states import _start_run
+from tests.support.draft_edit_choices import assess_fixture_support
 
 SOURCE = "Maya reviews Project Lantern's design. Compatibility and capacity remain unknown."
 ORIGINAL = "Project Lantern needs its design reviewed. Maya is the design reviewer."
@@ -301,14 +302,14 @@ def test_original_read_is_citable_through_native_writers_correction_and_cold_rec
                                 "basis_evidence"
                             ] == [basis]
                             receipt = (
-                                await sdk.call_tool(
+                                await assess_fixture_support(sdk, await sdk.call_tool(
                                     "amend_state_changes",
                                     {
                                         "amendment": {
                                             "updates": [],
                                         }
                                     },
-                                )
+                                ))
                             ).structured_content
                         else:
                             if mode not in CORRECTION_MODES:
@@ -370,7 +371,7 @@ def test_original_read_is_citable_through_native_writers_correction_and_cold_rec
                                     self.interrupted = True
                                     return {"interrupted": "exact original acquisition"}
                             receipt = (
-                                await sdk.call_tool("stage_state_changes", {"submission": proposal})
+                                await assess_fixture_support(sdk, await sdk.call_tool("stage_state_changes", {"submission": proposal}))
                             ).structured_content
                         assert receipt.get("settled"), receipt
                         if mode == "recover_draft" and not self.interrupted:

@@ -9,7 +9,7 @@ from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
 from fyralis.providers.state_review_session import StateReviewSession
 from fyralis.semantic_loop import question_review
 from tests.providers.test_interaction_contracts import sdk_client
-from tests.support.draft_edit_choices import draft_choice
+from tests.support.draft_edit_choices import assess_fixture_support, draft_choice
 from tests.support.providers_state_change_review import case
 
 FAILURE = {
@@ -219,16 +219,16 @@ def test_actual_mcp_correction_needs_host_review_without_exposing_approval_tool(
             assert not any("approve" in name or "source_review" in name for name in names)
             view = (await sdk.call_tool("read_state_draft", {"query": {}})).structured_content
             assert "same reporter" in str(view)
-            empty = (await sdk.call_tool("amend_state_changes", {
+            empty = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {
                 "amendment": {"updates": []},
-            })).structured_content
+            }))).structured_content
             pending(session, empty)
-            correction = (await sdk.call_tool("amend_state_changes", {"amendment": {
+            correction = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {"amendment": {
                 "updates": [{
                     "target": draft_choice(view, fields=("current_answer",)),
                     "fields": {"current_answer": CORRECTED},
                 }],
-            }})).structured_content
+            }}))).structured_content
             pending(session, correction)
             current = (await sdk.call_tool("read_state_draft", {
                 "query": {},
@@ -236,9 +236,9 @@ def test_actual_mcp_correction_needs_host_review_without_exposing_approval_tool(
             candidate = current["submission"]
             assert answer(candidate) == CORRECTED
             assert session.approve_source_review(candidate)["settled"]
-            acknowledged = (await sdk.call_tool("amend_state_changes", {
+            acknowledged = (await assess_fixture_support(sdk, await sdk.call_tool("amend_state_changes", {
                 "amendment": {"updates": []},
-            })).structured_content
+            }))).structured_content
             assert acknowledged["settled"], acknowledged
             return candidate
 

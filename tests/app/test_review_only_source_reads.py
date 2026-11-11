@@ -22,6 +22,7 @@ from tests.support.app_shared_identity_batch import CONFIG, staged
 from tests.support.native_mcp import client, short_context
 from tests.support.retrieval_document_retrieval import _entitlement, _ledger, _occurrence
 from tests.support.semantic_loop_object_states import _start_run
+from tests.support.draft_edit_choices import assess_fixture_support
 
 SOURCE = "Project Lantern's launch plan remains unapproved."
 ORIGINAL = "Project Lantern's existing launch plan requires release review, not miner-fee approval."
@@ -161,9 +162,9 @@ def test_native_author_original_reads_reauthorize_without_a_reviewer(
                             if after_first is not None:
                                 assert work == after_first, "Repeated author read rebuilt State"
                             after_first = work.copy()
-                        response = await sdk.call_tool(
+                        response = await assess_fixture_support(sdk, await sdk.call_tool(
                             "stage_state_changes", {"submission": proposal}
-                        )
+                        ))
                         assert not response.is_error and response.structured_content["settled"], (
                             response
                         )

@@ -1,5 +1,16 @@
 # Current implementation context
 
+## Current position — 2026-11-10 — Native source assessment implemented; model judgment unqualified
+
+Current native authors explicitly assess exact State questions/answers and inquiry accounts
+against issued originals before settlement, using the existing amendment conversation. Unsupported
+connections remain pending until qualification/removal or changed support. Source/claim changes
+invalidate assessment; recovery and canonical publication retain their existing checks. Native
+intake → neutral inquiry → reply → explicit correction → cited reading → NoModel recovery passes
+with scripted authors. This enforces the procedure, not semantic entailment. No new model calls,
+allowances, company-data copies, deployment or Alpen/Work resumption occurred; the previous live
+incident-scope failure remains open. [Implementation, actual proof and limits](../reports/state-source-support-20261110.md).
+
 ## Current position — 2026-11-10 — Real-model precision check: provenance passes, scope still fails
 
 The bounded ten-contact study confirms useful inquiries, consequential new knowledge and better

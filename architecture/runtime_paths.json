@@ -13,13 +13,15 @@
         "tests/app/test_document_continuation.py",
         "tests/providers/test_document_sections_mcp.py",
         "tests/providers/test_assimilation_intent_ownership.py",
-        "tests/providers/test_incremental_belief_delivery.py"
+        "tests/providers/test_incremental_belief_delivery.py",
+        "tests/providers/test_state_source_support.py",
+        "tests/capabilities/test_source_support_loop.py"
       ],
       "gap": "fresh first-pass model quality and production repair incidence unqualified",
       "description": "default native intake with selector/atomic flags",
       "status": "active",
       "owner": "providers/app composition maintainers",
-      "contract_owner": "Current native submission schema owns typed amendment fields and omission defaults; ReconciliationDelta emits complete changed metadata plus exact issued body references. Canonical historical readers remain separate."
+      "contract_owner": "Current native submission schema owns typed amendment fields and omission defaults; ReconciliationDelta emits complete changed metadata plus exact issued body references. Canonical historical readers remain separate. Native author v7 requires explicit source-bound assessment of resulting State questions/claims via existing amendment tools; exact checkpoint recovery revalidates. This enforces the assessment procedure, not semantic truth."
     },
     "ordinary_belief_reconciliation": {
       "methods": [

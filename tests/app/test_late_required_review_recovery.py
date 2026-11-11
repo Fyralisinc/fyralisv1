@@ -14,7 +14,7 @@ from fyralis.semantic_loop import RunCapability
 from tests.app.test_catalog_state_lookup_flow import _seed_state
 from tests.retrieval.conftest import bind_objects, register_object
 from tests.support.app_shared_identity_batch import CONFIG, staged
-from tests.support.draft_edit_choices import draft_choice
+from tests.support.draft_edit_choices import assess_fixture_support, draft_choice
 from tests.support.native_mcp import client
 
 SOURCE = (
@@ -171,12 +171,12 @@ def test_late_identity_required_review_uses_retained_full_author_then_publishes_
                             },
                         }
                         staged_result = (
-                            await sdk.call_tool(
+                            await assess_fixture_support(sdk, await sdk.call_tool(
                                 "stage_state_changes",
                                 {
                                     "submission": proposal,
                                 },
-                            )
+                            ))
                         ).structured_content
                         assert staged_result["settled"], staged_result
                         self.first_sibling = copy.deepcopy(proposal["response"]["objects"][0])
@@ -230,7 +230,7 @@ def test_late_identity_required_review_uses_retained_full_author_then_publishes_
                         assert required["question"] == "Recorded control 00"
                         assert required["belief"] in required_context
                         amended = (
-                            await sdk.call_tool(
+                            await assess_fixture_support(sdk, await sdk.call_tool(
                                 "amend_state_changes",
                                 {
                                     "amendment": {
@@ -253,7 +253,7 @@ def test_late_identity_required_review_uses_retained_full_author_then_publishes_
                                         ],
                                     }
                                 },
-                            )
+                            ))
                         ).structured_content
                         assert amended["settled"], amended
                         after_view = (

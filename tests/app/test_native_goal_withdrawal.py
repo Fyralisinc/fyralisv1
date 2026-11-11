@@ -13,7 +13,7 @@ from fyralis.semantic_loop import RunCapability, reconciliation_request
 from tests.app.test_native_recovery_core import ForbiddenReviewer
 from tests.retrieval.conftest import bind_objects, register_object
 from tests.support.app_shared_identity_batch import CONFIG, staged
-from tests.support.draft_edit_choices import draft_choice
+from tests.support.draft_edit_choices import assess_fixture_support, draft_choice
 from tests.support.native_mcp import client, short_context
 
 SOURCE = (
@@ -112,16 +112,16 @@ def test_selected_goal_withdrawal_keeps_state_and_supported_goal_through_cold_re
                                 ],
                             }
                         }
-                        accepted = await sdk.call_tool(
+                        accepted = await assess_fixture_support(sdk, await sdk.call_tool(
                             "stage_state_changes", {"submission": self.proposed}
-                        )
+                        ))
                         assert accepted.structured_content["settled"], accepted
                         # The author judges the first Goal unsupported and withdraws it.
                         # Mechanical validation does not discover that semantic omission.
                         self.stages.append("withdraw")
                         original_objects = copy.deepcopy(self.proposed["response"]["objects"])
                         bad = (
-                            await sdk.call_tool(
+                            await assess_fixture_support(sdk, await sdk.call_tool(
                                 "amend_state_changes",
                                 {
                                     "amendment": {
@@ -134,11 +134,11 @@ def test_selected_goal_withdrawal_keeps_state_and_supported_goal_through_cold_re
                                         }],
                                     }
                                 },
-                            )
+                            ))
                         ).structured_content
                         # Null rationale is invalid; removal must be explicit.
                         assert not bad["settled"]
-                        accepted = await sdk.call_tool(
+                        accepted = await assess_fixture_support(sdk, await sdk.call_tool(
                             "amend_state_changes",
                             {
                                 "amendment": {
@@ -147,7 +147,7 @@ def test_selected_goal_withdrawal_keeps_state_and_supported_goal_through_cold_re
                                     )],
                                 }
                             },
-                        )
+                        ))
                         assert self.proposed["response"]["objects"] == original_objects
                     else:
                         raise AssertionError("Unexpected independent review/correction contact")

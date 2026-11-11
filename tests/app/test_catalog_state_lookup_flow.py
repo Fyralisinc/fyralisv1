@@ -31,6 +31,7 @@ from tests.support.app_identity_ingestion import NoModel
 from tests.support.app_shared_identity_batch import CONFIG, staged
 from tests.support.native_mcp import client, reference_choices
 from tests.support.semantic_loop_object_states import _start_run
+from tests.support.draft_edit_choices import assess_fixture_support
 
 ANSWER = "The fullnode seems down; nobody has confirmed recovery."
 
@@ -430,14 +431,14 @@ def test_catalog_owner_lookup_preserves_account_under_protected_overflow_and_col
                         assert not repeated.is_error
                         assert repeated.structured_content["state_reads"] == result["state_reads"]
                         assert len(preparations) == preparation_count
-                        accepted = await sdk.call_tool(
+                        accepted = await assess_fixture_support(sdk, await sdk.call_tool(
                             "amend_state_changes",
                             {
                                 "amendment": {
                                     "updates": [],
                                 }
                             },
-                        )
+                        ))
                         assert not accepted.is_error, accepted
                         receipt = accepted.structured_content
                         assert receipt["settled"], receipt

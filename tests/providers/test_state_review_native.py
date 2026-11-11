@@ -18,6 +18,7 @@ from fyralis.semantic_loop import ObjectLocalStateContext, ObjectLocalStateEntry
 from fyralis.semantic_loop.object_states import ObjectLocalStateEntryHandle
 from tests.support.providers_native_belief_search import native_turn
 from tests.support.providers_shared_identity_core import final
+from tests.support.draft_edit_choices import assess_fixture_support
 
 
 def test_native_state_id_suffix_repair_is_unique_and_owner_scoped():
@@ -145,7 +146,7 @@ def test_revision_retains_host_validation_with_direct_native_or_staged_submissio
                 assert {"stage_state_changes", "amend_state_changes"} <= names
                 amendment = next(t for t in listed if t.name == "amend_state_changes")
                 wire = amendment.input_schema["properties"]["amendment"]
-                assert set(wire["properties"]) == {"updates", "additions", "removals", "candidate"}
+                assert set(wire["properties"]) == {"updates", "additions", "removals", "candidate", "support_checks"}
                 assert wire["properties"]["candidate"]["enum"] == ["last_settled"]
                 assert "path" not in wire["properties"]
                 jsonschema.validate(
@@ -161,42 +162,49 @@ def test_revision_retains_host_validation_with_direct_native_or_staged_submissio
                 ):
                     with pytest.raises(jsonschema.ValidationError):
                         jsonschema.validate(malformed, wire)
-                staged = await client.call_tool(
-                    "stage_state_changes", {"submission": model_submission}
-                )
-                assert not staged.is_error
-                packet = staged.structured_content
-                assert packet["admission_errors"] == ["injected_canonical_rejection"]
-                assert "draft_digest" not in packet
-                staged = await client.call_tool(
+                if not resumed:
+                    staged = await assess_fixture_support(client, await client.call_tool(
+                        "stage_state_changes", {"submission": model_submission}
+                    ))
+                    assert not staged.is_error
+                    packet = staged.structured_content
+                    assert packet["admission_errors"] == ["injected_canonical_rejection"]
+                    assert "draft_digest" not in packet
+                else:
+                    retained = await client.call_tool("read_state_draft", {"query": {}})
+                    assert retained.structured_content["requires_validation"]
+                staged = await assess_fixture_support(client, await client.call_tool(
                     "amend_state_changes",
                     {
                         "amendment": {"updates": []}
                     },
-                )
+                ))
                 packet = staged.structured_content
                 assert packet.get("settled"), packet
                 assert "review_items" not in packet and "evidence" not in packet
-                malformed = await client.call_tool(
+                if resumed:
+                    receipt["done"] = True
+                    return
+                malformed = await assess_fixture_support(client, await client.call_tool(
                     "amend_state_changes",
                     {
                         "amendment": {"updates": []},
                         "bypass": True,
                     },
-                )
+                ))
                 assert malformed.is_error
-                result = await client.call_tool(
+                result = await assess_fixture_support(client, await client.call_tool(
                     "amend_state_changes",
                     {
                         "amendment": {"updates": []}
                     },
-                )
+                ))
                 assert result.structured_content["settled"]
                 receipt["done"] = True
 
-        if stage:
+        if stage or resumed:
             asyncio.run(invoke())
-        output = {"result": receipt if stage else terminal}
+        output = {"result": receipt if stage or resumed else terminal}
         schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
         jsonschema.validate(output, schema)
         Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(output))
@@ -282,14 +290,14 @@ def test_native_search_preserves_unchanged_proposal_digest_and_current_context()
         ):
             await client.initialize()
             staged = (
-                await client.call_tool("stage_state_changes", {"submission": payload})
+                await assess_fixture_support(client, await client.call_tool("stage_state_changes", {"submission": payload}))
             ).structured_content
             await client.call_tool("search_memory", {"questions": ["ANC-46 latest scope?"]})
             amended = (
-                await client.call_tool(
+                await assess_fixture_support(client, await client.call_tool(
                     "amend_state_changes",
                     {"amendment": {"updates": []}},
-                )
+                ))
             ).structured_content
             assert amended["settled"]
             assert amended["draft_digest"] == staged["draft_digest"]
@@ -297,7 +305,7 @@ def test_native_search_preserves_unchanged_proposal_digest_and_current_context()
                 {"result": {"done": True}}
             ) == payload
             refreshed = (
-                await client.call_tool("stage_state_changes", {"submission": payload})
+                await assess_fixture_support(client, await client.call_tool("stage_state_changes", {"submission": payload}))
             ).structured_content
             assert refreshed["draft_digest"] == staged["draft_digest"]
             assert refreshed["settled"]
@@ -448,13 +456,13 @@ def test_native_terminal_identity_hands_new_state_to_the_repair_conversation():
                     ClientSession(*streams) as client,
                 ):
                     await client.initialize()
-                    amended = await client.call_tool(
+                    amended = await assess_fixture_support(client, await client.call_tool(
                         "amend_state_changes",
                         {"amendment": {
                             "removals": [old],
                             "additions": [{"target": beliefs, "value": candidate}],
                         }},
-                    )
+                    ))
                     assert not amended.is_error and amended.structured_content["settled"], amended
 
             asyncio.run(correct())
@@ -520,10 +528,10 @@ def test_native_terminal_goal_rejection_keeps_repair_digest_for_amendment():
                     ClientSession(*streams) as client,
                 ):
                     await client.initialize()
-                    result = await client.call_tool(
+                    result = await assess_fixture_support(client, await client.call_tool(
                         "amend_state_changes",
                         {"amendment": {"updates": []}},
-                    )
+                    ))
                     assert not result.is_error
                     assert result.structured_content["settled"]
                     return {"done": True}
@@ -621,7 +629,7 @@ def test_native_no_change_preserves_perspectives_without_semantic_gate(
                     ClientSession(*streams) as client,
                 ):
                     await client.initialize()
-                    staged = await client.call_tool("stage_state_changes", {"submission": terminal})
+                    staged = await assess_fixture_support(client, await client.call_tool("stage_state_changes", {"submission": terminal}))
                     assert not staged.is_error
                     packet = staged.structured_content
                     assert packet.get("settled"), packet
@@ -727,9 +735,10 @@ def test_shared_identity_acceptance_precedes_state_validation_in_same_cli_sessio
                 ClientSession(*streams) as client,
             ):
                 await client.initialize()
-                staged = await client.call_tool("stage_state_changes", {"submission": terminal})
+                initial = await client.call_tool("stage_state_changes", {"submission": terminal})
+                assert initial.structured_content["identity_result"]["state_ready"]
+                staged = await assess_fixture_support(client, initial)
                 assert staged.structured_content.get("settled"), staged.structured_content
-                assert staged.structured_content["identity_result"]["state_ready"]
                 return {"done": True}
 
         completed = asyncio.run(invoke())
@@ -799,7 +808,7 @@ def test_native_pending_draft_read_and_targeted_repair():
         ):
             await client.initialize()
             rejected = (
-                await client.call_tool("stage_state_changes", {"submission": payload})
+                await assess_fixture_support(client, await client.call_tool("stage_state_changes", {"submission": payload}))
             ).structured_content
             view = (
                 await client.call_tool(
@@ -814,14 +823,14 @@ def test_native_pending_draft_read_and_targeted_repair():
                 if target["kind"] == "fields" and "current_answer" in target["fields"]
             )
             accepted = (
-                await client.call_tool(
+                await assess_fixture_support(client, await client.call_tool(
                     "amend_state_changes",
                     {
                         "amendment": {
                             "updates": [{"target": selected, "fields": {"current_answer": "Good"}}],
                         }
                     },
-                )
+                ))
             ).structured_content
             assert accepted["settled"]
             assert (
@@ -948,7 +957,7 @@ def test_shared_search_preview_requires_read_and_checkpoints_ranges(restore):
                 )
                 assert not read.is_error
                 assert read.structured_content["reads"][0]["already_read"]
-                staged = await client.call_tool("stage_state_changes", {"submission": terminal})
+                staged = await assess_fixture_support(client, await client.call_tool("stage_state_changes", {"submission": terminal}))
                 assert staged.structured_content.get("settled"), staged.structured_content
                 return {"done": True}
 

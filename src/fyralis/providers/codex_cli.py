@@ -733,6 +733,7 @@ class CodexCliProvider:
         submission_schema = question_review.direct_schema(historical_schema, projected)
         review_session = StateReviewSession(
             lambda: reconciliation_request(current_turn(), identity_pending=not accepted),
+            require_source_support=True,
             ordinary=True,
             schema=compatible_submission_schema(submission_schema, historical_schema),
             validator=(
@@ -994,6 +995,7 @@ class CodexCliProvider:
 
         review_session = StateReviewSession(
             lambda: reconciliation_request(current_turn(), identity_pending=True),
+            require_source_support=True,
             validator=validate,
             checkpoint=state_checkpoint,
             restored=restored_state,
@@ -1227,6 +1229,7 @@ class CodexCliProvider:
 
             session = StateReviewSession(
                 lambda: reconciliation_request(current_turn(), identity_pending=True),
+                require_source_support=True,
                 validator=validate,
                 independent_validator=validate,
                 checkpoint=state_checkpoint,
@@ -1692,6 +1695,7 @@ treat an existing Object as new.
         submission_schema["required"].remove("identity_batch")
         review_session = StateReviewSession(
             lambda: reconciliation_request(current_turn(), identity_pending=not ready),
+            require_source_support=True,
             validator=validate_reads if needs_source_reads else base_validator,
             checkpoint=checkpoint_reads if state_checkpoint is not None else None,
             restored=restored_state,
@@ -2329,6 +2333,7 @@ treat an existing Object as new.
 
         review_session = StateReviewSession(
             lambda: reconciliation_request(current_turn()),
+            require_source_support=True,
             ordinary=True,
             validator=validate
             if (

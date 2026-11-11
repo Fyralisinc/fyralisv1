@@ -15221,3 +15221,15 @@ held for reassessment instead of silently adopting new instructions. Historical 
 is deliberate, not a temporary fresh-authoring path. Provider-free emitted-policy and full native
 correction/replay checks qualify mechanics; revised autonomous accuracy needs its own authorized
 model evidence. [Implementation and acceptance](../reports/inquiry-precision-20261110.md).
+
+## 2026-11-10 — Assess source connections inside the existing author conversation
+
+Use host-issued current row targets and the existing strict amendment tool for an explicit
+source-support assessment of the complete resulting question and claim. Bind it to the exact
+candidate and relevant original context in the unpublished checkpoint. Unsupported assessment
+holds settlement until qualification/removal or changed original support. The author's label
+is a semantic judgment, not independent verification, a truth token or publication authority.
+Preserve the existing trusted host-review hold separately. Reuse exact same-session validation
+for support-only acknowledgment; normal edits and recovery revalidate. Native v7 owns fresh
+requests; completed historical v6 stays exactly readable under fresh authority. No new reviewer,
+canonical schema, database or parallel knowledge store. [Requirement and proof](../reports/state-source-support-20261110.md).
