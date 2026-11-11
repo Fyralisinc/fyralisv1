@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "driver_sha256": "9cf01151b77bedb250574caee5c067bea41e0f9d731ed76b017a954441ace0c3",
+  "profile": {
+    "model": "gpt-6-sol",
+    "reasoning_effort": "medium",
+    "calls": 10,
+    "input_tokens": 3000000,
+    "input_bytes": 30000000,
+    "wall_seconds": 1500,
+    "timeout_seconds": 240.0,
+    "learning_goal_timeout_seconds": 240.0
+  },
+  "native_apis_and_schema_smoked": true,
+  "strict_saved_JSON_roundtrip": "2 earlier saved released answers decoded and round-tripped without models",
+  "stale_proof_refused": "Human inquiry dispatch refused: stale or foreign source proof",
+  "allowance_created": false,
+  "provider_contacts": 0,
+  "prior_control_files_pinned": 9,
+  "observability": "Archive existing native author checkpoints before owned database retirement; no model context changed."
+}

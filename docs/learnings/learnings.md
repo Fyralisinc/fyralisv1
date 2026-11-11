@@ -13896,3 +13896,13 @@ unknown links as qualified meaning and neutral questions while allowing explicit
 to settle them. Test the actual native correction and typed finalization, not rejection alone.
 Scripted supported assessments prove workflow mechanics; they cannot establish autonomous inquiry
 quality or semantic prevention. [Acceptance and remaining gap](../reports/state-source-support-20261110.md).
+
+## 2026-11-10 — Explicit same-author source review can reaffirm the wrong connection
+
+The real v7 author used the new tool and marked a Line 2 association supported because the
+mismatch appeared in Maya's Line 2 work account. The original established work context, not the
+incident's line. Thus coverage, current references and an explicit rationale did not establish
+semantic entailment. Inspect ownership and the durable question as well as qualified prose;
+the independent reviewer found the unidentified Tuesday event in Line 2 State. Useful new
+knowledge and a successful later correction are separate from prevention. Preserve this actual
+negative counterexample before another isolated prompt/guard change. [Saved sources, assessments and verdict](../reports/state-source-support-live-20261110.md).

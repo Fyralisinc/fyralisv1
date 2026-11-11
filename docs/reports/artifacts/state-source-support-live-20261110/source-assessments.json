@@ -1,0 +1,210 @@
+[
+  {
+    "contact": 1,
+    "stage": "atomic-joint-batch-response.schema.json",
+    "checks": [
+      {
+        "assessment": "supported",
+        "evidence": [
+          "R2"
+        ],
+        "reason": "Maya explicitly says she prepares the Packing Line 2 shift handover and reads the output sheet and maintenance board before speaking with the outgoing operator.",
+        "target": "Dc30956f339a4ea88"
+      },
+      {
+        "assessment": "supported",
+        "evidence": [
+          "R2"
+        ],
+        "reason": "Maya explicitly ties the sometimes-unready packing run to the output sheet's complete marker in her Packing Line 2 handover account, and says the sheet omits remaining needs and the decision maker; no particular run is identified.",
+        "target": "D3e5f0d8eb874eb43"
+      },
+      {
+        "assessment": "supported",
+        "evidence": [
+          "R2"
+        ],
+        "reason": "The question follows Maya's explicit report that runs marked complete can be unready and that the sheet omits what remains and who decides. The resolution plan asks for the missing run-level evidence rather than assuming a cause or decision maker.",
+        "target": "D99c1cc6b9023f737"
+      }
+    ]
+  },
+  {
+    "contact": 4,
+    "stage": "atomic-joint-batch-response.schema.json",
+    "checks": [
+      {
+        "assessment": "supported",
+        "evidence": [
+          "R4",
+          "R8"
+        ],
+        "reason": "R4 directly reports Maya's handover preparation sequence; R8 adds her grade-change account of Noor's pre-handover reconciliation and attributes the Tuesday discovery only to 'we', without a run-level readiness claim.",
+        "target": "D1406f9464436e400"
+      },
+      {
+        "assessment": "supported",
+        "evidence": [
+          "R4",
+          "R8"
+        ],
+        "reason": "R8 expressly narrows the distinction to after grade changes, defines the output-sheet completion marker as target quantity recorded, and reports a Tuesday conversational label mismatch absent from the sheet. R4 supplies the earlier attributed sometimes-unready claim and missing sheet fields. Neither source links Tuesday to a specific marked-complete unready run, as the answer states.",
+        "target": "Db132243e62711449"
+      },
+      {
+        "assessment": "supported",
+        "evidence": [
+          "R8"
+        ],
+        "reason": "R8 explicitly names Noor as quality lead and says she reconciles the product label against the approved order before Maya hands over after a grade change; it reports no procedure record or approval.",
+        "target": "Daa8ab9904f2f0399"
+      },
+      {
+        "assessment": "supported",
+        "evidence": [
+          "R4",
+          "R8"
+        ],
+        "reason": "R4 contains Maya's attributed sheet, board, and operator handover account and the original unspecified mismatch. R8 supplies the grade-change clarification and Tuesday label mismatch, but names no specific marked-complete unready run or readiness decision maker; the inquiry asks for that missing connection without presuming it.",
+        "target": "Dfe86ba4632a8edff"
+      }
+    ]
+  },
+  {
+    "contact": 4,
+    "stage": "atomic-joint-batch-response.schema.json",
+    "checks": [
+      {
+        "assessment": "supported",
+        "evidence": [
+          "R8"
+        ],
+        "reason": "R8 directly adds Noor's grade-change reconciliation before Maya hands over and attributes Tuesday's discovery only to 'we'; the retained handover preparation sequence is the R4-backed prior answer.",
+        "target": "D1406f9464436e400"
+      },
+      {
+        "assessment": "supported",
+        "evidence": [
+          "R8"
+        ],
+        "reason": "R8 explicitly narrows the completion/readiness distinction to grade changes, defines completion as target quantity recorded, and reports the Tuesday label mismatch absent from the sheet. The sometimes-unready and omitted-decision fields are retained from the R4-backed prior answer; the new answer explicitly avoids linking Tuesday to a specific unready run.",
+        "target": "Db132243e62711449"
+      },
+      {
+        "assessment": "supported",
+        "evidence": [
+          "R8"
+        ],
+        "reason": "R8 names Noor as quality lead and says she reconciles the label to the approved order before Maya hands over after a grade change; no documented procedure or approval is asserted.",
+        "target": "Daa8ab9904f2f0399"
+      },
+      {
+        "assessment": "supported",
+        "evidence": [
+          "R8"
+        ],
+        "reason": "R8 supports the grade-change clarification and Tuesday label mismatch but names no specific marked-complete unready run or decision maker. The earlier handover method is retained from R4, and the inquiry seeks the missing link without presuming it.",
+        "target": "Dfe86ba4632a8edff"
+      }
+    ]
+  },
+  {
+    "contact": 7,
+    "stage": "atomic-joint-batch-response.schema.json",
+    "checks": [
+      {
+        "assessment": "supported",
+        "evidence": [
+          "R11",
+          "R5",
+          "R6"
+        ],
+        "reason": "R6 directly reports Maya's Packing Line 2 handover sequence, R5 reports Noor's grade-change check, and R11 explicitly corrects the Tuesday mismatch to Packing Line 3 run R17 and limits documentation, approval and outcome claims.",
+        "target": "De3335b2e930d6929"
+      },
+      {
+        "assessment": "supported",
+        "evidence": [
+          "R11",
+          "R5"
+        ],
+        "reason": "R5 identifies Noor as quality lead and reports her label-to-order check before handover after a grade change; R11 identifies Noor doing the check in the corrected Packing Line 3 R17 instance and states the reported-practice limits.",
+        "target": "Db2aff17444fd2d58"
+      },
+      {
+        "assessment": "supported",
+        "evidence": [
+          "R11",
+          "R5",
+          "R6"
+        ],
+        "reason": "R5 states the grade-change meaning of Complete and Noor's check, R6 reports some Packing Line 2 complete-marked runs unready with omissions in the sheet, and R11 explicitly removes Tuesday's mismatch from Packing Line 2 by identifying Packing Line 3 R17. None identifies a specific Packing Line 2 unready run.",
+        "target": "De0e9cc4aefdbabde"
+      },
+      {
+        "assessment": "supported",
+        "evidence": [
+          "R11"
+        ],
+        "reason": "R11 directly names Packing Line 3 run R17 as Tuesday's corrected mismatch, reports Noor's reconciliation before Maya's handover, and states the notebook's limits on Complete and formal readiness plus procedure, approval, universality and output limits.",
+        "target": "D2a8ffd84ba0df351"
+      },
+      {
+        "assessment": "supported",
+        "evidence": [
+          "R11",
+          "R5",
+          "R6"
+        ],
+        "reason": "R6 reports the unresolved Packing Line 2 completion-readiness gap and handover inputs, R5 supplies the sheet meaning, and R11 identifies the separate Packing Line 3 R17 mismatch and explicitly leaves that run's Complete and readiness status unestablished. The inquiry therefore still needs an actual Packing Line 2 affected run.",
+        "target": "D2128850ae7a7f5dc"
+      }
+    ]
+  },
+  {
+    "contact": 7,
+    "stage": "atomic-joint-batch-response.schema.json",
+    "checks": [
+      {
+        "assessment": "supported",
+        "evidence": [
+          "R11"
+        ],
+        "reason": "The retained handover method and Noor's grade-change check are supported by the already-read R6 and R5 originals; R11 explicitly corrects the Tuesday occurrence to Packing Line 3 run R17 and limits procedure, approval, universal-rule and output claims.",
+        "target": "De3335b2e930d6929"
+      },
+      {
+        "assessment": "supported",
+        "evidence": [
+          "R11"
+        ],
+        "reason": "The retained quality-lead role and grade-change check come from read original R5; R11 directly reports Noor's check in Packing Line 3 run R17 and the stated practice limits.",
+        "target": "Db2aff17444fd2d58"
+      },
+      {
+        "assessment": "supported",
+        "evidence": [
+          "R11"
+        ],
+        "reason": "The retained Packing Line 2 sheet meaning and unready-run report come from read originals R5 and R6; R11 specifically corrects the Tuesday example to Packing Line 3 R17, leaving no identified Packing Line 2 affected run.",
+        "target": "De0e9cc4aefdbabde"
+      },
+      {
+        "assessment": "supported",
+        "evidence": [
+          "R11"
+        ],
+        "reason": "R11 explicitly names Packing Line 3 run R17 as the Tuesday mismatch, reports Noor's reconciliation before Maya's handover, and states the notebook and practice limitations.",
+        "target": "D2a8ffd84ba0df351"
+      },
+      {
+        "assessment": "supported",
+        "evidence": [
+          "R11"
+        ],
+        "reason": "Read originals R5 and R6 establish the unresolved Packing Line 2 readiness concern and handover inputs; R11 establishes that the Tuesday mismatch instead belonged to Packing Line 3 R17 and did not establish that run's Complete marker or formal readiness call.",
+        "target": "D2128850ae7a7f5dc"
+      }
+    ]
+  }
+]

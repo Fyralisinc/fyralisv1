@@ -1,5 +1,17 @@
 # Implementation journey
 
+## Current position — 2026-11-10 — Real-model source assessment completes; scope precision still fails
+
+The fresh ten-contact study completes native source assessment, useful inquiry/reply learning,
+explicit Line 3 R17 correction, cited reading and unchanged-table NoModel recovery. It still
+promotes Line 2 work context into an incident association in State/question wording: the author
+marks its own mistaken connection supported. Independent review passes reported-practice
+provenance, useful questions, new knowledge and improved corrected understanding, but fails
+incident-scope prevention. Fresh six-part native qualification and the 374-case Learning audit
+pass; actual model usage is 10 contacts / 1,846,052 input tokens / 545.851 seconds. Ledger closed,
+zero unknown/in flight, sole empty synthetic DB retired, prior controls unchanged. No runtime or
+prompt variant followed the verdict. [Actual outputs, limits and remaining requirement](../reports/state-source-support-live-20261110.md).
+
 ## Current position — 2026-11-10 — Native source assessment implemented; model judgment unqualified
 
 Current native authors explicitly assess exact State questions/answers and inquiry accounts
@@ -30393,3 +30405,13 @@ without changing completed historical requests, canonical schemas, human pauses 
 Provider-free gate, native full-loop proof, existing baseline gaps and exact source/proof boundaries
 are recorded in the [closeout](../reports/state-source-support-20261110.md). No model-quality or
 production qualification is inferred.
+
+## 2026-11-10 — Qualify the source-assessment change with bounded real models
+
+All fresh native/source and Learning gates pass, then the real author completes the new
+assessment protocol and full inquiry/reply/correction/read/recovery loop. The author still
+approves a context-to-incident Line 2 association. Separate-context evaluation confirms useful
+new company understanding and correct reported-procedure attribution, while preserving the
+failed precision verdict. Ten contacts / 1,846,052 input tokens / 545.851 seconds are settled;
+ledger closed, sole synthetic DB retired, prior controls and pauses preserved. No runtime or
+prompt was edited to change the outcome. [Evidence and remaining requirement](../reports/state-source-support-live-20261110.md).

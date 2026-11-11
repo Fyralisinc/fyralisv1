@@ -1,0 +1,6 @@
+{
+  "latest_source_assessment_guidance": true,
+  "withheld_notes_not_in_initial_prompt": true,
+  "withheld_correction_not_in_initial_prompt": true,
+  "first_request_sha256": "c98b42b1964ee0e190bdaaa36c8573fc272b07f4d274f65df3d0c0b39a4b6ee2"
+}

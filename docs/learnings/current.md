@@ -1,5 +1,17 @@
 # Current implementation context
 
+## Current position — 2026-11-10 — Real-model source assessment completes; scope precision still fails
+
+The fresh ten-contact study completes native source assessment, useful inquiry/reply learning,
+explicit Line 3 R17 correction, cited reading and unchanged-table NoModel recovery. It still
+promotes Line 2 work context into an incident association in State/question wording: the author
+marks its own mistaken connection supported. Independent review passes reported-practice
+provenance, useful questions, new knowledge and improved corrected understanding, but fails
+incident-scope prevention. Fresh six-part native qualification and the 374-case Learning audit
+pass; actual model usage is 10 contacts / 1,846,052 input tokens / 545.851 seconds. Ledger closed,
+zero unknown/in flight, sole empty synthetic DB retired, prior controls unchanged. No runtime or
+prompt variant followed the verdict. [Actual outputs, limits and remaining requirement](../reports/state-source-support-live-20261110.md).
+
 ## Current position — 2026-11-10 — Native source assessment implemented; model judgment unqualified
 
 Current native authors explicitly assess exact State questions/answers and inquiry accounts
