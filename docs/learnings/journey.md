@@ -1,5 +1,16 @@
 # Implementation journey
 
+## New implementation plan — 2026-11-11 — Voice photos PDFs and Slack media
+
+The proposed [multimodal input plan](../plans/multimodal-company-input-20261111.md) reuses raw
+custody, document Evidence, native intake and human inquiry processing. It sequences a reading
+core, durable media receipts, one complete voice-reply loop, phone capture, photo/PDF reading,
+Slack integration and final correction/access/recovery qualification. Upload acknowledgement,
+interpretation and company understanding are distinct states. Original media and machine-derived
+readings retain exact lineage and current access; the known semantic scope failure remains open.
+This is planning only: no runtime/schema/UI change, application test, model allowance, source
+acquisition, company operation or deployment occurred.
+
 ## Current position — 2026-11-10 — Real-model source assessment completes; scope precision still fails
 
 The fresh ten-contact study completes native source assessment, useful inquiry/reply learning,
@@ -30415,3 +30426,12 @@ new company understanding and correct reported-procedure attribution, while pres
 failed precision verdict. Ten contacts / 1,846,052 input tokens / 545.851 seconds are settled;
 ledger closed, sole synthetic DB retired, prior controls and pauses preserved. No runtime or
 prompt was edited to change the outcome. [Evidence and remaining requirement](../reports/state-source-support-live-20261110.md).
+
+## 2026-11-11 — Plan multimodal company contributions
+
+Mapped existing custody, PDF/document, Slack file and text-only human-reply boundaries into a
+proposed eight-packet implementation sequence. The core gate precedes new persistence and
+surfaces; every format must reach native company learning, original-media citation, correction
+and recovery. Current/journey link the plan. Decisions, learnings and TODO remain unchanged:
+no runtime design was adopted, new reusable implementation lesson produced or human-agreed
+work deferred. [Full plan](../plans/multimodal-company-input-20261111.md).
