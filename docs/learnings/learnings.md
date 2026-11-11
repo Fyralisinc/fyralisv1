@@ -13871,3 +13871,18 @@ editing only the ordinary prompt misses it. The focused regression first failed 
 then the native scenario exercised same-inquiry lookup/correction and recovery with source
 qualifications intact. Prompt-delivery checks and authored successful flows still do not score
 autonomous model judgment. [Precision implementation and proof](../reports/inquiry-precision-20261110.md).
+
+## 2026-11-10 — Check actual provider replacements and strict JSON recovery before paid proof
+
+The general Ask prompt carried the guide while ProductAskCliProvider replaced those instructions
+and omitted it. Actual emitted-product prompt regressions now cover both ordinary and message
+turns. The separate private canary's cold helper also used Python-object validation on strict
+JSON-serialized receipts. A JSON decoder plus exact round-trip and fresh NoModel replay proves the
+intended successful read; native table hashes remain identical. Reuse the working saved-reader
+implementation and exercise serialization in the smoke, not just schema construction/API signatures.
+
+Even with the policy delivered and all mechanical gates passing, original work context became a
+specific Line 2 occurrence in the real-model case. The later correction improved understanding,
+but recovery is not prevention. Keep scope precision, procedure provenance, useful inquiry and
+knowledge gain as separate verdicts; the mixed review cannot close the failed requirement.
+[Actual outputs, corrected harness proof and bounded verdict](../reports/inquiry-precision-live-20261110.md).

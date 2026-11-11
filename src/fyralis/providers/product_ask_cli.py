@@ -22,6 +22,7 @@ from fyralis.providers.codex_transport import CodexCliConfig, ProcessRunner, _sa
 from fyralis.providers.wire_references import IssuedReferenceError
 from fyralis.semantic_loop import (
     GOAL_READING_GUIDANCE,
+    SOURCE_CLAIM_PRECISION_GUIDANCE,
     RunMode,
     SemanticModelPreflightError,
     SemanticModelProtocolError,
@@ -434,6 +435,7 @@ class ProductAskCliProvider(CodexCliProvider):
             message_guidance = ""
         prefix = (
             GUIDANCE
+            + SOURCE_CLAIM_PRECISION_GUIDANCE
             + message_guidance
             + (
                 "\nAuthenticated identity (trusted orientation, not Evidence):\n" + actor

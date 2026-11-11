@@ -4,6 +4,8 @@ Date: 2026-11-10. Status: P1–P6 implementation and native qualification comple
 real-model learning/read, cold proof and independent value review complete for one synthetic case.
 The two observed precision findings have prompt-policy and provider-free regression fixes;
 autonomous accuracy of the revised prompts and practitioner/production quality are unqualified.
+The [ten-contact real-model check](../reports/inquiry-precision-live-20261110.md) passes procedure
+provenance and useful gain, but still fails incident-scope prevention before explicit correction.
 P7 requires the selected plant environment, sources and participants.
 Branch: `codex/learning-from-people-20261109`.
 Starting revision: `61d671b4` (clean before this planning work).

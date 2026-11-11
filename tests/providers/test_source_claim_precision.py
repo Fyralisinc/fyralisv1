@@ -9,7 +9,9 @@ from fyralis.providers.codex_cli import (
     _belief_reconciliation_prompt,
     _compact_shared_instructions,
 )
+from fyralis.providers.codex_transport import CodexCliConfig
 from fyralis.providers.learning_wire import learning_effect_instructions
+from fyralis.providers.product_ask_cli import ProductAskCliProvider
 from fyralis.semantic_loop.prompts import trusted_instructions
 from fyralis.semantic_loop.scientific_learning import (
     batch_learning_hypothesis_requests,
@@ -21,6 +23,7 @@ from fyralis.semantic_loop.scientific_learning import (
 from fyralis.semantic_loop.types import RunMode
 from tests.providers.test_inquiry_selection_policy import _hypothesis
 from tests.providers.test_learning_effect_phase_contract import _context
+from tests.providers.test_product_ask_cli import turn
 from tests.support.providers_belief_reconciliation import _request
 
 
@@ -31,6 +34,8 @@ from tests.support.providers_belief_reconciliation import _request
         "state_only",
         "state_repair",
         "answer",
+        "product_answer",
+        "product_message",
         "belief",
         "compact_belief",
         "atomic",
@@ -46,7 +51,11 @@ from tests.support.providers_belief_reconciliation import _request
 )
 def test_precision_policy_survives_each_supported_authoring_and_reading_path(path):
     request = _request()
-    if path in {"state", "state_only", "state_repair", "answer"}:
+    if path in {"product_answer", "product_message"}:
+        prompt = ProductAskCliProvider(CodexCliConfig()).render_prompt(
+            turn("What is reported versus approved?" if path == "product_message" else None)
+        )
+    elif path in {"state", "state_only", "state_repair", "answer"}:
         prompt = trusted_instructions(
             RunMode.QUESTION if path == "answer" else RunMode.ASSIMILATE,
             state_only=path in {"state_only", "state_repair"},

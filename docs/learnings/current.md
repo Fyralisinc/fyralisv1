@@ -1,5 +1,17 @@
 # Current implementation context
 
+## Current position — 2026-11-10 — Real-model precision check: provenance passes, scope still fails
+
+The bounded ten-contact study confirms useful inquiries, consequential new knowledge and better
+corrected understanding. Reported practice stays attributed; documentation/approval is not invented.
+Incident scope still fails before correction: Line 2 work context is promoted into an occurrence
+claim. The explicit Line 3 correction is incorporated into State, the same inquiry and cited Ask.
+All native gates and the fresh 374-case Learning audit pass. Strict-JSON harness recovery proves
+fresh NoModel saved reading with unchanged native tables. All 10 contacts / 1,393,159 reported
+input tokens are settled; ledgers closed, study/smoke DBs retired, earlier pauses untouched.
+No further inference under the exhausted cap; scope prevention remains an open semantic requirement.
+[Actual mixed verdict, proof, bounds and next requirement](../reports/inquiry-precision-live-20261110.md).
+
 ## Current position — 2026-11-10 — Inquiry precision policy implemented
 
 The human-learning branch now shares explicit incident-scope and procedure-provenance guidance

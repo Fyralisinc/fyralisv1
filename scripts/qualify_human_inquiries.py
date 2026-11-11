@@ -28,6 +28,8 @@ def main() -> int:
             "tests/capabilities/test_contextual_walkthrough.py",
             "tests/capabilities/test_inquiry_precision.py",
             "tests/providers/test_source_claim_precision.py",
+            "tests/providers/test_product_ask_cli.py",
+            "tests/providers/test_product_ask_host_contract.py",
             "tests/app/test_host_owned_author_version.py",
             "tests/app/test_contextual_reports.py",
             "tests/app/test_understanding.py",

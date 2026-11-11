@@ -95,3 +95,8 @@ receipts are stale for the changed source and cannot authorize dispatch or spend
 Current position, journey, the existing plan and contextual-learning report link this follow-on.
 The decision records the version/replay choice; learnings records the emitted-policy guardrail.
 No todo edit is warranted: no new work was agreed to be deferred, and existing holds remain intact.
+
+Follow-on [bounded real-model check](inquiry-precision-live-20261110.md): procedure provenance and
+useful understanding gain pass for one synthetic case; incident-scope prevention still fails.
+The actual product Ask renderer's omitted guide was wired before that study. Do not read the
+provider-free success above as qualification of the still-open scope behavior.

@@ -1,14 +1,15 @@
 # Implementation journey
 
-## Current position — 2026-11-10 — Inquiry precision policy and native correction loop
+## Current position — 2026-11-10 — Useful real-model gain; incident-scope prevention remains open
 
-The isolated branch adds shared guidance for the two independent-review findings: selected context
-does not identify an incident, and saved testimony does not establish a documented/approved
-procedure. Emitted-policy and native report/reply/correction/read/recovery checks cover the changed
-paths. Historical completed receipts retain current authority checks; unfinished old requests stay
-held. The earlier eight-contact study remains evidence for its original prompts, not semantic
-qualification of this revision. No new model call or production change occurred.
-[Actual scope, proof and remaining gaps](../reports/inquiry-precision-20261110.md).
+The ten-contact real-model study passes procedure provenance, useful inquiries, correction and
+better company understanding, but still fails incident-scope precision before correction. The
+same native inquiry and cited reader correctly separate Line 3 R17 after explicit new evidence.
+An omitted product Ask renderer now emits the shared guide; exact native gates and the fresh
+374-case Learning audit pass. Corrected strict-JSON harness replay is model-blocked and preserves
+native table hashes. All ledgers are closed, both owned empty/synthetic DBs are retired, and
+original company/Work pauses remain. No post-verdict prompt change is claimed qualified.
+[Actual mixed result and next requirement](../reports/inquiry-precision-live-20261110.md).
 
 ## Next implementation plan — 2026-11-10 — Contextual reports and walkthroughs
 
@@ -30357,3 +30358,17 @@ account. Current prompt pins change; completed v5 intake remains readable under 
 unfinished old requests remain held. Existing assertions and 106 preservation obligations remain.
 No new model contact, migration, UI, company copy, allowance or pause change.
 [Requirement → paths → executed proof → remaining semantic gates](../reports/inquiry-precision-20261110.md).
+
+## 2026-11-10 — Run the bounded real-model precision and value check
+
+Preflight exposed an actual ProductAskCliProvider instruction replacement that omitted the shared
+guide. Added its two-line wiring and actual-renderer regressions; refreshed the exact native and
+374-case Learning gates. The original-input synthetic episode used ten model contacts / 1,393,159
+reported input tokens within 25 minutes. Independent review passes provenance, useful inquiries,
+new knowledge and correction, but fails incident scope: context was still promoted into a Line 2
+occurrence before correction. Preserved this negative finding without another prompt change.
+A strict-JSON decoder error in the private cold helper was repaired provider-free; exact saved
+reviews/answers replay with seven native table hashes unchanged. The final originally bounded
+contact reviewed saved outputs only; original closed receipts remain exact. Both owned DBs retired
+with final catalog absence. All ledgers closed, no unknown/in-flight calls, no old pause reopened.
+[Mixed verdict, concrete failure, authority and cleanup](../reports/inquiry-precision-live-20261110.md).
