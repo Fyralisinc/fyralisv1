@@ -13906,3 +13906,13 @@ semantic entailment. Inspect ownership and the durable question as well as quali
 the independent reviewer found the unidentified Tuesday event in Line 2 State. Useful new
 knowledge and a successful later correction are separate from prevention. Preserve this actual
 negative counterexample before another isolated prompt/guard change. [Saved sources, assessments and verdict](../reports/state-source-support-live-20261110.md).
+
+## 2026-11-11 — Preserve media boundaries through the native document normalizer
+
+Position metadata on input blocks alone does not guarantee correct final citations: the existing
+normalizer may combine neighboring text blocks and retain the first locator. Explicit PDF unit
+headings preserve boundaries without changing the normalizer. Test adjacent plain-text pages
+through emitted sections as well as table fragments. Freeze original fixture bytes before
+retries; regenerating a timestamped PDF can correctly fail integrity despite identical visible
+text. These are native fidelity mechanics, not proof that a model read the original correctly.
+[Executed checks and limitations](../reports/multimodal-reading-core-20261111.md).

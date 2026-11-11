@@ -1,5 +1,16 @@
 # Current implementation context
 
+## Current position — 2026-11-11 — Multimodal reading core on isolated fork
+
+`codex/multimodal-ingestion-20261111` forks the clean learning branch at `89c4e68b`.
+Bounded audio/image/PDF inspection, immutable raw-store capture, one speech/vision adapter and
+derived document Evidence now pass focused native correction, rollback, access and cold-replay
+checks. A source-bound six-contact synthetic reading probe is prepared; no paid calls occurred.
+Actual reading fidelity is unqualified, and the plan's gate precedes production upload/worker/UI
+and Slack integration. No loaded API key is available; the old local env file is unreadable with
+`Need authenticator`. Existing allowances/pauses and the unresolved Line 2 failure remain intact.
+[Executed proof, lifecycle inventory and remaining work](../reports/multimodal-reading-core-20261111.md).
+
 ## New implementation plan — 2026-11-11 — Voice photos PDFs and Slack media
 
 The proposed [multimodal input plan](../plans/multimodal-company-input-20261111.md) reuses raw

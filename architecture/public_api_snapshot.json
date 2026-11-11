@@ -132701,6 +132701,812 @@
       "candidate_digest"
     ]
   },
+  "fyralis.ingestion.media.MediaFragment": {
+    "additionalProperties": false,
+    "properties": {
+      "kind": {
+        "enum": [
+          "text",
+          "table",
+          "observation"
+        ],
+        "title": "Kind",
+        "type": "string"
+      },
+      "text": {
+        "maxLength": 16000,
+        "minLength": 1,
+        "title": "Text",
+        "type": "string"
+      }
+    },
+    "required": [
+      "kind",
+      "text"
+    ]
+  },
+  "fyralis.ingestion.media.MediaInspection": {
+    "additionalProperties": false,
+    "properties": {
+      "audio_seconds": {
+        "anyOf": [
+          {
+            "exclusiveMinimum": 0,
+            "maximum": 180,
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Audio Seconds"
+      },
+      "content_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Content Digest",
+        "type": "string"
+      },
+      "content_length": {
+        "maximum": 12000000,
+        "minimum": 1,
+        "title": "Content Length",
+        "type": "integer"
+      },
+      "extension": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "title": "Extension",
+        "type": "string"
+      },
+      "kind": {
+        "enum": [
+          "audio",
+          "image",
+          "pdf"
+        ],
+        "title": "Kind",
+        "type": "string"
+      },
+      "mime_type": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "title": "Mime Type",
+        "type": "string"
+      },
+      "unit_count": {
+        "maximum": 8,
+        "minimum": 1,
+        "title": "Unit Count",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "kind",
+      "mime_type",
+      "extension",
+      "content_digest",
+      "content_length",
+      "unit_count"
+    ]
+  },
+  "fyralis.ingestion.media.MediaInterpretation": {
+    "$defs": {
+      "MediaFragment": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "text",
+              "table",
+              "observation"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 16000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ],
+        "title": "MediaFragment",
+        "type": "object"
+      },
+      "MediaPosition": {
+        "additionalProperties": false,
+        "description": "No guessed word timestamps or image boxes: whole original or exact PDF page.",
+        "properties": {
+          "kind": {
+            "enum": [
+              "whole",
+              "page"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 8,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Page"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "MediaPosition",
+        "type": "object"
+      },
+      "MediaUnitReading": {
+        "additionalProperties": false,
+        "properties": {
+          "coverage": {
+            "enum": [
+              "complete",
+              "limited",
+              "unreadable",
+              "empty"
+            ],
+            "title": "Coverage",
+            "type": "string"
+          },
+          "fragments": {
+            "items": {
+              "$ref": "#/$defs/MediaFragment"
+            },
+            "maxItems": 32,
+            "title": "Fragments",
+            "type": "array"
+          },
+          "limitations": {
+            "items": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Limitations",
+            "type": "array"
+          },
+          "position": {
+            "$ref": "#/$defs/MediaPosition"
+          }
+        },
+        "required": [
+          "position",
+          "coverage",
+          "limitations",
+          "fragments"
+        ],
+        "title": "MediaUnitReading",
+        "type": "object"
+      },
+      "MediaUsage": {
+        "additionalProperties": false,
+        "properties": {
+          "audio_seconds": {
+            "minimum": 0,
+            "title": "Audio Seconds",
+            "type": "number"
+          },
+          "image_count": {
+            "minimum": 0,
+            "title": "Image Count",
+            "type": "integer"
+          },
+          "input_tokens": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Tokens"
+          },
+          "model": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Model",
+            "type": "string"
+          },
+          "output_tokens": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Tokens"
+          },
+          "pdf_pages": {
+            "minimum": 0,
+            "title": "Pdf Pages",
+            "type": "integer"
+          },
+          "reported_model": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reported Model"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          }
+        },
+        "required": [
+          "request_id",
+          "model",
+          "reported_model",
+          "input_tokens",
+          "output_tokens",
+          "audio_seconds",
+          "image_count",
+          "pdf_pages"
+        ],
+        "title": "MediaUsage",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "occurrence_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Occurrence Digest",
+        "type": "string"
+      },
+      "processor": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "title": "Processor",
+        "type": "string"
+      },
+      "profile_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Profile Digest",
+        "type": "string"
+      },
+      "units": {
+        "items": {
+          "$ref": "#/$defs/MediaUnitReading"
+        },
+        "maxItems": 8,
+        "minItems": 1,
+        "title": "Units",
+        "type": "array"
+      },
+      "usage": {
+        "$ref": "#/$defs/MediaUsage"
+      }
+    },
+    "required": [
+      "occurrence_digest",
+      "profile_digest",
+      "processor",
+      "usage",
+      "units"
+    ]
+  },
+  "fyralis.ingestion.media.MediaOccurrence": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      },
+      "DocumentEntitlement": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed_group_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Allowed Group Ids",
+            "type": "array"
+          },
+          "allowed_principal_ids": {
+            "default": [],
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Allowed Principal Ids",
+            "type": "array"
+          },
+          "capability": {
+            "$ref": "#/$defs/EntitlementCapability"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "source_acl_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Source Acl Version"
+          },
+          "tenant_visible": {
+            "default": false,
+            "title": "Tenant Visible",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "capability",
+          "observed_at"
+        ],
+        "title": "DocumentEntitlement",
+        "type": "object"
+      },
+      "EntitlementCapability": {
+        "enum": [
+          "fine_grained",
+          "coarse_organization",
+          "unavailable"
+        ],
+        "title": "EntitlementCapability",
+        "type": "string"
+      },
+      "MediaInspection": {
+        "additionalProperties": false,
+        "properties": {
+          "audio_seconds": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "maximum": 180,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Audio Seconds"
+          },
+          "content_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Content Digest",
+            "type": "string"
+          },
+          "content_length": {
+            "maximum": 12000000,
+            "minimum": 1,
+            "title": "Content Length",
+            "type": "integer"
+          },
+          "extension": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Extension",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "audio",
+              "image",
+              "pdf"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "mime_type": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Mime Type",
+            "type": "string"
+          },
+          "unit_count": {
+            "maximum": 8,
+            "minimum": 1,
+            "title": "Unit Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "mime_type",
+          "extension",
+          "content_digest",
+          "content_length",
+          "unit_count"
+        ],
+        "title": "MediaInspection",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "access": {
+        "$ref": "#/$defs/AccessLabel"
+      },
+      "captured_at": {
+        "format": "date-time",
+        "title": "Captured At",
+        "type": "string"
+      },
+      "entitlement": {
+        "$ref": "#/$defs/DocumentEntitlement"
+      },
+      "inspection": {
+        "$ref": "#/$defs/MediaInspection"
+      },
+      "media_key": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "title": "Media Key",
+        "type": "string"
+      },
+      "parent_locator": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Parent Locator"
+      },
+      "raw_object_key": {
+        "pattern": "^raw/v3/[a-f0-9]{64}$",
+        "title": "Raw Object Key",
+        "type": "string"
+      },
+      "source_created_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Source Created At"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "source_locator": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "title": "Source Locator",
+        "type": "string"
+      },
+      "source_revision": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "title": "Source Revision",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      },
+      "title": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "title": "Title",
+        "type": "string"
+      },
+      "uploader_locator": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Uploader Locator"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "media_key",
+      "source_revision",
+      "title",
+      "source_locator",
+      "captured_at",
+      "access",
+      "entitlement",
+      "raw_object_key",
+      "inspection"
+    ]
+  },
+  "fyralis.ingestion.media.MediaPosition": {
+    "additionalProperties": false,
+    "properties": {
+      "kind": {
+        "enum": [
+          "whole",
+          "page"
+        ],
+        "title": "Kind",
+        "type": "string"
+      },
+      "page": {
+        "anyOf": [
+          {
+            "maximum": 8,
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Page"
+      }
+    },
+    "required": [
+      "kind"
+    ]
+  },
+  "fyralis.ingestion.media.MediaUnitReading": {
+    "$defs": {
+      "MediaFragment": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "text",
+              "table",
+              "observation"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 16000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ],
+        "title": "MediaFragment",
+        "type": "object"
+      },
+      "MediaPosition": {
+        "additionalProperties": false,
+        "description": "No guessed word timestamps or image boxes: whole original or exact PDF page.",
+        "properties": {
+          "kind": {
+            "enum": [
+              "whole",
+              "page"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 8,
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Page"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "MediaPosition",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "coverage": {
+        "enum": [
+          "complete",
+          "limited",
+          "unreadable",
+          "empty"
+        ],
+        "title": "Coverage",
+        "type": "string"
+      },
+      "fragments": {
+        "items": {
+          "$ref": "#/$defs/MediaFragment"
+        },
+        "maxItems": 32,
+        "title": "Fragments",
+        "type": "array"
+      },
+      "limitations": {
+        "items": {
+          "maxLength": 4096,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 16,
+        "title": "Limitations",
+        "type": "array"
+      },
+      "position": {
+        "$ref": "#/$defs/MediaPosition"
+      }
+    },
+    "required": [
+      "position",
+      "coverage",
+      "limitations",
+      "fragments"
+    ]
+  },
+  "fyralis.ingestion.media.MediaUsage": {
+    "additionalProperties": false,
+    "properties": {
+      "audio_seconds": {
+        "minimum": 0,
+        "title": "Audio Seconds",
+        "type": "number"
+      },
+      "image_count": {
+        "minimum": 0,
+        "title": "Image Count",
+        "type": "integer"
+      },
+      "input_tokens": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Input Tokens"
+      },
+      "model": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "title": "Model",
+        "type": "string"
+      },
+      "output_tokens": {
+        "anyOf": [
+          {
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Output Tokens"
+      },
+      "pdf_pages": {
+        "minimum": 0,
+        "title": "Pdf Pages",
+        "type": "integer"
+      },
+      "reported_model": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Reported Model"
+      },
+      "request_id": {
+        "anyOf": [
+          {
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Request Id"
+      }
+    },
+    "required": [
+      "request_id",
+      "model",
+      "reported_model",
+      "input_tokens",
+      "output_tokens",
+      "audio_seconds",
+      "image_count",
+      "pdf_pages"
+    ]
+  },
   "fyralis.ingestion.observation.FirefliesTranscriptObservationPayloadV1": {
     "$defs": {
       "NotionBlockObservationV1": {

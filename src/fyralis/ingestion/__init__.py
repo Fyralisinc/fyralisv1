@@ -35,6 +35,15 @@ from fyralis.ingestion.jira import (
     SOURCE_PRIMARY_ATTRIBUTE_PREFIX_V1,
     adapt_jira_snapshot_v1,
 )
+from fyralis.ingestion.media import (
+    MediaFragment,
+    MediaInspection,
+    MediaInterpretation,
+    MediaOccurrence,
+    MediaPosition,
+    MediaUnitReading,
+    MediaUsage,
+)
 from fyralis.ingestion.native_chat import adapt_native_chat_snapshot_v1
 from fyralis.ingestion.notion import adapt_notion_document_section_v1
 from fyralis.ingestion.observation import (
@@ -186,6 +195,13 @@ __all__ = [
     "JiraSourceContainerClaimV2",
     "JiraSourceSubjectClaimV2",
     "JiraSourceUserV2",
+    "MediaFragment",
+    "MediaInspection",
+    "MediaInterpretation",
+    "MediaOccurrence",
+    "MediaPosition",
+    "MediaUnitReading",
+    "MediaUsage",
     "NoRouteCompleteV1",
     "NormalizedDeliveryV1",
     "NormalizedEnvelopeV1",

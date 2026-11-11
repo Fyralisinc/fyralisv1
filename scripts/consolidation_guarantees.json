@@ -21111,7 +21111,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -21394,7 +21395,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -21672,7 +21674,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -21955,7 +21958,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -22248,7 +22252,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -22531,7 +22536,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -22814,7 +22820,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -23093,7 +23100,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -23372,7 +23380,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -23673,7 +23682,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -23968,7 +23978,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -24252,7 +24263,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -24531,7 +24543,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -24809,7 +24822,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -25104,7 +25118,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -25382,7 +25397,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -25664,7 +25680,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -25955,7 +25972,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -26237,7 +26255,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -26526,7 +26545,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -26815,7 +26835,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -27103,7 +27124,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -27388,7 +27410,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -27667,7 +27690,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -27946,7 +27970,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -28237,7 +28262,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -28518,7 +28544,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -28794,7 +28821,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -29095,7 +29123,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -29383,7 +29412,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -29669,7 +29699,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -29957,7 +29988,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -30239,7 +30271,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -30519,7 +30552,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -30798,7 +30832,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -31108,7 +31143,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -31391,7 +31427,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -31683,7 +31720,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -31962,7 +32000,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -32244,7 +32283,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -32524,7 +32564,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",
@@ -32817,7 +32858,8 @@
             },
             {
               "path": "src/fyralis/ingestion/__init__.py",
-              "sha256": "2c4b459aca3680ed2a2dad94e3d9bdda6afa85ac117a4fa91727a318750c2479"
+              "sha256": "50147536a0b129509d6b73d9311a27d8f2f56e12a02ec218696070108f5458d9",
+              "media_reading_review": "docs/reports/multimodal-reading-core-20261111.md#preservation"
             },
             {
               "path": "tests/support/semantic_loop_scientific_learning.py",

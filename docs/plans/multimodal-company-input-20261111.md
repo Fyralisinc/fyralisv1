@@ -1,7 +1,11 @@
 # Multimodal company input implementation plan
 
-Date: 2026-11-11. Status: proposed implementation, not implemented or qualified.
+Date: 2026-11-11. Status: packet 0's native core implemented on the isolated fork;
+actual-source reading fidelity and packets 1–7 remain pending. This is not full feature readiness.
 Planning baseline: `codex/learning-from-people-20261109` at `92731dea`.
+
+Implementation fork: `codex/multimodal-ingestion-20261111` from `89c4e68b`.
+[Current changes, executed gate and next dependency](../reports/multimodal-reading-core-20261111.md).
 
 Goal: employees can answer an existing inquiry or explain work with a voice note, photo,
 PDF, caption or combination. Slack attachments enter the same Evidence and learning system.

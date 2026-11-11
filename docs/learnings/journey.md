@@ -1,5 +1,15 @@
 # Implementation journey
 
+## Current position — 2026-11-11 — Multimodal native reading core implemented
+
+The new fork `codex/multimodal-ingestion-20261111` adds one bounded reading core over existing
+raw custody and document Evidence. Native byte/HTTP/schema/writer, correction, rollback,
+entitlement and cold-replay checks pass. No paid call, production ingestion wiring, SQL migration
+or UI was added before the plan's actual-source reading gate. A finite synthetic probe is ready;
+separate spending authority and usable API credentials remain necessary. Parent sources, prior
+allowances/pauses and the known semantic failure stay preserved.
+[Requirement, executed evidence and remaining features](../reports/multimodal-reading-core-20261111.md).
+
 ## New implementation plan — 2026-11-11 — Voice photos PDFs and Slack media
 
 The proposed [multimodal input plan](../plans/multimodal-company-input-20261111.md) reuses raw
@@ -30435,3 +30445,12 @@ surfaces; every format must reach native company learning, original-media citati
 and recovery. Current/journey link the plan. Decisions, learnings and TODO remain unchanged:
 no runtime design was adopted, new reusable implementation lesson produced or human-agreed
 work deferred. [Full plan](../plans/multimodal-company-input-20261111.md).
+
+## 2026-11-11 — Implement and natively qualify the multimodal reading core
+
+Forked the clean isolated branch; added bounded source reading and strict adaptation into the
+existing document writer. The real native correction/rollback/access/replay path and source-bound
+probe controls pass. Actual reading quality remains open; the plan deliberately gates production
+persistence, workers and employee surfaces behind it. Six synthetic originals are prepared, with
+no customer data or paid contacts. Records and exact limits are in the
+[core report](../reports/multimodal-reading-core-20261111.md).

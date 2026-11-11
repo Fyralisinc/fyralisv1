@@ -15233,3 +15233,14 @@ Preserve the existing trusted host-review hold separately. Reuse exact same-sess
 for support-only acknowledgment; normal edits and recovery revalidate. Native v7 owns fresh
 requests; completed historical v6 stays exactly readable under fresh authority. No new reviewer,
 canonical schema, database or parallel knowledge store. [Requirement and proof](../reports/state-source-support-20261110.md).
+
+## 2026-11-11 — Keep media perception before existing document/company meaning
+
+Use a shared industry-neutral ingestion contract, existing immutable raw-store interface and
+existing DocumentOccurrence/normalization/writer. One explicit speech/vision backend supplies
+fallible readings; current native authors retain company meaning. Send bounded original PDFs to
+the vision-capable endpoint, which receives text and page images, instead of adding a local
+renderer/OCR subsystem now. Require every page's coverage and retain whole-image/whole-clip
+positions when no real alignment exists. No State reviewer, parallel semantic store, inference
+inside deterministic normalization, or production composition path is added before the reading
+core's actual-source gate. [Scope and evidence](../reports/multimodal-reading-core-20261111.md).

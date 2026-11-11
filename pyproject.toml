@@ -31,6 +31,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+media-ingestion = [
+  "av==19.0.2",
+  "pillow==13.0.0",
+]
 code-index = [
   "cocoindex==1.0.23",
 ]

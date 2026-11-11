@@ -1,0 +1,173 @@
+"""Reading -> real document writer -> correction -> authority -> cold receipt replay.
+
+Scripted readings establish mechanics, not autonomous source fidelity or company understanding.
+"""
+
+from datetime import timedelta
+
+import httpx2
+import pytest
+
+from fyralis.connectors import normalize_document
+from fyralis.connectors.media import media_document
+from fyralis.connectors.openai_media import OpenAIMediaReader
+from fyralis.evidence import (
+    DocumentEntitlement,
+    EntitlementCapability,
+    EvidenceLedger,
+    RevisionCapability,
+    SourceDescriptor,
+)
+from fyralis.foundation import FrozenClock, PrincipalContext, PrincipalId
+from tests.connectors.test_media_reading_core import capture, pdf, visual_reply
+
+
+def test_media_publish_correction_rollback_authority_and_cold_replay(
+    connection_factory,
+    instant,
+    postgres_database_url,
+):
+    original_bytes = pdf()
+    occurrence = capture(original_bytes)
+    clock = FrozenClock(instant)
+    ledger = EvidenceLedger(connection_factory, clock=clock)
+    ledger.register_source(
+        SourceDescriptor(
+            tenant_id=occurrence.tenant_id,
+            source_instance_id=occurrence.source_instance_id,
+            descriptor_version=1,
+            source_type="synthetic-media-reading",
+            semantic_role="fallible derived source reading",
+            authority_notes="machine interpretation; uploader is not necessarily speaker",
+            freshness_notes="original capture and interpretation dates are separate from events",
+            revision_capability=RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
+        )
+    )
+    calls = []
+
+    def send(request):
+        calls.append(request)
+        reply = visual_reply(2)
+        if len(calls) == 2:
+            text = reply["output"][0]["content"][0]["text"]
+            reply["output"][0]["content"][0]["text"] = text.replace("12 tonnes", "17 tonnes")
+        return httpx2.Response(200, json=reply)
+
+    reader = OpenAIMediaReader(
+        api_key="fake", client=httpx2.Client(transport=httpx2.MockTransport(send))
+    )
+    first_reading = reader.read(occurrence, original_bytes)
+    first_doc = media_document(occurrence, first_reading, revision_order=1)
+    first = ledger.append_document_revision(normalize_document(first_doc), "media:first")
+    maya = PrincipalContext(
+        tenant_id=occurrence.tenant_id,
+        principal_id=PrincipalId("maya"),
+        compartments=frozenset(),
+        policy_version=1,
+    )
+    assert len(first.inserted_evidence) >= 2
+    assert {
+        s.source_locator.rsplit("#", 1)[-1] for s in normalize_document(first_doc).sections
+    } == {
+        "page=1",
+        "page=2",
+    }
+    for item in first.inserted_evidence:
+        assert ledger.get(occurrence.tenant_id, item.evidence_id, maya) is not None
+    # A new interpretation version changes supported text without overwriting original bytes.
+    second_reading = reader.read(occurrence, original_bytes)
+    second_doc = media_document(
+        occurrence,
+        second_reading,
+        revision_order=2,
+        predecessor_revision_key=first_doc.revision_key,
+    )
+    prior = ledger.prior_document_sections(
+        occurrence.tenant_id,
+        occurrence.source_instance_id,
+        first_doc.document_key,
+        first_doc.revision_key,
+    )
+    normalized = normalize_document(second_doc, prior_sections=prior)
+
+    class Crash:
+        def hit(self, point):
+            if point == "after_document_head_update":
+                raise RuntimeError("synthetic crash before commit")
+
+    failing = EvidenceLedger(connection_factory, clock=clock, fault_injector=Crash())
+    with pytest.raises(RuntimeError, match="synthetic crash"):
+        failing.append_document_revision(normalized, "media:corrected")
+    manifest = ledger.document_manifest(
+        occurrence.tenant_id, occurrence.source_instance_id, first_doc.document_key, maya
+    )
+    assert manifest.revision_key == first_doc.revision_key
+    second = ledger.append_document_revision(normalized, "media:corrected")
+    assert second.changed_sections > 0
+    assert second.route_event_id is not None
+    assert occurrence.inspection.content_digest == second_doc.raw_content_digest
+    assert any("17 tonnes" in e.candidate.content for e in second.inserted_evidence)
+    assert all("12 tonnes" not in e.candidate.content for e in second.inserted_evidence)
+    # Withdrawal/restoration applies to the actual typed Evidence reader, including old IDs.
+    revoked = DocumentEntitlement(
+        capability=EntitlementCapability.FINE_GRAINED,
+        allowed_principal_ids=(),
+        observed_at=occurrence.captured_at + timedelta(seconds=1),
+    )
+    ledger.append_document_entitlement(
+        occurrence.tenant_id,
+        occurrence.source_instance_id,
+        first_doc.document_key,
+        revoked,
+        "media:revoke",
+    )
+    for item in (*first.inserted_evidence, *second.inserted_evidence):
+        assert ledger.get(occurrence.tenant_id, item.evidence_id, maya) is None
+    restored = DocumentEntitlement.model_validate(
+        {
+            **occurrence.entitlement.model_dump(),
+            "observed_at": occurrence.captured_at + timedelta(seconds=2),
+        }
+    )
+    ledger.append_document_entitlement(
+        occurrence.tenant_id,
+        occurrence.source_instance_id,
+        first_doc.document_key,
+        restored,
+        "media:restore",
+    )
+    before = None
+    with connection_factory() as connection:
+        before = connection.execute(
+            "SELECT count(*) FROM evidence.document_route_outbox"
+        ).fetchone()
+    cold = EvidenceLedger(connection_factory, clock=clock)
+    # Stored interpretation can be deserialized, normalized and replayed with no model.
+    from fyralis.ingestion import MediaInterpretation
+
+    saved = MediaInterpretation.model_validate_json(second_reading.model_dump_json())
+    replay_doc = media_document(
+        occurrence, saved, revision_order=2, predecessor_revision_key=first_doc.revision_key
+    )
+    assert (
+        cold.append_document_revision(
+            normalize_document(replay_doc, prior_sections=prior), "media:corrected"
+        )
+        == second
+    )
+    assert len(calls) == 2
+    manifest = cold.document_manifest(
+        occurrence.tenant_id, occurrence.source_instance_id, first_doc.document_key, maya
+    )
+    assert manifest.revision_key == second_doc.revision_key
+    with connection_factory() as connection:
+        assert (
+            connection.execute("SELECT count(*) FROM evidence.document_route_outbox").fetchone()
+            == before
+        )
+    for item in second.inserted_evidence:
+        assert cold.get(occurrence.tenant_id, item.evidence_id, maya) is not None
+        citation = cold.document_citation(
+            occurrence.tenant_id, item.evidence_id, catalog_version=second.catalog_version
+        )
+        assert citation is not None
