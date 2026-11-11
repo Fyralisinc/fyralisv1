@@ -1,0 +1,125 @@
+{
+  "tenant_id": "synthetic-media-reading",
+  "source_instance_id": "synthetic-media",
+  "document_key": "media/scanned-bill.pdf",
+  "revision_key": "interpretation:6418e766e49cfe0636053ee7d44befdbc58810fe87628a69ad61a6df965771e2",
+  "predecessor_revision_key": null,
+  "revision_order": 1,
+  "title": "scanned-bill.pdf",
+  "source_locator": "fyralis://synthetic-media/scanned-bill.pdf",
+  "mime_type": "application/pdf",
+  "source_created_at": null,
+  "source_updated_at": null,
+  "author_locator": null,
+  "access": {
+    "tenant_id": "synthetic-media-reading",
+    "required_compartments": []
+  },
+  "entitlement": {
+    "capability": "fine_grained",
+    "tenant_visible": false,
+    "allowed_principal_ids": [
+      "synthetic-reader"
+    ],
+    "allowed_group_ids": [],
+    "source_acl_version": null,
+    "observed_at": "2026-11-11T23:31:46.924353Z"
+  },
+  "is_deleted": false,
+  "is_complete": true,
+  "raw_content_digest": "3535f0dbeb709cdb30e44b61a2ca29be1804cfcc6487b9643503e2be0796ed61",
+  "blocks": [
+    {
+      "kind": "heading",
+      "text": "Machine-derived media: page 1",
+      "native_block_id": "media:unit:1:heading",
+      "parent_native_block_id": null,
+      "heading_level": 1,
+      "source_locator": "fyralis://synthetic-media/scanned-bill.pdf#page=1",
+      "attributes": []
+    },
+    {
+      "kind": "callout",
+      "text": "Machine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope.\nSource unit: page 1; coverage: complete.\nLimitations: The delivery dates show no year. The document does not state that payment, receipt, or approval occurred.",
+      "native_block_id": "media:unit:1:coverage",
+      "parent_native_block_id": null,
+      "heading_level": null,
+      "source_locator": "fyralis://synthetic-media/scanned-bill.pdf#page=1",
+      "attributes": []
+    },
+    {
+      "kind": "paragraph",
+      "text": "Derived text:\nSYNTHETIC BILL - Quarry Materials\nBill B-017    2026-11-08",
+      "native_block_id": "media:unit:1:fragment:1",
+      "parent_native_block_id": null,
+      "heading_level": null,
+      "source_locator": "fyralis://synthetic-media/scanned-bill.pdf#page=1",
+      "attributes": []
+    },
+    {
+      "kind": "table",
+      "text": "Derived table:\nItem | Quantity | Rate | Amount\nLimestone | 17 tonnes | USD 40 | USD 680\nFreight | 1 trip | USD 90 | USD 90\nTotal | | | USD 770",
+      "native_block_id": "media:unit:1:fragment:2",
+      "parent_native_block_id": null,
+      "heading_level": null,
+      "source_locator": "fyralis://synthetic-media/scanned-bill.pdf#page=1",
+      "attributes": []
+    },
+    {
+      "kind": "paragraph",
+      "text": "Derived text:\nPayment status: not stated\nReceive approval separately",
+      "native_block_id": "media:unit:1:fragment:3",
+      "parent_native_block_id": null,
+      "heading_level": null,
+      "source_locator": "fyralis://synthetic-media/scanned-bill.pdf#page=1",
+      "attributes": []
+    },
+    {
+      "kind": "paragraph",
+      "text": "Derived observation:\nDelivery date: \u201c12 Nov\u201d is crossed out, with an arrow pointing to \u201c14 Nov\u201d.",
+      "native_block_id": "media:unit:1:fragment:4",
+      "parent_native_block_id": null,
+      "heading_level": null,
+      "source_locator": "fyralis://synthetic-media/scanned-bill.pdf#page=1",
+      "attributes": []
+    }
+  ],
+  "attributes": [
+    [
+      "media_occurrence_digest",
+      "0f6cc3b54d43867bd8ffff679168212a5c08274f05fef269e2518cfce6089bcd"
+    ],
+    [
+      "media_original_digest",
+      "3535f0dbeb709cdb30e44b61a2ca29be1804cfcc6487b9643503e2be0796ed61"
+    ],
+    [
+      "media_source_revision",
+      "3535f0dbeb709cdb30e44b61a2ca29be1804cfcc6487b9643503e2be0796ed61"
+    ],
+    [
+      "media_interpretation_digest",
+      "6418e766e49cfe0636053ee7d44befdbc58810fe87628a69ad61a6df965771e2"
+    ],
+    [
+      "media_profile_digest",
+      "433f701b2c4c40f54c8645f0bdae10e362f6e506a2f5e656c42006e7bf6fcc76"
+    ],
+    [
+      "media_processor",
+      "codex-cli-media-v1"
+    ],
+    [
+      "media_provenance",
+      "machine-derived; not human-authored text or independent witness"
+    ],
+    [
+      "media_original_locator",
+      "fyralis://synthetic-media/scanned-bill.pdf"
+    ],
+    [
+      "media_uploader_locator",
+      "synthetic-uploader:unknown-speaker"
+    ]
+  ]
+}

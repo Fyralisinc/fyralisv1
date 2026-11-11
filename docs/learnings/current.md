@@ -1,5 +1,19 @@
 # Current implementation context
 
+## Current position — 2026-11-11 — CLI reads images/scanned PDF; voice needs transcription
+
+The bounded fresh study yields useful synthetic bill-photo, visual-image and image-only PDF
+readings. Both voice notes return unreadable: the selected CLI model advertises text/image only.
+Five turns report 105,778 input tokens; the final report crosses the 100k stop threshold, blocking
+the mixed PDF. The study stays within six contacts and ten minutes; all current-study usage is
+known and ledgers closed. The earlier interrupted contact remains separately unknown/closed.
+The runner records unreadable/unsupported negatives without admission and continues independent
+supported cases. The one-off handoff subtracted prior contacts/tokens/time and is now retired,
+with its source/proof/receipts preserved. A new native model-catalog preflight blocks
+unsupported audio before any model turn; fresh native checks pass. Full source fidelity, voice
+transcription and higher ingestion/inquiry/Slack/UI wiring remain open. No API key is required.
+[Actual readings, source comparison, bounds and next choice](../reports/multimodal-cli-live-20261111.md).
+
 ## Current position — 2026-11-11 — Media uses the existing CLI login
 
 The API media adapter/key requirement is removed on `codex/multimodal-ingestion-20261111`.

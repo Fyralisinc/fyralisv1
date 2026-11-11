@@ -1,0 +1,63 @@
+{
+  "schema_version": "media-cli-source-comparison-v1",
+  "method": "Assistant comparison with pre-authored synthetic fixture expectations and visible original images; not an independent employee evaluation",
+  "model_inputs": "Original files/pages plus generic reading instructions/schema; no captions or expectation file",
+  "expectation_sha256": "a6d45b9b17edb8d05ec07a6a5ff25a1aaba4e43bd2ae909e366059578d1ad964",
+  "cases": {
+    "plant-voice.wav": {
+      "useful_reading": false,
+      "reason": "CLI/model returned unreadable; no facts extracted or document admitted"
+    },
+    "digital-noisy-voice.wav": {
+      "useful_reading": false,
+      "reason": "Same missing audio capability; not a measured noise-recognition failure"
+    },
+    "bill-photo.png": {
+      "useful_reading": true,
+      "supported_details": [
+        "B-017, 2026-11-08",
+        "limestone 17 tonnes, USD40 rate, USD680 amount",
+        "freight 1 trip, USD90",
+        "total USD770",
+        "12 Nov visibly crossed out; replacement14 Nov",
+        "payment not stated; approval separate"
+      ],
+      "good_limits": [
+        "delivery year not supplied beside correction",
+        "rate per-unit basis not explicitly printed"
+      ],
+      "unsupported_claims_observed": []
+    },
+    "visual-observation.png": {
+      "useful_reading": true,
+      "supported_details": [
+        "red rectangle inside black outlined rectangle",
+        "separate black line below",
+        "no text/table"
+      ],
+      "unsupported_claims_observed": []
+    },
+    "scanned-bill.pdf": {
+      "useful_reading": true,
+      "supported_details": [
+        "same bill facts from image-only PDF",
+        "page1 position",
+        "crossed-out date",
+        "no invented receipt/payment/approval"
+      ],
+      "unsupported_claims_observed": []
+    },
+    "mixed-bill.pdf": {
+      "useful_reading": null,
+      "reason": "Not dispatched after reported-input threshold was crossed"
+    }
+  },
+  "verdict": "Useful image/scanned-PDF reading; required voice capability fails; full media core gate not passed",
+  "not_qualified": [
+    "mixed PDF live fidelity",
+    "real plant noise/languages",
+    "physical phones",
+    "native company understanding/inquiry/Ask for these media",
+    "production operations"
+  ]
+}

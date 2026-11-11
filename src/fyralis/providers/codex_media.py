@@ -33,6 +33,29 @@ class CliMediaResult:
     output_tokens: int | None
 
 
+class CodexMediaUnsupportedInput(CodexCliProtocolError):
+    """CLI input syntax is not proof that the selected model can consume the file."""
+
+
+def require_model_modalities(
+    catalog: dict[str, Any], model: str, files: tuple[tuple[str, Path], ...]
+) -> None:
+    selected = next((row for row in catalog.get("data", []) if row.get("model") == model), None)
+    if selected is None:
+        raise CodexMediaUnsupportedInput(
+            "Selected CLI model is not advertised in the model catalog"
+        )
+    required = {"audio" if kind == "localAudio" else "image" for kind, _ in files}
+    supported = set(selected.get("inputModalities", ["text", "image"]))
+    if not required <= supported:
+        missing = ", ".join(sorted(required - supported))
+        raise CodexMediaUnsupportedInput(
+            "Selected CLI model cannot consume "
+            + missing
+            + "; transcription/preparation is required"
+        )
+
+
 def media_turn_input(prompt: str, files: tuple[tuple[str, Path], ...]) -> list[dict[str, str]]:
     if not 1 <= len(files) <= 8:
         raise ValueError("media turn requires 1 to 8 original/page inputs")
@@ -212,6 +235,8 @@ class CodexMediaTransport:
                     },
                 )
                 send({"method": "initialized", "params": {}})
+                catalog = request(4, "model/list", {"limit": 100, "includeHidden": True})
+                require_model_modalities(catalog, config.model, files)
                 thread = request(
                     2,
                     "thread/start",

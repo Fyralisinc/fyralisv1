@@ -15254,3 +15254,21 @@ pages locally. Keep company author exec unchanged. Delete the API adapter/key re
 its active imports instead of maintaining a fallback. Contracts, custody and document writers
 remain unchanged. Native protocol support is not source-fidelity qualification.
 [Implementation and actual proof](../reports/multimodal-cli-20261111.md).
+
+## 2026-11-11 — Admit media against model capabilities, not file-input syntax
+
+Require the CLI catalog's supported input modalities before thread/turn dispatch. A localAudio
+field in its protocol is not proof that the selected model can hear the attachment. Preserve
+model selection and return an actionable transcription requirement; never silently switch to
+an API or infer a transcript. Qualification records an unreadable source as a negative outcome.
+A narrow known-negative handoff can use only independent sources within the same authorized
+contacts/deadline/token remainder, with original ledgers immutable; unknown/human-stopped work
+stays held. [Executed native and model evidence](../reports/multimodal-cli-live-20261111.md).
+
+## 2026-11-11 — Retire the one-off study handoff after final closeout
+
+The completed media study is the cleanup gate for its known-negative remainder adapter. Retain
+its exact harness/tests, source-bound proof and immutable parent/child receipts as historical
+evidence; remove the active continuation helper and CLI option. Future probes start fresh and
+handle unreadable/unsupported independent sources explicitly. No generalized continuation or
+compatibility subsystem is needed. [Accounting and cleanup](../reports/multimodal-cli-live-20261111.md).

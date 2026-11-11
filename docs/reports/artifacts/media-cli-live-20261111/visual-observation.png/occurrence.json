@@ -1,0 +1,36 @@
+{
+  "tenant_id": "synthetic-media-reading",
+  "source_instance_id": "synthetic-media",
+  "media_key": "visual-observation.png",
+  "source_revision": "d205d75ab5928be5963a3d90ff6d0a791d57de2b30bc2623c83153ef565c2ca7",
+  "title": "visual-observation.png",
+  "source_locator": "fyralis://synthetic-media/visual-observation.png",
+  "uploader_locator": "synthetic-uploader:unknown-speaker",
+  "parent_locator": null,
+  "captured_at": "2026-11-11T23:31:41.065762Z",
+  "source_created_at": null,
+  "access": {
+    "tenant_id": "synthetic-media-reading",
+    "required_compartments": []
+  },
+  "entitlement": {
+    "capability": "fine_grained",
+    "tenant_visible": false,
+    "allowed_principal_ids": [
+      "synthetic-reader"
+    ],
+    "allowed_group_ids": [],
+    "source_acl_version": null,
+    "observed_at": "2026-11-11T23:31:41.065762Z"
+  },
+  "raw_object_key": "raw/v3/555bd6797e0a24bdee539fbac1c66c050d8b3d91f653bfc3cc942435910216ac",
+  "inspection": {
+    "kind": "image",
+    "mime_type": "image/png",
+    "extension": "png",
+    "content_digest": "d205d75ab5928be5963a3d90ff6d0a791d57de2b30bc2623c83153ef565c2ca7",
+    "content_length": 3784,
+    "unit_count": 1,
+    "audio_seconds": null
+  }
+}

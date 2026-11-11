@@ -222,3 +222,69 @@ def test_probe_saves_outputs_closes_allowance_and_never_reopens(tmp_path, monkey
     with pytest.raises(FileExistsError):
         probe.run(directory, proof, output, authorize_live=True)
     assert len(calls) == previous
+
+
+def test_unreadable_source_is_a_negative_result_without_admission_or_study_abort(
+    tmp_path, monkeypatch
+):
+    directory = fixtures(tmp_path / "fixtures")
+    proof = tmp_path / "proof"
+    proof.write_text("proof")
+    monkeypatch.setattr(probe, "require_proof", lambda _: None)
+
+    def factory(**kwargs):
+        kwargs["transport"] = FakeMediaTransport(
+            lambda request: {
+                "units": [
+                    {
+                        "unit": n,
+                        "coverage": "unreadable",
+                        "limitations": ["source unavailable"],
+                        "fragments": [],
+                    }
+                    for n in range(1, len(request["files"]) + 1)
+                ]
+            }
+        )
+        return CliMediaReader(**kwargs)
+
+    monkeypatch.setattr(probe, "CliMediaReader", factory)
+    output = tmp_path / "run"
+    result = probe.run(directory, proof, output, authorize_live=True)
+    assert len(result["calls"]) == 6
+    assert all(c["state"] == "unreadable" for c in result["calls"])
+    assert not list(output.glob("*/document.json"))
+
+
+def test_unsupported_audio_is_held_and_supported_visual_sources_complete(tmp_path, monkeypatch):
+    from fyralis.providers.codex_media import CodexMediaUnsupportedInput
+
+    directory = fixtures(tmp_path / "fixtures")
+    proof = tmp_path / "proof"
+    proof.write_text("proof")
+    monkeypatch.setattr(probe, "require_proof", lambda _: None)
+
+    def reply(request):
+        if request["files"][0][0] == "localAudio":
+            raise CodexMediaUnsupportedInput("audio requires transcription")
+        return visual_reply(len(request["files"]))
+
+    def factory(**kwargs):
+        kwargs["transport"] = FakeMediaTransport(reply)
+        return CliMediaReader(**kwargs)
+
+    monkeypatch.setattr(probe, "CliMediaReader", factory)
+    output = tmp_path / "run"
+    result = probe.run(directory, proof, output, authorize_live=True)
+    assert [c["state"] for c in result["calls"]] == [
+        "unsupported_before_dispatch",
+        "unsupported_before_dispatch",
+        "completed",
+        "completed",
+        "completed",
+        "completed",
+    ]
+    assert all(c["model_turns_started"] == 0 for c in result["calls"][:2])
+    assert len(list(output.glob("*/document.json"))) == 4
+    close = json.loads((output / "allowance-closeout.json").read_text())
+    assert close["closed"] and close["reported_input_tokens"] == 492

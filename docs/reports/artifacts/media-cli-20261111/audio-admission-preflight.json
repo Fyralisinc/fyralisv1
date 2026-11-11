@@ -1,0 +1,17 @@
+{
+  "schema_version": "media-cli-modality-preflight-v1",
+  "status": "audio_held_before_dispatch",
+  "model": "gpt-6-sol",
+  "input_modalities": [
+    "text",
+    "image"
+  ],
+  "sent_methods": [
+    "initialize",
+    "initialized",
+    "model/list"
+  ],
+  "model_turns_started": 0,
+  "reason": "Selected CLI model cannot consume audio; transcription/preparation is required",
+  "native_proof_sha256": "fb29e1ddcc4c6fd982e049609f99fb8cbf47c7fede08d8f4ed90271a69920156"
+}

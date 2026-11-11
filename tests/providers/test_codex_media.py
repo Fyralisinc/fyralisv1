@@ -26,6 +26,10 @@ for line in sys.stdin:
  method=value['method']; ordinal=value.get('id')
  if method=='initialize':
   emit({{'id':ordinal,'result':{{'userAgent':'synthetic'}}}})
+ elif method=='model/list':
+  emit({{'id':ordinal,'result':{{'data':[{{'model':'gpt-6-sol',
+   'inputModalities':(
+    ['text','image'] if fault=='unsupported_audio' else ['text','image','audio'])}}]}}}})
  elif method=='thread/start':
   p=value['params']
   assert p['ephemeral'] and p['approvalPolicy']=='never'
@@ -95,7 +99,9 @@ def test_integration_overrides_disable_nested_sources_without_copying_secrets(tm
     assert tomllib.loads("config=" + inline_toml(settings))["config"] == settings
 
 
-@pytest.mark.parametrize("fault", [None, "policy", "eof", "tool", "foreign", "mcp"])
+@pytest.mark.parametrize(
+    "fault", [None, "policy", "eof", "tool", "foreign", "mcp", "unsupported_audio"]
+)
 def test_cli_stdio_success_and_protocol_failures(tmp_path, monkeypatch, fault):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     source = tmp_path / "source.wav"
@@ -133,6 +139,6 @@ def test_cli_stdio_success_and_protocol_failures(tmp_path, monkeypatch, fault):
     assert len(receipts) == 1
     events = json.loads(receipts[0])["events"]
     assert events
-    if fault in {"policy", "mcp"}:
+    if fault in {"policy", "mcp", "unsupported_audio"}:
         assert not any(x.get("method") == "turn/completed" for x in events)
         assert not any(x.get("method") == "turn/start" for x in json.loads(receipts[0])["requests"])

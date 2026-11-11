@@ -16,6 +16,7 @@ from fyralis.connectors.runtime.fakes import InMemoryRawObjectStore
 from fyralis.evidence import DocumentEntitlement, EntitlementCapability
 from fyralis.foundation import AccessLabel, SourceInstanceId, TenantId
 from fyralis.providers import CodexCliConfig, CodexMediaTransport
+from fyralis.providers.codex_media import CodexMediaUnsupportedInput
 from scripts.qualify_media_reading import require_proof
 
 LIMITS = {
@@ -89,28 +90,42 @@ def save(path: Path, value: dict) -> None:
         os.fsync(stream.fileno())
 
 
-def run(directory: Path, proof: Path, output: Path, *, authorize_live: bool) -> dict:
+def run(
+    directory: Path,
+    proof: Path,
+    output: Path,
+    *,
+    authorize_live: bool,
+) -> dict:
     frozen = plan(directory, proof)  # Before credentials, allowance creation or HTTP client.
     if not authorize_live:
         raise PermissionError("fresh explicit authority required for this six-contact study")
     sources = freeze_inputs(directory)
+    limits = LIMITS
     output.mkdir(parents=True, exist_ok=False, mode=0o700)
-    save(output / "authority.json", {"explicit_cli_authority": True, **frozen})
+    save(
+        output / "authority.json",
+        {
+            "explicit_cli_authority": True,
+            **frozen,
+            "limits": limits,
+        },
+    )
     started, calls, tokens = time.monotonic(), [], 0
 
     def deadline(signum, frame):
         raise TimeoutError("study deadline; no automatic retry")
 
     old_handler = signal.signal(signal.SIGALRM, deadline)
-    signal.setitimer(signal.ITIMER_REAL, LIMITS["wall_seconds"])
+    signal.setitimer(signal.ITIMER_REAL, limits["wall_seconds"])
     try:
         for ordinal, (name, data) in enumerate(sources, start=1):
             require_proof(proof)
-            remaining = LIMITS["wall_seconds"] - (time.monotonic() - started)
+            remaining = limits["wall_seconds"] - (time.monotonic() - started)
             if (
                 remaining <= 0
-                or ordinal > LIMITS["contacts"]
-                or tokens >= LIMITS["reported_input_tokens_threshold"]
+                or ordinal > limits["contacts"]
+                or tokens >= limits["reported_input_tokens_threshold"]
             ):
                 raise PermissionError("study limit reached before next contact")
             attempt = output / f"{ordinal:02d}-{name}"
@@ -165,10 +180,17 @@ def run(directory: Path, proof: Path, output: Path, *, authorize_live: bool) -> 
                     tokens += result.usage.input_tokens
                     usage_counted = True
                 save(attempt / "interpretation.json", result.model_dump(mode="json"))
-                document = media_document(occurrence, result, revision_order=1)
-                save(attempt / "document.json", document.model_dump(mode="json"))
                 if result.usage.input_tokens is None:
                     raise MediaReadError("CLI token usage unknown; no next contact")
+                if any(u.fragments for u in result.units):
+                    document = media_document(occurrence, result, revision_order=1)
+                    save(attempt / "document.json", document.model_dump(mode="json"))
+                else:
+                    contact["state"] = "unreadable"
+            except CodexMediaUnsupportedInput as error:
+                contact.update(
+                    state="unsupported_before_dispatch", model_turns_started=0, reason=str(error)
+                )
             except BaseException as error:
                 contact.update(state="failed_no_retry", error=type(error).__name__)
                 if isinstance(error, MediaReadError) and error.usage is not None:
@@ -188,7 +210,7 @@ def run(directory: Path, proof: Path, output: Path, *, authorize_live: bool) -> 
             {
                 "closed": True,
                 "contacts_used": len(calls),
-                "unused_contacts_retired": LIMITS["contacts"] - len(calls),
+                "unused_contacts_retired": limits["contacts"] - len(calls),
                 "calls": calls,
                 "reported_input_tokens": tokens,
                 "elapsed_seconds": time.monotonic() - started,
@@ -211,7 +233,12 @@ def main() -> int:
         return 0
     if args.output is None:
         parser.error("live execution requires a fresh --output directory")
-    run(args.fixtures, args.native_proof, args.output, authorize_live=True)
+    run(
+        args.fixtures,
+        args.native_proof,
+        args.output,
+        authorize_live=True,
+    )
     return 0
 
 

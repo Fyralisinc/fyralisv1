@@ -13927,3 +13927,14 @@ clear inherited entries: disable configured MCP/plugin names without copying sec
 unexpected startup, and verify real session setup before another paid turn. Preserve unreported
 usage as unknown, not zero, and keep the stopped allowance closed.
 [Failure, regressions and model-free native preflight](../reports/multimodal-cli-20261111.md).
+
+## 2026-11-11 — A valid media interpretation can truthfully contain no readable content
+
+The real CLI accepts localAudio syntax but gpt-6-sol advertises only text/image and returns
+unreadable recordings. Contract-valid empty fragments must remain visible as a failed reading,
+not become company Evidence or abort all independent qualification cases. Test that successful
+negative-result handling, while retaining terminal/usage/current-budget checks for any handoff.
+Use actual model-modality metadata before spending; verify positive file-to-reading fidelity
+separately. Image/scanned-PDF success does not qualify voice, mixed PDFs or company understanding.
+Reported usage can cross a stop threshold at completion: record the overshoot and stop the next
+dispatch instead of claiming a hard token ceiling. [Actual study](../reports/multimodal-cli-live-20261111.md).

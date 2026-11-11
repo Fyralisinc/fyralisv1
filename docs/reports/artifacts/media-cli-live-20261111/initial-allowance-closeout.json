@@ -1,0 +1,28 @@
+{
+  "closed": true,
+  "contacts_used": 1,
+  "unused_contacts_retired": 5,
+  "calls": [
+    {
+      "ordinal": 1,
+      "name": "plant-voice.wav",
+      "state": "failed_no_retry",
+      "usage": {
+        "request_id": "01a1cced-670d-7f03-a5f8-13181e337217",
+        "model": "gpt-6-sol",
+        "reported_model": "gpt-6-sol",
+        "input_tokens": 25729,
+        "output_tokens": 135,
+        "audio_seconds": 14.53868750000001,
+        "image_count": 0,
+        "pdf_pages": 0
+      },
+      "error": "ValueError"
+    }
+  ],
+  "reported_input_tokens": 25729,
+  "elapsed_seconds": 6.830898167099804,
+  "missing_token_usage_is_zero": false,
+  "old_allowances_and_pauses": "untouched",
+  "company_loop_executed": false
+}

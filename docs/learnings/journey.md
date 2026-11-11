@@ -1,5 +1,15 @@
 # Implementation journey
 
+## Current position — 2026-11-11 — Bounded CLI source reading gives a mixed result
+
+Real models read bill/photo geometry and scanned-PDF pixels usefully, preserving units,
+qualifications and page citation. Recordings are unavailable to the selected text/image model.
+The completed negative source result now permits only independent remaining cases within the
+original envelope; unknown outcomes/human stops remain blocked. Five turns/105,778 reported
+input tokens close the study at the threshold stop before mixed PDF. Current native gates and
+actual model-free modality admission pass; voice/higher company learning remains open.
+[Originals, accounting and exact limitations](../reports/multimodal-cli-live-20261111.md).
+
 ## Current position — 2026-11-11 — CLI media replaces the API adapter
 
 The media fork now reuses existing CLI authentication/model settings, with native audio/image
@@ -30472,3 +30482,19 @@ misclassification and merged integration config. Retained the original closed/un
 bundle, fixed both boundaries and passed focused native gates plus a real zero-model-turn
 configuration preflight. No additional model dispatch, budget reset or pause change occurred.
 [Receipts, remaining source-fidelity gate and lifecycle inventory](../reports/multimodal-cli-20261111.md).
+
+## 2026-11-11 — Run the authorized CLI media probe and close at the threshold
+
+Five fresh turns produce three useful visual/scanned-PDF readings and two honest unreadable
+audio results. The last usage report crosses 100k at105,778; the next source is held and all
+current-study usage is settled. A source-bound correction records unreadable negatives without
+admission and permits only independent remainder cases under reduced original bounds. Later
+model-catalog admission blocks unsupported audio without a paid turn. No company State/inquiry
+or production claim follows. [Source comparison and exact accounting](../reports/multimodal-cli-live-20261111.md).
+
+## 2026-11-11 — Close the study-specific handoff lifecycle
+
+After final accounting, archived the exact temporary harness/tests and removed their active
+continuation path. Fresh-run negative-result handling, unsupported-modality admission and
+positive visual-source continuation pass the final native gate. All original study receipts
+remain intact; no additional model dispatch occurred.

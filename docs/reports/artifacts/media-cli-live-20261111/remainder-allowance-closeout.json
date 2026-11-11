@@ -1,0 +1,72 @@
+{
+  "closed": true,
+  "contacts_used": 4,
+  "unused_contacts_retired": 1,
+  "calls": [
+    {
+      "ordinal": 1,
+      "name": "digital-noisy-voice.wav",
+      "state": "unreadable",
+      "usage": {
+        "request_id": "01a1ccf3-9f16-7532-9c76-3ae4348c2c9b",
+        "model": "gpt-6-sol",
+        "reported_model": "gpt-6-sol",
+        "input_tokens": 38304,
+        "output_tokens": 214,
+        "audio_seconds": 9.856062500000007,
+        "image_count": 0,
+        "pdf_pages": 0
+      }
+    },
+    {
+      "ordinal": 2,
+      "name": "bill-photo.png",
+      "state": "completed",
+      "usage": {
+        "request_id": "01a1ccf3-cae4-7a71-aeba-e0eb0eb9d44a",
+        "model": "gpt-6-sol",
+        "reported_model": "gpt-6-sol",
+        "input_tokens": 14320,
+        "output_tokens": 353,
+        "audio_seconds": 0.0,
+        "image_count": 1,
+        "pdf_pages": 0
+      }
+    },
+    {
+      "ordinal": 3,
+      "name": "visual-observation.png",
+      "state": "completed",
+      "usage": {
+        "request_id": "01a1ccf3-f201-7a01-b046-153178509ca5",
+        "model": "gpt-6-sol",
+        "reported_model": "gpt-6-sol",
+        "input_tokens": 13285,
+        "output_tokens": 137,
+        "audio_seconds": 0.0,
+        "image_count": 1,
+        "pdf_pages": 0
+      }
+    },
+    {
+      "ordinal": 4,
+      "name": "scanned-bill.pdf",
+      "state": "completed",
+      "usage": {
+        "request_id": "01a1ccf4-09e8-75e3-8472-2d68c578e4dc",
+        "model": "gpt-6-sol",
+        "reported_model": "gpt-6-sol",
+        "input_tokens": 14140,
+        "output_tokens": 270,
+        "audio_seconds": 0.0,
+        "image_count": 0,
+        "pdf_pages": 1
+      }
+    }
+  ],
+  "reported_input_tokens": 80049,
+  "elapsed_seconds": 36.84746904205531,
+  "missing_token_usage_is_zero": false,
+  "old_allowances_and_pauses": "untouched",
+  "company_loop_executed": false
+}

@@ -10,6 +10,11 @@ The user selected CLI; the API adapter is removed. The shared CLI media path and
 rendering pass native checks and a model-free CLI setup preflight. One live attempt stopped on
 a now-fixed lifecycle-event bug with unreported usage. Actual source fidelity remains open.
 [Current CLI implementation, proof and remaining gate](../reports/multimodal-cli-20261111.md).
+The bounded real-model study now proves useful synthetic image/scanned-PDF readings, while
+recorded speech is unavailable to the selected text/image model. Mixed-PDF live fidelity was
+not reached before the reported-token stop. Native modality admission now holds unsupported
+audio before dispatch. Voice needs a supported transcription stage; packet 0's complete gate
+remains open. [Actual results and bounds](../reports/multimodal-cli-live-20261111.md).
 
 Goal: employees can answer an existing inquiry or explain work with a voice note, photo,
 PDF, caption or combination. Slack attachments enter the same Evidence and learning system.
