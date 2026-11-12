@@ -15348,3 +15348,13 @@ existing last_effect_run and principal; stale replay cannot cancel newer contact
 and repetition accounting for previously open superseded rows using their existing revision.
 These fields compel an authored judgment but do not certify its quality.
 [Implementation and proof boundaries](../reports/human-question-value-20261112.md).
+
+
+## 2026-11-12 — Standard unit meaning is separate from source verification
+
+Use the existing shared prompts and support assessment to recognize explicit metric-unit aliases;
+do not add a unit engine or demand company evidence for the definition of tonne. Preserve exact
+source rendering/attribution and uncertainty about reported quantities; bare “tons” still needs a
+source definition when material. Update current prompt/author pins while retaining completed v9
+reads and holding unfinished v9 authoring. No original/receipt backfill or allowance change.
+[Minimal implementation and focused proof](../reports/unit-equivalence-20261112.md).

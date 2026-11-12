@@ -1,5 +1,15 @@
 # Implementation journey
 
+## Current position — 2026-11-12 — Explicit metric-unit aliases no longer require clarification
+
+Shared source/State/Learning/inquiry/Ask guidance and native support assessment now recognize
+“tonnes”, “metric tonnes” and “metric tons” as the same unit while retaining uncertainty about
+reported quantities and genuinely ambiguous bare “tons”. Current prompt/author versions advance;
+completed v9 reads remain authorized and unfinished v9 work stays held. Fifty focused rendered,
+correction/publication/replay checks pass with stable sources. Two wider baseline failures remain
+separately documented. No unit subsystem, data repair, UI or paid call was added. Fresh autonomous
+model behavior remains unqualified; old dispatch proofs are stale. [Change and executed evidence](../reports/unit-equivalence-20261112.md).
+
 ## Current position — 2026-11-12 — Real models select contact and learn from the reply
 
 The bounded known-State study issued no R-41 follow-up, asked a useful release question, elicited
@@ -30679,3 +30689,12 @@ reply learning → cited Ask → cold replay. Both inquiries avoid further conta
 gains a bounded partner-test-window explanation. Six model review criteria pass, while our own
 inspection records a separate unit-equivalence error it missed. All usage settles and owned copies
 retire. Runtime unchanged; [evidence and qualification limits](../reports/human-question-value-live-20261112.md).
+
+
+## 2026-11-12 — Clarify known metric aliases, preserve real uncertainty
+
+Reproduced the missing positive unit rule in a rendered native prompt, then updated shared
+guidance/source assessment and current version pins. Fifty focused cases pass through explicit
+correction, typed finalization, source confirmation, native publication and cold/historical recovery.
+Preserved unrelated baseline failures and old model receipts; no new paid execution.
+[Requirement, affected paths and remaining gaps](../reports/unit-equivalence-20261112.md).

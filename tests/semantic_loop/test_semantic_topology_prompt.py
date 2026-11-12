@@ -36,11 +36,11 @@ def test_source_date_search_guidance_compiles_to_publication_time_without_event_
 
 
 def test_prompt_versions_and_shared_result_first_contract() -> None:
-    assert PROMPT_VERSION == "semantic-state-backed-answering-v88-unit-precision"
-    assert STATE_ONLY_PROMPT_VERSION == ("semantic-object-state-only-v126-unit-precision")
+    assert PROMPT_VERSION == "semantic-state-backed-answering-v89-unit-equivalence"
+    assert STATE_ONLY_PROMPT_VERSION == ("semantic-object-state-only-v127-unit-equivalence")
     assert STATE_ONLY_PROTOCOL_VERSION == "capability-calls-v55"
     assert INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION == (
-        "semantic-object-state-only-v148-unit-precision"
+        "semantic-object-state-only-v149-unit-equivalence"
     )
     assert SemanticExecutionConfig().prompt_version == PROMPT_VERSION
     assert SemanticExecutionConfig().protocol_version == PROTOCOL_VERSION

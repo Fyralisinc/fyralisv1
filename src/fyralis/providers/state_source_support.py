@@ -40,8 +40,11 @@ prior answer. source_support_originals identifies the actual originals; use thei
 delivered contents or the existing original readers, not a State paraphrase. Assess the complete
 resulting question and claim, including any added line,
 person, episode, time, completion, cause, approval, quantity or unit. Compare exact units
-against the original reading: "tons" does not establish "tonnes" or a conversion. Preserve that
-ambiguity until an explicit source settles the unit. A work area, selected Object, storage
+against the original reading: bare "tons" does not establish "tonnes" or a conversion. Preserve
+that ambiguity until an explicit source settles the unit. In contrast, "tonnes", "metric tonnes"
+and "metric tons" are equivalent unit names, not an unsupported change of unit. Recognizing this
+equivalence does not verify a reported quantity, its original reading or a delivery shortage.
+A work area, selected Object, storage
 owner or nearby sentence does not identify an occurrence. A question or prior AI summary
 does not establish its premise; a reply echoing it is not independent corroboration.
 Use amend_state_changes(amendment:{support_checks:[{target:<issued choice>,

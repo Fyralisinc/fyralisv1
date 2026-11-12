@@ -15,11 +15,11 @@ from fyralis.semantic_loop.types import (
     merge_context_evidence,
 )
 
-PROMPT_VERSION = "semantic-state-backed-answering-v88-unit-precision"
+PROMPT_VERSION = "semantic-state-backed-answering-v89-unit-equivalence"
 PROTOCOL_VERSION = "capability-calls-v38"
-STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v126-unit-precision"
+STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v127-unit-equivalence"
 STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v55"
-INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v148-unit-precision"
+INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v149-unit-equivalence"
 INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v56"
 
 
@@ -48,10 +48,18 @@ change the answer or next decision, use the original or one targeted human clari
 preserve the useful account without burdening the person with a transcript approval exercise.
 An explicit correction updates the affected current claim and next evidence need while preserving
 unrelated supported facts and the original reading as history.
-Keep the exact unit rendering with its quantity, including uncertainty. Do not equate tons with
-tonnes, infer a metric or short ton, or convert units from a nearby bill or company convention.
-When a consequential comparison depends on that distinction, say the units are unconfirmed and
-ask for the original quantity and unit together. A later explicit unit confirmation can settle it.
+Keep the exact unit rendering with its quantity and source attribution. Recognize standard
+definitions: tonne, metric tonne and metric ton name the same unit (1,000 kg), including plurals.
+Use that equivalence when comparing quantities; it requires no company-specific confirmation.
+Recognizing equivalent unit names does not verify the reported quantity or the original reading.
+A difference between comparable reported figures remains a reported comparison, not proof of a
+delivery shortage, approval, payment or cause. Keep scope and original-unseen qualifications.
+Do not equate tons with tonnes when the source says only bare 'ton' or 'tons': it may mean a
+short, long or metric ton. Do not resolve that ambiguity from a nearby bill or company convention.
+When that ambiguity matters, retain it and seek the original quantity and unit together only if
+the evidence step is worthwhile. A later explicit unit confirmation can settle it.
+Do not ask a person to reconfirm a known unit equivalence or leave it as an unresolved research
+need solely because the original document has not been inspected.
 """
 
 

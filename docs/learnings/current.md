@@ -1,5 +1,15 @@
 # Current implementation context
 
+## Current position — 2026-11-12 — Explicit metric-unit aliases no longer require clarification
+
+Shared source/State/Learning/inquiry/Ask guidance and native support assessment now recognize
+“tonnes”, “metric tonnes” and “metric tons” as the same unit while retaining uncertainty about
+reported quantities and genuinely ambiguous bare “tons”. Current prompt/author versions advance;
+completed v9 reads remain authorized and unfinished v9 work stays held. Fifty focused rendered,
+correction/publication/replay checks pass with stable sources. Two wider baseline failures remain
+separately documented. No unit subsystem, data repair, UI or paid call was added. Fresh autonomous
+model behavior remains unqualified; old dispatch proofs are stale. [Change and executed evidence](../reports/unit-equivalence-20261112.md).
+
 ## Current position — 2026-11-12 — Real models select contact and learn from the reply
 
 The bounded known-State study issued no R-41 follow-up, asked a useful release question, elicited

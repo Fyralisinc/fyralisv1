@@ -1,0 +1,44 @@
+{
+  "contracts": {
+    "command": [
+      "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.venv/bin/python",
+      "scripts/check_contract_snapshot.py"
+    ],
+    "exit_code": 0,
+    "output": "contracts: PASS\n"
+  },
+  "architecture": {
+    "command": [
+      "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.venv/bin/python",
+      "scripts/check_architecture.py"
+    ],
+    "exit_code": 0,
+    "output": "architecture: PASS\n"
+  },
+  "typing": {
+    "command": [
+      "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.venv/bin/python",
+      "-m",
+      "mypy",
+      "src/fyralis/semantic_loop/prompts.py",
+      "src/fyralis/providers/state_source_support.py",
+      "src/fyralis/app/shared_identity_batch.py"
+    ],
+    "exit_code": 1,
+    "output": "src/fyralis/app/shared_identity_batch.py:3689: error: Argument 1 to \"get\" of \"dict\" has incompatible type \"tuple[str, str | None]\"; expected \"tuple[str, str]\"  [arg-type]\nFound 1 error in 1 file (checked 3 source files)\n"
+  },
+  "lint": {
+    "command": [
+      "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.venv/bin/python",
+      "-m",
+      "ruff",
+      "check",
+      "src/fyralis/semantic_loop/prompts.py",
+      "src/fyralis/providers/state_source_support.py",
+      "tests/providers/test_source_claim_precision.py",
+      "tests/providers/test_state_source_support.py"
+    ],
+    "exit_code": 0,
+    "output": "All checks passed!\n"
+  }
+}

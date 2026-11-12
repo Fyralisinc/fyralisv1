@@ -1635,7 +1635,7 @@ class SemanticExecutionConfig(Contract):
     )
     provider_id: NonEmpty = "scripted"
     model_version: NonEmpty = "scripted-v1"
-    prompt_version: NonEmpty = "semantic-state-backed-answering-v88-unit-precision"
+    prompt_version: NonEmpty = "semantic-state-backed-answering-v89-unit-equivalence"
     protocol_version: NonEmpty = "capability-calls-v38"
     retrieval_version: NonEmpty = "deterministic-algebra-v2"
     investigation_frontier_version: NonEmpty = "investigation-frontier-v2"

@@ -1015,7 +1015,8 @@ class SharedIdentityBatchRunner:
             ) if "goal_contract" in spec else (None,)
             shapes: list[tuple[str, tuple[str | None, ...], tuple[str | None, ...]]] = [(
                 "shared-identity-batch-v35-single-admission",
-                ("native-subject-state-v8-media-clarification",
+                ("native-subject-state-v9-unit-precision",
+                 "native-subject-state-v8-media-clarification",
                  "native-subject-state-v7-source-support-assessment",
                  "native-subject-state-v6-source-claim-precision",
                  "native-subject-state-v5-host-owned-selections",
