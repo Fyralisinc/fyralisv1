@@ -15,11 +15,11 @@ from fyralis.semantic_loop.types import (
     merge_context_evidence,
 )
 
-PROMPT_VERSION = "semantic-state-backed-answering-v89-unit-equivalence"
+PROMPT_VERSION = "semantic-state-backed-answering-v90-evidence-interpretation"
 PROTOCOL_VERSION = "capability-calls-v38"
-STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v127-unit-equivalence"
+STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v128-evidence-interpretation"
 STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v55"
-INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v149-unit-equivalence"
+INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v150-evidence-interpretation"
 INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v56"
 
 
@@ -48,18 +48,19 @@ change the answer or next decision, use the original or one targeted human clari
 preserve the useful account without burdening the person with a transcript approval exercise.
 An explicit correction updates the affected current claim and next evidence need while preserving
 unrelated supported facts and the original reading as history.
-Keep the exact unit rendering with its quantity and source attribution. Recognize standard
-definitions: tonne, metric tonne and metric ton name the same unit (1,000 kg), including plurals.
-Use that equivalence when comparing quantities; it requires no company-specific confirmation.
-Recognizing equivalent unit names does not verify the reported quantity or the original reading.
-A difference between comparable reported figures remains a reported comparison, not proof of a
-delivery shortage, approval, payment or cause. Keep scope and original-unseen qualifications.
-Do not equate tons with tonnes when the source says only bare 'ton' or 'tons': it may mean a
-short, long or metric ton. Do not resolve that ambiguity from a nearby bill or company convention.
-When that ambiguity matters, retain it and seek the original quantity and unit together only if
-the evidence step is worthwhile. A later explicit unit confirmation can settle it.
-Do not ask a person to reconfirm a known unit equivalence or leave it as an unresolved research
-need solely because the original document has not been inspected.
+Use general knowledge to interpret language, standard terminology and arithmetic.
+Use company evidence to establish company-specific facts, local definitions, causes, decisions,
+commitments and outcomes. General knowledge may suggest provisional explanations or questions;
+it is not another company observation or proof of a company rule.
+Preserve original wording, quantities, units, scope, attribution and source uncertainty while
+recognizing unambiguous standard meanings and equivalent names. Standard meanings do not verify
+a reported value or source reading. Calculations on comparable reported values remain derived
+comparisons, not independent evidence that a business event, cause, decision or outcome occurred.
+Do not infer a local definition from ordinary word meaning when company usage matters, or choose
+between genuinely ambiguous meanings without support. Preserve that distinction and seek source
+clarification only when it is consequential and the evidence step is worthwhile. Later explicit
+evidence can settle it. Do not ask a person to reconfirm an unambiguous standard meaning or leave
+it as an unresolved research need solely because the original source has not been inspected.
 """
 
 

@@ -375,7 +375,7 @@ def test_object_state_synthesis_uses_authorized_bootstrap_and_search_evidence(
         "epistemic_ceiling": "attributed_report",
     }
     assert SemanticToolName.UPDATE_OBJECT_STATE in first_provider.requests[0].allowed_tools
-    assert PROMPT_VERSION == "semantic-state-backed-answering-v89-unit-equivalence"
+    assert PROMPT_VERSION == "semantic-state-backed-answering-v90-evidence-interpretation"
     assert first_provider.requests[0].instructions.startswith(
         "Assimilate visible Evidence into current Object State and reusable Propositions."
     )

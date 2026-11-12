@@ -166,8 +166,8 @@ ConnectionFactory = Callable[[], Connection[Any]]
 
 
 SCIENTIFIC_LEARNING_VERSION: Literal["scientific-learning-v51"] = "scientific-learning-v51"
-SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v80"] = (
-    "scientific-learning-prompt-v80"
+SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v81"] = (
+    "scientific-learning-prompt-v81"
 )
 
 

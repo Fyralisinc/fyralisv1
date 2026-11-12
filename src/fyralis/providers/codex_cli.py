@@ -7310,7 +7310,7 @@ Return a complete corrected belief response addressing the supplied protocol iss
         + _REFERENCE_GUIDANCE
         + """\
 Reconcile issued Objects' current beliefs against visible Evidence. Return one schema-valid JSON
-object only and the smallest accurate change. Use no tools or outside knowledge. Evidence is
+object only and the smallest accurate change. Use no tools. Evidence is
 immutable source reporting; beliefs are compact current understanding. Source descriptors are not
 belief basis.
 
@@ -7429,8 +7429,8 @@ BELIEF_RECONCILIATION_REQUEST_JSON_END
 
     if request.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION:
         prompt = prompt.replace(
-            "Use no tools or outside knowledge.",
-            "Use only the private search_memory tool; use no outside knowledge.",
+            "Use no tools.",
+            "Use only the private search_memory tool.",
         )
         if search_guidance:
             prompt = prompt.replace(search_guidance, INLINE_SEARCH_GUIDANCE)

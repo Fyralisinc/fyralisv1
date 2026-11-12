@@ -15358,3 +15358,16 @@ source rendering/attribution and uncertainty about reported quantities; bare “
 source definition when material. Update current prompt/author pins while retaining completed v9
 reads and holding unfinished v9 authoring. No original/receipt backfill or allowance change.
 [Minimal implementation and focused proof](../reports/unit-equivalence-20261112.md).
+
+
+## 2026-11-12 — General interpretation is distinct from company evidence
+
+Supersede the earlier named-unit prompt policy with one domain-neutral rule in the existing shared
+prompts and source-support guidance. Ordinary language, standard terminology and arithmetic can
+interpret evidence; company facts and local definitions require company evidence. General knowledge
+may suggest provisional explanations without establishing a cause or company rule. Remove the
+conflicting outside-knowledge ban while retaining existing tool scope. Concrete terminology cases
+belong in regression fixtures, not accumulating core instructions. Advance current prompt/author
+versions; preserve authorized completed v10 reads and hold unfinished v10 commands. No converter,
+registry, extra judge, backfill or new runtime path.
+[Implementation and bounded proof](../reports/evidence-interpretation-20261112.md).

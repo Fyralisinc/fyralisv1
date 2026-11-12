@@ -139,13 +139,16 @@ def test_precision_policy_survives_each_supported_authoring_and_reading_path(pat
     normalized = " ".join(prompt.split())
     assert "even when no segment is flagged unclear" in normalized
     assert "Do not silently substitute a familiar name or number" in normalized
-    assert "Keep the exact unit rendering" in normalized
-    assert "Do not equate tons with tonnes" in normalized
-    # The saved R-41 study invented unit ambiguity for the explicit word "tonnes".
-    # Every actual producer/consumer prompt must distinguish aliases from bare "tons".
-    assert "tonne, metric tonne and metric ton name the same unit (1,000 kg)" in normalized
-    assert "Recognizing equivalent unit names does not verify the reported quantity" in normalized
-    assert "Do not ask a person to reconfirm a known unit equivalence" in normalized
+    assert (
+        "Use general knowledge to interpret language, standard terminology and arithmetic"
+        in normalized
+    )
+    assert "Use company evidence to establish company-specific facts" in normalized
+    assert "Standard meanings do not verify a reported value or source reading" in normalized
+    assert "Do not infer a local definition from ordinary word meaning" in normalized
+    assert "Do not ask a person to reconfirm an unambiguous standard meaning" in normalized
+    assert "use no outside knowledge" not in normalized.lower()
+    assert "use no tools or outside knowledge" not in normalized.lower()
     for requirement in (
         "Selected context, State ownership or inquiry focus does not prove "
         "which subject or episode",
@@ -157,3 +160,13 @@ def test_precision_policy_survives_each_supported_authoring_and_reading_path(pat
         "update the account and next question instead of keeping confirmed facts hypothetical",
     ):
         assert requirement in normalized
+
+
+def test_core_interpretation_guides_keep_case_specific_unit_definitions_in_fixtures():
+    from fyralis.providers.native_joint_policy import SUBJECT_GUIDANCE
+    from fyralis.providers.state_source_support import GUIDANCE
+    from fyralis.semantic_loop.prompts import SOURCE_CLAIM_PRECISION_GUIDANCE
+
+    for guide in (SOURCE_CLAIM_PRECISION_GUIDANCE, GUIDANCE, SUBJECT_GUIDANCE):
+        assert "tonne" not in guide.lower()
+        assert "millisecond" not in guide.lower()

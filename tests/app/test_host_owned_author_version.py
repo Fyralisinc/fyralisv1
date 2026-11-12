@@ -16,6 +16,7 @@ from tests.app.test_native_author_contract import _case, _cold, _unchanged_rows
     "native-subject-state-v7-source-support-assessment",
     "native-subject-state-v8-media-clarification",
     "native-subject-state-v9-unit-precision",
+    "native-subject-state-v10-unit-equivalence",
 ))
 def test_previous_v35_native_v4_replays_complete_but_preserves_pending_old_wire(
     connection_factory, tenant, pending, author,
@@ -72,7 +73,7 @@ def test_previous_v35_native_v4_replays_complete_but_preserves_pending_old_wire(
 
 
 def test_current_author_policy_names_the_host_owned_wire_boundary():
-    assert VERSION == "native-subject-state-v10-unit-equivalence"
+    assert VERSION == "native-subject-state-v11-evidence-interpretation"
     assert "retains unchanged draft siblings" in SEMANTIC_POLICY
     assert "Do not reconstruct sibling lists" in SEMANTIC_POLICY
     assert "draft digests" in SEMANTIC_POLICY

@@ -1,5 +1,15 @@
 # Current implementation context
 
+## Current position — 2026-11-12 — General interpretation, company-specific evidence
+
+Shared prompts now allow general language/terminology/arithmetic interpretation while requiring
+company evidence for company facts and local definitions. Removed named-unit definitions and the
+conflicting blanket outside-knowledge ban; tool scope stays unchanged. Fifty-eight focused checks
+pass with stable sources, including concrete unit/digital timing correction, successful authorized
+native search, publication and cold/historical replay. No new subsystem, paid call or UI change.
+Fresh autonomous behavior remains unqualified; prior dispatch proofs stay stale.
+[Requirement, affected paths, proof and limits](../reports/evidence-interpretation-20261112.md).
+
 ## Current position — 2026-11-12 — Explicit metric-unit aliases no longer require clarification
 
 Shared source/State/Learning/inquiry/Ask guidance and native support assessment now recognize

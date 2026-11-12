@@ -14036,3 +14036,13 @@ mean metric tonnes. Preserve uncertainty about an unseen original without invent
 a known unit name; distinguish that requirement from refusing to normalize genuinely ambiguous
 “tons.” Record the successful people-learning behavior and this separate failure together.
 [Actual evidence and scoped verdict](../reports/human-question-value-live-20261112.md).
+
+
+## 2026-11-12 — Blanket knowledge bans can manufacture uncertainty
+
+A ban on all outside knowledge conflicts with ordinary interpretation and can make a known standard
+meaning look like a company research gap. State the boundary between interpreting evidence and
+establishing company facts; retain genuine ambiguity and source uncertainty. Keep named examples
+in tests, including a second domain, and check actual rendered prompts for contradictions. Scripted
+correction proves the native workflow, not that a model will apply the rule reliably.
+[Failure, changes and executed checks](../reports/evidence-interpretation-20261112.md).

@@ -323,14 +323,19 @@ def test_opened_inquiry_premise_is_qualified_before_typed_finalization():
     assert final["response"]["open_investigations"][0]["question"] == neutral
 
 
-@pytest.mark.parametrize("bill_unit", ["tonnes", "metric tonnes", "metric tons", "tons"])
+@pytest.mark.parametrize(
+    "bill_unit", ["tonnes", "metric tonnes", "metric tons", "tons", "milliseconds"]
+)
 def test_unit_equivalence_correction_preserves_attribution_and_ambiguous_tons(bill_unit):
     """Authored native correction/recovery, not a live semantic quality assertion."""
     from fyralis.providers.codex_cli import _parse_belief_reconciliation_response
     from fyralis.providers.native_joint_policy import SUBJECT_GUIDANCE
 
     policy = " ".join(SUBJECT_GUIDANCE.split())
-    assert '"tonnes", "metric tonnes" and "metric tons" are equivalent unit names' in policy
+    assert (
+        "Use general knowledge to interpret language, standard terminology and arithmetic" in policy
+    )
+    assert "source support for company facts and local definitions" in policy
     request, payload, schema = case()
     original = (
         f"Bill B-017 records 17 {bill_unit}. Maya reports that receiving note R-41 records "
@@ -338,15 +343,26 @@ def test_unit_equivalence_correction_preserves_attribution_and_ambiguous_tons(bi
         "The quantity difference is unsettled and B-017 remains on hold; "
         "approval and payment are unknown."
     )
+    if bill_unit == "milliseconds":
+        original = (
+            "Alpen's timing log reports 17 milliseconds for request R-17. Maya reports "
+            "15.5 ms from a separate trace. Fyralis has not inspected that original trace. "
+            "The incident cause and whether this represents a speed improvement are unknown."
+        )
     current = [request.model_copy(update={
         "evidence": (request.evidence[0].model_copy(update={"content": original}),
                      *request.evidence[1:]),
     })]
-    title = "What quantity comparison is supported for B-017?"
+    title = (
+        "What duration comparison is supported for request R-17?"
+        if bill_unit == "milliseconds" else "What quantity comparison is supported for B-017?"
+    )
     mistaken = (
         "The unit in '17 tonnes' is unconfirmed, so it cannot be compared with metric tonnes."
         if bill_unit != "tons" else "A verified 1.5 metric tonne delivery shortage occurred."
     )
+    if bill_unit == "milliseconds":
+        mistaken = "Milliseconds might differ from ms, so Maya must confirm the unit definition."
     row = payload["response"]["objects"][0]["beliefs"][0]
     row.update(stable_question=title, current_answer=mistaken)
     checkpoints = []
@@ -355,15 +371,24 @@ def test_unit_equivalence_correction_preserves_attribution_and_ambiguous_tons(bi
         checkpoint=checkpoints.append,
     )
     pending = session.stage_issued(payload)
-    rejected = session.amend_issued(assessment(pending, status="unsupported"))
+    unsupported = assessment(pending, status="unsupported")
+    for item in unsupported["support_checks"]:
+        item["reason"] = "The draft confuses standard interpretation with unverified company facts."
+    rejected = session.amend_issued(unsupported)
     assert not rejected["settled"] and "qualify" in rejected["instructions"].lower()
     comparison = (
         "The stated unit names are equivalent: on the reported figures the difference is "
         "1.5 metric tonnes."
     )
+    if bill_unit == "milliseconds":
+        comparison = (
+            "Milliseconds and ms name the same unit: the reported difference is 1.5 ms. "
+            "This does not independently verify the trace, incident cause or a speed improvement."
+        )
     ambiguity = "Bare tons remains ambiguous; no difference in metric tonnes is established."
     corrected = original + " " + (ambiguity if bill_unit == "tons" else comparison)
-    corrected += " This reported comparison does not verify delivery shortage, approval or payment."
+    if bill_unit != "milliseconds":
+        corrected += " This comparison does not verify delivery shortage, approval or payment."
     changed = session.amend_issued({"updates": [{
         "target": draft_choice(rejected, label=title),
         "fields": {"current_answer": corrected},
@@ -395,7 +420,10 @@ def test_unit_equivalence_correction_preserves_attribution_and_ambiguous_tons(bi
     )
     assert corrected in typed.model_dump_json()
     assert not typed.open_investigations  # Unit-label equivalence needs no new inquiry.
-    assert "original note" in corrected and "approval and payment are unknown" in corrected
+    if bill_unit == "milliseconds":
+        assert "original trace" in corrected and "speed improvement are unknown" in corrected
+    else:
+        assert "original note" in corrected and "approval and payment are unknown" in corrected
     assert payload["response"]["objects"][0]["beliefs"][0]["current_answer"] == mistaken
     restored = StateReviewSession(
         lambda: current[0], schema=schema, require_source_support=True,

@@ -60,27 +60,13 @@ def test_native_belief_search_uses_fresh_issued_evidence_and_rejects_fabrication
 
     def runner(command, prompt, workspace, timeout, environment, abort=None):
         assert "Use only the private search_memory tool" in prompt
-        assert "Use no tools or outside knowledge." not in prompt
+        assert "Use no tools." not in prompt
+        assert "use no outside knowledge" not in prompt.lower()
         assert "PARTIAL AMBIGUITY" in prompt
         assert "Atlas launch approval is granted." not in prompt
         prefix = "mcp_servers.fyralis_search.url="
         url = json.loads(next(v[len(prefix) :] for v in command if v.startswith(prefix)))
 
-        async def invoke():
-            async with (
-                httpx2.AsyncClient(
-                    headers={"Authorization": f"Bearer {next(iter(environment.values()))}"}
-                ) as client,
-                streamable_http_client(url, http_client=client) as streams,
-                ClientSession(*streams) as session,
-            ):
-                await session.initialize()
-                result = await session.call_tool(
-                    "search_memory", {"questions": ["What governs Atlas approval?"]}
-                )
-                assert not result.is_error
-
-        asyncio.run(invoke())
         result = {
             "response": {
                 "kind": "finalize",
@@ -109,9 +95,46 @@ def test_native_belief_search_uses_fresh_issued_evidence_and_rejects_fabrication
                 "investigation_decisions": [],
             }
         }
+
+        async def invoke():
+            from fyralis.semantic_loop import question_review
+
+            async with (
+                httpx2.AsyncClient(
+                    headers={"Authorization": f"Bearer {next(iter(environment.values()))}"}
+                ) as client,
+                streamable_http_client(url, http_client=client) as streams,
+                ClientSession(*streams) as session,
+            ):
+                await session.initialize()
+                searched = await session.call_tool(
+                    "search_memory", {"questions": ["What governs Atlas approval?"]}
+                )
+                assert not searched.is_error
+                if not fabricated:
+                    proposal = question_review.normalize(
+                        {"identity_batch": None, **result}, reconciliation_request(latest)
+                    )
+                    proposal.pop("identity_batch")
+                    staged = await session.call_tool(
+                        "stage_state_changes", {"submission": proposal}
+                    )
+                    assert not staged.is_error
+                    packet = staged.structured_content
+                    assert packet["source_support_required"] and not packet["settled"]
+                    checked = await session.call_tool("amend_state_changes", {"amendment": {
+                        "support_checks": [{
+                            "target": row["target"], "assessment": "supported",
+                            "evidence": row["basis_evidence_handles"],
+                            "reason": "The newly issued source explicitly reports launch approval.",
+                        } for row in packet["source_support_checks"]],
+                    }})
+                    assert not checked.is_error and checked.structured_content["settled"]
+
+        asyncio.run(invoke())
         schema = json.loads(Path(command[command.index("--output-schema") + 1]).read_text())
         assert '"search_questions"' not in json.dumps(schema)
-        result = {"result": result}
+        result = {"result": {"done": True} if not fabricated else result}
         jsonschema.validate(result, schema)
         Path(command[command.index("--output-last-message") + 1]).write_text(json.dumps(result))
         return subprocess.CompletedProcess(command, 0, "", "")
@@ -144,6 +167,29 @@ def test_native_prompt_with_no_search_budget_is_not_expanded_per_character():
     )
     assert len(prompt) < 40000
     assert "PARTIAL AMBIGUITY" in prompt
+
+
+@pytest.mark.parametrize("native", [False, True])
+def test_interpretation_permission_does_not_change_reconciliation_tool_scope(native):
+    from fyralis.semantic_loop import (
+        INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
+        STATE_ONLY_PROTOCOL_VERSION,
+    )
+
+    request = reconciliation_request(native_turn()).model_copy(update={
+        "protocol_version": INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION
+        if native else STATE_ONLY_PROTOCOL_VERSION,
+    })
+    prompt = CodexCliProvider(CodexCliConfig()).render_belief_reconciliation_prompt(request)
+    assert "Use general knowledge to interpret language" in prompt
+    assert "Use company evidence to establish company-specific facts" in prompt
+    assert "outside knowledge" not in prompt.lower()
+    if native:
+        assert "Use only the private search_memory tool." in prompt
+        assert "Use no tools." not in prompt
+    else:
+        assert "Use no tools." in prompt
+        assert "Use only the private search_memory tool." not in prompt
 
 
 def test_client_mcp_error_metadata_is_retained_without_arguments_or_credentials():

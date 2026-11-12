@@ -1,5 +1,15 @@
 # Implementation journey
 
+## Current position — 2026-11-12 — General interpretation, company-specific evidence
+
+Shared prompts now allow general language/terminology/arithmetic interpretation while requiring
+company evidence for company facts and local definitions. Removed named-unit definitions and the
+conflicting blanket outside-knowledge ban; tool scope stays unchanged. Fifty-eight focused checks
+pass with stable sources, including concrete unit/digital timing correction, successful authorized
+native search, publication and cold/historical replay. No new subsystem, paid call or UI change.
+Fresh autonomous behavior remains unqualified; prior dispatch proofs stay stale.
+[Requirement, affected paths, proof and limits](../reports/evidence-interpretation-20261112.md).
+
 ## Current position — 2026-11-12 — Explicit metric-unit aliases no longer require clarification
 
 Shared source/State/Learning/inquiry/Ask guidance and native support assessment now recognize
@@ -30698,3 +30708,13 @@ guidance/source assessment and current version pins. Fifty focused cases pass th
 correction, typed finalization, source confirmation, native publication and cold/historical recovery.
 Preserved unrelated baseline failures and old model receipts; no new paid execution.
 [Requirement, affected paths and remaining gaps](../reports/unit-equivalence-20261112.md).
+
+
+## 2026-11-12 — Generalize interpretation without inventing company facts
+
+Replaced unit-specific prompt rules with a shared interpretation/evidence distinction and removed
+a conflicting outside-knowledge ban. Kept concrete unit cases, added digital timing and retained
+authorized tool scope. Updated the affected stale search fixture to current native source assessment.
+Fifty-eight focused checks plus static/preservation checks pass; completed v10 receipts still read
+and pending v10 work holds. No fresh model or production claim.
+[Executed evidence and remaining gaps](../reports/evidence-interpretation-20261112.md).
