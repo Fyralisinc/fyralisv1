@@ -1,0 +1,8 @@
+{
+  "closed": true,
+  "rerun_blocked_before_allowance": true,
+  "ledger_unchanged": true,
+  "dispatch": "held",
+  "reason": "conversation_input_tokens_exhausted",
+  "no_further_contact": true
+}

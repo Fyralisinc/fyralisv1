@@ -1,5 +1,17 @@
 # Current implementation context
 
+## Current position — 2026-11-12 — Linked-context extension settles; full question quality remains open
+
+The real-Alpen seed-thread rerun retains the known decision and removes its redundant question.
+The approved 549-original/67-thread focused review still asks episode identity and under-uses
+returned branch-ready/limiter messages. Its accepted review cold-replays; final cited reading is
+budget-held and incomplete. Aggregate seven contacts / 4,049,473 reported input tokens; the 4M
+stop threshold was crossed by49,473 at settlement and no further contact ran. Zero unknown/inflight.
+Five owned copies are absent; one30.9MB failed-proof copy remains for missing cited/cold proof.
+No original data, prior ledger, human pause, runtime or prompt change. Historical-State restoration
+and source representation limit production diagnosis; this is not full semantic qualification.
+[Actual results, budget stop and retained-proof gap](../reports/alpen-complete-threads-20261112.md).
+
 ## Current position — 2026-11-12 — Complete seed threads fix the known question; linked check awaits time
 
 The bounded real-Alpen rerun imports 394 originals across 15 complete seed threads. All four

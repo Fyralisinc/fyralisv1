@@ -3797,3 +3797,16 @@ model-enabled team Ask implementation/authority/qualification; real source custo
 company-understanding proof; Linux Signal and real Kafka/S3/deployment/TLS/backups. Owner: main
 pilot integration chat. Local passing proof does not authorize those external/runtime actions.
 [Consolidation report](../reports/pilot-understand-ask-consolidation-20261109.md).
+
+
+## 2026-11-12 — Required retirement of the incomplete linked-context proof copy
+
+Retain only owned `fyralis_human_live_b6d1160343f6` / OID `657215504` (30,907,415 bytes; zero
+clients at closeout) for the missing final cited-answer and its cold-replay proof. Owner: this
+Alpen linked-context qualification. Compact source/model/tool/native/failure receipts are retained
+in `.fyralis-local/alpen-complete-focus-20261112/`; its accepted review already cold-replays.
+Retirement gate: required cited/cold proof is completed under separate fresh authority, or the
+missing proof is explicitly retired; then preserve compact custody, recheck exact OID/clients,
+execute native DROP and verify absence/free space. No new inference, allowance or pause change
+is authorized by retaining this copy. All five other owned rehearsal/live/setup copies are absent.
+[Failure, current consumer and retirement receipt](../reports/alpen-complete-threads-20261112.md).

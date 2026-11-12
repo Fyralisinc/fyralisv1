@@ -1,0 +1,30 @@
+{
+  "method": "Actual Learning tool-result content paths; presence is not semantic-use proof.",
+  "witnesses": {
+    "branch is ready": {
+      "tool": "search_state_history",
+      "path": "$.source_searches[0].results.visible_evidence[1].content",
+      "original_text_sha256": "147f347c74678bff9ef6ce3c96b23a99ddddec9655341aa7e4432f5cdd67470b"
+    },
+    "Review and merge": {
+      "tool": "search_state_history",
+      "path": "$.source_searches[0].results.visible_evidence[2].content",
+      "original_text_sha256": "71d4979e7dc1cd90ecad2e75753c535995eb236725f53c78ec29ef02f86a87f9"
+    },
+    "max-concurrent-proof-submissions": {
+      "tool": "search_state_history",
+      "path": "$.source_searches[0].results.visible_evidence[2].content",
+      "original_text_sha256": "feb71e1277934bd86b0d1b70d6b3f9b90d2a225de69a6d6119f6ba425d1e020d"
+    }
+  },
+  "question_retained": true,
+  "quality_verdict": "unqualified; saved account under-used returned progress/limiter context",
+  "private_receipts": {
+    "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-complete-focus-20261112/live-01/receipt.json": "be04c277b2f3145c17a1c9367408352bf269bbfc6575472f3f0d51d14b66e0a7",
+    "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-complete-focus-20261112/live-01/trial/review.json": "7897c59e20e2e2748008c040c126bac8598e182b80ed67974f9b56aa60ebcd22",
+    "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-complete-focus-20261112/live-01/trial/inquiry.json": "f0ce6f587d90aa5a4290a17d85be9bc47254c10d7d3c08890d1f588a80cb77fb",
+    "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-complete-focus-20261112/critical-delivery.json": "adb32a2dc477b26d1c891b4b7cefd2f05fe561f78dcf3db7c9384b4a26f30be4",
+    "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-complete-focus-20261112/preflight.json": "25b85c1c1c5e458d426c7b591980279e28200bfa0495d258f4cc4d104f475875",
+    "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-complete-focus-20261112/source-check.json": "b8e72938b385f1d4aa2cffb070f506b71d6e01fb7cb5e760f2f9aacce5cce7de"
+  }
+}

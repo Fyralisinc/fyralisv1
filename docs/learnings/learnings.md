@@ -14059,3 +14059,15 @@ current-company question value. A source-membership tripwire reproduces this omi
 correction with complete inputs remains unexecuted. Historical controlled-withholding results keep
 their narrower meaning.
 [Actual workflow gain, omission and bounded evidence](../reports/alpen-inquiry-value-20261112.md).
+
+
+## 2026-11-12 — Returned original text is still not evidence of faithful uptake
+
+The full-incident review received the branch-ready and limiter originals but kept an account that
+under-used that progress and still sought episode identification. Record both delivery and the
+actual persisted account; source counts and a native success cannot certify question value.
+Historical-State restoration and missing conversation-relation fields can confound diagnosis, so
+qualify an aligned native source/State/reading operation before claiming a production-model defect.
+A later cited-answer budget stop is a separate outcome; reported usage can cross its stop threshold
+at settlement, after which dispatch must hold. Preserve its charge and failed proof, without retry.
+[Exact delivery, account, budget and replay evidence](../reports/alpen-complete-threads-20261112.md).

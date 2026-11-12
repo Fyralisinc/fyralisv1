@@ -1,5 +1,17 @@
 # Implementation journey
 
+## Current position — 2026-11-12 — Linked-context extension settles; full question quality remains open
+
+The real-Alpen seed-thread rerun retains the known decision and removes its redundant question.
+The approved 549-original/67-thread focused review still asks episode identity and under-uses
+returned branch-ready/limiter messages. Its accepted review cold-replays; final cited reading is
+budget-held and incomplete. Aggregate seven contacts / 4,049,473 reported input tokens; the 4M
+stop threshold was crossed by49,473 at settlement and no further contact ran. Zero unknown/inflight.
+Five owned copies are absent; one30.9MB failed-proof copy remains for missing cited/cold proof.
+No original data, prior ledger, human pause, runtime or prompt change. Historical-State restoration
+and source representation limit production diagnosis; this is not full semantic qualification.
+[Actual results, budget stop and retained-proof gap](../reports/alpen-complete-threads-20261112.md).
+
 ## Current position — 2026-11-12 — Complete seed threads fix the known question; linked check awaits time
 
 The bounded real-Alpen rerun imports 394 originals across 15 complete seed threads. All four
@@ -30786,3 +30798,14 @@ passes NoModel proof, while live review awaits a time extension after the stated
 settled, original files remain exact and all four owned setup/live copies are absent. No runtime or
 prompt change, employee contact or broader semantic-readiness claim.
 [Proof, input-selection mistake and remaining bounded check](../reports/alpen-complete-threads-20261112.md).
+
+
+## 2026-11-12 — Approved linked-context check ends with a durable review and budget hold
+
+Fresh source-bound rehearsal precedes the approved five-minute/three-contact remainder. Two
+contacts use1,269,978reported input; aggregate seven/4,049,473. The accepted review still requests
+episode identification and does not retain key returned progress; NoModel replay confirms that
+account is durable. The final cited-answer stage interrupts at the reported-input stop, so no full
+reader/cold pass is claimed. Both ledgers are closed, old files exact, five owned copies absent;
+one named30.9MB copy remains for missing proof. No further paid execution or runtime/prompt fix.
+[Separate semantic, workflow and accounting outcomes](../reports/alpen-complete-threads-20261112.md).
