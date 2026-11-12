@@ -14046,3 +14046,16 @@ establishing company facts; retain genuine ambiguity and source uncertainty. Kee
 in tests, including a second domain, and check actual rendered prompts for contradictions. Scripted
 correction proves the native workflow, not that a model will apply the rule reliably.
 [Failure, changes and executed checks](../reports/evidence-interpretation-20261112.md).
+
+
+## 2026-11-12 — Real data can still create an artificial question-value pass
+
+Exact real records and durable native updates do not establish that a candidate question is worth
+asking when the qualification packet omits available replies. The actual Alpen trial loaded one
+of four messages in a decision thread; a broader read-only check found the adviser's existing
+answer. Preserve this as an input-coverage failure, not proof of a connected-runtime defect or a
+reason to add another prompt/critic. Require complete relevant episode context before claiming
+current-company question value. A source-membership tripwire reproduces this omission; semantic
+correction with complete inputs remains unexecuted. Historical controlled-withholding results keep
+their narrower meaning.
+[Actual workflow gain, omission and bounded evidence](../reports/alpen-inquiry-value-20261112.md).

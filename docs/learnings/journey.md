@@ -1,5 +1,16 @@
 # Implementation journey
 
+## Current position — 2026-11-12 — Actual Alpen workflow passes; complete-record question value does not
+
+Six CLI contacts use exact real Alpen records/State/prior learning and a genuine later report.
+Native intake, same-inquiry update, cited before/after answers and fresh-process replay pass.
+A broader read-only check finds the new decision question already answered in an omitted reply:
+the selected packet loaded one of four available thread messages. This is a qualification-input
+gap, not a proven connected-Slack runtime defect. Complete-thread model qualification remains open.
+Usage settled (2,621,512 input tokens), both owned copies absent, captured prior files exact;
+existing-records-only scope honored. No runtime/prompt change or further paid run.
+[Observed value, failed quality claim and next minimal gate](../reports/alpen-inquiry-value-20261112.md).
+
 ## Current position — 2026-11-12 — General interpretation and useful inquiry pass live cases
 
 The revised prompts now handle the saved bill-unit failure and a digital milliseconds/ms case
@@ -30740,3 +30751,15 @@ the same inquiry and a cited answer; no follow-up and cold replay passes. One as
 bounded correction in the same contact. Usage settled, the completed runner refuses restart,
 old ledgers remain exact and both owned copies are absent. No runtime change or production claim.
 [Actual results, authority and limits](../reports/evidence-interpretation-live-20261112.md).
+
+
+## 2026-11-12 — Real Alpen records expose a curated-context limit
+
+Reused exact current native/Learning proof and the existing archived-data harness; fresh finite
+CLI execution completes native later-record intake, same-inquiry learning, cited reads and cold
+replay. A broader source check finds an existing same-thread reply answering the generated next
+question. Preserve the workflow pass and failed full-record value claim separately. The selected
+packet omitted three thread messages; a read-only tripwire reproduces that omission. No model rerun
+with complete threads, runtime fix or employee contact. Six calls settled, completed trial closed,
+both owned copies absent and prior data/ledgers unchanged.
+[Executed boundaries, source evidence and remaining qualification](../reports/alpen-inquiry-value-20261112.md).

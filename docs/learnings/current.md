@@ -1,5 +1,16 @@
 # Current implementation context
 
+## Current position — 2026-11-12 — Actual Alpen workflow passes; complete-record question value does not
+
+Six CLI contacts use exact real Alpen records/State/prior learning and a genuine later report.
+Native intake, same-inquiry update, cited before/after answers and fresh-process replay pass.
+A broader read-only check finds the new decision question already answered in an omitted reply:
+the selected packet loaded one of four available thread messages. This is a qualification-input
+gap, not a proven connected-Slack runtime defect. Complete-thread model qualification remains open.
+Usage settled (2,621,512 input tokens), both owned copies absent, captured prior files exact;
+existing-records-only scope honored. No runtime/prompt change or further paid run.
+[Observed value, failed quality claim and next minimal gate](../reports/alpen-inquiry-value-20261112.md).
+
 ## Current position — 2026-11-12 — General interpretation and useful inquiry pass live cases
 
 The revised prompts now handle the saved bill-unit failure and a digital milliseconds/ms case

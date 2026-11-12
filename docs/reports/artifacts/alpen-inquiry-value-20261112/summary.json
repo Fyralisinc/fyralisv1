@@ -1,0 +1,50 @@
+{
+  "runtime_commit": "848223dc5e912c993afbd3729f5ca9614248915f",
+  "runtime_changed": false,
+  "source_current": true,
+  "workflow_passed": true,
+  "question_quality_qualified_against_full_records": false,
+  "same_inquiry": true,
+  "fresh_process_no_model_replay": true,
+  "live_cli_process_span_seconds": 445.886233,
+  "usage": {
+    "physical_calls": 6,
+    "prompt_bytes": 465598,
+    "response_schema_bytes": 10294,
+    "mcp_response_bytes": 1771643,
+    "output_bytes": 7838,
+    "reported_turns": 6,
+    "input_tokens": 2621512,
+    "cached_input_tokens": 2322816,
+    "output_tokens": 18494,
+    "reasoning_output_tokens": 6050,
+    "reserved_input_tokens": 0,
+    "reported_input_calls": 6,
+    "in_flight_calls": 0,
+    "unknown_input_calls": 0
+  },
+  "source_database_read_only": true,
+  "all_owned_databases_retired": true,
+  "finding": "Curated source packet omitted three messages in the relevant Slack thread, including an explicit later decision response. This is a failed full-record question-value claim, not proof of a production Slack retrieval defect.",
+  "bounds": {
+    "model": "gpt-6-sol",
+    "reasoning_effort": "medium",
+    "timeout_seconds": 240.0,
+    "learning_goal_timeout_seconds": 240.0,
+    "calls": 8,
+    "input_tokens": 4000000,
+    "input_bytes": 30000000,
+    "wall_seconds": 1200
+  },
+  "private_receipt_files": {
+    "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-inquiry-value-20261112/source-check.json": "383cc7e39b818d14dd0cab84920062acfcb8be4f842bcb86f9aabb317767f4f8",
+    "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-inquiry-value-20261112/preflight-01/preflight.json": "dd9261e4c50598e01cd9f03c96a89aacb79db5ac655b0a410d4f85da2b188e86",
+    "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-inquiry-value-20261112/pre-dispatch-controls.json": "773612c96dab70c6b0cca2de35ae228701d3474265292d0163cc5295ed99237a",
+    "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-inquiry-value-20261112/qualification.json": "f083dcfb43ea862d2912816b85fe249ddc6fee2ba7c4eadbc5b4f9509c44a1e2",
+    "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-inquiry-value-20261112/assistant-review.json": "f11a253fcdd4b5a1dd434c4aa42701b092753fb3ecdda7bc20225b95c1ec2197",
+    "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-inquiry-value-20261112/live-01/receipt.json": "53de5ce2670e2b4ce6c7c567aced508194b96bd2a7d5b1155db5ffee3f6673d1",
+    "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-inquiry-value-20261112/live-01/cold-result.log": "40cb6414e85a86748737c7cd297c10d02afe9293b395a2c9ea3348b7390f2d74",
+    "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-inquiry-value-20261112/native-recoveries.json": "c964ccfde31a1a161a57ba92b4c74564916b08909247ce218e209180a279ba18"
+  },
+  "source_authority": "Existing records only; no employee, company API, old-job, pause or prior-ledger changes."
+}
