@@ -1,0 +1,61 @@
+{
+  "physical_contact": 5,
+  "extra_contacts": 0,
+  "before": {
+    "arguments": {
+      "amendment": {
+        "support_checks": [
+          {
+            "assessment": "supported",
+            "evidence": [
+              "h_42c5514979c4110ae2a784f2",
+              "h_74fcb06997e091dec21960fd"
+            ],
+            "reason": "R4 establishes the Alpen A-204 Monday-to-Thursday gap, Maya's implementation and deployment participation, and separate A-197/A-201 gaps. R7 is Maya's explicit A-204 account of Monday code/unit-test completion, outstanding integration acceptance, the reserved Thursday window, her checks and subsequent deployment, plus the unlinked calendar and inability to certify approval. The answer keeps her explanation attributed and does not extend it to the other releases or assert an approved procedure.",
+            "target": "De0baa9c1c2a1c555"
+          },
+          {
+            "assessment": "supported",
+            "evidence": [
+              "h_42c5514979c4110ae2a784f2",
+              "h_74fcb06997e091dec21960fd"
+            ],
+            "reason": "R7 supplies the attributed intervening A-204 steps and the absence of original calendar or certified policy approval; R4 supplies the distinct unexplained A-197/A-201 gaps. Thus the cross-release comparison remains open, and the next evidence request does not assume the same sequence applied to those releases.",
+            "target": "D2d207c164c143f88"
+          }
+        ]
+      }
+    },
+    "admission_errors": [
+      "Assess this claim using its issued accessible original Evidence"
+    ],
+    "settled": false
+  },
+  "after": {
+    "arguments": {
+      "amendment": {
+        "support_checks": [
+          {
+            "assessment": "supported",
+            "evidence": [
+              "h_42c5514979c4110ae2a784f2"
+            ],
+            "reason": "R7 explicitly identifies A-204 and gives Maya's account of its Monday completion semantics, outstanding integration checks, reserved Thursday window, half-hour checks, subsequent deployment, meeting coordination, unlinked calendar, and inability to certify approval. The answer attributes that account to her and leaves A-197/A-201 separate; inherited R4 supports the retained older facts.",
+            "target": "De0baa9c1c2a1c555"
+          },
+          {
+            "assessment": "supported",
+            "evidence": [
+              "h_42c5514979c4110ae2a784f2"
+            ],
+            "reason": "R7 explicitly supplies A-204's intervening steps in Maya's account but says nothing about A-197 or A-201. It therefore advances the existing cross-release inquiry without resolving the other two intervals or establishing a general approved policy.",
+            "target": "D2d207c164c143f88"
+          }
+        ]
+      }
+    },
+    "admission_errors": [],
+    "settled": true
+  },
+  "interpretation": "The initial assessment included prior support outside this target's issued originals. Native feedback retained the draft; the model reassessed using the issued reply original within the same CLI contact."
+}

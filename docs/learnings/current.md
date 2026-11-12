@@ -1,5 +1,16 @@
 # Current implementation context
 
+## Current position — 2026-11-12 — General interpretation and useful inquiry pass live cases
+
+The revised prompts now handle the saved bill-unit failure and a digital milliseconds/ms case
+without redundant questions. A separate release inquiry elicits previously unavailable partner
+window/acceptance context, updates company State/the same inquiry and supports a cited colleague
+answer. No follow-up; model-disabled replay passes. Seven CLI contacts / 312.84s / 1,481,332 input
+tokens; usage settled, completed study closed, both owned copies absent. One source-support
+assessment corrected within the same contact. Runtime stays ccce8864. Initial State was authored;
+real employee burden, fresh ingestion and production remain outside this synthetic qualification.
+[Observed value, exact proof and bounds](../reports/evidence-interpretation-live-20261112.md).
+
 ## Current position — 2026-11-12 — General interpretation, company-specific evidence
 
 Shared prompts now allow general language/terminology/arithmetic interpretation while requiring

@@ -1,0 +1,13 @@
+{
+  "runtime_commit": "ccce88645460669faace3bf8c85c365dd9afaf5c",
+  "preserved_files": {
+    "docs/reports/artifacts/human-question-value-live-20261112/receipt.json": "ead14d3bba2d77a06e87610643ba32b080ebcbd457df57eb31fa6201e6f53dcf",
+    "docs/reports/artifacts/human-question-value-live-20261112/authority.json": "b9837295378935faf09c575a70a874242976a62a9dc5bd84ec5cf8afec6728aa",
+    "docs/reports/artifacts/human-question-value-live-20261112/allowance.json": "ed1e812548433340ee9de0ba528e4517117cbd6efb316b62ed20adc59170b61e",
+    "docs/reports/artifacts/human-question-value-live-20261112/usage.json": "9b8988944a8ebc2b1eea03cc22937218296b6bbf173ee0f23fb656c80aef9471",
+    "docs/reports/artifacts/human-question-value-live-20261112/budget-status.json": "b6bf5f5c23c3e59a38b90d1d25e4300f833995f007f329355e8a3babd1832d82",
+    ".fyralis-local/human-question-value-live-20261112/live-01/calls/budget-status.json": "b6bf5f5c23c3e59a38b90d1d25e4300f833995f007f329355e8a3babd1832d82",
+    ".fyralis-local/human-question-value-live-20261112/live-01/calls/allowance.json": "ed1e812548433340ee9de0ba528e4517117cbd6efb316b62ed20adc59170b61e"
+  },
+  "scope": "Only fresh empty UUID-owned synthetic databases; no original company data, prior allowance or human pause touched."
+}

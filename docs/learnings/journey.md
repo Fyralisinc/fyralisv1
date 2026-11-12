@@ -1,5 +1,16 @@
 # Implementation journey
 
+## Current position — 2026-11-12 — General interpretation and useful inquiry pass live cases
+
+The revised prompts now handle the saved bill-unit failure and a digital milliseconds/ms case
+without redundant questions. A separate release inquiry elicits previously unavailable partner
+window/acceptance context, updates company State/the same inquiry and supports a cited colleague
+answer. No follow-up; model-disabled replay passes. Seven CLI contacts / 312.84s / 1,481,332 input
+tokens; usage settled, completed study closed, both owned copies absent. One source-support
+assessment corrected within the same contact. Runtime stays ccce8864. Initial State was authored;
+real employee burden, fresh ingestion and production remain outside this synthetic qualification.
+[Observed value, exact proof and bounds](../reports/evidence-interpretation-live-20261112.md).
+
 ## Current position — 2026-11-12 — General interpretation, company-specific evidence
 
 Shared prompts now allow general language/terminology/arithmetic interpretation while requiring
@@ -30718,3 +30729,14 @@ authorized tool scope. Updated the affected stale search fixture to current nati
 Fifty-eight focused checks plus static/preservation checks pass; completed v10 receipts still read
 and pending v10 work holds. No fresh model or production claim.
 [Executed evidence and remaining gaps](../reports/evidence-interpretation-20261112.md).
+
+
+## 2026-11-12 — Live-test general interpretation and selective company learning
+
+Fresh exact-source native/Learning gates and actual-runner controls preceded seven CLI contacts.
+The saved tonne error and a digital timing case now retain useful comparisons without another
+question. The release question elicits private work context and improves attributed company State,
+the same inquiry and a cited answer; no follow-up and cold replay passes. One assessment needed
+bounded correction in the same contact. Usage settled, the completed runner refuses restart,
+old ledgers remain exact and both owned copies are absent. No runtime change or production claim.
+[Actual results, authority and limits](../reports/evidence-interpretation-live-20261112.md).
