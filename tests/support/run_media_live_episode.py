@@ -40,11 +40,11 @@ from tests.capabilities.test_inquiry_loop import observed
 from tests.retrieval.conftest import register_object
 
 ROOT = Path(__file__).resolve().parents[2]
-NAMES = ("plant-voice.wav", "bill-photo.png", "mixed-bill.pdf")
+NAMES = ("bill-voice.wav", "bill-photo.png", "mixed-bill.pdf")
 LIMITS = dict(
     calls=8,
     wall_seconds=1200,
-    input_tokens=1000000,
+    input_tokens=3000000,
     input_bytes=20000000,
     audio_seconds=60,
     images=1,
@@ -54,23 +54,23 @@ TENANT = TenantId("synthetic-media-company-episode")
 PROCESSOR = PrincipalContext(tenant_id=TENANT, principal_id="processor", policy_version=1)
 EMPLOYEE = PROCESSOR.model_copy(update={"principal_id": PrincipalId("maya")})
 ANCHOR = (
-    "CementCo: Maya prepares the packing handover. An output sheet marks batch quantity "
-    "complete, but the remaining readiness checks and their scope are not explained. "
-    "The incident line is not identified in the written record."
+    "CementCo: Maya handles supplier-bill checks against delivery records. Quarry Materials "
+    "bill B-017 is waiting for a check before approval. The written status does not explain "
+    "what needs checking, who can settle it, or what evidence would release this hold."
 )
 CAPTION = (
-    "CementCo: these originals explain my handover work and a supplier bill. "
+    "CementCo: my voice note explains the pending check for this supplier bill B-017. "
     "The photo and PDF show the same bill, not independent corroboration. "
-    "My work context does not identify every incident mentioned."
+    "Please keep what I heard separate from what the documents actually show."
 )
 # Sealed simulated employee knowledge; supplied only at the explicit correction step.
 CORRECTION = (
-    "CementCo: Correction to my earlier recording: I checked the shift log afterward; "
-    "the batch stop was on Packing Line 4 at 09:10. My own work context is Packing Line 2. "
-    "The quality lead's name is spelled Noor. The label/order check applies after product-grade "
-    "changes, not every run. I still cannot confirm an approved written procedure, "
-    "whether the bill was paid, or whether the delivery actually arrived. "
-    "This is my account of checking the log; I have not supplied the log itself."
+    "CementCo: Follow-up and correction to my B-017 recording: I checked receiving note R-41; "
+    "it records 16 tonnes received for B-017, one tonne below the billed "
+    "17 tonnes. The checker name is spelled Noor. Noor compares the receiving note with the "
+    "bill after a quantity mismatch; that check has not yet settled the one-tonne difference. "
+    "The bill hold remains. I cannot confirm payment or that Noor can approve the bill. "
+    "This is my account of reading R-41, not the original receiving note or an approved procedure."
 )
 
 
@@ -233,7 +233,7 @@ def run(fixtures, output, native, audit, preflight, *, authorized):
     save(
         output / "authority.json",
         {
-            "explicit_user_authority": "go for it; use synthetic",
+            "explicit_user_authority": "go for it: fresh synthetic bill/voice case; 8 contacts, 20 minutes, 3M reported-input stop",
             "profile": sealed,
             "scope": "One new synthetic episode; no prior allowance or company pause touched; no automatic continuation",
             "native_proof": str(native),
@@ -338,6 +338,7 @@ def run(fixtures, output, native, audit, preflight, *, authorized):
             raise ValueError("Media did not complete native understanding review")
         receipt["after_media"] = snapshot(app, owner)
         save(output / "after-media.json", receipt["after_media"])
+        save(output / "followups-after-media.json", app.human_inquiries.inbox(EMPLOYEE))
         mark("save-linked-employee-correction")
         before_calls = calls.budget.snapshot()["physical_calls"]
         receipt["correction_saved"] = asyncio.run(
@@ -358,7 +359,7 @@ def run(fixtures, output, native, audit, preflight, *, authorized):
                 tenant_id=TENANT,
                 principal=PROCESSOR,
                 question_run_id=RunId("live-media-cited-answer"),
-                question="What do we know about CementCo packing handover readiness, the batch stop and bill B-017? Distinguish work context from incident location, the correction from the initial account, billed amounts from payment or receipt, and what remains uncertain.",
+                question="Why is CementCo bill B-017 still on hold, what quantities and amounts are documented versus reported, what did Maya's correction change, and what should be checked next? Distinguish original bill facts, fallible voice, attributed receiving-note claims, approval and payment.",
             )
         )
         save(output / "released-answer.json", released.model_dump(mode="json"))
@@ -418,7 +419,13 @@ def run(fixtures, output, native, audit, preflight, *, authorized):
                     for table in ("media_uploads", "human_request_events")
                 }
             save(output / "media-native-final.json", media)
-            db.retire()
+            if receipt["completed"]:
+                db.retire()
+            else:
+                # Missing canonical/cold proof remains inspectable; a closed allowance
+                # does not authorize continuation or make a failed study complete.
+                receipt["retained_databases"] = db.owned
+                save(output / "receipt.json", receipt)
     return receipt
 
 

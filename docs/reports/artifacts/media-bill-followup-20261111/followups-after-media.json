@@ -1,0 +1,27 @@
+[
+  {
+    "question_id": "capability-review:f01a976c5f6a10a2a66c0a9580fd6c5e:seed:1:83856063224c",
+    "investigation_id": "inv_510319b546d589665416afe3b2e6702f",
+    "question": "For bill B-017, where can I find the receiving note that shows the quantity delivered? Please correct me if I have the bill wrong.",
+    "resolution_need": "Obtain the B-017 receiving note or its exact record location to verify the actual received quantity against the bill; then establish how any difference is resolved and what evidence and role release the reported hold for approval.",
+    "human_question": {
+      "question": "For bill B-017, where can I find the receiving note that shows the quantity delivered? Please correct me if I have the bill wrong.",
+      "condition": "Obtain the B-017 receiving note or its exact record location to verify the actual received quantity against the bill; then establish how any difference is resolved and what evidence and role release the reported hold for approval.",
+      "recipient_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+      "routing_reason": "Maya is reported as handling supplier-bill checks and identifies her voice note as explaining this pending B-017 check. She may locate the record or correct the link without being asked to certify the transcript.",
+      "routing_observations": [
+        {
+          "entry_version_id": "olstev_d83582be4831d2f72e795f9e8ce2268a",
+          "quote": "CementCo: Maya handles supplier-bill checks against delivery records."
+        },
+        {
+          "entry_version_id": "olstev_d83582be4831d2f72e795f9e8ce2268a",
+          "quote": "Maya identifies her voice note as explaining this pending check."
+        }
+      ]
+    },
+    "state": "open",
+    "revision": 1,
+    "next_eligible_at": "2026-11-12T12:06:20.683662+05:45"
+  }
+]

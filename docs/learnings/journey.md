@@ -1,5 +1,17 @@
 # Implementation journey
 
+## Current position — 2026-11-11 — Media correction, cited Ask and cold replay pass
+
+Targeted review now carries the exact answered question through ordinary/capability/media replies
+and corrections. Shared prompts ask for concrete follow-ups and consequential speech clarification.
+A fresh coherent bill/voice case completes the real-model loop: billed versus reported receipt,
+R-41/Noor correction, unresolved discrepancy, cited colleague answer and model-disabled recovery.
+Eight contacts / 1,688,759 reported input tokens / 438.74 seconds; ledger closed, owned episode
+copies retired. Source-bound native and full Learning audit pass. The follow-up advances to a
+receiving-note request but skips explicit acknowledgement; pre-correction tons/tonnes normalization
+remains a precision limit. Ask discloses incomplete coverage. Fixed synthetic replies do not qualify
+actual employee elicitation, devices, live Slack or production. [Actual value, evidence and limits](../reports/media-bill-followup-20261111.md).
+
 ## Current position — 2026-11-11 — Real media learning gains knowledge; full live loop held
 
 A fresh synthetic real-model episode generated a grounded question, read voice/photo/mixed PDF,
@@ -30560,3 +30572,17 @@ produced qualified company knowledge, with no Line2 incident assumption. The tok
 the study at six known contacts before correction reassessment/cited Ask/cold replay. Kept the
 exact overshoot, source readings, unanswered question and pending correction; retired only owned
 synthetic databases. [Requirement, proof and limits](../reports/media-company-quality-20261111.md).
+
+
+## 2026-11-11 — Close the coherent synthetic media-learning loop
+
+Added the exact answered question to existing typed review needs and tightened shared follow-up
+and confident-speech-ambiguity guidance. Native ordinary/capability/media continuation and original-
+question correction pass. A runner failure-retention regression caught unconditional DB retirement
+before missing proof; the small fix preceded spending and required refreshing source-bound gates.
+The final audit and native gate pass. Real models carry the coherent B-017 voice/photo/mixed-PDF
+reply through same-inquiry learning, explicit R-41/Noor correction, cited Ask and blocked-model
+recovery in eight settled contacts. Better questions and useful company knowledge are observed;
+explicit acknowledgement, unit precision, exhaustive coverage and actual elicitation remain limited.
+Closed ledger, raw/native receipts and exact owned-DB retirement are preserved. No company pause,
+source data, actual Slack/phone or deployment changed. [Requirement, paths, proof and remaining gaps](../reports/media-bill-followup-20261111.md).

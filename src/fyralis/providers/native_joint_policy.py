@@ -8,7 +8,7 @@ from fyralis.providers.goal_wire import SELECTION_GUIDANCE
 from fyralis.providers.state_source_support import GUIDANCE as SUPPORT_GUIDANCE
 from fyralis.semantic_loop import INQUIRY_SELECTION_GUIDANCE, SOURCE_CLAIM_PRECISION_GUIDANCE
 
-VERSION = "native-subject-state-v7-source-support-assessment"
+VERSION = "native-subject-state-v8-media-clarification"
 
 SUBJECT_GUIDANCE = SOURCE_CLAIM_PRECISION_GUIDANCE + SUPPORT_GUIDANCE + """\
 Choose the subject of the claim before choosing its State target. A channel, document, ticket,

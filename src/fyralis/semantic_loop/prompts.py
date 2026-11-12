@@ -15,11 +15,11 @@ from fyralis.semantic_loop.types import (
     merge_context_evidence,
 )
 
-PROMPT_VERSION = "semantic-state-backed-answering-v86-source-claim-precision"
+PROMPT_VERSION = "semantic-state-backed-answering-v87-media-clarification"
 PROTOCOL_VERSION = "capability-calls-v38"
-STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v124-source-claim-precision"
+STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v125-media-clarification"
 STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v55"
-INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v146-source-claim-precision"
+INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v147-media-clarification"
 INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v56"
 
 
@@ -40,6 +40,14 @@ its conditions without promoting it to company policy or treating it as worthles
 Apply these distinctions to State, working_state, next_needed, human questions, operating
 knowledge and cited answers. If later evidence establishes the occurrence, documentation or
 approval, update the account and next question instead of keeping confirmed facts hypothetical.
+
+Machine readings can confidently mishear names, numbers or negation even when no segment is
+flagged unclear. Keep the source rendering attributed and its consequential uncertainty explicit.
+Do not silently substitute a familiar name or number from company context. If that detail could
+change the answer or next decision, use the original or one targeted human clarification; otherwise
+preserve the useful account without burdening the person with a transcript approval exercise.
+An explicit correction updates the affected current claim and next evidence need while preserving
+unrelated supported facts and the original reading as history.
 """
 
 

@@ -1,0 +1,28 @@
+{
+  "learning_run_id": "capability-review:f59e1519e996e653511acf36bb75ff0a",
+  "outcomes": [
+    {
+      "capability_writes": [
+        {
+          "capability_id": "capability:2d6a771fc6c9c4ed05ae61c7bde2fa95c6af9f05",
+          "version": 1
+        }
+      ],
+      "tenant_id": "synthetic-media-company-episode",
+      "seed_id": "capability-review:f59e1519e996e653511acf36bb75ff0a:seed:1:0068077e4472",
+      "disposition": "investigation",
+      "provider_calls": 0,
+      "search_count": 1,
+      "admission_receipt": null,
+      "state_write": null,
+      "investigation_ids": [
+        "inv_510319b546d589665416afe3b2e6702f"
+      ],
+      "reason": "Working explanation (provisional):\nThe single observed CementCo status says Maya handles supplier-bill checks against delivery records and Quarry Materials bill B-017 awaits a check before approval. This supports a bounded reported practice: compare supplier bills with delivery records as a pre-approval check. It does not establish a written procedure, approved policy, the steps or authority for resolving differences, a completed B-017 comparison, or a release decision. The source is a synthetic operational status with no event date; no independent bill or delivery record was retrieved. Search returned only this same account. B-017 could be awaiting an ordinary check or a specific discrepancy review; the record cannot distinguish them. The useful next evidence is the B-017 bill and corresponding delivery record or Maya's firsthand description of the precise check and needed release evidence. No separate sub-capability is justified by the lone reported action.\n\nPublication assessment:\nThe B-017 hold directly affects whether this bill can proceed to approval. The observed status supports a pending check, but not whether the bill awaits a routine comparison or a discrepancy review; neither the settlement role nor release evidence is given. Search of the available source returned only the same status, so the two accounts remain unresolved. The first discriminating detail is what B-017 needed checked. The separate capability publication records only the reported supplier-bill practice, not a completed B-017 check or company procedure.\n\nRead coverage (bounded):\nOnly the issued status and its matching original source were available; no bill, delivery record, later status, or procedure record was established.",
+      "completed_at": "2026-11-12T06:18:34.106349Z",
+      "replayed": true
+    }
+  ],
+  "provider_sessions": 1,
+  "replayed": false
+}

@@ -990,6 +990,7 @@ def test_gap_question_human_intake_capability_revision_and_reassessment(
     assert first.assessment.status == "unknown" and first.human_question is not None
     assert first.investigation_id == review.investigation_id
     assert first.question != review.question
+    assert learning.need_contexts[-1]["capability_need"]["answered_question"] == review.question
     assert first.assessment.capability.version == 2
     app = compose()  # new coordinator, no session memory
     followup = app.capability_inquiries.submit_answer(
@@ -1002,6 +1003,7 @@ def test_gap_question_human_intake_capability_revision_and_reassessment(
         viewer, followup.evidence_id, runner=SharedIdentityBatchRunner(app, intake, CONFIG)
     )
     assert last.assessment.status == "conditional"
+    assert learning.need_contexts[-1]["capability_need"]["answered_question"] == first.question
     assert last.assessment.missing_conditions == ("Loading and transport confirmation",)
     assert last.result.outcomes[0].disposition == "inquiry_resolved"
     assert last.assessment.capability.version == 3

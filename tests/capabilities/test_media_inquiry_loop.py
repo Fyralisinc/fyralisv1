@@ -255,6 +255,7 @@ def test_voice_photo_http_to_same_inquiry_ask_correction_and_model_blocked_resta
     assert any("compatibility check" in str(p) for p in learning.contexts[-1].source_read_pages)
     assert any("Priya" in str(p) for p in learning.contexts[-1].source_read_pages)
     assert learning.calls == 2
+    assert learning.contexts[-1].human_need.answered_question == question.question
     assert len(learning.contexts[-1].source_read_pages) >= 2
     from fyralis.answering import QuestionRequest
     from fyralis.foundation import RunId, EvidenceId
@@ -339,6 +340,7 @@ def test_voice_photo_http_to_same_inquiry_ask_correction_and_model_blocked_resta
     assert len(calls) == 2  # Typed clarification needs no repeat perception.
     assert human.run_once(origin)["items"][0]["status"] == "complete"
     corrected = app.media.status(employee, "media-correction")
+    assert learning.contexts[-1].human_need.answered_question == question.question
     assert corrected.understanding_state == "complete"
     assert any(correction_text in i["working_state"] for i in corrected.current)
     assert all(i["investigation_id"] == question.investigation_id for i in corrected.current)

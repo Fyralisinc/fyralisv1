@@ -15297,3 +15297,16 @@ browser cache, so reload preserves the original blob, caption and retry command.
 from the existing in-memory general text drafts. Current Slack scope/lifecycle heads and exact
 media membership govern text, State grounding and originals. No new live spending, paused-run
 resumption or production readiness is inferred. [Implementation and proof](../reports/media-integration-20261111.md).
+
+
+## 2026-11-11 — Carry the answered question through existing targeted review
+
+The saved media review had reply originals and inquiry working state but omitted the exact
+employee-facing question. Add only optional `answered_question` to the existing human/capability
+need, copied from the authorized issued question identified by the reply. New follow-ups and
+corrections keep that original identity; frozen old requests stay exact. Do not introduce a second
+conversation store or semantic repetition detector. Reuse shared prompt judgment and current
+clarification/correction for consequential speech ambiguity, including confident unflagged errors.
+Prompt versions advance; completed prior native author receipts remain intentional authorized
+historical readers, while unfinished work stays held. No schema migration, worker or UI is added.
+[Implementation and qualification](../reports/media-bill-followup-20261111.md).

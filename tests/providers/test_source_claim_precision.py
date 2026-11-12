@@ -27,6 +27,42 @@ from tests.providers.test_product_ask_cli import turn
 from tests.support.providers_belief_reconciliation import _request
 
 
+@pytest.mark.parametrize("path", ["discovery", "hypothesis", "native"])
+def test_followup_policy_compares_actual_question_and_reply(path):
+    if path == "discovery":
+        prompt = learning_discovery_instructions()
+    elif path == "hypothesis":
+        prompt = render_learning_hypothesis_prompt(_hypothesis())
+    else:
+        prompt = learning_effect_instructions(exploratory=True, context=_context(published=False))
+    prompt = " ".join(prompt.split())
+    assert "answered_question is the exact question" in prompt
+    assert "briefly acknowledge what was learned" in prompt
+    assert "Do not merely rephrase the unanswered question" in prompt
+    assert "one concrete missing detail or obtainable artifact" in prompt
+
+
+@pytest.mark.parametrize("kind", ["human", "capability"])
+def test_answered_question_contract_preserves_historical_wire_and_binds_reply(kind):
+    import json
+    from fyralis.semantic_loop.capability_inquiries import CapabilityNeed, HumanInquiryNeed
+
+    cls = HumanInquiryNeed if kind == "human" else CapabilityNeed
+    fields = dict(requested_outcome="Clarify receipt", materiality="Approval depends on receipt")
+    if kind == "human":
+        fields.update(source_entry_version_ids=["entry"], focus_object_ids=["company"])
+    else:
+        fields.update(capability={"capability_id": "receive", "version": 1})
+    old = cls.model_validate_json(json.dumps(fields))
+    assert "answered_question" not in old.model_dump(mode="json")
+    with pytest.raises(ValueError, match="requires its reply Evidence"):
+        cls.model_validate_json(json.dumps({**fields, "answered_question": "Which receipt?"}))
+    issued = cls.model_validate_json(json.dumps({
+        **fields, "answer_evidence_id": "reply", "answered_question": "Which receipt?"
+    }))
+    assert cls.model_validate_json(issued.model_dump_json()) == issued
+
+
 @pytest.mark.parametrize(
     "path",
     [
@@ -99,6 +135,8 @@ def test_precision_policy_survives_each_supported_authoring_and_reading_path(pat
         )
     assert prompt.count("SOURCE CLAIM PRECISION") == 1
     normalized = " ".join(prompt.split())
+    assert "even when no segment is flagged unclear" in normalized
+    assert "Do not silently substitute a familiar name or number" in normalized
     for requirement in (
         "Selected context, State ownership or inquiry focus does not prove "
         "which subject or episode",

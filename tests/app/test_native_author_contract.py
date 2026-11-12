@@ -107,7 +107,7 @@ def test_author_contract_is_frozen_only_for_native_atomic_staging(
     spec = runner.sessions.load(tenant, receipt.batch.batch_id)["request"]
     assert ("native_author_contract" in spec) == native_staging
     if native_staging:
-        assert VERSION == "native-subject-state-v7-source-support-assessment"
+        assert VERSION == "native-subject-state-v8-media-clarification"
         assert spec["native_author_contract"] == VERSION
         assert spec["contract"] == "shared-identity-batch-v35-single-admission"
 

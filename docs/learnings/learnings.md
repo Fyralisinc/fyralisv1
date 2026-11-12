@@ -13971,3 +13971,17 @@ input-token threshold stopped correction reassessment and Ask. Preserve the over
 state; a published correction source is not an applied understanding change. A prepared media
 packet that does not answer the issued question also cannot establish employee-response usefulness.
 [Actual results, accounting and proof boundaries](../reports/media-company-quality-20261111.md).
+
+
+## 2026-11-11 — Preserve the question answered; qualify learning beyond decoding
+
+An inquiry summary and reply originals do not preserve the exact employee-facing question. Carry
+that question from the authorized issued record in the existing frozen review need; a new follow-up
+uses its own question, while correction of an older reply keeps the older one. This needs no new
+history store. A coherent voice/bill case can reveal useful cross-source meaning and evidence
+directions; unrelated source packets cannot qualify that positive fusion. Unflagged speech still
+miswrites names and units: preserving an uncertain name does not prove unit fidelity. A useful
+follow-up can also omit its requested acknowledgement. Keep those verdicts separate from a successful
+correction/cited-answer/cold loop and disclosed incomplete corpus coverage. Freeze the complete
+proof runner, including failure-copy retention, before long source-bound gates; closed allowances
+do not make failed proof complete. [Actual evidence and limits](../reports/media-bill-followup-20261111.md).

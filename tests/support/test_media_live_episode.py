@@ -104,3 +104,48 @@ def test_actual_setup_and_authenticated_media_save_need_no_models(connection_fac
             assert response.json()["state"] == "queued" and response.json()["evidence_ids"] == []
 
     asyncio.run(exercise())
+
+
+def test_failed_episode_keeps_owned_database_for_missing_proof(tmp_path, monkeypatch):
+    import psycopg
+
+    original = fixtures(tmp_path / "originals")
+    native, audit, preflight = (tmp_path / n for n in ("native.json", "audit.json", "preflight.json"))
+    closure = source_files(episode.ROOT)
+    episode.save(native, {
+        "schema_version": "human-inquiry-native-proof-v1", "checks": dict.fromkeys(CHECKS, True),
+        "source_files": closure, "purpose": "Provider-forbidden control only",
+    })
+    episode.save(audit, {"exit_code": 0, "source_files": closure})
+    episode.save(preflight, {
+        "passed": True, "source_files": closure, "fingerprint": episode.fingerprint(original),
+    })
+    owned = []
+
+    class Database(episode.Database):
+        def __init__(self, *args):
+            super().__init__(*args)
+            owned.append(self)
+
+    def fail_before_models(*args, **kwargs):
+        raise RuntimeError("controlled incomplete proof; no model contact")
+
+    monkeypatch.setattr(episode, "Database", Database)
+    monkeypatch.setattr(episode, "start_processing", fail_before_models)
+    try:
+        result = episode.run(original, tmp_path / "episode", native, audit, preflight, authorized=True)
+        assert not result["completed"] and result["allowance_closed"]
+        assert result["retained_databases"] == owned[0].owned
+        with psycopg.connect(dbname="postgres") as c:
+            assert c.execute("SELECT oid FROM pg_database WHERE datname=%s", (
+                owned[0].owned[0]["database"],
+            )).fetchone() == (owned[0].owned[0]["oid"],)
+    finally:
+        # Test-only cleanup after the retention assertion; the runner itself must retain it.
+        if owned and owned[0].owned:
+            with psycopg.connect(dbname="postgres") as c:
+                present = c.execute("SELECT 1 FROM pg_database WHERE datname=%s", (
+                    owned[0].owned[0]["database"],
+                )).fetchone()
+            if present:
+                owned[0].retire()

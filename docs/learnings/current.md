@@ -1,5 +1,17 @@
 # Current implementation context
 
+## Current position — 2026-11-11 — Media correction, cited Ask and cold replay pass
+
+Targeted review now carries the exact answered question through ordinary/capability/media replies
+and corrections. Shared prompts ask for concrete follow-ups and consequential speech clarification.
+A fresh coherent bill/voice case completes the real-model loop: billed versus reported receipt,
+R-41/Noor correction, unresolved discrepancy, cited colleague answer and model-disabled recovery.
+Eight contacts / 1,688,759 reported input tokens / 438.74 seconds; ledger closed, owned episode
+copies retired. Source-bound native and full Learning audit pass. The follow-up advances to a
+receiving-note request but skips explicit acknowledgement; pre-correction tons/tonnes normalization
+remains a precision limit. Ask discloses incomplete coverage. Fixed synthetic replies do not qualify
+actual employee elicitation, devices, live Slack or production. [Actual value, evidence and limits](../reports/media-bill-followup-20261111.md).
+
 ## Current position — 2026-11-11 — Real media learning gains knowledge; full live loop held
 
 A fresh synthetic real-model episode generated a grounded question, read voice/photo/mixed PDF,

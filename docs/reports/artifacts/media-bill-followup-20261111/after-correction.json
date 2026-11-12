@@ -1,0 +1,173 @@
+{
+  "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+  "subject_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+  "subject_name": "CementCo",
+  "context": {
+    "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_object_id": null,
+    "since": null,
+    "offset": 0
+  },
+  "entries": [
+    {
+      "entry_version_id": "olstev_24ad007f33079306c81642c6a9ab852d",
+      "statement": "CementCo: Maya handles supplier-bill checks against delivery records. Quarry Materials bill B-017 remains on hold before approval, according to Maya. She identifies her voice note as explaining this pending check. Its fallible transcription had said she heard 16 tonnes arrived without checking the receiving note and rendered the comparator's name as \u201cNor.\u201d In her later correction, Maya says she checked receiving note R-41 and it records 16 tonnes received for B-017, one tonne below the billed 17 tonnes. This is her account of reading R-41, not the original note or independent verification. She corrects the checker's name to Noor and says Noor compares the receiving note with the bill after a quantity mismatch; this does not establish a documented or approved procedure. Noor's check has not yet settled the one-tonne difference, and the bill hold remains. Maya cannot confirm payment or whether Noor can approve the bill. The photo and PDF are two renderings of the same bill, not independent corroboration. Their machine readings list 17 tonnes of limestone at USD 40 (USD 680), one freight trip at USD 90, and a USD 770 total; the printed bill date is 2026-11-08. They show a delivery-date correction from 12 Nov to 14 Nov, without a printed year for that correction, and say to receive approval separately. They do not show receipt, payment, or approval, and the date correction has no established connection to the hold. The original R-41, discrepancy resolution, release evidence, and approval authority remain unestablished.",
+      "formation": "observed",
+      "updated_at": "2026-11-12T12:07:35.898219+05:45",
+      "effective_at": "2026-11-12T12:06:25.182712+05:45",
+      "evidence_ids": [
+        "ev_3a0892fb2bca48b45ac8ab300a9be5f8",
+        "ev_270fb37c42fb5905f0007011202eed61",
+        "ev_31a6ce2c3b42f9dc369db38012af779e",
+        "ev_8001c7ef3d83d32cb6fad1fea33a159f",
+        "ev_8ed1e1001ec599c0e049e13c54c51658",
+        "ev_93b23de13a62ccfc9a910f629aba4eba",
+        "ev_953cad63726d0291b7b08796dece4234",
+        "ev_ce8ae8e909cc2fe34a997a149144780e",
+        "ev_d4eef9a25dd04840902a96435fa45378",
+        "ev_d62704bf62cee8a9cd3485d42dd2f9ed"
+      ]
+    }
+  ],
+  "practices": [
+    {
+      "capability_id": "capability:2d6a771fc6c9c4ed05ae61c7bde2fa95c6af9f05",
+      "version": 3,
+      "name": "Supplier-bill check against delivery records before approval",
+      "outcome": "A supplier bill is compared with its delivery record and a pre-approval check status is produced; a quantity mismatch may be referred for further comparison.",
+      "conditions": [],
+      "exclusions": [
+        "Approval, payment, or release of a bill is not established as part of this work."
+      ],
+      "unknowns": [
+        "How the B-017 discrepancy is settled and what evidence releases its hold",
+        "Whether Noor can approve the bill",
+        "Whether the reported practice is documented or approved",
+        "Whether B-017 was later approved or paid"
+      ],
+      "steps": [
+        {
+          "key": "compare",
+          "action": "Check a supplier bill against its delivery record before approval.",
+          "role": "Maya handles CementCo supplier-bill checks, according to the account.",
+          "inputs": [
+            "Supplier bill",
+            "Delivery record"
+          ],
+          "outputs": [
+            "Initial check status"
+          ],
+          "component": null,
+          "support": [
+            {
+              "entry_version_id": "olstev_24ad007f33079306c81642c6a9ab852d"
+            }
+          ]
+        },
+        {
+          "key": "follow_up_quantity_mismatch",
+          "action": "Compare the receiving note with the bill after a quantity mismatch.",
+          "role": "Noor, according to Maya",
+          "inputs": [
+            "Receiving note",
+            "Supplier bill",
+            "Identified mismatch"
+          ],
+          "outputs": [
+            "Discrepancy check status"
+          ],
+          "component": {
+            "capability_id": "capability:f6620fa45932370bf95645aea3161588ae912bda",
+            "version": 1
+          },
+          "support": [
+            {
+              "entry_version_id": "olstev_24ad007f33079306c81642c6a9ab852d"
+            }
+          ]
+        }
+      ],
+      "handoffs": [],
+      "episodes": [
+        {
+          "key": "quarry_materials_b017",
+          "summary": "Maya says she checked receiving note R-41 and read 16 tonnes received for B-017 against 17 billed. She corrects the checker's name to Noor and says Noor's comparison has not settled the one-tonne difference. The hold remains. The original note, release evidence, approval authority and payment are unverified. The bill also has an undated-year delivery-date correction of unknown relation to the hold.",
+          "step_status": {
+            "compare": "reported_done",
+            "follow_up_quantity_mismatch": "unknown"
+          },
+          "support": [
+            {
+              "entry_version_id": "olstev_24ad007f33079306c81642c6a9ab852d"
+            }
+          ]
+        }
+      ],
+      "needs_review": false
+    },
+    {
+      "capability_id": "capability:f6620fa45932370bf95645aea3161588ae912bda",
+      "version": 1,
+      "name": "Receiving-note comparison after a supplier-bill quantity mismatch",
+      "outcome": "A reported comparison of the receiving note and supplier bill yields a discrepancy check status for the mismatch.",
+      "conditions": [
+        "Used after a quantity mismatch is identified, according to Maya's account."
+      ],
+      "exclusions": [
+        "Noor's comparison does not itself establish bill approval, hold release or payment."
+      ],
+      "unknowns": [
+        "How Noor settles a mismatch and what evidence records the conclusion",
+        "Whether this practice is documented or approved",
+        "Whether Noor can approve or release a bill"
+      ],
+      "steps": [
+        {
+          "key": "compare_quantities",
+          "action": "Compare the receiving note with the bill after a quantity mismatch.",
+          "role": "Noor, according to Maya",
+          "inputs": [
+            "Receiving note",
+            "Supplier bill"
+          ],
+          "outputs": [
+            "Discrepancy check status"
+          ],
+          "component": null,
+          "support": [
+            {
+              "entry_version_id": "olstev_24ad007f33079306c81642c6a9ab852d"
+            }
+          ]
+        }
+      ],
+      "handoffs": [],
+      "episodes": [
+        {
+          "key": "quarry_materials_b017",
+          "summary": "Maya reports that Noor compares R-41 and B-017 after the quantity mismatch, but Noor's check has not settled the one-tonne difference; the hold remains. Noor's approval authority is unknown.",
+          "step_status": {
+            "compare_quantities": "unknown"
+          },
+          "support": [
+            {
+              "entry_version_id": "olstev_24ad007f33079306c81642c6a9ab852d"
+            }
+          ]
+        }
+      ],
+      "needs_review": false
+    }
+  ],
+  "inquiries": [
+    {
+      "investigation_id": "inv_510319b546d589665416afe3b2e6702f",
+      "status": "open",
+      "question": "What does CementCo's supplier-bill check against delivery records involve for Quarry Materials bill B-017, and what evidence or decision would resolve its reported pre-approval hold?",
+      "working_state": "Working explanation (provisional):\nMaya's explicit correction changes the account: she says she checked R-41 and read 16 tonnes received for B-017 against 17 tonnes billed, and identifies Noor as the checker after a mismatch. This supports an attributed initial bill check and a bounded, separately useful quantity-comparison sub-work, but neither the original R-41 nor a procedure or approval record was delivered. Her report says Noor's check has not settled the one-tonne difference and the bill hold remains; it does not establish Noor's authority, release evidence, payment, or a company-approved procedure. The earlier machine rendering of 'Nor' and hearsay of 16 tonnes remain historical, superseded for current wording by her correction. Photo and PDF depict the same bill; their date correction does not explain the hold. The focused source search returned the correction and media readings but no original note or release decision; retrieval was truncated, so further accessible records may exist. The original inquiry is partly answered as to what was checked, but remains unresolved on disposition and authority. Next useful evidence is R-41 plus the discrepancy/hold disposition record; Noor is the grounded person to ask for a concrete resolution artifact or identifier if records are not accessible.\n\nPublication assessment:\nMaya's correction materially advances the existing inquiry: it identifies a specific R-41 versus B-017 quantity comparison and Noor's reported role, superseding the uncertain machine reading. The focused search returned her correction and the bill renderings, but no original R-41, discrepancy disposition, release record or procedure approval; the ranked result was truncated, so this is a bounded retrieval gap. The mismatch and hold have an actual pre-approval consequence. The bill's separate delivery-date correction is a possible alternate issue but has no established link to this hold. The inquiry remains open because the discrepancy outcome, release evidence and decision authority are unresolved.\n\nRead coverage (bounded):\nOnly the issued observed State and the focused, truncated source search were assessed; absence of original R-41 or disposition in this returned set is not corpus-wide absence.\nThe bill photo and PDF are renderings of one bill; Maya's correction is an attributed account, not independent note or approved procedure evidence.",
+      "next_needed": "Find the B-017 discrepancy disposition or hold-release record, or establish that the one-tonne mismatch remains open; then identify the release decision role from that record or a responsible source."
+    }
+  ],
+  "next_offset": null,
+  "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+}

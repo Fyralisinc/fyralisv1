@@ -1247,7 +1247,7 @@ class HumanInquiryService:
         }:
             raise PermissionError("Capability answer is absent or inaccessible")
         attrs = self._report_attributes(principal, evidence)
-        context, _ = self._issued(principal, attrs["question_id"])
+        context, issued_output = self._issued(principal, attrs["question_id"])
         with self._connect() as connection:
             origin = connection.execute(
                 "SELECT learning_run_id FROM semantic_runs.learning_seeds "
@@ -1299,6 +1299,9 @@ class HumanInquiryService:
                     if inquiry and inquiry[0] == "open"
                     else None,
                     "answer_evidence_id": evidence_id,
+                    "answered_question": issued_output.human_question.question
+                    if issued_output.human_question is not None
+                    else None,
                     **(
                         {
                             "answer_evidence_ids": self.contribution_evidence_ids(
@@ -1320,6 +1323,8 @@ class HumanInquiryService:
                         }
                     )
                 )
+            else:
+                need = CapabilityNeed.model_validate_json(need.model_dump_json())
         return self.review(principal, need, command)
 
 

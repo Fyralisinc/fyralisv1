@@ -1,0 +1,285 @@
+{
+  "completed": true,
+  "phases": [
+    {
+      "name": "generate-inquiry",
+      "elapsed_seconds": 1.6266314161475748
+    },
+    {
+      "name": "save-original-media-answer",
+      "elapsed_seconds": 2.1909302910789847
+    },
+    {
+      "name": "read-intake-review-media",
+      "elapsed_seconds": 2.5011352081783116
+    },
+    {
+      "name": "save-linked-employee-correction",
+      "elapsed_seconds": 7.514593708096072
+    },
+    {
+      "name": "intake-review-correction",
+      "elapsed_seconds": 7.784937541000545
+    },
+    {
+      "name": "cited-colleague-answer",
+      "elapsed_seconds": 10.303292750148103
+    },
+    {
+      "name": "model-disabled-cold-recovery",
+      "elapsed_seconds": 10.646432916168123
+    }
+  ],
+  "before": {
+    "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_name": "CementCo",
+    "context": {
+      "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+      "subject_object_id": null,
+      "since": null,
+      "offset": 0
+    },
+    "entries": [
+      {
+        "entry_version_id": "controlled-initial-record:1",
+        "statement": "CementCo: Maya handles supplier-bill checks against delivery records. Quarry Materials bill B-017 is waiting for a check before approval. The written status does not explain what needs checking, who can settle it, or what evidence would release this hold.",
+        "formation": "observed",
+        "updated_at": "2026-11-12T11:51:58.316634+05:45",
+        "effective_at": null,
+        "evidence_ids": [
+          "ev_953cad63726d0291b7b08796dece4234"
+        ]
+      }
+    ],
+    "practices": [],
+    "inquiries": [],
+    "next_offset": null,
+    "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+  },
+  "phase": "model-disabled-cold-recovery",
+  "question_id": "capability-review:f59e1519e996e653511acf36bb75ff0a:seed:1:4872726b6b8c",
+  "question": {
+    "question_id": "capability-review:f59e1519e996e653511acf36bb75ff0a:seed:1:4872726b6b8c",
+    "investigation_id": "inv_0f54f2494bd41db124510cdd64a61d0a",
+    "question": "What still needed to happen between issue completion and release?",
+    "resolution_need": "An involved engineer explains the remaining release requirement.",
+    "human_question": {
+      "question": "What still needed to happen between issue completion and release?",
+      "condition": "An involved engineer explains the remaining release requirement.",
+      "recipient_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+      "routing_reason": "Maya participated in this release and can explain its remaining requirement.",
+      "routing_observations": [
+        {
+          "entry_version_id": "controlled-initial-record:1",
+          "quote": "CementCo: Maya handles supplier-bill checks against delivery records. Quarry Materials bill B-017 is waiting for a check before approval. The written status does not explain what needs checking, who can settle it, or what evidence would release this hold."
+        }
+      ]
+    }
+  },
+  "saved": {
+    "submission_id": "original-media",
+    "state": "queued",
+    "understanding_state": "none",
+    "uploads": [
+      {
+        "upload_id": "original-media-0",
+        "state": "captured",
+        "kind": "audio",
+        "content_digest": "5b71bfb009b8d47a5f5d8ede2aaf3b5e9924b8fd2beec99a10f6cd905fe44640",
+        "original_url": "/media/uploads/original-media-0/original"
+      },
+      {
+        "upload_id": "original-media-1",
+        "state": "captured",
+        "kind": "image",
+        "content_digest": "9fa49f4bd3420a6d55c40fb5c826e2f9290e0b03a7d85c166d01970dba729f65",
+        "original_url": "/media/uploads/original-media-1/original"
+      },
+      {
+        "upload_id": "original-media-2",
+        "state": "captured",
+        "kind": "pdf",
+        "content_digest": "1eab5f0213592f5cea6eac456310d685bb8f6b5599fc41e492ba37d40fc3df10",
+        "original_url": "/media/uploads/original-media-2/original"
+      }
+    ],
+    "evidence_ids": [],
+    "issue": null,
+    "question_id": "capability-review:f59e1519e996e653511acf36bb75ff0a:seed:1:4872726b6b8c",
+    "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_object_ids": [],
+    "occurred_at": null,
+    "caption": "CementCo: my voice note explains the pending check for this supplier bill B-017. The photo and PDF show the same bill, not independent corroboration. Please keep what I heard separate from what the documents actually show.",
+    "current": []
+  },
+  "media_worker": {
+    "status": "completed",
+    "items": [
+      {
+        "evidence_id": "ev_8001c7ef3d83d32cb6fad1fea33a159f",
+        "status": "complete"
+      }
+    ]
+  },
+  "after_media": {
+    "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_name": "CementCo",
+    "context": {
+      "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+      "subject_object_id": null,
+      "since": null,
+      "offset": 0
+    },
+    "entries": [
+      {
+        "entry_version_id": "olstev_e1208f4694c7081a95859b1734aab0c3",
+        "statement": "Machine-derived reports: CementCo: this authored control supplies a handover account. # Machine-derived media: whole Derived table: Billed: 12 tonnes; USD 900. Payment unknown. # Machine-derived media: whole Machine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope. Source unit: whole; coverage: limited. Limitations: Signature illegible # Machine-derived media: page 1 Machine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope. Source unit: page 1; coverage: limited. Limitations: Signature illegible # Machine-derived media: page 2 Derived table: Billed: 12 tonnes; USD 900. Payment unknown. # Machine-derived media: page 2 Machine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope. Source unit: page 2; coverage: limited. Limitations: Signature illegible # Machine-derived media: page 1 Derived table: Billed: 12 tonnes; USD 900. Payment unknown. CementCo: my voice note explains the pending check for this supplier bill B-017. The photo and PDF show the same bill, not independent corroboration. Please keep what I heard separate from what the documents actually show.",
+        "formation": "observed",
+        "updated_at": "2026-11-12T11:52:04.257660+05:45",
+        "effective_at": "2026-11-12T11:52:02.840855+05:45",
+        "evidence_ids": [
+          "ev_5922ce1b86e6db5b4024011b9b6588f7",
+          "ev_2960c4821f00c9ceb35dfa9c9d37bac5",
+          "ev_42a2ffff546503a6a35e63ab936c8fb6",
+          "ev_3cc44f6840d1109597beb63fca1f5915",
+          "ev_c33f4c54cc864b9dce4d8ec9bba7a014",
+          "ev_340e907176b0fce0216f157e7451dc80",
+          "ev_814c028ea5c7d6441dc7739255d2557b",
+          "ev_8001c7ef3d83d32cb6fad1fea33a159f"
+        ]
+      },
+      {
+        "entry_version_id": "controlled-initial-record:1",
+        "statement": "CementCo: Maya handles supplier-bill checks against delivery records. Quarry Materials bill B-017 is waiting for a check before approval. The written status does not explain what needs checking, who can settle it, or what evidence would release this hold.",
+        "formation": "observed",
+        "updated_at": "2026-11-12T11:51:58.316634+05:45",
+        "effective_at": null,
+        "evidence_ids": [
+          "ev_953cad63726d0291b7b08796dece4234"
+        ]
+      }
+    ],
+    "practices": [],
+    "inquiries": [
+      {
+        "investigation_id": "inv_0f54f2494bd41db124510cdd64a61d0a",
+        "status": "open",
+        "question": "What still needed to happen between issue completion and release?",
+        "working_state": "Working explanation (provisional):\nMaya reports: CementCo: my voice note explains the pending check for this supplier bill B-017. The photo and PDF show the same bill, not independent corroboration. Please keep what I heard separate from what the documents actually show. This is an attributed account, not verified causation.\n\nPublication assessment:\nMaya reports: CementCo: my voice note explains the pending check for this supplier bill B-017. The photo and PDF show the same bill, not independent corroboration. Please keep what I heard separate from what the documents actually show. This is an attributed account, not verified causation.",
+        "next_needed": "Explain how the compatibility requirement is communicated."
+      }
+    ],
+    "next_offset": null,
+    "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+  },
+  "correction_saved": {
+    "submission_id": "typed-correction",
+    "state": "queued",
+    "understanding_state": "none",
+    "uploads": [],
+    "evidence_ids": [],
+    "issue": null,
+    "question_id": "capability-review:f59e1519e996e653511acf36bb75ff0a:seed:1:4872726b6b8c",
+    "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_object_ids": [],
+    "occurred_at": null,
+    "caption": "CementCo: Follow-up and correction to my B-017 recording: I checked receiving note R-41; it records 16 tonnes received for B-017, one tonne below the billed 17 tonnes. The checker name is spelled Noor. Noor compares the receiving note with the bill after a quantity mismatch; that check has not yet settled the one-tonne difference. The bill hold remains. I cannot confirm payment or that Noor can approve the bill. This is my account of reading R-41, not the original receiving note or an approved procedure.",
+    "current": []
+  },
+  "correction_worker": {
+    "status": "completed",
+    "items": [
+      {
+        "evidence_id": "ev_3a0892fb2bca48b45ac8ab300a9be5f8",
+        "status": "complete"
+      }
+    ]
+  },
+  "after_correction": {
+    "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_name": "CementCo",
+    "context": {
+      "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+      "subject_object_id": null,
+      "since": null,
+      "offset": 0
+    },
+    "entries": [
+      {
+        "entry_version_id": "olstev_24ad007f33079306c81642c6a9ab852d",
+        "statement": "Machine-derived reports: CementCo: Follow-up and correction to my B-017 recording: I checked receiving note R-41; it records 16 tonnes received for B-017, one tonne below the billed 17 tonnes. The checker name is spelled Noor. Noor compares the receiving note with the bill after a quantity mismatch; that check has not yet settled the one-tonne difference. The bill hold remains. I cannot confirm payment or that Noor can approve the bill. This is my account of reading R-41, not the original receiving note or an approved procedure.",
+        "formation": "observed",
+        "updated_at": "2026-11-12T11:52:07.701407+05:45",
+        "effective_at": "2026-11-12T11:52:06.679267+05:45",
+        "evidence_ids": [
+          "ev_3a0892fb2bca48b45ac8ab300a9be5f8"
+        ]
+      },
+      {
+        "entry_version_id": "olstev_e1208f4694c7081a95859b1734aab0c3",
+        "statement": "Machine-derived reports: CementCo: this authored control supplies a handover account. # Machine-derived media: whole Derived table: Billed: 12 tonnes; USD 900. Payment unknown. # Machine-derived media: whole Machine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope. Source unit: whole; coverage: limited. Limitations: Signature illegible # Machine-derived media: page 1 Machine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope. Source unit: page 1; coverage: limited. Limitations: Signature illegible # Machine-derived media: page 2 Derived table: Billed: 12 tonnes; USD 900. Payment unknown. # Machine-derived media: page 2 Machine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope. Source unit: page 2; coverage: limited. Limitations: Signature illegible # Machine-derived media: page 1 Derived table: Billed: 12 tonnes; USD 900. Payment unknown. CementCo: my voice note explains the pending check for this supplier bill B-017. The photo and PDF show the same bill, not independent corroboration. Please keep what I heard separate from what the documents actually show.",
+        "formation": "observed",
+        "updated_at": "2026-11-12T11:52:04.257660+05:45",
+        "effective_at": "2026-11-12T11:52:02.840855+05:45",
+        "evidence_ids": [
+          "ev_5922ce1b86e6db5b4024011b9b6588f7",
+          "ev_2960c4821f00c9ceb35dfa9c9d37bac5",
+          "ev_42a2ffff546503a6a35e63ab936c8fb6",
+          "ev_3cc44f6840d1109597beb63fca1f5915",
+          "ev_c33f4c54cc864b9dce4d8ec9bba7a014",
+          "ev_340e907176b0fce0216f157e7451dc80",
+          "ev_814c028ea5c7d6441dc7739255d2557b",
+          "ev_8001c7ef3d83d32cb6fad1fea33a159f"
+        ]
+      },
+      {
+        "entry_version_id": "controlled-initial-record:1",
+        "statement": "CementCo: Maya handles supplier-bill checks against delivery records. Quarry Materials bill B-017 is waiting for a check before approval. The written status does not explain what needs checking, who can settle it, or what evidence would release this hold.",
+        "formation": "observed",
+        "updated_at": "2026-11-12T11:51:58.316634+05:45",
+        "effective_at": null,
+        "evidence_ids": [
+          "ev_953cad63726d0291b7b08796dece4234"
+        ]
+      }
+    ],
+    "practices": [],
+    "inquiries": [
+      {
+        "investigation_id": "inv_0f54f2494bd41db124510cdd64a61d0a",
+        "status": "open",
+        "question": "What still needed to happen between issue completion and release?",
+        "working_state": "Working explanation (provisional):\nMaya reports: CementCo: Follow-up and correction to my B-017 recording: I checked receiving note R-41; it records 16 tonnes received for B-017, one tonne below the billed 17 tonnes. The checker name is spelled Noor. Noor compares the receiving note with the bill after a quantity mismatch; that check has not yet settled the one-tonne difference. The bill hold remains. I cannot confirm payment or that Noor can approve the bill. This is my account of reading R-41, not the original receiving note or an approved procedure. This is an attributed account, not verified causation.\n\nPublication assessment:\nMaya reports: CementCo: Follow-up and correction to my B-017 recording: I checked receiving note R-41; it records 16 tonnes received for B-017, one tonne below the billed 17 tonnes. The checker name is spelled Noor. Noor compares the receiving note with the bill after a quantity mismatch; that check has not yet settled the one-tonne difference. The bill hold remains. I cannot confirm payment or that Noor can approve the bill. This is my account of reading R-41, not the original receiving note or an approved procedure. This is an attributed account, not verified causation.",
+        "next_needed": "Explain how the compatibility requirement is communicated."
+      }
+    ],
+    "next_offset": null,
+    "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+  },
+  "cold_recovery": {
+    "models_blocked": true,
+    "saved_answer_reauthorized": true,
+    "originals_verified": true
+  },
+  "elapsed_seconds": 11.544583625160158,
+  "usage": {
+    "physical_calls": 0,
+    "prompt_bytes": 0,
+    "response_schema_bytes": 0,
+    "mcp_response_bytes": 0,
+    "output_bytes": 0,
+    "reported_turns": 0,
+    "input_tokens": null,
+    "cached_input_tokens": null,
+    "output_tokens": null,
+    "reasoning_output_tokens": null,
+    "reserved_input_tokens": 0,
+    "reported_input_calls": 0,
+    "in_flight_calls": 0,
+    "unknown_input_calls": 0
+  },
+  "allowance_closed": true
+}

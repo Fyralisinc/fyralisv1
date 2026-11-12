@@ -135,6 +135,9 @@ class PrecisionLearning:
             )
             recipient = next(p for p in context.question_recipients if p.object_name == "Maya")
             if stage:
+                # Both replies and linked corrections retain the question actually answered,
+                # even after a newer follow-up has been issued for the same investigation.
+                assert context.human_need.answered_question == FOLLOWUPS[0]
                 originals = [
                     e.content for p in context.source_read_pages for e in p.context.evidence
                 ]

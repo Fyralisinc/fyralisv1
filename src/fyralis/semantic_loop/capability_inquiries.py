@@ -31,6 +31,7 @@ class HumanInquiryNeed(Contract):
     focus_object_ids: Annotated[tuple[ObjectId, ...], Field(min_length=1, max_length=8)]
     resume_investigation_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
     answer_evidence_id: EvidenceId | None = Field(default=None, exclude_if=lambda v: v is None)
+    answered_question: Text | None = Field(default=None, exclude_if=lambda v: v is None)
     answer_evidence_ids: Annotated[tuple[EvidenceId, ...], Field(max_length=100)] = Field(
         default=(), exclude_if=lambda v: not v
     )
@@ -43,6 +44,8 @@ class HumanInquiryNeed(Contract):
         if not self.requested_outcome.strip() or not self.materiality.strip():
             raise ValueError("Human inquiry purpose must not be blank")
         _answer_group(self.answer_evidence_id, self.answer_evidence_ids)
+        if self.answered_question is not None and self.answer_evidence_id is None:
+            raise ValueError("An answered question requires its reply Evidence")
         return self
 
 
@@ -52,6 +55,7 @@ class CapabilityNeed(Contract):
     materiality: Text
     resume_investigation_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
     answer_evidence_id: EvidenceId | None = Field(default=None, exclude_if=lambda v: v is None)
+    answered_question: Text | None = Field(default=None, exclude_if=lambda v: v is None)
     answer_evidence_ids: Annotated[tuple[EvidenceId, ...], Field(max_length=100)] = Field(
         default=(), exclude_if=lambda v: not v
     )
@@ -59,6 +63,8 @@ class CapabilityNeed(Contract):
     @model_validator(mode="after")
     def answer_group(self) -> Self:
         _answer_group(self.answer_evidence_id, self.answer_evidence_ids)
+        if self.answered_question is not None and self.answer_evidence_id is None:
+            raise ValueError("An answered question requires its reply Evidence")
         return self
 
     def assessment_target(self, views: tuple[CapabilityView, ...]) -> CapabilityReference:
@@ -220,6 +226,15 @@ inquiry's broader meaning while choosing the smallest human question that advanc
 After a reply, state what it supports, contradicts or leaves unknown. Revise working_state and
 next_needed; retain source attribution and uncertainty. Adapt a follow-up to the actual reply,
 including correction, referral or 'I do not know'. Stop or wait when contact is not worthwhile.
+The need's answered_question is the exact question that this reply addressed, not a business
+fact or a newer follow-up. Compare it with the issued reply sources and current inquiry account.
+In a follow-up, briefly acknowledge what was learned, then ask for one concrete missing detail
+or obtainable artifact that could change the account (for example an identifier or a record).
+Do not merely rephrase the unanswered question. If the person cannot tell, change the evidence
+step, seek a grounded referral or wait; do not repeatedly ask them for the same unknown.
+Keep the employee-facing question short and easy to answer by voice. When a consequential name,
+number or scope is available only in a fallible reading, ask one targeted confirmation rather
+than requesting approval of the whole transcript. Leave incidental spelling uncertainty alone.
 A useful direction may be another investigation, an improvement hypothesis with an observable
 test, or justified no action. A reported cause is not a verified causal rule; a suggested change
 is not an instruction or authorization to act. Do not force every answer into a recommendation.
