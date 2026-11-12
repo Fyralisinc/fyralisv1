@@ -1,5 +1,17 @@
 # Current implementation context
 
+## Current position — 2026-11-12 — Complete context and source-driven contact continuity
+
+The first company-understanding tranche implements explicit bounded Slack conversation reads in
+both Learning tools (prompt v82), complete shared-study membership/current continuation checks,
+and pending-contact suppression when the canonical inquiry's remaining need changes. Native source
+intake → same-inquiry review → useful follow-up → cited read → model-disabled replay passes.
+Read-only actual Alpen reads reconstruct the motivating 4/4/17 messages; the shared 394-original
+historical archive flow passes and its fresh owned DB is retired. Prior data/ledgers/pauses remain.
+Authored mechanics are not autonomous quality: delivered-meaning uptake, marginal contact value,
+company-learning composition and pilot operation remain open. Full dispatch proofs are now stale;
+no new live model ran. [Evidence and remaining gates](../reports/company-context-core-20261112.md).
+
 ## Current position — 2026-11-12 — System audit and staged company-understanding plan
 
 The current branch already implements the industry-neutral input/inquiry/reply/understanding loop.

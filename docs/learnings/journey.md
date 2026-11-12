@@ -1,5 +1,14 @@
 # Implementation journey
 
+## Current position — 2026-11-12 — Complete context and source-driven contact continuity
+
+Packets 0–2 core now provide explicit bounded conversation reads, complete shared-study inputs
+and current continuation, and obsolete pending-contact suppression tied to the canonical need.
+Native current-source learning, useful follow-up, cited reading and model-disabled replay pass;
+actual Alpen reads return 4/4/17 members. The shared 394-original historical native exercise passes
+and its owned DB is absent. No paid model ran; autonomous meaning uptake/value and later packets
+remain open. [Implementation, proof and boundaries](../reports/company-context-core-20261112.md).
+
 ## Current position — 2026-11-12 — System audit and staged company-understanding plan
 
 The current branch already implements the industry-neutral input/inquiry/reply/understanding loop.
@@ -30865,3 +30874,13 @@ allowance, pause or deferred Work change. Current/journey and the reusable lesso
 do not create new implemented decisions or human-agreed deferrals.
 [Audit](../reports/company-understanding-system-audit-20261112.md) and
 [execution packets and acceptance gates](../plans/company-understanding-reliability-20261112.md).
+
+## 2026-11-12 — Implement complete context and current-source inquiry continuity
+
+Reproduced the absent conversation capability and an obsolete inbox question after ordinary native
+intake changed the canonical need. Added explicit scope to the existing reader/tool contracts,
+complete shared-study input/current checkpoint checks, and effective pending-contact liveness.
+Focused native success/correction/access/replay checks and actual read-only Alpen reconstruction
+pass. The shared historical native exercise completes with fresh-process replay and retires its
+owned DB. Historical receipts and source/authority boundaries stay intact; no live models run.
+[Requirement, affected paths, executed proof and remaining quality work](../reports/company-context-core-20261112.md).

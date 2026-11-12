@@ -78,6 +78,7 @@ def source_files(root: Path, *, installed: bool = False) -> dict[str, str]:
                 "scripts/qualify_human_inquiries.py",
                 "scripts/run_contextual_walkthrough.py",
                 "scripts/run_alpen_human_inquiry.py",
+                "scripts/support/alpen_inquiry_inputs.py",
                 "scripts/run_human_inquiry_live.py",
                 "architecture/runtime_paths.json",
                 "scripts/check_consolidation_preservation.py",

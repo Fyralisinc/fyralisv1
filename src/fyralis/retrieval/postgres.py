@@ -6,7 +6,7 @@ from collections.abc import Callable, Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from psycopg import Connection
 from psycopg.rows import dict_row
@@ -1672,11 +1672,14 @@ class PostgresRetrieval:
         snapshot: RetrievalSnapshot,
         source_locator: str,
         *,
+        scope: Literal["item", "conversation"] = "item",
         historical: bool = False,
         _cursor: Any = None,
     ) -> tuple[str, tuple[EvidenceId, ...]]:
         """Resolve exact frozen membership; historical callers recheck current source access."""
         _same_tenant(tenant_id, principal)
+        if scope not in {"item", "conversation"}:
+            raise ValueError("Source scope must be item or conversation")
         request = SearchRequest(
             questions=("Read the complete authorized source",),
             source_reads=(source_locator,),
@@ -1690,6 +1693,10 @@ class PostgresRetrieval:
                 cursor, tenant_id, principal, request, complete=True,
                 source_scopes=source_scopes, source_members=source_members,
             )
+            if scope == "conversation":
+                return _slack_conversation_scope(
+                    cursor, tenant_id, principal, snapshot, source_members[source_locator][0]
+                )
             return source_scopes[source_locator], source_members[source_locator]
 
         # Only the fresh page batch supplies a cursor, after validating its exact
@@ -1712,6 +1719,7 @@ class PostgresRetrieval:
         snapshot: RetrievalSnapshot,
         source_locator: str,
         *,
+        scope: Literal["item", "conversation"] = "item",
         offset: int | None = 0,
         _issued_pages: tuple[SourceReadPage, ...] | None = None,
     ) -> SourceReadPage:
@@ -1723,10 +1731,11 @@ class PostgresRetrieval:
             principal,
             snapshot,
             source_locator,
+            scope=scope,
         )
         return self._read_resolved_source_page(
             tenant_id, principal, snapshot, source_locator, source_scope_id, ordered,
-            offset=offset, _issued_pages=_issued_pages,
+            offset=offset, _issued_pages=_issued_pages, scope=scope,
         )
 
     def reauthorize_source_pages(
@@ -1747,7 +1756,7 @@ class PostgresRetrieval:
         _same_tenant(tenant_id, principal)
         if not pages:
             return
-        resolved: dict[str, tuple[str, tuple[EvidenceId, ...]]] = {}
+        resolved: dict[tuple[str, str], tuple[str, tuple[EvidenceId, ...]]] = {}
         for page in pages:
             if page.snapshot != snapshot:
                 raise RetrievalStaleSnapshot("Source page belongs to another snapshot")
@@ -1759,10 +1768,11 @@ class PostgresRetrieval:
             self._prepare_read(cursor)
             _validate_snapshot(cursor, tenant_id, principal, snapshot, historical=historical)
             for page in pages:
-                if page.source_locator not in resolved:
-                    resolved[page.source_locator] = self._resolve_source_read(
+                key = (page.source_locator, page.read_scope)
+                if key not in resolved:
+                    resolved[key] = self._resolve_source_read(
                         tenant_id, principal, snapshot, page.source_locator,
-                        historical=historical, _cursor=cursor,
+                        scope=page.read_scope, historical=historical, _cursor=cursor,
                     )
         if historical:
             members = tuple(dict.fromkeys(
@@ -1772,12 +1782,12 @@ class PostgresRetrieval:
             if visible != frozenset(members):
                 raise RetrievalNotFound("Saved source membership is no longer authorized")
         for page in pages:
-            source_scope_id, ordered = resolved[page.source_locator]
+            source_scope_id, ordered = resolved[(page.source_locator, page.read_scope)]
             # Yield incrementally so the caller rejects the first changed page before
             # attempting a later offset that may no longer exist after withdrawal.
             yield self._read_resolved_source_page(
                 tenant_id, principal, snapshot, page.source_locator, source_scope_id, ordered,
-                offset=page.offset, _issued_pages=(page,),
+                offset=page.offset, _issued_pages=(page,), scope=page.read_scope,
             )
 
     def _read_resolved_source_page(
@@ -1789,6 +1799,7 @@ class PostgresRetrieval:
         source_scope_id: str,
         ordered: tuple[EvidenceId, ...],
         *,
+        scope: Literal["item", "conversation"] = "item",
         offset: int | None,
         _issued_pages: tuple[SourceReadPage, ...] | None,
     ) -> SourceReadPage:
@@ -1796,8 +1807,10 @@ class PostgresRetrieval:
             previous = tuple(
                 page
                 for page in _issued_pages
-                if page.source_scope_id == source_scope_id
-                or (page.source_scope_id is None and page.source_locator == source_locator)
+                if page.read_scope == scope and (
+                    page.source_scope_id == source_scope_id
+                    or (page.source_scope_id is None and page.source_locator == source_locator)
+                )
             )
             if offset is None:
                 offset = (
@@ -1819,6 +1832,7 @@ class PostgresRetrieval:
         for page in _issued_pages or ():
             if (
                 page.snapshot == snapshot
+                and page.read_scope == scope
                 and page.offset == offset
                 and page.total_records == len(ordered)
                 and page.evidence_ids == ordered[offset : offset + len(page.evidence_ids)]
@@ -1836,7 +1850,7 @@ class PostgresRetrieval:
             ordered,
             offset,
             lambda selected: self.hydrate_evidence(tenant_id, principal, snapshot, selected),
-            source_scope_id=source_scope_id,
+            source_scope_id=source_scope_id, read_scope=scope,
         )
 
     def make_search_replay_payload(
@@ -3263,6 +3277,7 @@ def _source_page(
     offset: int,
     hydrate: Callable[[tuple[EvidenceId, ...]], EvidenceHydration],
     *, source_scope_id: str | None = None,
+    read_scope: Literal["item", "conversation"] = "item",
 ) -> SourceReadPage:
     """One page definition for direct reads and acquisition-time coverage proofs."""
     if offset >= len(ordered):
@@ -3284,6 +3299,7 @@ def _source_page(
     end = offset + len(selected)
     return SourceReadPage(
         source_locator=source_locator,
+        read_scope=read_scope,
         source_scope_id=source_scope_id,
         snapshot=snapshot,
         offset=offset,
@@ -3311,6 +3327,73 @@ def _notion_page_id(reference: str) -> str | None:
         parsed.path.rstrip("/"), re.IGNORECASE,
     )
     return None if match is None else match.group(1).replace("-", "").casefold()
+
+
+def _slack_conversation_scope(
+    cursor: Any,
+    tenant_id: TenantId,
+    principal: PrincipalContext,
+    snapshot: RetrievalSnapshot,
+    seed_id: EvidenceId,
+) -> tuple[str, tuple[EvidenceId, ...]]:
+    """Selected native Slack thread at the frozen cutoff, under current source access."""
+    cursor.execute(
+        "SELECT source_instance_id,source_locator,attributes FROM evidence.items "
+        "WHERE tenant_id=%s AND evidence_id=%s",
+        (str(tenant_id), str(seed_id)),
+    )
+    seed = cursor.fetchone()
+    locator = seed["source_locator"]
+    thread = dict(seed["attributes"]).get("slack_thread_timestamp", "")
+    prefix, _, timestamp = locator.rpartition("/")
+    if (
+        not locator.startswith("slack://")
+        or not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", thread)
+        or not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", timestamp)
+    ):
+        raise ValueError("Conversation scope requires a native Slack thread identity")
+    root = prefix + "/" + thread
+    cursor.execute(
+        """
+        SELECT item.evidence_id,item.source_locator
+        FROM evidence.items item
+        WHERE item.tenant_id=%s AND item.source_instance_id=%s
+          AND item.evidence_sequence<=%s
+          AND left(item.source_locator,length(%s))=%s
+          AND substring(item.source_locator FROM '[^/]+$') ~ '^[0-9]+([.][0-9]+)?$'
+          AND (item.source_locator=%s OR item.attributes @>
+               jsonb_build_array(jsonb_build_array('slack_thread_timestamp',%s::text)))
+          AND NOT EXISTS (
+              SELECT 1 FROM evidence.items newer
+              WHERE newer.tenant_id=item.tenant_id
+                AND newer.source_instance_id=item.source_instance_id
+                AND newer.source_locator=item.source_locator
+                AND newer.evidence_sequence>item.evidence_sequence
+                AND newer.evidence_sequence<=%s
+          )
+          AND item.access_compartments <@ %s::text[]
+          AND evidence.document_evidence_visible_at(
+              item.tenant_id,item.evidence_id,%s,%s::text[],%s,%s
+          )
+        ORDER BY (item.source_locator=%s) DESC,
+                 substring(item.source_locator FROM '[^/]+$')::numeric,item.evidence_id
+        """,
+        (
+            str(tenant_id), seed["source_instance_id"], snapshot.evidence_cutoff_sequence,
+            prefix + "/", prefix + "/", root, thread, snapshot.evidence_cutoff_sequence,
+            sorted(principal.compartments), str(principal.principal_id),
+            sorted(principal.compartments), snapshot.document_catalog_version,
+            snapshot.document_entitlement_version, root,
+        ),
+    )
+    members = tuple(EvidenceId(row["evidence_id"]) for row in cursor.fetchall())
+    if not members:
+        raise RetrievalNotFound("Conversation is not available in the authorized snapshot")
+    scope_id = hashlib.sha256(json.dumps(
+        [str(tenant_id), snapshot.model_dump(mode="json"), seed["source_instance_id"],
+         root, "conversation"], sort_keys=True, separators=(",", ":"),
+    ).encode()).hexdigest()
+    return scope_id, members
 
 
 def _exact_source_reads(

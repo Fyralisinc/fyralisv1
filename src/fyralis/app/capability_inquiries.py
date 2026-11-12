@@ -665,7 +665,9 @@ class HumanInquiryService:
                 )
                 if not inquiry or inquiry[0].status != "open":
                     continue
-                result.append(self.card(principal, identifier))
+                card = self.card(principal, identifier)
+                if card["state"] in {"open", "snoozed"}:
+                    result.append(card)
             except PermissionError:
                 continue
         return result

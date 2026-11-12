@@ -166,8 +166,8 @@ ConnectionFactory = Callable[[], Connection[Any]]
 
 
 SCIENTIFIC_LEARNING_VERSION: Literal["scientific-learning-v51"] = "scientific-learning-v51"
-SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v81"] = (
-    "scientific-learning-prompt-v81"
+SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v82"] = (
+    "scientific-learning-prompt-v82"
 )
 
 
@@ -2476,7 +2476,10 @@ class PostgresScientificLearningLoop:
                 save_read_context(expanded)
             return receipt.model_dump(mode="json")
 
-        def read_source(source_locator: str, offset: int | None = None) -> dict[str, object]:
+        def read_source(
+            source_locator: str, offset: int | None = None, *,
+            scope: Literal["item", "conversation"] = "item",
+        ) -> dict[str, object]:
             ensure_active()
             if acknowledged is not None or outcome is not None:
                 raise SemanticRunConflict("Learning reads closed after submission")
@@ -2488,6 +2491,7 @@ class PostgresScientificLearningLoop:
                     request.principal,
                     request.snapshot,
                     source_locator,
+                    scope=scope,
                     offset=offset,
                     _issued_pages=context.source_read_pages,
                 )
@@ -7310,6 +7314,8 @@ class PostgresScientificLearningLoop:
             )
             for page in context.source_read_pages:
                 if page.source_locator != locator:
+                    continue
+                if page.read_scope != "item":
                     continue
                 if (
                     page.snapshot != request.snapshot

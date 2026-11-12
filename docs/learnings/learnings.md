@@ -14100,3 +14100,15 @@ qualification. Current joint and Learning prompts already require source coverag
 inspect content-level behavior before adding more instructions or another semantic owner. Separate
 confirmed failures, code-enforced boundaries and unexecuted lifecycle scenarios in the action plan.
 [Current source evidence and staged gates](../reports/company-understanding-system-audit-20261112.md).
+
+## 2026-11-12 — Canonical inquiry progress must govern its pending contact
+
+An ordinary source can update State and an open inquiry without traversing the employee-reply
+review. The original queued question can then survive despite a changed remaining need. Test that
+native route separately from a submitted answer: current State must reach prepared Learning,
+obsolete contact must disappear, a useful next question must fit, and historical replies must still
+save/replay under the original identity. Contact accounting cannot treat supersession as a refund.
+Likewise complete archived files are insufficient until the shared importer loads their actual
+membership; a current checkpoint is insufficient until the native author receives current meaning.
+Authored native checks and read-only real records prove these mechanics, not autonomous uptake or
+marginal question value. [Reproductions and executed boundaries](../reports/company-context-core-20261112.md).

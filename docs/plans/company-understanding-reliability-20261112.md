@@ -1,13 +1,26 @@
 # Make the existing company-understanding loop dependable
 
 Date: 2026-11-12. Planning baseline: `codex/multimodal-ingestion-20261111` at `d54ff9e2`.
-Status: proposed implementation and qualification sequence; **not implemented or authorized live
-execution**. Based on the [current system audit](../reports/company-understanding-system-audit-20261112.md)
+Status: packets 0–2 core implemented with provider-free native proof; packets 3–7 and new autonomous
+semantic qualification remain open. **No new live execution authorized or run.** Based on the
+[current system audit](../reports/company-understanding-system-audit-20261112.md)
 and [saved Alpen root-cause evidence](../reports/alpen-inquiry-root-cause-20261112.md).
 
 This supplements the implemented learning-from-people and media plans. Historical baseline paths,
 initial tranches and old proof outcomes in those documents retain their original meaning; use the
 current source inventory and these gates for the next tranche.
+
+## Execution checkpoint — 2026-11-12
+
+The first tranche now includes explicit complete input selection/current native continuation,
+bounded Slack conversation reads through both Learning tools, and source-driven obsolete-contact
+suppression. Shared historical archive intake, same-inquiry review, cited reading and fresh-process
+replay pass without providers; the actual motivating Alpen threads read as 4/4/17 complete members.
+Ordinary-source fixtures prove changed meaning reaches prepared Learning and the colleague reader.
+The original semantic omission/value assessment is still open: historical withholding is not a
+current-company baseline, and native authored behavior does not qualify autonomous judgment.
+No company-learning launch profile, new semantic reviewer or pilot activation is added.
+[Implemented paths, executed checks and limits](../reports/company-context-core-20261112.md).
 
 ## 1. Define success as useful company understanding
 

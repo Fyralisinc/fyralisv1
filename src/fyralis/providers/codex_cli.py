@@ -5341,7 +5341,10 @@ treat an existing Object as new.
             callback = prepared[seed_id].native.read_source if seed_id in prepared else None
             if callback is None:
                 raise ValueError("Prepare the selected question before reading its complete source")
-            return handles.issue(callback(payload["source_locator"], offset=payload.get("offset")))
+            return handles.issue(callback(
+                payload["source_locator"], offset=payload.get("offset"),
+                **({"scope": payload["scope"]} if payload.get("scope") == "conversation" else {}),
+            ))
 
         def lookup_investigations(payload: dict[str, Any]) -> dict[str, Any]:
             seed_id = payload.get("seed_id")
@@ -5632,8 +5635,11 @@ treat an existing Object as new.
             "continuation until complete. The host binds page positions. This reads every "
             "authorized observed version of "
             "that issued Object, including dimensions omitted from the index. Its full returned "
-            "entries are eligible to this question. Complete an exact original source with "
-            "read_learning_source(seed_id, source_locator), then select its issued continuation "
+            "entries are eligible to this question. Read an exact original with "
+            "read_learning_source(seed_id, source_locator). For a selected Slack thread, use "
+            "scope='conversation' to include later replies; default scope='item' stays narrow. "
+            "Use conversation scope when replies or later updates could answer the question. "
+            "Then select its issued continuation "
             "until null. Each page preserves complete records in stable frozen order. Search "
             "finds candidates; it does not certify complete history or source scope. Completed "
             "page scope is explicit, not proof of corpus-wide recall. Before carrying pending "

@@ -2244,18 +2244,24 @@ class CodexSearchMcpServer:
                 def read_learning_source(
                     source_locator: Annotated[str, Field(min_length=1, max_length=1000)],
                     continuation: str | None = None,
+                    scope: Literal["item", "conversation"] = "item",
                 ) -> dict[str, object]:
-                    """Read an authorized source; use continuation to read or retry a page."""
+                    """Read a source or a complete selected Slack conversation."""
 
                     def action() -> dict[str, object]:
                         offset = self._read_continuations.resolve(
-                            "source", ("", source_locator), continuation
+                            "source", ("", source_locator, scope) if scope != "item"
+                            else ("", source_locator), continuation
                         )
-                        value = read_source(source_locator, offset=offset)
+                        value = read_source(
+                            source_locator, offset=offset,
+                            **({"scope": scope} if scope != "item" else {}),
+                        )
                         try:
                             return self._read_continuations.page(
                                 "source",
-                                ("", source_locator),
+                                ("", source_locator, scope) if scope != "item"
+                                else ("", source_locator),
                                 SourceReadPage.model_validate_json(json.dumps(value)).model_dump(
                                     mode="json"
                                 ),
@@ -2815,6 +2821,7 @@ class CodexSearchMcpServer:
                 seed_id: str,
                 source_locator: Annotated[str, Field(min_length=1, max_length=1000)],
                 continuation: str | None = None,
+                scope: Literal["item", "conversation"] = "item",
             ) -> dict[str, Any]:
                 """Read a complete exact source scope without ranked Search/section cuts.
 
@@ -2822,14 +2829,19 @@ class CodexSearchMcpServer:
                 comments; a comment means that comment and its supported descendants. Start
                 with no continuation, then follow its returned choice until null. Each page
                 preserves complete records.
+                scope='conversation' reads the selected Slack root and its authorized replies,
+                including later answers at the frozen cutoff. Use it when replies can change
+                the account; retain scope on continuation. Default item reads stay narrow.
                 """
                 view = material_call(
                     "read_learning_source",
                     {
                         "seed_id": seed_id,
                         "source_locator": source_locator,
+                        **({"scope": scope} if scope != "item" else {}),
                         "offset": self._read_continuations.resolve(
-                            "source", (seed_id, source_locator), continuation
+                            "source", (seed_id, source_locator, scope) if scope != "item"
+                            else (seed_id, source_locator), continuation
                         ),
                     },
                 )
@@ -2839,7 +2851,8 @@ class CodexSearchMcpServer:
                 try:
                     return self._read_continuations.page(
                         "source",
-                        (seed_id, source_locator),
+                        (seed_id, source_locator, scope) if scope != "item"
+                        else (seed_id, source_locator),
                         MaterialSourceRead.model_validate_json(json.dumps(view)).model_dump(
                             mode="json"
                         ),

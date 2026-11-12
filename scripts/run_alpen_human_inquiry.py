@@ -1,4 +1,4 @@
-"""Finite real-Alpen evidence-withholding qualification of the shared inquiry loop."""
+"""Explicit historical withholding study with complete originals and current native continuation."""
 
 from __future__ import annotations
 
@@ -17,10 +17,10 @@ from types import SimpleNamespace
 import psycopg
 from pydantic import BaseModel, ConfigDict
 
+from fyralis.answering import QuestionRequest
 from fyralis.app import compose_runtime
 from fyralis.app.human_inquiry_qualification import HumanInquiryDispatchGate
 from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
-from fyralis.answering import QuestionRequest
 from fyralis.evidence import EvidenceCandidate, EvidenceKind, RevisionCapability, SourceDescriptor
 from fyralis.foundation import (
     AccessLabel,
@@ -51,8 +51,14 @@ from fyralis.semantic_loop import (
 )
 from fyralis.semantic_loop.capabilities import CapabilityChange, CapabilityPublication
 from fyralis_evaluation.learning_meaning_fixture import fixture_output
-from scripts.run_human_inquiry_live import Database, SEMANTIC
+from scripts.run_human_inquiry_live import SEMANTIC, Database
 from scripts.serve_company_preview import AskCalls, NoModel
+from scripts.support.alpen_inquiry_inputs import (
+    current_checkpoint,
+    phase_membership,
+    review_current,
+    verified_packet,
+)
 from tests.capabilities.test_inquiry_loop import AnswerIntake
 from tests.retrieval.conftest import bind_objects, register_object
 from tests.support.semantic_loop_native_learning_effect import capability_review
@@ -81,6 +87,8 @@ VIEWER = PrincipalContext(
     tenant_id=TENANT, principal_id=PrincipalId("qualification-researcher"), policy_version=1
 )
 SOURCE = SourceInstanceId("archived-alpen-originals")
+SOURCE_CHECK = None
+STUDY_KIND = None
 
 
 def save(path, value):
@@ -93,11 +101,17 @@ def digest(path):
 
 
 def fingerprint():
+    if STUDY_KIND != "historical_withholding" or SOURCE_CHECK is None:
+        raise PermissionError("Explicit historical study kind and source verification required")
+    verified_packet(PACKET, SOURCE_CHECK)
     return dict(
         runner=digest(Path(__file__)),
+        input_helper=digest(ROOT / "scripts/support/alpen_inquiry_inputs.py"),
         packet=digest(PACKET),
         prior_history=digest(HISTORY),
         native_proof=digest(NATIVE_PROOF),
+        source_check=digest(SOURCE_CHECK),
+        study_kind=STUDY_KIND,
         profile=PROFILE,
         semantic=SEMANTIC.model_dump(mode="json"),
         tenant=str(TENANT),
@@ -111,8 +125,9 @@ class Gate:
 
     def check(self):
         self.native()
+        expected = fingerprint()
         data = json.loads(self.path.read_text())
-        if data.get("passed") is not True or data.get("fingerprint") != fingerprint():
+        if data.get("passed") is not True or data.get("fingerprint") != expected:
             raise PermissionError("Alpen inquiry preflight missing, failed, stale or foreign")
         if not all(
             data.get("checks", {}).get(k) is True
@@ -125,6 +140,8 @@ class Gate:
                 "cited_read",
                 "cold_replay",
                 "dispatch_refusal",
+                "complete_membership",
+                "current_continuation",
             )
         ):
             raise PermissionError("Alpen inquiry preflight incomplete")
@@ -189,6 +206,7 @@ class Archive:
     def __init__(self, connect):
         self.connect = connect
         self.packet = json.loads(PACKET.read_text())
+        self.phases = phase_membership(self.packet)
         self.history = json.loads(HISTORY.read_text())
         self.mapping = dict(objects={}, evidence={}, states={})
         self.clock = FrozenClock(NOW)
@@ -232,11 +250,7 @@ class Archive:
         return app
 
     def original_ids(self, later):
-        return {
-            e
-            for key in self.packet["late_state_ids" if later else "initial_state_ids"]
-            for e in self.packet["support_closures"][key]
-        }
+        return self.phases["later" if later else "initial"]
 
     def candidate(self, row):
         assert not row["access_compartments"], "Do not widen original source visibility"
@@ -294,6 +308,26 @@ class Archive:
                 bind_objects(app.objects, evidence, objects, VIEWER)
             self.mapping["evidence"][row["evidence_id"]] = str(evidence.evidence_id)
             ids.append(evidence.evidence_id)
+        expected = self.original_ids(later)
+        if not expected <= self.mapping["evidence"].keys():
+            raise PermissionError("Not all selected phase originals entered native Evidence")
+        for row in self.packet["sources"]:
+            if row["evidence_id"] not in expected:
+                continue
+            item = app.evidence.get(
+                TENANT, EvidenceId(self.mapping["evidence"][row["evidence_id"]]), VIEWER
+            )
+            if item is None or (
+                item.candidate.content, item.candidate.author_locator,
+                item.candidate.source_locator,
+                dict(item.candidate.attributes).get("slack_thread_timestamp"),
+            ) != (
+                row["content"], row["author_locator"], row["source_locator"],
+                dict(row["attributes"]).get("slack_thread_timestamp"),
+            ):
+                raise PermissionError(
+                    "Native phase import changed an original or conversation relation"
+                )
         return tuple(ids)
 
     def restore_state(self, app, row):
@@ -685,6 +719,7 @@ def create_trial(directory, model):
 
 def prepare(directory):
     HumanInquiryDispatchGate(NATIVE_PROOF, ROOT)()
+    fingerprint()  # Reject partial or unverified inputs before creating any trial.
     model = MechanicalLearning()
     db = None
     result = {}
@@ -701,9 +736,12 @@ def prepare(directory):
         native = SharedIdentityBatchRunner(app, intake, SEMANTIC).run(VIEWER, ids)
         assert native.acknowledged
         later = need.model_copy(
-            update={"resume_investigation_id": first.investigation_id, "answer_evidence_id": ids[0]}
+            update={"resume_investigation_id": first.investigation_id, "answer_evidence_id": ids[0],
+                    **({"answer_evidence_ids": ids} if len(ids) > 1 else {})}
         )
-        updated = app.human_inquiries.review(VIEWER, later, "later-evidence")
+        checkpoint = current_checkpoint(app, VIEWER, later)
+        save(directory / "continuation-checkpoint.json", checkpoint)
+        updated = review_current(app, VIEWER, later, checkpoint, "later-evidence")
         assert updated.investigation_id == first.investigation_id
         reader = a.host(MechanicalReader())
         request = question_request(a, "mechanical-reader", mechanical=True)
@@ -746,6 +784,8 @@ def prepare(directory):
             cited_read=True,
             cold_replay=True,
             dispatch_refusal=True,
+            complete_membership=True,
+            current_continuation=True,
         )
         missing = Gate(directory / "missing.json")
         try:
@@ -769,10 +809,11 @@ def cold(path):
             dbname=value["database"], application_name="fyralis-alpen-inquiry-cold"
         )
 
-    a = Archive(connect)
-    a.mapping = value["mapping"]
-    a.company = ObjectId(a.mapping["objects"][a.packet["goal"]["owner_object_id"]])
-    app = a.host(NoModel())
+    # Completed replay uses its saved native requests, not a new packet/import or seed restore.
+    app = compose_runtime(
+        connect, NoModel(), identity_model=NoModel(), scientific_learning_model=NoModel(),
+        semantic_config=SEMANTIC, clock=FrozenClock(NOW),
+    )
     need = HumanInquiryNeed.model_validate_json(json.dumps(value["need"]))
     later = HumanInquiryNeed.model_validate_json(json.dumps(value["later"]))
     first = app.human_inquiries.review(VIEWER, need, "first-inquiry")
@@ -861,10 +902,13 @@ def run(directory, proof):
                 if row and row[0] == "open"
                 else None,
                 "answer_evidence_id": ids[0],
+                **({"answer_evidence_ids": ids} if len(ids) > 1 else {}),
             }
         )
         calls.phase = "reconsider-later-evidence"
-        updated = app.human_inquiries.review(VIEWER, later, "later-evidence")
+        checkpoint = current_checkpoint(app, VIEWER, later)
+        save(directory / "continuation-checkpoint.json", checkpoint)
+        updated = review_current(app, VIEWER, later, checkpoint, "later-evidence")
         receipt["updated"] = updated.model_dump(mode="json")
         receipt["after_inquiry"] = current(app, updated.investigation_id)
         save(directory / "receipt.json", receipt)
@@ -949,16 +993,26 @@ def run(directory, proof):
 
 
 def main():
+    global PACKET, SOURCE_CHECK, STUDY_KIND, NATIVE_PROOF
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--prepare", action="store_true")
     parser.add_argument("--authorize-live", action="store_true")
     parser.add_argument("--preflight", type=Path)
     parser.add_argument("--cold-input", type=Path)
+    parser.add_argument("--packet", type=Path)
+    parser.add_argument("--source-check", type=Path)
+    parser.add_argument("--native-proof", type=Path)
+    parser.add_argument("--study-kind", choices=("historical_withholding",))
     args = parser.parse_args()
     if args.cold_input:
         cold(args.cold_input)
         return
+    if not all((args.packet, args.source_check, args.native_proof, args.study_kind)):
+        parser.error("Select explicit packet, source-check, native-proof and historical study kind")
+    PACKET, SOURCE_CHECK, NATIVE_PROOF, STUDY_KIND = (
+        args.packet, args.source_check, args.native_proof, args.study_kind
+    )
     if args.output is None or args.prepare == args.authorize_live:
         parser.error("Choose prepare or authorized live and a fresh output path")
     if args.authorize_live and args.preflight is None:

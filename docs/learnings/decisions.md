@@ -15371,3 +15371,17 @@ belong in regression fixtures, not accumulating core instructions. Advance curre
 versions; preserve authorized completed v10 reads and hold unfinished v10 commands. No converter,
 registry, extra judge, backfill or new runtime path.
 [Implementation and bounded proof](../reports/evidence-interpretation-20261112.md).
+
+## 2026-11-12 — Explicit source scope and canonical-need contact liveness
+
+Keep exact item reads as the default; add conversation as an explicit bounded Slack operation on
+the same page contract. Scope identity, continuation and reauthorization include the scope kind;
+omit the default field so historical item serialization remains exact. No second conversation store.
+The canonical inquiry writer controls the remaining evidence need. A settled inquiry or changed
+exact condition makes its old open/snoozed contact effectively superseded; normal issuance records
+that transition without refunding interruption accounting. Preserve immutable questions and late
+replies. This is deterministic liveness, not semantic similarity or a new inference owner on GET.
+Shared studies must declare historical withholding and complete imported membership; current
+continuation fences native State/inquiry/knowledge before review. Completed replay uses saved
+requests, not a new archive. No current-company profile or automatic discovery authority is added.
+[Implementation and focused qualification](../reports/company-context-core-20261112.md).

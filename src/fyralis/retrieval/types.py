@@ -334,6 +334,9 @@ class SourceReadPage(Contract):
     """Complete records from one exact authorized source scope, with explicit continuation."""
 
     source_locator: NonEmpty
+    read_scope: Literal["item", "conversation"] = Field(
+        default="item", exclude_if=lambda value: value == "item"
+    )
     source_scope_id: NonEmpty | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -346,6 +349,8 @@ class SourceReadPage(Contract):
 
     @model_validator(mode="after")
     def complete_page(self) -> "SourceReadPage":
+        if self.read_scope == "conversation" and self.source_scope_id is None:
+            raise ValueError("conversation page requires its resolved source scope identity")
         _unique(self.evidence_ids, "source page Evidence IDs")
         size = len(self.evidence_ids)
         end = self.offset + size

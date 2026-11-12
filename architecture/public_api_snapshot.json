@@ -154282,6 +154282,15 @@
         "title": "Offset",
         "type": "integer"
       },
+      "read_scope": {
+        "default": "item",
+        "enum": [
+          "item",
+          "conversation"
+        ],
+        "title": "Read Scope",
+        "type": "string"
+      },
       "snapshot": {
         "$ref": "#/$defs/RetrievalSnapshot"
       },
@@ -183302,6 +183311,15 @@
             "title": "Offset",
             "type": "integer"
           },
+          "read_scope": {
+            "default": "item",
+            "enum": [
+              "item",
+              "conversation"
+            ],
+            "title": "Read Scope",
+            "type": "string"
+          },
           "snapshot": {
             "$ref": "#/$defs/RetrievalSnapshot"
           },
@@ -187507,6 +187525,15 @@
             "minimum": 0,
             "title": "Offset",
             "type": "integer"
+          },
+          "read_scope": {
+            "default": "item",
+            "enum": [
+              "item",
+              "conversation"
+            ],
+            "title": "Read Scope",
+            "type": "string"
           },
           "snapshot": {
             "$ref": "#/$defs/RetrievalSnapshot"

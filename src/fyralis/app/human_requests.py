@@ -18,6 +18,26 @@ from pydantic import Field
 from fyralis.foundation import Contract
 from fyralis.semantic_loop import scientific_learning_digest as digest
 
+# The canonical writer chooses the evidence need. A prior question is no longer a
+# pending contact when that exact condition changes; its immutable history/reply stays valid.
+_OBSOLETE = """EXISTS (
+    SELECT 1 FROM semantic_runs.investigations i
+    WHERE i.tenant_id=r.tenant_id AND i.investigation_id=r.investigation_id
+      AND (i.status!='open' OR EXISTS (
+          SELECT 1 FROM semantic_runs.attempts a
+          WHERE a.tenant_id=r.tenant_id AND a.semantic_run_id=r.question_id
+            AND a.status='completed'
+            AND a.response_json->'human_question'->>'condition' IS NOT NULL
+            AND COALESCE(i.next_needed,i.resolution_need) IS DISTINCT FROM
+                a.response_json->'human_question'->>'condition'
+            AND NOT EXISTS (
+                SELECT 1 FROM semantic_runs.attempts newer
+                WHERE newer.tenant_id=a.tenant_id AND newer.semantic_run_id=a.semantic_run_id
+                  AND newer.status='completed' AND newer.attempt_number>a.attempt_number
+            )
+      ))
+)"""
+
 
 class HumanInteraction(Contract):
     command_id: str = Field(min_length=1, max_length=200)
@@ -59,13 +79,12 @@ class HumanRequestStore:
             if prior:
                 return
             question.human_question.require_value()
-            # A settled canonical inquiry must not occupy someone's outstanding slot.
+            # A settled inquiry or superseded evidence need must not occupy the slot.
             c.execute(
                 "UPDATE semantic_runs.human_requests r SET state='superseded',revision=revision+1 "
-                "FROM semantic_runs.investigations i WHERE r.tenant_id=%s "
+                "WHERE r.tenant_id=%s "
                 "AND r.recipient_object_id=%s AND r.state IN ('open','snoozed') "
-                "AND i.tenant_id=r.tenant_id AND i.investigation_id=r.investigation_id "
-                "AND i.status!='open'",
+                "AND " + _OBSOLETE,
                 (tenant, person),
             )
             rows = c.execute(
@@ -157,10 +176,11 @@ class HumanRequestStore:
                 r[0]
                 for r in c.execute(
                     (
-                        "SELECT question_id FROM semantic_runs.human_requests WHERE "
+                        "SELECT question_id FROM semantic_runs.human_requests r WHERE "
                         "tenant_id=%s AND "
                         "recipient_object_id=%s AND state IN ('open','snoozed') AND "
-                        "next_eligible_at<=%s ORDER BY created_at,question_id LIMIT 50"
+                        "next_eligible_at<=%s AND NOT " + _OBSOLETE
+                        + " ORDER BY created_at,question_id LIMIT 50"
                     ),
                     (str(tenant), str(person), self.clock.now()),
                 ).fetchall()
@@ -170,9 +190,9 @@ class HumanRequestStore:
         with self.connect() as c:
             row = c.execute(
                 (
-                    "SELECT state,revision,next_eligible_at FROM "
-                    "semantic_runs.human_requests "
-                    "WHERE tenant_id=%s AND question_id=%s"
+                    "SELECT CASE WHEN state IN ('open','snoozed') AND " + _OBSOLETE
+                    + " THEN 'superseded' ELSE state END,revision,next_eligible_at FROM "
+                    "semantic_runs.human_requests r WHERE tenant_id=%s AND question_id=%s"
                 ),
                 (str(tenant), question),
             ).fetchone()
@@ -240,8 +260,9 @@ class HumanRequestStore:
                 return old[1]
             row = c.execute(
                 (
-                    "SELECT state,revision FROM semantic_runs.human_requests WHERE "
-                    "tenant_id=%s "
+                    "SELECT CASE WHEN state IN ('open','snoozed') AND " + _OBSOLETE
+                    + " THEN 'superseded' ELSE state END,revision "
+                    "FROM semantic_runs.human_requests r WHERE tenant_id=%s "
                     "AND question_id=%s FOR UPDATE"
                 ),
                 (key[0], question),

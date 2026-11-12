@@ -1,0 +1,38 @@
+{
+  "passed": true,
+  "provider_contacts": 0,
+  "study_kind": "historical_withholding",
+  "dispatch_proof": false,
+  "phase_counts": {
+    "initial": 390,
+    "later": 4
+  },
+  "same_inquiry": true,
+  "current_checkpoint": true,
+  "cited_read": true,
+  "fresh_process_no_model_replay": true,
+  "retirement": {
+    "databases": [
+      {
+        "database": "fyralis_human_live_4cf4f7efcb42",
+        "oid": 657931080,
+        "label": "shared-runner native complete-input exercise",
+        "source": "fresh empty database; selected archived real Alpen records; no source database copy",
+        "retired": true,
+        "clients_before_drop": []
+      }
+    ],
+    "free_bytes": 16361529344
+  },
+  "final_catalog_check": {
+    "owned_target_absent": true,
+    "retained_failed_database": {
+      "database": "fyralis_human_live_b6d1160343f6",
+      "oid": 657215504,
+      "bytes": 30907415,
+      "current_use": "Saved failure, read-only root-cause/reading proof; original cited-answer and semantic qualification still unresolved."
+    },
+    "free_bytes": 16382488576
+  },
+  "runner_sha256": "90582fc18b96f0eb9c859c4d61a39814d9359ac7f6bdfd8fe205a81b9e694add"
+}
