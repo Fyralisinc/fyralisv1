@@ -1,0 +1,142 @@
+{
+  "passed": true,
+  "investigation_only": true,
+  "models_constructed": 0,
+  "provider_processes": 0,
+  "database_read_only": true,
+  "protected_files": {
+    ".fyralis-local/alpen-complete-focus-20261112/source-packet.json": "f6001dcff99a9708b0eae38ea2e07a1b8c892186f44f8938353970fb64daec6c",
+    ".fyralis-local/alpen-complete-focus-20261112/focus.py": "57e1e4f5d9ab4e05037355fbf10d1a4bc16f07eaaaeb0fdb9f385a998b655146",
+    ".fyralis-local/alpen-complete-focus-20261112/authority.json": "a0c5c89462fa6e5d8f4604b6c07ee59a218e92a9caaf782498840833adc44dcb",
+    ".fyralis-local/alpen-complete-focus-20261112/live-01/calls/events.jsonl": "d6bc595dd62e5482415321d5050fd78ad56a76313636313f0dd0a355c8108d7e",
+    ".fyralis-local/alpen-complete-focus-20261112/live-01/calls/usage.json": "4a09e5a27161c7f747fe159a9f8a55d0a14418045ee1d14e4d5011717ffd69a6",
+    ".fyralis-local/alpen-complete-focus-20261112/live-01/calls/budget-status.json": "84cbd761ccec2196d811a2c3b6cb16d411ac30fd1be922c479635c5aeffab8bb",
+    ".fyralis-local/alpen-complete-focus-20261112/closure.json": "75a32dd2c18bd9bdd392b0119c5939eaff56c339127ed94b176a3a983f0cb25d",
+    ".fyralis-local/alpen-complete-focus-20261112/live-01/trial/review.json": "7897c59e20e2e2748008c040c126bac8598e182b80ed67974f9b56aa60ebcd22",
+    ".fyralis-local/alpen-complete-focus-20261112/live-01/trial/inquiry.json": "f0ce6f587d90aa5a4290a17d85be9bc47254c10d7d3c08890d1f588a80cb77fb",
+    ".fyralis-local/alpen-complete-threads-20261112/source-packet.json": "bc2f709e1bff05195055a4f19c7c3cd7d15a3d1fe0268c9eb62e69eed1eb8282",
+    ".fyralis-local/alpen-complete-threads-20261112/alpen_study.py": "4f82c1f981efc56847ec491ed493cabb46cc49bf1c12477d652d9aa4a6d29154",
+    ".fyralis-local/alpen-complete-threads-20261112/live-01/receipt.json": "95a964a764db94d11380bf3ffcd52476bc0c93dbecc17629891ad97c9d7c85bc",
+    ".fyralis-local/alpen-complete-threads-20261112/live-01/calls/usage.json": "8238e3b247a54e4c5fe29922e7333e6f6916958daca5925748dad4846996b2e4"
+  },
+  "database_unchanged": {
+    "evidence.items": {
+      "count": 549,
+      "sha256": "be267cea0902c0bd88ca1bf300167691a828ed9afe890e86bb5d13309d24bbdc"
+    },
+    "evidence.route_outbox": {
+      "count": 549,
+      "sha256": "038a69c4cade79dccf29101f134b61ae8d7ae2181f51537c07702acf9d454831"
+    },
+    "semantic_runs.object_local_state_entry_versions": {
+      "count": 9,
+      "sha256": "a6e22f0717f4a6f4b395687b2ae26ca0b0cfe63b8008fa13e6c13122ac0cf200"
+    },
+    "semantic_runs.investigations": {
+      "count": 1,
+      "sha256": "e8e8be18e450fc3a3a2d2c0843ccf075cc2ea53110da582d6dd7870c77e53b07"
+    },
+    "semantic_runs.human_requests": {
+      "count": 1,
+      "sha256": "41262fdb2a6ad7ac60bbd5f60bbd77b8f5baf97c77114b5ce57bf2d4cca0f4fb"
+    },
+    "semantic_runs.learning_batches": {
+      "count": 2,
+      "sha256": "59bac843959ad7587d5576bad8e8289bb5a1f97362be7d453366a2b3cea1f586"
+    },
+    "semantic_runs.attempts": {
+      "count": 3,
+      "sha256": "f03b6c7b3ae443d0ecf19e5f6dd091543ec4c45950bdc029556ca58232986d9d"
+    },
+    "workflow_assimilation.batches": {
+      "count": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "oid": 657215504,
+    "routes": [
+      [
+        "pending",
+        true,
+        549
+      ]
+    ],
+    "formation_modes": [
+      [
+        "observed",
+        9
+      ]
+    ]
+  },
+  "restored_state_entries": 9,
+  "parent_updated_direction_present": true,
+  "parent_updated_state_carried_to_focus": false,
+  "exact_slack_reads": [
+    {
+      "root": "slack://alpen-export/C0BDYJ8EUSC/1788781120.808639",
+      "available_thread_messages": 4,
+      "native_exact_scope_total": 1,
+      "native_returned_locators": [
+        "slack://alpen-export/C0BDYJ8EUSC/1788781120.808639"
+      ],
+      "next_offset": null
+    },
+    {
+      "root": "slack://alpen-export/C0BUKLJGLDT/1788504494.613709",
+      "available_thread_messages": 4,
+      "native_exact_scope_total": 1,
+      "native_returned_locators": [
+        "slack://alpen-export/C0BUKLJGLDT/1788504494.613709"
+      ],
+      "next_offset": null
+    },
+    {
+      "root": "slack://alpen-export/C0BUKLJGLDT/1788497958.871609",
+      "available_thread_messages": 17,
+      "native_exact_scope_total": 1,
+      "native_returned_locators": [
+        "slack://alpen-export/C0BUKLJGLDT/1788497958.871609"
+      ],
+      "next_offset": null
+    }
+  ],
+  "known_reply_individually_readable_with_parent": true,
+  "known_later_direction_delivered_in_focus": false,
+  "branch_ready_ci_pr_reply_delivered_in_focus": false,
+  "branch_ready_returned_to_cli": true,
+  "limiter_reply_returned_with_parent": true,
+  "delivered_unique_originals": 34,
+  "delivered_evidence_rows": 56,
+  "failed_tool_items": [
+    {
+      "item": "item_16",
+      "tool": "search_state_history"
+    },
+    {
+      "item": "item_20",
+      "tool": "search_state_history"
+    }
+  ],
+  "full_restores_without_continuation": 3,
+  "native_restore_characters": [
+    82020,
+    82020,
+    82020
+  ],
+  "semantic_judgment": "Manual source/account comparison, not an autonomous quality verdict",
+  "runtime_sources": {
+    "src/fyralis/retrieval/postgres.py": "c009af7d3acc4e44ee92be7b6c5596baff8a7bef6dfba90ed46093c2f31d4d40",
+    "src/fyralis/retrieval/types.py": "3ee9c26bc92f33cad51a2e728ea0564563969bded27d42517953d27f240ecc53",
+    "src/fyralis/providers/learning_wire.py": "dec286cf5d26ee9f9d0ecb9178ff10a72fe0f94bd918881c90faec38f8ddfe4b",
+    "src/fyralis/providers/learning_material.py": "7a2776dc40ae79f88bc63beef0d53cae5d197409401b972a1a9e3389ee303d8a",
+    "src/fyralis/providers/codex_search_mcp.py": "53f3a4bb309df6674267d447595b15bd765f4206e76ef7aec30e51798d229a26",
+    "src/fyralis/semantic_loop/prompts.py": "17945659cf88a4d8f00aba4c5936d7ab66e9817b44c0c64b4add68fa285304c8",
+    "src/fyralis/semantic_loop/capability_inquiries.py": "c68efe439d5f23280ed62ed9c7433e42c784733f09590f7a67d9eae6ed613953",
+    "src/fyralis/semantic_loop/scientific_learning.py": "d5e2f1aadfe82b2ef5d05185f3d0dfea83cdca6ba78a52b980af8f8b84b69d44",
+    "src/fyralis/app/capability_inquiries.py": "3c783e22edb59d659b0b48df01cfc3bd9b31fd478a1502e432164e3a2ae88922",
+    "src/fyralis/app/human_requests.py": "c56ee8a2b71186da756b98eba913e4179b74fe080b3671483a2c7e787a24534c",
+    "tests/retrieval/test_thread_context.py": "3b579f1ded663da3093ff22fd08a8f4be85188ff3586d466d6bfd7ea1c65b2d3"
+  },
+  "runtime_revision": "19b220de",
+  "private_raw_receipt_sha256": "477dc1e710a1f5ba6c11511bbca28b7a1c3cb38eafa20f37fee8a6a0b9f4ff12",
+  "runner_sha256": "e7ea201a0e0d425565b65d4bbc3a0691762216c6d530e3532ebdda8cbe75904a"
+}

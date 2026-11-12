@@ -1,5 +1,16 @@
 # Implementation journey
 
+## Current position — 2026-11-12 — Root-cause investigation separates reading, uptake and test setup
+
+The focused Alpen review rebuilt nine historical State entries rather than continuing the primary
+run's improved account; all 549 source routes remained pending with zero native intake batches.
+Read-only native probes show exact Slack root reads return one message while 4/4/17 thread members
+are available. Later direction/CI replies were not delivered; returned replies do preserve parent
+links, correcting the earlier metadata hypothesis. Branch readiness was delivered but omitted from
+the saved account. Typed contact-value checks do not independently establish semantic adequacy.
+Episode identity is not proven resolved or its question worthless. No model/runtime/prompt change;
+original/ledger files and eight relevant DB tables are unchanged. [Evidence and smallest next steps](../reports/alpen-inquiry-root-cause-20261112.md).
+
 ## Current position — 2026-11-12 — Linked-context extension settles; full question quality remains open
 
 The real-Alpen seed-thread rerun retains the known decision and removes its redundant question.
@@ -30809,3 +30820,17 @@ account is durable. The final cited-answer stage interrupts at the reported-inpu
 reader/cold pass is claimed. Both ledgers are closed, old files exact, five owned copies absent;
 one named30.9MB copy remains for missing proof. No further paid execution or runtime/prompt fix.
 [Separate semantic, workflow and accounting outcomes](../reports/alpen-complete-threads-20261112.md).
+
+
+## 2026-11-12 — Investigate the account-to-contact gap without new inference
+
+Saved CLI tool results, the focused fixture and read-only retained DB separate three issues:
+old-State restoration, exact-message rather than complete-thread reading, and omission of reported
+branch readiness after delivery. Native probes reproduce 1-of-4, 1-of-4 and 1-of-17 scopes; the known later
+reply is separately readable with correct parent fields. This corrects the earlier metadata claim.
+The episode-link question remains of unqualified value, not proven already answered. Existing
+contact-value admission validates authoring/authority rather than semantic adequacy. Evidence,
+bounded recommendations and a rerunnable no-provider diagnostic are recorded. No runtime/prompt,
+model contact, data/ledger, retained-copy custody or pause changes. No new architectural decision
+or TODO status; current/journey and the reusable diagnostic lesson changed meaningfully.
+[Root cause, evidence and proof limits](../reports/alpen-inquiry-root-cause-20261112.md).

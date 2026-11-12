@@ -14071,3 +14071,19 @@ qualify an aligned native source/State/reading operation before claiming a produ
 A later cited-answer budget stop is a separate outcome; reported usage can cross its stop threshold
 at settlement, after which dispatch must hold. Preserve its charge and failed proof, without retry.
 [Exact delivery, account, budget and replay evidence](../reports/alpen-complete-threads-20261112.md).
+
+
+## 2026-11-12 — Trace exact read scope before diagnosing understanding
+
+Complete stored conversations are not complete delivered conversations. Native Slack exact-source
+reads intentionally return one message; Search can add a parent and Assimilation can add preceding
+context without fetching later replies. Inspect actual CLI-decoded results, not only host results,
+and compare each body against all frozen originals sharing its locator. The focused Alpen check
+also restored historical State instead of carrying forward its parent's newly learned direction.
+Its 9 observed entries and 549 pending routes with zero native intake batches establish that setup.
+The previous entry's missing-conversation-fields hypothesis is corrected: reply parent fields do
+reach the CLI. A returned branch-ready fact was still omitted, so retrieval alone is not the whole
+failure. Validate persisted meaning and actual marginal contact value separately from references,
+authority, nonempty rationale and replay. Do not call a remaining episode-link question definitively
+useless without establishing what the available sources settle and what its answer could change.
+[Read-only native reproduction and corrected diagnosis](../reports/alpen-inquiry-root-cause-20261112.md).

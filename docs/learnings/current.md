@@ -1,5 +1,16 @@
 # Current implementation context
 
+## Current position — 2026-11-12 — Root-cause investigation separates reading, uptake and test setup
+
+The focused Alpen review rebuilt nine historical State entries rather than continuing the primary
+run's improved account; all 549 source routes remained pending with zero native intake batches.
+Read-only native probes show exact Slack root reads return one message while 4/4/17 thread members
+are available. Later direction/CI replies were not delivered; returned replies do preserve parent
+links, correcting the earlier metadata hypothesis. Branch readiness was delivered but omitted from
+the saved account. Typed contact-value checks do not independently establish semantic adequacy.
+Episode identity is not proven resolved or its question worthless. No model/runtime/prompt change;
+original/ledger files and eight relevant DB tables are unchanged. [Evidence and smallest next steps](../reports/alpen-inquiry-root-cause-20261112.md).
+
 ## Current position — 2026-11-12 — Linked-context extension settles; full question quality remains open
 
 The real-Alpen seed-thread rerun retains the known decision and removes its redundant question.

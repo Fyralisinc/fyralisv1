@@ -55,10 +55,13 @@ reported progress in this focused pass. **Question-value qualification is not a 
 
 The focused case restores the original nine historical State entries and three earlier learned
 programs; it does not resume the retired primary database with its newly updated State. Every
-original was not freshly assimilated. Returned Evidence rows had no explicit thread/reply fields; conversation-relation preservation
-was not independently qualified. These representation/setup boundaries limit production diagnosis: this run does not
-isolate a fully connected Slack runtime defect or justify a new core prompt/critic subsystem.
+original was not freshly assimilated. **Subsequent investigation corrects the initial metadata
+diagnosis:** returned reply rows do contain parent fields. Exact Slack root reads intentionally
+return one message, so storing complete threads did not ensure that their later replies were read.
+These setup/reading boundaries limit production diagnosis: this run does not isolate a fully
+connected Slack runtime defect or justify a new core prompt/critic subsystem.
 Both tests retain truthful incomplete-processing and bounded-retrieval warnings.
+[Read-only root-cause investigation and corrected evidence](alpen-inquiry-root-cause-20261112.md).
 
 ## Why the final cited answer did not complete
 
