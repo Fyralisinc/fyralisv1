@@ -1,0 +1,71 @@
+{
+  "runtime_commit": "07d9d5a9",
+  "runtime_changed": false,
+  "runner_fingerprint": {
+    "limits": {
+      "calls": 8,
+      "wall_seconds": 900,
+      "input_tokens": 2000000,
+      "input_bytes": 20000000
+    },
+    "files": {
+      "study.py": "a2048d9409b71634578b6d250c7717bae6899ae4e248a2427eb774b38c8a43fe",
+      "cases.json": "f5a724217e1d51dfb92c577186eec3efb2f9dba3cd341395ef07492d75dc1629",
+      "employee-private.json": "84335e9fcdbcf702975d126d22fc6e78a243e9aba52f78896d0a28309737835c",
+      "rubric-private.json": "b23786238f9701dd4a9f152dbe47456b465fb1484ccbc13af65e243ed000c901"
+    }
+  },
+  "source_current": true,
+  "native_checks": {
+    "media_loop": true,
+    "native_loop": true,
+    "contracts": true,
+    "architecture": true,
+    "preservation": true,
+    "typing": true,
+    "frontend_build": true,
+    "frontend": true
+  },
+  "learning_audit": {
+    "exit_code": 0,
+    "source_stable": true,
+    "elapsed_seconds": 647.6191539999563
+  },
+  "full_proof_files": {
+    "native-proof.json": {
+      "local_path": "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/human-question-value-live-20261112/native-proof.json",
+      "sha256": "c8ef0ccf26d8f78ecdc7aece6e123af3763b582742be9b10cb60b2da697bdace"
+    },
+    "learning-audit.json": {
+      "local_path": "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/human-question-value-live-20261112/learning-audit.json",
+      "sha256": "3a53583c3fa8c768e3eecfa93954c8504ea1e34721ed1b6f5b26dc459ae4ca41"
+    },
+    "preflight.json": {
+      "local_path": "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/human-question-value-live-20261112/preflight.json",
+      "sha256": "5f78720493afea54e4aabe75f1f06260fc67caa2a98d44f72844b1b47bb7bea1"
+    }
+  },
+  "rendered_prompt_checks": {
+    "1": {
+      "current_shared_contact_policy_present": true,
+      "private_employee_marker_present": false,
+      "partner_environment_fact_present": false
+    },
+    "2": {
+      "current_shared_contact_policy_present": true,
+      "private_employee_marker_present": false,
+      "partner_environment_fact_present": false
+    },
+    "5": {
+      "current_shared_contact_policy_present": true,
+      "private_employee_marker_present": false,
+      "partner_environment_fact_present": true
+    }
+  },
+  "private_fact_boundary": {
+    "before_employee_reply_no_partner_environment_fact": true,
+    "unvolunteered_release_meeting_fact_absent_after": true
+  },
+  "all_owned_databases_retired": true,
+  "scope": "Known-State semantic/contact study, not fresh source ingestion or production qualification"
+}

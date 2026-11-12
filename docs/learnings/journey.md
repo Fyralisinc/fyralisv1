@@ -1,5 +1,17 @@
 # Implementation journey
 
+## Current position — 2026-11-12 — Real models select contact and learn from the reply
+
+The bounded known-State study issued no R-41 follow-up, asked a useful release question, elicited
+an actual separate model-employee answer and updated company State/the same inquiry with the
+partner-test-window dependency. No further question was issued; cited Ask and fresh NoModel
+replay pass. Separate model review passes all six contact/value criteria. Seven contacts / 298.53s /
+1,240,866 input tokens; allowance closed, unused contact retired, all three owned copies absent.
+Native eight-section and 375-case Learning gates pass for unchanged runtime 07d9d5a9. Manual
+inspection still finds an overcautious tonnes-versus-metric-tonnes error in the negative inquiry;
+the scoped review did not catch it. Authored initial State means fresh ingestion/full coverage,
+real employee burden and production remain unqualified. [Actual results and explicit limits](../reports/human-question-value-live-20261112.md).
+
 ## Current position — 2026-11-12 — Selective human contact inside existing Learning
 
 Questions now carry a typed incremental-value case; shared prompts reassess every interruption
@@ -30658,3 +30670,12 @@ Reproduced acceptance of an unjustified locator request, then corrected it throu
 contract/native publication path. Added explicit no-contact success, current-writer withdrawal,
 preserved contact accounting and correction/cited-read/cold-replay controls. No paid execution;
 [executed evidence and remaining semantic qualification](../reports/human-question-value-20261112.md).
+
+
+## 2026-11-12 — Bounded real-model contact selectivity and reply learning
+
+Seven CLI contacts complete negative abstention and positive question → separate employee → native
+reply learning → cited Ask → cold replay. Both inquiries avoid further contact; the release account
+gains a bounded partner-test-window explanation. Six model review criteria pass, while our own
+inspection records a separate unit-equivalence error it missed. All usage settles and owned copies
+retire. Runtime unchanged; [evidence and qualification limits](../reports/human-question-value-live-20261112.md).

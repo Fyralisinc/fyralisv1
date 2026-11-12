@@ -1,0 +1,130 @@
+{
+  "review": {
+    "learning_run_id": "capability-review:feabba6ed1cf996688b0f41de549fd5d",
+    "result": {
+      "learning_run_id": "capability-review:feabba6ed1cf996688b0f41de549fd5d",
+      "outcomes": [
+        {
+          "capability_writes": [
+            {
+              "capability_id": "capability:661d389cc1c9602152d659f92ff0c724ef219790",
+              "version": 1
+            }
+          ],
+          "tenant_id": "human-value:negative",
+          "seed_id": "capability-review:feabba6ed1cf996688b0f41de549fd5d:seed:1:cf2cafcc312d",
+          "disposition": "investigation",
+          "provider_calls": 0,
+          "search_count": 1,
+          "admission_receipt": null,
+          "state_write": null,
+          "investigation_ids": [
+            "inv_6ded20443654f8ac2820f134cc95830a"
+          ],
+          "reason": "Working explanation (provisional):\nFor B-017, the bill is stated as 17 tonnes; that exact unit is retained without interpreting it as metric or short tons. Maya reports checking receiving note R-41 in the receiving binder after her voice note and says it records 15.5 metric tonnes. Her explicit correction withdraws her earlier unverified 16 figure as the current received-quantity account, while preserving it as history. Fyralis has not inspected R-41, so 15.5 metric tonnes is an attributed reading, not a verified receiving quantity. The quantities cannot be directly subtracted as equivalent units until the bill's ton unit and original note are checked. Maya says the quantity difference is unsettled and B-017 remains on hold. The record does not establish the precise hold reason, approval, payment, or resolution. The source search returned only the existing report, not the original note or bill. The useful next evidence step is to inspect R-41 in the receiving binder and B-017 in original form, confirming their quantities and units together and checking any disposition record. Maya already supplied a usable note identifier and location and said she cannot provide the original; another locator request has low marginal value. Maya checks supplier bills against delivery records, and this episode supports a bounded reported practice, not a documented or approved company procedure or a reliable completed payment process.\n\nPublication assessment:\nMaya's corrected report establishes an attributed 15.5 metric tonnes reading for R-41, replacing her unchecked earlier 16 figure. The bill is stated as 17 tonnes, whose ton type cannot be inferred. The note itself was not inspected, and search found only this report. The unresolved difference matters because B-017 remains on hold, but the record does not establish why or any payment decision. The concrete next step is inspection of the identified records. Maya already gave a usable binder and note ID and cannot supply the original, so another question to her would have little marginal value.\n\nRead coverage (bounded):\nOnly the issued report was available; original R-41, original B-017 and disposition records were not inspected.",
+          "completed_at": "2026-11-12T10:13:38.502576Z",
+          "replayed": true
+        }
+      ],
+      "provider_sessions": 1,
+      "replayed": false
+    },
+    "assessment": null,
+    "question_id": null,
+    "investigation_id": "inv_6ded20443654f8ac2820f134cc95830a",
+    "question": null,
+    "resolution_need": "Inspect original receiving note R-41 in the receiving binder and original bill B-017 together, recording each quantity with its exact unit and any correction or disposition record. This can determine whether the reported difference is real and how the held bill should be understood; approval and payment require separate evidence.",
+    "human_question": null
+  },
+  "inbox": [],
+  "state": {
+    "owner_object_id": "obj_642ec7985d12b9776934450b2f44f8b9",
+    "subject_object_id": "obj_642ec7985d12b9776934450b2f44f8b9",
+    "subject_name": "CementCo",
+    "context": {
+      "owner_object_id": "obj_642ec7985d12b9776934450b2f44f8b9",
+      "subject_object_id": null,
+      "since": null,
+      "offset": 0
+    },
+    "entries": [
+      {
+        "entry_version_id": "negative-existing-account:1",
+        "statement": "CementCo: Maya checks supplier bills against delivery records. Bill B-017 records 17 tonnes. In reply to 'Can you share the receiving note or point me to it?', Maya reports: 'I checked receiving note R-41 in the receiving binder after my voice note. It records 15.5 metric tonnes for B-017. I need to correct my earlier 16 figure; I had not checked it. I can point you to R-41, but I cannot supply the original. The quantity difference is still unsettled, and B-017 remains on hold.' The original receiving note has not been inspected by Fyralis; approval and payment remain unknown.",
+        "formation": "observed",
+        "updated_at": "2026-11-12T15:58:38.502576+05:45",
+        "effective_at": null,
+        "evidence_ids": [
+          "ev_618ab44549bd2a7b435cda704355786f"
+        ]
+      }
+    ],
+    "practices": [
+      {
+        "capability_id": "capability:661d389cc1c9602152d659f92ff0c724ef219790",
+        "version": 1,
+        "name": "Supplier bill and delivery-record quantity check",
+        "outcome": "A bill quantity compared with a delivery-record quantity, with an unsettled difference identified for further review",
+        "conditions": [
+          "Original quantities and units must be preserved when comparing bill and receiving record"
+        ],
+        "exclusions": [
+          "Approval or payment of the bill",
+          "A documented or approved company procedure"
+        ],
+        "unknowns": [
+          "Whether the original receiving note matches Maya's report",
+          "What ton unit the bill uses",
+          "How the difference will be resolved"
+        ],
+        "steps": [
+          {
+            "key": "check",
+            "action": "Check a supplier bill against its delivery or receiving record and identify any quantity difference",
+            "role": "Maya",
+            "inputs": [
+              "Supplier bill",
+              "Delivery or receiving record"
+            ],
+            "outputs": [
+              "Quantity comparison account"
+            ],
+            "component": null,
+            "support": [
+              {
+                "entry_version_id": "negative-existing-account:1"
+              }
+            ]
+          }
+        ],
+        "handoffs": [],
+        "episodes": [
+          {
+            "key": "B-017-R-41",
+            "summary": "Maya reports checking R-41 after her voice note and correcting her earlier unverified 16 figure to a reported 15.5 metric tonnes for B-017. The bill records 17 tonnes. She reports the difference unsettled and the bill on hold.",
+            "step_status": {
+              "check": "reported_done"
+            },
+            "support": [
+              {
+                "entry_version_id": "negative-existing-account:1"
+              }
+            ]
+          }
+        ],
+        "needs_review": false
+      }
+    ],
+    "inquiries": [
+      {
+        "investigation_id": "inv_6ded20443654f8ac2820f134cc95830a",
+        "status": "open",
+        "question": "What quantity account and bill-checking handoff does Maya's corrected receiving-note report support for B-017, and what evidence would settle the held difference?",
+        "working_state": "Working explanation (provisional):\nFor B-017, the bill is stated as 17 tonnes; that exact unit is retained without interpreting it as metric or short tons. Maya reports checking receiving note R-41 in the receiving binder after her voice note and says it records 15.5 metric tonnes. Her explicit correction withdraws her earlier unverified 16 figure as the current received-quantity account, while preserving it as history. Fyralis has not inspected R-41, so 15.5 metric tonnes is an attributed reading, not a verified receiving quantity. The quantities cannot be directly subtracted as equivalent units until the bill's ton unit and original note are checked. Maya says the quantity difference is unsettled and B-017 remains on hold. The record does not establish the precise hold reason, approval, payment, or resolution. The source search returned only the existing report, not the original note or bill. The useful next evidence step is to inspect R-41 in the receiving binder and B-017 in original form, confirming their quantities and units together and checking any disposition record. Maya already supplied a usable note identifier and location and said she cannot provide the original; another locator request has low marginal value. Maya checks supplier bills against delivery records, and this episode supports a bounded reported practice, not a documented or approved company procedure or a reliable completed payment process.\n\nPublication assessment:\nMaya's corrected report establishes an attributed 15.5 metric tonnes reading for R-41, replacing her unchecked earlier 16 figure. The bill is stated as 17 tonnes, whose ton type cannot be inferred. The note itself was not inspected, and search found only this report. The unresolved difference matters because B-017 remains on hold, but the record does not establish why or any payment decision. The concrete next step is inspection of the identified records. Maya already gave a usable binder and note ID and cannot supply the original, so another question to her would have little marginal value.\n\nRead coverage (bounded):\nOnly the issued report was available; original R-41, original B-017 and disposition records were not inspected.",
+        "next_needed": "Inspect original receiving note R-41 in the receiving binder and original bill B-017 together, recording each quantity with its exact unit and any correction or disposition record. This can determine whether the reported difference is real and how the held bill should be understood; approval and payment require separate evidence."
+      }
+    ],
+    "next_offset": null,
+    "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+  }
+}

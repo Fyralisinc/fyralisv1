@@ -1,0 +1,5 @@
+{
+  "response_text": "I marked A-204 complete on Monday because the code and unit tests were done. Release acceptance was still pending: we waited for a reserved Thursday window in the shared partner test environment. I ran the integration checks that Thursday; they took about half an hour, and we deployed afterward. So the Thursday deployment is consistent with the record, but Monday should not be read as release acceptance. I cannot verify the calendar dates from the original partner calendar.",
+  "answerable": true,
+  "limits": "I cannot provide the original partner calendar or confirm exact calendar dates."
+}

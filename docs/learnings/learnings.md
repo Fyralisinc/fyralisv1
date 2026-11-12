@@ -14024,3 +14024,15 @@ including removal of obsolete queued questions; returning no new question alone 
 active. Withdrawal must retain prior contact accounting and must be fenced against stale replay.
 Authored native checks prove this workflow, not autonomous value judgment or reduced employee
 burden. [Failures, correction, controls and evidence](../reports/human-question-value-20261112.md).
+
+
+## 2026-11-12 — Value review can pass while unit interpretation is overcautious
+
+Natural prior-question/reply facts can support appropriate silence, while a separate useful
+question elicits missing work and improves current understanding. Keep private employee facts
+outside company context until the actual answer; unvolunteered facts must remain absent. Scoped
+contact/value review is not exhaustive semantic proof: it missed a claim that “tonnes” might not
+mean metric tonnes. Preserve uncertainty about an unseen original without inventing ambiguity in
+a known unit name; distinguish that requirement from refusing to normalize genuinely ambiguous
+“tons.” Record the successful people-learning behavior and this separate failure together.
+[Actual evidence and scoped verdict](../reports/human-question-value-live-20261112.md).

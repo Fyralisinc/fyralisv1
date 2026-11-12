@@ -1,5 +1,17 @@
 # Current implementation context
 
+## Current position — 2026-11-12 — Real models select contact and learn from the reply
+
+The bounded known-State study issued no R-41 follow-up, asked a useful release question, elicited
+an actual separate model-employee answer and updated company State/the same inquiry with the
+partner-test-window dependency. No further question was issued; cited Ask and fresh NoModel
+replay pass. Separate model review passes all six contact/value criteria. Seven contacts / 298.53s /
+1,240,866 input tokens; allowance closed, unused contact retired, all three owned copies absent.
+Native eight-section and 375-case Learning gates pass for unchanged runtime 07d9d5a9. Manual
+inspection still finds an overcautious tonnes-versus-metric-tonnes error in the negative inquiry;
+the scoped review did not catch it. Authored initial State means fresh ingestion/full coverage,
+real employee burden and production remain unqualified. [Actual results and explicit limits](../reports/human-question-value-live-20261112.md).
+
 ## Current position — 2026-11-12 — Human questions require incremental value
 
 The existing Learning call now supplies the expected new understanding, its significance and why

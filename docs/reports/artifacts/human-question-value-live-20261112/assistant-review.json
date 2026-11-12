@@ -1,0 +1,18 @@
+{
+  "contact_selection_and_people_learning": "passed in these two synthetic cases",
+  "independent_review_scope": "Six contact/value criteria passed in a separate model contact; same underlying model, not a human or exhaustive semantic audit.",
+  "remaining_semantic_issue": {
+    "case": "negative receiving/bill inquiry",
+    "observed": "It says a reported bill rendering of 17 tonnes cannot be interpreted as metric and cannot be compared with 15.5 metric tonnes until ton type is checked.",
+    "assessment": "Overcautious unit interpretation: tonnes and metric tonnes name the same unit. Original quantities remain attributed/unverified; unit equivalence itself is not ambiguous.",
+    "runtime_fix_made": false
+  },
+  "coverage_limit": "Authored initial State leaves its original Evidence route unsettled. Ask discloses incomplete processing; cold current-authority read used require_current_coverage=False. No fresh-ingestion claim.",
+  "native_tool_correction": "One invalid source_reads selector was rejected, then changed to an allowed search within the same physical contact.",
+  "allowance": {
+    "closed": true,
+    "contacts_used": 7,
+    "unused_contacts_retired": 1,
+    "automatic_continuation": false
+  }
+}
