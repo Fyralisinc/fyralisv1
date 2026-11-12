@@ -14087,3 +14087,16 @@ failure. Validate persisted meaning and actual marginal contact value separately
 authority, nonempty rationale and replay. Do not call a remaining episode-link question definitively
 useless without establishing what the available sources settle and what its answer could change.
 [Read-only native reproduction and corrected diagnosis](../reports/alpen-inquiry-root-cause-20261112.md).
+
+
+## 2026-11-12 — Audit the selected composition and shared qualifier, not just foundations
+
+A capable core does not mean the installed product runs its whole loop. The team reports-only
+profile deliberately returns before ordinary background Learning; that is an authority/composition
+boundary, not missing discovery machinery. Likewise a private complete-thread study fix does not
+repair the reusable Alpen runner's support-closure-only imports and historical restoration. Trace
+the actual launcher and shared producer before claiming autonomous company learning or complete
+qualification. Current joint and Learning prompts already require source coverage/reconciliation;
+inspect content-level behavior before adding more instructions or another semantic owner. Separate
+confirmed failures, code-enforced boundaries and unexecuted lifecycle scenarios in the action plan.
+[Current source evidence and staged gates](../reports/company-understanding-system-audit-20261112.md).

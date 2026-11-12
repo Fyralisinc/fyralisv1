@@ -1,5 +1,20 @@
 # Current implementation context
 
+## Current position — 2026-11-12 — System audit and staged company-understanding plan
+
+The current branch already implements the industry-neutral input/inquiry/reply/understanding loop.
+The audit confirms two composition/reading gaps: exact-message reads lack an explicit full-thread
+scope, and the team processing profile intentionally excludes ordinary autonomous discovery. The
+shared Alpen runner still uses support-closure-only import/historical State; private study fixes did
+not update that default. Slack media is source capture, not a question-bound Slack exchange.
+Existing coverage/value prompts and source-support checks are present, so
+generic new instructions are not a demonstrated remedy for omitted delivered meaning. The eight
+packet plan starts with corrected qualification and reading, then continuity/value, finite autonomous
+composition, transfer/media, downstream outcomes and a selected pilot. Existing native/Learning
+proofs match the current 2,925-file closure; reused, not rerun. No model/runtime/data/authority change.
+[System audit](../reports/company-understanding-system-audit-20261112.md) and
+[detailed proposed action plan](../plans/company-understanding-reliability-20261112.md).
+
 ## Current position — 2026-11-12 — Root-cause investigation separates reading, uptake and test setup
 
 The focused Alpen review rebuilt nine historical State entries rather than continuing the primary

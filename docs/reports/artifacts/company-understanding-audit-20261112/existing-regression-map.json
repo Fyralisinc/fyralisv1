@@ -1,0 +1,259 @@
+{
+  "classification": "Existing assertions inspected or inventoried; application tests not rerun by this audit",
+  "files": [
+    {
+      "path": "tests/retrieval/test_thread_context.py",
+      "sha256": "3b579f1ded663da3093ff22fd08a8f4be85188ff3586d466d6bfd7ea1c65b2d3",
+      "tests": [
+        {
+          "name": "test_recovery_has_antecedents_on_initial_model_boundary",
+          "line": 54
+        },
+        {
+          "name": "test_context_excludes_inaccessible_other_threads_sources_and_future",
+          "line": 99
+        },
+        {
+          "name": "test_long_thread_and_tiny_budget_choose_immediate_context_with_explicit_omissions",
+          "line": 126
+        },
+        {
+          "name": "test_oversized_antecedent_does_not_break_a_small_trigger",
+          "line": 148
+        },
+        {
+          "name": "test_thread_bootstrap_does_not_change_other_mode_preparation",
+          "line": 158
+        }
+      ]
+    },
+    {
+      "path": "tests/app/test_thread_context_flow.py",
+      "sha256": "2048b659b7ce98874c16371fa66bcedecac27ce28932c31907c94a0e4e4e6221",
+      "tests": [
+        {
+          "name": "test_native_context_prior_account_publication_and_cold_replay",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "path": "tests/capabilities/test_human_inquiry_loop.py",
+      "sha256": "d4b70451030aa3dda4e537f40a019298a1ceaeedc35ddf5d4709b1b212a50d07",
+      "tests": [
+        {
+          "name": "test_ordinary_company_question_reply_and_no_state_change_reassessment",
+          "line": 131
+        }
+      ]
+    },
+    {
+      "path": "tests/capabilities/test_human_question_value_loop.py",
+      "sha256": "76aa302a709e4c15f8de70c42f9f1b885698d45fd5b3b58b657edcbd6c5de842",
+      "tests": [
+        {
+          "name": "test_value_admission_reply_no_contact_correction_cited_read_and_cold_replay",
+          "line": 93
+        }
+      ]
+    },
+    {
+      "path": "tests/capabilities/test_human_loop_conformance.py",
+      "sha256": "d66851e8e82ab9fbd31893e36804c35432deaaddd25857f355be6e1076564da8",
+      "tests": [
+        {
+          "name": "test_later_named_answer_learns_after_inquiry_resolution_without_reopening",
+          "line": 32
+        },
+        {
+          "name": "test_capability_disclosure_checks_earlier_uncited_original_for_recipient",
+          "line": 111
+        },
+        {
+          "name": "test_gap_work_stops_after_independent_answer_updates_capability_then_reassesses",
+          "line": 256
+        },
+        {
+          "name": "test_work_answer_retries_saved_review_after_resolving_inquiry_and_access_restore",
+          "line": 306
+        }
+      ]
+    },
+    {
+      "path": "tests/app/test_human_requests.py",
+      "sha256": "7f2769497c914ed7c535a6767b35e1a5f70b6319f5dac91727632d49ba326e2b",
+      "tests": [
+        {
+          "name": "test_suppressed_delivery_can_be_reconsidered_without_repeating_actual_contact",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "path": "tests/app/test_team_human_processing.py",
+      "sha256": "658e9ce4b7d1d5639c21ba38303e9ba34ddbfd97aa289d466da1ec0df68dbece",
+      "tests": [
+        {
+          "name": "test_reports_only_loop_does_not_start_ordinary_learning_or_work",
+          "line": 10
+        },
+        {
+          "name": "test_team_processing_scope_requires_explicit_shared_source_cohort",
+          "line": 46
+        },
+        {
+          "name": "test_team_provider_checks_audit_before_reserving_allowance",
+          "line": 88
+        },
+        {
+          "name": "test_canary_stage_helper_decodes_existing_dict_contract_without_provider",
+          "line": 172
+        },
+        {
+          "name": "test_installed_dispatch_proof_does_not_require_shipping_test_fixtures",
+          "line": 179
+        },
+        {
+          "name": "test_continuation_uses_fresh_remaining_allowance_and_denies_before_reservation",
+          "line": 199
+        }
+      ]
+    },
+    {
+      "path": "tests/capabilities/test_media_inquiry_loop.py",
+      "sha256": "d3a40b3a5bb5332ab0f47960dc9e35af1a7aeb9dabdf273ee56e608d07ee82a8",
+      "tests": [
+        {
+          "name": "test_voice_photo_http_to_same_inquiry_ask_correction_and_model_blocked_restart",
+          "line": 93
+        }
+      ]
+    },
+    {
+      "path": "tests/capabilities/test_media_delivery.py",
+      "sha256": "d4226a77bbc1a5ef061b0671bd141649eaf66ecfb3818054be0c2938288b3642",
+      "tests": [
+        {
+          "name": "test_native_crash_recovery_reuses_saved_readings_and_publishes_group_once",
+          "line": 173
+        },
+        {
+          "name": "test_all_twenty_media_sections_enter_one_native_batch",
+          "line": 216
+        },
+        {
+          "name": "test_caption_and_media_use_one_group_without_changing_identity_admission",
+          "line": 240
+        },
+        {
+          "name": "test_worker_source_gate_refuses_before_perception",
+          "line": 271
+        },
+        {
+          "name": "test_reader_hold_preserves_originals_and_explicit_correction_or_permitted_continuation",
+          "line": 293
+        },
+        {
+          "name": "test_media_report_uses_real_team_composition_and_preserves_human_attribution",
+          "line": 370
+        }
+      ]
+    },
+    {
+      "path": "tests/capabilities/test_slack_media_loop.py",
+      "sha256": "614822ba47cb48d11697f66430b73b8037e88357a3c5366c8321fcc43ff448e4",
+      "tests": [
+        {
+          "name": "test_slack_voice_acquisition_learning_original_withdrawal_restore_and_restart",
+          "line": 49
+        }
+      ]
+    },
+    {
+      "path": "tests/app/test_understanding.py",
+      "sha256": "318bcb70ef9f5f7d8e6132450d61e95fe2bbabecc6b67074ae822b21a17a4af0",
+      "tests": [
+        {
+          "name": "test_authenticated_understanding_has_explicit_scope_and_no_inference",
+          "line": 13
+        },
+        {
+          "name": "test_contextual_ask_cited_answer_and_saved_scope_withdrawal",
+          "line": 58
+        },
+        {
+          "name": "test_contextual_ask_rejects_foreign_scope_before_inference",
+          "line": 177
+        }
+      ]
+    },
+    {
+      "path": "tests/goals/test_goal_outcome_source_flow.py",
+      "sha256": "e267f08cc2ae6ec6deeee8abb7e20e242d496cec847c739e5f5e28f62d9c5d83",
+      "tests": [
+        {
+          "name": "test_source_to_outcome_feedback_and_recovery",
+          "line": 133
+        }
+      ]
+    },
+    {
+      "path": "tests/semantic_loop/test_learning_explanation_freshness.py",
+      "sha256": "6fccf29089756d1fdccc88418639ad8db6a84f097bc1782f1fe4d06d98f1007a",
+      "tests": [
+        {
+          "name": "test_lookup_preserves_fresh_explanation_and_unresolved_inquiry_through_resume",
+          "line": 86
+        }
+      ]
+    },
+    {
+      "path": "tests/providers/test_source_claim_precision.py",
+      "sha256": "58fdc37e363c6e9b24a3305811f3e63556b316fa37cbb7ea0343dd6393be1220",
+      "tests": [
+        {
+          "name": "test_followup_policy_compares_actual_question_and_reply",
+          "line": 31
+        },
+        {
+          "name": "test_answered_question_contract_preserves_historical_wire_and_binds_reply",
+          "line": 47
+        },
+        {
+          "name": "test_precision_policy_survives_each_supported_authoring_and_reading_path",
+          "line": 90
+        },
+        {
+          "name": "test_core_interpretation_guides_keep_case_specific_unit_definitions_in_fixtures",
+          "line": 165
+        }
+      ]
+    },
+    {
+      "path": "tests/providers/test_human_question_value.py",
+      "sha256": "318ba9d97f76dd8b8facdde551f41fad92a6844e63f27c8e8bc10b37ad843920",
+      "tests": [
+        {
+          "name": "test_grounded_locator_without_incremental_value_requires_correction",
+          "line": 67
+        },
+        {
+          "name": "test_valuable_discovery_question_roundtrips_through_the_declared_consumer",
+          "line": 96
+        },
+        {
+          "name": "test_incomplete_or_blank_value_cannot_pass_authoring_schema_or_decoder",
+          "line": 115
+        },
+        {
+          "name": "test_historical_question_read_is_exact_but_cannot_be_authored_again_without_value",
+          "line": 123
+        },
+        {
+          "name": "test_native_and_standalone_directions_share_the_selective_contact_policy",
+          "line": 134
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,412 @@
+{
+  "schema_version": "company-understanding-audit-v1",
+  "branch": "codex/multimodal-ingestion-20261111",
+  "baseline": "d54ff9e2",
+  "scope": "static owner/consumer audit plus revalidated saved source-bound proof and prior native/live receipts",
+  "new_model_calls": 0,
+  "application_suites_rerun": false,
+  "company_database_writes": 0,
+  "runtime_changes": false,
+  "owners": [
+    {
+      "path": "src/fyralis/app/compose.py",
+      "sha256": "f7186b32af69951f51e828a028eff3eefaa18a558e10868db56b6f1e594cd949",
+      "symbols": {
+        "compose_runtime": [
+          {
+            "line": 160,
+            "end_line": 852
+          }
+        ]
+      }
+    },
+    {
+      "path": "scripts/company_human_processing.py",
+      "sha256": "16c0cf559d14547abb78a08bfe53176af6f00879eea66ace0f50e17f576bba22",
+      "symbols": {
+        "validate_processing": [
+          {
+            "line": 30,
+            "end_line": 49
+          }
+        ],
+        "install_processing": [
+          {
+            "line": 52,
+            "end_line": 109
+          }
+        ],
+        "start_processing": [
+          {
+            "line": 123,
+            "end_line": 330
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/fyralis/app/pilot_worker.py",
+      "sha256": "704edd53741a51bae5c8e1250ed6ddade33563b22fd6bcf5044308fdc8e05f29",
+      "symbols": {
+        "run_once": [
+          {
+            "line": 74,
+            "end_line": 124
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/fyralis/app/learning_worker.py",
+      "sha256": "d3408dc77f2ceef62c3843e846fe2fcb1cf7450546a7ed83a54cb7a40343e3d5",
+      "symbols": {
+        "run_once": [
+          {
+            "line": 99,
+            "end_line": 165
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/fyralis/app/human_inquiry_worker.py",
+      "sha256": "35be71a976cb3ff79f2ac767f46a14a50c1e389bd486e3f473ee51d6b69e0288",
+      "symbols": {
+        "run_once": [
+          {
+            "line": 37,
+            "end_line": 159
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/fyralis/app/capability_inquiries.py",
+      "sha256": "3c783e22edb59d659b0b48df01cfc3bd9b31fd478a1502e432164e3a2ae88922",
+      "symbols": {
+        "review": [
+          {
+            "line": 278,
+            "end_line": 322
+          }
+        ],
+        "capture_pass": [
+          {
+            "line": 373,
+            "end_line": 416
+          }
+        ],
+        "review_report": [
+          {
+            "line": 418,
+            "end_line": 501
+          }
+        ],
+        "process_answer": [
+          {
+            "line": 1257,
+            "end_line": 1351
+          }
+        ],
+        "discover": [
+          {
+            "line": 613,
+            "end_line": 636
+          }
+        ],
+        "inbox": [
+          {
+            "line": 638,
+            "end_line": 671
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/fyralis/app/human_requests.py",
+      "sha256": "c56ee8a2b71186da756b98eba913e4179b74fe080b3671483a2c7e787a24534c",
+      "symbols": {
+        "issue": [
+          {
+            "line": 38,
+            "end_line": 114
+          }
+        ],
+        "retire_unneeded": [
+          {
+            "line": 116,
+            "end_line": 141
+          }
+        ],
+        "interact": [
+          {
+            "line": 218,
+            "end_line": 287
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/fyralis/app/human_contact.py",
+      "sha256": "64c1673e254cbbf456468d7806e0d739248e67147135a4f3eb1d0d8941f9ee9c",
+      "symbols": {
+        "allows_attention": [
+          {
+            "line": 44,
+            "end_line": 58
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/fyralis/app/media_contributions.py",
+      "sha256": "255c7856c23f2152158a724496c4e1c8fd0283a133004595cd5d97cd49262c1d",
+      "symbols": {
+        "capture": [
+          {
+            "line": 120,
+            "end_line": 175
+          }
+        ],
+        "submit": [
+          {
+            "line": 266,
+            "end_line": 329
+          }
+        ],
+        "status": [
+          {
+            "line": 357,
+            "end_line": 406
+          }
+        ],
+        "reauthorize": [
+          {
+            "line": 447,
+            "end_line": 466
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/fyralis/app/media_worker.py",
+      "sha256": "91fb99f66a1cea1768eb71068c71dcba0106490128687d6621c165f5066382c1",
+      "symbols": {
+        "_run_owned": [
+          {
+            "line": 77,
+            "end_line": 264
+          }
+        ],
+        "publish": [
+          {
+            "line": 291,
+            "end_line": 440
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/fyralis/app/media_reading.py",
+      "sha256": "ae5f94330d9c28d0a651ac0958bbd5648c648ff6ff8c055638e76a470875ad2a",
+      "symbols": {
+        "read": [
+          {
+            "line": 145,
+            "end_line": 248
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/fyralis/providers/local_speech.py",
+      "sha256": "27de810bc5af51f9ee56a5ae9ef1f2a6bc7bbdf60f238bef9e5827868d78662c",
+      "symbols": {
+        "read": [
+          {
+            "line": 101,
+            "end_line": 177
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/fyralis/app/slack_media.py",
+      "sha256": "a10bd00e9206e48c2b4d8ccaa587e31fb21491a754549a82e6af6df6bc66c59e",
+      "symbols": {
+        "observe_slack_media": [
+          {
+            "line": 26,
+            "end_line": 204
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/fyralis/retrieval/postgres.py",
+      "sha256": "c009af7d3acc4e44ee92be7b6c5596baff8a7bef6dfba90ed46093c2f31d4d40",
+      "symbols": {
+        "read_source_page": [
+          {
+            "line": 1708,
+            "end_line": 1730
+          }
+        ],
+        "_exact_source_reads": [
+          {
+            "line": 3316,
+            "end_line": 3614
+          }
+        ],
+        "_load_thread_context": [
+          {
+            "line": 4561,
+            "end_line": 4656
+          }
+        ],
+        "_load_source_parents": [
+          {
+            "line": 4659,
+            "end_line": 4712
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "sha256": "d5e2f1aadfe82b2ef5d05185f3d0dfea83cdca6ba78a52b980af8f8b84b69d44",
+      "symbols": {
+        "learning_explanation_current": [
+          {
+            "line": 585,
+            "end_line": 592
+          }
+        ],
+        "run_pass_with_tools": [
+          {
+            "line": 1512,
+            "end_line": 1823
+          }
+        ],
+        "search_question": [
+          {
+            "line": 7042,
+            "end_line": 7121
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "sha256": "c68efe439d5f23280ed62ed9c7433e42c784733f09590f7a67d9eae6ed613953",
+      "symbols": {
+        "validate_human_question": [
+          {
+            "line": 173,
+            "end_line": 227
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/fyralis/providers/state_source_support.py",
+      "sha256": "9d2bd3d37b29680fd3e6cbd21cdc8fe40714b7f2174e51b86c9f2135d38fa41c",
+      "symbols": {
+        "requirements": [
+          {
+            "line": 71,
+            "end_line": 165
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/fyralis/semantic_loop/runtime.py",
+      "sha256": "f9c07068d0289294d516b2131e98ded2ab41c1ee782d5ffacee2a37f83eb89f4",
+      "symbols": {
+        "_activate_investigations": [
+          {
+            "line": 3974,
+            "end_line": 3999
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/fyralis/app/understanding.py",
+      "sha256": "211f772a442789d7317fc6388f24a739d058b4e29005c57cbf60a6a0fcaf63d6",
+      "symbols": {
+        "read_understanding": [
+          {
+            "line": 63,
+            "end_line": 139
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/fyralis/app/goal_outcomes.py",
+      "sha256": "21b83339416a51c57a1e9bfe87150bf3e4a139599a6ce3e105f17d0c25749348",
+      "symbols": {
+        "maintain": [
+          {
+            "line": 87,
+            "end_line": 93
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/fyralis/answering/service.py",
+      "sha256": "451da3e2f0d0a2b4183db2f513696022c3ac04201aa10bc1767f7f3aa7eb254f",
+      "symbols": {
+        "reauthorize": [
+          {
+            "line": 1048,
+            "end_line": 1166
+          }
+        ]
+      }
+    },
+    {
+      "path": "scripts/run_alpen_human_inquiry.py",
+      "sha256": "72f47d1ffee3cb0ca047737fe922b0017769e6f5bd17467d9429d78323afa70e",
+      "symbols": {
+        "original_ids": [
+          {
+            "line": 234,
+            "end_line": 239
+          }
+        ],
+        "create_trial": [
+          {
+            "line": 675,
+            "end_line": 683
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/fyralis/providers/codex_search_mcp.py",
+      "sha256": "53f3a4bb309df6674267d447595b15bd765f4206e76ef7aec30e51798d229a26",
+      "symbols": {
+        "_learning_admission": [
+          {
+            "line": 1270,
+            "end_line": 1313
+          }
+        ]
+      }
+    }
+  ],
+  "mechanical_proof": {
+    "passing": true,
+    "kind": "reused source-bound mechanical proof; suites not rerun",
+    "audit_exit_code": 0,
+    "audit_matches_current_sources": true,
+    "source_file_count": 2925,
+    "source_closure_sha256": "c87cabf73e9f867887d9a6368e6f39f5cb81e9ef94e68fbca538fef833db65e5",
+    "proof_sha256": "7ad0615b34b3bbf38a48dc766fe2ab25bf67675cbb6e093798a74c927b13eb66",
+    "audit_sha256": "e857573b4be7425a5255d0605768ffa2ecd179777ddeaccb00df1fcdb9199515"
+  }
+}

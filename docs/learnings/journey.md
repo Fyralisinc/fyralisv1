@@ -1,5 +1,20 @@
 # Implementation journey
 
+## Current position — 2026-11-12 — System audit and staged company-understanding plan
+
+The current branch already implements the industry-neutral input/inquiry/reply/understanding loop.
+The audit confirms two composition/reading gaps: exact-message reads lack an explicit full-thread
+scope, and the team processing profile intentionally excludes ordinary autonomous discovery. The
+shared Alpen runner still uses support-closure-only import/historical State; private study fixes did
+not update that default. Slack media is source capture, not a question-bound Slack exchange.
+Existing coverage/value prompts and source-support checks are present, so
+generic new instructions are not a demonstrated remedy for omitted delivered meaning. The eight
+packet plan starts with corrected qualification and reading, then continuity/value, finite autonomous
+composition, transfer/media, downstream outcomes and a selected pilot. Existing native/Learning
+proofs match the current 2,925-file closure; reused, not rerun. No model/runtime/data/authority change.
+[System audit](../reports/company-understanding-system-audit-20261112.md) and
+[detailed proposed action plan](../plans/company-understanding-reliability-20261112.md).
+
 ## Current position — 2026-11-12 — Root-cause investigation separates reading, uptake and test setup
 
 The focused Alpen review rebuilt nine historical State entries rather than continuing the primary
@@ -30834,3 +30849,19 @@ bounded recommendations and a rerunnable no-provider diagnostic are recorded. No
 model contact, data/ledger, retained-copy custody or pause changes. No new architectural decision
 or TODO status; current/journey and the reusable diagnostic lesson changed meaningfully.
 [Root cause, evidence and proof limits](../reports/alpen-inquiry-root-cause-20261112.md).
+
+
+## 2026-11-12 — Audit the intended company-understanding product across existing owners
+
+Traced capture/source custody, media, identity/State, retrieval, Learning, inquiry/contact/reply,
+background composition, current reading, cited Ask and outcome owners. Source-pinned 23 main owner
+files and 15 existing regression files; current native/Learning proof closure matches without new
+suite execution. Identified shared runner scope/continuation mistakes, missing full-conversation
+read capability, intentionally reports-only team composition and content-level quality limits.
+Recorded a detailed staged plan reusing existing services, with conditional semantic experimentation
+and explicit native/model/customer gates. Ordinary-source contact obsolescence remains a named
+unexecuted scenario, not an invented defect. No runtime/prompt/schema, company source, model call,
+allowance, pause or deferred Work change. Current/journey and the reusable lesson changed; proposals
+do not create new implemented decisions or human-agreed deferrals.
+[Audit](../reports/company-understanding-system-audit-20261112.md) and
+[execution packets and acceptance gates](../plans/company-understanding-reliability-20261112.md).
