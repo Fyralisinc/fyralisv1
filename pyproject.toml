@@ -32,7 +32,8 @@ dependencies = [
 
 [project.optional-dependencies]
 media-ingestion = [
-  "av==19.0.2",
+  "av==16.1.0",
+  "faster-whisper==1.2.1",
   "pypdfium2==5.15.2",
   "pillow==13.0.0",
 ]

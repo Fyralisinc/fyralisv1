@@ -23,10 +23,11 @@ def test_voice_original_becomes_derived_document_without_api_key(monkeypatch):
     data = audio()
     occurrence = capture(data)
 
+    calls = []
+
     def reply(request):
-        kind, path = request["files"][0]
-        assert kind == "localAudio" and path.read_bytes() == data
-        assert "original language" in request["prompt"]
+        calls.append(request)
+        assert request["files"][0][1].read_bytes() == data
         return {
             "units": [
                 {
@@ -36,20 +37,20 @@ def test_voice_original_becomes_derived_document_without_api_key(monkeypatch):
                     "fragments": [
                         {
                             "kind": "text",
-                            "text": ("I work on Line 2. A batch stopped; I don't know which line."),
+                            "text": "I work on Line 2. A batch stopped; I don't know which line.",
                         }
                     ],
                 }
             ]
         }
 
-    transport = FakeMediaTransport(reply)
-    reader = CliMediaReader(transport=transport)
+    transport = FakeMediaTransport(lambda _: pytest.fail("voice reached Codex"))
+    reader = CliMediaReader(transport=transport, speech=FakeSpeechTransport(reply))
     result = reader.read(occurrence, data)
     document = media_document(occurrence, result, revision_order=1)
-    assert len(transport.calls) == 1
+    assert len(transport.calls) == 0 and len(calls) == 1
     assert result.usage.audio_seconds == pytest.approx(0.1)
-    assert result.usage.input_tokens == 123
+    assert result.usage.input_tokens == 0
     assert result.units[0].position.kind == "whole"
     assert result.units[0].coverage == "limited"
     text = "\n".join(b.text for b in document.blocks)
@@ -284,10 +285,15 @@ def test_encoded_phone_and_uploaded_audio_formats(fmt, codec, extension):
                     target.mux(packet)
             for packet in stream.encode(None):
                 target.mux(packet)
+    from faster_whisper.audio import decode_audio
+
+    samples = decode_audio(io.BytesIO(out.getvalue()))
+    assert samples.size >= 1600  # Real speech decoder, no weights or inference.
     inspected = inspect_media(out.getvalue())
     assert inspected.kind == "audio"
     assert inspected.extension == extension
-    assert inspected.audio_seconds == pytest.approx(0.1)
+    assert inspected.audio_seconds == pytest.approx(samples.size / 16000, abs=1 / 16000)
+    assert 0.1 <= inspected.audio_seconds <= 0.1 + 1024 / 48000  # At most one AAC frame.
 
 
 @pytest.mark.parametrize("fmt,mime", [("JPEG", "image/jpeg"), ("WEBP", "image/webp")])
@@ -297,3 +303,23 @@ def test_supported_compressed_image_decoding(fmt, mime):
     inspected = inspect_media(out.getvalue())
     assert inspected.mime_type == mime
     assert inspected.unit_count == 1
+
+
+class FakeSpeechTransport:
+    from fyralis.providers import LocalSpeechTransport
+
+    profile_digest = LocalSpeechTransport.profile_digest
+    model = LocalSpeechTransport.model
+
+    def __init__(self, reply):
+        self.reply = reply
+
+    def read(self, *, original, workspace, receipt_sink=None):
+        from fyralis.providers.local_speech import SpeechReading
+
+        value = self.reply({"files": (("localAudio", original),), "prompt": "original language"})
+        # Preserve malformed-output and explicit correction coverage through the typed boundary.
+        unit = value["units"][0]
+        return SpeechReading(
+            text=" ".join(f["text"] for f in unit["fragments"]), language="en", uncertain_segments=0
+        )

@@ -15272,3 +15272,13 @@ its exact harness/tests, source-bound proof and immutable parent/child receipts 
 evidence; remove the active continuation helper and CLI option. Future probes start fresh and
 handle unreadable/unsupported independent sources explicitly. No generalized continuation or
 compatibility subsystem is needed. [Accounting and cleanup](../reports/multimodal-cli-live-20261111.md).
+
+## 2026-11-11 — Transcribe locally before CLI company understanding
+
+The user selected local speech-to-text instead of an API. Use one pinned offline Whisper runtime
+with explicit one-time model preparation; send no company context/expected answers to speech.
+Adapt its fallible output to the existing media/document contracts, keep the original and whole-
+clip citation, and retain CLI vision/company authoring. Local provider tokens are not applicable
+(zero contacts), distinct from historical unknown CLI usage. No automatic download, provider
+fallback, second semantic engine or production worker before the existing reading core gate.
+[Implementation and real precision limits](../reports/local-speech-20261111.md).

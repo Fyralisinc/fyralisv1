@@ -13938,3 +13938,13 @@ Use actual model-modality metadata before spending; verify positive file-to-read
 separately. Image/scanned-PDF success does not qualify voice, mixed PDFs or company understanding.
 Reported usage can cross a stop threshold at completion: record the overshoot and stop the next
 dispatch instead of claiming a hard token ceiling. [Actual study](../reports/multimodal-cli-live-20261111.md).
+
+## 2026-11-11 — Prove the real decoder; speech confidence does not certify spelling
+
+A fake transcript and successful model loading missed a deterministic PyAV 19/Whisper decoder
+incompatibility. Execute the installed decoder on captured formats before inference; pin the
+compatible dependency and compare decoded sample duration, including bounded codec padding.
+Keep failed-child diagnostics. Real local Whisper preserves useful negation/uncertainty but can
+confidently write `too` for `two` or `Nor` for `Noor`. Default limited provenance and an original
+recording are necessary; a confidence flag is insufficient to certify identity or quantities.
+Do not repair source facts using a hidden answer key. [Executed proof](../reports/local-speech-20261111.md).

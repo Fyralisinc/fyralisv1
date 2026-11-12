@@ -19,17 +19,25 @@ from fyralis.evidence import (
 )
 from fyralis.foundation import FrozenClock, PrincipalContext, PrincipalId
 from fyralis.providers import CodexMediaTransport
-from tests.connectors.test_media_reading_core import capture, pdf, visual_reply
+from tests.connectors.test_media_reading_core import (
+    FakeSpeechTransport,
+    audio,
+    capture,
+    pdf,
+    visual_reply,
+)
 from tests.providers.test_codex_media import fake_media_cli
 
 
+@pytest.mark.parametrize("family", ["pdf", "audio"])
 def test_media_publish_correction_rollback_authority_and_cold_replay(
+    family,
     connection_factory,
     instant,
     postgres_database_url,
     tmp_path,
 ):
-    original_bytes = pdf()
+    original_bytes = pdf() if family == "pdf" else audio()
     occurrence = capture(original_bytes)
     clock = FrozenClock(instant)
     ledger = EvidenceLedger(connection_factory, clock=clock)
@@ -58,7 +66,16 @@ def test_media_publish_correction_rollback_authority_and_cold_replay(
                     )
             return fake_media_cli(tmp_path, reply).read(**request)
 
-    reader = CliMediaReader(transport=WriterCli())
+    def speech_reply(request):
+        calls.append(request)
+        value = visual_reply(1)
+        if len(calls) == 2:
+            value["units"][0]["fragments"][0]["text"] = value["units"][0]["fragments"][0][
+                "text"
+            ].replace("12 tonnes", "17 tonnes")
+        return value
+
+    reader = CliMediaReader(transport=WriterCli(), speech=FakeSpeechTransport(speech_reply))
     first_reading = reader.read(occurrence, original_bytes)
     first_doc = media_document(occurrence, first_reading, revision_order=1)
     first = ledger.append_document_revision(normalize_document(first_doc), "media:first")
@@ -68,13 +85,10 @@ def test_media_publish_correction_rollback_authority_and_cold_replay(
         compartments=frozenset(),
         policy_version=1,
     )
-    assert len(first.inserted_evidence) >= 2
+    assert len(first.inserted_evidence) >= (2 if family == "pdf" else 1)
     assert {
         s.source_locator.rsplit("#", 1)[-1] for s in normalize_document(first_doc).sections
-    } == {
-        "page=1",
-        "page=2",
-    }
+    } == ({"page=1", "page=2"} if family == "pdf" else {occurrence.source_locator})
     for item in first.inserted_evidence:
         assert ledger.get(occurrence.tenant_id, item.evidence_id, maya) is not None
     # A new interpretation version changes supported text without overwriting original bytes.

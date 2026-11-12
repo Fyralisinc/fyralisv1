@@ -1,0 +1,2 @@
+model load passed; no audio or transcription
+[2026-11-11 16:37:16.761] [ctranslate2] [thread 123398798] [warning] Tip: experimental MPS backend is available and often 2x+ faster than CPU on Apple Silicon (varies by workload and hardware). Try device="mps".

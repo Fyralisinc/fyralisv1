@@ -1,0 +1,98 @@
+{
+  "tenant_id": "synthetic-media-reading",
+  "source_instance_id": "synthetic-media",
+  "document_key": "media/digital-noisy-voice.wav",
+  "revision_key": "interpretation:41462ae1f191ea8326b75c64ba33c5d0657f7835a5a1c716aac1bc83d9dd36c3",
+  "predecessor_revision_key": null,
+  "revision_order": 1,
+  "title": "digital-noisy-voice.wav",
+  "source_locator": "fyralis://synthetic-media/digital-noisy-voice.wav",
+  "mime_type": "audio/wav",
+  "source_created_at": null,
+  "source_updated_at": null,
+  "author_locator": null,
+  "access": {
+    "tenant_id": "synthetic-media-reading",
+    "required_compartments": []
+  },
+  "entitlement": {
+    "capability": "fine_grained",
+    "tenant_visible": false,
+    "allowed_principal_ids": [
+      "synthetic-reader"
+    ],
+    "allowed_group_ids": [],
+    "source_acl_version": null,
+    "observed_at": "2026-11-11T23:31:18.841085Z"
+  },
+  "is_deleted": false,
+  "is_complete": true,
+  "raw_content_digest": "f71dbbb792d661075af2ef04765601ef334904c0c6f656bfd1d98272279b7e82",
+  "blocks": [
+    {
+      "kind": "heading",
+      "text": "Machine-derived media: whole",
+      "native_block_id": "media:unit:1:heading",
+      "parent_native_block_id": null,
+      "heading_level": 1,
+      "source_locator": "fyralis://synthetic-media/digital-noisy-voice.wav",
+      "attributes": []
+    },
+    {
+      "kind": "callout",
+      "text": "Machine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope.\nSource unit: whole ; coverage: limited.\nLimitations: Local machine transcript in detected language en; names, numbers, speaker identity and timing are unverified. Uploader/work context does not establish speaker or incident scope.; 0 segments marked unclear; confidence does not guarantee accuracy.",
+      "native_block_id": "media:unit:1:coverage",
+      "parent_native_block_id": null,
+      "heading_level": null,
+      "source_locator": "fyralis://synthetic-media/digital-noisy-voice.wav",
+      "attributes": []
+    },
+    {
+      "kind": "paragraph",
+      "text": "Derived text:\nAt Alpen, build 17 passed means tests finished, not release approval. Priya checks the rollback owner before release. I don't know whether it went out.",
+      "native_block_id": "media:unit:1:fragment:1",
+      "parent_native_block_id": null,
+      "heading_level": null,
+      "source_locator": "fyralis://synthetic-media/digital-noisy-voice.wav",
+      "attributes": []
+    }
+  ],
+  "attributes": [
+    [
+      "media_occurrence_digest",
+      "e86b34aa2601fd0eea4ff5d11c5d5f1ea8824efbed54aa1a79f21ecce984addd"
+    ],
+    [
+      "media_original_digest",
+      "f71dbbb792d661075af2ef04765601ef334904c0c6f656bfd1d98272279b7e82"
+    ],
+    [
+      "media_source_revision",
+      "f71dbbb792d661075af2ef04765601ef334904c0c6f656bfd1d98272279b7e82"
+    ],
+    [
+      "media_interpretation_digest",
+      "41462ae1f191ea8326b75c64ba33c5d0657f7835a5a1c716aac1bc83d9dd36c3"
+    ],
+    [
+      "media_profile_digest",
+      "4347867ad6f611232ef4a882a66713d776564dc3e5aabe8307be765f5b51c66d"
+    ],
+    [
+      "media_processor",
+      "local-faster-whisper-v1"
+    ],
+    [
+      "media_provenance",
+      "machine-derived; not human-authored text or independent witness"
+    ],
+    [
+      "media_original_locator",
+      "fyralis://synthetic-media/digital-noisy-voice.wav"
+    ],
+    [
+      "media_uploader_locator",
+      "synthetic-uploader:unknown-speaker"
+    ]
+  ]
+}

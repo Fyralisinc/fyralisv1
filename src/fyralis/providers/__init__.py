@@ -37,6 +37,7 @@ from fyralis.providers.identity_wire import (
     compact_identity_context,
 )
 from fyralis.providers.learning_wire import decode_learning_effect
+from fyralis.providers.local_speech import LocalSpeechTransport, LocalSpeechUnavailable
 from fyralis.providers.model_budget import (
     BudgetedModelAdapter,
     ModelCallRecord,
@@ -97,6 +98,8 @@ __all__ = [
     "IdentityBatchLookup",
     "IdentityWireBatchDecisions",
     "IssuedPassage",
+    "LocalSpeechTransport",
+    "LocalSpeechUnavailable",
     "ModelCallRecord",
     "ModelPricing",
     "OpenAIEmbeddingError",

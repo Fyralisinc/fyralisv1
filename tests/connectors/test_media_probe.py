@@ -13,6 +13,7 @@ from scripts import qualify_media_reading as qualification
 from scripts import run_media_reading_probe as probe
 from tests.connectors.test_media_reading_core import (
     FakeMediaTransport,
+    FakeSpeechTransport,
     audio,
     image,
     pdf,
@@ -74,13 +75,18 @@ def test_ingestion_public_surface_only_adds_media_contracts():
     [
         (
             "src/fyralis/connectors/__init__.py",
-            "fyralis.connectors.media",
+            ("fyralis.connectors.media",),
             {"capture_media", "inspect_media", "media_document"},
         ),
         (
             "src/fyralis/providers/__init__.py",
-            "fyralis.providers.codex_media",
-            {"CliMediaResult", "CodexMediaTransport"},
+            ("fyralis.providers.codex_media", "fyralis.providers.local_speech"),
+            {
+                "CliMediaResult",
+                "CodexMediaTransport",
+                "LocalSpeechTransport",
+                "LocalSpeechUnavailable",
+            },
         ),
     ],
 )
@@ -92,7 +98,7 @@ def test_cli_exports_preserve_existing_surface(path, module, added):
 
     def without_added(tree):
         for node in tree.body:
-            if isinstance(node, ast.ImportFrom) and node.module == module:
+            if isinstance(node, ast.ImportFrom) and node.module in module:
                 continue
             if isinstance(node, ast.Assign) and any(
                 isinstance(t, ast.Name) and t.id == "__all__" for t in node.targets
@@ -191,15 +197,16 @@ def test_probe_saves_outputs_closes_allowance_and_never_reopens(tmp_path, monkey
     def send(request):
         calls.append(request)
         assert "DO NOT SEND THIS PRIVATE ANSWER" not in request["prompt"]
-        if fail == "transport":
+        if fail == "transport" and request["files"][0][0] == "localImage":
             raise CodexCliProtocolError("synthetic CLI failure")
-        if fail == "protocol":
+        if fail == "protocol" and request["files"][0][0] == "localImage":
             return {"units": []}
         return visual_reply(2 if len(calls) == 6 else 1)
 
     def factory(**kwargs):
         assert "api_key" not in kwargs
         kwargs["transport"] = FakeMediaTransport(send)
+        kwargs["speech"] = FakeSpeechTransport(send)
         return CliMediaReader(**kwargs)
 
     monkeypatch.setattr(probe, "CliMediaReader", factory)
@@ -215,8 +222,8 @@ def test_probe_saves_outputs_closes_allowance_and_never_reopens(tmp_path, monkey
         assert len(list(output.glob("*/original.*"))) == 6
     close = json.loads((output / "allowance-closeout.json").read_text())
     assert close["closed"] is True
-    assert close["contacts_used"] == (1 if fail else 6)
-    assert close["reported_input_tokens"] == (123 if fail == "protocol" else 0 if fail else 738)
+    assert close["contacts_used"] == (3 if fail else 6)
+    assert close["reported_input_tokens"] == (123 if fail == "protocol" else 0 if fail else 492)
     assert len(gates) >= 2
     previous = len(calls)
     with pytest.raises(FileExistsError):
@@ -246,6 +253,9 @@ def test_unreadable_source_is_a_negative_result_without_admission_or_study_abort
                 ]
             }
         )
+        kwargs.setdefault(
+            "speech", FakeSpeechTransport(lambda request: {"units": [{"fragments": []}]})
+        )
         return CliMediaReader(**kwargs)
 
     monkeypatch.setattr(probe, "CliMediaReader", factory)
@@ -256,8 +266,8 @@ def test_unreadable_source_is_a_negative_result_without_admission_or_study_abort
     assert not list(output.glob("*/document.json"))
 
 
-def test_unsupported_audio_is_held_and_supported_visual_sources_complete(tmp_path, monkeypatch):
-    from fyralis.providers.codex_media import CodexMediaUnsupportedInput
+def test_unprepared_local_speech_is_held_and_visual_sources_complete(tmp_path, monkeypatch):
+    from fyralis.providers import LocalSpeechUnavailable
 
     directory = fixtures(tmp_path / "fixtures")
     proof = tmp_path / "proof"
@@ -266,11 +276,12 @@ def test_unsupported_audio_is_held_and_supported_visual_sources_complete(tmp_pat
 
     def reply(request):
         if request["files"][0][0] == "localAudio":
-            raise CodexMediaUnsupportedInput("audio requires transcription")
+            raise LocalSpeechUnavailable("prepare local transcription explicitly")
         return visual_reply(len(request["files"]))
 
     def factory(**kwargs):
         kwargs["transport"] = FakeMediaTransport(reply)
+        kwargs["speech"] = FakeSpeechTransport(reply)
         return CliMediaReader(**kwargs)
 
     monkeypatch.setattr(probe, "CliMediaReader", factory)

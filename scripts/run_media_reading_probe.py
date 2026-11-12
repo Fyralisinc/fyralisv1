@@ -15,7 +15,7 @@ from fyralis.connectors.media import capture_media, inspect_media, media_documen
 from fyralis.connectors.runtime.fakes import InMemoryRawObjectStore
 from fyralis.evidence import DocumentEntitlement, EntitlementCapability
 from fyralis.foundation import AccessLabel, SourceInstanceId, TenantId
-from fyralis.providers import CodexCliConfig, CodexMediaTransport
+from fyralis.providers import CodexCliConfig, CodexMediaTransport, LocalSpeechUnavailable
 from fyralis.providers.codex_media import CodexMediaUnsupportedInput
 from scripts.qualify_media_reading import require_proof
 
@@ -65,7 +65,7 @@ def plan(directory: Path, proof: Path) -> dict:
     require_proof(proof)
     return {
         "limits": LIMITS,
-        "transport": "codex-cli-app-server-v1",
+        "transport": "offline-local-speech; codex-cli-app-server-vision-v1",
         "profile_digest": PROFILE_DIGEST,
         "native_proof_sha256": hashlib.sha256(proof.read_bytes()).hexdigest(),
         "fixtures": [
@@ -77,8 +77,8 @@ def plan(directory: Path, proof: Path) -> dict:
             for name, data in freeze_inputs(directory)
         ],
         "quality": "Manual original-to-reading adjudication; expected meaning never model input",
-        "tokens": "Reported threshold; missing audio tokens are not zero. "
-        "Audio seconds also bounded.",
+        "tokens": "Local speech has zero provider tokens (not applicable); missing CLI usage "
+        "stays unknown. Audio seconds also bounded.",
     }
 
 
@@ -187,7 +187,7 @@ def run(
                     save(attempt / "document.json", document.model_dump(mode="json"))
                 else:
                     contact["state"] = "unreadable"
-            except CodexMediaUnsupportedInput as error:
+            except (CodexMediaUnsupportedInput, LocalSpeechUnavailable) as error:
                 contact.update(
                     state="unsupported_before_dispatch", model_turns_started=0, reason=str(error)
                 )

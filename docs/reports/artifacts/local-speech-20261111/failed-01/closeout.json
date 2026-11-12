@@ -1,0 +1,21 @@
+{
+  "closed": true,
+  "limits": {
+    "local_transcriptions": 2,
+    "audio_seconds": 60,
+    "wall_seconds": 600,
+    "provider_contacts": 0
+  },
+  "calls": [
+    {
+      "name": "plant-voice.wav",
+      "state": "failed_no_retry",
+      "error": "LocalSpeechError"
+    }
+  ],
+  "local_transcriptions_initiated": 1,
+  "elapsed_seconds": 2.4809229581151158,
+  "provider_contacts": 0,
+  "provider_tokens_applicable": false,
+  "company_understanding_executed": false
+}

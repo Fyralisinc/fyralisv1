@@ -1,5 +1,17 @@
 # Current implementation context
 
+## Current position — 2026-11-11 — Local voice transcription works with precision limits
+
+The user selected local transcription. Audio now uses pinned offline Whisper before the existing
+media/document pipeline; image/PDF and company authoring keep Codex CLI. Native correction,
+rollback, authority and replay pass. Two saved English synthetic recordings yield useful readings
+in 9.98 seconds for 24.395 audio seconds, with zero provider calls. The digital note preserves all
+tested meaning; the plant note preserves negations/unknown incident line but miswrites `two/too`
+and `Noor/Nor` without a low-confidence flag. A real decoder incompatibility was reproduced and
+fixed with a compatible dependency pin and actual-format checks. All local/paid ledgers stay
+closed; complete source fidelity and downstream upload/inquiry/Slack/UI remain unqualified.
+[Implementation, actual transcripts and remaining gate](../reports/local-speech-20261111.md).
+
 ## Current position — 2026-11-11 — CLI reads images/scanned PDF; voice needs transcription
 
 The bounded fresh study yields useful synthetic bill-photo, visual-image and image-only PDF

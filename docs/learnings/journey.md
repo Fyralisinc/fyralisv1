@@ -1,5 +1,17 @@
 # Implementation journey
 
+## Current position — 2026-11-11 — Local voice transcription works with precision limits
+
+The user selected local transcription. Audio now uses pinned offline Whisper before the existing
+media/document pipeline; image/PDF and company authoring keep Codex CLI. Native correction,
+rollback, authority and replay pass. Two saved English synthetic recordings yield useful readings
+in 9.98 seconds for 24.395 audio seconds, with zero provider calls. The digital note preserves all
+tested meaning; the plant note preserves negations/unknown incident line but miswrites `two/too`
+and `Noor/Nor` without a low-confidence flag. A real decoder incompatibility was reproduced and
+fixed with a compatible dependency pin and actual-format checks. All local/paid ledgers stay
+closed; complete source fidelity and downstream upload/inquiry/Slack/UI remain unqualified.
+[Implementation, actual transcripts and remaining gate](../reports/local-speech-20261111.md).
+
 ## Current position — 2026-11-11 — Bounded CLI source reading gives a mixed result
 
 Real models read bill/photo geometry and scanned-PDF pixels usefully, preserving units,
@@ -30498,3 +30510,13 @@ After final accounting, archived the exact temporary harness/tests and removed t
 continuation path. Fresh-run negative-result handling, unsupported-modality admission and
 positive visual-source continuation pass the final native gate. All original study receipts
 remain intact; no additional model dispatch occurred.
+
+## 2026-11-11 — Add local speech and prove its actual precision limits
+
+Implemented the user's selected offline transcription stage and one-time pinned model setup.
+Reproduced and fixed the real PyAV/Whisper decoder incompatibility; kept the failed attempt and
+added actual decoder/finite child checks. After fresh native proof, the two original recordings
+produce typed readings/documents with zero provider calls. Digital meaning passes; plant
+homophones remain wrong despite confidence. Existing document correction/authority/replay passes
+separately. No downstream readiness or semantic correction claim follows.
+[Requirement, affected paths, executed evidence and gaps](../reports/local-speech-20261111.md).

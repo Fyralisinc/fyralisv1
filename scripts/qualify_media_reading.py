@@ -15,6 +15,7 @@ TESTS = (
     "tests/connectors/test_media_document_flow.py",
     "tests/connectors/test_media_probe.py",
     "tests/providers/test_codex_media.py",
+    "tests/connectors/test_local_speech.py",
 )
 CHECKS = ("native_core", "contracts", "architecture", "typing", "lint", "preservation")
 
@@ -36,6 +37,8 @@ def source_files(root: Path) -> dict[str, str]:
             "uv.lock",
             "scripts/qualify_media_reading.py",
             "scripts/run_media_reading_probe.py",
+            "scripts/run_local_speech_probe.py",
+            "scripts/prepare_local_speech.py",
             "scripts/prepare_media_reading_fixtures.py",
             "scripts/migrate.py",
             "scripts/check_architecture.py",
@@ -67,6 +70,7 @@ def require_proof(proof: Path, root: Path = ROOT) -> None:
             "fyralis.connectors.media",
             "fyralis.app.media_reading",
             "fyralis.providers.codex_media",
+            "fyralis.providers.local_speech",
         ):
             actual = Path(importlib.import_module(name).__file__).resolve()
             expected = (root / "src" / Path(*name.split("."))).with_suffix(".py").resolve()
@@ -86,6 +90,7 @@ def main() -> int:
         "src/fyralis/connectors/media.py",
         "src/fyralis/app/media_reading.py",
         "src/fyralis/providers/codex_media.py",
+        "src/fyralis/providers/local_speech.py",
     ]
     commands = {
         "native_core": [sys.executable, "-m", "pytest", *TESTS],
@@ -102,6 +107,8 @@ def main() -> int:
             *TESTS,
             "scripts/qualify_media_reading.py",
             "scripts/run_media_reading_probe.py",
+            "scripts/run_local_speech_probe.py",
+            "scripts/prepare_local_speech.py",
             "scripts/prepare_media_reading_fixtures.py",
         ],
     }

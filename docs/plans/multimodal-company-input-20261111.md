@@ -15,6 +15,10 @@ recorded speech is unavailable to the selected text/image model. Mixed-PDF live 
 not reached before the reported-token stop. Native modality admission now holds unsupported
 audio before dispatch. Voice needs a supported transcription stage; packet 0's complete gate
 remains open. [Actual results and bounds](../reports/multimodal-cli-live-20261111.md).
+The user subsequently selected local transcription. The offline stage is implemented and both
+saved recordings produce useful readings, but exact plant name/line precision still fails and
+mixed-PDF live fidelity remains untested. Packet 0's full gate is still held; this is not
+production upload/worker/UI or inquiry readiness. [Current local speech proof](../reports/local-speech-20261111.md).
 
 Goal: employees can answer an existing inquiry or explain work with a voice note, photo,
 PDF, caption or combination. Slack attachments enter the same Evidence and learning system.
