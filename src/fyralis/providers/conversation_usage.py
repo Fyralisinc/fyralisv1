@@ -108,7 +108,11 @@ class ConversationBudget:
 
     def snapshot(self) -> dict[str, int | None]:
         with self._lock:
-            return asdict(self.usage)
+            snapshot = asdict(self.usage)
+            # Preserve the historical text-only receipt; media bytes remain an additive field.
+            if self.usage.media_input_bytes == 0:
+                snapshot.pop("media_input_bytes")
+            return snapshot
 
     def admission_status(self) -> dict[str, object]:
         with self._lock:

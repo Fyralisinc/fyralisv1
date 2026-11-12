@@ -13959,3 +13959,15 @@ Captured installation generations must not rewind newer access decisions. Browse
 can regenerate default UUIDs before an in-memory draft is set: compare real editable fields when
 recovering saved context and restore the exact saved command. A blob-only recovery check misses
 caption loss and broken retry identity. [Executed failures and successful flows](../reports/media-integration-20261111.md).
+
+## 2026-11-11 — Preserve historical receipt shape and report partial semantic proof honestly
+
+A new optional accounting counter can break exact text-only receipts even when all old numerical
+charges remain correct. Do not rewrite the historical expectation: omit the unused zero counter
+from the wire, retain the typed load default and test actual nonzero media roundtrip. Select the
+original saved trace in the affected media gate. Fresh native/source and full Learning audit must
+pass before spending. In the real media study, source precision was useful, but a late reported
+input-token threshold stopped correction reassessment and Ask. Preserve the overshoot and pending
+state; a published correction source is not an applied understanding change. A prepared media
+packet that does not answer the issued question also cannot establish employee-response usefulness.
+[Actual results, accounting and proof boundaries](../reports/media-company-quality-20261111.md).

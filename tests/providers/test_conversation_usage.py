@@ -250,8 +250,12 @@ def test_invalid_reservation_cannot_lower_or_corrupt_the_allowance(reservation):
 def test_media_bytes_share_the_existing_contact_allowance_and_old_ledgers_default_zero():
     budget = ConversationBudget(calls=2, input_bytes=20, input_tokens=100)
     assert ConversationUsage().media_input_bytes == 0
+    legacy = budget.snapshot()
+    assert "media_input_bytes" not in legacy
+    assert ConversationUsage(**legacy).media_input_bytes == 0
     ordinal = budget.begin_call("read", b"{}", media_input_bytes=10)
     assert budget.snapshot()["media_input_bytes"] == 10
+    assert ConversationUsage(**budget.snapshot()).media_input_bytes == 10
     budget.observe(
         {"event": "provider_completed", "ordinal": ordinal, "usage": {"input_tokens": 1}}
     )

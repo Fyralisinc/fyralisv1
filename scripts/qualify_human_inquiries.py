@@ -34,6 +34,7 @@ def main() -> int:
             "tests/providers/test_codex_media.py",
             "tests/connectors/test_local_speech.py",
             "tests/providers/test_conversation_usage.py",
+            "tests/providers/test_learning_input_work.py::test_saved_total_is_exact_once_and_context_work_is_not_backend_usage",
             "tests/evidence/test_signal_types.py",
             "tests/connectors/test_slack_governed_events.py",
             "tests/connectors/test_slack_governed_acquisition.py",

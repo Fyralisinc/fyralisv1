@@ -1,5 +1,17 @@
 # Current implementation context
 
+## Current position — 2026-11-11 — Real media learning gains knowledge; full live loop held
+
+A fresh synthetic real-model episode generated a grounded question, read voice/photo/mixed PDF,
+and completed native intake plus same-inquiry understanding review. It kept incident scope,
+checker identity, procedure approval and the bill separate. Voice spelling remains imperfect;
+the follow-up mostly repeats the unresolved episode-link question. The input-token stop ended
+execution after six settled contacts / 1,367,202 reported input tokens in 359.61 seconds. A linked
+correction source was published but not reassessed; cited Ask and live-case cold replay were not
+reached. Ledger closed, owned database retired; no automatic continuation. A pre-call compatibility
+fix restores exact text-only usage receipts while retaining actual media charges. Fresh native
+and full Learning audit pass. [Results and remaining proof](../reports/media-company-quality-20261111.md).
+
 ## Current position — 2026-11-11 — Native media upload, Slack and inquiry loop complete
 
 Voice/image/PDF contributions now save originals without inference, then use the existing finite

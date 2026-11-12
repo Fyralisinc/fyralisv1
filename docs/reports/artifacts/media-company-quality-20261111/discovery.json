@@ -1,0 +1,28 @@
+{
+  "learning_run_id": "capability-review:f59e1519e996e653511acf36bb75ff0a",
+  "outcomes": [
+    {
+      "capability_writes": [
+        {
+          "capability_id": "capability:56c928207672f16f67e1993a47b27ddfe5b6e7b9",
+          "version": 1
+        }
+      ],
+      "tenant_id": "synthetic-media-company-episode",
+      "seed_id": "capability-review:f59e1519e996e653511acf36bb75ff0a:seed:1:9a6d6af04eff",
+      "disposition": "investigation",
+      "provider_calls": 0,
+      "search_count": 1,
+      "admission_receipt": null,
+      "state_write": null,
+      "investigation_ids": [
+        "inv_8bd051ccc3d721d6f3dbe2153a686203"
+      ],
+      "reason": "Working explanation (provisional):\nThe only issued observation and its exact source say that Maya prepares CementCo's packing handover and that an output sheet marks batch quantity complete. They do not say that the sheet is Maya's input, that the handover was issued or accepted, which incident line is meant, which run or episode the check refers to, or what other readiness checks exist. Source search returned only this same record; it found no separate procedure or approval record. The operating account can describe Maya's bounded handover preparation as a reported existing practice, with its terminal completion and downstream readiness unknown. It cannot label the practice documented or approved, nor treat quantity completion as packing readiness. One possibility is that the output sheet is a quantity-only checkpoint before other checks; another is that the checks apply to a different run or scope. The source does not identify the occurrence or connect the sheet to Maya's handover, so neither link is established. The next useful evidence is a run-identified output sheet or handover/readiness record, or Maya's firsthand identification and description of the occurrence. This could change what CementCo regards as ready and who performs remaining checks. No scientific relationship or recurring performance is established by this one record.\n\nPublication assessment:\nThe output sheet establishes batch quantity completion in the written account, while the same account leaves readiness checks and even the incident line unidentified. Quantity-only completion and a broader packing-readiness decision have different operational implications; the record does not establish which applies or whether the sheet and Maya's handover concern the same episode. The exact source adds no detail, and the bounded search returned no other record. Resolving the occurrence identity is the first discriminating step before attributing checks or decisions to Maya or CementCo. The separately published partial handover-preparation capability does not prove a completed or approved handover.\n\nRead coverage (bounded):\nThe complete issued State and its exact controlled initial source were read; the bounded search returned only that source. No run-identified sheet, procedure, approval, or handover record was available in this contact.",
+      "completed_at": "2026-11-12T05:05:12.109020Z",
+      "replayed": true
+    }
+  ],
+  "provider_sessions": 1,
+  "replayed": false
+}

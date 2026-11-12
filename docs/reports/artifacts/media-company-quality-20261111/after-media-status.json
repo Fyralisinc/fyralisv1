@@ -1,0 +1,54 @@
+{
+  "submission_id": "original-media",
+  "state": "published",
+  "understanding_state": "complete",
+  "uploads": [
+    {
+      "upload_id": "original-media-0",
+      "state": "captured",
+      "kind": "audio",
+      "content_digest": "48263b01ea525bca8fc09ca310517b8857a79eaf6c5bf029af5c76d1069f27b7",
+      "original_url": "/media/uploads/original-media-0/original"
+    },
+    {
+      "upload_id": "original-media-1",
+      "state": "captured",
+      "kind": "image",
+      "content_digest": "9fa49f4bd3420a6d55c40fb5c826e2f9290e0b03a7d85c166d01970dba729f65",
+      "original_url": "/media/uploads/original-media-1/original"
+    },
+    {
+      "upload_id": "original-media-2",
+      "state": "captured",
+      "kind": "pdf",
+      "content_digest": "1eab5f0213592f5cea6eac456310d685bb8f6b5599fc41e492ba37d40fc3df10",
+      "original_url": "/media/uploads/original-media-2/original"
+    }
+  ],
+  "evidence_ids": [
+    "ev_8001c7ef3d83d32cb6fad1fea33a159f",
+    "ev_7b3dadd5c392eb2f23069ac14046accd",
+    "ev_3f50f8f665ab5b8d4331f8f30e820bdd",
+    "ev_4ffe66a307f5dab56ce527ede452f5fa",
+    "ev_ec93e7dbacf07c0c979cb1c6d8c333fd",
+    "ev_0f746911dd60a8bb944fe910241033aa",
+    "ev_ccebd1695004b139e47fa56e8934eef1",
+    "ev_47a687cd6c62c6bf3f243207b568aef5",
+    "ev_ce48b49f86d1c1a225209f8670e17af4"
+  ],
+  "issue": null,
+  "question_id": "capability-review:f59e1519e996e653511acf36bb75ff0a:seed:1:9a6d6af04eff",
+  "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+  "subject_object_ids": [],
+  "occurred_at": null,
+  "caption": "CementCo: these originals explain my handover work and a supplier bill. The photo and PDF show the same bill, not independent corroboration. My work context does not identify every incident mentioned.",
+  "current": [
+    {
+      "investigation_id": "inv_8bd051ccc3d721d6f3dbe2153a686203",
+      "status": "open",
+      "question": "What does Maya's reported packing handover at CementCo include, and which readiness checks, if any, remain after the output sheet marks batch quantity complete?",
+      "working_state": "Working explanation (provisional):\nThe controlled written account says Maya prepares a packing handover and an output sheet marks batch quantity complete. It does not identify a shared run, a completed handover, or the remaining readiness checks. Maya confirms the supplied originals explain her handover work and a supplier bill, but explicitly says her context does not identify every incident. The audio is a fallible machine transcript with unknown speaker, timing, and episode. Its statement that quantity complete does not mean ready is a useful warning but cannot establish readiness or non-readiness for the written sheet's run. Its stopped batch could concern the same run or a different one; it does not identify the line. Its 'Nor' label-against-order check after a grade change is an attributed practice account, with name and speaker unverified and approval unknown. No procedure or approval record was found in the bounded source search. The controlled text, recording, and Maya's reply do not supply an identity bridge, so these accounts stay separate. A run-identified output sheet and handover/readiness record, plus confirmation of the recording's speaker and grade-change run if relevant, would distinguish their relationship and reveal the check boundary. Existing capability C1 captures the partial handover preparation; it merits refreshed support from S5. The grade-change label check is useful separate sub-work but is not shown as a child or prerequisite of the handover. No dated performance episode is established. The bill's duplicated image and PDF do not bear on readiness. Search was result-budget truncated, so absence of a procedure or linked record from the bounded result is not evidence none exists.\n\nPublication assessment:\nThe written handover and quantity mark are supported as separate observations, while Maya's reply explicitly leaves incident identity open. The stopped-batch report and label-check practice could describe the same episode or different work; neither account identifies a common run, and no procedure record was returned. The source search confirmed the full audio reading but remained result-budget bounded. The unresolved episode link matters because it determines what the quantity mark says about this handover and which checks remain. The separate partial work maps preserve what is actually reported without treating an employee report as approved procedure.\n\nRead coverage (bounded):\nThe issued State and exact original recording were inspected; ranked search was truncated, so other run, handover, procedure, or approval records may exist. No absent record is inferred.",
+      "next_needed": "Identify the run or packing episode of the written output sheet and whether it concerns Maya's handover; then inspect that episode's handover or readiness record for the remaining checks, their scope, and who owns them. Keep the audio's stopped batch and grade-change check separate unless a run or firsthand account links them, and verify any claimed procedure or approval against its record."
+    }
+  ]
+}

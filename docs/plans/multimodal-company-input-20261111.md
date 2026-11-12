@@ -379,3 +379,13 @@ targeted inquiry review and correction/cited read/replay. The existing CLI/local
 core is reused. [Implementation, lifecycle inventory, rerunnable gate and qualification boundaries](../reports/media-integration-20261111.md).
 This closes native integration work, not the earlier live source-fidelity gate or production/pilot
 qualification. No paid call, company continuation or deployment was performed for this update.
+
+## 2026-11-11 real-model update — useful partial learning; full live proof held
+
+The synthetic live episode now reads the mixed PDF's image-only second page correctly, along
+with the bill photo and useful local speech. Exact speech spelling remains imperfect. Real
+native intake and same-inquiry review add qualified company knowledge without assuming an
+incident line or conflating a bill with readiness. The follow-up substantially repeats its
+unresolved episode-link question. The reported-input stop closed execution at six contacts
+before correction reassessment, cited Ask and live-case cold replay. No additional spending or
+production readiness is inferred. [Actual outcome, bounds and open gates](../reports/media-company-quality-20261111.md).

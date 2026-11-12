@@ -9496,7 +9496,7 @@
           "fixture_files": [
             {
               "path": "tests/providers/test_conversation_usage.py",
-              "sha256": "4b5e0ca04ceb0c373ae77118e1746cf5378ad5818e29d88920fe83671a65527f"
+              "sha256": "76b7a06f09d336ecca926d525247bcef71a08334316ff92b1d18870d16b7c938"
             }
           ],
           "finding": "usage"

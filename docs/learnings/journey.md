@@ -1,5 +1,17 @@
 # Implementation journey
 
+## Current position — 2026-11-11 — Real media learning gains knowledge; full live loop held
+
+A fresh synthetic real-model episode generated a grounded question, read voice/photo/mixed PDF,
+and completed native intake plus same-inquiry understanding review. It kept incident scope,
+checker identity, procedure approval and the bill separate. Voice spelling remains imperfect;
+the follow-up mostly repeats the unresolved episode-link question. The input-token stop ended
+execution after six settled contacts / 1,367,202 reported input tokens in 359.61 seconds. A linked
+correction source was published but not reassessed; cited Ask and live-case cold replay were not
+reached. Ledger closed, owned database retired; no automatic continuation. A pre-call compatibility
+fix restores exact text-only usage receipts while retaining actual media charges. Fresh native
+and full Learning audit pass. [Results and remaining proof](../reports/media-company-quality-20261111.md).
+
 ## Current position — 2026-11-11 — Native media upload, Slack and inquiry loop complete
 
 Voice/image/PDF contributions now save originals without inference, then use the existing finite
@@ -30538,3 +30550,13 @@ text/authority/allowance contracts, and repaired the native mixed-claim and brow
 handoffs found during acceptance. Final source-bound qualification and synthetic browser native
 review/original playback pass. Both browser hosts and their owned UUID databases closed normally;
 no company copies or live contacts were used. [Requirement-to-proof closeout](../reports/media-integration-20261111.md).
+
+## 2026-11-11 — Bounded real-model media/company study, partial live qualification
+
+Reused the production team ledger/CLI workers with synthetic originals and a declared initial
+State. Restored an old text-receipt contract caught by the mandatory audit before any paid call;
+all admission gates then passed. Real source reading, native intake and inquiry reassessment
+produced qualified company knowledge, with no Line2 incident assumption. The token stop closed
+the study at six known contacts before correction reassessment/cited Ask/cold replay. Kept the
+exact overshoot, source readings, unanswered question and pending correction; retired only owned
+synthetic databases. [Requirement, proof and limits](../reports/media-company-quality-20261111.md).

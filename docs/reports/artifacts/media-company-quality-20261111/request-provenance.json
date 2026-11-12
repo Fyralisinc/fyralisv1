@@ -1,0 +1,10 @@
+{
+  "current_source_gate_passes": true,
+  "current_prompt_version": "semantic-object-state-only-v146-source-claim-precision",
+  "current_protocol_version": "capability-calls-v56",
+  "durable_request_versions": [],
+  "rendered_first_prompt_source_precision_header": true,
+  "sealed_correction_time_absent_before_media": true,
+  "current_precision_guidance_exactly_in_saved_prompt": true,
+  "durable_request_config_not_archived": "Version configuration is source-bound in production team composition; native attempt snapshots do not contain request configuration."
+}
