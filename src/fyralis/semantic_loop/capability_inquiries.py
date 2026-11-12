@@ -82,6 +82,14 @@ class CapabilityNeed(Contract):
         )
 
 
+class HumanQuestionValue(Contract):
+    """Authored marginal value of this contact; not a trusted semantic verdict."""
+
+    expected_understanding: Annotated[str, Field(min_length=1, max_length=2_000, pattern=r"\S")]
+    why_it_matters: Annotated[str, Field(min_length=1, max_length=2_000, pattern=r"\S")]
+    why_ask_now: Annotated[str, Field(min_length=1, max_length=2_000, pattern=r"\S")]
+
+
 class CapabilityHumanQuestion(Contract):
     question: Text
     condition: Text
@@ -90,6 +98,18 @@ class CapabilityHumanQuestion(Contract):
     routing_observations: Annotated[
         tuple[LearningObservation, ...], Field(min_length=1, max_length=8)
     ]
+    # Read old immutable questions exactly; current authoring/publication requires value.
+    value: HumanQuestionValue | None = Field(default=None, exclude_if=lambda v: v is None)
+
+    def require_value(self) -> None:
+        if self.value is None:
+            raise ValueError(
+                "Justify this interruption in human_question.value: expected_understanding "
+                "beyond existing records and replies, why_it_matters, and why_ask_now "
+                "rather than searching or waiting. Use routing_reason for why this person "
+                "can answer. If another contact is not worthwhile, omit human_question "
+                "and retain the inquiry's internal next evidence step."
+            )
 
 
 class CapabilityQuestionRecipient(Contract):
@@ -173,6 +193,7 @@ def validate_human_question(
         if entry is None or resolve_learning_quote(ref.quote, entry.statement) is None:
             raise ValueError("Request assessment and routing require exact issued State quotes")
     if question is not None:
+        question.require_value()
         conditions = (
             assessment.missing_conditions
             if assessment
@@ -223,6 +244,26 @@ anchored in a specific qualified observation. Do not assume its cause, demand an
 or bundle every uncertainty into a questionnaire. Invite premise correction and unexpected accounts.
 For ordinary investigations, condition must equal the proposal's resolution_test. Preserve the
 inquiry's broader meaning while choosing the smallest human question that advances it.
+Before EVERY human question, including each follow-up, decide whether its expected new
+understanding is worth this person's effort and another interruption. An open inquiry or missing
+record alone does not justify contact. Omit human_question when the case is weak; retaining an
+open investigation with an internal source search, future observation or wait is a successful
+outcome. Do not invent a benefit to fill the contract or ask a question just to keep a loop moving.
+If asking, supply human_question.value with three short, specific explanations:
+- expected_understanding: what we could learn beyond the available records, prior question,
+  received replies and current inquiry account. Identify the actual remaining difference.
+- why_it_matters: how that understanding could improve an explanation, reveal a useful practice
+  or connection, resolve an important uncertainty, or inform a decision or improvement. Generic
+  completeness, confidence or 'verification is useful' is insufficient; no invented financial ROI.
+- why_ask_now: why asking the selected person is preferable to using accessible records, searching,
+  waiting or keeping attributed uncertainty, considering answer effort, previous contact and any
+  limitation they already stated. routing_reason must explain why this person can reasonably answer.
+Reassess marginal value after every reply; the original inquiry's importance does not establish
+the value of another question. Preserve useful attributed knowledge even when originals remain
+uninspected. If a person already gave a usable location and cannot supply a record, do not ask for
+a finer locator solely to complete verification. Another access question needs a consequential
+purpose and a plausible way for this person to advance it. Do not substitute a generic process
+question or referral merely to avoid repeating the wording. Keep low-value residuals internal.
 After a reply, state what it supports, contradicts or leaves unknown. Revise working_state and
 next_needed; retain source attribution and uncertainty. Adapt a follow-up to the actual reply,
 including correction, referral or 'I do not know'. Stop or wait when contact is not worthwhile.

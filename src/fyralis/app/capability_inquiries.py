@@ -307,6 +307,9 @@ class HumanInquiryService:
         _context, output = self._issued(principal, outcome.seed_id)
         if output.human_question and isinstance(need, HumanInquiryNeed):
             self.requests.issue(frontier, seed, self.get_question(principal, outcome.seed_id))
+        elif output.human_question is None:
+            for investigation_id in outcome.investigation_ids:
+                self.requests.retire_unneeded(seed, investigation_id, outcome.seed_id)
         return CapabilityInquiryReview(
             learning_run_id=run,
             result=result,
@@ -394,7 +397,10 @@ class HumanInquiryService:
             if row is None:
                 continue
             output = LearningHypothesisOutput.model_validate_json(json.dumps(row[0]))
-            if output.human_question is None or output.proposal is None:
+            if output.human_question is None:
+                self.requests.retire_unneeded(seed, outcome.investigation_ids[0], outcome.seed_id)
+                continue
+            if output.proposal is None:
                 continue
             self.requests.issue(
                 frontier,

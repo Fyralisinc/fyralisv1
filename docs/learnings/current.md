@@ -1,5 +1,18 @@
 # Current implementation context
 
+## Current position — 2026-11-12 — Human questions require incremental value
+
+The existing Learning call now supplies the expected new understanding, its significance and why
+asking now is worth the recipient's effort. Shared prompts permit an open inquiry with no contact;
+decoder, native publication and new issuance require the typed value case. Current-writer
+abstention withdraws obsolete queued contact while preserving earlier contact accounting and
+inquiry history. Historical questions still read exactly. All 98 affected-path checks pass with
+stable sources, including native correction/abstention, useful follow-up, cited reading and cold
+replay; contract/architecture/type/lint and preservation checks pass. [Executed evidence and
+qualification limits](../reports/human-question-value-20261112.md).
+No paid model call, allowance reopening, schema migration, UI or deployment. Autonomous value
+judgment and real employee burden remain unqualified; prior full dispatch proof is stale.
+
 ## Current position — 2026-11-12 — Responsive media-learning loop completed with real models
 
 The same saved raw-source episode now generates a grounded question with acknowledgement, elicits

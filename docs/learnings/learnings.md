@@ -14013,3 +14013,14 @@ partly repetitive; one useful simulated exchange does not establish real worker 
 inquiry quality. Unchanged runtime qualification can be reused with a separately self/resource-
 bound, provider-forbidden-smoked one-off continuation. Close ledgers and retire the formerly failed
 owned copy only after missing actual/cold proof succeeds. [Executed value and limits](../reports/media-elicitation-finish-20261112.md).
+
+
+## 2026-11-12 — Grounded questions can still waste attention
+
+An unresolved condition, grounded recipient and polite acknowledgement do not establish the
+incremental value of another interruption. Require comparison with existing records, the actual
+question/reply and stated limitations. Test abstention as a successful durable inquiry update,
+including removal of obsolete queued questions; returning no new question alone leaves old UX
+active. Withdrawal must retain prior contact accounting and must be fenced against stale replay.
+Authored native checks prove this workflow, not autonomous value judgment or reduced employee
+burden. [Failures, correction, controls and evidence](../reports/human-question-value-20261112.md).

@@ -58,6 +58,7 @@ class HumanRequestStore:
             ).fetchone()
             if prior:
                 return
+            question.human_question.require_value()
             # A settled canonical inquiry must not occupy someone's outstanding slot.
             c.execute(
                 "UPDATE semantic_runs.human_requests r SET state='superseded',revision=revision+1 "
@@ -69,7 +70,7 @@ class HumanRequestStore:
             )
             rows = c.execute(
                 (
-                    "SELECT state,question_text,created_at FROM "
+                    "SELECT state,question_text,created_at,revision FROM "
                     "semantic_runs.human_requests "
                     "WHERE tenant_id=%s AND recipient_object_id=%s AND "
                     "(investigation_id=%s OR "
@@ -80,14 +81,14 @@ class HumanRequestStore:
             # No repeated unanswered request; no verbatim repeat after an answer/decline.
             blocked = any(
                 state in {"open", "snoozed"}
-                or (state != "superseded" and text == question.question)
-                for state, text, _ in rows
+                or ((state != "superseded" or revision > 1) and text == question.question)
+                for state, text, _, revision in rows
             )
             blocked = (
                 blocked
                 or sum(
-                    created >= now - timedelta(days=1) and state != "superseded"
-                    for state, _, created in rows
+                    created >= now - timedelta(days=1) and (state != "superseded" or revision > 1)
+                    for state, _, created, revision in rows
                 )
                 >= self.daily_limit
             )
@@ -109,6 +110,33 @@ class HumanRequestStore:
                     "superseded" if blocked else "open",
                     now,
                     now,
+                ),
+            )
+
+    def retire_unneeded(
+        self, seed: ScientificLearningSeedRequest, investigation_id: str, review_seed_id: str
+    ) -> None:
+        """Hide obsolete contact only for the inquiry's current authorized review.
+
+        A superseded row at revision 1 was never issued. Retiring an open row increments
+        its revision, preserving that real contact in the existing daily/repetition limits.
+        """
+        with self.connect() as c, c.transaction():
+            current = c.execute(
+                "SELECT last_effect_run FROM semantic_runs.investigations WHERE "
+                "tenant_id=%s AND investigation_id=%s FOR SHARE",
+                (str(seed.tenant_id), investigation_id),
+            ).fetchone()
+            if current is None or current[0] != review_seed_id:
+                return  # Replaying an older review must not withdraw newer contact.
+            c.execute(
+                "UPDATE semantic_runs.human_requests SET state='superseded',revision=revision+1 "
+                "WHERE tenant_id=%s AND investigation_id=%s AND state IN ('open','snoozed') "
+                "AND seed_request->'principal'=%s",
+                (
+                    str(seed.tenant_id),
+                    investigation_id,
+                    Jsonb(seed.principal.model_dump(mode="json")),
                 ),
             )
 

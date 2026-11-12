@@ -1,5 +1,16 @@
 # Implementation journey
 
+## Current position — 2026-11-12 — Selective human contact inside existing Learning
+
+Questions now carry a typed incremental-value case; shared prompts reassess every interruption
+against existing knowledge, available evidence and recipient effort. No-question results retain
+useful attributed understanding and internal research. Current-writer withdrawal removes obsolete
+queued questions without refunding contact limits; historical reads and stale replay are preserved.
+All 98 affected-path checks pass against unchanged sources, plus contract/architecture/type/lint
+and consolidation-preservation checks. Autonomous selectivity remains unqualified.
+[Requirement, affected lifecycle, executed checks and semantic limits](../reports/human-question-value-20261112.md).
+No new service, model call, database migration, UI or production operation.
+
 ## Current position — 2026-11-12 — Responsive media-learning loop completed with real models
 
 The same saved raw-source episode now generates a grounded question with acknowledgement, elicits
@@ -30639,3 +30650,11 @@ control DB retired after exact OID/client and final absence checks. The follow-u
 knowledge but may repeat part of the given locator. Actual worker/device/plant reliability remains
 unqualified. Runtime/prompts/schema unchanged; old failures and raw receipts preserved.
 [Value, authority, executed proof and limitations](../reports/media-elicitation-finish-20261112.md).
+
+
+## 2026-11-12 — Require a worthwhile new understanding before another question
+
+Reproduced acceptance of an unjustified locator request, then corrected it through the existing
+contract/native publication path. Added explicit no-contact success, current-writer withdrawal,
+preserved contact accounting and correction/cited-read/cold-replay controls. No paid execution;
+[executed evidence and remaining semantic qualification](../reports/human-question-value-20261112.md).

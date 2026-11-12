@@ -15335,3 +15335,16 @@ focus contract. Explicit subject selection keeps its current narrow path. This l
 knowledge without rewriting its owner or granting actions. Qualification preserves the closed live
 ledger and retained failed copy; code repair does not authorize more model contacts.
 [Actual failure and executed repair](../reports/media-elicitation-20261111.md).
+
+
+## 2026-11-12 — Make human contact optional and independently worthwhile
+
+Extend the existing question with expected_understanding, why_it_matters and why_ask_now; reuse
+routing_reason for the recipient. Require the value case in current authoring/publication and
+new issuance, while optional historical decoding preserves immutable receipts. No extra judge,
+score, worker or truth store. An open inquiry can proceed with no question. A current canonical
+review choosing no contact also retires its origin's obsolete queued questions, fenced by the
+existing last_effect_run and principal; stale replay cannot cancel newer contact. Preserve daily
+and repetition accounting for previously open superseded rows using their existing revision.
+These fields compel an authored judgment but do not certify its quality.
+[Implementation and proof boundaries](../reports/human-question-value-20261112.md).

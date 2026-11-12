@@ -529,6 +529,11 @@ class MechanicalLearning:
                         condition=condition,
                         recipient_object_id=person.object_id,
                         routing_reason="Authored mechanical participant selection only",
+                        value={
+                            "expected_understanding": "Authored control: the participant's remaining work context.",
+                            "why_it_matters": "Authored lifecycle fixture only; autonomous value is not established.",
+                            "why_ask_now": "Authored control selects a participant with missing context; not a production contact judgment.",
+                        },
                         routing_observations=(
                             LearningObservation(
                                 entry_version_id=entry.entry_version_id, quote=entry.statement[:150]

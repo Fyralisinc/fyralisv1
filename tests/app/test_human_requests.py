@@ -2,6 +2,9 @@
 
 from concurrent.futures import ThreadPoolExecutor
 
+import pytest
+
+from fyralis.app.capability_inquiries import CapabilityIssuedQuestion
 from fyralis.app.human_requests import HumanInteraction, HumanRequestStore
 from fyralis.foundation import FrozenClock, ObjectId, RunId
 from fyralis.retrieval import PostgresRetrieval
@@ -11,7 +14,6 @@ from fyralis.semantic_loop import (
     ScientificLearningFrontierRequest,
     ScientificLearningSeedRequest,
 )
-from fyralis.app.capability_inquiries import CapabilityIssuedQuestion
 from tests.retrieval.conftest import principal
 
 
@@ -37,7 +39,7 @@ def test_suppressed_delivery_can_be_reconsidered_without_repeating_actual_contac
         snapshot=snapshot,
     )
 
-    def issue(identifier, text):
+    def issue(identifier, text, *, justified=True):
         store.issue(
             frontier,
             seed,
@@ -51,6 +53,13 @@ def test_suppressed_delivery_can_be_reconsidered_without_repeating_actual_contac
                     condition="Understand the release constraint",
                     recipient_object_id=ObjectId("maya"),
                     routing_reason="Named participant",
+                    value={
+                        "expected_understanding": "Clarify the unrecorded release requirement.",
+                        "why_it_matters": "Explain completion versus release readiness.",
+                        "why_ask_now": "The participant can clarify missing release context.",
+                    }
+                    if justified
+                    else None,
                     routing_observations=(
                         LearningObservation(
                             entry_version_id="participation", quote="Maya participated"
@@ -66,6 +75,12 @@ def test_suppressed_delivery_can_be_reconsidered_without_repeating_actual_contac
         assert store.interact(viewer, identifier, command) == saved
 
     issue("first", "What remained before release?")
+    # Historical delivery replay stays readable/idempotent; no new unjustified delivery.
+    issue("first", "What remained before release?", justified=False)
+    with pytest.raises(ValueError, match="Justify this interruption"):
+        issue("unjustified", "Where exactly is the known record?", justified=False)
+    with pytest.raises(PermissionError):
+        store.metadata(tenant, "unjustified")
     issue("suppressed", "Where is that requirement recorded?")
     assert store.metadata(tenant, "suppressed")["state"] == "superseded"
     decline("first")

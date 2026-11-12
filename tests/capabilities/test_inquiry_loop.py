@@ -524,6 +524,11 @@ class PlantLearning:
                                     condition=CONDITION,
                                     recipient_object_id=person,
                                     routing_reason="Maya owns stock and maintenance planning",
+                                    value={
+                                        "expected_understanding": "Maintenance timing and the quantity remaining after existing commitments.",
+                                        "why_it_matters": "Determine whether the extra dispatch is feasible without double allocating stock.",
+                                        "why_ask_now": "Current planner confirmation is missing from the issued records for tomorrow's dispatch.",
+                                    },
                                     routing_observations=(entries[ROLE],),
                                 ).model_dump(mode="json"),
                             )

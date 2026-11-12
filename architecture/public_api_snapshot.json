@@ -55671,6 +55671,17 @@
             "minLength": 1,
             "title": "Routing Reason",
             "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HumanQuestionValue"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [
@@ -55755,6 +55766,40 @@
           "observations"
         ],
         "title": "CapabilityRequestAssessment",
+        "type": "object"
+      },
+      "HumanQuestionValue": {
+        "additionalProperties": false,
+        "description": "Authored marginal value of this contact; not a trusted semantic verdict.",
+        "properties": {
+          "expected_understanding": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Expected Understanding",
+            "type": "string"
+          },
+          "why_ask_now": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Why Ask Now",
+            "type": "string"
+          },
+          "why_it_matters": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Why It Matters",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_understanding",
+          "why_it_matters",
+          "why_ask_now"
+        ],
+        "title": "HumanQuestionValue",
         "type": "object"
       },
       "LearningObservation": {
@@ -56345,6 +56390,17 @@
             "minLength": 1,
             "title": "Routing Reason",
             "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HumanQuestionValue"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [
@@ -56355,6 +56411,40 @@
           "routing_observations"
         ],
         "title": "CapabilityHumanQuestion",
+        "type": "object"
+      },
+      "HumanQuestionValue": {
+        "additionalProperties": false,
+        "description": "Authored marginal value of this contact; not a trusted semantic verdict.",
+        "properties": {
+          "expected_understanding": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Expected Understanding",
+            "type": "string"
+          },
+          "why_ask_now": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Why Ask Now",
+            "type": "string"
+          },
+          "why_it_matters": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Why It Matters",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_understanding",
+          "why_it_matters",
+          "why_ask_now"
+        ],
+        "title": "HumanQuestionValue",
         "type": "object"
       },
       "LearningObservation": {
@@ -56446,6 +56536,17 @@
             "minLength": 1,
             "title": "Routing Reason",
             "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HumanQuestionValue"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [
@@ -56456,6 +56557,40 @@
           "routing_observations"
         ],
         "title": "CapabilityHumanQuestion",
+        "type": "object"
+      },
+      "HumanQuestionValue": {
+        "additionalProperties": false,
+        "description": "Authored marginal value of this contact; not a trusted semantic verdict.",
+        "properties": {
+          "expected_understanding": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Expected Understanding",
+            "type": "string"
+          },
+          "why_ask_now": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Why Ask Now",
+            "type": "string"
+          },
+          "why_it_matters": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Why It Matters",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_understanding",
+          "why_it_matters",
+          "why_ask_now"
+        ],
+        "title": "HumanQuestionValue",
         "type": "object"
       },
       "LearningObservation": {
@@ -56854,6 +56989,17 @@
             "minLength": 1,
             "title": "Routing Reason",
             "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HumanQuestionValue"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [
@@ -57171,6 +57317,40 @@
           "acceptance_criteria"
         ],
         "title": "CapabilityRequestTerms",
+        "type": "object"
+      },
+      "HumanQuestionValue": {
+        "additionalProperties": false,
+        "description": "Authored marginal value of this contact; not a trusted semantic verdict.",
+        "properties": {
+          "expected_understanding": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Expected Understanding",
+            "type": "string"
+          },
+          "why_ask_now": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Why Ask Now",
+            "type": "string"
+          },
+          "why_it_matters": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Why It Matters",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_understanding",
+          "why_it_matters",
+          "why_ask_now"
+        ],
+        "title": "HumanQuestionValue",
         "type": "object"
       },
       "LearningObservation": {
@@ -164041,6 +164221,40 @@
   },
   "fyralis.semantic_loop.capability_inquiries.CapabilityHumanQuestion": {
     "$defs": {
+      "HumanQuestionValue": {
+        "additionalProperties": false,
+        "description": "Authored marginal value of this contact; not a trusted semantic verdict.",
+        "properties": {
+          "expected_understanding": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Expected Understanding",
+            "type": "string"
+          },
+          "why_ask_now": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Why Ask Now",
+            "type": "string"
+          },
+          "why_it_matters": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Why It Matters",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_understanding",
+          "why_it_matters",
+          "why_ask_now"
+        ],
+        "title": "HumanQuestionValue",
+        "type": "object"
+      },
       "LearningObservation": {
         "additionalProperties": false,
         "properties": {
@@ -164097,6 +164311,17 @@
         "minLength": 1,
         "title": "Routing Reason",
         "type": "string"
+      },
+      "value": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/HumanQuestionValue"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
       }
     },
     "required": [
@@ -164426,6 +164651,37 @@
       "materiality",
       "source_entry_version_ids",
       "focus_object_ids"
+    ]
+  },
+  "fyralis.semantic_loop.capability_inquiries.HumanQuestionValue": {
+    "additionalProperties": false,
+    "properties": {
+      "expected_understanding": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Expected Understanding",
+        "type": "string"
+      },
+      "why_ask_now": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Why Ask Now",
+        "type": "string"
+      },
+      "why_it_matters": {
+        "maxLength": 2000,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Why It Matters",
+        "type": "string"
+      }
+    },
+    "required": [
+      "expected_understanding",
+      "why_it_matters",
+      "why_ask_now"
     ]
   },
   "fyralis.semantic_loop.capability_operations.AcceptanceInput": {
@@ -165418,6 +165674,17 @@
             "minLength": 1,
             "title": "Routing Reason",
             "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HumanQuestionValue"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [
@@ -165587,6 +165854,40 @@
           "acceptance_criteria"
         ],
         "title": "CapabilityRequestTerms",
+        "type": "object"
+      },
+      "HumanQuestionValue": {
+        "additionalProperties": false,
+        "description": "Authored marginal value of this contact; not a trusted semantic verdict.",
+        "properties": {
+          "expected_understanding": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Expected Understanding",
+            "type": "string"
+          },
+          "why_ask_now": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Why Ask Now",
+            "type": "string"
+          },
+          "why_it_matters": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Why It Matters",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_understanding",
+          "why_it_matters",
+          "why_ask_now"
+        ],
+        "title": "HumanQuestionValue",
         "type": "object"
       },
       "LearningObservation": {
@@ -166287,6 +166588,17 @@
             "minLength": 1,
             "title": "Routing Reason",
             "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HumanQuestionValue"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [
@@ -166371,6 +166683,40 @@
           "observations"
         ],
         "title": "CapabilityRequestAssessment",
+        "type": "object"
+      },
+      "HumanQuestionValue": {
+        "additionalProperties": false,
+        "description": "Authored marginal value of this contact; not a trusted semantic verdict.",
+        "properties": {
+          "expected_understanding": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Expected Understanding",
+            "type": "string"
+          },
+          "why_ask_now": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Why Ask Now",
+            "type": "string"
+          },
+          "why_it_matters": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Why It Matters",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_understanding",
+          "why_it_matters",
+          "why_ask_now"
+        ],
+        "title": "HumanQuestionValue",
         "type": "object"
       },
       "LearningObservation": {
@@ -178696,6 +179042,17 @@
             "minLength": 1,
             "title": "Routing Reason",
             "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HumanQuestionValue"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [
@@ -178856,6 +179213,40 @@
           "entry_version_id"
         ],
         "title": "CapabilitySupport",
+        "type": "object"
+      },
+      "HumanQuestionValue": {
+        "additionalProperties": false,
+        "description": "Authored marginal value of this contact; not a trusted semantic verdict.",
+        "properties": {
+          "expected_understanding": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Expected Understanding",
+            "type": "string"
+          },
+          "why_ask_now": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Why Ask Now",
+            "type": "string"
+          },
+          "why_it_matters": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Why It Matters",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_understanding",
+          "why_it_matters",
+          "why_ask_now"
+        ],
+        "title": "HumanQuestionValue",
         "type": "object"
       },
       "LearningAssessedCase": {
@@ -183069,6 +183460,17 @@
             "minLength": 1,
             "title": "Routing Reason",
             "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HumanQuestionValue"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [
@@ -183229,6 +183631,40 @@
           "entry_version_id"
         ],
         "title": "CapabilitySupport",
+        "type": "object"
+      },
+      "HumanQuestionValue": {
+        "additionalProperties": false,
+        "description": "Authored marginal value of this contact; not a trusted semantic verdict.",
+        "properties": {
+          "expected_understanding": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Expected Understanding",
+            "type": "string"
+          },
+          "why_ask_now": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Why Ask Now",
+            "type": "string"
+          },
+          "why_it_matters": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Why It Matters",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_understanding",
+          "why_it_matters",
+          "why_ask_now"
+        ],
+        "title": "HumanQuestionValue",
         "type": "object"
       },
       "LearningAssessedCase": {

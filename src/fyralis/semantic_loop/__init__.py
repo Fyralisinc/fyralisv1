@@ -485,6 +485,7 @@ from .capabilities import (
 )
 from .capability_inquiries import (
     CapabilityHumanQuestion,
+    HumanQuestionValue,
     CapabilityNeed,
     HumanInquiryNeed,
     HUMAN_INQUIRY_GUIDANCE,
@@ -550,6 +551,7 @@ __all__ = [
     "CapabilityGrounding",
     "CapabilityHandoff",
     "CapabilityHumanQuestion",
+    "HumanQuestionValue",
     "CapabilityNeed",
     "CapabilityOperationCommand",
     "CapabilityPublication",

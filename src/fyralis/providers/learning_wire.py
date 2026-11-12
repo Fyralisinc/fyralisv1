@@ -15,6 +15,7 @@ from fyralis.semantic_loop import (
     CapabilityHumanQuestion,
     CapabilityRequestAssessment,
     CapabilityReview,
+    HumanQuestionValue,
     LearningHypothesisOutput,
     LearningHypothesisRequest,
     LearningMeaningAssessment,
@@ -252,6 +253,11 @@ def decode_learning_submission(
             }
             for item in error.errors(include_input=False, include_context=False, include_url=False)
         ]
+    if output.human_question is not None:
+        try:
+            output.human_question.require_value()
+        except ValueError as error:
+            return None, [{"path": "/result/human_question/value", "message": str(error)}]
     if output.decision in {
         "learned_belief",
         "investigation",
@@ -357,6 +363,10 @@ def learning_effect_schema(
                 )
             ):
                 cast(dict[str, object], schema["properties"])[name] = capability_schema(model)
+                if name == "human_question":
+                    question_schema = cast(dict[str, Any], schema["properties"])[name]
+                    question_schema["properties"]["value"] = capability_schema(HumanQuestionValue)
+                    question_schema["required"].append("value")
                 if name == "request_assessment":
                     bound = cast(dict[str, Any], schema["properties"])[name]
                     bound["properties"].pop("capability")
@@ -450,7 +460,7 @@ def learning_effect_schema(
         proposal_schema = _object_schema(proposal)
         cast(list[str], proposal_schema["required"]).remove("capability")
         branch(["learned_belief"], {"assessment": assessment, "proposal": proposal_schema})
-    return {"title": "learning-effect-wire-v13", "anyOf": branches}
+    return {"title": "learning-effect-wire-v14", "anyOf": branches}
 
 
 # Current native policy is explicit here. Historical canonical transports keep their

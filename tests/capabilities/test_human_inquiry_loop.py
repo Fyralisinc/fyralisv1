@@ -102,6 +102,11 @@ class HumanLearning:
                         condition=next_need,
                         recipient_object_id=recipient.object_id,
                         routing_reason="Maya participated in this release and can explain its remaining requirement.",
+                        value={
+                            "expected_understanding": next_need,
+                            "why_it_matters": "Explain the undocumented prerequisite or how it is coordinated, beyond issue completion.",
+                            "why_ask_now": "The release participant can supply firsthand context missing from the available record.",
+                        },
                         routing_observations=(
                             LearningObservation(
                                 entry_version_id=entry.entry_version_id, quote=entry.statement

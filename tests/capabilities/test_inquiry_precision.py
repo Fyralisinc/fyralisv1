@@ -157,6 +157,11 @@ class PrecisionLearning:
                         condition=FOLLOWUPS[stage],
                         recipient_object_id=recipient.object_id,
                         routing_reason="Maya prepares handover and can clarify her own account.",
+                        value={
+                            "expected_understanding": FOLLOWUPS[stage],
+                            "why_it_matters": "Distinguish recorded quantity from readiness without attributing Tuesday's event to an unsupported run.",
+                            "why_ask_now": "Maya can clarify her firsthand account; available records do not supply this remaining detail.",
+                        },
                         routing_observations=(
                             LearningObservation(
                                 entry_version_id=entry.entry_version_id,
