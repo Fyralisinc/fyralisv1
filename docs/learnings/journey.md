@@ -1,5 +1,16 @@
 # Implementation journey
 
+## Current position — 2026-11-12 — Complete seed threads fix the known question; linked check awaits time
+
+The bounded real-Alpen rerun imports 394 originals across 15 complete seed threads. All four
+operations messages reach the native model; the September 15 direction is retained and the old
+decision question disappears. Initial contact is omitted; same-inquiry update, cited reading and
+fresh-process replay pass. Five calls / 2,779,495 input tokens; usage settled, four owned copies
+absent. The new question points to linked incident context: a 549-original/67-thread focused case
+passes model-free proof, but its live check awaits a fresh five-minute window after the original
+20-minute cutoff. No runtime/prompt, employee, original-data, pause or old-ledger change.
+[Actual result, input correction and remaining qualification](../reports/alpen-complete-threads-20261112.md).
+
 ## Current position — 2026-11-12 — Actual Alpen workflow passes; complete-record question value does not
 
 Six CLI contacts use exact real Alpen records/State/prior learning and a genuine later report.
@@ -30763,3 +30774,15 @@ packet omitted three thread messages; a read-only tripwire reproduces that omiss
 with complete threads, runtime fix or employee contact. Six calls settled, completed trial closed,
 both owned copies absent and prior data/ledgers unchanged.
 [Executed boundaries, source evidence and remaining qualification](../reports/alpen-inquiry-value-20261112.md).
+
+
+## 2026-11-12 — Complete-thread rerun fixes the known missing-decision question
+
+Explicit phase IDs replace support-only input selection in this qualification. Native loaded-source
+checks and model-free replay precede five real CLI contacts. All four operations originals reach
+the model; known direction and citations improve without the old decision question. A new question
+reveals a linked incident context outside the seed-thread closure; its fully expanded focused case
+passes NoModel proof, while live review awaits a time extension after the stated cutoff. Usage is
+settled, original files remain exact and all four owned setup/live copies are absent. No runtime or
+prompt change, employee contact or broader semantic-readiness claim.
+[Proof, input-selection mistake and remaining bounded check](../reports/alpen-complete-threads-20261112.md).

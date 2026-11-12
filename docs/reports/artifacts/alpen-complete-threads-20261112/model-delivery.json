@@ -1,0 +1,23 @@
+{
+  "phase": "real-later-record-intake",
+  "physical_contact": 3,
+  "checks": [
+    {
+      "original_evidence_id": "ev_0f33ab7c4d0cb0e09d6b0f31265b3516",
+      "full_original_in_model_prompt": true
+    },
+    {
+      "original_evidence_id": "ev_48dbc36d7d82e634a4d1d2c3613fcfc5",
+      "full_original_in_model_prompt": true
+    },
+    {
+      "original_evidence_id": "ev_b2ae0b6d9ebff7f11ceb5c5fa5a28624",
+      "full_original_in_model_prompt": true
+    },
+    {
+      "original_evidence_id": "ev_85cee8f541a16412a53cf3727d132405",
+      "full_original_in_model_prompt": true
+    }
+  ],
+  "decision_text_present": true
+}

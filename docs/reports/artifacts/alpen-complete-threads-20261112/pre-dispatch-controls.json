@@ -1,0 +1,63 @@
+{
+  "passed": true,
+  "controls": [
+    {
+      "case": "incomplete source",
+      "blocked_before_allowance": true,
+      "reason": "Exact read-only Alpen source verification required"
+    },
+    {
+      "case": "missing loaded-thread proof",
+      "blocked_before_allowance": true,
+      "reason": "Alpen inquiry preflight incomplete"
+    },
+    {
+      "case": "old partial packet",
+      "blocked_before_allowance": true,
+      "reason": "Exact read-only Alpen source verification required"
+    }
+  ],
+  "fingerprint": {
+    "runner": "4f82c1f981efc56847ec491ed493cabb46cc49bf1c12477d652d9aa4a6d29154",
+    "packet": "bc2f709e1bff05195055a4f19c7c3cd7d15a3d1fe0268c9eb62e69eed1eb8282",
+    "prior_history": "a918bfbfb980da4891434f8155cd1a69c765989ad30b781889831d01336dd5bb",
+    "native_proof": "7ad0615b34b3bbf38a48dc766fe2ab25bf67675cbb6e093798a74c927b13eb66",
+    "learning_audit": "e857573b4be7425a5255d0605768ffa2ecd179777ddeaccb00df1fcdb9199515",
+    "source_check": "af0b89fd82b99e6b77eed09b0b1bc966732d4d5f248e20fa885f7cabd63418c2",
+    "profile": {
+      "model": "gpt-6-sol",
+      "reasoning_effort": "medium",
+      "timeout_seconds": 240.0,
+      "learning_goal_timeout_seconds": 240.0,
+      "calls": 8,
+      "input_tokens": 4000000,
+      "input_bytes": 30000000,
+      "wall_seconds": 1200
+    },
+    "semantic": {
+      "provider_id": "codex-cli",
+      "model_version": "gpt-6-sol:medium",
+      "prompt_version": "semantic-object-state-only-v150-evidence-interpretation",
+      "protocol_version": "capability-calls-v56",
+      "retrieval_version": "deterministic-algebra-v2",
+      "investigation_frontier_version": "investigation-frontier-v2",
+      "bootstrap_max_characters": 20000,
+      "max_search_rounds": 2,
+      "max_questions_per_search": 4,
+      "search_max_results": 40,
+      "search_max_characters": 40000,
+      "max_protocol_corrections": 1,
+      "max_semantic_repairs": 1,
+      "max_actions_per_finalization": 16,
+      "max_evidence_references_per_finalization": 64,
+      "max_basis_evidence_per_action": 8,
+      "max_new_investigations_per_run": 2,
+      "max_activated_investigations_per_run": 3,
+      "max_seed_evidence_per_investigation": 8,
+      "max_open_investigations_per_tenant": 1000,
+      "investigation_inactivity_window": 5000,
+      "investigation_focus_suppression_after_no_progress": 3
+    },
+    "tenant": "alpen-complete-threads-20261112"
+  }
+}

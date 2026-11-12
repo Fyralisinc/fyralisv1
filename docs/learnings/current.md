@@ -1,5 +1,16 @@
 # Current implementation context
 
+## Current position — 2026-11-12 — Complete seed threads fix the known question; linked check awaits time
+
+The bounded real-Alpen rerun imports 394 originals across 15 complete seed threads. All four
+operations messages reach the native model; the September 15 direction is retained and the old
+decision question disappears. Initial contact is omitted; same-inquiry update, cited reading and
+fresh-process replay pass. Five calls / 2,779,495 input tokens; usage settled, four owned copies
+absent. The new question points to linked incident context: a 549-original/67-thread focused case
+passes model-free proof, but its live check awaits a fresh five-minute window after the original
+20-minute cutoff. No runtime/prompt, employee, original-data, pause or old-ledger change.
+[Actual result, input correction and remaining qualification](../reports/alpen-complete-threads-20261112.md).
+
 ## Current position — 2026-11-12 — Actual Alpen workflow passes; complete-record question value does not
 
 Six CLI contacts use exact real Alpen records/State/prior learning and a genuine later report.
