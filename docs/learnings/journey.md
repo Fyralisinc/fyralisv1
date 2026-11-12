@@ -1,5 +1,18 @@
 # Implementation journey
 
+## Current position — 2026-11-12 — Responsive media-learning loop completed with real models
+
+The same saved raw-source episode now generates a grounded question with acknowledgement, elicits
+an actual model-employee reply from sealed private facts, and improves bill State, the same inquiry
+and reported operating knowledge. Maya's unchecked 16 becomes an attributed R-41 reading of 15.5
+metric tonnes; original-note, name, approval and payment uncertainty remain explicit. Cited Ask and
+fresh model-disabled current-authority/original-byte replay pass. Five new contacts / 1,153,858
+input tokens / 344.08 seconds; aggregate 9 contacts / 1,861,031 input tokens. Both ledgers closed,
+original ledger exact, live/control owned DBs retired. Runtime unchanged; exact current gates reused
+with a separately source/parent-bound continuation smoke. The follow-up's added location request
+may be repetitive; actual employee/device/Slack/plant reliability remains unqualified.
+[Actual questions, understanding gain, proof and bounds](../reports/media-elicitation-finish-20261112.md).
+
 ## Current position — 2026-11-11 — Raw-source handoffs repaired; live inquiry proof held
 
 Shared prompts preserve ambiguous units and require acknowledgement inside the human question.
@@ -30612,3 +30625,17 @@ unit uncertainty, then hit the now-repaired report-owner selector. Ledger closed
 retained; employee/inquiry/final-answer/cold live proof is unfinished and requires fresh authority.
 No paid continuation, company DB copy, human-pause change, actual Slack/phone or deploy occurred.
 [Requirement, lifecycle, failures, proof and remaining work](../reports/media-elicitation-20261111.md).
+
+
+## 2026-11-12 — Complete the saved real-model inquiry/employee/answer loop
+
+User approved six additional CLI contacts/15 minutes/2M input stop. A separately self/parent-bound
+provider-forbidden continuation smoke reused unchanged current native/Learning proof. Native
+reconsideration resumed the exact held report without re-reading media or changing the old ledger.
+The real question elicited a generated R-41/15.5-metric-tonne correction; native intake, same-inquiry
+review, reported practice, source-cited Ask and cold current-authority/original-byte recovery passed.
+Five new contacts, nine aggregate, all usage settled and ledgers closed; original live DB and new
+control DB retired after exact OID/client and final absence checks. The follow-up acknowledges new
+knowledge but may repeat part of the given locator. Actual worker/device/plant reliability remains
+unqualified. Runtime/prompts/schema unchanged; old failures and raw receipts preserved.
+[Value, authority, executed proof and limitations](../reports/media-elicitation-finish-20261112.md).

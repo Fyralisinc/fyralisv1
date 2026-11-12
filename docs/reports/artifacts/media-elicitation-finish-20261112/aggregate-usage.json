@@ -1,0 +1,53 @@
+{
+  "parent_closed": true,
+  "continuation_closed": true,
+  "parent": {
+    "physical_calls": 4,
+    "media_input_bytes": 266762,
+    "prompt_bytes": 165322,
+    "response_schema_bytes": 2800,
+    "mcp_response_bytes": 325373,
+    "output_bytes": 48,
+    "reported_turns": 4,
+    "input_tokens": 707173,
+    "cached_input_tokens": 587776,
+    "output_tokens": 8312,
+    "reasoning_output_tokens": 2001,
+    "reserved_input_tokens": 0,
+    "reported_input_calls": 4,
+    "in_flight_calls": 0,
+    "unknown_input_calls": 0
+  },
+  "continuation": {
+    "physical_calls": 5,
+    "prompt_bytes": 251406,
+    "response_schema_bytes": 2490,
+    "mcp_response_bytes": 652779,
+    "output_bytes": 2590,
+    "reported_turns": 5,
+    "input_tokens": 1153858,
+    "cached_input_tokens": 971392,
+    "output_tokens": 10413,
+    "reasoning_output_tokens": 2174,
+    "reserved_input_tokens": 0,
+    "reported_input_calls": 5,
+    "in_flight_calls": 0,
+    "unknown_input_calls": 0
+  },
+  "total": {
+    "physical_calls": 9,
+    "input_tokens": 1861031,
+    "cached_input_tokens": 1559168,
+    "output_tokens": 18725,
+    "reasoning_output_tokens": 4175,
+    "in_flight_calls": 0,
+    "unknown_input_calls": 0
+  },
+  "limits": {
+    "additional_contacts": 6,
+    "additional_seconds": 900,
+    "additional_input_stop": 2000000,
+    "aggregate_contacts": 10
+  },
+  "unused_contact_retired": true
+}

@@ -1,5 +1,18 @@
 # Current implementation context
 
+## Current position — 2026-11-12 — Responsive media-learning loop completed with real models
+
+The same saved raw-source episode now generates a grounded question with acknowledgement, elicits
+an actual model-employee reply from sealed private facts, and improves bill State, the same inquiry
+and reported operating knowledge. Maya's unchecked 16 becomes an attributed R-41 reading of 15.5
+metric tonnes; original-note, name, approval and payment uncertainty remain explicit. Cited Ask and
+fresh model-disabled current-authority/original-byte replay pass. Five new contacts / 1,153,858
+input tokens / 344.08 seconds; aggregate 9 contacts / 1,861,031 input tokens. Both ledgers closed,
+original ledger exact, live/control owned DBs retired. Runtime unchanged; exact current gates reused
+with a separately source/parent-bound continuation smoke. The follow-up's added location request
+may be repetitive; actual employee/device/Slack/plant reliability remains unqualified.
+[Actual questions, understanding gain, proof and bounds](../reports/media-elicitation-finish-20261112.md).
+
 ## Current position — 2026-11-11 — Raw-source handoffs repaired; live inquiry proof held
 
 Shared prompts preserve ambiguous units and require acknowledgement inside the human question.

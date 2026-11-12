@@ -14000,3 +14000,16 @@ its coverage warning is truthful; use native intake rather than suppressing it. 
 at intake does not qualify unexecuted inquiry, employee-response or final-answer stages. Preserve
 closed ledgers and unfinished copies; passing refreshed source gates does not grant another call.
 [Native and actual bounded evidence](../reports/media-elicitation-20261111.md).
+
+
+## 2026-11-12 — A question must elicit new knowledge, not merely accompany an update
+
+A separate simulated employee receiving only the actual generated question plus private notes
+produced a responsive checked-note account and corrected the unchecked quantity/unit. Keep those
+notes outside company context until the answer enters through the authenticated native reply.
+Preserve what was not volunteered: the private Noor spelling did not replace the company's still
+unverified Nor label. Explicit acknowledgement can pass while a later locator request remains
+partly repetitive; one useful simulated exchange does not establish real worker burden or general
+inquiry quality. Unchanged runtime qualification can be reused with a separately self/resource-
+bound, provider-forbidden-smoked one-off continuation. Close ledgers and retire the formerly failed
+owned copy only after missing actual/cold proof succeeds. [Executed value and limits](../reports/media-elicitation-finish-20261112.md).

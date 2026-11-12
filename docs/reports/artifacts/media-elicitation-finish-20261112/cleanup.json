@@ -1,0 +1,29 @@
+{
+  "owned": [
+    {
+      "database": "fyralis_human_live_613f3832eb58",
+      "oid": 654027269,
+      "label": "Fresh owned continuation smoke; no company DB copy",
+      "source": "fresh empty synthetic database",
+      "catalog": null
+    },
+    {
+      "database": "fyralis_human_live_d2ce1960c447",
+      "oid": 652569071,
+      "label": "fresh synthetic media episode; no company DB copy",
+      "source": "fresh empty synthetic database",
+      "catalog": null
+    },
+    {
+      "database": "fyralis_human_live_891d94ce3fe0",
+      "oid": 651300739,
+      "label": "fresh synthetic media episode; no company DB copy",
+      "source": "fresh empty synthetic database",
+      "catalog": null
+    }
+  ],
+  "all_absent": true,
+  "retained_owned_copies": [],
+  "free_bytes": 17426776064,
+  "notes": "Original failed live database retired only after successful native/real/cold proof; no company copies, forced clients or old receipt edits"
+}

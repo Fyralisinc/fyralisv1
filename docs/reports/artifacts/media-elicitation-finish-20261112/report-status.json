@@ -1,0 +1,54 @@
+{
+  "submission_id": "original-media",
+  "state": "published",
+  "understanding_state": "complete",
+  "uploads": [
+    {
+      "upload_id": "original-media-0",
+      "state": "captured",
+      "kind": "audio",
+      "content_digest": "5b71bfb009b8d47a5f5d8ede2aaf3b5e9924b8fd2beec99a10f6cd905fe44640",
+      "original_url": "/media/uploads/original-media-0/original"
+    },
+    {
+      "upload_id": "original-media-1",
+      "state": "captured",
+      "kind": "image",
+      "content_digest": "9fa49f4bd3420a6d55c40fb5c826e2f9290e0b03a7d85c166d01970dba729f65",
+      "original_url": "/media/uploads/original-media-1/original"
+    },
+    {
+      "upload_id": "original-media-2",
+      "state": "captured",
+      "kind": "pdf",
+      "content_digest": "1eab5f0213592f5cea6eac456310d685bb8f6b5599fc41e492ba37d40fc3df10",
+      "original_url": "/media/uploads/original-media-2/original"
+    }
+  ],
+  "evidence_ids": [
+    "ev_d5e86fb4a4d1936f001dcba0791bcedb",
+    "ev_58a835cb1d043858188041b1ebd187dd",
+    "ev_67e1c538ccdddbc61c1cdc5b6d82146d",
+    "ev_67cce2cfb937a42ef3c61b129ab77a69",
+    "ev_0bded65afb6f1ca96e55064c84913f07",
+    "ev_458989d2c8eae6643870460f7226ceae",
+    "ev_f8978617709a194b13e6fc302ad3127c",
+    "ev_7a467a569773036acbf893b54fb976ef",
+    "ev_197ba21c8dd443a8e2bfec6192a0507f"
+  ],
+  "issue": null,
+  "question_id": null,
+  "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+  "subject_object_ids": [],
+  "occurred_at": null,
+  "caption": "CementCo: I am Maya and handle supplier-bill checks against delivery records. My voice note explains the pending check for this supplier bill B-017. The photo and PDF show the same bill, not independent corroboration. Please keep what I heard separate from what the documents actually show.",
+  "current": [
+    {
+      "investigation_id": "inv_61a1ba8ae5c0bce44f6fd956bfd533ed",
+      "status": "open",
+      "question": "What quantity and exact unit did the receiving note record for bill B-017, and what are the bill's approval and payment dispositions?",
+      "working_state": "Working explanation (provisional):\nMaya reports that she handles supplier-bill checks against delivery records at CementCo and identifies the voice note as the pending check for B-017. Her photo and PDF show the same bill, so they are not independent corroboration. The machine reading of that bill shows 17 tonnes of limestone and says approval is to be received separately; it gives no payment status. Its delivery-date alteration has no year or identified editor. The separate fallible machine voice-note reading says B-017 was on hold because a delivered amount may differ from the billed amount. It renders the speaker as having heard 16 tons arrived but not yet having checked the receiving note. '16 tons' remains the exact reported rendering and cannot be equated with 17 tonnes. The name rendered 'Nor', the actual comparison, and approval authority remain unverified. This is an attributed episode of pending work, not an established company procedure or proof that the comparison, approval or payment occurred. Two plausible accounts remain: an actual receipt variance, or a mistaken/ambiguous quantity or unit in the fallible voice reading. The receiving note would discriminate them; a separate approval and payment record would settle those dispositions. Search of the available source snapshot returned the same source family and no such separate record, with ranked retrieval truncation, so absence from company records is not established. The supported partial operating map is Maya's reported bill-versus-delivery checking role and the reported exception path to compare a receiving note. No general reliability or approved policy is inferred.\n\nPublication assessment:\nThe reported pending B-017 check and bill reading leave a consequential reconciliation decision unresolved. An actual receipt difference and a misheard or differently specified quantity/unit remain plausible; the receiving note is the discriminating record. Separate approval and payment dispositions remain unknown because the bill only calls for separate approval and the speaker did not know payment status. The bounded search returned the same bill sources and voice reading, without a receiving note or disposition record; retrieval truncation prevents an absence claim. The supported operating map was published separately as attributed practice, without promoting it to a documented or approved procedure.\n\nRead coverage (bounded):\nConclusion is bounded to the three issued observed State entries and returned source snapshot; ranked search was truncated and does not establish absence of receiving, approval or payment records elsewhere.",
+      "next_needed": "Obtain B-017's original receiving note with the received quantity and exact unit, or a targeted firsthand confirmation of that original entry."
+    }
+  ]
+}
