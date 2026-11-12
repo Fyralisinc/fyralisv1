@@ -4,3 +4,6 @@ tools/scip/*.patch -whitespace
 migrations/connector_runtime/020_github_installation_authority.sql whitespace=-blank-at-eof
 migrations/security/014_github_installation_authority_rls.sql whitespace=-blank-at-eof
 web/src/design/fonts/OFL.txt whitespace=-blank-at-eol
+
+# Keep the captured PDF's original bytes; its xref spacing is PDF data.
+docs/reports/artifacts/media-cli-live-20261111/scanned-bill.pdf/original.pdf binary

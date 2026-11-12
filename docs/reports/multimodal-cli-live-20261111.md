@@ -69,6 +69,7 @@ usage. No inference followed the threshold stop.
 [aggregate accounting](artifacts/media-cli-live-20261111/summary.json) record the exact bounds.
 Full native requests/events stay under `.fyralis-local/media-cli-20261111/live-02/` and
 `live-02-remainder/`; tracked records bind their hashes and preserve the synthetic originals.
+The captured PDF is marked binary in Git so its original xref spacing remains byte-exact.
 
 ## Correction after the observed capability failure
 
