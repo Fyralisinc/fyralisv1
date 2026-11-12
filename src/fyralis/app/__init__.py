@@ -1,3 +1,4 @@
+from fyralis.app.media_contributions import MediaContributionService, MediaContributionStatus, MediaSubmission, MediaUploadReceipt
 from fyralis.app.authority_binding_http import AuthorityBindingHttpApp
 from fyralis.app.authority_bindings import (
     AuthorityBindingAuthorizer,
@@ -147,6 +148,7 @@ from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
 from fyralis.app.work_artifacts import WorkArtifactService
 
 __all__ = [
+    "MediaContributionService", "MediaContributionStatus", "MediaSubmission", "MediaUploadReceipt",
     "AdoptionFact",
     "AuthorityBindingAuthorizer",
     "AuthorityBindingDenied",

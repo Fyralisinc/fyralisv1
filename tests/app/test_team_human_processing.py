@@ -84,8 +84,9 @@ def test_team_processing_scope_requires_explicit_shared_source_cohort():
         )
 
 
+@pytest.mark.parametrize("media", [False, True])
 def test_team_provider_checks_audit_before_reserving_allowance(
-    connection_factory, tenant, tmp_path, monkeypatch
+    connection_factory, tenant, tmp_path, monkeypatch, media
 ):
     import json
     from pathlib import Path
@@ -114,6 +115,7 @@ def test_team_provider_checks_audit_before_reserving_allowance(
         principal=PrincipalContext(tenant_id=tenant, principal_id="processor", policy_version=1),
         owner_object_ids=frozenset({"company"}),
         automation=AutomationSettings(enabled=True, run_work=False),
+        process_media=media,
     )
     path = tmp_path / "allowance"
     args = dict(
@@ -144,10 +146,27 @@ def test_team_provider_checks_audit_before_reserving_allowance(
         model.runner([], "no contact", tmp_path, 1)
     assert calls.budget.snapshot()["physical_calls"] == 0
     audit.write_text(json.dumps({"exit_code":0,"source_files":sources}))
+    if media:
+        from fyralis.providers import CodexMediaTransport, CliMediaResult, ConversationAllowanceExceeded
+        def native_fake(self, **kwargs):
+            self.before_model_turn()
+            return CliMediaResult(text='{}',model='synthetic',input_tokens=3,output_tokens=1,thread_id='native')
+        monkeypatch.setattr(CodexMediaTransport,'read',native_fake)
+        reader=loop.runtime.human_inquiry_worker.media_worker.reader_factory()
+        original=tmp_path/'original.png';original.write_bytes(b'original')
+        reader.transport.read(prompt='read source',schema={'type':'object'},files=(('localImage',original),),workspace=tmp_path)
+        assert calls.budget.snapshot()['physical_calls']==1
+        assert calls.budget.snapshot()['media_input_bytes']==8
+        assert calls.budget.snapshot()['input_tokens']==3
+        schema_file=tmp_path/'schema.json';schema_file.write_text('{}')
+        with pytest.raises(ConversationAllowanceExceeded):model.runner(['--output-schema',str(schema_file)], 'same exhausted ledger', tmp_path,1)
+        reader.close()
+    else:
+        assert 'process_media' not in config.model_dump(mode='json')
     loop.close()
     with pytest.raises(PermissionError,match="stopped"):
         model.runner([],"no new contact",tmp_path,1)
-    assert calls.budget.snapshot()["physical_calls"]==0
+    assert calls.budget.snapshot()["physical_calls"]==(1 if media else 0)
     calls.close()
 
 def test_canary_stage_helper_decodes_existing_dict_contract_without_provider():

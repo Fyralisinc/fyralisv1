@@ -29,3 +29,11 @@
 .human-questions label {
   display: block;
 }
+
+.media-attachments { margin-block: 1rem; padding: 1rem; border: 1px solid var(--line, #e3e8e5); border-radius: 8px; min-inline-size: 0; }
+.media-attachments label { display: grid; gap: .5rem; }
+.media-attachments input[type="file"] { max-inline-size: 100%; margin-block-end: .75rem; }
+.media-attachments > div { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-block-start: .75rem; overflow-wrap: anywhere; }
+.media-attachments audio, .media-original audio { max-inline-size: 100%; }
+.media-original img { max-inline-size: 100%; block-size: auto; }
+.media-original { margin-block: .75rem; }

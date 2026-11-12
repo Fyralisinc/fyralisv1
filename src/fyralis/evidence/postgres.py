@@ -1122,7 +1122,7 @@ class EvidenceLedger:
         worker_id: str,
         lease_until: datetime,
         *,
-        _identity_ready: bool = True,
+        _identity_ready: bool | None = True,
     ) -> tuple[EvidenceRouteEvent, ...]:
         now = self._clock.now()
         if not event_ids or len(event_ids) > 100 or len(event_ids) != len(set(event_ids)):
@@ -1141,7 +1141,7 @@ class EvidenceLedger:
                     WITH selected AS (
                         SELECT tenant_id, event_id
                         FROM evidence.route_outbox
-                        WHERE identity_ready = %s AND tenant_id = %s
+                        WHERE (%s::boolean IS NULL OR identity_ready = %s) AND tenant_id = %s
                           AND event_id = ANY(%s::text[])
                           AND (
                               route_readiness_policy IS NULL
@@ -1186,6 +1186,7 @@ class EvidenceLedger:
                     RETURNING outbox.*
                     """,
                 (
+                    _identity_ready,
                     _identity_ready,
                     str(tenant_id),
                     list(event_ids),

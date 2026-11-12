@@ -536,6 +536,9 @@ def compose_company_profile(
     human_processing_gate: Any = None,
     human_processing_authorized: bool = False,
     human_processing_owner_object_ids: frozenset[ObjectId] | None = None,
+    media_reader_factory: Any = None,
+    media_processing_authorized: bool = False,
+    human_inquiry_authorizer: Any = None,
 ) -> Any:
     """The single and team launcher use exactly the same complete policy wiring."""
     runtime = compose_runtime(
@@ -550,12 +553,14 @@ def compose_company_profile(
         human_processing_gate=human_processing_gate,
         human_processing_authorized=human_processing_authorized,
         human_processing_owner_object_ids=human_processing_owner_object_ids,
+        media_reader_factory=media_reader_factory,
+        media_processing_authorized=media_processing_authorized,
         normal_write_capabilities=frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE})
         if policy.capability_provider_object_id
         else None,
-        capability_inquiry_authorizer=policy.human_inquiry_authorizer
+        capability_inquiry_authorizer=human_inquiry_authorizer or (policy.human_inquiry_authorizer
         if policy.human_report_owner_object_ids
-        else None,
+        else None),
         capability_operation_authorizer=policy.capability_operation_authorizer,
         capability_operation_learning_principal=learning_principal,
         semantic_config=semantic_config,

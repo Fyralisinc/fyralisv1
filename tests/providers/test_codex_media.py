@@ -142,3 +142,30 @@ def test_cli_stdio_success_and_protocol_failures(tmp_path, monkeypatch, fault):
     if fault in {"policy", "mcp", "unsupported_audio"}:
         assert not any(x.get("method") == "turn/completed" for x in events)
         assert not any(x.get("method") == "turn/start" for x in json.loads(receipts[0])["requests"])
+
+
+@pytest.mark.parametrize("unsupported", [False, True])
+def test_dispatch_reservation_occurs_only_after_modality_admission(tmp_path, unsupported):
+    from fyralis.providers import ConversationAllowanceExceeded
+
+    source = tmp_path / "source.wav"
+    source.write_bytes(b"synthetic")
+    transport = fake_media_cli(tmp_path, {}, fault="unsupported_audio" if unsupported else None)
+    reserved = []
+    receipts = []
+
+    def reserve():
+        reserved.append(True)
+        raise ConversationAllowanceExceeded("bounded synthetic hold")
+
+    transport.before_model_turn = reserve
+    with pytest.raises((ConversationAllowanceExceeded, CodexCliProtocolError)):
+        transport.read(
+            prompt="read",
+            schema={"type": "object"},
+            files=(("localAudio", source),),
+            workspace=tmp_path,
+            receipt_sink=receipts.append,
+        )
+    assert reserved == ([] if unsupported else [True])
+    assert not any(e.get("method") == "turn/start" for e in json.loads(receipts[0])["requests"])

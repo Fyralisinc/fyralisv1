@@ -369,3 +369,13 @@ identity/client checks and final absence verification.
 - [Slack file metadata and optional transcription fields](https://docs.slack.dev/reference/objects/file-object/).
 - [Browser recording format detection](https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder/isTypeSupported_static).
 - [Microphone capture and secure contexts](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia).
+
+## 2026-11-11 implementation update — upload, Slack and inquiry route
+
+The user explicitly authorized completing this integration on the media fork. Implemented the
+save-only contribution journal/upload route, finite shared worker, employee recording/file and
+original controls, current Slack media acquisition/file-event retirement, native grouped intake,
+targeted inquiry review and correction/cited read/replay. The existing CLI/local transcription
+core is reused. [Implementation, lifecycle inventory, rerunnable gate and qualification boundaries](../reports/media-integration-20261111.md).
+This closes native integration work, not the earlier live source-fidelity gate or production/pilot
+qualification. No paid call, company continuation or deployment was performed for this update.

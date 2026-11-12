@@ -1,5 +1,15 @@
 # Implementation journey
 
+## Current position — 2026-11-11 — Native media upload, Slack and inquiry loop complete
+
+Voice/image/PDF contributions now save originals without inference, then use the existing finite
+worker, document Evidence, native intake, inquiry review and cited Ask. Correction, access
+withdrawal/restoration, crash recovery, shared CLI accounting and browser cold recovery pass.
+The final exact-source gate passes all required checks; the synthetic browser reaches review and
+opens/plays originals at desktop and phone width. No paid provider, live Slack/company data,
+company pause or deployment was used. Live source/semantic quality and production operation remain
+unqualified. [Implementation, proof and limits](../reports/media-integration-20261111.md).
+
 ## Current position — 2026-11-11 — Local voice transcription works with precision limits
 
 The user selected local transcription. Audio now uses pinned offline Whisper before the existing
@@ -30520,3 +30530,11 @@ produce typed readings/documents with zero provider calls. Digital meaning passe
 homophones remain wrong despite confidence. Existing document correction/authority/replay passes
 separately. No downstream readiness or semantic correction claim follows.
 [Requirement, affected paths, executed evidence and gaps](../reports/local-speech-20261111.md).
+
+## 2026-11-11 — Completed upload/Slack/inquiry integration on the media fork
+
+Implemented the single contribution route and actual team wiring, retained originals and existing
+text/authority/allowance contracts, and repaired the native mixed-claim and browser StrictMode
+handoffs found during acceptance. Final source-bound qualification and synthetic browser native
+review/original playback pass. Both browser hosts and their owned UUID databases closed normally;
+no company copies or live contacts were used. [Requirement-to-proof closeout](../reports/media-integration-20261111.md).

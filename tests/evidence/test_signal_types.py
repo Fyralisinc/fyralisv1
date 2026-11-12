@@ -32,7 +32,7 @@ def test_catalog_exactly_covers_every_current_native_content_projection() -> Non
         "github.pull_request_review_comment.authored_content",
     }
 
-    assert catalog.version == "signal-types-v15"
+    assert catalog.version == "signal-types-v16"
     assert len(catalog.digest) == 64
     assert len(profile_keys) == 48
     assert {
@@ -40,6 +40,8 @@ def test_catalog_exactly_covers_every_current_native_content_projection() -> Non
     } == profile_keys | github_connector_keys | {
         f"rook_fixture.{source}.content" for source in ("slack", "standup", "jira", "notion")
     } | {
+        "media.derived_source.reading",
+        "human_inquiry_answer.event.content",
         "slack.conversations.message.text",
         "slack.message.authored_content",
         "gmail.message.document",

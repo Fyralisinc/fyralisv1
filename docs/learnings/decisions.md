@@ -15282,3 +15282,18 @@ clip citation, and retain CLI vision/company authoring. Local provider tokens ar
 (zero contacts), distinct from historical unknown CLI usage. No automatic download, provider
 fallback, second semantic engine or production worker before the existing reading core gate.
 [Implementation and real precision limits](../reports/local-speech-20261111.md).
+
+## 2026-11-11 — Media contributions use the existing native company loop
+
+The user explicitly requested finishing upload, Slack and inquiry integration after the local
+reading core. Reuse the human-event journal, document Evidence, shared native intake and targeted
+Learning. Persist only attachments/read work in a new table. Capture is model-free; interpretation
+joins the existing finite human-worker owner and shared CLI allowance. The trusted team roster
+rechecks submitter attribution and selects a report processor without granting company actions.
+A fresh media group can contain a human caption and machine sections, claimed atomically by exact
+native route membership. Existing text contracts and historical receipts remain unchanged.
+Persist only attached media drafts and their submission context in a principal-scoped bounded
+browser cache, so reload preserves the original blob, caption and retry command. This is separate
+from the existing in-memory general text drafts. Current Slack scope/lifecycle heads and exact
+media membership govern text, State grounding and originals. No new live spending, paused-run
+resumption or production readiness is inferred. [Implementation and proof](../reports/media-integration-20261111.md).

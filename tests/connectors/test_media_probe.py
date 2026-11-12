@@ -75,8 +75,18 @@ def test_ingestion_public_surface_only_adds_media_contracts():
     [
         (
             "src/fyralis/connectors/__init__.py",
-            ("fyralis.connectors.media",),
-            {"capture_media", "inspect_media", "media_document"},
+            (
+                "fyralis.connectors.media",
+                "fyralis.connectors.runtime.local_objects",
+                "fyralis.connectors.slack.governed",
+            ),
+            {
+                "capture_media",
+                "inspect_media",
+                "media_document",
+                "LocalRawObjectStore",
+                "SlackGovernedAcquisitionConfigV1",
+            },
         ),
         (
             "src/fyralis/providers/__init__.py",
@@ -86,6 +96,8 @@ def test_ingestion_public_surface_only_adds_media_contracts():
                 "CodexMediaTransport",
                 "LocalSpeechTransport",
                 "LocalSpeechUnavailable",
+                "LocalSpeechError",
+                "CodexMediaUnsupportedInput",
             },
         ),
     ],

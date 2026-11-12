@@ -1,3 +1,4 @@
+from fyralis.connectors.slack.governed import SlackGovernedAcquisitionConfigV1
 from fyralis.connectors.slack.client import (
     SlackAcquisitionError,
     SlackClientV1,
@@ -50,6 +51,8 @@ from fyralis.connectors.slack.types import (
 )
 
 __all__ = [
+    "SlackGovernedAcquisitionConfigV1",
+
     "SlackAcquisitionError",
     "SlackCaptureSummaryV1",
     "SlackClientV1",

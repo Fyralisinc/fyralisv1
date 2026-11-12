@@ -2976,7 +2976,8 @@ class ProductGoalApiHttpApp:
             await self._understanding(scope, receive, send)
             return
         if scope["type"] == "http" and (
-            path == "/human-questions"
+            path.startswith("/media/")
+            or path == "/human-questions"
             or path.startswith("/human-questions/")
             or (path == "/human-reports" or path.startswith("/human-reports/"))
         ):

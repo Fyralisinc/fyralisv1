@@ -156,6 +156,7 @@ class HumanInquiryService:
         self._retrieval, self._evidence = retrieval, evidence
         self._authorizer, self._clock = authorizer, clock or SystemClock()
         self.requests = HumanRequestStore(connect, self._clock)
+        self.media: Any = None
 
     def authorize_capability_disclosure(
         self, origin: PrincipalContext, recipient: PrincipalContext, reference: CapabilityReference
@@ -413,10 +414,10 @@ class HumanInquiryService:
     ) -> CapabilityInquiryReview:
         """Reconsider the original observation even when intake produced no State delta."""
         evidence = self._evidence.get(principal.tenant_id, evidence_id, principal)
-        if (
-            evidence is None
-            or str(evidence.candidate.source_instance_id) != "fyralis:human-feedback:v1"
-        ):
+        if evidence is None or str(evidence.candidate.source_instance_id) not in {
+            "fyralis:human-feedback:v1",
+            "fyralis:human-media:v1",
+        }:
             raise PermissionError("Observation unavailable")
         attrs = self.authorize_report(principal, evidence_id)
         owner = ObjectId(attrs["owner_object_id"])
@@ -469,6 +470,10 @@ class HumanInquiryService:
                     principal, attrs.get("investigation_id")
                 ),
                 answer_evidence_id=evidence_id,
+                answer_evidence_ids=self.contribution_evidence_ids(principal, evidence_id)
+                if str(evidence.candidate.source_instance_id) == "fyralis:human-media:v1"
+                or len(self.contribution_evidence_ids(principal, evidence_id)) > 1
+                else (),
             )
         return self.review(principal, need, command)
 
@@ -521,13 +526,21 @@ class HumanInquiryService:
                 )
         return HumanContextOptions(owners=tuple(permitted), subjects=tuple(candidates[:20]))
 
+    def _report_attributes(self, principal: PrincipalContext, evidence: Any) -> dict[str, str]:
+        attrs = dict(evidence.candidate.attributes)
+        if str(evidence.candidate.source_instance_id) == "fyralis:human-media:v1":
+            if self.media is None:
+                raise PermissionError("media contribution service unavailable")
+            attrs = self.media.evidence_attributes(principal, evidence.evidence_id)
+        return attrs
+
     def authorize_report(
         self, principal: PrincipalContext, identifier: EvidenceId
     ) -> dict[str, str]:
         item = self._evidence.get(principal.tenant_id, identifier, principal)
         if item is None:
             raise PermissionError("Report unavailable")
-        attrs = dict(item.candidate.attributes)
+        attrs = self._report_attributes(principal, item)
         refs = tuple(EvidenceId(i) for i in json.loads(attrs.get("related_evidence_ids", "[]")))
         if len(self._evidence.get_many(principal.tenant_id, refs, principal)) != len(refs):
             raise PermissionError("Report context source is unavailable")
@@ -695,7 +708,10 @@ class HumanInquiryService:
         attrs = self.authorize_report(principal, evidence_id)
         if "question_id" in attrs:
             self.get_question(principal, attrs["question_id"])
-        elif str(item.candidate.source_instance_id) != "fyralis:human-feedback:v1":
+        elif str(item.candidate.source_instance_id) not in {
+            "fyralis:human-feedback:v1",
+            "fyralis:human-media:v1",
+        }:
             raise PermissionError("Report has no issued question")
         with self._connect() as c:
             row = c.execute(
@@ -789,8 +805,13 @@ class HumanInquiryService:
             # Immutable pre-extension report requests already contain their exact original.
             # Read its declared reporting owner; never infer authority from reasoning focus.
             if need.answer_evidence_id is not None:
-                original = self._evidence.get(principal.tenant_id, need.answer_evidence_id, principal)
-                if original is not None and str(original.candidate.source_instance_id) == "fyralis:human-feedback:v1":
+                original = self._evidence.get(
+                    principal.tenant_id, need.answer_evidence_id, principal
+                )
+                if (
+                    original is not None
+                    and str(original.candidate.source_instance_id) == "fyralis:human-feedback:v1"
+                ):
                     attrs = self.authorize_report(principal, need.answer_evidence_id)
                     return ObjectId(attrs["owner_object_id"])
             return need.focus_object_ids[0]
@@ -1087,6 +1108,70 @@ class HumanInquiryService:
         except EvidenceCommandConflict as error:
             raise ValueError("Answer command payload changed") from error
 
+    def review_source_group(
+        self, principal: PrincipalContext, evidence_id: EvidenceId
+    ) -> CapabilityInquiryReview:
+        identifiers = self.contribution_evidence_ids(principal, evidence_id)
+        command = "media-source:" + str(evidence_id)
+        prior = self._saved_requests(principal, self._review_run_id(principal, command))
+        if prior is not None:
+            need = prior[0].human_need
+            assert need is not None
+            return self.review(principal, need, command)
+        with self._connect() as c:
+            focus = c.execute(
+                "SELECT DISTINCT object_id FROM semantic_runs.object_local_state_entry_versions WHERE tenant_id=%s AND basis_evidence_ids && %s::text[] ORDER BY object_id LIMIT 8",
+                (str(principal.tenant_id), list(identifiers)),
+            ).fetchall()
+        if not focus:
+            raise HumanReportNeedsContext("Source group needs a supported company State anchor")
+        snapshot = self._retrieval.freeze_snapshot(
+            principal.tenant_id, principal, self._review_run_id(principal, command)
+        )
+        states = self._loop._object_states.load(
+            principal.tenant_id, principal, snapshot, tuple(ObjectId(r[0]) for r in focus)
+        )
+        anchors = tuple(
+            sorted(
+                {
+                    e.entry_version_id
+                    for t in states.targets
+                    if t.current is not None
+                    for e in t.current.active_entries
+                    if e.formation_mode == "observed"
+                    and set(identifiers).intersection(e.basis_evidence_ids)
+                }
+            )
+        )[:64]
+        if not anchors:
+            raise HumanReportNeedsContext("Source group has no current accessible State anchor")
+        need = HumanInquiryNeed(
+            requested_outcome="Understand what these captured source readings change about company work.",
+            materiality="Preserve machine-reading uncertainty while identifying consequential mechanisms, missing facts and useful next inquiries.",
+            source_entry_version_ids=anchors,
+            focus_object_ids=tuple(ObjectId(r[0]) for r in focus),
+            answer_evidence_id=evidence_id,
+            answer_evidence_ids=identifiers,
+        )
+        return self.review(principal, need, command)
+
+    def contribution_evidence_ids(
+        self, principal: PrincipalContext, evidence_id: EvidenceId
+    ) -> tuple[EvidenceId, ...]:
+        with self._connect() as c:
+            row = c.execute(
+                "SELECT media_evidence_ids FROM semantic_runs.human_request_events WHERE tenant_id=%s AND evidence_id=%s",
+                (str(principal.tenant_id), str(evidence_id)),
+            ).fetchone()
+        identifiers = tuple(EvidenceId(i) for i in row[0]) if row and row[0] else (evidence_id,)
+        if evidence_id not in identifiers or len(set(identifiers)) != len(identifiers):
+            raise ValueError("Contribution source group is invalid")
+        if len(self._evidence.get_many(principal.tenant_id, identifiers, principal)) != len(
+            identifiers
+        ):
+            raise PermissionError("Contribution source group is unavailable")
+        return identifiers
+
     def ingest_report(
         self,
         principal: PrincipalContext,
@@ -1095,36 +1180,51 @@ class HumanInquiryService:
         runner: "SharedIdentityBatchRunner",
     ) -> None:
         evidence = self._evidence.get(principal.tenant_id, evidence_id, principal)
-        if evidence is None or str(evidence.candidate.source_instance_id) not in {
-            "fyralis:human-feedback:v1",
-            "fyralis:human-inquiry-answers:v1",
-            "fyralis:human-capability-clarifications:v1",
-        }:
+        with self._connect() as c:
+            media_source = c.execute(
+                "SELECT 1 FROM semantic_runs.human_request_events WHERE tenant_id=%s AND evidence_id=%s AND action='media_source'",
+                (str(principal.tenant_id), str(evidence_id)),
+            ).fetchone()
+        if evidence is None or (
+            not media_source
+            and str(evidence.candidate.source_instance_id)
+            not in {
+                "fyralis:human-feedback:v1",
+                "fyralis:human-media:v1",
+                "fyralis:human-inquiry-answers:v1",
+                "fyralis:human-capability-clarifications:v1",
+            }
+        ):
             raise PermissionError("Human report unavailable")
+        identifiers = self.contribution_evidence_ids(principal, evidence_id)
         with self._connect() as connection:
             rows = connection.execute(
-                "SELECT r.identity_ready,b.status,r.event_id,r.status "
+                "SELECT r.identity_ready,b.status,r.event_id,r.status,r.evidence_id "
                 "FROM evidence.route_outbox r LEFT JOIN "
                 "workflow_assimilation.batch_members m "
                 "USING(tenant_id,event_id) LEFT JOIN "
                 "workflow_assimilation.batches b "
                 "USING(tenant_id,batch_id) WHERE r.tenant_id=%s AND "
-                "r.evidence_id=%s "
-                "AND r.semantic_route='assimilate'",
-                (str(principal.tenant_id), str(evidence_id)),
+                "r.evidence_id=ANY(%s) "
+                "AND r.semantic_route='assimilate' ORDER BY array_position(%s::text[],r.evidence_id)",
+                (str(principal.tenant_id), list(identifiers), list(identifiers)),
             ).fetchall()
-        if len(rows) != 1:
-            raise ValueError("Answer requires one original native intake route")
-        route = rows[0]
-        if route[1] is not None and route[1] != "complete":
+        if len(rows) != len(identifiers):
+            raise ValueError("Contribution requires one original native intake route per source")
+        if any(route[1] is not None and route[1] != "complete" for route in rows):
             raise ValueError(
                 "Existing answer batch requires explicit recovery; no automatic resume"
             )
-        if route[1] != "complete" or route[3] != "published":
+        if not all(route[1] == "complete" and route[3] == "published" for route in rows):
+            frozen_routes = (
+                tuple(route[2] for route in rows) if any(route[0] for route in rows) else None
+            )
             processed = runner.run(
                 principal,
-                (evidence_id,),
-                **({"route_event_ids": (route[2],)} if route[0] else {}),
+                identifiers,
+                route_event_ids=frozen_routes,
+                claim_mixed_routes=frozen_routes is not None
+                and not all(route[0] for route in rows),
             )
             if not processed.acknowledged or processed.batch.status != "complete":
                 raise ValueError(
@@ -1142,10 +1242,11 @@ class HumanInquiryService:
         evidence = self._evidence.get(principal.tenant_id, evidence_id, principal)
         if evidence is None or str(evidence.candidate.source_instance_id) not in {
             "fyralis:human-capability-clarifications:v1",
+            "fyralis:human-media:v1",
             "fyralis:human-inquiry-answers:v1",
         }:
             raise PermissionError("Capability answer is absent or inaccessible")
-        attrs = dict(evidence.candidate.attributes)
+        attrs = self._report_attributes(principal, evidence)
         context, _ = self._issued(principal, attrs["question_id"])
         with self._connect() as connection:
             origin = connection.execute(
@@ -1198,13 +1299,27 @@ class HumanInquiryService:
                     if inquiry and inquiry[0] == "open"
                     else None,
                     "answer_evidence_id": evidence_id,
+                    **(
+                        {
+                            "answer_evidence_ids": self.contribution_evidence_ids(
+                                principal, evidence_id
+                            )
+                        }
+                        if str(evidence.candidate.source_instance_id) == "fyralis:human-media:v1"
+                        or len(self.contribution_evidence_ids(principal, evidence_id)) > 1
+                        else {}
+                    ),
                 }
             )
             if isinstance(need, HumanInquiryNeed):
-                need = HumanInquiryNeed.model_validate_json(json.dumps({
-                    **need.model_dump(mode="json"),
-                    "report_owner_object_id": self._question_owner(principal, context),
-                }))
+                need = HumanInquiryNeed.model_validate_json(
+                    json.dumps(
+                        {
+                            **need.model_dump(mode="json"),
+                            "report_owner_object_id": self._question_owner(principal, context),
+                        }
+                    )
+                )
         return self.review(principal, need, command)
 
 

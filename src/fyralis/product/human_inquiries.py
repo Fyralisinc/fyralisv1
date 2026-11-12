@@ -30,8 +30,20 @@ class ProductHumanInquiryHttpApp:
         self.service, self.authenticate = service, authenticate
         self.report_owners = report_owner_object_ids
         self.contact_policy = contact_policy
+        from fyralis.product.media import ProductMediaHttpApp
+
+        self.media = (
+            ProductMediaHttpApp(
+                service.media, authenticate=authenticate, report_owners=report_owner_object_ids
+            )
+            if getattr(service, "media", None) is not None
+            else None
+        )
 
     async def __call__(self, scope: Mapping[str, Any], receive: Any, send: Any) -> None:
+        if scope.get("path", "").startswith("/media/") and self.media is not None:
+            await self.media(scope, receive, send)
+            return
         reply = ProductAskHttpApp._send
         headers = {
             k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", ())

@@ -10,7 +10,11 @@ from fyralis.providers.codex_cli import (
 from fyralis.providers.codex_cli import (
     _parse_belief_reconciliation_response as parse_belief_reconciliation_response,
 )
-from fyralis.providers.codex_media import CliMediaResult, CodexMediaTransport
+from fyralis.providers.codex_media import (
+    CliMediaResult,
+    CodexMediaTransport,
+    CodexMediaUnsupportedInput,
+)
 from fyralis.providers.codex_transport import (
     CodexCliConfig,
     CodexCliExecutionError,
@@ -37,7 +41,11 @@ from fyralis.providers.identity_wire import (
     compact_identity_context,
 )
 from fyralis.providers.learning_wire import decode_learning_effect
-from fyralis.providers.local_speech import LocalSpeechTransport, LocalSpeechUnavailable
+from fyralis.providers.local_speech import (
+    LocalSpeechError,
+    LocalSpeechTransport,
+    LocalSpeechUnavailable,
+)
 from fyralis.providers.model_budget import (
     BudgetedModelAdapter,
     ModelCallRecord,
@@ -74,6 +82,7 @@ from fyralis.providers.workflow_authoring import (
 )
 
 __all__ = [
+    "LocalSpeechError", "CodexMediaUnsupportedInput",
     "COMPACT_IDENTITY_GUIDANCE",
     "EVIDENCE_READ_GUIDANCE",
     "SHARED_SELECTOR_GUIDANCE",

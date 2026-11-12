@@ -967,7 +967,10 @@ class SharedIdentityBatchRunner:
         sources: tuple[EvidenceId, ...],
         *,
         route_event_ids: tuple[str, ...] | None = None,
+        claim_mixed_routes: bool = False,
     ) -> AssimilationBatchWorkResult:
+        if claim_mixed_routes and route_event_ids is None:
+            raise ValueError("Mixed contribution routes require exact frozen membership")
         maximum = 8 if route_event_ids is None else 100
         if not 1 <= len(sources) <= maximum or len(set(sources)) != len(sources):
             raise ValueError(f"one to {maximum} distinct sources required")
@@ -998,6 +1001,8 @@ class SharedIdentityBatchRunner:
             spec["native_author_contract"] = native_joint_policy.VERSION
         if route_event_ids is not None:
             spec["frozen_route_event_ids"] = list(route_event_ids)
+            if claim_mixed_routes:
+                spec["frozen_mixed_identity_routes"] = True
         previous = self.sessions.find(tenant, spec)
         historical_semantics = False
         if previous is None and self.atomic_joint:
@@ -1076,7 +1081,8 @@ class SharedIdentityBatchRunner:
                     self.app.evidence.claim_identity_sources(tenant, sources, owner, until)
                     if route_event_ids is None
                     else self.app.evidence.claim_outbox_events(
-                        tenant, route_event_ids, owner, until
+                        tenant, route_event_ids, owner, until,
+                        _identity_ready=None if claim_mixed_routes else True,
                     )
                 )
                 if {event.evidence_id for event in events} != set(sources):

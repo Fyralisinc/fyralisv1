@@ -68167,6 +68167,331 @@
       "binding_version"
     ]
   },
+  "fyralis.app.media_contributions.MediaContributionStatus": {
+    "$defs": {
+      "MediaUploadReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "content_digest": {
+            "title": "Content Digest",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "audio",
+              "image",
+              "pdf"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "original_url": {
+            "title": "Original Url",
+            "type": "string"
+          },
+          "state": {
+            "const": "captured",
+            "default": "captured",
+            "title": "State",
+            "type": "string"
+          },
+          "upload_id": {
+            "pattern": "^[A-Za-z0-9_-]{1,160}$",
+            "title": "Upload Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "upload_id",
+          "kind",
+          "content_digest",
+          "original_url"
+        ],
+        "title": "MediaUploadReceipt",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "caption": {
+        "default": "",
+        "title": "Caption",
+        "type": "string"
+      },
+      "current": {
+        "default": [],
+        "items": {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        "title": "Current",
+        "type": "array"
+      },
+      "evidence_ids": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Evidence Ids",
+        "type": "array"
+      },
+      "issue": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Issue"
+      },
+      "occurred_at": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Occurred At"
+      },
+      "owner_object_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Owner Object Id"
+      },
+      "question_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Question Id"
+      },
+      "state": {
+        "enum": [
+          "queued",
+          "processing",
+          "blocked",
+          "published"
+        ],
+        "title": "State",
+        "type": "string"
+      },
+      "subject_object_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "title": "Subject Object Ids",
+        "type": "array"
+      },
+      "submission_id": {
+        "pattern": "^[A-Za-z0-9_-]{1,160}$",
+        "title": "Submission Id",
+        "type": "string"
+      },
+      "understanding_state": {
+        "enum": [
+          "none",
+          "pending",
+          "blocked",
+          "complete"
+        ],
+        "title": "Understanding State",
+        "type": "string"
+      },
+      "uploads": {
+        "items": {
+          "$ref": "#/$defs/MediaUploadReceipt"
+        },
+        "title": "Uploads",
+        "type": "array"
+      }
+    },
+    "required": [
+      "submission_id",
+      "state",
+      "understanding_state",
+      "uploads",
+      "evidence_ids"
+    ]
+  },
+  "fyralis.app.media_contributions.MediaSubmission": {
+    "additionalProperties": false,
+    "properties": {
+      "caption": {
+        "default": "",
+        "maxLength": 20000,
+        "title": "Caption",
+        "type": "string"
+      },
+      "command_id": {
+        "pattern": "^[A-Za-z0-9_-]{1,160}$",
+        "title": "Command Id",
+        "type": "string"
+      },
+      "corrects_evidence_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Corrects Evidence Id"
+      },
+      "corrects_submission_id": {
+        "anyOf": [
+          {
+            "pattern": "^[A-Za-z0-9_-]{1,160}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Corrects Submission Id"
+      },
+      "expected_revision": {
+        "anyOf": [
+          {
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Expected Revision"
+      },
+      "kind": {
+        "enum": [
+          "answer",
+          "report"
+        ],
+        "title": "Kind",
+        "type": "string"
+      },
+      "occurred_at": {
+        "anyOf": [
+          {
+            "format": "date-time",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Occurred At"
+      },
+      "owner_object_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Owner Object Id"
+      },
+      "question_id": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Question Id"
+      },
+      "subject_object_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 8,
+        "title": "Subject Object Ids",
+        "type": "array"
+      },
+      "upload_ids": {
+        "items": {
+          "pattern": "^[A-Za-z0-9_-]{1,160}$",
+          "type": "string"
+        },
+        "maxItems": 4,
+        "title": "Upload Ids",
+        "type": "array"
+      }
+    },
+    "required": [
+      "command_id",
+      "kind",
+      "upload_ids"
+    ]
+  },
+  "fyralis.app.media_contributions.MediaUploadReceipt": {
+    "additionalProperties": false,
+    "properties": {
+      "content_digest": {
+        "title": "Content Digest",
+        "type": "string"
+      },
+      "kind": {
+        "enum": [
+          "audio",
+          "image",
+          "pdf"
+        ],
+        "title": "Kind",
+        "type": "string"
+      },
+      "original_url": {
+        "title": "Original Url",
+        "type": "string"
+      },
+      "state": {
+        "const": "captured",
+        "default": "captured",
+        "title": "State",
+        "type": "string"
+      },
+      "upload_id": {
+        "pattern": "^[A-Za-z0-9_-]{1,160}$",
+        "title": "Upload Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "upload_id",
+      "kind",
+      "content_digest",
+      "original_url"
+    ]
+  },
   "fyralis.app.runtime_settings.RuntimeSettings": {
     "$defs": {
       "AssimilationSettings": {
@@ -163821,6 +164146,15 @@
         "default": null,
         "title": "Answer Evidence Id"
       },
+      "answer_evidence_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 100,
+        "title": "Answer Evidence Ids",
+        "type": "array"
+      },
       "capability": {
         "$ref": "#/$defs/CapabilityReference"
       },
@@ -163994,6 +164328,15 @@
         ],
         "default": null,
         "title": "Answer Evidence Id"
+      },
+      "answer_evidence_ids": {
+        "default": [],
+        "items": {
+          "type": "string"
+        },
+        "maxItems": 100,
+        "title": "Answer Evidence Ids",
+        "type": "array"
       },
       "focus_object_ids": {
         "items": {
@@ -176811,6 +177154,15 @@
             "default": null,
             "title": "Answer Evidence Id"
           },
+          "answer_evidence_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Answer Evidence Ids",
+            "type": "array"
+          },
           "capability": {
             "$ref": "#/$defs/CapabilityReference"
           },
@@ -177101,6 +177453,15 @@
             ],
             "default": null,
             "title": "Answer Evidence Id"
+          },
+          "answer_evidence_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Answer Evidence Ids",
+            "type": "array"
           },
           "focus_object_ids": {
             "items": {
@@ -179432,6 +179793,15 @@
             "default": null,
             "title": "Answer Evidence Id"
           },
+          "answer_evidence_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Answer Evidence Ids",
+            "type": "array"
+          },
           "capability": {
             "$ref": "#/$defs/CapabilityReference"
           },
@@ -180573,6 +180943,15 @@
             ],
             "default": null,
             "title": "Answer Evidence Id"
+          },
+          "answer_evidence_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Answer Evidence Ids",
+            "type": "array"
           },
           "focus_object_ids": {
             "items": {
@@ -183720,6 +184099,15 @@
             "default": null,
             "title": "Answer Evidence Id"
           },
+          "answer_evidence_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Answer Evidence Ids",
+            "type": "array"
+          },
           "capability": {
             "$ref": "#/$defs/CapabilityReference"
           },
@@ -184861,6 +185249,15 @@
             ],
             "default": null,
             "title": "Answer Evidence Id"
+          },
+          "answer_evidence_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Answer Evidence Ids",
+            "type": "array"
           },
           "focus_object_ids": {
             "items": {
@@ -189695,6 +190092,15 @@
             "default": null,
             "title": "Answer Evidence Id"
           },
+          "answer_evidence_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Answer Evidence Ids",
+            "type": "array"
+          },
           "capability": {
             "$ref": "#/$defs/CapabilityReference"
           },
@@ -189768,6 +190174,15 @@
             ],
             "default": null,
             "title": "Answer Evidence Id"
+          },
+          "answer_evidence_ids": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Answer Evidence Ids",
+            "type": "array"
           },
           "focus_object_ids": {
             "items": {

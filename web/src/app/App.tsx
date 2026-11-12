@@ -1,3 +1,4 @@
+import { MediaOriginal } from "./MediaOriginal";
 import { WorkUnderstanding } from "./WorkUnderstanding";
 import { HumanQuestions } from "./HumanQuestions";
 import { HomeWorkAttention } from "./HomeWorkAttention";
@@ -143,7 +144,7 @@ export function App() {
     return () => window.removeEventListener("fyralis:signed-out", reset);
   }, []);
   return (
-    <GoalDraftProvider key={owner ?? "signed-out"}>
+    <GoalDraftProvider key={owner ?? "signed-out"} scope={owner}>
       <SessionGate previousIdentity={owner} />
     </GoalDraftProvider>
   );
@@ -4327,6 +4328,7 @@ function ProductApp() {
                     <dd>{source.data.evidence_id}</dd>
                   </dl>
                 </details>
+                {source.data.source_locator.startsWith("fyralis://media/") && <MediaOriginal locator={source.data.source_locator} />}
                 <p className="home-scope-note">
                   This is the recorded source passage. Interpretations elsewhere
                   in the workspace should be checked against it and newer

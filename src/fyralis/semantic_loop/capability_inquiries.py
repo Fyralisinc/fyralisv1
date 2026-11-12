@@ -16,6 +16,11 @@ if TYPE_CHECKING:
 Text = Annotated[str, Field(min_length=1, max_length=2_000)]
 
 
+def _answer_group(primary: EvidenceId | None, group: tuple[EvidenceId, ...]) -> None:
+    if group and (primary not in group or len(group) != len(set(group))):
+        raise ValueError("Answer group must contain its primary source and unique members")
+
+
 class HumanInquiryNeed(Contract):
     """A host-selected company question anchored in observed State, without a capability."""
 
@@ -26,6 +31,9 @@ class HumanInquiryNeed(Contract):
     focus_object_ids: Annotated[tuple[ObjectId, ...], Field(min_length=1, max_length=8)]
     resume_investigation_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
     answer_evidence_id: EvidenceId | None = Field(default=None, exclude_if=lambda v: v is None)
+    answer_evidence_ids: Annotated[tuple[EvidenceId, ...], Field(max_length=100)] = Field(
+        default=(), exclude_if=lambda v: not v
+    )
 
     @model_validator(mode="after")
     def issued_scope(self) -> Self:
@@ -34,6 +42,7 @@ class HumanInquiryNeed(Contract):
                 raise ValueError("Human inquiry references must be sorted and unique")
         if not self.requested_outcome.strip() or not self.materiality.strip():
             raise ValueError("Human inquiry purpose must not be blank")
+        _answer_group(self.answer_evidence_id, self.answer_evidence_ids)
         return self
 
 
@@ -43,6 +52,14 @@ class CapabilityNeed(Contract):
     materiality: Text
     resume_investigation_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
     answer_evidence_id: EvidenceId | None = Field(default=None, exclude_if=lambda v: v is None)
+    answer_evidence_ids: Annotated[tuple[EvidenceId, ...], Field(max_length=100)] = Field(
+        default=(), exclude_if=lambda v: not v
+    )
+
+    @model_validator(mode="after")
+    def answer_group(self) -> Self:
+        _answer_group(self.answer_evidence_id, self.answer_evidence_ids)
+        return self
 
     def assessment_target(self, views: tuple[CapabilityView, ...]) -> CapabilityReference:
         """The same issued-target policy for authoring and canonical validation."""
@@ -183,7 +200,9 @@ def validate_human_question(
             )
 
 
-HUMAN_INQUIRY_GUIDANCE = SOURCE_CLAIM_PRECISION_GUIDANCE + """
+HUMAN_INQUIRY_GUIDANCE = (
+    SOURCE_CLAIM_PRECISION_GUIDANCE
+    + """
 LEARNING FROM PEOPLE
 Choose consequential unknowns and grounded discovery opportunities across the available context.
 Explain what an answer could change in the account, expectation, decision or next investigation.
@@ -205,3 +224,4 @@ A useful direction may be another investigation, an improvement hypothesis with 
 test, or justified no action. A reported cause is not a verified causal rule; a suggested change
 is not an instruction or authorization to act. Do not force every answer into a recommendation.
 """
+)

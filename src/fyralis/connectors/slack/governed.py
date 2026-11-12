@@ -53,7 +53,7 @@ class SlackRawCustody(RawObjectStore, Protocol):
 
 
 @dataclass(frozen=True)
-class SlackProviderFreeAcquisitionConfigV1:
+class SlackGovernedAcquisitionConfigV1:
     authority: SlackInstallationAuthorityV1
     base_url: str
     http_limits: SourceHttpLimitsV1
@@ -61,6 +61,20 @@ class SlackProviderFreeAcquisitionConfigV1:
     max_pages: int = 10_000
     max_messages_per_page: int = 200
 
+    def __post_init__(self) -> None:
+        if self.base_url.rstrip("/") != "https://slack.com":
+            raise ValueError("governed Slack API origin must be https://slack.com")
+        if (
+            not 1 <= self.page_size <= 200
+            or not 1 <= self.max_messages_per_page <= 200
+            or not 1 <= self.max_pages <= 100000
+        ):
+            raise ValueError("Slack acquisition bounds are invalid")
+        object.__setattr__(self, "base_url", self.base_url.rstrip("/"))
+
+
+@dataclass(frozen=True)
+class SlackProviderFreeAcquisitionConfigV1(SlackGovernedAcquisitionConfigV1):
     def __post_init__(self) -> None:
         parsed = urlsplit(self.base_url)
         if (
@@ -103,7 +117,7 @@ class SlackResourcePageV1(Contract):
 class SlackResourceClientV1:
     def __init__(
         self,
-        configuration: SlackProviderFreeAcquisitionConfigV1,
+        configuration: SlackGovernedAcquisitionConfigV1,
         credential: SlackRuntimeCredentialV1,
         *,
         current_authority: Callable[[], SlackInstallationAuthorityV1],
@@ -251,8 +265,20 @@ class SlackResourceClientV1:
             raise SlackAcquisitionError("Slack returned malformed or oversized file metadata")
         parsed = urlsplit(url)
         base = urlsplit(self._configuration.base_url)
+        same_origin = (parsed.scheme, parsed.hostname, parsed.port) == (
+            base.scheme,
+            base.hostname,
+            base.port,
+        )
+        slack_file_origin = (
+            base.scheme == "https"
+            and base.hostname == "slack.com"
+            and parsed.scheme == "https"
+            and parsed.hostname == "files.slack.com"
+            and parsed.port in (None, 443)
+        )
         if (
-            (parsed.scheme, parsed.hostname, parsed.port) != (base.scheme, base.hostname, base.port)
+            not (same_origin or slack_file_origin)
             or parsed.username is not None
             or parsed.password is not None
             or not parsed.path.startswith("/")
@@ -261,7 +287,17 @@ class SlackResourceClientV1:
         ):
             raise SlackAcquisitionError("Slack file download origin is not trusted")
         try:
-            downloaded = self._http.get_bytes(parsed.path)
+            if same_origin:
+                downloaded = self._http.get_bytes(parsed.path)
+            else:
+                # SourceHttpClient rejects redirects. Never send a Slack token to arbitrary links.
+                download_client = SourceHttpClient(
+                    base_url="https://files.slack.com",
+                    credential=self._http._credential,
+                    limits=self._configuration.http_limits,
+                    sleep=self._http._sleep,
+                )
+                downloaded = download_client.get_bytes(parsed.path)
         except SourceAccessOrExistenceUnknown as error:
             raise SlackAcquisitionError("Slack file access or existence is unknown") from error
         except SourceAuthenticationError as error:

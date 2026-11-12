@@ -17,12 +17,13 @@ import type { GoalSummary, GapRead } from "../model";
 
 type Drafts = PrivateDrafts;
 const GoalDrafts = createContext<{
+  scope: string | null;
   drafts: Drafts;
   setDrafts: Dispatch<SetStateAction<Drafts>>;
 } | null>(null);
 
 // Private to this authenticated app lifetime; never persist company text in browser storage.
-export function GoalDraftProvider({ children }: { children: ReactNode }) {
+export function GoalDraftProvider({ children, scope = null }: { children: ReactNode; scope?: string | null }) {
   const [drafts, setDrafts] = useState<Drafts>(() => new Map());
   const unsaved = [...drafts.values()].some((draft) => draft.unsaved);
   useEffect(() => {
@@ -35,11 +36,13 @@ export function GoalDraftProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("beforeunload", protect);
   }, [unsaved]);
   return (
-    <GoalDrafts.Provider value={{ drafts, setDrafts }}>
+    <GoalDrafts.Provider value={{ drafts, setDrafts, scope }}>
       {children}
     </GoalDrafts.Provider>
   );
 }
+
+export function usePrivateDraftScope() { return useContext(GoalDrafts)?.scope ?? null; }
 
 export function useUnsavedGoalDrafts() {
   const session = useContext(GoalDrafts);

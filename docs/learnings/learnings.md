@@ -13948,3 +13948,14 @@ Keep failed-child diagnostics. Real local Whisper preserves useful negation/unce
 confidently write `too` for `two` or `Nor` for `Noor`. Default limited provenance and an original
 recording are necessary; a confidence flag is insufficient to certify identity or quantities.
 Do not repair source facts using a hidden answer key. [Executed proof](../reports/local-speech-20261111.md).
+
+## 2026-11-11 — Qualify the handoffs, not only the media reader
+
+A good component reading did not establish native signal classification, mixed caption/document
+admission, actual team composition, current Slack retirement or browser draft recovery. Execute
+those boundaries through existing interfaces. In particular, all-or-nothing route claims cannot
+be split into two all-or-nothing readiness subsets; claim the explicitly frozen group atomically.
+Captured installation generations must not rewind newer access decisions. Browser StrictMode
+can regenerate default UUIDs before an in-memory draft is set: compare real editable fields when
+recovering saved context and restore the exact saved command. A blob-only recovery check misses
+caption loss and broken retry identity. [Executed failures and successful flows](../reports/media-integration-20261111.md).

@@ -146,6 +146,7 @@ class RuntimeApplication:
     reconciliation: ReconciliationWorker
     answering: QuestionAnsweringService
     human_inquiry_worker: "HumanInquiryWorker | None" = None
+    media: Any = None
     identities: IdentityService | None = None
     work: WorkService | None = None
     demonstrations: DemonstrationService | None = None
@@ -200,6 +201,9 @@ def compose_runtime(
     goal_next_inquiry_authorizer: GoalGapAuthorizer | None = None,
     goal_clarification_authorizer: GoalDeclarationAuthorizer | None = None,
     capability_inquiry_authorizer: GoalDeclarationAuthorizer | None = None,
+    media_objects: Any = None,
+    media_reader_factory: Any = None,
+    media_processing_authorized: bool = False,
     human_intake_model: "SharedBatchModel | None" = None,
     human_processing_authorized: bool = False,
     human_processing_owner_object_ids: frozenset[ObjectId] | None = None,
@@ -766,6 +770,23 @@ def compose_runtime(
         if identity_model is None
         else IdentityService(connect, evidence, objects, identity_model),
     )
+    from fyralis.app.media_contributions import MediaContributionService
+    from fyralis.connectors import LocalRawObjectStore
+    from pathlib import Path
+    import os
+
+    media = MediaContributionService(
+        application,
+        media_objects
+        if media_objects is not None
+        else LocalRawObjectStore(
+            Path(os.environ.get("FYRALIS_MEDIA_ROOT", "~/.local/share/fyralis/media"))
+        ),
+    )
+    application = replace(application, media=media)
+    media.runtime = application
+    capability_inquiries.media = media
+
     if (
         human_intake_model is not None
         or human_processing_authorized
@@ -786,6 +807,26 @@ def compose_runtime(
         from fyralis.app.human_inquiry_worker import HumanInquiryWorker
         from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
 
+        from fyralis.app.media_worker import MediaContributionWorker
+
+        media_worker = None
+        if media_processing_authorized:
+            if media_reader_factory is None:
+                raise PermissionError(
+                    "Install media reading through the shared finite processing allowance"
+                )
+            media_worker = MediaContributionWorker(
+                media,
+                native_proof=human_processing_gate.proof,
+                installed_proof=human_processing_gate.installed,
+                owner_object_ids=human_processing_owner_object_ids,
+                authorized=True,
+                **(
+                    {"reader_factory": media_reader_factory}
+                    if media_reader_factory is not None
+                    else {}
+                ),
+            )
         runner = SharedIdentityBatchRunner(application, human_intake_model, config)
         application = replace(
             application,
@@ -795,9 +836,15 @@ def compose_runtime(
                 authorized=True,
                 dispatch_gate=human_processing_gate,
                 owner_object_ids=human_processing_owner_object_ids,
+                media_worker=media_worker,
             ),
         )
         runner.app = application
+        media.runtime = application
+    if media_processing_authorized and application.human_inquiry_worker is None:
+        raise PermissionError(
+            "Media interpretation requires the existing authorized company processing owner"
+        )
     return (
         company_work_installation.bind(application)
         if company_work_installation is not None

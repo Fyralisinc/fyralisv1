@@ -19,6 +19,7 @@ def stage_contact_minimum(stage: str, *, goals: bool = False, correction: bool =
 @dataclass
 class ConversationUsage:
     physical_calls: int = 0
+    media_input_bytes: int = 0
     prompt_bytes: int = 0
     response_schema_bytes: int = 0
     mcp_response_bytes: int = 0
@@ -86,7 +87,7 @@ class ConversationBudget:
             return "conversation_unknown_input_usage"
         if usage.physical_calls >= self._calls:
             return "conversation_call_allowance_exhausted"
-        measured = usage.prompt_bytes + usage.response_schema_bytes + usage.mcp_response_bytes
+        measured = usage.prompt_bytes + usage.response_schema_bytes + usage.mcp_response_bytes + usage.media_input_bytes
         if measured + added > self._bytes:
             return "conversation_input_bytes_exhausted"
         if (usage.input_tokens is not None and usage.input_tokens >= self._tokens) or (
@@ -150,16 +151,19 @@ class ConversationBudget:
                     "No contact dispatched; preserve charges and obtain an explicit handoff."
                 )
 
-    def begin_call(self, prompt: str, schema: bytes, *, input_token_reservation: int = 0) -> int:
+    def begin_call(self, prompt: str, schema: bytes, *, input_token_reservation: int = 0, media_input_bytes: int = 0) -> int:
         if type(input_token_reservation) is not int or input_token_reservation < 0:
             raise ValueError("input token reservation must be a nonnegative integer")
+        if type(media_input_bytes) is not int or media_input_bytes < 0:
+            raise ValueError("media input bytes must be a nonnegative integer")
         with self._lock:
             usage = self.usage
-            added = len(prompt.encode()) + len(schema)
+            added = len(prompt.encode()) + len(schema) + media_input_bytes
             reason = self._hold(added=added, reservation=input_token_reservation)
             if reason:
                 self._refuse(reason)
             usage.physical_calls += 1
+            usage.media_input_bytes += media_input_bytes
             usage.prompt_bytes += len(prompt.encode())
             usage.response_schema_bytes += len(schema)
             usage.reserved_input_tokens += input_token_reservation
@@ -198,7 +202,8 @@ class ConversationBudget:
             measured = (
                 self.usage.prompt_bytes
                 + self.usage.response_schema_bytes
-                + (self.usage.mcp_response_bytes)
+                + self.usage.mcp_response_bytes
+                + self.usage.media_input_bytes
             )
             if measured > self._bytes:
                 raise ConversationAllowanceExceeded(

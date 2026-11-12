@@ -64,7 +64,7 @@ class HumanLearning:
             entry = next(e for t in c.trajectories for e in t.entries if "Maya" in e.statement)
             recipient = next(p for p in c.question_recipients if p.object_name == "Maya")
             has_reply = any(
-                e.source_locator.startswith("fyralis://inquiry-answers/")
+                e.source_locator.startswith(("fyralis://inquiry-answers/", "fyralis://media/uploads/"))
                 for page in c.source_read_pages for e in page.context.evidence
             ) or (c.investigation is not None
                   and c.investigation.next_needed == self.followup_need)

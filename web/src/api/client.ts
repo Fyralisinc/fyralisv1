@@ -119,6 +119,20 @@ export class ApiError extends Error {
   }
 }
 
+export async function requestBlob(path: string): Promise<Blob> {
+  const epoch = sessionEpoch;
+  if (sessionSuspended) throw new ApiError(401, "session_changed");
+  const headers = new Headers();
+  if (sessionContext) headers.set("X-Fyralis-Session-Context", sessionContext);
+  const response = await fetch(`/api${path}`, { credentials: "same-origin", cache: "no-store", headers });
+  if (epoch !== sessionEpoch || sessionSuspended) throw new ApiError(401, "session_changed");
+  if (!response.ok) throw new ApiError(response.status, "original_unavailable");
+  if (contextRequired && response.headers.get("X-Fyralis-Session-Context") !== sessionContext) throw new ApiError(401, "session_changed");
+  const blob = await response.blob();
+  if (epoch !== sessionEpoch || sessionSuspended) throw new ApiError(401, "session_changed");
+  return blob;
+}
+
 export async function request<T>(
   path: string,
   init?: RequestInit,

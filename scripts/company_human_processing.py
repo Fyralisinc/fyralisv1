@@ -14,6 +14,7 @@ class TeamHumanProcessing(Contract):
     ask_principal_ids: frozenset[PrincipalId] = frozenset()
     automation: AutomationSettings
     provider: ProviderSettings = Field(default_factory=ProviderSettings)
+    process_media: bool = Field(default=False, exclude_if=lambda value: not value)
 
     @model_validator(mode="after")
     def finite_reports(self) -> "TeamHumanProcessing":
@@ -57,6 +58,8 @@ def install_processing(
     compose: Any,
     record: Any,
     model_version: str = "authored-team-processing",
+    media_reader_factory: Any = None,
+    human_inquiry_authorizer: Any = None,
 ) -> tuple[Any, Any]:
     from fyralis.app.pilot_worker import PilotAutomationLoop
     from fyralis.semantic_loop import (
@@ -85,6 +88,15 @@ def install_processing(
         human_processing_gate=gate,
         human_processing_authorized=True,
         human_processing_owner_object_ids=config.owner_object_ids,
+        **(
+            {
+                "media_processing_authorized": True,
+                "media_reader_factory": media_reader_factory,
+                "human_inquiry_authorizer": human_inquiry_authorizer,
+            }
+            if config.process_media
+            else {}
+        ),
     )
     loop = PilotAutomationLoop(
         runtime,
@@ -100,10 +112,10 @@ def install_processing(
 def _canonical(value: Any) -> Any:
     """Stable restart binding for typed sets; ordered lists retain their meaning."""
     if isinstance(value, dict):
-        return {k:_canonical(v) for k,v in value.items()}
+        return {k: _canonical(v) for k, v in value.items()}
     if isinstance(value, (set, frozenset)):
         return sorted(_canonical(v) for v in value)
-    if isinstance(value, (tuple,list)):
+    if isinstance(value, (tuple, list)):
         return [_canonical(v) for v in value]
     return value
 
@@ -135,7 +147,9 @@ def start_processing(
     def check() -> None:
         gate()
         audit = json.loads(audit_proof.read_bytes())
-        if audit.get("exit_code") != 0 or audit.get("installed_source_files" if gate.installed else "source_files") != source_files(root, installed=gate.installed):
+        if audit.get("exit_code") != 0 or audit.get(
+            "installed_source_files" if gate.installed else "source_files"
+        ) != source_files(root, installed=gate.installed):
             raise PermissionError("Team inference requires passing audit proof for this source")
 
     check()
@@ -188,6 +202,117 @@ def start_processing(
             mcp_tool_result_sink=calls.event,
             stage_preflight=calls.stage_preflight,
         )
+        # Media shares the same durable contact ledger, lifetime and stop checks.
+        # Native catalog admission happens before this hook reserves a charged CLI turn.
+        from fyralis.providers.codex_media import CodexMediaTransport
+        from fyralis.app.media_reading import CliMediaReader
+
+        class AccountedMediaTransport(CodexMediaTransport):
+            def read(self, **request: Any) -> Any:
+                ordinal = None
+
+                def reserve() -> None:
+                    nonlocal ordinal
+                    check()
+                    if loop is not None and loop.stopping.is_set():
+                        raise PermissionError("Team processing stopped; no media contact")
+                    if time.monotonic() >= deadline:
+                        raise PermissionError("Team processing lifetime ended")
+                    with calls._dispatch_lock, calls._receipt_lock:
+                        schema = json.dumps(request["schema"]).encode()
+                        file_bytes = sum(path.stat().st_size for _, path in request["files"])
+                        reservation = (
+                            len(request["prompt"].encode())
+                            + len(schema)
+                            + 1024
+                            + sum(max(65536, path.stat().st_size) for _, path in request["files"])
+                        )
+                        ordinal = calls.budget.begin_call(
+                            request["prompt"],
+                            schema,
+                            media_input_bytes=file_bytes,
+                            input_token_reservation=reservation,
+                        )
+                        calls.save_budget()
+                        calls.save(
+                            f"call-{ordinal:04d}-request.json",
+                            {
+                                "transport": "codex-cli-media-v1",
+                                "prompt": request["prompt"],
+                                "schema": request["schema"],
+                                "files": [
+                                    {
+                                        "kind": kind,
+                                        "sha256": __import__("hashlib")
+                                        .sha256(path.read_bytes())
+                                        .hexdigest(),
+                                    }
+                                    for kind, path in request["files"]
+                                ],
+                            },
+                        )
+
+                self.before_model_turn = reserve
+                try:
+                    result = super().read(**request)
+                    if ordinal is None:
+                        raise RuntimeError("CLI media completed without reserved contact")
+                    calls.save(
+                        f"call-{ordinal:04d}-response.json",
+                        {
+                            "text": result.text,
+                            "model": result.model,
+                            "input_tokens": result.input_tokens,
+                            "output_tokens": result.output_tokens,
+                        },
+                    )
+                    calls.event(
+                        {
+                            "event": "provider_completed",
+                            "ordinal": ordinal,
+                            "usage": {
+                                "input_tokens": result.input_tokens,
+                                "output_tokens": result.output_tokens,
+                            },
+                            "model": result.model,
+                        }
+                    )
+                    return result
+                except BaseException as error:
+                    if ordinal is not None:
+                        calls.save(
+                            f"call-{ordinal:04d}-failure.json", {"type": type(error).__name__}
+                        )
+                    raise
+                finally:
+                    if ordinal is not None:
+                        calls.budget.finish_call(ordinal)
+                        calls.save_budget()
+
+        def media_reader_factory(**kwargs: Any) -> Any:
+            check()
+            return CliMediaReader(
+                transport=AccountedMediaTransport(
+                    CodexCliConfig(
+                        model=model_name,
+                        reasoning_effort=effort,
+                        timeout_seconds=config.provider.timeout_seconds,
+                    )
+                ),
+                **kwargs,
+            )
+
+        def inquiry_authorizer(principal: Any, owner: Any) -> Any:
+            return next(
+                (
+                    grant
+                    for operator, _ in operators
+                    if (grant := operator.policy.human_inquiry_authorizer(principal, owner))
+                    is not None
+                ),
+                None,
+            )
+
         _runtime, loop = install_processing(
             connect,
             config,
@@ -196,6 +321,8 @@ def start_processing(
             compose=compose_company_profile,
             record=lambda value: calls.save("automation-status.json", value),
             model_version=f"{model_name}:{effort}",
+            media_reader_factory=media_reader_factory if config.process_media else None,
+            human_inquiry_authorizer=inquiry_authorizer,
         )
         return calls, provider, loop
     except BaseException:

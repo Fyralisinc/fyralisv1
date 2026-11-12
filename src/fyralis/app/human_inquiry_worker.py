@@ -22,6 +22,7 @@ class HumanInquiryWorker:
         authorized: bool,
         dispatch_gate: HumanInquiryDispatchGate | None,
         owner_object_ids: frozenset[ObjectId] | None = None,
+        media_worker: Any = None,
     ) -> None:
         if not authorized or not isinstance(dispatch_gate, HumanInquiryDispatchGate):
             raise PermissionError(
@@ -31,6 +32,7 @@ class HumanInquiryWorker:
             raise PermissionError("Dispatch proof must bind the installed runtime")
         self.service, self.runner, self.gate = service, runner, dispatch_gate
         self.owner_object_ids = owner_object_ids
+        self.media_worker = media_worker
 
     def run_once(self, principal: PrincipalContext, *, limit: int = 4) -> dict[str, Any]:
         if not 1 <= limit <= 20:
@@ -47,13 +49,17 @@ class HumanInquiryWorker:
             if acquired_row is None or not acquired_row[0]:
                 return {"status": "busy", "items": []}
             try:
+                if self.media_worker is not None:
+                    media_result = self.media_worker._run_owned(principal, limit=min(limit, 4))
+                    if media_result["status"] == "bounded_stop":
+                        return dict(media_result)
                 with service._connect() as c:
                     rows = c.execute(
-                        "SELECT e.evidence_id,r.seed_request FROM "
+                        "SELECT e.evidence_id,r.seed_request,e.action FROM "
                         "semantic_runs.human_request_events e "
                         "LEFT JOIN semantic_runs.human_requests r USING(tenant_id,question_id) "
                         "WHERE e.tenant_id=%s AND e.processing_state='pending' AND "
-                        "(%s::text[] IS NULL OR (e.payload->>'owner_object_id'=ANY(%s::text[]) OR EXISTS ("
+                        "(%s::text[] IS NULL OR (COALESCE(e.payload->>'owner_object_id',e.media_context->>'owner_object_id')=ANY(%s::text[]) OR EXISTS ("
                         "SELECT 1 FROM semantic_runs.human_request_events original "
                         "WHERE original.tenant_id=e.tenant_id AND original.result->>'investigation_id'=r.investigation_id "
                         "AND original.payload->>'owner_object_id'=ANY(%s::text[])))) AND "
@@ -77,10 +83,28 @@ class HumanInquiryWorker:
                             limit,
                         ),
                     ).fetchall()
-                for evidence, seed in rows:
+                for evidence, seed, action in rows:
                     # Validate installed source/proof separately from processing authority.
                     self.gate()
-                    if seed is None:
+                    if action == "media_source":
+                        service.ingest_report(principal, EvidenceId(evidence), runner=self.runner)
+                        try:
+                            review = service.review_source_group(principal, EvidenceId(evidence))
+                        except HumanReportNeedsContext:
+                            with service._connect() as c:
+                                c.execute(
+                                    "UPDATE semantic_runs.human_request_events SET processing_state='blocked',result=%s WHERE tenant_id=%s AND evidence_id=%s AND processing_state='pending'",
+                                    (
+                                        Jsonb(HumanProcessingHold().model_dump(mode="json")),
+                                        str(principal.tenant_id),
+                                        evidence,
+                                    ),
+                                )
+                            results.append({"evidence_id": evidence, "status": "blocked"})
+                            continue
+                        result_json = review.model_dump(mode="json")
+                        status = review.result.status
+                    elif seed is None:
                         if (
                             service._evidence.get(
                                 principal.tenant_id, EvidenceId(evidence), principal

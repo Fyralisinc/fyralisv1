@@ -1,0 +1,8 @@
+{
+  "requirement": "Every existing inquiry authorizer variant must publish a human media caption using the declared human-attribution contract. No action grant may leak into attribution.",
+  "executed_command": "PYTHONPATH=.:src .venv/bin/python -m pytest tests/capabilities/test_media_delivery.py::test_media_report_uses_real_team_composition_and_preserves_human_attribution[True] -q --tb=short",
+  "observed_before_patch": "Native media publish raised GoalDeclarationGrant ValidationError: roles and resource_object_ids extra_forbidden.",
+  "root_cause": "Existing CapabilityOperationGrant subclasses GoalDeclarationGrant; dumping the subtype into media context included operation-only fields.",
+  "correction": "Producer constructs the narrow typed GoalDeclarationGrant from actor and required compartments. Native team-report regression now covers both existing authorizer variants.",
+  "proof": "native-proof.json media_loop"
+}

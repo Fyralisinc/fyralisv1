@@ -107,10 +107,15 @@ def test_anonymous_parallel_reports_cannot_guess_another_calls_coverage():
     assert budget.snapshot()["unknown_input_calls"] == 2
 
 
-@pytest.mark.parametrize("identity", [
-    {"physical_call_ordinal": 999}, {"ordinal": 0}, {"physical_call_ordinal": True},
-    {"call_id": "foreign-completion"},
-])
+@pytest.mark.parametrize(
+    "identity",
+    [
+        {"physical_call_ordinal": 999},
+        {"ordinal": 0},
+        {"physical_call_ordinal": True},
+        {"call_id": "foreign-completion"},
+    ],
+)
 def test_explicit_unknown_identity_cannot_settle_the_only_pending_call(identity):
     budget = ConversationBudget(calls=2, input_bytes=100, input_tokens=100)
     ordinal = budget.begin_call("prompt", b"{}", input_token_reservation=20)
@@ -131,8 +136,14 @@ def test_historical_anonymous_and_transport_start_bound_reports_remain_valid():
     budget.finish_call(first)
     budget.begin_call("sequential transport", b"{}")
     budget.observe({"event": "process_started", "call_id": "known-transport"})
-    budget.observe({"event": "cli_event", "call_id": "known-transport",
-                    "cli_event": "turn.completed", "usage": {"input_tokens": 8}})
+    budget.observe(
+        {
+            "event": "cli_event",
+            "call_id": "known-transport",
+            "cli_event": "turn.completed",
+            "usage": {"input_tokens": 8},
+        }
+    )
     budget.observe({"event": "process_completed", "call_id": "known-transport"})
     assert budget.snapshot()["reported_input_calls"] == 2
     assert budget.snapshot()["input_tokens"] == 8
@@ -205,11 +216,17 @@ def test_reported_token_overrun_aborts_local_transport_and_preserves_charge(tmp_
         events.append(event)
         budget.observe(event)
 
-    code = "print('{\"type\":\"turn.completed\",\"usage\":{\"input_tokens\":55}}', flush=True)"
+    code = 'print(\'{"type":"turn.completed","usage":{"input_tokens":55}}\', flush=True)'
     with pytest.raises(ConversationAllowanceExceeded) as hold:
-        _run_process((sys.executable, "-c", code), "bounded prompt", tmp_path, 3,
-                     diagnostic_sink=observe, interaction_sink=interactions.append,
-                     abort=budget.check_observed_input_bytes)
+        _run_process(
+            (sys.executable, "-c", code),
+            "bounded prompt",
+            tmp_path,
+            3,
+            diagnostic_sink=observe,
+            interaction_sink=interactions.append,
+            abort=budget.check_observed_input_bytes,
+        )
     budget.finish_call(ordinal)
     assert hold.value.error_code == "conversation_input_tokens_exhausted"
     assert events[-1]["event"] == "process_interrupted"
@@ -227,4 +244,18 @@ def test_invalid_reservation_cannot_lower_or_corrupt_the_allowance(reservation):
     before = budget.snapshot()
     with pytest.raises(ValueError, match="nonnegative integer"):
         budget.begin_call("prompt", b"{}", input_token_reservation=reservation)
+    assert budget.snapshot() == before
+
+
+def test_media_bytes_share_the_existing_contact_allowance_and_old_ledgers_default_zero():
+    budget = ConversationBudget(calls=2, input_bytes=20, input_tokens=100)
+    assert ConversationUsage().media_input_bytes == 0
+    ordinal = budget.begin_call("read", b"{}", media_input_bytes=10)
+    assert budget.snapshot()["media_input_bytes"] == 10
+    budget.observe(
+        {"event": "provider_completed", "ordinal": ordinal, "usage": {"input_tokens": 1}}
+    )
+    before = budget.snapshot()
+    with pytest.raises(ConversationAllowanceExceeded):
+        budget.begin_call("read", b"{}", media_input_bytes=10)
     assert budget.snapshot() == before

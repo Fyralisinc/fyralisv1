@@ -1,6 +1,6 @@
 # Fyralis signal types
 
-Catalog-Version: `signal-types-v15`
+Catalog-Version: `signal-types-v16`
 
 Each definition describes the exact native content projection admitted as Evidence. It is
 interpretation context, not Evidence, State basis or a source-wide trust score.
@@ -532,3 +532,14 @@ Epistemic-Ceiling: `attributed_report`
 An authenticated person's exact answer or correction to an issued company inquiry. Preserve the
 speaker, question, event scope and uncertainty. It is an attributed source claim, not independent
 verification, a causal rule, an instruction to execute work or revised company intent.
+
+## `media.derived_source.reading`
+
+Epistemic-Ceiling: `attributed_report`
+
+A fallible machine reading of a captured recording, image or PDF, with original revision,
+coverage and source position. It is not verbatim human-authored text or an independent witness.
+Transcription confidence does not certify names, numbers, negation, speaker identity or event
+scope. Uploader, channel and work context do not locate an incident. Printed bills do not prove
+receipt, payment or approval. Inspect the original or seek targeted clarification when a
+consequential claim depends on ambiguous speech or pixels; never silently repair it from context.

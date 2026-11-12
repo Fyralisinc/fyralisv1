@@ -86,8 +86,14 @@ def inline_toml(value: object) -> str:
 
 
 class CodexMediaTransport:
-    def __init__(self, config: CodexCliConfig | None = None) -> None:
+    def __init__(
+        self,
+        config: CodexCliConfig | None = None,
+        *,
+        before_model_turn: Callable[[], None] | None = None,
+    ) -> None:
         self.config = config or CodexCliConfig()
+        self.before_model_turn = before_model_turn
 
     def read(
         self,
@@ -265,6 +271,8 @@ class CodexMediaTransport:
                 for event in pending:
                     observe(event)
                 pending.clear()
+                if self.before_model_turn is not None:
+                    self.before_model_turn()
                 turn = request(
                     3,
                     "turn/start",

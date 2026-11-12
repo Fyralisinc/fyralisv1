@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from typing import Any
 
 from fyralis.app.evidence_coordinator import (
     AuthorityObserver,
@@ -38,8 +39,24 @@ def slack_v3_ingestion_capability(
     descriptor_loader: SlackDescriptorLoader,
     coordinator: IngestionCoordinator,
     authority_observer: AuthorityObserver | None = None,
+    media_objects: Any = None,
 ) -> IngestionSourceCapabilityV1:
     """Build the sole current Slack raw-to-Evidence capability row."""
+
+    from pathlib import Path
+    import os
+    from fyralis.connectors import LocalRawObjectStore
+    from fyralis.evidence import EvidenceLedger
+    from fyralis.app.slack_media import SlackMediaCapture
+
+    media = SlackMediaCapture(
+        authority_store._connect,
+        media_objects
+        if media_objects is not None
+        else LocalRawObjectStore(
+            Path(os.environ.get("FYRALIS_MEDIA_ROOT", "~/.local/share/fyralis/media"))
+        ),
+    )
 
     def load_installation(
         assertion: AuthorityAssertionV1,
@@ -61,12 +78,12 @@ def slack_v3_ingestion_capability(
                 source_type="slack",
             )
         )
-        return normalize_slack_raw_v3(
-            message,
-            raw_page,
-            delivery,
-            authority=authority,
+        outputs = normalize_slack_raw_v3(message, raw_page, delivery, authority=authority)
+        EvidenceLedger(authority_store._connect).register_source(
+            descriptor_loader(trusted_slack_authority_v1(authority))
         )
+        media.observe(message, raw_page, authority)
+        return outputs
 
     def descriptor(authority: TrustedAuthorityV1) -> SourceDescriptor:
         if not isinstance(authority, TrustedSlackAuthorityV1):

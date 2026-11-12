@@ -1,3 +1,5 @@
+from fyralis.connectors.runtime.local_objects import LocalRawObjectStore
+from fyralis.connectors.slack.governed import SlackGovernedAcquisitionConfigV1
 from fyralis.connectors.api import SourceConnector
 from fyralis.connectors.ashby import (
     AshbyAcquiredPageV1,
@@ -723,6 +725,9 @@ from fyralis.connectors.telegram_media import (
 )
 
 __all__ = [
+    "LocalRawObjectStore",
+    "SlackGovernedAcquisitionConfigV1",
+
     "DISCORD_API_BASE",
     "GMAIL_READONLY_SCOPE",
     "GOOGLE_CALENDAR_ACLS_READONLY_SCOPE",

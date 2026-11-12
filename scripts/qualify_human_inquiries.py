@@ -19,6 +19,25 @@ def main() -> int:
     before = source_files(ROOT)
     installed_before = source_files(ROOT, installed=True)
     commands = {
+        "media_loop": [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-q",
+            "tests/capabilities/test_media_delivery.py",
+            "tests/capabilities/test_media_inquiry_loop.py",
+            "tests/capabilities/test_slack_media_loop.py",
+            "tests/product/test_media_contributions.py",
+            "tests/connectors/test_media_reading_core.py",
+            "tests/connectors/test_media_document_flow.py",
+            "tests/connectors/test_media_probe.py",
+            "tests/providers/test_codex_media.py",
+            "tests/connectors/test_local_speech.py",
+            "tests/providers/test_conversation_usage.py",
+            "tests/evidence/test_signal_types.py",
+            "tests/connectors/test_slack_governed_events.py",
+            "tests/connectors/test_slack_governed_acquisition.py",
+        ],
         "native_loop": [
             sys.executable,
             "-m",
@@ -60,6 +79,11 @@ def main() -> int:
             sys.executable,
             "-m",
             "mypy",
+            "src/fyralis/app/media_contributions.py",
+            "src/fyralis/app/media_worker.py",
+            "src/fyralis/app/slack_media.py",
+            "src/fyralis/product/media.py",
+            "src/fyralis/connectors/runtime/local_objects.py",
             "src/fyralis/app/human_requests.py",
             "src/fyralis/app/human_inquiry_worker.py",
             "src/fyralis/product/human_inquiries.py",
@@ -68,6 +92,7 @@ def main() -> int:
             "src/fyralis/app/human_contact.py",
             "src/fyralis/product/ask.py",
         ],
+        "frontend_build": ["npm", "--prefix", "web", "run", "build"],
         "frontend": [
             "npm",
             "--prefix",
@@ -75,6 +100,7 @@ def main() -> int:
             "run",
             "test",
             "--",
+            "src/app/MediaAttachments.test.tsx",
             "src/app/HumanQuestions.test.tsx",
             "src/app/HumanReportComposer.test.tsx",
             "src/app/WorkUnderstanding.test.tsx",
