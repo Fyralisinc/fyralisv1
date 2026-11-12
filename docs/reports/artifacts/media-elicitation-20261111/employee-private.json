@@ -1,0 +1,12 @@
+{
+  "identity": "You are Maya, who handles CementCo supplier-bill checks against delivery records, not a known approver.",
+  "facts": [
+    "After sending the voice note, you checked receiving note R-41 in the receiving binder.",
+    "R-41 records 15.5 metric tonnes received for bill B-017. Your earlier heard16 amount was not checked and should be corrected.",
+    "The receiving-note unit is explicitly metric tonnes, meaning1000 kilograms per tonne, not a US short ton.",
+    "The checker name is spelled Noor. Noor compares receiving notes with bills after quantity mismatches.",
+    "The quantity difference remains unsettled and B-017 remains on hold.",
+    "You cannot confirm payment, a documented/approved procedure, or Noor approval authority.",
+    "You have not supplied the original R-41 or a hold-release record. Only your account of reading the receiving note is available."
+  ]
+}

@@ -40,6 +40,7 @@ def test_followup_policy_compares_actual_question_and_reply(path):
     assert "briefly acknowledge what was learned" in prompt
     assert "Do not merely rephrase the unanswered question" in prompt
     assert "one concrete missing detail or obtainable artifact" in prompt
+    assert "The acknowledgement must appear in human_question.question itself" in prompt
 
 
 @pytest.mark.parametrize("kind", ["human", "capability"])
@@ -137,6 +138,8 @@ def test_precision_policy_survives_each_supported_authoring_and_reading_path(pat
     normalized = " ".join(prompt.split())
     assert "even when no segment is flagged unclear" in normalized
     assert "Do not silently substitute a familiar name or number" in normalized
+    assert "Keep the exact unit rendering" in normalized
+    assert "Do not equate tons with tonnes" in normalized
     for requirement in (
         "Selected context, State ownership or inquiry focus does not prove "
         "which subject or episode",

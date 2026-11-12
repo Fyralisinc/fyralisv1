@@ -1,5 +1,18 @@
 # Current implementation context
 
+## Current position — 2026-11-11 — Raw-source handoffs repaired; live inquiry proof held
+
+Shared prompts preserve ambiguous units and require acknowledgement inside the human question.
+Raw-source proof removes direct State seeding; its earlier pending-source warning was truthful.
+A native regression repaired inherited media membership on a later text reply. The live raw-media
+trial then created correct person/bill State and preserved 16 tons versus 17 tonnes, but exposed a
+company-only anchor lookup before inquiry creation. That selector is now repaired and qualified
+through company/person-owned full native loops plus a read-only check of the actual held data.
+Fresh eight-part native and 375-check Learning gates pass. Actual live study: 4 settled contacts /
+707,173 input tokens / 216.50 seconds; ledger closed, one owned DB retained for missing proof.
+No live question, simulated employee, final Ask or cold replay ran. Fresh spending authority is
+needed to finish; prior company data and pauses stay untouched. [Changes, actual evidence and limits](../reports/media-elicitation-20261111.md).
+
 ## Current position — 2026-11-11 — Media correction, cited Ask and cold replay pass
 
 Targeted review now carries the exact answered question through ordinary/capability/media replies

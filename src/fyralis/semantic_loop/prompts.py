@@ -15,11 +15,11 @@ from fyralis.semantic_loop.types import (
     merge_context_evidence,
 )
 
-PROMPT_VERSION = "semantic-state-backed-answering-v87-media-clarification"
+PROMPT_VERSION = "semantic-state-backed-answering-v88-unit-precision"
 PROTOCOL_VERSION = "capability-calls-v38"
-STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v125-media-clarification"
+STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v126-unit-precision"
 STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v55"
-INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v147-media-clarification"
+INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v148-unit-precision"
 INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v56"
 
 
@@ -48,6 +48,10 @@ change the answer or next decision, use the original or one targeted human clari
 preserve the useful account without burdening the person with a transcript approval exercise.
 An explicit correction updates the affected current claim and next evidence need while preserving
 unrelated supported facts and the original reading as history.
+Keep the exact unit rendering with its quantity, including uncertainty. Do not equate tons with
+tonnes, infer a metric or short ton, or convert units from a nearby bill or company convention.
+When a consequential comparison depends on that distinction, say the units are unconfirmed and
+ask for the original quantity and unit together. A later explicit unit confirmation can settle it.
 """
 
 

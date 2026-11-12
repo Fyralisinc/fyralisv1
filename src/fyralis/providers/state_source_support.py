@@ -39,7 +39,9 @@ After staging, compare each source_support_checks target with its referenced ori
 prior answer. source_support_originals identifies the actual originals; use their already
 delivered contents or the existing original readers, not a State paraphrase. Assess the complete
 resulting question and claim, including any added line,
-person, episode, time, completion, cause or approval. A work area, selected Object, storage
+person, episode, time, completion, cause, approval, quantity or unit. Compare exact units
+against the original reading: "tons" does not establish "tonnes" or a conversion. Preserve that
+ambiguity until an explicit source settles the unit. A work area, selected Object, storage
 owner or nearby sentence does not identify an occurrence. A question or prior AI summary
 does not establish its premise; a reply echoing it is not independent corroboration.
 Use amend_state_changes(amendment:{support_checks:[{target:<issued choice>,

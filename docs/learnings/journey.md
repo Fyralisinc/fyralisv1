@@ -1,5 +1,18 @@
 # Implementation journey
 
+## Current position — 2026-11-11 — Raw-source handoffs repaired; live inquiry proof held
+
+Shared prompts preserve ambiguous units and require acknowledgement inside the human question.
+Raw-source proof removes direct State seeding; its earlier pending-source warning was truthful.
+A native regression repaired inherited media membership on a later text reply. The live raw-media
+trial then created correct person/bill State and preserved 16 tons versus 17 tonnes, but exposed a
+company-only anchor lookup before inquiry creation. That selector is now repaired and qualified
+through company/person-owned full native loops plus a read-only check of the actual held data.
+Fresh eight-part native and 375-check Learning gates pass. Actual live study: 4 settled contacts /
+707,173 input tokens / 216.50 seconds; ledger closed, one owned DB retained for missing proof.
+No live question, simulated employee, final Ask or cold replay ran. Fresh spending authority is
+needed to finish; prior company data and pauses stay untouched. [Changes, actual evidence and limits](../reports/media-elicitation-20261111.md).
+
 ## Current position — 2026-11-11 — Media correction, cited Ask and cold replay pass
 
 Targeted review now carries the exact answered question through ordinary/capability/media replies
@@ -30586,3 +30599,16 @@ recovery in eight settled contacts. Better questions and useful company knowledg
 explicit acknowledgement, unit precision, exhaustive coverage and actual elicitation remain limited.
 Closed ledger, raw/native receipts and exact owned-DB retirement are preserved. No company pause,
 source data, actual Slack/phone or deployment changed. [Requirement, paths, proof and remaining gaps](../reports/media-bill-followup-20261111.md).
+
+
+## 2026-11-11 — Repair raw-source report continuation; retain partial live proof
+
+Reused exact source groups/current State readers rather than requiring company-owned State or
+retaining an old media group in a new text answer. Strengthened unit/source assessment and visible
+question acknowledgement. Removed direct State seeding and fixed employee replies from the active
+study. Complete native company/person workflows and exact saved-failure correction pass; final
+source-bound gates pass. Four real CLI contacts establish useful raw-source State and preserved
+unit uncertainty, then hit the now-repaired report-owner selector. Ledger closed, owned live DB
+retained; employee/inquiry/final-answer/cold live proof is unfinished and requires fresh authority.
+No paid continuation, company DB copy, human-pause change, actual Slack/phone or deploy occurred.
+[Requirement, lifecycle, failures, proof and remaining work](../reports/media-elicitation-20261111.md).

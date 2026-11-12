@@ -1,0 +1,2 @@
+Current Makefile pytest targets and focused implementation/assertion mappings exist.
+This static check does not execute those tests or prove semantic/performance parity.

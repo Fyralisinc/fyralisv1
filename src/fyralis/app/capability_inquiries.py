@@ -431,8 +431,20 @@ class HumanInquiryService:
             snapshot = self._retrieval.freeze_snapshot(
                 principal.tenant_id, principal, self._review_run_id(principal, command)
             )
+            identifiers = self.contribution_evidence_ids(principal, evidence_id)
+            source_owners: tuple[ObjectId, ...] = ()
+            if not subjects:
+                # State belongs to the subject of each claim, not necessarily the reporting
+                # company. Reuse only owners actually supported by this captured contribution.
+                with self._connect() as c:
+                    source_owners = tuple(ObjectId(r[0]) for r in c.execute(
+                        "SELECT DISTINCT object_id FROM semantic_runs.object_local_state_entry_versions "
+                        "WHERE tenant_id=%s AND formation_mode='observed' "
+                        "AND basis_evidence_ids && %s::text[] ORDER BY object_id LIMIT 7",
+                        (str(principal.tenant_id), list(identifiers)),
+                    ).fetchall())
             states = self._loop._object_states.load(
-                principal.tenant_id, principal, snapshot, tuple(dict.fromkeys((*subjects, owner)))
+                principal.tenant_id, principal, snapshot, tuple(dict.fromkeys((*subjects, *source_owners, owner)))
             )
             entries = [
                 e
@@ -444,11 +456,11 @@ class HumanInquiryService:
                     not subjects
                     or t.object_id in subjects
                     or set(subjects).intersection(e.grounded_object_ids)
-                    or evidence_id in e.basis_evidence_ids
+                    or set(identifiers).intersection(e.basis_evidence_ids)
                 )
             ]
             entries.sort(
-                key=lambda e: (evidence_id not in e.basis_evidence_ids, e.entry_version_id)
+                key=lambda e: (not set(identifiers).intersection(e.basis_evidence_ids), e.entry_version_id)
             )
             anchors = tuple(sorted({e.entry_version_id for e in entries[:64]}))
             if not anchors:
@@ -465,14 +477,19 @@ class HumanInquiryService:
                     "or identify a useful direction."
                 ),
                 source_entry_version_ids=anchors,
-                focus_object_ids=tuple(sorted(subjects or (owner,))),
+                focus_object_ids=tuple(sorted(subjects or {
+                    owner, *(t.object_id for t in states.targets if t.current is not None and any(
+                        e.formation_mode == "observed" and set(identifiers).intersection(e.basis_evidence_ids)
+                        for e in t.current.active_entries
+                    )),
+                })),
                 resume_investigation_id=self._open_report_inquiry(
                     principal, attrs.get("investigation_id")
                 ),
                 answer_evidence_id=evidence_id,
-                answer_evidence_ids=self.contribution_evidence_ids(principal, evidence_id)
+                answer_evidence_ids=identifiers
                 if str(evidence.candidate.source_instance_id) == "fyralis:human-media:v1"
-                or len(self.contribution_evidence_ids(principal, evidence_id)) > 1
+                or len(identifiers) > 1
                 else (),
             )
         return self.review(principal, need, command)
@@ -1310,7 +1327,7 @@ class HumanInquiryService:
                         }
                         if str(evidence.candidate.source_instance_id) == "fyralis:human-media:v1"
                         or len(self.contribution_evidence_ids(principal, evidence_id)) > 1
-                        else {}
+                        else {"answer_evidence_ids": ()}
                     ),
                 }
             )

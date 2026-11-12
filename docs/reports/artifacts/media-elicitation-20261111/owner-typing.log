@@ -1,0 +1,2 @@
+src/fyralis/app/capability_inquiries.py:440: error: Incompatible types in assignment (expression has type "tuple[ObjectId, ...]", variable has type "tuple[()]")  [assignment]
+Found 1 error in 1 file (checked 1 source file)

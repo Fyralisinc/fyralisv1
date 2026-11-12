@@ -15310,3 +15310,28 @@ clarification/correction for consequential speech ambiguity, including confident
 Prompt versions advance; completed prior native author receipts remain intentional authorized
 historical readers, while unfinished work stays held. No schema migration, worker or UI is added.
 [Implementation and qualification](../reports/media-bill-followup-20261111.md).
+
+
+## 2026-11-11 — Each reply owns its source group; source-only proof keeps coverage truthful
+
+A new singleton text answer must clear a previous multi-part media group's IDs when deriving its
+typed targeted review need. Earlier sources remain prior State/support, not the new answer packet.
+Keep grouped media membership exact and preserve already-frozen replay needs. The raw-source
+regression exposed this before paid dispatch; same saved-reply recovery and cold reading prove the
+positive repair. The old qualification warning came from a manually seeded State helper's pending
+Evidence route, so retain the coverage guard and retire that active proof shortcut. New qualification
+starts with raw originals and gives the simulated employee only the actual question plus sealed
+private facts. No new runtime store, worker, schema or permission is needed.
+[Requirement, affected lifecycle and proof](../reports/media-elicitation-20261111.md).
+
+
+### 2026-11-11 — Discover report anchors by exact source support, preserve company scope
+
+The live intake correctly placed State under Maya and the bill, exposing a company-owner-only
+report anchor lookup that the authored company-owner fixture had hidden. When no subject is
+explicitly selected, load up to seven current source-supported owners alongside the reporting
+company, using existing authorized State reads; preserve company context in the eight-object
+focus contract. Explicit subject selection keeps its current narrow path. This locates relevant
+knowledge without rewriting its owner or granting actions. Qualification preserves the closed live
+ledger and retained failed copy; code repair does not authorize more model contacts.
+[Actual failure and executed repair](../reports/media-elicitation-20261111.md).

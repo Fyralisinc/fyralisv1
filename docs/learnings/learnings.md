@@ -13985,3 +13985,18 @@ follow-up can also omit its requested acknowledgement. Keep those verdicts separ
 correction/cited-answer/cold loop and disclosed incomplete corpus coverage. Freeze the complete
 proof runner, including failure-copy retention, before long source-bound gates; closed allowances
 do not make failed proof complete. [Actual evidence and limits](../reports/media-bill-followup-20261111.md).
+
+
+## 2026-11-11 — A media-to-person loop needs source ownership, not fixture ownership
+
+A frozen review need can carry a prior media group into a new singleton answer unless membership
+is explicitly replaced/cleared. Then correct typed validation blocks continuation. Reset only the
+current answer group, preserve prior State/support, and prove the same saved reply can finish.
+A second real failure showed that authored fixtures forcing company-owned State hid report
+discovery's company-only lookup. Real authors correctly store role facts under people and document
+facts under a bill. Discover anchors from the exact contribution's support, retain reporting scope,
+and test both owner shapes. Manually writing State also leaves an unpublished Evidence route, so
+its coverage warning is truthful; use native intake rather than suppressing it. Unit-prompt success
+at intake does not qualify unexecuted inquiry, employee-response or final-answer stages. Preserve
+closed ledgers and unfinished copies; passing refreshed source gates does not grant another call.
+[Native and actual bounded evidence](../reports/media-elicitation-20261111.md).

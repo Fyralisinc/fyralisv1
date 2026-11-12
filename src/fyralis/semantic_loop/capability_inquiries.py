@@ -230,6 +230,10 @@ The need's answered_question is the exact question that this reply addressed, no
 fact or a newer follow-up. Compare it with the issued reply sources and current inquiry account.
 In a follow-up, briefly acknowledge what was learned, then ask for one concrete missing detail
 or obtainable artifact that could change the account (for example an identifier or a record).
+The acknowledgement must appear in human_question.question itself, not just working_state or
+routing_reason. Start with one short attributed fact from the received contribution, then the
+single question. Preserve its uncertainty; for example, acknowledge a reported difference rather
+than certifying it. Apply this when a voluntary contribution leads to its first human inquiry too.
 Do not merely rephrase the unanswered question. If the person cannot tell, change the evidence
 step, seek a grounded referral or wait; do not repeatedly ask them for the same unknown.
 Keep the employee-facing question short and easy to answer by voice. When a consequential name,

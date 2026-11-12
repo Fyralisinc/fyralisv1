@@ -2783,7 +2783,7 @@
           "fixture_files": [
             {
               "path": "tests/semantic_loop/test_runtime_loop.py",
-              "sha256": "248d66c7c291b609a2261e0352e68f29ed478fad8c409d87f6b6a333b3991636"
+              "sha256": "cc4af64e129a5c4fc1f8d2e6d854f4ce0817aa4e6053ad9a81044e2dd245ae94"
             }
           ]
         },
@@ -5007,7 +5007,7 @@
             "maya.object_id in outcome.goal_receipt.versions[0].contextual_object_ids",
             "outcome.object_state_receipt.updates[0].object_id == project.object_id",
             "saved['request']['contract'] == 'shared-identity-batch-v35-single-admission'",
-            "saved['request']['native_author_contract'] == 'native-subject-state-v8-media-clarification'",
+            "saved['request']['native_author_contract'] == 'native-subject-state-v9-unit-precision'",
             "'core_goal_participation_contract' not in saved['request']",
             "'core_participation_review' not in saved['recovery']['state_draft']",
             "replay.acknowledged and replay.replayed",
@@ -5019,7 +5019,7 @@
           "raises": [
             "pytest.raises(RuntimeError, match='publication interruption')"
           ],
-          "body_sha256": "32e05d12803f10b43dae23a28a2e1701a5fb741bef5327188ed392d284dee1c9",
+          "body_sha256": "3015eae4fb8e81ee2131b01951141890ea0b6e1acb5d097341f843a8f7549395",
           "setup": [
             {
               "path": "tests/app/test_author_only_assimilation.py",
@@ -5903,7 +5903,7 @@
             "maya.object_id in outcome.goal_receipt.versions[0].contextual_object_ids",
             "outcome.object_state_receipt.updates[0].object_id == project.object_id",
             "saved['request']['contract'] == 'shared-identity-batch-v35-single-admission'",
-            "saved['request']['native_author_contract'] == 'native-subject-state-v8-media-clarification'",
+            "saved['request']['native_author_contract'] == 'native-subject-state-v9-unit-precision'",
             "'core_goal_participation_contract' not in saved['request']",
             "'core_participation_review' not in saved['recovery']['state_draft']",
             "replay.acknowledged and replay.replayed",
@@ -5915,7 +5915,7 @@
           "raises": [
             "pytest.raises(RuntimeError, match='publication interruption')"
           ],
-          "body_sha256": "32e05d12803f10b43dae23a28a2e1701a5fb741bef5327188ed392d284dee1c9",
+          "body_sha256": "3015eae4fb8e81ee2131b01951141890ea0b6e1acb5d097341f843a8f7549395",
           "setup": [
             {
               "path": "tests/app/test_author_only_assimilation.py",
@@ -6173,7 +6173,7 @@
         {
           "target": "tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay",
           "gate": "test-assimilation-single-admission",
-          "body_sha256": "32e05d12803f10b43dae23a28a2e1701a5fb741bef5327188ed392d284dee1c9",
+          "body_sha256": "3015eae4fb8e81ee2131b01951141890ea0b6e1acb5d097341f843a8f7549395",
           "assertions": [
             "model.contacts == 1",
             "len(admissions) == 1",
@@ -6183,7 +6183,7 @@
             "maya.object_id in outcome.goal_receipt.versions[0].contextual_object_ids",
             "outcome.object_state_receipt.updates[0].object_id == project.object_id",
             "saved['request']['contract'] == 'shared-identity-batch-v35-single-admission'",
-            "saved['request']['native_author_contract'] == 'native-subject-state-v8-media-clarification'",
+            "saved['request']['native_author_contract'] == 'native-subject-state-v9-unit-precision'",
             "'core_goal_participation_contract' not in saved['request']",
             "'core_participation_review' not in saved['recovery']['state_draft']",
             "replay.acknowledged and replay.replayed",
@@ -12565,7 +12565,7 @@
         {
           "target": "tests/app/test_host_owned_author_version.py::test_previous_v35_native_v4_replays_complete_but_preserves_pending_old_wire",
           "gate": "test-host-owned-model-interfaces",
-          "body_sha256": "fa17d72d017f5ba9b30ce65f5ad26b2bdefdb25f173347b809f4e57417781fdd",
+          "body_sha256": "a04acf50e2ef9a165e37d8eb10aacacaeb134c998a29bb756b8fea9acaf87b4d",
           "assertions": [
             "calls == []",
             "_unchanged_rows(connection_factory) == before",
@@ -12581,16 +12581,16 @@
           "fixture_files": [
             {
               "path": "tests/app/test_host_owned_author_version.py",
-              "sha256": "b7abcada7082f52c2b253c0746f96a2b5a6d7a4fe5ad2bbec4753a91bb0c3cd2"
+              "sha256": "c0f5f979fb53623c35dcb7953dfaa6582137853974cf193c598f34da16437fae"
             }
           ]
         },
         {
           "target": "tests/app/test_host_owned_author_version.py::test_current_author_policy_names_the_host_owned_wire_boundary",
           "gate": "test-host-owned-model-interfaces",
-          "body_sha256": "87d6b8fba027c36b71c4eb0f8dc8d528b5dc9436a0eaf94532c8f6109ef42f69",
+          "body_sha256": "e8f38369c418b64012eb866e1cd9cd03bbd495333a45cb03c0af00d69ba75a53",
           "assertions": [
-            "VERSION == 'native-subject-state-v8-media-clarification'",
+            "VERSION == 'native-subject-state-v9-unit-precision'",
             "'retains unchanged draft siblings' in SEMANTIC_POLICY",
             "'Do not reconstruct sibling lists' in SEMANTIC_POLICY",
             "'draft digests' in SEMANTIC_POLICY"
@@ -12598,7 +12598,7 @@
           "fixture_files": [
             {
               "path": "tests/app/test_host_owned_author_version.py",
-              "sha256": "b7abcada7082f52c2b253c0746f96a2b5a6d7a4fe5ad2bbec4753a91bb0c3cd2"
+              "sha256": "c0f5f979fb53623c35dcb7953dfaa6582137853974cf193c598f34da16437fae"
             }
           ]
         },
@@ -12965,7 +12965,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -12990,7 +12990,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/prompts.py",
-              "sha256": "07029de1d193b49357aa700dfb7a6947595cb3e234fd80af246cc949ded33e2e",
+              "sha256": "89f5ff85b70dae1c55276d16f2dc53042db716d76a5f3e5266ec6ef5e0bd8e14",
               "review": "artifacts/pilot-final-check-20261102/preservation-review.json"
             },
             {
@@ -13000,7 +13000,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -17690,7 +17690,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -17869,7 +17869,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -17978,7 +17978,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -18089,7 +18089,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -18202,7 +18202,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -18341,7 +18341,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -18484,7 +18484,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -18608,7 +18608,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -18723,7 +18723,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -18832,7 +18832,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -18938,7 +18938,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -19048,7 +19048,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -19156,7 +19156,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -19267,7 +19267,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -19376,7 +19376,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -19485,7 +19485,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -19605,7 +19605,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -19714,7 +19714,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -19857,7 +19857,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -19992,7 +19992,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -20101,7 +20101,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -20213,7 +20213,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -20322,7 +20322,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -20440,7 +20440,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -20555,7 +20555,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -20669,7 +20669,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -20976,17 +20976,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -21260,17 +21260,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -21539,17 +21539,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -21823,17 +21823,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -22117,17 +22117,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -22401,17 +22401,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -22685,17 +22685,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -22965,17 +22965,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -23245,17 +23245,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -23547,17 +23547,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -23843,17 +23843,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -24128,17 +24128,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -24408,17 +24408,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -24687,17 +24687,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -24983,17 +24983,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -25262,17 +25262,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -25545,17 +25545,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -25837,17 +25837,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -26120,17 +26120,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -26410,17 +26410,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -26700,17 +26700,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -26989,17 +26989,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -27275,17 +27275,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -27555,17 +27555,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -27835,17 +27835,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -28127,17 +28127,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -28409,17 +28409,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -28686,17 +28686,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -28988,17 +28988,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -29277,17 +29277,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -29564,17 +29564,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -29853,17 +29853,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -30136,17 +30136,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -30417,17 +30417,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -30697,17 +30697,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -31008,17 +31008,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -31292,17 +31292,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -31585,17 +31585,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -31865,17 +31865,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -32148,17 +32148,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -32429,17 +32429,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -32723,17 +32723,17 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
               "path": "src/fyralis/semantic_loop/capability_inquiries.py",
-              "sha256": "89f72e7d18e1237c3578d8fbd101533d322d4a7a26bf74a2baa321ab66cf2d28",
+              "sha256": "05f089e303da26042d84fc7ad434c7b46b783eeee2eca764ebe11370f8426f8e",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/app/capability_inquiries.py",
-              "sha256": "3ee2ad7f1e509d97dc22d9e18b8edff9f036463f3555ed3fd80c0f41229a33fd",
+              "sha256": "09ca28e5d48c5e7b3714c4715e727fd44e46e213189f609cc7c715f37f4d6b5d",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -34432,7 +34432,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -34537,7 +34537,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -34643,7 +34643,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -34746,7 +34746,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -34851,7 +34851,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -34954,7 +34954,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -35061,7 +35061,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -35166,7 +35166,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -35274,7 +35274,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -35422,7 +35422,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -37292,7 +37292,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
-              "sha256": "bf204fbabc027ae34f69d52677e42a13fdb1981eb599cdbc44585586343fa03d",
+              "sha256": "154f0b855157a23a49c9dda11105207db1fc5eb7d3dc1681f346fa7c02a0513c",
               "review": "artifacts/goal-flow-core-repair-20261102/preservation-review.json"
             },
             {
@@ -37357,7 +37357,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
-              "sha256": "bf204fbabc027ae34f69d52677e42a13fdb1981eb599cdbc44585586343fa03d",
+              "sha256": "154f0b855157a23a49c9dda11105207db1fc5eb7d3dc1681f346fa7c02a0513c",
               "review": "artifacts/goal-flow-core-repair-20261102/preservation-review.json"
             },
             {
@@ -37423,7 +37423,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
-              "sha256": "bf204fbabc027ae34f69d52677e42a13fdb1981eb599cdbc44585586343fa03d",
+              "sha256": "154f0b855157a23a49c9dda11105207db1fc5eb7d3dc1681f346fa7c02a0513c",
               "review": "artifacts/goal-flow-core-repair-20261102/preservation-review.json"
             },
             {
@@ -37485,7 +37485,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
-              "sha256": "bf204fbabc027ae34f69d52677e42a13fdb1981eb599cdbc44585586343fa03d",
+              "sha256": "154f0b855157a23a49c9dda11105207db1fc5eb7d3dc1681f346fa7c02a0513c",
               "review": "artifacts/goal-flow-core-repair-20261102/preservation-review.json"
             },
             {
@@ -39960,7 +39960,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
-              "sha256": "bf204fbabc027ae34f69d52677e42a13fdb1981eb599cdbc44585586343fa03d",
+              "sha256": "154f0b855157a23a49c9dda11105207db1fc5eb7d3dc1681f346fa7c02a0513c",
               "review": "artifacts/goal-flow-core-repair-20261102/preservation-review.json"
             },
             {
@@ -40054,7 +40054,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
-              "sha256": "bf204fbabc027ae34f69d52677e42a13fdb1981eb599cdbc44585586343fa03d",
+              "sha256": "154f0b855157a23a49c9dda11105207db1fc5eb7d3dc1681f346fa7c02a0513c",
               "review": "artifacts/goal-flow-core-repair-20261102/preservation-review.json"
             },
             {
@@ -40147,7 +40147,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
-              "sha256": "bf204fbabc027ae34f69d52677e42a13fdb1981eb599cdbc44585586343fa03d",
+              "sha256": "154f0b855157a23a49c9dda11105207db1fc5eb7d3dc1681f346fa7c02a0513c",
               "review": "artifacts/goal-flow-core-repair-20261102/preservation-review.json"
             },
             {
@@ -40241,7 +40241,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
-              "sha256": "bf204fbabc027ae34f69d52677e42a13fdb1981eb599cdbc44585586343fa03d",
+              "sha256": "154f0b855157a23a49c9dda11105207db1fc5eb7d3dc1681f346fa7c02a0513c",
               "review": "artifacts/goal-flow-core-repair-20261102/preservation-review.json"
             },
             {
@@ -40331,7 +40331,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
-              "sha256": "bf204fbabc027ae34f69d52677e42a13fdb1981eb599cdbc44585586343fa03d",
+              "sha256": "154f0b855157a23a49c9dda11105207db1fc5eb7d3dc1681f346fa7c02a0513c",
               "review": "artifacts/goal-flow-core-repair-20261102/preservation-review.json"
             },
             {
@@ -40422,7 +40422,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
-              "sha256": "bf204fbabc027ae34f69d52677e42a13fdb1981eb599cdbc44585586343fa03d",
+              "sha256": "154f0b855157a23a49c9dda11105207db1fc5eb7d3dc1681f346fa7c02a0513c",
               "review": "artifacts/goal-flow-core-repair-20261102/preservation-review.json"
             },
             {
@@ -40513,7 +40513,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
-              "sha256": "bf204fbabc027ae34f69d52677e42a13fdb1981eb599cdbc44585586343fa03d",
+              "sha256": "154f0b855157a23a49c9dda11105207db1fc5eb7d3dc1681f346fa7c02a0513c",
               "review": "artifacts/goal-flow-core-repair-20261102/preservation-review.json"
             },
             {
@@ -40602,7 +40602,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
-              "sha256": "bf204fbabc027ae34f69d52677e42a13fdb1981eb599cdbc44585586343fa03d",
+              "sha256": "154f0b855157a23a49c9dda11105207db1fc5eb7d3dc1681f346fa7c02a0513c",
               "review": "artifacts/goal-flow-core-repair-20261102/preservation-review.json"
             },
             {
@@ -40693,7 +40693,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
-              "sha256": "bf204fbabc027ae34f69d52677e42a13fdb1981eb599cdbc44585586343fa03d",
+              "sha256": "154f0b855157a23a49c9dda11105207db1fc5eb7d3dc1681f346fa7c02a0513c",
               "review": "artifacts/goal-flow-core-repair-20261102/preservation-review.json"
             },
             {
@@ -40785,7 +40785,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
-              "sha256": "bf204fbabc027ae34f69d52677e42a13fdb1981eb599cdbc44585586343fa03d",
+              "sha256": "154f0b855157a23a49c9dda11105207db1fc5eb7d3dc1681f346fa7c02a0513c",
               "review": "artifacts/goal-flow-core-repair-20261102/preservation-review.json"
             },
             {
@@ -40878,7 +40878,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
-              "sha256": "bf204fbabc027ae34f69d52677e42a13fdb1981eb599cdbc44585586343fa03d",
+              "sha256": "154f0b855157a23a49c9dda11105207db1fc5eb7d3dc1681f346fa7c02a0513c",
               "review": "artifacts/goal-flow-core-repair-20261102/preservation-review.json"
             },
             {
@@ -40976,7 +40976,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
-              "sha256": "bf204fbabc027ae34f69d52677e42a13fdb1981eb599cdbc44585586343fa03d",
+              "sha256": "154f0b855157a23a49c9dda11105207db1fc5eb7d3dc1681f346fa7c02a0513c",
               "review": "artifacts/goal-flow-core-repair-20261102/preservation-review.json"
             },
             {
@@ -41065,7 +41065,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
-              "sha256": "bf204fbabc027ae34f69d52677e42a13fdb1981eb599cdbc44585586343fa03d",
+              "sha256": "154f0b855157a23a49c9dda11105207db1fc5eb7d3dc1681f346fa7c02a0513c",
               "review": "artifacts/goal-flow-core-repair-20261102/preservation-review.json"
             },
             {
@@ -41155,7 +41155,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
-              "sha256": "bf204fbabc027ae34f69d52677e42a13fdb1981eb599cdbc44585586343fa03d",
+              "sha256": "154f0b855157a23a49c9dda11105207db1fc5eb7d3dc1681f346fa7c02a0513c",
               "review": "artifacts/goal-flow-core-repair-20261102/preservation-review.json"
             },
             {
@@ -41244,7 +41244,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
-              "sha256": "bf204fbabc027ae34f69d52677e42a13fdb1981eb599cdbc44585586343fa03d",
+              "sha256": "154f0b855157a23a49c9dda11105207db1fc5eb7d3dc1681f346fa7c02a0513c",
               "review": "artifacts/goal-flow-core-repair-20261102/preservation-review.json"
             },
             {
@@ -41338,7 +41338,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
-              "sha256": "bf204fbabc027ae34f69d52677e42a13fdb1981eb599cdbc44585586343fa03d",
+              "sha256": "154f0b855157a23a49c9dda11105207db1fc5eb7d3dc1681f346fa7c02a0513c",
               "review": "artifacts/goal-flow-core-repair-20261102/preservation-review.json"
             },
             {
@@ -41433,7 +41433,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
-              "sha256": "bf204fbabc027ae34f69d52677e42a13fdb1981eb599cdbc44585586343fa03d",
+              "sha256": "154f0b855157a23a49c9dda11105207db1fc5eb7d3dc1681f346fa7c02a0513c",
               "review": "artifacts/goal-flow-core-repair-20261102/preservation-review.json"
             },
             {
@@ -41526,7 +41526,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
-              "sha256": "bf204fbabc027ae34f69d52677e42a13fdb1981eb599cdbc44585586343fa03d",
+              "sha256": "154f0b855157a23a49c9dda11105207db1fc5eb7d3dc1681f346fa7c02a0513c",
               "review": "artifacts/goal-flow-core-repair-20261102/preservation-review.json"
             },
             {
@@ -41628,7 +41628,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
-              "sha256": "bf204fbabc027ae34f69d52677e42a13fdb1981eb599cdbc44585586343fa03d",
+              "sha256": "154f0b855157a23a49c9dda11105207db1fc5eb7d3dc1681f346fa7c02a0513c",
               "review": "artifacts/goal-flow-core-repair-20261102/preservation-review.json"
             },
             {
@@ -41728,7 +41728,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
-              "sha256": "bf204fbabc027ae34f69d52677e42a13fdb1981eb599cdbc44585586343fa03d",
+              "sha256": "154f0b855157a23a49c9dda11105207db1fc5eb7d3dc1681f346fa7c02a0513c",
               "review": "artifacts/goal-flow-core-repair-20261102/preservation-review.json"
             },
             {
@@ -41840,7 +41840,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
-              "sha256": "bf204fbabc027ae34f69d52677e42a13fdb1981eb599cdbc44585586343fa03d",
+              "sha256": "154f0b855157a23a49c9dda11105207db1fc5eb7d3dc1681f346fa7c02a0513c",
               "review": "artifacts/goal-flow-core-repair-20261102/preservation-review.json"
             },
             {
@@ -43062,7 +43062,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/prompts.py",
-              "sha256": "07029de1d193b49357aa700dfb7a6947595cb3e234fd80af246cc949ded33e2e",
+              "sha256": "89f5ff85b70dae1c55276d16f2dc53042db716d76a5f3e5266ec6ef5e0bd8e14",
               "review": "artifacts/pilot-final-check-20261102/preservation-review.json"
             },
             {
@@ -43143,7 +43143,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/prompts.py",
-              "sha256": "07029de1d193b49357aa700dfb7a6947595cb3e234fd80af246cc949ded33e2e",
+              "sha256": "89f5ff85b70dae1c55276d16f2dc53042db716d76a5f3e5266ec6ef5e0bd8e14",
               "review": "artifacts/pilot-final-check-20261102/preservation-review.json"
             },
             {
@@ -43222,7 +43222,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/prompts.py",
-              "sha256": "07029de1d193b49357aa700dfb7a6947595cb3e234fd80af246cc949ded33e2e",
+              "sha256": "89f5ff85b70dae1c55276d16f2dc53042db716d76a5f3e5266ec6ef5e0bd8e14",
               "review": "artifacts/pilot-final-check-20261102/preservation-review.json"
             },
             {
@@ -43322,7 +43322,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/prompts.py",
-              "sha256": "07029de1d193b49357aa700dfb7a6947595cb3e234fd80af246cc949ded33e2e",
+              "sha256": "89f5ff85b70dae1c55276d16f2dc53042db716d76a5f3e5266ec6ef5e0bd8e14",
               "review": "artifacts/pilot-final-check-20261102/preservation-review.json"
             },
             {
@@ -43374,7 +43374,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/prompts.py",
-              "sha256": "07029de1d193b49357aa700dfb7a6947595cb3e234fd80af246cc949ded33e2e",
+              "sha256": "89f5ff85b70dae1c55276d16f2dc53042db716d76a5f3e5266ec6ef5e0bd8e14",
               "review": "artifacts/pilot-final-check-20261102/preservation-review.json"
             },
             {
@@ -43826,7 +43826,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             }
           ],
@@ -43877,7 +43877,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             }
           ],
@@ -43930,7 +43930,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             }
           ],
@@ -43981,7 +43981,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             }
           ],
@@ -44033,7 +44033,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             }
           ],
@@ -44084,7 +44084,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             }
           ],
@@ -44133,7 +44133,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             }
           ],
@@ -44544,7 +44544,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -44633,7 +44633,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -44719,7 +44719,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -44802,7 +44802,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -44886,7 +44886,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -44968,7 +44968,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -45051,7 +45051,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -45133,7 +45133,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -45332,7 +45332,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -45394,7 +45394,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -45453,7 +45453,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -45515,7 +45515,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -45576,7 +45576,7 @@
           "fixture_files": [
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -45972,7 +45972,7 @@
             },
             {
               "path": "src/fyralis/app/shared_identity_batch.py",
-              "sha256": "5b695bcf15acf35831b765c18744332361917422c50721c9a9657f11f23aa5a7"
+              "sha256": "ee78acd04439c28818453def6cad02afaab8a3498582b659f64bb1e6430bee21"
             },
             {
               "path": "src/fyralis/providers/identity_wire.py",
@@ -46118,7 +46118,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -46972,7 +46972,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -47013,7 +47013,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -47048,7 +47048,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -47135,7 +47135,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -47178,7 +47178,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -47222,7 +47222,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -47266,7 +47266,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -47309,7 +47309,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -47352,7 +47352,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -47395,7 +47395,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -47440,7 +47440,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -47482,7 +47482,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -47525,7 +47525,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -47567,7 +47567,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -47610,7 +47610,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -47664,7 +47664,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -47710,7 +47710,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -47749,7 +47749,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -47788,7 +47788,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -47911,7 +47911,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -47948,7 +47948,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -47989,7 +47989,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -48031,7 +48031,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -48069,7 +48069,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -48107,7 +48107,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -48144,7 +48144,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -48183,7 +48183,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -48224,7 +48224,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -48264,7 +48264,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -48300,7 +48300,7 @@
             },
             {
               "path": "src/fyralis/app/shared_identity_batch.py",
-              "sha256": "5b695bcf15acf35831b765c18744332361917422c50721c9a9657f11f23aa5a7"
+              "sha256": "ee78acd04439c28818453def6cad02afaab8a3498582b659f64bb1e6430bee21"
             },
             {
               "path": "src/fyralis/providers/evidence_navigation.py",
@@ -48346,7 +48346,7 @@
             },
             {
               "path": "src/fyralis/app/shared_identity_batch.py",
-              "sha256": "5b695bcf15acf35831b765c18744332361917422c50721c9a9657f11f23aa5a7"
+              "sha256": "ee78acd04439c28818453def6cad02afaab8a3498582b659f64bb1e6430bee21"
             },
             {
               "path": "src/fyralis/providers/evidence_navigation.py",
@@ -48391,7 +48391,7 @@
             },
             {
               "path": "src/fyralis/app/shared_identity_batch.py",
-              "sha256": "5b695bcf15acf35831b765c18744332361917422c50721c9a9657f11f23aa5a7"
+              "sha256": "ee78acd04439c28818453def6cad02afaab8a3498582b659f64bb1e6430bee21"
             },
             {
               "path": "src/fyralis/providers/evidence_navigation.py",
@@ -48432,7 +48432,7 @@
             },
             {
               "path": "src/fyralis/app/shared_identity_batch.py",
-              "sha256": "5b695bcf15acf35831b765c18744332361917422c50721c9a9657f11f23aa5a7"
+              "sha256": "ee78acd04439c28818453def6cad02afaab8a3498582b659f64bb1e6430bee21"
             },
             {
               "path": "src/fyralis/providers/evidence_navigation.py",
@@ -48474,7 +48474,7 @@
             },
             {
               "path": "src/fyralis/app/shared_identity_batch.py",
-              "sha256": "5b695bcf15acf35831b765c18744332361917422c50721c9a9657f11f23aa5a7"
+              "sha256": "ee78acd04439c28818453def6cad02afaab8a3498582b659f64bb1e6430bee21"
             },
             {
               "path": "src/fyralis/providers/evidence_navigation.py",
@@ -48515,7 +48515,7 @@
             },
             {
               "path": "src/fyralis/app/shared_identity_batch.py",
-              "sha256": "5b695bcf15acf35831b765c18744332361917422c50721c9a9657f11f23aa5a7"
+              "sha256": "ee78acd04439c28818453def6cad02afaab8a3498582b659f64bb1e6430bee21"
             },
             {
               "path": "src/fyralis/providers/evidence_navigation.py",
@@ -48715,7 +48715,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -48757,7 +48757,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             },
             {
@@ -48796,7 +48796,7 @@
             },
             {
               "path": "src/fyralis/app/shared_identity_batch.py",
-              "sha256": "5b695bcf15acf35831b765c18744332361917422c50721c9a9657f11f23aa5a7"
+              "sha256": "ee78acd04439c28818453def6cad02afaab8a3498582b659f64bb1e6430bee21"
             },
             {
               "path": "src/fyralis/providers/evidence_navigation.py",
@@ -49026,7 +49026,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             }
           ],
@@ -49082,7 +49082,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
-              "sha256": "6950fb600483906081d3370e726aff43b37e146f91a392cfdfbe0dd3651c1b99",
+              "sha256": "cfe5bbb534da395bf3d8516037b694acbd3bbaa21a8cedb0a58ca6621014ff92",
               "review": "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
             }
           ],

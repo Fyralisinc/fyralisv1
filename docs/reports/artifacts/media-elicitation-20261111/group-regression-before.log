@@ -1,0 +1,17 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_raw_media_to_actual_question_text_reply_cited_answer_and_cold ______
+tests/support/test_media_live_episode.py:246: in test_raw_media_to_actual_question_text_reply_cited_answer_and_cold
+    assert result["completed"], result.get("failure")
+E   AssertionError: {'message': "1 validation error for HumanInquiryNeed
+E       Value error, Answer group must contain its primary source and ...pe=dict]
+E         For further information visit https://errors.pydantic.dev/2.13/v/value_error", 'type': 'ValidationError'}
+E   assert False
+----------------------------- Captured stdout call -----------------------------
+save-raw-media-report
+read-intake-discover-media
+employee-answers-actual-question
+save-employee-answer
+intake-review-elicited-answer
+=========================== short test summary info ============================
+FAILED tests/support/test_media_live_episode.py::test_raw_media_to_actual_question_text_reply_cited_answer_and_cold

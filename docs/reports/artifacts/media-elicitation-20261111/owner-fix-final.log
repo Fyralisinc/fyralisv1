@@ -1,0 +1,27 @@
+......FF..F...                                                           [100%]
+=================================== FAILURES ===================================
+_ test_raw_media_to_actual_question_text_reply_cited_answer_and_cold[company] __
+tests/support/test_media_live_episode.py:249: in test_raw_media_to_actual_question_text_reply_cited_answer_and_cold
+    assert result["completed"], result.get("failure")
+E   AssertionError: {'message': "'ObjectLocalStateEntryRecord' object has no attribute 'object_id'", 'type': 'AttributeError'}
+E   assert False
+----------------------------- Captured stdout call -----------------------------
+save-raw-media-report
+read-intake-discover-media
+__ test_raw_media_to_actual_question_text_reply_cited_answer_and_cold[person] __
+tests/support/test_media_live_episode.py:249: in test_raw_media_to_actual_question_text_reply_cited_answer_and_cold
+    assert result["completed"], result.get("failure")
+E   AssertionError: {'message': "'ObjectLocalStateEntryRecord' object has no attribute 'object_id'", 'type': 'AttributeError'}
+E   assert False
+----------------------------- Captured stdout call -----------------------------
+save-raw-media-report
+read-intake-discover-media
+_________________ test_named_team_save_worker_read_and_restart _________________
+tests/capabilities/test_contextual_walkthrough.py:357: in test_named_team_save_worker_read_and_restart
+    assert loop.run_once()["human_replies"]["items"][0]["status"] == "complete"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'human_replies'
+=========================== short test summary info ============================
+FAILED tests/support/test_media_live_episode.py::test_raw_media_to_actual_question_text_reply_cited_answer_and_cold[company]
+FAILED tests/support/test_media_live_episode.py::test_raw_media_to_actual_question_text_reply_cited_answer_and_cold[person]
+FAILED tests/capabilities/test_contextual_walkthrough.py::test_named_team_save_worker_read_and_restart
