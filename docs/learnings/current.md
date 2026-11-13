@@ -1,5 +1,17 @@
 # Current implementation context
 
+## Current position — 2026-11-12 — Meaning loss located; product Ask qualification corrected
+
+The saved generic reader received the relevant State, authored an incomplete summary and released
+the same five paragraph texts unchanged. Citation/support admission does not establish semantic
+fidelity; a deliberate wrong-summary component probe passes product parsing and complete-support
+checks. The study's default QuestionRequest also selected the historical generic wire despite its
+ProductAskCliProvider instance: current product Ask was not exercised. Current rendering reproduces
+both routes without process execution. Earlier reading/inquiry/reference fixes retain their narrower
+proof. Next qualification must pin the actual product path and preserve consequential decisions and
+conditions without requiring every detail. No runtime/prompt/model/DB/data/authority change; closed
+run hashes remain exact. [Evidence, recurring cause and smallest next action](../reports/answer-fidelity-root-cause-20261112.md).
+
 ## Current position — 2026-11-12 — Live read correction and useful memory pass; Alpen answer remains partial
 
 The fresh records-only CLI study completes in eight contacts / 582.4s / 2,917,084 reported input

@@ -1,0 +1,94 @@
+{
+  "passed": true,
+  "scope": "Saved-case investigation, current prompt rendering and typed/support components only.",
+  "saved_answer_question": "What do the existing records establish about the release work and its current direction? Explain reported progress, relevant constraints and remaining uncertainty. What further evidence, if any, would materially improve that understanding?",
+  "saved_config": {
+    "provider_id": "scripted",
+    "model_version": "scripted-v1",
+    "prompt_version": "semantic-state-backed-answering-v90-evidence-interpretation",
+    "protocol_version": "capability-calls-v38",
+    "retrieval_version": "deterministic-algebra-v2",
+    "investigation_frontier_version": "investigation-frontier-v2",
+    "bootstrap_max_characters": 20000,
+    "max_search_rounds": 1,
+    "max_questions_per_search": 4,
+    "search_max_results": 40,
+    "search_max_characters": 40000,
+    "max_protocol_corrections": 1,
+    "max_semantic_repairs": 1,
+    "max_actions_per_finalization": 16,
+    "max_evidence_references_per_finalization": 64,
+    "max_basis_evidence_per_action": 8,
+    "max_new_investigations_per_run": 2,
+    "max_activated_investigations_per_run": 3,
+    "max_seed_evidence_per_investigation": 8,
+    "max_open_investigations_per_tenant": 1000,
+    "investigation_inactivity_window": 5000,
+    "investigation_focus_suppression_after_no_progress": 3
+  },
+  "actual_generic_marker_present": true,
+  "actual_product_marker_present": false,
+  "native_prompt_route_reproduction": {
+    "unbounded_question": "generic",
+    "bounded_question": "product"
+  },
+  "raw_and_released_segment_texts_identical": true,
+  "answer_segments": 5,
+  "delivered_state_entries": 10,
+  "delivered_raw_originals": 6,
+  "known_state_delivered": {
+    "pinning": "restored:olstev_7d15025724180b25d9f64b5f446c8b60:1",
+    "recovery": "olstev_2630dfc38b1c5d29834ad0fe2994ea28"
+  },
+  "first_paragraph_declares_no_state_basis": true,
+  "first_paragraph_raw_source_dates": [
+    "2026-06-23T17:45:00+05:45",
+    "2026-06-23T17:45:00+05:45",
+    "2026-08-04T00:09:35.900109+05:45"
+  ],
+  "tag_use_original_available_in_saved_archive": "ev_bdf7d8b7fe6aad6c3c7ab23f3d89d05e",
+  "tag_use_original_archive_source_key": "fireflies:01KWB2HEM6ATB0NX8PSFFECTV5:2026-07-07T12:00:00.000000+00:00/section/sec_7d90ceec3b4224778ca05087",
+  "june_29_event_date_independently_revalidated": false,
+  "prompt_sections_json_characters": {
+    "instructions": 13333,
+    "context": 1204,
+    "record_catalog": 24550,
+    "object_local_states": 19060
+  },
+  "product_typed_parser_accepts_deliberate_meaning_loss_with_valid_basis": true,
+  "complete_support_checker_requests_no_repair_for_that_component": true,
+  "protected_closed_run_files_unchanged": true,
+  "provider_process_attempts": 0,
+  "database_connections": 0,
+  "inputs_sha256": {
+    ".fyralis-local/source-read-live-20261112/live-01/calls/call-0004-request.json": "f093af8ca7b7077856c4422a8c565c19e2ae187ea60f611015a94cef6219914d",
+    ".fyralis-local/source-read-live-20261112/live-01/calls/call-0004-response.json": "f725658fe5e6f532c796a4eb9ff5b8dd6941cf80882b0c9377cc66e6d0b50f74",
+    ".fyralis-local/source-read-live-20261112/live-01/episodes/alpen/answer.json": "777330f2ef06e6a70fc22d5322e2eb5c6e795ff44be904a3a580d677d83092be",
+    ".fyralis-local/source-read-live-20261112/live-01/episodes/alpen/after.json": "6d12a2673789c781c1069db0b25d87ea8cc715bfa779c6a4de32de3fe712cb2a",
+    ".fyralis-local/source-read-live-20261112/live-01/episodes/alpen/cold-input.json": "8d060d96bde4b3d15ed7fb8c52e7b6666e10f0d9a04f24a3a35390c075030136",
+    ".fyralis-local/source-read-live-20261112/closure.json": "945e3d13044869bb64b5b653c92af9f420fdbad0f134945d76cc3af55ad6e3e6",
+    ".fyralis-local/source-read-live-20261112/semantic-inspection.json": "b52dfbc7f55998e928170f41bc52e2d0f524c6f6e07f7d40605e159fed1d99c1",
+    ".fyralis-local/alpen-complete-focus-20261112/source-packet.json": "f6001dcff99a9708b0eae38ea2e07a1b8c892186f44f8938353970fb64daec6c"
+  },
+  "sources_sha256": {
+    "src/fyralis/answering/types.py": "ade53290428246ae0f54e922705557bd2c02fb08510747bbf9f9073db3ece735",
+    "src/fyralis/answering/service.py": "05373d294d2f5165340cea2ef6e1840230a46c4c74a8625dd0870eb4fb33c12a",
+    "src/fyralis/semantic_loop/types.py": "bd84115c06e2a1c8aff265ab07def279a9dcaebf640f2718cdc1fbad54440383",
+    "src/fyralis/semantic_loop/runtime.py": "f9c07068d0289294d516b2131e98ded2ab41c1ee782d5ffacee2a37f83eb89f4",
+    "src/fyralis/providers/product_ask_cli.py": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4",
+    "src/fyralis/providers/codex_cli.py": "612fdb62b211320f771cdee4b92526e18d7ef968d651f6f43b10f6e913579fb2",
+    "src/fyralis/providers/answer_wire.py": "7f8ced4b71badcc1f715406f7edf514c436fd2600e3832b23667a896fbdbeb5d",
+    "src/fyralis/product/ask.py": "3e673d315b9ce1bd0c4b9e44dcafa3ce6def21df45e88ab9157c67eac68a0427",
+    "tests/providers/test_product_ask_cli.py": "9b83cbc3f15050361c6502bafdb01f751a469c4d2e0e93fcf941b2d596b6b426",
+    "tests/answering/test_product_state_first.py": "e4945cd27da6b65cbcfa6dc4d1e6dcb9bd4652991d7892bd2f2e182f57b9b2f5",
+    ".fyralis-local/company-quality-20261112/study.py": "09f3cb7e18cbaf3efff8f2331d9814251fca37975d1b61df80b0f95d24514ebd",
+    ".fyralis-local/source-read-live-20261112/study.py": "161ccb1bcb8280d789fe5eca971cf938ce852788d3a3fa4c8732d69cb2df8961"
+  },
+  "limits": [
+    "No new model result or production Ask qualification.",
+    "Component acceptance is not a full native publication proof.",
+    "Clause presence witnesses are not an automatic semantic quality oracle.",
+    "No ablation establishes an exclusive cognitive cause or prompt remedy.",
+    "No fresh database preservation claim; closed receipts and files are checked."
+  ]
+}

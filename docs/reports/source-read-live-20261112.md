@@ -5,6 +5,12 @@
 known cases. Persisted understanding improves; Alpen's final cited summary remains incomplete.**
 No runtime/prompt change or new employee answer was made during this study.
 
+**2026-11-12 qualification clarification:** subsequent inspection establishes that the cited
+readers used default QuestionRequest config and the historical generic question wire, despite
+the provider class being ProductAskCliProvider. Their real model results and omissions remain
+valid within that scope; they do not qualify current product Ask. The source-read/intake outcomes
+are unchanged. [Actual routing, shared semantic boundary and corrected next gate](answer-fidelity-root-cause-20261112.md).
+
 ## Actual outcome
 
 | Requirement | Observed result |

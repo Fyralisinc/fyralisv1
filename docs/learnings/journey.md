@@ -1,5 +1,15 @@
 # Implementation journey
 
+## Current position — 2026-11-12 — Separate answer meaning from support and qualification routing
+
+Read-only saved-case analysis locates meaning loss in the raw generic reader output, before
+release. Current provider rendering reproduces the study's unintended fallback from the product
+provider to its historical generic wire. Current product parsing/support closure accepts a
+deliberately misleading but correctly referenced component answer; that is not full native or live
+product qualification. The smallest next step is a correctly composed product-reader case with a
+question-specific fidelity criterion, before choosing a runtime remedy. No new models, DB access,
+runtime/prompt or authority change. [Deep investigation](../reports/answer-fidelity-root-cause-20261112.md).
+
 ## Current position — 2026-11-12 — Bound real-model read recovery and answer fidelity separately
 
 Eight settled CLI contacts exercise complete archived Alpen conversations and an existing saved
@@ -30985,3 +30995,19 @@ Recorded a partial semantic verdict rather than extending the source-read pass t
 Both fresh-process replays pass, nine owned study DBs are absent and original rows/files/pauses
 remain exact. No new runtime/prompt or employee answer; unused contacts do not authorize resumption.
 [Proof, omissions and the smallest next investigation](../reports/source-read-live-20261112.md).
+
+## 2026-11-12 — Investigate downstream meaning loss and the actual question protocol
+
+Compared the immutable reader prompt, raw answer and released prose: relevant State reached the
+model and all five paragraph texts survived release unchanged. Traced support compilation,
+canonical answer admission, trusted coverage, product construction and older generic fallback.
+The private study left QuestionRequest config at its defaults; its actual prompt/schema are
+generic, so prior product Ask wording was too broad. A process-forbidden renderer probe confirms
+both routes. A deliberately wrong semantic summary with valid State support passes actual product
+parsing and the support checker, demonstrating their component scope without claiming full native
+publication. Corroborated tag use from saved originals while leaving the precise June 29 date and
+an exclusive cognitive cause unverified. Preserved closed-run hashes; zero models/DB connections.
+Added a proportional report, exact diagnostic/receipt and current/lesson updates, plus a dated
+qualification clarification on the prior report. No implementation decision or agreed deferral,
+therefore no decisions/TODO change. No application tests for this investigation-only change.
+[Findings, affected paths, executed evidence and remaining gates](../reports/answer-fidelity-root-cause-20261112.md).

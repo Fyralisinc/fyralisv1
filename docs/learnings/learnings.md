@@ -14164,3 +14164,17 @@ Keep a labeled operator-seeded correction challenge distinct from naturally occu
 keep successful page replay distinct from failed-reference retry. Existing-record reimport must use
 the native capture transaction/route contract and sorted typed references before paid execution.
 [Direct three-layer witnesses and bounded verdict](../reports/source-read-live-20261112.md).
+
+## 2026-11-12 — Pin the executed product path and preserve meaning beyond citation closure
+
+A ProductAskCliProvider instance can delegate an unbounded default question to the older generic
+protocol. Check actual request config, rendered marker and wire schema before calling a live study
+product qualification. A source-current gate alone does not establish correct experiment composition.
+Valid support identifies where an answer came from; it does not establish that its wording preserves
+a decision, condition or uncertainty. Current product parsing and complete-support checks can accept
+a deliberate meaning reversal with correct basis. That component result is not live product failure.
+Trace raw output before blaming release; in this case all paragraph texts remain exact. Assess
+material fidelity against the actual question, allowing irrelevant detail to remain in Evidence.
+Reproduce through the current product owner before prescribing another prompt/reviewer; keep
+previous reading, inquiry and source-reference fixes distinct from this downstream requirement.
+[Exact routing/meaning witnesses and proof limits](../reports/answer-fidelity-root-cause-20261112.md).
