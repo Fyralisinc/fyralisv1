@@ -1,5 +1,15 @@
 # Implementation journey
 
+## Current position — 2026-11-12 — Implement qualified product findings and current-account view
+
+Product v35 now shares the existing broad bounded State allowance and compiles claim, conditions
+and uncertainty into the emitted canonical paragraph. The actual product correction/save/cold
+gate passes; saved Alpen delivery now includes the later decision among all ten reconstructed
+entries. Shared CLI/API/quote handling and older wire/context/authority behavior retain focused
+proof. A separately authorized model comparison is prepared, not run. No independent reviewer,
+new store, frontend change, original-data write or pause/allowance resumption.
+[Change, lifecycle accounting and remaining semantic gate](../reports/qualified-findings-core-20261112.md).
+
 ## Current position — 2026-11-12 — Qualify the actual product Ask reader on saved Alpen meaning
 
 The real product backend completes in two CLI contacts and cold-replays. Its answer omits the
@@ -31034,3 +31044,19 @@ reentry refusal, four owned-copy retirements and original table/file preservatio
 current/journey/lesson/plan checkpoint and the prior investigation's qualification status. No
 runtime/prompt/decision/TODO change or separate LLM reviewer.
 [Requirement, actual path, real outcome and limits](../reports/product-ask-alpen-20261112.md).
+
+## 2026-11-12 — Implement the core product view and qualified finding contract
+
+Reused the saved real-model failure as the baseline and added focused current-view/finding tests.
+Current ordinary synthesis now uses the existing 24k bounded knowledge view; the new single-call
+finding schema emits selected qualifications with the claim rather than storing author notes or
+requesting a second narrative. Updated shared quote compilation, versioned source/Goal guards,
+the public internal-turn snapshot and explicit scripted-author migration. The named gate passes
+59 checks including native malformed-output correction, product persistence and a fresh-process
+model-disabled reader. Saved Alpen native replay delivers all ten current entries and preserves
+the scripted qualified output; this does not prove real-model materiality. Added a non-removable
+preservation obligation, retained prior assertions and reviewed source pins/legacy rendering.
+Prepared a source-bound finite CLI comparison without granting/spending an allowance; prior
+data/pauses/closed receipts remain exact and owned proof copies are retired. Recorded the material
+contract decision and reusable limitation; no TODO deferral/completion or production qualification.
+[Proof, failed setup lessons, cleanup and exact open gate](../reports/qualified-findings-core-20261112.md).

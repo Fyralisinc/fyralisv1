@@ -32,6 +32,13 @@ def authored_answer(result, response_schema):
             if "basis" not in segment:
                 segment["basis"] = [*segment.pop("state_entry_version_ids", []),
                                     *segment.pop("citation_handles", [])]
+            if "claim" in properties["segments"]["items"]["properties"]:
+                # Keep the entire historical fixture sentence, including any
+                # qualifications already in it; this is not semantic extraction.
+                if "claim" not in segment:
+                    segment["claim"] = segment.pop("text")
+                segment.setdefault("conditions", [])
+                segment.setdefault("uncertainty", [])
         gap_schema = properties.get("goal_gap", {})
         if "anyOf" in gap_schema:
             gap_schema = next((node for node in gap_schema["anyOf"]

@@ -1,14 +1,24 @@
 """Compile explicit answer support choices into the existing native AnswerSegment."""
 
-from typing import Any
+from typing import Annotated, Any
 
-from fyralis.foundation import RunHandle
+from pydantic import Field
+
+from fyralis.foundation import Contract, RunHandle
 from fyralis.providers.wire_references import IssuedReferenceError
 from fyralis.semantic_loop import (
     INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
     RunMode,
     SemanticTurnRequest,
 )
+
+
+class _Finding(Contract):
+    claim: str = Field(min_length=1)
+    conditions: tuple[Annotated[str, Field(min_length=1)], ...]
+    uncertainty: tuple[Annotated[str, Field(min_length=1)], ...]
+    factual: bool
+    basis: tuple[str, ...]
 
 
 def current(request: SemanticTurnRequest) -> bool:
@@ -27,6 +37,13 @@ def segment_schema(request: SemanticTurnRequest, evidence_tokens: list[str]) -> 
     properties: dict[str, Any] = {
         "text": {"type": "string", "minLength": 1}, "factual": {"type": "boolean"},
     }
+    if request.question_findings:
+        properties.pop("text")
+        properties["claim"] = {"type": "string", "minLength": 1}
+        for field in ("conditions", "uncertainty"):
+            properties[field] = {
+                "type": "array", "items": {"type": "string", "minLength": 1},
+            }
     if current(request):
         properties["basis"] = {
             "type": "array",
@@ -50,6 +67,16 @@ def compile_segment(
 ) -> dict[str, Any]:
     if not current(request):
         return value
+    if request.question_findings:
+        import json
+
+        # The authored qualification is part of the answer, never an unchecked
+        # sidecar or a second narrative that the release path can forget.
+        finding = _Finding.model_validate_json(json.dumps(value))
+        value = {
+            "text": " ".join((finding.claim, *finding.conditions, *finding.uncertainty)),
+            "factual": finding.factual, "basis": list(finding.basis),
+        }
     if set(value) != {"text", "factual", "basis"}:
         raise ValueError("answer_segment_requires_text_factual_basis")
     basis = value["basis"]

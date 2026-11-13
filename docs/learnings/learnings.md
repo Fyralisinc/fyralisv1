@@ -14191,3 +14191,16 @@ before comparing current meaning/support; restoring statements without their ide
 can produce an invalid fixture. Keep scripted reconstruction, live authoring, cold replay and
 source-based quality judgment separate, and stop a failed bounded test without coaching a pass.
 [Actual product evidence](../reports/product-ask-alpen-20261112.md).
+
+## 2026-11-12 — Compile selected qualifications; do not certify their semantic selection
+
+A current-view regression must include a later qualified account beside long history; a smaller
+ordinary-reader budget can hide it even when the frozen account contains it. Reuse the existing
+bounded synthesis allowance before adding a retrieval subsystem. For output, make the selected
+condition/uncertainty actual typed answer content, compiled before native citation admission; do
+not let a second summary discard an authored qualification. Preserve quotes in every emitted part.
+This closes a data-flow loss after selection, not the model's materiality judgment: empty arrays
+or an incomplete claim can still be semantically wrong. Test current HTTP/schema wiring, explicit
+correction, persistence and cold reading, then use a fresh bounded real-model comparison before
+claiming the original semantic failure is corrected. A scripted improved answer is not that proof.
+[Executed candidate and remaining qualification](../reports/qualified-findings-core-20261112.md).

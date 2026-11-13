@@ -55,6 +55,17 @@ at selection and answer authoring. No runtime/prompt change, separate reviewer o
 the allowance is closed and all four owned copies are absent.
 [Actual product lifecycle, source-based verdict and limits](../reports/product-ask-alpen-20261112.md).
 
+### Qualified product finding candidate — 2026-11-12
+
+Product v35 reuses the larger bounded current-State view and compiles claim, conditions and
+uncertainty into the canonical answer in one authoring call. Native correction/delivery/cold
+reading and the published focused gate pass; saved Alpen selection now includes all ten entries
+and the later direction. The scripted qualified answer retains its parts. This is candidate
+mechanical/delivery proof, not autonomous correction of the failed semantic result. G3/G6 stay
+open until the prepared, separately authorized bounded real-model comparison judges materiality
+and fidelity. No reviewer, new store, production promotion or paid allowance is introduced.
+[Candidate implementation and evidence](../reports/qualified-findings-core-20261112.md).
+
 ## 1. Define success as useful company understanding
 
 The intended loop is:

@@ -1,0 +1,56 @@
+{
+  "passed": true,
+  "provider_contacts": 0,
+  "limits": {
+    "calls": 6,
+    "wall_seconds": 600,
+    "input_tokens": 1000000,
+    "input_bytes": 10000000
+  },
+  "profile": {
+    "model": "gpt-6-sol",
+    "reasoning_effort": "medium",
+    "timeout_seconds": 180
+  },
+  "signature_sha256": "6f78da42ee5974b654d35c00cb3710bca9476ce42dd8bc2eef6bea59305eb21d",
+  "native_checks": {
+    "actual_product_http_persistence": true,
+    "current_prompt_and_wire": true,
+    "important_state_delivered": true,
+    "unchanged_meaning": true,
+    "fresh_process_replay": true
+  },
+  "controls": {
+    "passed": true,
+    "controls": {
+      "missing-proof": true,
+      "failed-proof": true,
+      "stale-proof": true,
+      "incomplete-proof": true,
+      "foreign-native": true,
+      "incomplete-native": true
+    },
+    "actual_missing_authority_refused_before_allowance_provider_database": true,
+    "limits": {
+      "calls": 6,
+      "wall_seconds": 600,
+      "input_tokens": 1000000,
+      "input_bytes": 10000000
+    },
+    "profile": {
+      "model": "gpt-6-sol",
+      "reasoning_effort": "medium",
+      "timeout_seconds": 180
+    },
+    "provider_contacts": 0,
+    "no_authority_file_written": true,
+    "signature_sha256": "6f78da42ee5974b654d35c00cb3710bca9476ce42dd8bc2eef6bea59305eb21d",
+    "native_and_test_source_match": true,
+    "failed_canonical_or_cold_proof_retains_owned_copy": true,
+    "successful_proof_calls_oid_client_retirement": true,
+    "case": "One saved Alpen question; existing records only; no extra reviewer or employee contact."
+  },
+  "authority": "Pending fresh explicit human approval; no approval file exists. Previous allowances remain closed.",
+  "operation": "One saved Alpen question through actual product Ask v35, existing records only. No extra reviewer, employee contact or coached semantic retry.",
+  "private_entrypoint": ".fyralis-local/qualified-findings-core-20261112/candidate-canary/study.py --live"
+}

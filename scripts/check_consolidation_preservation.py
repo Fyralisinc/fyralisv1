@@ -26,6 +26,7 @@ REQUIRED_HISTORY_GUARANTEES = frozenset(
         "learning-provider-inquiry-complete-operation-batching",
         "learning-complete-host-performance-qualification",
         "semantic-contract-ownership",
+        "qualified-product-answer-preservation",
         "learning-complete-authorization-batching",
         "active-path-lifecycle-and-learning-delivery",
         "native-goal-read-ownership",

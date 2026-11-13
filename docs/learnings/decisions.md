@@ -15397,3 +15397,16 @@ explicit query/read correction rather than silent fallback. Use one shared promp
 family-level native/standalone discovery/read/publication/fresh-process gate. No new truth store,
 schema migration, provider judge, policy flag or temporary second reader.
 [Implementation and executed boundaries](../reports/learning-source-read-contract-20261112.md).
+
+## 2026-11-12 — Compile qualified product findings into the existing canonical answer
+
+Current HTTP Ask writes v35. Use the existing 24k bounded synthesis State view for ordinary
+questions as well as comparisons. In the same model call, author claim/conditions/uncertainty
+with the existing factual/basis choices; validate and compile all parts into the canonical
+AnswerSegment before normal native admission. Retain text/citation storage and public consumers,
+exact-source/quote scope, selected Goal context and historical versioned readers. No second truth
+store, mandatory reviewer, extra planned model contact, schema migration or frontend change.
+The optional internal turn marker is an authoring-contract version, default-excluded for older
+requests, not user authority. This enforces preservation of authored parts; it does not certify
+that every important condition was selected. Real-model fidelity remains a separate bounded gate.
+[Implementation, compatibility owner and proof limits](../reports/qualified-findings-core-20261112.md).

@@ -1060,6 +1060,8 @@ class SavedGoalContext(Contract):
 
 
 class SemanticTurnRequest(Contract):
+    # Versioned product authoring contract. Frozen older questions keep their wire.
+    question_findings: bool = Field(default=False, exclude_if=lambda value: not value)
     question_user_message: str | None = Field(default=None, exclude_if=lambda v: v is None)
     question_work_available: bool = Field(default=False, exclude_if=lambda v: not v)
     question_work_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
@@ -1183,6 +1185,10 @@ class SemanticTurnRequest(Contract):
         }[self.mode]
         if self.context.mode != expected:
             raise ValueError("Semantic mode and Retrieval bootstrap mode must match")
+        if self.question_findings and (
+            self.mode != RunMode.QUESTION or self.max_input_characters is None
+        ):
+            raise ValueError("qualified findings require a bounded question turn")
         if self.prior_searches != tuple(item.request for item in self.search_results):
             raise ValueError("prior Search requests must match supplied Search results")
         if tuple(item.ordinal for item in self.search_results) != tuple(

@@ -43,7 +43,7 @@ def product_request(reader, goal, run_id):
         user_message="Using the saved assessment and its originals, what is still unknown?",
         goal_id=goal.goal_id,
         config=SemanticExecutionConfig(
-            product_question=True, prompt_version="product-ask-v34-saved-goal-context",
+            product_question=True, prompt_version="product-ask-v35-qualified-findings",
         ),
     )
 

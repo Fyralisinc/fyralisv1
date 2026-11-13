@@ -668,7 +668,7 @@ class ProductGoalService:
         """
         if not (
             request.config.product_question
-            and request.config.prompt_version.startswith("product-ask-v34-")
+            and request.config.prompt_version.startswith(("product-ask-v34-", "product-ask-v35-"))
             and request.goal_id is not None
             # An explicit State choice is an existing exact-record read, not a
             # request to synthesize over the saved Goal assessment.

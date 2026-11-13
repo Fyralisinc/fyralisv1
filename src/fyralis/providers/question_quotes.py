@@ -138,17 +138,25 @@ def bind_citations(request: SemanticTurnRequest, wire: dict[str, Any]) -> None:
         if not isinstance(call, dict) or call.get("tool") != "answer":
             continue
         for segment in call.get("segments", ()):
-            if not isinstance(segment, dict) or not isinstance(segment.get("text"), str):
+            if not isinstance(segment, dict):
                 continue
+            texts = [segment.get("claim" if request.question_findings else "text")]
+            if request.question_findings:
+                for key in ("conditions", "uncertainty"):
+                    if isinstance(segment.get(key), list):
+                        texts.extend(segment[key])
             references = segment.get(field)
             if not isinstance(references, list):
                 continue
             selected = []
-            for match in _MARKER.finditer(segment["text"]):
-                entry = issued.get(match[1])
-                if entry is None:
-                    raise SemanticModelProtocolError(("answer_quote_reference_not_issued",))
-                selected.append(entry[0])
+            for text in texts:
+                if not isinstance(text, str):
+                    continue
+                for match in _MARKER.finditer(text):
+                    entry = issued.get(match[1])
+                    if entry is None:
+                        raise SemanticModelProtocolError(("answer_quote_reference_not_issued",))
+                    selected.append(entry[0])
             segment[field] = list(dict.fromkeys((*references, *selected)))
 
 

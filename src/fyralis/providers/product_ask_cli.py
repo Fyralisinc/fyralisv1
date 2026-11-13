@@ -146,6 +146,26 @@ the latest delivered update is not necessarily the latest company update. Qualif
 """
 
 
+FINDING_GUIDANCE = """
+Reconcile the requested parts before composing the answer. Use the complete qualified State
+answers together, including later decisions, conditions and contrary updates. A settled
+subdecision can coexist with an unsettled broader process. Reported success does not erase
+the prerequisites, alternatives or limits that explain it. A selected original is not the
+whole account when other supplied State answers change the conclusion.
+
+For this contract, each answer segment is ONE qualified finding with claim, conditions,
+uncertainty, factual and basis. Write the direct answer in claim. Put the short prerequisites,
+exceptions or alternatives that change that claim's practical meaning in conditions; put the
+remaining consequential limits in uncertainty. These are full plain sentences that Fyralis
+emits with the claim, in that order. They are not internal notes. Use an empty array only when
+no such qualification is material. Do not repeat the same qualification in claim as well.
+Give each requested material part its supported finding or explicit remaining gap. When a
+specific decision is known, retain it and qualify only what remains open. Choose the material
+findings first; shorten incidental history and identifiers, not decision-changing conditions.
+Keep the result readable and proportionate to the question. No separate summary is required.
+"""
+
+
 @dataclass(frozen=True)
 class _PreparedQuestion:
     prompt: str
@@ -433,8 +453,14 @@ class ProductAskCliProvider(CodexCliProvider):
             payload = {"CURRENT_USER_MESSAGE": request.question_user_message, **payload}
         else:
             message_guidance = ""
+        quote_guidance = question_quotes.GUIDANCE if question_quotes.passages(request) else ""
+        if request.question_findings:
+            quote_guidance = quote_guidance.replace(
+                "segment.text", "the finding's claim, conditions or uncertainty"
+            )
         prefix = (
             GUIDANCE
+            + (FINDING_GUIDANCE if request.question_findings else "")
             + SOURCE_CLAIM_PRECISION_GUIDANCE
             + message_guidance
             + (
@@ -444,7 +470,7 @@ class ProductAskCliProvider(CodexCliProvider):
             )
             + personal_policy
             + original_policy
-            + (question_quotes.GUIDANCE if question_quotes.passages(request) else "")
+            + quote_guidance
             + "\nQUESTION_RECORDS_JSON\n"
         )
         suffix = (

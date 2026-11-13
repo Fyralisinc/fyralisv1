@@ -217556,6 +217556,11 @@
         "default": null,
         "title": "Provider Attempt Number"
       },
+      "question_findings": {
+        "default": false,
+        "title": "Question Findings",
+        "type": "boolean"
+      },
       "question_state_entry_version_ids": {
         "default": [],
         "items": {

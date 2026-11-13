@@ -107,7 +107,9 @@ def _product_source_references(request: QuestionRequest) -> tuple[str, ...]:
     current = source_references(request.question)
     if current or not (
         request.config.product_question
-        and request.config.prompt_version.startswith(("product-ask-v33-", "product-ask-v34-"))
+        and request.config.prompt_version.startswith((
+            "product-ask-v33-", "product-ask-v34-", "product-ask-v35-",
+        ))
         and request.goal_id is None
         and not broader_state_requested(request.question)
     ):

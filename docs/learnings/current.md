@@ -1,5 +1,17 @@
 # Current implementation context
 
+## Current position — 2026-11-12 — Qualified finding candidate passes native loop; live fidelity pending
+
+Current product Ask v35 uses the existing larger bounded knowledge view and authors claim,
+conditions and uncertainty that the shared compiler emits together before native admission.
+Historical wires/readers, source scope, Goal context, citation authority and canonical storage remain.
+The published 59-case gate covers correction → actual product save → fresh-process reading; the
+saved Alpen reconstruction now delivers ten entries, including the later direction, versus four
+in the failed live baseline. Scripted findings retain their qualifications after cold reading.
+This is not proof that real models choose every material condition. A fresh source-bound bounded
+CLI comparison is prepared, with no allowance approved or spent. Prior ledgers/pauses remain closed;
+owned proof copies are absent. [Implementation, exact proof and semantic limit](../reports/qualified-findings-core-20261112.md).
+
 ## Current position — 2026-11-12 — Actual product Ask completes live but fails material fidelity
 
 The saved Alpen question now traverses real ProductAskHttpApp, v34 preparation, current basis

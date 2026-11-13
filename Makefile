@@ -1359,3 +1359,16 @@ test-state-source-support: consolidation-check architecture contracts
 	  tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay \
 	  tests/capabilities/test_source_support_loop.py \
 	  tests/app/test_human_inquiry_qualification.py
+
+.PHONY: test-qualified-findings
+test-qualified-findings: consolidation-check
+	PYTHONPATH=src:. $(PILOT_PYTHON) -m pytest -q \
+	  tests/providers/test_answer_findings.py \
+	  tests/answering/test_product_finding_context.py \
+	  tests/product/test_qualified_findings_loop.py \
+	  tests/providers/test_product_ask_cli.py \
+	  tests/product/test_saved_goal_assessment_ask.py \
+	  tests/answering/test_followup_current_version.py \
+	  tests/answering/test_product_state_first.py \
+	  tests/architecture/test_contract_snapshot.py \
+	  tests/product/test_configured_ask.py

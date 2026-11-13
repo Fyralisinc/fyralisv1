@@ -453,7 +453,7 @@ class SemanticLoop:
             source_reads = source_references(question)
             if (not source_reads and request.config.product_question
                     and request.config.prompt_version.startswith(
-                        ("product-ask-v33-", "product-ask-v34-")
+                        ("product-ask-v33-", "product-ask-v34-", "product-ask-v35-")
                     )
                     and not broader_state_requested(question)):
                 source_reads = source_references(state_retrieval_question(question))
@@ -466,13 +466,14 @@ class SemanticLoop:
                     access_scope_digest=request.context.snapshot.access_scope_digest
                 )
             # Goal Gap/Next already carry explicit owner/grounding and retain Evidence Search.
-            # Bound broad lexical State matches so unrelated company context does not dominate
-            # every deliberation packet. Ordinary questions use the ranked default; a
-            # targeted follow-up Search can request the existing larger State allowance.
+            # Current synthesis needs the same qualified knowledge view as comparison:
+            # an ordinary status question can depend on a short later decision beside
+            # long history. Keep older frozen questions' original preparation limits.
             goal_state_limits = (
                 {"max_objects": 12, "max_entries": 32, "max_characters": 24_000}
                 if request.config.product_question and (
-                    comparison_question(request.context.trigger.question or "")
+                    request.config.prompt_version.startswith("product-ask-v35-")
+                    or comparison_question(request.context.trigger.question or "")
                     or recent_company_question(request.context.trigger.question or "")
                 )
                 else
@@ -2670,6 +2671,8 @@ class SemanticLoop:
                 )
             ),
             question_user_message=request.question_user_message,
+            question_findings=(request.config.product_question and
+                               request.config.prompt_version.startswith("product-ask-v35-")),
             question_work_available=request.question_work_available,
             question_work_id=request.question_work_id,
             question_workflow_controls=request.question_workflow_controls,
@@ -4416,7 +4419,9 @@ class SemanticLoop:
             raise _UnresolvedResponse("search_question_budget_exhausted")
         source_reference_recovery = bool(
             request.mode == RunMode.QUESTION and request.config.product_question
-            and request.config.prompt_version.startswith(("product-ask-v33-", "product-ask-v34-"))
+            and request.config.prompt_version.startswith((
+                "product-ask-v33-", "product-ask-v34-", "product-ask-v35-",
+            ))
         )
         if source_reference_recovery:
             # Normalize a source identity to the existing authorized reader. This
