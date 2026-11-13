@@ -1,5 +1,17 @@
 # Current implementation context
 
+## Current position — 2026-11-12 — Live v35 improves current direction; semantic retention still partial
+
+The approved saved-Alpen comparison completes in two CLI contacts / 55.7s / 72,856 reported input
+tokens, all settled and closed. Actual product v35 receives all ten State entries and now retains
+the September 15 direction. It still omits the cited recovery prerequisite/alternative and explicit
+dependency-pinning decision. Those omissions are present in the first draft, before compilation;
+authored conditions/uncertainty survive release exactly. One nonfactual-with-State-basis protocol
+error is corrected; no source lookup or employee contact occurs. Save and fresh-process model-
+disabled reading pass; the live copy is absent and original data/pauses/ledgers remain exact.
+The larger view works on this case; structured emission alone does not fix material selection.
+[Actual result and still-open semantic boundary](../reports/qualified-findings-live-20261112.md).
+
 ## Current position — 2026-11-12 — Qualified finding candidate passes native loop; live fidelity pending
 
 Current product Ask v35 uses the existing larger bounded knowledge view and authors claim,

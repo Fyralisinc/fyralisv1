@@ -14204,3 +14204,15 @@ or an incomplete claim can still be semantically wrong. Test current HTTP/schema
 correction, persistence and cold reading, then use a fresh bounded real-model comparison before
 claiming the original semantic failure is corrected. A scripted improved answer is not that proof.
 [Executed candidate and remaining qualification](../reports/qualified-findings-core-20261112.md).
+
+## 2026-11-12 — Qualification slots preserve chosen content, not the choice of content
+
+The real v35 author receives the later direction and uses it, but still leaves the known recovery
+prerequisite/alternative and dependency-pinning decision out of its first draft. Nonempty condition
+slots contain other genuine constraints. All chosen parts then survive compilation and cold read.
+This is direct evidence that explicit structure alone does not establish materiality or complete
+meaning retention. Keep the input-selection gain and the remaining author-selection failure
+separate; do not add more mandatory fields or a critic solely because a previous slot/check passed.
+Also distinguish the bounded nonfactual/cited-answer correction from source-read errors. Preserve
+the failed semantic result and stop the closed study rather than coach a passing answer.
+[Bounded source-based comparison](../reports/qualified-findings-live-20261112.md).

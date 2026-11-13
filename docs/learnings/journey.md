@@ -1,5 +1,13 @@
 # Implementation journey
 
+## Current position — 2026-11-12 — Bound live qualification without overstating the semantic result
+
+V35 now uses the latest supplied September direction, but its real answer still omits delivered
+material recovery/dependency details. Emission preserves every authored qualification; selection
+of the important qualifications remains the failed boundary. Two settled CLI contacts fit the
+approved limits; native save/cold reading pass, allowance closes and the live copy is retired.
+No runtime/prompt change or semantic rerun. [Comparison and limits](../reports/qualified-findings-live-20261112.md).
+
 ## Current position — 2026-11-12 — Implement qualified product findings and current-account view
 
 Product v35 now shares the existing broad bounded State allowance and compiles claim, conditions
@@ -31060,3 +31068,17 @@ Prepared a source-bound finite CLI comparison without granting/spending an allow
 data/pauses/closed receipts remain exact and owned proof copies are retired. Recorded the material
 contract decision and reusable limitation; no TODO deferral/completion or production qualification.
 [Proof, failed setup lessons, cleanup and exact open gate](../reports/qualified-findings-core-20261112.md).
+
+## 2026-11-12 — Run the approved qualified-finding CLI comparison
+
+Verified the exact current source/native/preparation gates, recorded the user's fresh six-contact
+authority and ran one existing-records Alpen episode on a6526499. Two contacts / 55.7s / 72,856
+input tokens settle. The first answer's State-cited nonfactual recommendation receives a bounded
+protocol correction; both drafts already omit the target recovery prerequisite and dependency
+decision. The later September 15 direction is now retained, and all authored qualification parts
+survive compilation/save/fresh-process reading. Recorded partial improvement rather than a core
+semantic pass. Closed the allowance, proved pre-dispatch reentry refusal and live-copy absence,
+and preserved original table/file/ledger/pause custody. No runtime/prompt change, extra reviewer
+or coached semantic retry. Updated current/journey/lesson/plan and the implementation report's
+follow-up status; no new decision or agreed TODO postponement.
+[Executed outcome and remaining material-selection requirement](../reports/qualified-findings-live-20261112.md).

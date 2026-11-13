@@ -66,6 +66,17 @@ open until the prepared, separately authorized bounded real-model comparison jud
 and fidelity. No reviewer, new store, production promotion or paid allowance is introduced.
 [Candidate implementation and evidence](../reports/qualified-findings-core-20261112.md).
 
+### Qualified-finding real-model result — 2026-11-12
+
+The freshly approved v35 comparison completes in two contacts / 55.7s / 72,856 reported input
+tokens. It retains the later direction, receives all ten State entries and compiles authored
+qualifications exactly, but still omits the target recovery precondition/alternative and concrete
+dependency decision. G3/G6 remain partial at material fact/qualification selection after delivery.
+One answer-protocol mistake is corrected; native persistence/cold reading pass. The allowance is
+closed, the live copy is absent and original custody remains exact. No runtime/prompt changes or
+further semantic retries are made under this study.
+[Actual comparison and remaining boundary](../reports/qualified-findings-live-20261112.md).
+
 ## 1. Define success as useful company understanding
 
 The intended loop is:

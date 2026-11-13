@@ -1,0 +1,21 @@
+{
+  "authorized": true,
+  "authority": "User explicitly answered Authorize bounded CLI comparison to the prepared six-contact comparison of the fixed candidate.",
+  "limits": {
+    "calls": 6,
+    "wall_seconds": 600,
+    "input_tokens": 1000000,
+    "input_bytes": 10000000
+  },
+  "profile": {
+    "model": "gpt-6-sol",
+    "reasoning_effort": "medium",
+    "timeout_seconds": 180
+  },
+  "runtime_commit": "a6526499",
+  "existing_records_only": true,
+  "no_employee_contact": true,
+  "no_separate_reviewer": true,
+  "prior_closed_allowances_and_pauses_preserved": true,
+  "signature_sha256": "6f78da42ee5974b654d35c00cb3710bca9476ce42dd8bc2eef6bea59305eb21d"
+}

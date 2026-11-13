@@ -4,6 +4,10 @@
 **The candidate changes product Ask's bounded knowledge view and its authoring contract. Native
 correction/save/cold reading pass; improved real-model materiality and fidelity are not yet proved.**
 
+**Subsequent approved comparison:** the real v35 answer retains the later direction but still
+omits the target recovery conditions and concrete dependency decision. The full semantic
+criterion therefore remains open. [Actual bounded result](qualified-findings-live-20261112.md).
+
 ## Requirement and evidenced change
 
 The saved real-model product case lost meaning in two different places. A later release direction
