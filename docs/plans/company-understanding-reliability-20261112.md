@@ -2,7 +2,7 @@
 
 Date: 2026-11-12. Planning baseline: `codex/multimodal-ingestion-20261111` at `d54ff9e2`.
 Status: packets 0–2 core implemented with provider-free native proof; packets 3–7 and new autonomous
-semantic qualification remain open. **No new live execution authorized or run.** Based on the
+semantic qualification remain open. **At the planning baseline, no new live execution was authorized or run.** Based on the
 [current system audit](../reports/company-understanding-system-audit-20261112.md)
 and [saved Alpen root-cause evidence](../reports/alpen-inquiry-root-cause-20261112.md).
 
@@ -43,6 +43,17 @@ final answer omits a known limiter/reset dependency and blurs an earlier pinning
 though both remain in State and its delivered prompt. Source/question-selection targets pass the
 selected cases; G3 remains partial at final-answer fidelity. No additional production semantic owner
 or runtime/prompt change is introduced. [Actual proof and remaining layer](../reports/source-read-live-20261112.md).
+
+### Actual product Ask qualification — 2026-11-12
+
+The corrected product backend case completes under fresh direct authority in two CLI contacts /
+50.6s / 138,299 reported input tokens, then cold-replays with models disabled. The relevant pinning
+and recovery State reaches the current prompt and is cited, but its consequential meaning remains
+incomplete in the final answer. Separately, only four of ten exact saved State entries reach the
+product payload; the newer September 15 direction is not selected. G3/G6 fidelity remains open
+at selection and answer authoring. No runtime/prompt change, separate reviewer or semantic rerun;
+the allowance is closed and all four owned copies are absent.
+[Actual product lifecycle, source-based verdict and limits](../reports/product-ask-alpen-20261112.md).
 
 ## 1. Define success as useful company understanding
 

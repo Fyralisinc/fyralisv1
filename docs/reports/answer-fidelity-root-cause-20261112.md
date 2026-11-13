@@ -22,6 +22,11 @@ meaning loss; it does not prove the current product Ask exhibits the same live f
 The implication is to correct the experiment and enforce the intended meaning at the actual
 affected boundary before prescribing another prompt, reviewer or subsystem.
 
+**Subsequent qualification:** a fresh, user-authorized actual product Ask run now completes
+mechanically but still omits delivered/cited recovery conditions and explicit dependency pinning.
+A later release direction is lost before delivery. This closes the old path-selection uncertainty
+for that new run, not the fidelity requirement. [Real-model outcome and exact scope](product-ask-alpen-20261112.md).
+
 ## Trace from memory to the released answer
 
 The private saved request, raw CLI output, durable answer, current State and original archive

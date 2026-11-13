@@ -1,5 +1,16 @@
 # Current implementation context
 
+## Current position — 2026-11-12 — Actual product Ask completes live but fails material fidelity
+
+The saved Alpen question now traverses real ProductAskHttpApp, v34 preparation, current basis
+wire, native admission, durable delivery and fresh-process model-disabled reading. Two CLI contacts
+/ 50.6s / 138,299 reported input tokens settle; fresh allowance closes. The final answer still omits
+the delivered/cited bulk-recovery prerequisite and does not explicitly retain dependency tag pinning.
+Separately, the newer September 15 direction is in the exact reconstructed ten-entry account but
+absent from the four-entry product input. Thus selection and answer authoring retain distinct gaps.
+No prompt/runtime change or semantic rerun. Four owned copies are absent; original data, pauses and
+closed ledgers remain exact. [Actual result, source witnesses and remaining boundary](../reports/product-ask-alpen-20261112.md).
+
 ## Current position — 2026-11-12 — Meaning loss located; product Ask qualification corrected
 
 The saved generic reader received the relevant State, authored an incomplete summary and released

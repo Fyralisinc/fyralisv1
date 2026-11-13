@@ -14178,3 +14178,16 @@ material fidelity against the actual question, allowing irrelevant detail to rem
 Reproduce through the current product owner before prescribing another prompt/reviewer; keep
 previous reading, inquiry and source-reference fixes distinct from this downstream requirement.
 [Exact routing/meaning witnesses and proof limits](../reports/answer-fidelity-root-cause-20261112.md).
+
+## 2026-11-12 — Actual product fidelity needs separate selection and authoring witnesses
+
+The real product Ask receives and cites the recovery State but drops its prerequisite/alternative.
+It also misses a later direction because that entry never reaches its selected input. Compare the
+whole current account, actual CLI selection, authored basis and released prose before locating a
+loss. Current compiled basis can collect every source for an entry without preserving its important
+meaning in prose. A shorter answer and more citations do not establish better understanding.
+When recreating a retired saved case, replay the recorded native identity/intake/Learning tools
+before comparing current meaning/support; restoring statements without their identity dependencies
+can produce an invalid fixture. Keep scripted reconstruction, live authoring, cold replay and
+source-based quality judgment separate, and stop a failed bounded test without coaching a pass.
+[Actual product evidence](../reports/product-ask-alpen-20261112.md).

@@ -1,5 +1,13 @@
 # Implementation journey
 
+## Current position — 2026-11-12 — Qualify the actual product Ask reader on saved Alpen meaning
+
+The real product backend completes in two CLI contacts and cold-replays. Its answer omits the
+delivered recovery prerequisite and explicit pinning subdecision; the newer release direction is
+instead lost before delivery. Source/support validity and lifecycle success do not close either
+semantic gap. No runtime/prompt change or extra call to seek a passing answer. The fresh allowance
+is closed and all four owned copies are absent. [Bounded evidence and remaining work](../reports/product-ask-alpen-20261112.md).
+
 ## Current position — 2026-11-12 — Separate answer meaning from support and qualification routing
 
 Read-only saved-case analysis locates meaning loss in the raw generic reader output, before
@@ -31011,3 +31019,18 @@ Added a proportional report, exact diagnostic/receipt and current/lesson updates
 qualification clarification on the prior report. No implementation decision or agreed deferral,
 therefore no decisions/TODO change. No application tests for this investigation-only change.
 [Findings, affected paths, executed evidence and remaining gates](../reports/answer-fidelity-root-cause-20261112.md).
+
+## 2026-11-12 — Run the actual product Ask lifecycle with real models
+
+Reused unchanged source-bound native/audit proof and reconstructed the exact saved account through
+recorded native SDK calls, without fresh inference. A new model-free product HTTP/prompt/wire/
+persistence/cold gate passes after correcting fixture identity dependencies and cold request ID.
+Four negative proof controls refuse before execution. Under the user's new bounded authority,
+two CLI contacts settle at 138,299 input tokens and 50.6s. The saved question's final answer still
+omits relevant delivered/cited conditions; the September 15 direction was not selected into the
+product input. Recorded a failed full fidelity verdict, with partial wording/progress gains and
+successful mechanical persistence/replay. Closed the allowance without semantic reruns; verified
+reentry refusal, four owned-copy retirements and original table/file preservation. Updated report,
+current/journey/lesson/plan checkpoint and the prior investigation's qualification status. No
+runtime/prompt/decision/TODO change or separate LLM reviewer.
+[Requirement, actual path, real outcome and limits](../reports/product-ask-alpen-20261112.md).
