@@ -1,5 +1,17 @@
 # Current implementation context
 
+## Current position — 2026-11-12 — Live read correction and useful memory pass; Alpen answer remains partial
+
+The fresh records-only CLI study completes in eight contacts / 582.4s / 2,917,084 reported input
+tokens, all settled and closed. The saved-case author responds to a labeled seeded source error
+with discovery instead of invalid reference retries. Both cases improve persisted understanding,
+issue no new human question and fresh-process replay. All 25 selected Alpen originals reach the
+CLI completely. An independent review flags Alpen's final cited summary: limiter/reset constraints
+and an earlier tag-pinning decision are present in State and delivered input but omitted/blurred
+in its answer. Source reading is not the missing layer in that result. Nine owned study copies
+are absent; original data, pauses and ledgers remain exact. No runtime/prompt change or new employee
+answer. [Actual outcomes, calibrated semantic finding and remaining gate](../reports/source-read-live-20261112.md).
+
 ## Current position — 2026-11-12 — Shared source-read correction passes both Learning actors
 
 One reference grammar now governs typed search and all Learning source arguments. Ordinary,

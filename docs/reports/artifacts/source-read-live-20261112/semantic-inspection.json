@@ -1,0 +1,33 @@
+{
+  "overall_quality": "partial",
+  "read_contract_known_case": "pass",
+  "known_case_question_value": "pass",
+  "persisted_understanding": "improved in both selected cases; operational/pinning facts retained in Alpen State",
+  "alpen_final_answer_fidelity": "partial: bulk-reset dependency and recovery alternative omitted; earlier pinning decision blurred with later unsettled details",
+  "layer_witnesses": {
+    "bulk_reset_depends_on_limiter": {
+      "in_persisted_state": true,
+      "delivered_to_answer_model": true,
+      "explicitly_retained_in_answer": false
+    },
+    "small_batch_alternative": {
+      "in_persisted_state": true,
+      "delivered_to_answer_model": true,
+      "explicitly_retained_in_answer": false
+    },
+    "recovery_precautions": {
+      "in_persisted_state": true,
+      "delivered_to_answer_model": true,
+      "explicitly_retained_in_answer": false
+    },
+    "june_29_tag_pinning_decision": {
+      "in_persisted_state": true,
+      "delivered_to_answer_model": true,
+      "explicitly_retained_in_answer": false
+    }
+  },
+  "reviewer_calibration": "A broad summary need not copy every recovery command. The material concerns are the limiter/reset dependency and the distinction between a recorded pinning decision and later open details. The reviewer list also contains a positive saved-case item; that item is not counted as an omission.",
+  "no_new_human_questions": true,
+  "existing_records_only": true,
+  "limits": "Known historical Alpen case and a separate saved synthetic record; operator-seeded schema feedback is not a naturally occurring model mistake. No live standalone-path or manufacturing/pilot/general reliability qualification."
+}

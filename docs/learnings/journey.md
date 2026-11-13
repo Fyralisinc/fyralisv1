@@ -1,5 +1,15 @@
 # Implementation journey
 
+## Current position — 2026-11-12 — Bound real-model read recovery and answer fidelity separately
+
+Eight settled CLI contacts exercise complete archived Alpen conversations and an existing saved
+synthetic answer. The source-error challenge leads to discovery without invalid retries, current
+memory improves, no new human question is issued and both episodes cold-replay. Alpen's final
+answer still omits a known limiter/reset dependency and blurs a prior pinning decision despite
+receiving them. The independent review therefore gives a partial quality verdict. All nine owned
+study copies are absent; no runtime/prompt, original-data, allowance or pause change.
+[Bounded result and exact remaining layer](../reports/source-read-live-20261112.md).
+
 ## Current position — 2026-11-12 — Implement shared source-read correction end to end
 
 The source schema/parser and both Learning actors now share exact-reference and corrective-error
@@ -30961,3 +30971,17 @@ after using the strict JSON decoder correctly. Existing tests/requirements survi
 non-removable family obligation and reviewed source pins. Fifteen recorded empty fixture DBs are
 absent and protected prior files remain exact. No paid call, source-data, authority or pause change.
 [Implementation, preservation, baseline limitations and remaining qualification](../reports/learning-source-read-contract-20261112.md).
+
+## 2026-11-12 — Live-test the source contract with existing records only
+
+Refreshed all eight native qualification sections and the Learning audit, then completed the
+records-only native/cold study after fixing private capture transaction, route and reference-order
+assumptions. User-authorized bounded CLI execution takes eight contacts / 582.4s / 2,917,084 input
+tokens; all usage settles and the fresh allowance closes. The model handles a labeled native
+source-error seed using discovery, never repeats an invalid reference and does not re-ask Maya's
+already-recorded answer. Real Alpen State retains progress/direction, operational constraints and
+the earlier pinning decision; its final cited summary drops/blurs some of those delivered facts.
+Recorded a partial semantic verdict rather than extending the source-read pass to answer fidelity.
+Both fresh-process replays pass, nine owned study DBs are absent and original rows/files/pauses
+remain exact. No new runtime/prompt or employee answer; unused contacts do not authorize resumption.
+[Proof, omissions and the smallest next investigation](../reports/source-read-live-20261112.md).

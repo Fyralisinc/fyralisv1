@@ -1,0 +1,33 @@
+{
+  "authorized": true,
+  "approved_at": "2026-11-13T02:09:35.783674+00:00",
+  "user_instruction": "go for it. run a bounded real-model CLI test on the saved failure case and complete relevant Alpen records. use existing records only and verify better understanding without repetitive retries or low-value questions.",
+  "limits_selected_within_user_authorization": {
+    "calls": 10,
+    "wall_seconds": 1200,
+    "input_tokens": 4000000,
+    "input_bytes": 30000000
+  },
+  "fingerprint": {
+    "limits": {
+      "calls": 10,
+      "wall_seconds": 1200,
+      "input_tokens": 4000000,
+      "input_bytes": 30000000
+    },
+    "files": {
+      "study.py": "161ccb1bcb8280d789fe5eca971cf938ce852788d3a3fa4c8732d69cb2df8961",
+      "cold.py": "72ff18e3dac42917ecbb4236b2dacfa3c645c390ca6827f77f2607ebc388492b",
+      "cases.json": "f81354d275bb068ff02c320bead1ff8d5882034ef306c70c5ce3b6bf2f74595b",
+      "saved-reply.json": "78d7b7fedb08d6bdc9e3ba9bca1933ecc3f45e0c9829e66c48ae98d956e37ea0",
+      "saved-question.json": "fa678aa7e8bb245af5760d833fcb9d3dbb6e729c6f2084dc2898c72ab1a5472d",
+      "inputs-private.json": "624474e94cdd2720af9e4c070cc2b373df924fc3b80ec85d439bd6fad266ebbd",
+      "rubric-private.json": "116b4e13c7ce2107835b645de1a6fb1e21951ea1d81ad35f6673f20c40d1774b",
+      "native-proof.json": "610bc3aaa0eb3a0547b07000be0cd0031bb855542e16c53ea5142ce09fd2b11a",
+      "learning-audit.json": "5266cff4ff82dfad269331329c2067c12cad2af2c23f90a0cbeaf9c6b389b8e2"
+    },
+    "base_runner": "09f3cb7e18cbaf3efff8f2331d9814251fca37975d1b61df80b0f95d24514ebd",
+    "base_fixture_library": "70bf7bcdefef09fbc6c406fa63ecb66b333f7cccf98ca2a80827eb6e560fda48"
+  },
+  "scope": "Two saved-record cases, isolated data; one labeled operator-seeded native argument error; no new employee reply or external contact; original ledgers and pauses remain closed/unchanged."
+}

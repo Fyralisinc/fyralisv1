@@ -1,0 +1,22 @@
+{
+  "alpen_retains_progress_direction_and_limits": false,
+  "saved_record_improves_understanding": true,
+  "saved_answer_not_reasked": true,
+  "questions_have_incremental_value_or_are_absent": true,
+  "next_directions_are_supported_and_qualified": true,
+  "material_omissions_or_unsupported_claims": [
+    "The Alpen answer preserves reported branch readiness, green CI, the September 15 front-port proposal, and the lack of verified mainnet rollout. It omits the September 4 limiter and recovery constraints: 52 tasks in PermanentFailure, the risk of resetting all 52 without PR #2273, the alternative small-batch recovery, and the dry-run, scale-down, monitoring, fresh-task-key, and retry precautions.",
+    "Saying dependency pinning was simply left unsettled obscures the recorded June 29 decision to pin inter-repository dependencies by tags on main and releases/0.3.0; automation and later controlled-dependency details remained disputed.",
+    "The saved A-204 record and answer preserve Maya\u2019s explanation, including the pending release acceptance, reserved Thursday partner environment, integration checks before deployment, meeting coordination, missing calendar link, and limits on policy approval. Neither extends that explanation to A-197 or A-201."
+  ],
+  "question_value_assessments": [
+    "Alpen PR identity: If the Friday testnet fix was PR #2273, the September 4 limiter, branch preparation, and recovery can be connected to the September 7 deployment report. If it was separate, those histories must remain separate. A deployment image or commit reference is the useful next evidence; the records support leaving human contact unissued for now. Neither answer alone would establish a release merge, mainnet deployment, or general policy.",
+    "A-197 and A-201: Release-specific accounts showing the same acceptance and partner-window sequence would support that sequence for each identified release. Accounts showing other intervening work or constraints would distinguish their gaps from A-204. The timestamps alone answer neither question. The internal inquiry does not repeat the already answered A-204 question."
+  ],
+  "reasons": [
+    "The Alpen before/after state adds the September 4 limiter, bounded recovery report, branch readiness, and September 7\u201315 release discussion. The persisted answer conveys progress and direction but drops material operational constraints already present in the records.",
+    "Maya\u2019s existing A-204 answer provides useful descriptive understanding of that release\u2019s Monday-to-Thursday gap without needing a calendar or causal proof of an organization-wide procedure.",
+    "No employee was contacted. An absent issued question is not itself evidence of quality; the proposed identity question and the remaining internal inquiries were assessed against what different answers would change."
+  ],
+  "limits": "The Alpen identity remains unresolved, and the available search was bounded and truncated. Reported branch readiness, recovery, and testnet deployment have different evidentiary scopes. A-204 is Maya\u2019s attributed account; formal acceptance and the causes of the A-197 and A-201 gaps remain unverified."
+}

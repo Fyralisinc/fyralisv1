@@ -14151,3 +14151,16 @@ including Ask, and preserve its normal input-error boundary without catching tru
 Keep unrelated raw retrieval/host/authority faults outside the safe-error class and retain exact
 source membership/reuse work controls. This gate proves mechanics, not autonomous judgment.
 [Executed correction and preserved controls](../reports/learning-source-read-contract-20261112.md).
+
+## 2026-11-12 — Inspect memory, delivered answer input and final prose as separate layers
+
+The bounded live read-contract check improves current company State and avoids low-value human
+contact, yet its Alpen reader omits the limiter/reset dependency and blurs an earlier pinning
+decision. Both facts remain in State and the actual reader prompt. Do not diagnose that as lost
+memory or failed retrieval, or promote an end-to-end source-read pass into final-answer adequacy.
+Calibrate an independent review against the question: a broad summary need not list every recovery
+command, but must preserve conditions and concrete decisions that change its practical meaning.
+Keep a labeled operator-seeded correction challenge distinct from naturally occurring model errors;
+keep successful page replay distinct from failed-reference retry. Existing-record reimport must use
+the native capture transaction/route contract and sorted typed references before paid execution.
+[Direct three-layer witnesses and bounded verdict](../reports/source-read-live-20261112.md).

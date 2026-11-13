@@ -34,6 +34,16 @@ known cases. Three generic tool errors for invalid source labels expose an actio
 gap. Unseen transfer and a matched candidate comparison remain open; this result does not satisfy
 the whole G3 or authorize packet 4 operation. [Actual proof and bounds](../reports/company-quality-20261112.md).
 
+### Subsequent records-only source-read qualification — 2026-11-12
+
+Runtime 97830ebc / prompt v83 completes an eight-contact records-only CLI study under fresh bounded
+authority. The labeled source-error challenge leads to discovery without invalid retries; both
+cases improve persisted understanding, issue no human question and fresh-process replay. Alpen's
+final answer omits a known limiter/reset dependency and blurs an earlier pinning decision even
+though both remain in State and its delivered prompt. Source/question-selection targets pass the
+selected cases; G3 remains partial at final-answer fidelity. No additional production semantic owner
+or runtime/prompt change is introduced. [Actual proof and remaining layer](../reports/source-read-live-20261112.md).
+
 ## 1. Define success as useful company understanding
 
 The intended loop is:
