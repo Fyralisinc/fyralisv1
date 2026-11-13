@@ -14125,3 +14125,14 @@ cited current answers as well as inquiry prose, and keep private response facts 
 Useful final outcomes can coexist with a concrete tool-repair defect: three bare source-label reads
 received generic errors and repeated. Record that gap separately instead of claiming an error-free
 loop or treating a failed read as absence. [Bounded model/source evidence](../reports/company-quality-20261112.md).
+
+## 2026-11-12 — Preserve the corrective read contract across routes, not only exceptions
+
+An expected-source-miss fix can remain present and pass while malformed/ambiguous references and
+an alias shortcut still escape as generic MCP failures. Validate the advertised schema against the
+actual resolver and inspect every route into the semantic error port, including reuse shortcuts.
+Python rejection followed by a test-selected locator does not prove model-visible repair. Require
+safe actionable feedback, an explicit corrected discovery/read and native completion/replay across
+both actor variants; preserve authority/host failures instead of catching every foundation error.
+Current diagnostics reproduce the missing invariant without providers/DBs, but do not implement or
+qualify autonomous recovery. [Investigation and exact proof scope](../reports/source-reference-error-root-cause-20261112.md).

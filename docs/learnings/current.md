@@ -1,5 +1,17 @@
 # Current implementation context
 
+## Current position — 2026-11-12 — Recurring source-read errors traced to an incomplete contract
+
+Investigation reproduces the three synthetic-study failures without model calls or DB connections.
+Schema-valid source labels fail the late parser, whose `RetrievalHandleError` escapes both Learning
+MCP wrappers. The existing well-formed missing-source repair still works; a separate comparable-read
+alias shortcut can bypass its translator. Current gates cover specific exceptions/routes rather
+than consistent corrective feedback across the family. Actual MCP controls prove both generic
+failures and explicit transport correction, not native publication/replay or autonomous recovery.
+No runtime/prompt/data/authority change; protected study files remain exact. The shared input/error
+contract and family lifecycle gate are proposed, not implemented.
+[Root cause, historical fixes, executable diagnostics and smallest correction](../reports/source-reference-error-root-cause-20261112.md).
+
 ## Current position — 2026-11-12 — Bounded real-model understanding and inquiry value pass
 
 The approved two-episode CLI check completes in 11 contacts / 694.8s / 4,016,264 reported input

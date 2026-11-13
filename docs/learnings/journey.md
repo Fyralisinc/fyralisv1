@@ -1,5 +1,14 @@
 # Implementation journey
 
+## Current position — 2026-11-12 — Investigate recurring source-reference failures
+
+The old missing-source repair remains effective, but malformed/ambiguous references escape both
+Learning MCP wrappers; a comparable-read alias shortcut separately bypasses the old translator.
+Provider-free parser/current-MCP diagnostics reproduce the mismatch and explicit transport
+correction. The missing invariant is one consistent input/error contract across active read paths,
+with family-level native correction proof. No runtime/prompt/model/data/authority change.
+[Evidence, historical scope and proposed minimal correction](../reports/source-reference-error-root-cause-20261112.md).
+
 ## Current position — 2026-11-12 — Bounded real-model understanding and inquiry value pass
 
 Both approved episodes complete with useful native learning and selective human contact: Alpen
@@ -30915,3 +30924,17 @@ replay and eight owned-copy retirements. Original source, pauses and ledgers sta
 prompts unchanged; three generic errors for invalid source labels remain an observed feedback gap.
 Known-case success is not unseen/matched qualification or production readiness.
 [Results, failed preparation receipts and remaining gate](../reports/company-quality-20261112.md).
+
+## 2026-11-12 — Trace recurring source-reference failures across existing repairs
+
+Reconstructed all three saved synthetic-study failed reads and compared current schemas, parser,
+Learning adapters, native/standalone MCP wrappers and earlier source-feedback/preservation tests.
+The prior missing-source case still works; a schema-valid malformed label raises an untranslated
+retrieval error and MCP masks the useful reason. An exact-current-closure diagnostic additionally
+reproduces a comparable-read alias shortcut bypassing the existing missing-source translation.
+Real local MCP/SDK diagnostics prove the generic errors and explicit transport corrections, with
+zero model contacts or database connections. Source and protected live-file hashes remain exact.
+Recorded the missing shared contract and smallest lifecycle gate as proposals; no runtime/prompt,
+decision, user-agreed deferral, data, allowance or pause changed. Documentation/scoped-diff review
+is the closeout gate; no unrelated application suite is required for this investigation.
+[Root cause, proof limits and proposed correction](../reports/source-reference-error-root-cause-20261112.md).

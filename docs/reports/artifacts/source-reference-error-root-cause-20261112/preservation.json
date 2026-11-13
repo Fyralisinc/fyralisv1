@@ -1,0 +1,31 @@
+{
+  "validated_at": "2026-11-13T00:41:50.947710+00:00",
+  "branch": "codex/multimodal-ingestion-20261111",
+  "baseline_head": "90f1c20fed17424ee858a576410b2229409ae8bc",
+  "runtime_source_hashes_unchanged": true,
+  "protected_run_files": {
+    ".fyralis-local/company-quality-20261112/live-01/calls/usage.json": {
+      "sha256": "266450143ff6a6cad41d14b285ab87e4f0867899351c5f100cae7694977db17a",
+      "unchanged": true
+    },
+    ".fyralis-local/company-quality-20261112/live-01/calls/events.jsonl": {
+      "sha256": "7611b8533bb37499fc6dbdc7539deab5c1ffb6419c334555fb8a9af3770c0af0",
+      "unchanged": true
+    },
+    ".fyralis-local/company-quality-20261112/live-01/calls/allowance.json": {
+      "sha256": "4b1c8041a060b81bdbec79c0d48f344280d57f5d3c7fb3eaecd392614708913d",
+      "unchanged": true
+    },
+    ".fyralis-local/company-quality-20261112/live-01/receipt.json": {
+      "sha256": "92cc63120b0b629a910fdd02f7d7c0c9f89590331a2b0dde91401546132878aa",
+      "unchanged": true
+    },
+    ".fyralis-local/company-quality-20261112/approval.json": {
+      "sha256": "3dc5cb5700d7c6f6965a678bfb2ef8a2bfc5c4a846b9e04608814c6c766d123b",
+      "unchanged": true
+    }
+  },
+  "models_contacted": 0,
+  "database_connections": 0,
+  "scope": "Investigation and documentation; no runtime correction or new semantic qualification."
+}
