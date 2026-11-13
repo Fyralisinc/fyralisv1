@@ -14112,3 +14112,16 @@ Likewise complete archived files are insufficient until the shared importer load
 membership; a current checkpoint is insufficient until the native author receives current meaning.
 Authored native checks and read-only real records prove these mechanics, not autonomous uptake or
 marginal question value. [Reproductions and executed boundaries](../reports/company-context-core-20261112.md).
+
+## 2026-11-12 — Test faithful understanding and useful contact in both directions
+
+With selected complete conversations processed through ordinary native intake and actual current
+continuation, the saved Alpen case retains the formerly omitted progress/direction and chooses
+an artifact check over a historical identity interruption. A separate positive case still asks a
+neutral question, elicits hidden work context and revises the same understanding without a follow-up.
+This is evidence for reusing the core before adding another semantic owner; it is not a general
+quality rate or proof that every new prompt/sector will transfer. Inspect descriptive practices and
+cited current answers as well as inquiry prose, and keep private response facts out of author prompts.
+Useful final outcomes can coexist with a concrete tool-repair defect: three bare source-label reads
+received generic errors and repeated. Record that gap separately instead of claiming an error-free
+loop or treating a failed read as absence. [Bounded model/source evidence](../reports/company-quality-20261112.md).

@@ -22,6 +22,18 @@ current-company baseline, and native authored behavior does not qualify autonomo
 No company-learning launch profile, new semantic reviewer or pilot activation is added.
 [Implemented paths, executed checks and limits](../reports/company-context-core-20261112.md).
 
+### Packet 3 development baseline — completed bounded check
+
+The approved two-episode run on runtime 72269c35 preserves the saved Alpen progress/direction and
+avoids the historical-identity interruption; a separate synthetic question elicits new context,
+improves State/practices/the same inquiry and supports cited reading without another question.
+Both replay in fresh processes; source inspection and independent model review pass. All 11
+contacts settle within 694.8s and 4,016,264 reported input tokens; the allowance closes and owned
+copies are retired. No extra semantic owner or prompt edit was demonstrated necessary for these
+known cases. Three generic tool errors for invalid source labels expose an actionable-feedback
+gap. Unseen transfer and a matched candidate comparison remain open; this result does not satisfy
+the whole G3 or authorize packet 4 operation. [Actual proof and bounds](../reports/company-quality-20261112.md).
+
 ## 1. Define success as useful company understanding
 
 The intended loop is:

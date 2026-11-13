@@ -1,5 +1,23 @@
 # Implementation journey
 
+## Current position — 2026-11-12 — Bounded real-model understanding and inquiry value pass
+
+Both approved episodes complete with useful native learning and selective human contact: Alpen
+uses existing progress/direction and avoids the identity interruption; a synthetic employee's new
+answer improves State/practices/the same inquiry and cited reading, without a follow-up. Independent
+review/source inspection and fresh-process replay pass. All 11 contacts settle within 694.8s and
+4,016,264 reported input tokens; all eight owned copies are absent. Runtime stays 72269c35. Three
+generic invalid-source errors remain open; unseen transfer/autonomy/pilot claims remain unqualified.
+[Evidence and limitations](../reports/company-quality-20261112.md).
+
+## Current position — 2026-11-12 — Bounded understanding/value comparison prepared
+
+Both required source-bound gates and a two-episode native study pass, including fresh-process
+replay and refusal before unauthorized dispatch. The proposed model check continues the actual
+retained Alpen inquiry through ordinary source intake and separately tests a useful synthetic
+question/answer. No paid contact or runtime/prompt change; exact fresh allowance approval remains
+pending. [Prepared proof and limits](../reports/company-quality-20261112.md).
+
 ## Current position — 2026-11-12 — Complete context and source-driven contact continuity
 
 Packets 0–2 core now provide explicit bounded conversation reads, complete shared-study inputs
@@ -30884,3 +30902,16 @@ Focused native success/correction/access/replay checks and actual read-only Alpe
 pass. The shared historical native exercise completes with fresh-process replay and retires its
 owned DB. Historical receipts and source/authority boundaries stay intact; no live models run.
 [Requirement, affected paths, executed proof and remaining quality work](../reports/company-context-core-20261112.md).
+
+## 2026-11-12 — Qualify corrected understanding and selective inquiry with real models
+
+Refreshed both mandatory source-bound gates and prepared a two-episode native/cold study. After
+separate exact allowance approval, 11 CLI contacts complete within 694.8s and 4,016,264 reported
+input tokens. Existing Alpen records now reach native intake/current review, preserve progress and
+direction, and avoid the historical identity interruption. A separate simulated employee supplies
+previously unavailable work context; State/practices/the same inquiry and cited reading improve
+without a follow-up. Actual-source inspection and independent review agree, with fresh-process
+replay and eight owned-copy retirements. Original source, pauses and ledgers stay exact. Runtime/
+prompts unchanged; three generic errors for invalid source labels remain an observed feedback gap.
+Known-case success is not unseen/matched qualification or production readiness.
+[Results, failed preparation receipts and remaining gate](../reports/company-quality-20261112.md).

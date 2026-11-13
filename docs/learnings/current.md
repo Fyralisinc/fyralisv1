@@ -1,5 +1,27 @@
 # Current implementation context
 
+## Current position — 2026-11-12 — Bounded real-model understanding and inquiry value pass
+
+The approved two-episode CLI check completes in 11 contacts / 694.8s / 4,016,264 reported input
+tokens, all settled. Alpen retains the omitted progress/direction, uses complete conversation pages,
+and chooses an artifact check instead of a human identity question. The separate synthetic question
+elicits previously unavailable test-window context, updates State/practices/the same inquiry,
+supports a cited answer and produces no follow-up. Source inspection and independent review agree;
+fresh-process replay passes. Eight owned DBs are absent; original data/ledgers/pauses are exact.
+Runtime stays 72269c35. Three generic errors for invalid bare source labels remain a concrete
+feedback defect. Known-case results do not qualify unseen transfer, autonomy or production.
+[Actual result, limits and remaining work](../reports/company-quality-20261112.md).
+
+## Current position — 2026-11-12 — Bounded understanding/value comparison prepared
+
+Fresh full native qualification and the Learning audit pass on the 2,930-file current closure.
+A two-episode provider-forbidden study proves continued Alpen intake/review and a separate synthetic
+question/reply, cited reading and fresh-process replay. Six owned preparation DBs are retired;
+the original failure's data/receipts remain exact. No paid model ran or runtime/prompt changed.
+The proposed 12-contact / 20-minute / 5M-reported-input-token check awaits the plan's separate exact
+allowance approval. Semantic uptake, marginal question value and unseen transfer remain unqualified.
+[Prepared cases, actual gates and bounds](../reports/company-quality-20261112.md).
+
 ## Current position — 2026-11-12 — Complete context and source-driven contact continuity
 
 The first company-understanding tranche implements explicit bounded Slack conversation reads in
