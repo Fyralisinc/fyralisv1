@@ -23,6 +23,20 @@ INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v150-evide
 INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v56"
 
 
+LEARNING_SOURCE_READ_GUIDANCE = """\
+For discovery, put business labels and uncertain record names in questions and omit source_reads.
+Use source_reads only for exact locator URIs from delivered metadata or supported issue keys,
+following the issued input schema. Never invent an address from a business label. The first
+question describes the exact read's purpose; other questions remain discovery searches. Jira root
+reads include authorized comments. Use read_learning_source for complete source pages and follow
+issued continuations.
+On invalid arguments, correct the named field against input_schema. On ambiguous or unavailable
+source feedback, search for an available distinguishing record, then explicitly use its delivered
+locator. Do not repeat an unchanged failed reference. If the records do not settle the question,
+retain the evidence gap; a failed read never establishes source absence.
+"""
+
+
 SOURCE_CLAIM_PRECISION_GUIDANCE = """\
 SOURCE CLAIM PRECISION
 

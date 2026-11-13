@@ -6,6 +6,8 @@ from collections.abc import Callable, Generator
 from contextlib import contextmanager, nullcontext
 from typing import TYPE_CHECKING, cast
 
+from pydantic import ValidationError
+
 from fyralis.answering.errors import (
     QuestionCitationError,
     QuestionCoverageChanged,
@@ -332,18 +334,25 @@ class QuestionAnsweringService:
             )
             if source_reads:
                 try:
+                    source_request = SearchRequest(
+                        questions=("Read the explicitly requested source originals.",),
+                        source_reads=source_reads,
+                        snapshot=context.snapshot,
+                        anchors=SearchAnchorSet(mode=BootstrapMode.ANSWER),
+                        budget=bootstrap.budget,
+                    )
+                except ValidationError as error:
+                    raise QuestionNotAnswered(
+                        "Source read requires an exact locator or supported issue key; "
+                        "use the locator from available source metadata."
+                    ) from error
+                try:
                     found = (
                         cast(Retriever, self._bootstrapper)
                         .search(
                             request.tenant_id,
                             request.principal,
-                            SearchRequest(
-                                questions=("Read the explicitly requested source originals.",),
-                                source_reads=source_reads,
-                                snapshot=context.snapshot,
-                                anchors=SearchAnchorSet(mode=BootstrapMode.ANSWER),
-                                budget=bootstrap.budget,
-                            ),
+                            source_request,
                         )
                         .results
                     )

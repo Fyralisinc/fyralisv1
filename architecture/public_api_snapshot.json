@@ -152030,8 +152030,10 @@
       "source_reads": {
         "default": [],
         "items": {
+          "description": "An exact locator URI from delivered source metadata, or a supported uppercase issue key (at least two characters before the hyphen, then digits). Business labels and unknown addresses belong in questions: omit source_reads for discovery, then use a returned source_locator. Never invent a locator.",
           "maxLength": 1000,
           "minLength": 1,
+          "pattern": "^(?:[a-z][a-z0-9+.-]*://[^\\s<>]+|[A-Z][A-Z0-9]+-\\d+)$(?![\\s\\S])",
           "type": "string"
         },
         "maxItems": 3,
@@ -153457,8 +153459,10 @@
           "source_reads": {
             "default": [],
             "items": {
+              "description": "An exact locator URI from delivered source metadata, or a supported uppercase issue key (at least two characters before the hyphen, then digits). Business labels and unknown addresses belong in questions: omit source_reads for discovery, then use a returned source_locator. Never invent a locator.",
               "maxLength": 1000,
               "minLength": 1,
+              "pattern": "^(?:[a-z][a-z0-9+.-]*://[^\\s<>]+|[A-Z][A-Z0-9]+-\\d+)$(?![\\s\\S])",
               "type": "string"
             },
             "maxItems": 3,
@@ -183188,8 +183192,10 @@
           "source_reads": {
             "default": [],
             "items": {
+              "description": "An exact locator URI from delivered source metadata, or a supported uppercase issue key (at least two characters before the hyphen, then digits). Business labels and unknown addresses belong in questions: omit source_reads for discovery, then use a returned source_locator. Never invent a locator.",
               "maxLength": 1000,
               "minLength": 1,
+              "pattern": "^(?:[a-z][a-z0-9+.-]*://[^\\s<>]+|[A-Z][A-Z0-9]+-\\d+)$(?![\\s\\S])",
               "type": "string"
             },
             "maxItems": 3,
@@ -187403,8 +187409,10 @@
           "source_reads": {
             "default": [],
             "items": {
+              "description": "An exact locator URI from delivered source metadata, or a supported uppercase issue key (at least two characters before the hyphen, then digits). Business labels and unknown addresses belong in questions: omit source_reads for discovery, then use a returned source_locator. Never invent a locator.",
               "maxLength": 1000,
               "minLength": 1,
+              "pattern": "^(?:[a-z][a-z0-9+.-]*://[^\\s<>]+|[A-Z][A-Z0-9]+-\\d+)$(?![\\s\\S])",
               "type": "string"
             },
             "maxItems": 3,
@@ -189781,8 +189789,10 @@
           "source_reads": {
             "default": [],
             "items": {
+              "description": "An exact locator URI from delivered source metadata, or a supported uppercase issue key (at least two characters before the hyphen, then digits). Business labels and unknown addresses belong in questions: omit source_reads for discovery, then use a returned source_locator. Never invent a locator.",
               "maxLength": 1000,
               "minLength": 1,
+              "pattern": "^(?:[a-z][a-z0-9+.-]*://[^\\s<>]+|[A-Z][A-Z0-9]+-\\d+)$(?![\\s\\S])",
               "type": "string"
             },
             "maxItems": 3,
@@ -198196,8 +198206,10 @@
           "source_reads": {
             "default": [],
             "items": {
+              "description": "An exact locator URI from delivered source metadata, or a supported uppercase issue key (at least two characters before the hyphen, then digits). Business labels and unknown addresses belong in questions: omit source_reads for discovery, then use a returned source_locator. Never invent a locator.",
               "maxLength": 1000,
               "minLength": 1,
+              "pattern": "^(?:[a-z][a-z0-9+.-]*://[^\\s<>]+|[A-Z][A-Z0-9]+-\\d+)$(?![\\s\\S])",
               "type": "string"
             },
             "maxItems": 3,
@@ -209930,8 +209942,10 @@
           "source_reads": {
             "default": [],
             "items": {
+              "description": "An exact locator URI from delivered source metadata, or a supported uppercase issue key (at least two characters before the hyphen, then digits). Business labels and unknown addresses belong in questions: omit source_reads for discovery, then use a returned source_locator. Never invent a locator.",
               "maxLength": 1000,
               "minLength": 1,
+              "pattern": "^(?:[a-z][a-z0-9+.-]*://[^\\s<>]+|[A-Z][A-Z0-9]+-\\d+)$(?![\\s\\S])",
               "type": "string"
             },
             "maxItems": 3,

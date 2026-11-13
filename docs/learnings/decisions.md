@@ -15385,3 +15385,15 @@ Shared studies must declare historical withholding and complete imported members
 continuation fences native State/inquiry/knowledge before review. Completed replay uses saved
 requests, not a new archive. No current-company profile or automatic discovery authority is added.
 [Implementation and focused qualification](../reports/company-context-core-20261112.md).
+
+## 2026-11-12 — Share source-reference and corrective-error ownership across Learning reads
+
+Keep one exact-reference type/grammar in Retrieval and expose it through the existing public
+semantic port to providers. Normalize only source-reference mistakes and authorized-snapshot
+unavailability at one Learning read boundary shared by ordinary/direct/alias acquisition. Retain
+the public missing-source subtype, all source membership/authority controls and hard unexpected
+faults. Emit typed, privacy-safe structured MCP errors with the corrective field; require an
+explicit query/read correction rather than silent fallback. Use one shared prompt guide and a
+family-level native/standalone discovery/read/publication/fresh-process gate. No new truth store,
+schema migration, provider judge, policy flag or temporary second reader.
+[Implementation and executed boundaries](../reports/learning-source-read-contract-20261112.md).

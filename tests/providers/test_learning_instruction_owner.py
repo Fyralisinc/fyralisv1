@@ -5,7 +5,8 @@ import hashlib
 import pytest
 
 from fyralis.providers.learning_wire import learning_effect_instructions
-from fyralis.semantic_loop import HUMAN_INQUIRY_GUIDANCE
+from fyralis.semantic_loop import HUMAN_INQUIRY_GUIDANCE, learning_hypothesis_instructions
+from fyralis.semantic_loop.prompts import LEARNING_SOURCE_READ_GUIDANCE
 from tests.providers.test_learning_effect_phase_contract import _context
 
 
@@ -27,4 +28,29 @@ def test_current_native_policy_preserves_each_existing_phase(exploratory, publis
     # Preserve the pre-existing phase policy byte for byte underneath that addition.
     assert emitted.count(HUMAN_INQUIRY_GUIDANCE) == (1 if context is not None else 0)
     previous_policy = emitted.replace(HUMAN_INQUIRY_GUIDANCE, "", 1)
+    # v83 deliberately replaces only the shared source-read/correction directions.
+    # Preserve all surrounding phase policy against the existing byte-level witness.
+    assert emitted.count(LEARNING_SOURCE_READ_GUIDANCE) == 1
+    assert "Retry an exact read when possible" not in emitted
+    for instructions in (
+        emitted,
+        learning_hypothesis_instructions(exploratory=exploratory),
+    ):
+        assert instructions.count(LEARNING_SOURCE_READ_GUIDANCE) == 1
+        assert "Do not repeat an unchanged failed reference" in instructions
+        assert "a failed read never establishes source absence" in instructions
+    previous_policy = previous_policy.replace(
+        LEARNING_SOURCE_READ_GUIDANCE + "\n",
+        "When using the native search_state_history tool to open known records, pass their "
+        "exact locators or issue keys in source_reads. Jira root reads include authorized "
+        "comments. The first question describes the read's purpose; other questions remain "
+        "discovery searches. Do not retry the same named read by rephrasing prose. Use a full "
+        "locator for an ambiguous key.\n",
+        1,
+    ).replace(
+        "Correct a failed exact reference using the tool feedback and delivered metadata; "
+        "state a retrieval gap if still unavailable.",
+        "Retry an exact read when possible; state a retrieval gap if still unavailable.",
+        1,
+    )
     assert hashlib.sha256(previous_policy.encode()).hexdigest() == expected

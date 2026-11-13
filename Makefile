@@ -30,6 +30,23 @@ active-paths-check:
 consolidation-check: active-paths-check
 	python3 scripts/check_consolidation_preservation.py
 
+.PHONY: test-learning-source-reads
+test-learning-source-reads: consolidation-check
+	PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=src:. $(PILOT_PYTHON) -m pytest --tb=short \
+	  tests/retrieval/test_source_reference_contract.py \
+	  tests/retrieval/test_learning_source_feedback.py \
+	  tests/retrieval/test_source_lookup_work.py \
+	  tests/answering/test_product_exact_sources.py \
+	  tests/semantic_loop/test_learning_source_read_contract.py \
+	  tests/semantic_loop/test_learning_source_identity_contract.py \
+	  tests/semantic_loop/test_learning_standalone_source_feedback.py \
+	  tests/semantic_loop/test_learning_standalone_read_contract.py \
+	  tests/semantic_loop/test_learning_conversation_reads.py \
+	  tests/providers/test_learning_instruction_owner.py \
+	  tests/providers/test_learning_native_host_fault_contract.py::test_existing_prepare_and_search_host_fault_controls \
+	  tests/providers/test_learning_native_host_fault_contract.py::test_invalid_trusted_material_view_aborts_before_model_feedback \
+	  tests/providers/test_learning_native_host_fault_contract.py::test_bad_model_arguments_can_correct_without_host_abort
+
 # Provider-free deadline/ordinary continuation and genuine fault/budget holds.
 .PHONY: test-learning-deadline-recovery
 test-learning-deadline-recovery: consolidation-check
@@ -283,6 +300,8 @@ test-learning-audit: consolidation-check architecture contracts
 	  tests/semantic_loop/test_learning_publication_prerequisites.py \
 	  tests/semantic_loop/test_learning_standalone_read_contract.py \
 	  tests/semantic_loop/test_learning_standalone_source_feedback.py \
+	  tests/semantic_loop/test_learning_source_read_contract.py \
+	  tests/retrieval/test_source_reference_contract.py \
 	  tests/semantic_loop/test_learning_draft_continuity.py \
 	  tests/semantic_loop/test_learning_complete_reads.py \
 	  tests/providers/test_learning_read_boundary.py \
@@ -454,6 +473,8 @@ test-operation-lifecycle: consolidation-check
 	  tests/semantic_loop/test_native_learning_runtime.py \
 	  tests/retrieval/test_learning_source_feedback.py \
 	  tests/semantic_loop/test_learning_standalone_source_feedback.py \
+	  tests/semantic_loop/test_learning_source_read_contract.py \
+	  tests/retrieval/test_source_reference_contract.py \
 	  tests/providers/test_learning_selection_preparation.py \
 	  tests/providers/test_learning_selected_material.py \
 	  tests/providers/test_learning_read_boundary.py

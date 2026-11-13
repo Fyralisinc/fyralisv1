@@ -1,5 +1,15 @@
 # Implementation journey
 
+## Current position — 2026-11-12 — Implement shared source-read correction end to end
+
+The source schema/parser and both Learning actors now share exact-reference and corrective-error
+behavior across ordinary/shorthand search, direct pages and reuse. Prompt v83 aligns with that
+contract. Native and standalone MCP correction lead to complete source reading, accepted learned
+State and fresh-process model-blocked replay; native capability publication passes too. Existing
+identity/work-count, source visibility, continuation, prompt and host controls pass. No paid model,
+original-company write, allowance or pause change. Fresh autonomous quality remains unqualified.
+[Requirement, changed paths, executed proof and gaps](../reports/learning-source-read-contract-20261112.md).
+
 ## Current position — 2026-11-12 — Investigate recurring source-reference failures
 
 The old missing-source repair remains effective, but malformed/ambiguous references escape both
@@ -30938,3 +30948,16 @@ Recorded the missing shared contract and smallest lifecycle gate as proposals; n
 decision, user-agreed deferral, data, allowance or pause changed. Documentation/scoped-diff review
 is the closeout gate; no unrelated application suite is required for this investigation.
 [Root cause, proof limits and proposed correction](../reports/source-reference-error-root-cause-20261112.md).
+
+## 2026-11-12 — Implement the shared read contract and successful correction gate
+
+Reproduced the invalid-label failure through native MCP, aligned reference schemas/parser, and
+replaced isolated missing-source translations with one narrow semantic read boundary covering
+ordinary search, direct pages and comparable-read reuse. Both MCP variants preserve structured
+safe feedback and journal expected failures; shared prompt v83 explains discovery and explicit
+correction. New native/standalone programs read all originals, publish/acknowledge and replay in
+fresh model-blocked processes. Fifty-three surrounding controls pass; two new cold fixtures pass
+after using the strict JSON decoder correctly. Existing tests/requirements survive, with a new
+non-removable family obligation and reviewed source pins. Fifteen recorded empty fixture DBs are
+absent and protected prior files remain exact. No paid call, source-data, authority or pause change.
+[Implementation, preservation, baseline limitations and remaining qualification](../reports/learning-source-read-contract-20261112.md).

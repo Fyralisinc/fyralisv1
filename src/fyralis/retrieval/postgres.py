@@ -46,6 +46,7 @@ from fyralis.retrieval.errors import (
     RetrievalBudgetExceeded,
     RetrievalHandleError,
     RetrievalNotFound,
+    RetrievalSourceReferenceError,
     RetrievalStaleSnapshot,
 )
 from fyralis.retrieval.execution import (
@@ -78,6 +79,7 @@ from fyralis.retrieval.query import (
     compile_questions,
 )
 from fyralis.retrieval.types import (
+    SOURCE_REFERENCE_PATTERN,
     BootstrapMode,
     BootstrapRequest,
     BudgetReport,
@@ -3447,8 +3449,11 @@ def _exact_source_reads(
             )
             reads.append((question, citing_match.group(2), False, "", True, source_type))
     for question, reference, family, topic, citing, source_type in reads:
-        if not re.fullmatch(r"[a-z][a-z0-9+.-]*://[^\s<>]+|[A-Z][A-Z0-9]+-\d+", reference):
-            raise RetrievalHandleError("Source read requires an exact locator or issue key")
+        if not re.fullmatch(SOURCE_REFERENCE_PATTERN, reference):
+            raise RetrievalSourceReferenceError(
+                "Source read requires an exact locator or issue key",
+                code="invalid_source_reference",
+            )
         notion_id = _notion_page_id(reference)
         # Native block locators are exact registered sections, not page aliases.
         # In particular, an unavailable block must not fall back to the whole page.
@@ -3545,9 +3550,14 @@ def _exact_source_reads(
             continue
         if len({(row["source_instance_id"], row["source_locator"]) for row in rows}) != 1 \
                 and "://" not in reference:
-            raise RetrievalHandleError("Source key is ambiguous; use its exact locator")
+            raise RetrievalSourceReferenceError(
+                "Source key is ambiguous; use its exact locator", code="ambiguous_source_reference"
+            )
         if len({row["source_instance_id"] for row in rows}) != 1:
-            raise RetrievalHandleError("Source locator is ambiguous across source instances")
+            raise RetrievalSourceReferenceError(
+                "Source locator is ambiguous across source instances",
+                code="ambiguous_source_reference",
+            )
         root = rows[0]
         selected = [root]
         # The registered active revision owns the root/section distinction. A page

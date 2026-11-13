@@ -1,4 +1,5 @@
 import hashlib
+import re
 from datetime import datetime
 from enum import StrEnum
 from typing import Annotated, Literal
@@ -19,6 +20,19 @@ from fyralis.foundation import (
 from fyralis.objects import ResolutionKind
 
 NonEmpty = Annotated[str, Field(min_length=1)]
+SOURCE_REFERENCE_PATTERN = r"^(?:[a-z][a-z0-9+.-]*://[^\s<>]+|[A-Z][A-Z0-9]+-\d+)$(?![\s\S])"
+SourceReference = Annotated[
+    str,
+    Field(
+        # Compile with Python so Pydantic and JSON Schema share exact-end semantics:
+        # a bare '$' can accept a trailing newline in JSON Schema's regex engine.
+        min_length=1, max_length=1_000, pattern=re.compile(SOURCE_REFERENCE_PATTERN),
+        description="An exact locator URI from delivered source metadata, or a supported "
+        "uppercase issue key (at least two characters before the hyphen, then digits). "
+        "Business labels and unknown addresses belong in questions: omit source_reads for "
+        "discovery, then use a returned source_locator. Never invent a locator.",
+    ),
+]
 
 
 class BootstrapMode(StrEnum):
@@ -766,7 +780,7 @@ class SearchRequest(Contract):
         exclude_if=lambda value: value is None or value == "expanded",
     )
     source_reads: Annotated[
-        tuple[Annotated[str, Field(min_length=1, max_length=1_000)], ...],
+        tuple[SourceReference, ...],
         Field(max_length=3),
     ] = Field(default=(), exclude_if=lambda value: not value)
     questions: Annotated[

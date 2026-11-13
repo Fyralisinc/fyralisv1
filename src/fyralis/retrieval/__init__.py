@@ -12,6 +12,7 @@ from fyralis.retrieval.errors import (
     RetrievalError,
     RetrievalHandleError,
     RetrievalNotFound,
+    RetrievalSourceReferenceError,
     RetrievalStaleSnapshot,
 )
 from fyralis.retrieval.fusion import rank_fusion_score
@@ -66,6 +67,7 @@ from fyralis.retrieval.types import (
     SearchRequest,
     SearchResultBundle,
     SourceReadPage,
+    SourceReference,
     WhyRetrieved,
     make_run_handle,
 )
@@ -117,6 +119,7 @@ __all__ = [
     "RetrievalNotFound",
     "RetrievalReason",
     "RetrievalSnapshot",
+    "RetrievalSourceReferenceError",
     "RetrievalStaleSnapshot",
     "Retriever",
     "SearchAnchorSet",
@@ -125,6 +128,7 @@ __all__ = [
     "SearchRequest",
     "SearchResultBundle",
     "SourceReadPage",
+    "SourceReference",
     "WhyRetrieved",
     "anchors_from_contexts",
     "make_run_handle",

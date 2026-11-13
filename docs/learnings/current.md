@@ -1,5 +1,19 @@
 # Current implementation context
 
+## Current position — 2026-11-12 — Shared source-read correction passes both Learning actors
+
+One reference grammar now governs typed search and all Learning source arguments. Ordinary,
+shorthand, direct/paged and alias-reuse reads share narrow safe error translation and structured
+MCP correction; unknown/authority/host failures stay separate. Shared prompt v83 distinguishes
+labels from addresses and requires explicit correction. Both actors discover delivered locators,
+read complete sources, publish learned State and cold-replay in fresh model-blocked processes;
+native capability publication also passes. Ask preserves its normal input-error boundary through
+five exact-source correction/release/replay cases. Fifty-three surrounding Learning controls pass, with the two
+corrected lifecycle fixtures passing separately. All old preservation obligations remain; a new
+family gate is required. No paid call, original-data/ledger/pause change or production qualification.
+Prior full live/audit proof is stale for this candidate.
+[Implementation, exact proof, baseline typing limitation and remaining gates](../reports/learning-source-read-contract-20261112.md).
+
 ## Current position — 2026-11-12 — Recurring source-read errors traced to an incomplete contract
 
 Investigation reproduces the three synthetic-study failures without model calls or DB connections.

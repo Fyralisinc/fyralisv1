@@ -2,6 +2,7 @@ from fyralis.retrieval import SearchResultBundle
 
 # Deliberate public contracts used by current component boundaries.
 from fyralis.retrieval import SourceReadPage as LearningSourcePage
+from fyralis.retrieval import SourceReference as LearningSourceReference
 from fyralis.semantic_loop import question_review as question_review
 from fyralis.semantic_loop.admission import (
     AdmissionContext,
@@ -119,6 +120,7 @@ from fyralis.semantic_loop.errors import (
     CitationAdmissionError,
     GroundingAdmissionError,
     HandleAdmissionError,
+    LearningSourceReadError,
     LearningSourceUnavailable,
     SemanticAdmissionError,
     SemanticHostDefect,
@@ -308,6 +310,7 @@ from fyralis.semantic_loop.prompts import (
     INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION,
     INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
     INQUIRY_SELECTION_GUIDANCE,
+    LEARNING_SOURCE_READ_GUIDANCE,
     OBJECT_STATE_MEANING_GUIDANCE,
     PROMPT_VERSION,
     PROTOCOL_VERSION,
@@ -518,6 +521,7 @@ __all__ = [
     "PROTOCOL_VERSION",
     "PUBLICATION_REVIEW_GUIDANCE",
     "SOURCE_CLAIM_PRECISION_GUIDANCE",
+    "LEARNING_SOURCE_READ_GUIDANCE",
     "STATE_ONLY_PROMPT_VERSION",
     "STATE_ONLY_PROTOCOL_VERSION",
     "Abstain",
@@ -695,7 +699,9 @@ __all__ = [
     "LearningSearchRound",
     "LearningSeedProposal",
     "LearningSourcePage",
+    "LearningSourceReference",
     "LearningSourceUnavailable",
+    "LearningSourceReadError",
     "LearningStateEntryVersion",
     "LearningTrajectory",
     "MemoryToolCall",

@@ -72,7 +72,8 @@ from fyralis.semantic_loop import (
     InlineSearchExecutor,
     InlineSearchQuestions,
     LearningBudgetPaused,
-    LearningSourceUnavailable,
+    LearningSourceReadError,
+    LearningSourceReference,
     PersonGoalCoverageReview,
     PersonGoalSession,
     PersonGoalUnderstanding,
@@ -285,16 +286,42 @@ def _argument_rejection(
     )
 
 
-def _learning_source_unavailable_feedback() -> dict[str, object]:
-    """Share the semantic source-port miss contract without exposing rejected locators."""
-    return {
-        "status": "rejected",
-        "code": "source_unavailable_in_snapshot",
-        "reason": "source_unavailable_in_snapshot: the requested source "
+class _LearningSourceReadFeedback(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    status: Literal["rejected"] = "rejected"
+    acknowledged: Literal[False] = False
+    code: Literal[
+        "invalid_source_reference", "ambiguous_source_reference", "source_unavailable_in_snapshot"
+    ]
+    field: Literal["source_reads", "source_locator", "questions"]
+    reason: str
+    instruction: str
+
+
+def _learning_source_read_feedback(error: LearningSourceReadError, name: str) -> dict[str, Any]:
+    """One safe source-port contract; never expose exception text or rejected locators."""
+    reasons = {
+        "invalid_source_reference": "invalid_source_reference: use a supported exact source "
+        "address.",
+        "ambiguous_source_reference": "ambiguous_source_reference: this reference does not "
+        "select one authorized source. Use an exact locator from delivered source metadata.",
+        "source_unavailable_in_snapshot": "source_unavailable_in_snapshot: the requested source "
         "is unavailable in this authorized snapshot. Use an exact locator "
         "from delivered source metadata, search for another available source, "
         "or retain the evidence gap in your qualified result.",
     }
+    return _LearningSourceReadFeedback(
+        code=error.code,
+        field=error.field or (
+            "source_reads" if name == "search_state_history" else "source_locator"
+        ),
+        reason=reasons[error.code],
+        instruction="For discovery, put business labels in questions and omit source_reads. "
+        "Use a returned exact source_locator for a corrected read; do not invent an address "
+        "or repeat the unchanged reference. If no available source settles it, retain the "
+        "evidence gap; a failed read does not establish absence.",
+    ).model_dump(mode="json")
 
 
 def _learning_argument_issues(
@@ -388,6 +415,18 @@ class _ContractMcpServer(MCPServer):
         try:
             return await super().call_tool(name, arguments, context)
         except ToolError as error:
+            # The SDK wraps a deliberately raised ToolError once. Unwrap only that
+            # expected wrapper; UnexpectedToolError and arbitrary faults stay hard failures.
+            cause = error.__cause__
+            if type(error) is ToolError and type(cause) is ToolError:
+                cause = cause.__cause__
+            if type(error) is ToolError and isinstance(cause, LearningSourceReadError):
+                feedback = _learning_source_read_feedback(cause, name)
+                return CallToolResult(
+                    content=[TextContent(type="text", text=feedback["reason"])],
+                    structured_content=feedback,
+                    is_error=True,
+                )
             if type(error) is not ToolError or not isinstance(error.__cause__, ValidationError):
                 raise
             schema = next(
@@ -2168,16 +2207,16 @@ class CodexSearchMcpServer:
                     ordinal = self._call_ordinal
                     self._emit("learning_tool_started", tool=name, tool_call_ordinal=ordinal)
                     started = time.monotonic()
-                    source_unavailable = False
+                    source_error: LearningSourceReadError | None = None
                     try:
                         result = self._read_continuations.pending(action())
                     except SemanticHostDefect as error:
                         self._abort_host_defect(error)
-                    except LearningSourceUnavailable:
+                    except LearningSourceReadError as error:
                         if name not in {"search_state_history", "read_learning_source"}:
                             raise
-                        source_unavailable = True
-                        result = _learning_source_unavailable_feedback()
+                        source_error = error
+                        result = _learning_source_read_feedback(error, name)
                     except ValueError as error:
                         result = {"status": "rejected", "reason": str(error)}
                     self._emit(
@@ -2196,8 +2235,8 @@ class CodexSearchMcpServer:
                             **self._event_context,
                         }
                     )
-                    if source_unavailable:
-                        raise ToolError(str(result["reason"]))
+                    if source_error is not None:
+                        raise ToolError(str(result["reason"])) from source_error
                     return result
 
             def invalid_standalone_submission(
@@ -2242,7 +2281,7 @@ class CodexSearchMcpServer:
             if read_source is not None:
                 @self._mcp.tool(name="read_learning_source", structured_output=True)
                 def read_learning_source(
-                    source_locator: Annotated[str, Field(min_length=1, max_length=1000)],
+                    source_locator: LearningSourceReference,
                     continuation: str | None = None,
                     scope: Literal["item", "conversation"] = "item",
                 ) -> dict[str, object]:
@@ -2295,7 +2334,7 @@ class CodexSearchMcpServer:
                 ],
                 rationale: str | None = None,
                 source_reads: Annotated[
-                    tuple[Annotated[str, Field(min_length=1, max_length=1000)], ...],
+                    tuple[LearningSourceReference, ...],
                     Field(max_length=3),
                 ] = (),
                 expand: bool = False,
@@ -2558,6 +2597,7 @@ class CodexSearchMcpServer:
                             "arguments": copy.deepcopy(payload),
                         }
                     )
+                    source_error: LearningSourceReadError | None = None
                     try:
                         result = learning_pass_tools[name](payload)
                         if name == "select_learning_questions":
@@ -2577,10 +2617,11 @@ class CodexSearchMcpServer:
                         )
                     except SemanticHostDefect as error:
                         self._abort_host_defect(error)
-                    except LearningSourceUnavailable:
+                    except LearningSourceReadError as error:
                         if name not in {"read_learning_source", "search_state_history"}:
                             raise
-                        result = _learning_source_unavailable_feedback()
+                        source_error = error
+                        result = _learning_source_read_feedback(error, name)
                     except ValueError as error:
                         result = {"status": "rejected", "reason": str(error)}
                     try:
@@ -2606,6 +2647,8 @@ class CodexSearchMcpServer:
                             **self._event_context,
                         }
                     )
+                    if source_error is not None:
+                        raise ToolError(str(result["reason"])) from source_error
                     return result
 
             def select_learning_questions(result: Any) -> dict[str, object]:
@@ -2819,7 +2862,7 @@ class CodexSearchMcpServer:
             @self._mcp.tool(name="read_learning_source", structured_output=True)
             def read_learning_source(
                 seed_id: str,
-                source_locator: Annotated[str, Field(min_length=1, max_length=1000)],
+                source_locator: LearningSourceReference,
                 continuation: str | None = None,
                 scope: Literal["item", "conversation"] = "item",
             ) -> dict[str, Any]:
@@ -2871,7 +2914,7 @@ class CodexSearchMcpServer:
                 ],
                 rationale: str | None = None,
                 source_reads: Annotated[
-                    tuple[Annotated[str, Field(min_length=1, max_length=1000)], ...],
+                    tuple[LearningSourceReference, ...],
                     Field(max_length=3),
                 ] = (),
                 expand: bool = False,

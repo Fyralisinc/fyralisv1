@@ -100,6 +100,7 @@ REQUIRED_HISTORY_GUARANTEES = frozenset(
         "search-budget-envelope",
         "learning-operation-owned-correction",
         "learning-publication-prerequisites",
+        "learning-source-read-correction-contract",
         "generic-state-wire-roundtrip",
         "acknowledged-learning-publication",
         "operation-lifecycle-aggregate",

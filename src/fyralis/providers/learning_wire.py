@@ -12,6 +12,7 @@ from pydantic import ValidationError
 from fyralis.semantic_loop import (
     GOAL_LEARNING_GUIDANCE,
     HUMAN_INQUIRY_GUIDANCE,
+    LEARNING_SOURCE_READ_GUIDANCE,
     CapabilityHumanQuestion,
     CapabilityRequestAssessment,
     CapabilityReview,
@@ -526,10 +527,10 @@ credible mechanisms remain, include a targeted check of the strongest unexamined
 repeating a general runtime-status search. After Search, revise the comparison using what was actually
 returned; a missing result is not disconfirmation when retrieval was incomplete. Preserve uncertainty
 and the specific unchecked alternative if the budget ends.
-When using the native search_state_history tool to open known records, pass their exact locators or issue keys in source_reads. Jira root reads include authorized comments. The first question describes the read's purpose; other questions remain discovery searches. Do not retry the same named read by rephrasing prose. Use a full locator for an ambiguous key.
+""" + LEARNING_SOURCE_READ_GUIDANCE + """
 The initial question is a starting point, not a boundary on understanding. Before finalizing, identify the most consequential exception or warning in the retrieved material: which assumption behind the apparent result could it invalidate, and what decision would change? Follow that lead across time and sources when warranted, even if it changes the explanation or the useful question. Do not add a new question merely to satisfy this instruction.
 Raw Evidence may develop or revise the working explanation and next evidence need even when it cannot serve as an admitted State observation in publication. Keep those source-grounded leads and their qualifications in the saved account; do not discard them or assert inferred links as facts.
-Before concluding, verify that a named-source request actually returned the requested record and relevant comments or later updates. Adjacent results do not fulfill that request. Retry an exact read when possible; state a retrieval gap if still unavailable.
+Before concluding, verify that a named-source request actually returned the requested record and relevant comments or later updates. Adjacent results do not fulfill that request. Correct a failed exact reference using the tool feedback and delivered metadata; state a retrieval gap if still unavailable.
 Reconcile intermediate reports with later closure, scope changes and superseding decisions using event chronology, not intake order. Read the full issued State, including qualifications outside selected quotes; distinguish a stated choice from access or execution constraints.
 Test the original strongest competing explanation. Evidence predicted by both accounts does not distinguish them; rejecting a weaker substitute does not resolve the original alternative. If the claim narrows to a description, say so and preserve the explanatory uncertainty.
 Develop an explanation of the selected question before judging a final claim.
@@ -800,10 +801,10 @@ credible mechanisms remain, include a targeted check of the strongest unexamined
 repeating a general runtime-status search. After Search, revise the comparison using what was actually
 returned; a missing result is not disconfirmation when retrieval was incomplete. Preserve uncertainty
 and the specific unchecked alternative if the budget ends.
-When using the native search_state_history tool to open known records, pass their exact locators or issue keys in source_reads. Jira root reads include authorized comments. The first question describes the read's purpose; other questions remain discovery searches. Do not retry the same named read by rephrasing prose. Use a full locator for an ambiguous key.
+""" + LEARNING_SOURCE_READ_GUIDANCE + """
 The initial question is a starting point, not a boundary on understanding. Before finalizing, identify the most consequential exception or warning in the retrieved material: which assumption behind the apparent result could it invalidate, and what decision would change? Follow that lead across time and sources when warranted, even if it changes the explanation or the useful question. Do not add a new question merely to satisfy this instruction.
 Raw Evidence may develop or revise the working explanation and next evidence need even when it cannot serve as an admitted State observation in publication. Keep those source-grounded leads and their qualifications in the saved account; do not discard them or assert inferred links as facts.
-Before concluding, verify that a named-source request actually returned the requested record and relevant comments or later updates. Adjacent results do not fulfill that request. Retry an exact read when possible; state a retrieval gap if still unavailable.
+Before concluding, verify that a named-source request actually returned the requested record and relevant comments or later updates. Adjacent results do not fulfill that request. Correct a failed exact reference using the tool feedback and delivered metadata; state a retrieval gap if still unavailable.
 Reconcile intermediate reports with later closure, scope changes and superseding decisions using event chronology, not intake order. Read the full issued State, including qualifications outside selected quotes; distinguish a stated choice from access or execution constraints.
 Test the original strongest competing explanation. Evidence predicted by both accounts does not distinguish them; rejecting a weaker substitute does not resolve the original alternative. If the claim narrows to a description, say so and preserve the explanatory uncertainty.
 

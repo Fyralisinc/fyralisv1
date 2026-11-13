@@ -40,6 +40,7 @@ from fyralis.retrieval import (
     RetrievalBudgetExceeded,
     RetrievalNotFound,
     RetrievalSnapshot,
+    RetrievalSourceReferenceError,
     SearchAnchorSet,
     SearchRequest,
     SearchResultBundle,
@@ -47,6 +48,7 @@ from fyralis.retrieval import (
     anchors_from_contexts,
 )
 from fyralis.semantic_loop.errors import (
+    LearningSourceReadError,
     LearningSourceUnavailable,
     SemanticInputDenied,
     SemanticJournalError,
@@ -158,7 +160,11 @@ from .learning_reference_repair import (
     prepare_reference_repair,
     validate_repair_preserves_content,
 )
-from .prompts import INQUIRY_SELECTION_GUIDANCE, SOURCE_CLAIM_PRECISION_GUIDANCE
+from .prompts import (
+    INQUIRY_SELECTION_GUIDANCE,
+    LEARNING_SOURCE_READ_GUIDANCE,
+    SOURCE_CLAIM_PRECISION_GUIDANCE,
+)
 
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 NonEmpty = Annotated[str, Field(min_length=1)]
@@ -166,9 +172,22 @@ ConnectionFactory = Callable[[], Connection[Any]]
 
 
 SCIENTIFIC_LEARNING_VERSION: Literal["scientific-learning-v51"] = "scientific-learning-v51"
-SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v82"] = (
-    "scientific-learning-prompt-v82"
+SCIENTIFIC_LEARNING_PROMPT_VERSION: Literal["scientific-learning-prompt-v83"] = (
+    "scientific-learning-prompt-v83"
 )
+
+
+@contextmanager
+def _learning_source_reads(
+    field: Literal["source_reads", "source_locator", "questions"] = "source_reads",
+) -> Iterator[None]:
+    """Normalize only expected source-read mistakes, on every acquisition route."""
+    try:
+        yield
+    except RetrievalNotFound as error:
+        raise LearningSourceUnavailable(str(error), field=field) from error
+    except RetrievalSourceReferenceError as error:
+        raise LearningSourceReadError(str(error), code=error.code, field=field) from error
 
 
 class LearningFrontierEntry(Contract):
@@ -2359,12 +2378,13 @@ class PostgresScientificLearningLoop:
                 and prior.source_search.source_read_scopes
             )
             if source_reads and comparable:
-                scopes = {
-                    self._retrieval._resolve_source_read(
-                        request.tenant_id, request.principal, request.snapshot, locator
-                    )[0]
-                    for locator in dict.fromkeys(source_reads)
-                }
+                with _learning_source_reads():
+                    scopes = {
+                        self._retrieval._resolve_source_read(
+                            request.tenant_id, request.principal, request.snapshot, locator
+                        )[0]
+                        for locator in dict.fromkeys(source_reads)
+                    }
                 if any(
                     prior.source_search is not None
                     and scopes == set(prior.source_search.source_read_scopes.values())
@@ -2485,7 +2505,7 @@ class PostgresScientificLearningLoop:
                 raise SemanticRunConflict("Learning reads closed after submission")
             if not context.source_search_enabled:
                 raise ValueError("Original source reads are unavailable in this context")
-            try:
+            with _learning_source_reads("source_locator"):
                 page = self._retrieval.read_source_page(
                     request.tenant_id,
                     request.principal,
@@ -2495,8 +2515,6 @@ class PostgresScientificLearningLoop:
                     offset=offset,
                     _issued_pages=context.source_read_pages,
                 )
-            except RetrievalNotFound as error:
-                raise LearningSourceUnavailable(str(error)) from error
             offset = page.offset
             previous = tuple(
                 prior
@@ -7647,8 +7665,8 @@ class PostgresScientificLearningLoop:
             )
             search_request["source_anchors"] = anchors.model_dump(mode="json")
             source_budget = RetrievalBudget(max_results=8 * width, max_characters=8_000 * width)
-            while True:
-                try:
+            with _learning_source_reads("source_reads" if source_reads else "questions"):
+                while True:
                     retrieval_request = SearchRequest(
                         questions=questions,
                         source_reads=source_reads,
@@ -7656,26 +7674,28 @@ class PostgresScientificLearningLoop:
                         anchors=anchors,
                         budget=source_budget,
                     )
-                    if source_page_receipts is None:
-                        source_search = self._retrieval.search(
-                            request.tenant_id, request.principal, retrieval_request
+                    try:
+                        if source_page_receipts is None:
+                            source_search = self._retrieval.search(
+                                request.tenant_id, request.principal, retrieval_request
+                            )
+                        else:
+                            source_search, acquired_pages = (
+                                self._retrieval.search_with_source_pages(
+                                    request.tenant_id, request.principal, retrieval_request
+                                )
+                            )
+                            source_page_receipts.extend(acquired_pages)
+                        break
+                    except RetrievalBudgetExceeded:
+                        # Exact reads retain the existing hard ceiling.
+                        if source_budget.max_characters >= 100_000:
+                            raise
+                        source_budget = source_budget.model_copy(
+                            update={
+                                "max_characters": min(100_000, source_budget.max_characters * 2)
+                            }
                         )
-                    else:
-                        source_search, acquired_pages = self._retrieval.search_with_source_pages(
-                            request.tenant_id, request.principal, retrieval_request
-                        )
-                        source_page_receipts.extend(acquired_pages)
-                    break
-                except RetrievalNotFound as error:
-                    raise LearningSourceUnavailable(str(error)) from error
-                except RetrievalBudgetExceeded:
-                    # Exact reads must not fail just because their authorized family is
-                    # larger than the exploratory envelope. Retain the existing hard ceiling.
-                    if source_budget.max_characters >= 100_000:
-                        raise
-                    source_budget = source_budget.model_copy(
-                        update={"max_characters": min(100_000, source_budget.max_characters * 2)}
-                    )
             search_request["source_search_enabled"] = True
         result_summary: dict[str, Any] = {
             "trajectory_ids": [item.trajectory_id for item in trajectories],
@@ -8980,12 +9000,9 @@ _LEARNING_SELECTION_GUIDANCE = (
     "returned; a missing result is not disconfirmation when retrieval was "
     "incomplete. Preserve uncertainty\n"
     "and the specific unchecked alternative if the budget ends.\n"
-    "When using the native search_state_history tool to open known records, pass their exact "
-    "locators or issue keys in source_reads. Jira root reads include authorized comments. "
-    "The first question describes the read's purpose; other questions remain discovery searches. "
-    "Do not retry the same named read by rephrasing prose. "
-    "Use a full locator for an ambiguous key.\n"
-    "The initial question is a starting point, not a boundary on understanding. Before finalizing, "
+    + LEARNING_SOURCE_READ_GUIDANCE
+    + "The initial question is a starting point, not a boundary on understanding. "
+    "Before finalizing, "
     "identify the most consequential exception or warning in the retrieved material: which "
     "assumption behind the apparent result could it invalidate, and what decision would change? "
     "Follow that lead across time and sources when warranted, even if it changes the explanation "
@@ -8996,7 +9013,8 @@ _LEARNING_SELECTION_GUIDANCE = (
     "or assert inferred links as facts.\n"
     "Before concluding, verify that a named-source request actually returned the requested "
     "record and relevant comments or later updates. Adjacent results do not fulfill that request. "
-    "Retry an exact read when possible; state a retrieval gap if still unavailable.\n"
+    "Correct a failed exact reference using the tool feedback and delivered metadata; "
+    "state a retrieval gap if still unavailable.\n"
     "Reconcile intermediate reports with later closure, scope changes and superseding decisions "
     "using event chronology, not intake order. Read the full issued State, "
     "including qualifications "

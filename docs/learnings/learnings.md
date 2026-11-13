@@ -14136,3 +14136,18 @@ safe actionable feedback, an explicit corrected discovery/read and native comple
 both actor variants; preserve authority/host failures instead of catching every foundation error.
 Current diagnostics reproduce the missing invariant without providers/DBs, but do not implement or
 qualify autonomous recovery. [Investigation and exact proof scope](../reports/source-reference-error-root-cause-20261112.md).
+
+## 2026-11-12 — Prove correction through the actual error transport and cold consumer
+
+Classifying a source exception is insufficient when the SDK wraps ToolError and drops structured
+feedback. Use the existing contract server to preserve only deliberately normalized source errors,
+and prove both native and standalone SDK results before completing discovery, all pages, accepted
+publication and fresh-process replay. Include the legacy question shorthand and a failing read
+after comparable-read reuse; schema validation alone never exercises those producers. Compare the
+issued JSON Schema, typed validator and parser grammar directly: their regex engines can disagree
+at a trailing newline. A cold proof must decode saved JSON through the typed JSON entry point.
+Moving validation earlier also changes exception ownership: check every SearchRequest producer,
+including Ask, and preserve its normal input-error boundary without catching trusted result faults.
+Keep unrelated raw retrieval/host/authority faults outside the safe-error class and retain exact
+source membership/reuse work controls. This gate proves mechanics, not autonomous judgment.
+[Executed correction and preserved controls](../reports/learning-source-read-contract-20261112.md).
