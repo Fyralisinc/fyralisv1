@@ -78,6 +78,7 @@ def test_chart_defaults_are_strict_digest_pinned_and_fully_off() -> None:
         "notionAggregate",
         "documentProjection",
         "identityRepairRedrive",
+        "codeIndex",
         "assimilation",
         "reconciliation",
     }

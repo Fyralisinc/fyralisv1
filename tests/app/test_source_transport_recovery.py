@@ -6,7 +6,11 @@ from psycopg import errors
 from psycopg.pq import Ping
 
 from fyralis.app import source_transport_recovery as recovery
-from fyralis.connectors.github.errors import GitHubAcquisitionError
+from fyralis.connectors.github.errors import (
+    GitHubAcquisitionError,
+    GitHubAcquisitionUnavailable,
+    GitHubRequestBudgetExhausted,
+)
 from fyralis.connectors.runtime import RawCustodyConflict, RawCustodyError
 from fyralis.connectors.runtime.kafka import (
     KafkaAdapterError,
@@ -24,6 +28,8 @@ from fyralis.connectors.runtime.s3 import (
 @pytest.mark.parametrize(
     "error",
     [
+        GitHubAcquisitionUnavailable("provider unavailable"),
+        GitHubRequestBudgetExhausted(),
         KafkaTransportUnavailable("timeout"),
         RawObjectStoreUnavailable("unavailable"),
         errors.ConnectionFailure(),

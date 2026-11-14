@@ -319,3 +319,41 @@ def test_background_loop_survives_transient_binding_discovery_failure() -> None:
 def test_poll_interval_must_be_positive() -> None:
     with pytest.raises(ValueError, match="must be positive"):
         SourceActivationSupervisorV1((), poll_interval_seconds=0)
+
+
+def test_github_provider_deadline_recovers_then_credential_failure_stays_fenced() -> None:
+    from fyralis.connectors.github.errors import (
+        GitHubAcquisitionError,
+        GitHubAcquisitionUnavailable,
+    )
+
+    value = lifecycle(state=SourceConnectionStateV1.HEALTHY)
+    clock = [0.0]
+
+    class GithubRunner(Runner):
+        failure = GitHubAcquisitionUnavailable("provider throttled", retry_after_seconds=120)
+
+        def process_once(self, *, on_initial_backfill_complete):
+            self.calls += 1
+            if self.failure is not None:
+                raise self.failure
+
+    runner = GithubRunner()
+    supervisor = SourceActivationSupervisorV1(
+        [SourceAcquisitionBindingV1(value, runner)], monotonic=lambda: clock[0]
+    )
+    assert supervisor.process_once() == 1
+    clock[0] = 119
+    assert supervisor.process_once() == 0
+    clock[0] = 120
+    runner.failure = None
+    assert (
+        supervisor.process_once() == 1 and value.snapshot.state is SourceConnectionStateV1.HEALTHY
+    )
+    runner.failure = GitHubAcquisitionError("revoked credential")
+    assert (
+        supervisor.process_once() == 1
+        and value.snapshot.state is SourceConnectionStateV1.ACTION_REQUIRED
+    )
+    clock[0] = 1000
+    assert supervisor.process_once() == 0

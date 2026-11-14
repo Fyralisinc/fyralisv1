@@ -21,7 +21,10 @@ from .errors import (
     GitHubAccessOrExistenceUnknown,
     GitHubAcquisitionConflict,
     GitHubAcquisitionError,
+    GitHubAcquisitionUnavailable,
+    GitHubRequestBudgetExhausted,
     GitHubResponseTooLarge,
+    github_retry_delay_seconds,
 )
 from .types import (
     GitHubAccountTypeV1,
@@ -214,7 +217,7 @@ class _GitHubRequestBudgetV1:
 
     def consume(self) -> None:
         if self.used >= self.limit:
-            raise GitHubAcquisitionError("GitHub request bound exceeded")
+            raise GitHubRequestBudgetExhausted()
         self.used += 1
 
 
@@ -341,8 +344,12 @@ class _GitHubReadOnlyClientV1:
                         or not retry_after.isdigit()
                         or int(retry_after) > limits.max_retry_after_seconds
                     ):
-                        raise GitHubAcquisitionError(
-                            "GitHub rate limit cannot be retried within the configured bound"
+                        deferred = github_retry_delay_seconds(
+                            retry_after, error.headers.get("X-RateLimit-Reset")
+                        )
+                        raise GitHubAcquisitionUnavailable(
+                            "GitHub rate limit cannot be retried within the configured bound",
+                            retry_after_seconds=deferred,
                         ) from error
                     delay = float(int(retry_after))
                 elif error.code in {403, 404}:
@@ -355,12 +362,14 @@ class _GitHubReadOnlyClientV1:
                     ) from error
             except (TimeoutError, URLError) as error:
                 if attempt == limits.max_attempts:
-                    raise GitHubAcquisitionError(
+                    raise GitHubAcquisitionUnavailable(
                         "GitHub transport retry limit exhausted"
                     ) from error
                 delay = float(min(2 ** (attempt - 1), limits.max_retry_after_seconds))
             if attempt == limits.max_attempts:
-                raise GitHubAcquisitionError("GitHub HTTP retry limit exhausted")
+                raise GitHubAcquisitionUnavailable(
+                    "GitHub HTTP retry limit exhausted", retry_after_seconds=max(30, int(delay))
+                )
             self._sleep(delay)
         raise AssertionError("unreachable")
 

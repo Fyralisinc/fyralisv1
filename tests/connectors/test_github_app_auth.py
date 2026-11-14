@@ -403,9 +403,7 @@ def test_repository_discovery_token_and_inventory_fail_closed_on_broad_or_oversi
         (installation_response(repository_selection="all"), "reviewed manifest"),
         (installation_response(suspended_at="2026-11-14T00:00:00Z"), "reviewed manifest"),
         (
-            installation_response(
-                permissions={"contents": "write", "metadata": "read"}
-            ),
+            installation_response(permissions={"contents": "write", "metadata": "read"}),
             "reviewed manifest",
         ),
         (installation_response(events=["issues"]), "reviewed manifest"),
@@ -680,3 +678,27 @@ def test_rejects_oversized_token_response(key_pair: tuple[SecretStr, bytes]) -> 
             clock=FrozenClock(NOW),
             opener=RecordingOpener([b"{" + b"x" * 1024]),
         )
+
+
+def test_token_deadline_and_transient_exhaustion_are_typed_without_retrying_early():
+    from urllib.error import HTTPError
+    from urllib.request import Request
+
+    from fyralis.connectors.github.auth import _post_token_request
+    from fyralis.connectors.github.errors import GitHubAcquisitionUnavailable
+    from fyralis.connectors.http import SourceHttpLimitsV1
+
+    class Limited:
+        def open(self, *args, **kwargs):
+            raise HTTPError(
+                "https://api.github.com/test", 429, "limited", {"Retry-After": "240"}, None
+            )
+
+    with pytest.raises(GitHubAcquisitionUnavailable) as error:
+        _post_token_request(
+            Request("https://api.github.com/test"),
+            SourceHttpLimitsV1(max_attempts=1, max_retry_after_seconds=300),
+            opener=Limited(),
+            sleep=lambda _seconds: None,
+        )
+    assert error.value.retry_after_seconds >= 240

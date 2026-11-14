@@ -6,6 +6,7 @@
   (dict "key" "notionAggregate" "name" "notion-aggregate" "gate" "none")
   (dict "key" "documentProjection" "name" "document-projection" "gate" "none")
   (dict "key" "identityRepairRedrive" "name" "identity-repair-redrive" "gate" "none")
+  (dict "key" "codeIndex" "name" "code-index" "gate" "sourceIntake")
   (dict "key" "assimilation" "name" "assimilation" "gate" "think")
   (dict "key" "reconciliation" "name" "reconciliation" "gate" "think")
 -}}

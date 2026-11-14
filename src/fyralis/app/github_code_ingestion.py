@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from psycopg import Connection
 
@@ -108,6 +108,7 @@ def enqueue_github_code_snapshot_v1(
     worker: CodeIndexWorker,
     embedding_model_digest: str | None = None,
     embedding_dimensions: int | None = None,
+    branch_role: Literal["default", "pull_request_head_overlay"] = "default",
 ) -> CodeIndexJob:
     """Seal before enqueue; generation, Git identity and authority stay immutable.
 
@@ -128,7 +129,7 @@ def enqueue_github_code_snapshot_v1(
         installation_generation=capture.installation_generation,
         provider_repository_id=capture.repository_id,
         repository_commit_sha=capture.commit_sha,
-        branch_role="default",
+        branch_role=branch_role,
         file_selection_policy_digest=COCOINDEX_CODE_FILE_SELECTION_POLICY_DIGEST_V1,
         tree_sitter_grammar_bundle_digest=COCOINDEX_GRAMMAR_BUNDLE_DIGEST_V1,
         tree_sitter_grammars=COCOINDEX_GRAMMAR_PROFILE_V1,

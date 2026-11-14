@@ -1,5 +1,42 @@
 # Local GitHub Kubernetes qualification
 
+Current durable-code continuation (2026-11-14): apply the 226-migration bundle and exact
+`code-index` database policy before `code.yaml`. Build/load `managed-code-v4`; `ingestion.yaml`
+updates only the poll role container to this image for typed GitHub transport retry. Other role/
+proxy images stay intact. The dedicated code Deployment uses `local-code-runtime` (only the
+`FYRALIS_DATABASE_URL` key for a nonowner/NOBYPASSRLS login), the private-key-only projection of
+`github-app`, config and selected object-store settings. It needs no Kafka/webhook/model credential
+or Kubernetes API token. Create `fyralis-github-code-qualification` separately from the raw bucket;
+its snapshots are rebuildable derived context. Existing local MinIO credentials are broad test
+credentials, not target-cloud IAM qualification. Credentials must stay in Secrets, never YAML/chat.
+
+`code.yaml` runs the native `code-index` role with Think/route release disabled and one HTTP request
+per tick. The runtime default is ten; no tick may exceed the existing 1,000 ceiling. PostgreSQL
+acquisition rows and immutable raw references are checkpoints; `/tmp/fyralis-code` is disposable.
+Native CLI readiness probes check DB plus both buckets, with a ten-second timeout. Readiness means
+transport availability, not source authority or complete repository coverage. Inspect durable
+acquisition status/failure_code and current source lifecycle before calling a source healthy.
+
+Current live state is **ACTION_REQUIRED**, not the historical healthy state described below.
+The cause of that old transition is unavailable. App administration/metadata discovery match the
+expected installation and repository; do not recreate the App or force-clear lifecycle because
+metadata succeeds. Code acquisition retains four committed references and failed oversized-tree
+custody; no live code job has completed. A 3,453,577-byte file exceeds the unchanged 1,000,000-byte
+index ceiling. Deliberate coverage policy and verified source recovery remain engineering gates.
+
+Transport errors retry with bounded delay/provider deadline. Permanent failures stay fenced.
+`DurableGitHubCodeAcquirer.retry_failed(..., requested_by=...)` is an audited operator boundary:
+use only after explicit diagnosis/correction and current verified authority; it retains the old
+failed receipt and creates a new capture identity. Restarting a pod is never source reauthorization.
+Actual forced replacement preserved current failure state and references; positive live cursor
+continuation remains unqualified. Do not use direct SQL resets or stale authority snapshots.
+
+The old collaboration backup helper does not yet prove restore of the new code bucket, DB login/
+grants or `local-code-runtime` Secret. Include these in the next restore qualification; an earlier
+raw/Kafka backup result is not sufficient. Target-cloud code config/mounts/egress remains open;
+Helm `codeIndex` is only a default-off role catalog. No GitHub provider setting needs changing for
+this continuation. See `docs/reports/github-durable-code-20261114.md` and its v5 matrix/receipt.
+
 Current pre-Think runtime (2026-11-14): Evidence and the new `github-prethink` Deployment use
 `managed-v8`; other workers/proxies retain v2. Build/load v8 before applying `ingestion.yaml` and
 `prethink.yaml`. Apply the new forward migrations before starting these roles; install the updated

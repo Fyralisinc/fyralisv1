@@ -1,4 +1,4 @@
-{{- $roles := list "webhook-api" "poll-backfill" "raw-normalizer" "evidence-coordinator" "notion-aggregate" "document-projection" "identity-repair-redrive" "assimilation" "reconciliation" -}}
+{{- $roles := list "webhook-api" "poll-backfill" "raw-normalizer" "evidence-coordinator" "notion-aggregate" "document-projection" "identity-repair-redrive" "code-index" "assimilation" "reconciliation" -}}
 {{- range $role := $roles }}
 {{- $webhookActive := and (eq $role "webhook-api") $.Values.roles.webhookApi.enabled $.Values.gates.sourceIntake (gt (int $.Values.roles.webhookApi.replicas) 0) }}
 {{- $pollActive := and (eq $role "poll-backfill") $.Values.roles.pollBackfill.enabled $.Values.gates.sourceIntake (gt (int $.Values.roles.pollBackfill.replicas) 0) }}

@@ -1,5 +1,30 @@
 # Explicitly deferred work
 
+## 2026-11-14 — Durable code/managed core completed locally; representative closure still active
+
+Owner: source-ingestion integration/root. Resumed multi-tick acquisition, per-response immutable
+custody/checkpoint recovery, managed default/PR scheduling, dedicated native role, source-scoped
+nonowner/RLS grants and local Kubernetes deployment are implemented. Positive provider-free native
+pipeline/restart/correction and actual Kubernetes failure-fence preservation pass; see
+[report](../reports/github-durable-code-20261114.md) and v5 matrix. Earlier TODOs below remain history,
+not an indication that these completed core boundaries are still absent.
+
+Active remaining internal work, not a newly agreed deferral: (1) deliberate bounded exclusions and
+complete metadata coverage for legitimate >1 MB files; (2) resolve current ACTION_REQUIRED through
+verified source recovery, never a forced reset—the old cause is unavailable despite valid metadata
+administration checks; (3) complete representative real capture/index/positive pod continuation and
+live PR proof; (4) overlay identity/rebinding for shared-head PRs, same-head base changes and reopen;
+(5) locked pinned embedding runtime/artifact/resource proof and current employee-access retrieval;
+(6) target-cloud Helm config/mounts/egress/IAM/KMS and code bucket/DB login/Secret restore, resource/
+monitoring qualification. Existing collaboration restore proof does not cover new code storage or
+roles. No new GitHub App consent blocker is established. Think/domain agreements remain unchanged.
+
+Preserve explicit native/trial capture APIs, owned by ingestion/root, until supported explicit
+consumers migrate and managed lifecycle/recovery parity passes. Removal gate: enumerate imports,
+CLI/evaluation/composition consumers, qualify replacement against their exact snapshot/replay
+contracts, remove obsolete entry points, preserve historical receipts/readers. Only automatic
+managed use has been replaced now; no temporary dual automatic writer exists.
+
 ## 2026-11-14 — GitHub code/pre-Think core progressed; managed/live closure remains active
 
 Owner: source-ingestion integration/root. Native Git capture → immutable snapshot → durable job →

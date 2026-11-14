@@ -6,6 +6,7 @@ import psycopg
 from psycopg.conninfo import make_conninfo
 from psycopg.pq import PGconn, Ping
 
+from fyralis.connectors.github.errors import GitHubAcquisitionUnavailable
 from fyralis.connectors.runtime.kafka import KafkaTransportUnavailable
 from fyralis.connectors.runtime.s3 import RawObjectStoreUnavailable
 
@@ -13,7 +14,9 @@ from fyralis.connectors.runtime.s3 import RawObjectStoreUnavailable
 def retryable_source_transport_failure(
     error: Exception, *, database_url: str | None = None, connect_timeout: int = 10
 ) -> bool:
-    if isinstance(error, (KafkaTransportUnavailable, RawObjectStoreUnavailable)):
+    if isinstance(
+        error, (KafkaTransportUnavailable, RawObjectStoreUnavailable, GitHubAcquisitionUnavailable)
+    ):
         return True
     if not isinstance(error, psycopg.OperationalError):
         return False

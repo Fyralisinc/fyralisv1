@@ -22,8 +22,9 @@ DATABASE_ROLE_NAMES = (
     "identity-repair-redrive",
     "assimilation",
     "reconciliation",
+    "code-index",
 )
-_EXPECTED_POLICY_DIGEST = "b32884f9f4ab4fa94fccde3d734ca0b9435a65879ec5d63b9261d3ff5b31efd1"
+_EXPECTED_POLICY_DIGEST = "29f805a23b135db8964266bae2dc40ac9dc737d757e119e5d87fa2290530d652"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -449,6 +450,44 @@ def _specified_principal_policy() -> dict[str, object]:
         "evidence.document_entitlement_versions",
     ):
         identity[table] = ["SELECT"]
+    code_tables = (
+        "code_blob_analyses",
+        "code_index_generations",
+        "code_repository_heads",
+        "code_generation_files",
+        "code_chunks",
+        "code_symbols",
+        "code_edges",
+        "code_embedding_cache",
+        "code_chunk_embeddings",
+        "code_references",
+        "code_pull_overlays",
+        "code_index_jobs",
+        "code_index_attempts",
+        "code_index_controls",
+        "github_code_acquisitions",
+        "github_code_requests",
+        "github_code_files",
+    )
+    code_reads = (
+        *native_reads,
+        "connector_runtime.github_installation_authorities",
+        "evidence.items",
+        "evidence.source_items",
+        "evidence.route_outbox",
+        "evidence.route_readiness",
+    )
+    policies["code-index"] = {
+        "database": ["CONNECT"],
+        "tables": {},
+        "table_overrides": {
+            **{f"retrieval.{table}": ["SELECT", "INSERT", "UPDATE"] for table in code_tables},
+            **{table: ["SELECT"] for table in code_reads},
+        },
+        "sequences": {},
+        "functions": {"evidence.current_native_source_authority_valid": ["EXECUTE"]},
+        "search_path": ["pg_catalog"],
+    }
     return policies
 
 

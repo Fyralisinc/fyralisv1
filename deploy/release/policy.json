@@ -59,7 +59,10 @@
     "fyralis role probe assimilation ready",
     "fyralis role run reconciliation",
     "fyralis role probe reconciliation live",
-    "fyralis role probe reconciliation ready"
+    "fyralis role probe reconciliation ready",
+    "fyralis role run code-index",
+    "fyralis role probe code-index live",
+    "fyralis role probe code-index ready"
   ],
   "sbom": {
     "format": "cyclonedx-json"

@@ -16,6 +16,7 @@ import psycopg
 
 from fyralis import __version__
 from fyralis.app.commands import ROLE_SPECS, RuntimeRole
+from fyralis.app.github_code_runtime import compose_github_code_role_process
 from fyralis.app.github_ingestion_capability import github_v3_ingestion_capability
 from fyralis.app.github_installation_authority import PostgresGitHubInstallationAuthorityStore
 from fyralis.app.github_prethink import compose_github_prethink_role_process
@@ -119,6 +120,7 @@ def main() -> None:
         "evidence": RuntimeRole.EVIDENCE_COORDINATOR,
         "webhook": RuntimeRole.WEBHOOK_API,
         "prethink": RuntimeRole.IDENTITY_REPAIR_REDRIVE,
+        "code": RuntimeRole.CODE_INDEX,
     }[mode]
     READY_FILE.unlink(missing_ok=True)
     ready = role_readiness(stopped, READY_FILE)
@@ -133,9 +135,14 @@ def main() -> None:
     )
 
     def idle() -> None:
-        stopped.wait(5 if mode == "prethink" else 0.2)
+        stopped.wait(5 if mode in {"prethink", "code"} else 0.2)
 
-    if mode == "prethink":
+    if mode == "code":
+        process = compose_github_code_role_process(
+            env, clock=clock, idle_wait=idle,
+            shutdown_requested=stopped.is_set, readiness=ready,
+        )
+    elif mode == "prethink":
         process = compose_github_prethink_role_process(
             env,
             clock=clock,

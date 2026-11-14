@@ -1,5 +1,38 @@
 # Implementation journey
 
+## 2026-11-14 — Durable code ticks and managed scheduling; live completion remains blocked
+
+Current position: all-source Phase 4 remains active. Durable GitHub acquisition now commits each
+sealed response/task checkpoint and resumes beyond 1,000 total requests under unchanged tick and
+inventory ceilings. A dedicated native `code-index` role schedules approved defaults/PR heads into
+existing custody/jobs/CocoIndex/minimal-tree lexical indexing. Current canonical PR authorization
+controls overlay registration; complete inventory controls retirement. Think/route release stay off;
+domain/Cloudflare remains deferred. See the [report](../reports/github-durable-code-20261114.md),
+[receipt](../reports/artifacts/github-durable-code-20261114.json) and
+[v5 matrix](../reports/artifacts/design-partner-source-readiness-20261114-prethink-v5.json).
+
+Executed 121 scoped tests, including 1,018 requests/1,003 files across more than 100 ticks, restart,
+raw-seal/enqueue crash replay, explicit correction, PR native canonical authorization, nonowner/RLS,
+source revocation and transport recovery. Ten affected release/wheel checks and two pinned Helm
+checks pass. Three forward migrations (226 total) preserve all 223 older SQL hashes. The local
+code role uses a dedicated nonowner login/Secret, no route UPDATE privilege, no Kafka/webhook/model
+credential or Kubernetes API token. Seven local Deployments are ready; poll and code use the new
+managed-code-v4 image. Actual forced code pod replacement preserves failed work and four committed
+live custody references, with unchanged 47 Evidence items/47 pending routes and zero code jobs.
+
+Live completion is unqualified: a legitimate 3,453,577-byte file exceeds the unchanged 1,000,000-byte
+index ceiling; explicit bounded exclusion/full-metadata policy remains internal work. Separately,
+the original source became ACTION_REQUIRED; its historical cause was not recorded. Read-only App
+administration/metadata discovery match expected installation/repository, but do not justify
+clearing that fence. No forced resume or extra consent was requested. Earlier healthy/eligible
+receipts remain historical; current-source admission is fenced. Positive live cursor continuation,
+advanced shared-head/reopen/base-change PR identity, pinned embeddings, employee ACL retrieval,
+cloud composition/security and code-adjunct restore/load remain open. No overall completion merge.
+
+Updated decision, active TODO, reusable learnings, plan and local runbook; preserved failed runs,
+older artifacts/migrations and supported explicit APIs. One-shot capture is absent from managed
+composition; explicit helper cleanup remains owned and gated.
+
 ## 2026-11-14 — Native GitHub code intake core; representative acquisition gate remains open
 
 Current position: all-source Phase 4 remains active. The local collaboration pre-Think reference

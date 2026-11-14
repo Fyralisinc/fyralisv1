@@ -15161,3 +15161,24 @@ bounded subtree walk can solve the former while still exceeding the latter. Coun
 and retries, reject known infeasibility early, preserve failed evidence and require durable bounded
 ticks for representative scale. Deterministic embeddings prove contracts, not a pinned model's
 runtime/resource quality; passing them cannot close missing model/deployment gates.
+
+
+## LRN-20261114-DURABLE-CODE — Checkpoint proof must include both sides of custody and ownership
+
+Sealing before checkpointing needs deterministic recovery keys: a crash must reuse immutable bytes
+rather than reread a provider or relabel staging. Enqueue-before-checkpoint needs the existing job
+identity, not another queue. Test each interruption and a successful explicit correction after
+rejection. SQL CHECK expressions need explicit non-NULL branches; UNKNOWN is not rejection.
+
+A stale complete inventory is unsafe when the latest refresh is incomplete: absence cannot retire
+PR work until a current complete list exists. Equal timestamps under deterministic clocks need
+explicit status ordering, and an advisory-lock waiter must recheck generation before retiring any
+work. Positive native canonical-to-overlay proof caught a missing capture-digest handoff that a
+rejection-only overlay test would miss.
+
+Keep recovery claims separate: a Kubernetes pod replacement preserving a failed receipt/source
+fence does not prove positive live cursor continuation. Read-only installation/scope discovery can
+succeed while local lifecycle remains legitimately fenced; do not force-reset historical failures
+whose cause was never recorded. Typed transport deadlines prevent known transient failures from
+being misclassified, but do not retroactively establish the cause of an old fence. Record causes
+safely at the originating supervisor and retain failed evidence.

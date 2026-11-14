@@ -1,0 +1,126 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: github-code
+  namespace: fyralis-github
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: github-code
+  template:
+    metadata:
+      labels:
+        app: github-code
+        fyralis-local-code: 'true'
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      containers:
+      - name: role
+        image: fyralis-github-qualification:managed-code-v4
+        imagePullPolicy: Never
+        command: [python, /app/scripts/run_local_github_role.py, code]
+        env:
+        - name: FYRALIS_DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: local-code-runtime
+              key: FYRALIS_DATABASE_URL
+        - name: FYRALIS_SOURCE_ONBOARDING_CONFIG
+          value: /config/onboarding.json
+        - name: FYRALIS_ROLE
+          value: code-index
+        - name: FYRALIS_RELEASE_VERSION
+          value: '0.1.0'
+        - name: FYRALIS_ROLE_ENABLED
+          value: 'true'
+        - name: FYRALIS_SOURCE_INTAKE_ENABLED
+          value: 'true'
+        - name: FYRALIS_DATABASE_CONNECTIONS_PER_POD
+          value: '4'
+        - name: FYRALIS_THINK_ENABLED
+          value: 'false'
+        - name: FYRALIS_ROUTE_RELEASE_ENABLED
+          value: 'false'
+        - name: FYRALIS_CODE_REQUESTS_PER_TICK
+          value: '1'
+        - name: FYRALIS_CODE_S3_BUCKET
+          value: fyralis-github-code-qualification
+        - name: AWS_ACCESS_KEY_ID
+          valueFrom:
+            secretKeyRef:
+              name: transport-runtime
+              key: AWS_ACCESS_KEY_ID
+        - name: AWS_SECRET_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: transport-runtime
+              key: AWS_SECRET_ACCESS_KEY
+        - name: AWS_EC2_METADATA_DISABLED
+          valueFrom:
+            secretKeyRef:
+              name: transport-runtime
+              key: AWS_EC2_METADATA_DISABLED
+        - name: FYRALIS_RAW_S3_BUCKET
+          valueFrom:
+            secretKeyRef:
+              name: transport-runtime
+              key: FYRALIS_RAW_S3_BUCKET
+        - name: FYRALIS_RAW_S3_ENDPOINT_URL
+          valueFrom:
+            secretKeyRef:
+              name: transport-runtime
+              key: FYRALIS_RAW_S3_ENDPOINT_URL
+        - name: FYRALIS_RAW_S3_REGION
+          valueFrom:
+            secretKeyRef:
+              name: transport-runtime
+              key: FYRALIS_RAW_S3_REGION
+        - name: FYRALIS_RAW_S3_ALLOW_INSECURE_HTTP
+          valueFrom:
+            secretKeyRef:
+              name: transport-runtime
+              key: FYRALIS_RAW_S3_ALLOW_INSECURE_HTTP
+        - name: FYRALIS_RAW_S3_RETENTION_CLASS
+          valueFrom:
+            secretKeyRef:
+              name: transport-runtime
+              key: FYRALIS_RAW_S3_RETENTION_CLASS
+        startupProbe:
+          exec:
+            command: [python, -c, "from fyralis.app.cli import main; raise SystemExit(main())", role, probe, code-index, ready]
+          periodSeconds: 5
+          timeoutSeconds: 10
+          failureThreshold: 60
+        readinessProbe:
+          exec:
+            command: [python, -c, "from fyralis.app.cli import main; raise SystemExit(main())", role, probe, code-index, ready]
+          periodSeconds: 10
+          timeoutSeconds: 10
+        volumeMounts:
+        - name: config
+          mountPath: /config
+          readOnly: true
+        - name: app-key
+          mountPath: /var/run/secrets/fyralis/github
+          readOnly: true
+        resources:
+          requests:
+            cpu: 250m
+            memory: 512Mi
+          limits:
+            cpu: '2'
+            memory: 2Gi
+      volumes:
+      - name: config
+        configMap:
+          name: onboarding-config
+      - name: app-key
+        secret:
+          secretName: github-app
+          items:
+          - key: private-key.pem
+            path: private-key.pem

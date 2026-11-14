@@ -17,7 +17,12 @@ from fyralis.connectors.http import SourceHttpLimitsV1
 from fyralis.foundation import Clock, SystemClock
 
 from .acquisition import GitHubRuntimeCredentialV1
-from .errors import GitHubAcquisitionConflict, GitHubAcquisitionError
+from .errors import (
+    GitHubAcquisitionConflict,
+    GitHubAcquisitionError,
+    GitHubAcquisitionUnavailable,
+    github_retry_delay_seconds,
+)
 from .policy import GITHUB_NATIVE_WEBHOOK_EVENTS_V1, github_permissions_for_capabilities_v1
 from .types import GitHubAccountTypeV1, GitHubCapabilityV1, GitHubInstallationAuthorityV1
 
@@ -206,8 +211,11 @@ def _post_token_request(
                     or not retry_after.isdigit()
                     or int(retry_after) > limits.max_retry_after_seconds
                 ):
-                    raise GitHubAcquisitionError(
-                        "GitHub token rate limit cannot be retried within the configured bound"
+                    raise GitHubAcquisitionUnavailable(
+                        "GitHub token rate limit cannot be retried within the configured bound",
+                        retry_after_seconds=github_retry_delay_seconds(
+                            retry_after, error.headers.get("X-RateLimit-Reset")
+                        ),
                     ) from error
                 delay = float(int(retry_after))
             elif error.code in {401, 403, 404}:
@@ -223,7 +231,10 @@ def _post_token_request(
         except (TimeoutError, URLError):
             delay = float(min(2 ** (attempt - 1), limits.max_retry_after_seconds))
         if attempt == limits.max_attempts:
-            raise GitHubAcquisitionError("GitHub token exchange retry limit exhausted")
+            raise GitHubAcquisitionUnavailable(
+                "GitHub token exchange retry limit exhausted",
+                retry_after_seconds=max(30, int(delay)),
+            )
         sleep(delay)
     raise AssertionError("unreachable")
 
@@ -334,8 +345,7 @@ def discover_github_app_installation_v1(
                 rate_limited = error.code == 429 or (
                     error.code == 403
                     and (
-                        retry_after is not None
-                        or error.headers.get("X-RateLimit-Remaining") == "0"
+                        retry_after is not None or error.headers.get("X-RateLimit-Remaining") == "0"
                     )
                 )
                 if rate_limited:
@@ -345,8 +355,11 @@ def discover_github_app_installation_v1(
                         or not retry_after.isdigit()
                         or int(retry_after) > limits.max_retry_after_seconds
                     ):
-                        raise GitHubAcquisitionError(
-                            "GitHub installation discovery rate limit is outside the retry bound"
+                        raise GitHubAcquisitionUnavailable(
+                            "GitHub installation discovery rate limit is outside the retry bound",
+                            retry_after_seconds=github_retry_delay_seconds(
+                                retry_after, error.headers.get("X-RateLimit-Reset")
+                            ),
                         ) from error
                     delay = float(int(retry_after))
                 elif error.code in {401, 403, 404}:
@@ -362,8 +375,9 @@ def discover_github_app_installation_v1(
             except (TimeoutError, URLError):
                 delay = float(min(2 ** (attempt - 1), limits.max_retry_after_seconds))
             if attempt == limits.max_attempts:
-                raise GitHubAcquisitionError(
-                    "GitHub installation discovery retry limit exhausted"
+                raise GitHubAcquisitionUnavailable(
+                    "GitHub installation discovery retry limit exhausted",
+                    retry_after_seconds=max(30, int(delay)),
                 )
             sleep(delay)
         if raw is None:
@@ -424,10 +438,7 @@ def mint_github_repository_discovery_token_v1(
         method="POST",
         headers={
             "Accept": "application/vnd.github+json",
-            "Authorization": (
-                "Bearer "
-                + _app_jwt(configuration.app_id, private_key, now)
-            ),
+            "Authorization": ("Bearer " + _app_jwt(configuration.app_id, private_key, now)),
             "Content-Type": "application/json",
             "X-GitHub-Api-Version": configuration.api_version,
         },
@@ -501,9 +512,7 @@ def _parse_app_installation(
         or value.get("suspended_at") is not None
         or type(account) is not dict
     ):
-        raise GitHubAcquisitionError(
-            "GitHub App installation differs from the reviewed manifest"
-        )
+        raise GitHubAcquisitionError("GitHub App installation differs from the reviewed manifest")
     installation_id = value.get("id")
     account_id = account.get("id")
     account_login = account.get("login")
@@ -622,9 +631,7 @@ def uninstall_github_app_v1(
                 "GitHub installation authority changed during uninstall"
             )
         try:
-            with active_opener.open(
-                request, timeout=limits.request_timeout_seconds
-            ) as response:
+            with active_opener.open(request, timeout=limits.request_timeout_seconds) as response:
                 status = getattr(response, "status", None)
                 _read_response(response, limits.max_response_bytes)
                 if status not in {202, 204}:

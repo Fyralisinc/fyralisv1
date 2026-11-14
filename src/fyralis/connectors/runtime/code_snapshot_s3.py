@@ -94,6 +94,12 @@ class S3CodeObjectStore:
             if close is not None:
                 close()
 
+    def check_ready(self) -> None:
+        try:
+            self._client.head_bucket(Bucket=self._configuration.bucket)
+        except Exception as error:
+            raise self._public_error(error) from error
+
     def put_if_absent(self, key: str, content: bytes, content_digest: str) -> S3CodeObjectReceiptV1:
         self._validate(key, content, content_digest)
         metadata = self._metadata(content_digest, len(content))

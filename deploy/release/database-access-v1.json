@@ -149,6 +149,9 @@
     {"schema": "retrieval", "name": "code_symbols", "kind": "table"},
     {"schema": "retrieval", "name": "embedding_generations", "kind": "table"},
     {"schema": "retrieval", "name": "evidence_embeddings", "kind": "table"},
+    {"schema": "retrieval", "name": "github_code_acquisitions", "kind": "table"},
+    {"schema": "retrieval", "name": "github_code_files", "kind": "table"},
+    {"schema": "retrieval", "name": "github_code_requests", "kind": "table"},
     {"schema": "retrieval", "name": "proposition_embeddings", "kind": "table"},
     {"schema": "retrieval", "name": "signal_index_attempts", "kind": "table"},
     {"schema": "retrieval", "name": "signal_index_controls", "kind": "table"},
@@ -591,6 +594,150 @@
       },
       "functions": {"evidence": ["EXECUTE"], "objects": ["EXECUTE"]},
       "search_path": ["pg_catalog"]
+    },
+    "code-index": {
+      "database": [
+        "CONNECT"
+      ],
+      "tables": {},
+      "table_overrides": {
+        "retrieval.code_blob_analyses": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.code_index_generations": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.code_repository_heads": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.code_generation_files": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.code_chunks": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.code_symbols": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.code_edges": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.code_embedding_cache": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.code_chunk_embeddings": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.code_references": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.code_pull_overlays": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.code_index_jobs": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.code_index_attempts": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.code_index_controls": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.github_code_acquisitions": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.github_code_requests": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.github_code_files": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.ingestion_installations": [
+          "SELECT"
+        ],
+        "connector_runtime.source_connection_snapshots": [
+          "SELECT"
+        ],
+        "evidence.source_descriptors": [
+          "SELECT"
+        ],
+        "ingestion.grounding_readiness_work": [
+          "SELECT"
+        ],
+        "ingestion.normalized_delivery_receipts": [
+          "SELECT"
+        ],
+        "ingestion.installation_authorization_heads": [
+          "SELECT"
+        ],
+        "ingestion.primary_lifecycle_heads": [
+          "SELECT"
+        ],
+        "ingestion.item_lifecycle_heads": [
+          "SELECT"
+        ],
+        "ingestion.scope_authorization_heads": [
+          "SELECT"
+        ],
+        "connector_runtime.github_installation_authorities": [
+          "SELECT"
+        ],
+        "evidence.items": [
+          "SELECT"
+        ],
+        "evidence.source_items": [
+          "SELECT"
+        ],
+        "evidence.route_outbox": [
+          "SELECT"
+        ],
+        "evidence.route_readiness": [
+          "SELECT"
+        ]
+      },
+      "sequences": {},
+      "functions": {
+        "evidence.current_native_source_authority_valid": [
+          "EXECUTE"
+        ]
+      },
+      "search_path": [
+        "pg_catalog"
+      ]
     }
   }
 }

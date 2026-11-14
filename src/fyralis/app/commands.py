@@ -15,6 +15,7 @@ class RuntimeRole(StrEnum):
     IDENTITY_REPAIR_REDRIVE = "identity-repair-redrive"
     ASSIMILATION = "assimilation"
     RECONCILIATION = "reconciliation"
+    CODE_INDEX = "code-index"
 
 
 class DeploymentGate(StrEnum):
@@ -108,6 +109,15 @@ _ROLE_SPECS: Final[dict[RuntimeRole, RoleSpec]] = {
         credentials=frozenset({CredentialClass.DATABASE, CredentialClass.MODEL}),
         database_connections_per_pod=1,
         think_bearing=True,
+    ),
+    RuntimeRole.CODE_INDEX: RoleSpec(
+        role=RuntimeRole.CODE_INDEX,
+        deployment_gate=DeploymentGate.SOURCE_INTAKE,
+        credentials=frozenset(
+            {CredentialClass.DATABASE, CredentialClass.SOURCE, CredentialClass.RAW_CUSTODY}
+        ),
+        database_connections_per_pod=4,
+        runtime_available=True,
     ),
 }
 

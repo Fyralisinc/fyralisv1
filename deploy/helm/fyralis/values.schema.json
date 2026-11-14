@@ -26,7 +26,7 @@
     "roles": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["webhookApi", "pollBackfill", "rawNormalizer", "evidenceCoordinator", "notionAggregate", "documentProjection", "identityRepairRedrive", "assimilation", "reconciliation"],
+      "required": ["webhookApi", "pollBackfill", "rawNormalizer", "evidenceCoordinator", "notionAggregate", "documentProjection", "identityRepairRedrive", "assimilation", "reconciliation", "codeIndex"],
       "properties": {
         "webhookApi": {"$ref": "#/$defs/sourceWebhookRole"},
         "pollBackfill": {"$ref": "#/$defs/sourcePollRole"},
@@ -35,6 +35,7 @@
         "notionAggregate": {"$ref": "#/$defs/notionAggregateRole"},
         "documentProjection": {"$ref": "#/$defs/documentProjectionRole"},
         "identityRepairRedrive": {"$ref": "#/$defs/databaseRole"},
+        "codeIndex": {"$ref": "#/$defs/codeIndexRole"},
         "assimilation": {"$ref": "#/$defs/databaseRole"},
         "reconciliation": {"$ref": "#/$defs/databaseRole"}
       }
@@ -261,6 +262,12 @@
           "then": {"properties": {"rawS3KmsKeyId": {"minLength": 1}}},
           "else": {"properties": {"rawS3KmsKeyId": {"const": ""}}}
         }
+      ]
+    },
+    "codeIndexRole": {
+      "allOf": [
+        {"$ref": "#/$defs/roleBase"},
+        {"properties": {"databaseConnectionsPerPod": {"const": 4}}}
       ]
     },
     "sourcePollRole": {

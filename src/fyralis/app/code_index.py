@@ -74,6 +74,7 @@ class CodeIndexWorker:
         authority_reader: AuthorityReader,
         embedding_model: CodeEmbeddingModelV1 | None = None,
         source_instance_id: str | None = None,
+        shutdown_requested: Callable[[], bool] | None = None,
         clock: Clock | None = None,
     ) -> None:
         self._connect = connect
@@ -82,6 +83,7 @@ class CodeIndexWorker:
         self._authority_reader = authority_reader
         self._embedding_model = embedding_model
         self._source_instance_id = source_instance_id
+        self._shutdown_requested = shutdown_requested or (lambda: False)
         self._clock = clock or SystemClock()
 
     def enqueue(
@@ -295,6 +297,8 @@ class CodeIndexWorker:
         lease_duration = lease_until - self._clock.now()
 
         def continue_requested() -> bool:
+            if self._shutdown_requested():
+                raise CodeIndexBuildInterrupted("code-index worker is stopping")
             now = self._clock.now()
             with self._connect() as connection, connection.transaction():
                 owned = connection.execute(
@@ -338,6 +342,8 @@ class CodeIndexWorker:
         except CodeIndexGenerationSuperseded:
             return self._finish(job, worker_id, "SUPERSEDED", None)
         except CodeIndexBuildInterrupted:
+            if self._shutdown_requested():
+                return self._requeue_shutdown(job, worker_id)
             return self._finish_interrupted(job, worker_id)
         except PermissionError:
             current = self._authority_reader(identity.tenant_id, str(identity.source_instance_id))
@@ -346,6 +352,27 @@ class CodeIndexWorker:
         except Exception as error:
             return self._finish(job, worker_id, "FAILED", type(error).__name__)
         return self._finish(job, worker_id, "COMPLETE", None)
+
+    def _requeue_shutdown(self, job: CodeIndexJob, worker_id: str) -> CodeIndexJob:
+        now = self._clock.now()
+        with self._connect() as c, c.cursor(row_factory=dict_row) as cursor:
+            row = cursor.execute(
+                """UPDATE retrieval.code_index_jobs SET state='QUEUED',lease_owner=NULL,
+                   lease_expires_at=NULL,last_failure_code='worker_shutdown',updated_at=%s
+                   WHERE tenant_id=%s AND job_id=%s AND state='RUNNING' AND lease_owner=%s
+                     AND attempt_number=%s AND lease_expires_at>%s RETURNING *""",
+                (now, job.tenant_id, job.job_id, worker_id, job.attempt_number, now),
+            ).fetchone()
+            if row is not None:
+                c.execute(
+                    """UPDATE retrieval.code_index_attempts SET state='FAILED',
+                    failure_code='worker_shutdown',completed_at=%s
+                    WHERE tenant_id=%s AND job_id=%s AND attempt_number=%s AND state='RUNNING'""",
+                    (now, job.tenant_id, job.job_id, job.attempt_number),
+                )
+                return self._job(row)
+        # A cancellation or another owner still controls the existing terminal path.
+        return self._finish_interrupted(job, worker_id)
 
     def request_cancel(
         self, tenant_id: TenantId, job_id: str, *, requested_by: str

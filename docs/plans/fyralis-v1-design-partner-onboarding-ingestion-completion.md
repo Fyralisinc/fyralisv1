@@ -1,5 +1,15 @@
 # Fyralis V1 design-partner onboarding and ingestion completion
 
+2026-11-14 durable-code continuation: [executed report](../reports/github-durable-code-20261114.md)
+and [v5 matrix](../reports/artifacts/design-partner-source-readiness-20261114-prethink-v5.json)
+qualify durable bounded ticks and managed default/PR core locally. The new dedicated Kubernetes
+code role and updated poll role preserve source fences through replacement. Representative live
+capture stops at a legitimate >1 MB file; current generation 2 separately became ACTION_REQUIRED
+with historical cause unavailable. App metadata remains valid, but current admission is fenced.
+Verified recovery, explicit exclusion/full-inventory policy, positive live completion, advanced PR
+identity, pinned models, employee ACL and target-cloud code composition/restore remain active.
+All-source Phase 4 is still open. Think/route release off; domain/Cloudflare deferred.
+
 2026-11-14 code continuation: the [native code core report](../reports/github-code-prethink-20261114.md)
 and [v4 matrix](../reports/artifacts/design-partner-source-readiness-20261114-prethink-v4.json)
 qualify provider-free capture/custody/durable CocoIndex/minimal-tree/lexical/vector contracts only.

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import threading
 import time
 from collections.abc import Callable, Sequence
@@ -12,6 +13,7 @@ from fyralis.app.source_connection_lifecycle import (
     SourceConnectionStateV1,
 )
 from fyralis.app.source_transport_recovery import retryable_source_transport_failure
+from fyralis.connectors.github.errors import GitHubAcquisitionUnavailable
 
 
 class NativeAcquisitionRunnerV1(Protocol):
@@ -68,7 +70,7 @@ class SourceActivationSupervisorV1:
         except Exception as error:
             if not self._retryable_failure(error):
                 raise
-            self._discovery_retry = self._next_retry(self._discovery_retry[0])
+            self._discovery_retry = self._next_retry(self._discovery_retry[0], error)
             return 0
         self._discovery_retry = (0, 0.0)
         current_keys = {
@@ -101,20 +103,29 @@ class SourceActivationSupervisorV1:
                 )
             except Exception as error:
                 if self._retryable_failure(error):
-                    self._retries[key] = self._next_retry(failures)
+                    self._retries[key] = self._next_retry(failures, error)
                     continue
                 self._retries.pop(key, None)
                 if binding.lifecycle.snapshot.state in {
                     SourceConnectionStateV1.ACTIVE,
                     SourceConnectionStateV1.HEALTHY,
                 }:
+                    logging.getLogger(__name__).error(
+                        "Source %s generation %s requires action after %s",
+                        snapshot.connector_installation_id,
+                        generation,
+                        type(error).__name__,
+                    )
                     binding.lifecycle.require_action(installation_generation=generation)
             else:
                 self._retries.pop(key, None)
         return attempted
 
-    def _next_retry(self, failures: int) -> tuple[int, float]:
-        return min(failures + 1, 6), self._monotonic() + min(30, 2 ** min(failures, 5))
+    def _next_retry(self, failures: int, error: Exception | None = None) -> tuple[int, float]:
+        delay = min(30, 2 ** min(failures, 5))
+        if isinstance(error, GitHubAcquisitionUnavailable):
+            delay = max(delay, error.retry_after_seconds)
+        return min(failures + 1, 6), self._monotonic() + delay
 
     def start(self) -> None:
         with self._thread_lock:

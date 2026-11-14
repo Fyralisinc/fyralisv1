@@ -21474,3 +21474,28 @@ limits. An infeasible total request count must reject early, not silently increa
 publish partial coverage. Durable multi-tick acquisition and deployed scheduling remain the next
 internal boundary; no new deployment/role/schema is introduced before that core is specified.
 Domain/Cloudflare and Think policy are unchanged.
+
+
+## DEC-20261114-DURABLE-CODE — Per-request acquisition custody and one managed index owner
+
+Status: accepted for bounded native GitHub code; live/production gates remain open.
+
+The authorized continuation supersedes the prior one-tick feasibility limit with durable bounded
+ticks. Persist task/file/response references under tenant/source/generation; seal immutable bytes
+before committing each row-locked checkpoint. Replay uses deterministic raw keys, not mutable local
+staging. Preserve all existing request/byte/inventory ceilings. Explicit audited failed-capture
+retry allocates a new identity and retains old failed bytes; it does not overwrite custody.
+
+Compose a dedicated `code-index` role with current authority, exact private-key projection, separate
+nonowner DB role and separate code bucket. Reuse snapshot custody, durable index jobs/leases and
+CocoIndex/minimal tree; no second index queue or canonical Evidence writer. Managed lexical work
+requires no model credentials. Incomplete latest open-PR inventory cannot imply closure or reuse
+an older complete cycle. PR overlays require native canonical/current-source authorization.
+
+Typed transient GitHub transport/provider limits defer according to provider retry deadlines;
+credential/authority and unclassified content failures remain fenced. Worker restart cannot clear
+source ACTION_REQUIRED. Valid App metadata alone cannot explain/erase an unrecorded prior failure.
+Retain explicit native/trial helpers with owned cleanup gate in TODO; managed runtime has one path.
+Applied migration 009 stays immutable; forward 010 corrects partial-receipt SQL NULL acceptance.
+Cloud Helm remains default-off catalog wiring, not activated production composition. No new model,
+Think, domain or Cloudflare authorization follows from this choice.

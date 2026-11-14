@@ -110,7 +110,9 @@
         "retrieval/005_code_references.sql",
         "retrieval/006_code_pull_overlays.sql",
         "retrieval/007_signal_index_jobs.sql",
-        "retrieval/008_code_index_jobs.sql"
+        "retrieval/008_code_index_jobs.sql",
+        "retrieval/009_github_code_acquisition.sql",
+        "retrieval/010_github_code_request_integrity.sql"
       ]
     },
     {
@@ -275,7 +277,8 @@
         "security/017_github_mcp_ingestion_rls.sql",
         "security/018_mcp_near_live_runtime_rls.sql",
         "security/019_google_drive_initial_hydration_rls.sql",
-        "security/020_tool_execution_rls.sql"
+        "security/020_tool_execution_rls.sql",
+        "security/021_github_code_acquisition_rls.sql"
       ]
     }
   ]

@@ -31,6 +31,7 @@ EXPECTED_ROLES = (
     RuntimeRole.IDENTITY_REPAIR_REDRIVE,
     RuntimeRole.ASSIMILATION,
     RuntimeRole.RECONCILIATION,
+    RuntimeRole.CODE_INDEX,
 )
 
 
@@ -66,6 +67,7 @@ def test_role_catalog_is_closed_and_has_no_nominal_think_role() -> None:
         RuntimeRole.WEBHOOK_API,
         RuntimeRole.POLL_BACKFILL,
         RuntimeRole.RAW_NORMALIZER,
+        RuntimeRole.CODE_INDEX,
     }
 
 
@@ -125,7 +127,7 @@ def test_role_policy_separates_gates_credentials_and_database_ceilings() -> None
         spec.role for spec in ROLE_SPECS.values() if CredentialClass.SOURCE in spec.credentials
     }
     assert model_roles == {RuntimeRole.ASSIMILATION, RuntimeRole.RECONCILIATION}
-    assert source_roles == {RuntimeRole.POLL_BACKFILL}
+    assert source_roles == {RuntimeRole.POLL_BACKFILL, RuntimeRole.CODE_INDEX}
     assert model_roles.isdisjoint(source_roles)
 
 
