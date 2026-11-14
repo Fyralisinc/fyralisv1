@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from fyralis.app.source_connection_lifecycle import (
+    SourceConnectionGenerationError,
     SourceConnectionLifecycleV1,
     SourceConnectionStateV1,
 )
@@ -75,7 +76,10 @@ class GitHubGuidedSourceOnboardingV1:
     @property
     def registration_context(self) -> GitHubAppRegistrationContextV1 | None:
         if self._context is None:
-            self._context = self._load_context()
+            context = self._load_context()
+            if context is not None:
+                self._validate_context(context)
+            self._context = context
         return self._context
 
     @property
@@ -100,6 +104,7 @@ class GitHubGuidedSourceOnboardingV1:
             raise TrialOnboardingError("GitHub App registration already completed")
         grant = self._manifest.complete(state=state, code=code)
         context = self._build_context(grant)
+        self._validate_context(context)
         self._custody.put(grant=grant, context=context)
         self._context = context
 
@@ -107,14 +112,45 @@ class GitHubGuidedSourceOnboardingV1:
         self._manifest.deny(state=state)
 
     def connect(self, *, installation_generation: int) -> tuple[int, ...]:
+        if (
+            type(installation_generation) is not int
+            or installation_generation != self.lifecycle.snapshot.installation_generation
+        ):
+            raise SourceConnectionGenerationError("GitHub installation generation differs")
         if self._bridge is None:
             context = self.registration_context
             if context is None:
                 raise TrialOnboardingError("Create the GitHub App before verifying installation")
             candidate, discovery = self._discover_candidate(context)
+            if (
+                candidate.enabled
+                or candidate.connector_installation_id != context.connector_installation_id
+                or candidate.installation_generation != context.installation_generation
+                or candidate.github_app_id != context.github_app_id
+                or candidate.provider_account_id != context.owner_id
+                or candidate.provider_account_type is not context.owner_type
+                or candidate.credential_private_key_reference != context.private_key_reference
+                or candidate.webhook_secret_reference != context.webhook_secret_reference
+                or discovery.installation_generation != context.installation_generation
+                or tuple(item.repository_id for item in discovery.repositories)
+                != candidate.allowed_repository_ids
+                or any(
+                    item.owner_id != context.owner_id or item.owner_type is not context.owner_type
+                    for item in discovery.repositories
+                )
+            ):
+                raise TrialOnboardingError("GitHub discovery differs from registration authority")
             self._persist_candidate(candidate)
             self._bridge = self._build_bridge(candidate, discovery)
         return self._bridge.connect(installation_generation=installation_generation)
+
+    def _validate_context(self, context: GitHubAppRegistrationContextV1) -> None:
+        snapshot = self.lifecycle.snapshot
+        if (
+            context.connector_installation_id != snapshot.connector_installation_id
+            or context.installation_generation != snapshot.installation_generation
+        ):
+            raise TrialOnboardingError("GitHub registration differs from the current generation")
 
     def select_repositories(
         self, *, installation_generation: int, repository_ids: tuple[int, ...]

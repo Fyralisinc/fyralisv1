@@ -1,5 +1,23 @@
 # Implementation journey
 
+## 2026-11-14 — Fence guided GitHub discovery before provider reads and candidate publication
+
+The guided controller now checks the submitted generation before discovery, validates loaded or
+new registration context against the lifecycle identity, and checks derived candidate App, owner,
+credential references and repository inventory before persisting authority. Previously these checks
+were delayed until bridge construction, after a provider read and candidate write could occur.
+
+Focused proof now covers stale requests without reads/writes, foreign registration recovery,
+candidate drift rejection, and recovery from saved registration followed by a failed installation
+discovery and successful retry into authority-verified state without another conversion or secret
+write. Eleven guided-controller tests, Ruff and source mypy pass. This remains provider-free proof;
+production composition, mounted projection recovery and live-provider qualification remain open.
+
+Lifecycle accounting: modified the guided controller and its tests; added no contracts, schemas,
+migrations or compatibility paths; preserved the bridge, runtime, custody and canonical owners.
+No decision or reusable engineering lesson changed; the existing authority-before-side-effects
+requirement supplies the correction.
+
 ## 2026-11-14 — Complete the guided GitHub page and lifecycle handoff
 
 The mounted GitHub page now owns the App Manifest interaction instead of instructing an

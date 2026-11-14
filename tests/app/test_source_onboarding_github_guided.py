@@ -2,12 +2,15 @@ from __future__ import annotations
 
 from urllib.parse import urlencode
 
+import pytest
 from pydantic import SecretStr
 
 from fyralis.app.source_connection_lifecycle import (
+    SourceConnectionGenerationError,
     SourceConnectionLifecycleV1,
     SourceConnectionStateV1,
 )
+from fyralis.app.source_onboarding import TrialOnboardingError
 from fyralis.app.source_onboarding_admin_http import (
     SourceOnboardingAdminHttpApp,
     SourceOnboardingAdminHttpResponse,
@@ -33,9 +36,7 @@ ORIGIN = "https://fyralis.example"
 
 
 def _reference(key: str) -> GitHubSecretReferenceV1:
-    return GitHubSecretReferenceV1(
-        secret_id=f"secret://kubernetes/fyralis/github-atlas/{key}"
-    )
+    return GitHubSecretReferenceV1(secret_id=f"secret://kubernetes/fyralis/github-atlas/{key}")
 
 
 def _context() -> GitHubAppRegistrationContextV1:
@@ -191,9 +192,7 @@ def test_guided_controller_custodies_then_derives_candidate_before_existing_life
     assert guided.lifecycle.snapshot.state is SourceConnectionStateV1.AUTHORITY_VERIFIED
     assert guided.inventory is not None
 
-    assert guided.select_repositories(
-        installation_generation=2, repository_ids=(501,)
-    ) == (501,)
+    assert guided.select_repositories(installation_generation=2, repository_ids=(501,)) == (501,)
     assert guided.run_canary(installation_generation=2) == 1
     guided.mark_ready(installation_generation=2)
     enabled = guided.activate(installation_generation=2)
@@ -258,9 +257,7 @@ def test_admin_shell_allows_only_the_reviewed_github_manifest_form_origin() -> N
         )
     )
     assert "X-Fyralis-Form-Action" not in response.headers
-    assert "form-action 'self' https://github.com" in response.headers[
-        "Content-Security-Policy"
-    ]
+    assert "form-action 'self' https://github.com" in response.headers["Content-Security-Policy"]
 
     rejected = SourceOnboardingAdminHttpApp._secure_mounted_response(
         SourceOnboardingAdminHttpResponse(
@@ -273,3 +270,75 @@ def test_admin_shell_allows_only_the_reviewed_github_manifest_form_origin() -> N
         )
     )
     assert rejected.headers["Content-Security-Policy"].find("attacker.example") == -1
+
+
+def test_stale_generation_cannot_discover_or_persist_candidate() -> None:
+    guided, _manifest, _custody, persisted = _guided()
+    guided._load_context = _context
+    calls: list[object] = []
+    guided._discover_candidate = lambda context: (
+        calls.append(context) or _authority(),
+        _discovery(),
+    )
+    with pytest.raises(SourceConnectionGenerationError):
+        guided.connect(installation_generation=1)
+    assert calls == []
+    assert persisted == []
+    assert guided.lifecycle.snapshot.state is SourceConnectionStateV1.SETUP
+
+
+def test_saved_registration_recovers_and_discovery_failure_can_be_corrected() -> None:
+    guided, manifest, custody, persisted = _guided()
+    guided._load_context = _context
+    attempts = 0
+
+    def discover(context):  # type: ignore[no-untyped-def]
+        nonlocal attempts
+        attempts += 1
+        assert context == _context()
+        if attempts == 1:
+            raise TrialOnboardingError("Install the App for the reviewed organization")
+        return _authority(), _discovery()
+
+    guided._discover_candidate = discover
+    with pytest.raises(TrialOnboardingError, match="Install the App"):
+        guided.connect(installation_generation=2)
+    assert persisted == []
+    assert guided.lifecycle.snapshot.state is SourceConnectionStateV1.SETUP
+    assert guided.connect(installation_generation=2) == (501, 902)
+    assert guided.lifecycle.snapshot.state is SourceConnectionStateV1.AUTHORITY_VERIFIED
+    assert manifest.completions == []
+    assert custody.contexts == []
+
+
+@pytest.mark.parametrize(
+    "change", [{"installation_generation": 3}, {"connector_installation_id": "github-other"}]
+)
+def test_foreign_saved_registration_is_rejected_before_discovery(change) -> None:  # type: ignore[no-untyped-def]
+    guided, _manifest, _custody, persisted = _guided()
+    guided._load_context = lambda: _context().model_copy(update=change)
+    with pytest.raises(TrialOnboardingError, match="current generation"):
+        guided.connect(installation_generation=2)
+    assert persisted == []
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"github_app_id": 999},
+        {"provider_account_id": 999},
+        {"enabled": True},
+        {"allowed_repository_ids": (501,)},
+    ],
+)
+def test_discovered_candidate_must_match_saved_registration_before_persistence(change) -> None:  # type: ignore[no-untyped-def]
+    guided, _manifest, _custody, persisted = _guided()
+    guided._load_context = _context
+    guided._discover_candidate = lambda _context: (
+        _authority().model_copy(update=change),
+        _discovery(),
+    )
+    with pytest.raises(TrialOnboardingError, match="registration authority"):
+        guided.connect(installation_generation=2)
+    assert persisted == []
+    assert guided.lifecycle.snapshot.state is SourceConnectionStateV1.SETUP

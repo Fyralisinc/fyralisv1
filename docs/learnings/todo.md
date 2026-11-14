@@ -14,6 +14,8 @@ private read-only App, validates permissions/events/owner/RSA key/App URL, uses 
 and atomically custodies the generated private key, webhook secret and restart context in one pre-
 created Secret patch. The guided controller/page now owns registration, callback, installation link,
 candidate persistence and handoff to selection/canary/activation. Wire it into production runtime
+configuration; controller proof now fences stale generation and foreign context before provider
+reads or candidate publication and proves saved-registration discovery retry. Wire the remaining
 configuration, load the mounted context, derive the
 installation/account IDs through the now-implemented bounded App-installation operation, derive
 repository IDs through the now-implemented ephemeral discovery-token and bounded inventory API,
