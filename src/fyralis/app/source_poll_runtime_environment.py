@@ -697,7 +697,7 @@ def compose_environment_source_poll_role_process(
                             value, recorded_at=observed_at
                         ),
                         expected_authority_reference=(
-                            "github-app:" + github_authority_digest_v1(github.authority)
+                            "github-app:" + github_authority_digest_v1(github.candidate_authority())
                         ),
                         credential_reference=(
                             artifact.credential_private_key_reference.secret_id

@@ -212,6 +212,14 @@ class SourceOnboardingRuntimeConfigV1(Contract):
                 targets.append((target.namespace, target.secret_name, target.secret_key))
                 mounts.append((token.secret_mount_root / target.secret_key).resolve())
         if self.github is not None:
+            github_identity = self.github.authority or self.github.policy
+            if github_identity is None or github_identity.tenant_id != self.tenant_id:
+                raise ValueError("GitHub onboarding tenant differs from runtime")
+            if self.github.policy is not None:
+                targets.append((self.github.private_key_namespace,
+                    self.github.private_key_secret_name, self.github.registration_secret_key))
+                mounts.append((self.github.private_key_mount_root /
+                    self.github.registration_secret_key).resolve())
             for target, root in (
                 (self.github.private_key_target(), self.github.private_key_mount_root),
                 (self.github.webhook_target(), self.github.webhook_mount_root),

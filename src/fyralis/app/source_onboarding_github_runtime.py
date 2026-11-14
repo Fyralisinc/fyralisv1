@@ -28,7 +28,14 @@ from fyralis.app.source_onboarding_credential_custody import (
     MountedKubernetesSourceCredentialResolverV1,
 )
 from fyralis.app.source_onboarding_github import GitHubSourceOnboardingBridgeV1
+from fyralis.app.source_onboarding_github_guided import GitHubGuidedSourceOnboardingV1
 from fyralis.app.source_onboarding_github_http import GitHubSourceOnboardingHttpApp
+from fyralis.app.source_onboarding_github_manifest import (
+    GitHubAppManifestCoordinatorV1,
+    GitHubAppManifestCustodyV1,
+    GitHubAppManifestGrantV1,
+    GitHubAppRegistrationContextV1,
+)
 from fyralis.connectors import (
     GitHubAppPrivateKeyV1,
     GitHubAppTokenExchangeConfigV1,
@@ -40,13 +47,37 @@ from fyralis.connectors import (
     mint_github_installation_token_v1,
     uninstall_github_app_v1,
 )
+from fyralis.connectors.github import (
+    GitHubAppInstallationDiscoveryConfigV1,
+    GitHubCapabilityV1,
+    GitHubRepositoryDiscoveryTokenConfigV1,
+    GitHubSecretReferenceV1,
+    discover_github_app_installation_v1,
+    discover_github_installation_repositories_v1,
+    mint_github_repository_discovery_token_v1,
+)
 from fyralis.foundation import Clock, Contract
+
+
+class GitHubOnboardingPolicyV1(Contract):
+    tenant_id: str = Field(min_length=1)
+    source_instance_id: str = Field(min_length=1)
+    connector_installation_id: str = Field(min_length=1)
+    installation_generation: int = Field(ge=1)
+    approved_closed_history_days: int = Field(ge=0, le=3650)
+    enabled_capabilities: tuple[GitHubCapabilityV1, ...]
+    normalizer_policy_version: str = Field(min_length=1)
+    adapter_policy_version: str = Field(min_length=1)
+    graph_policy_version: str = Field(min_length=1)
 
 
 class GitHubSourceOnboardingRuntimeConfigV1(Contract):
     """Secret-free deployment input for one GitHub App installation generation."""
 
-    authority: GitHubInstallationAuthorityV1
+    authority: GitHubInstallationAuthorityV1 | None = None
+    policy: GitHubOnboardingPolicyV1 | None = None
+    registration_secret_key: str = "registration.json"
+    app_name: str = "Fyralis"
     http_limits: SourceHttpLimitsV1
     canary_item_limit: int = Field(ge=1, le=100)
     page_size: int = Field(default=100, ge=1, le=100)
@@ -85,6 +116,29 @@ class GitHubSourceOnboardingRuntimeConfigV1(Contract):
         private_reference = self._reference(private_target)
         webhook_reference = self._reference(webhook_target)
         enabled_path = self.activation_directory / "github-installation.json"
+        if self.authority is None:
+            if self.policy is None:
+                raise ValueError("GitHub guided setup requires policy")
+            if (
+                private_target.namespace != webhook_target.namespace
+                or private_target.secret_name != webhook_target.secret_name
+                or len(
+                    {
+                        private_target.secret_key,
+                        webhook_target.secret_key,
+                        self.registration_secret_key,
+                    }
+                )
+                != 3
+                or GitHubCapabilityV1.METADATA not in self.policy.enabled_capabilities
+                or not self.policy.enabled_capabilities
+            ):
+                raise ValueError("GitHub guided setup requires one distinct-key Secret")
+            if self.disabled_authority_path.resolve() == enabled_path.resolve():
+                raise ValueError("GitHub onboarding authority or deployment boundary differs")
+            return self
+        if self.policy is not None:
+            raise ValueError("GitHub authority and guided policy are mutually exclusive")
         if (
             self.authority.enabled
             or len(self.authority.allowed_repository_ids) > 500
@@ -102,6 +156,24 @@ class GitHubSourceOnboardingRuntimeConfigV1(Contract):
             secret_key=self.private_key_secret_key,
         )
 
+    def candidate_authority(self) -> GitHubInstallationAuthorityV1:
+        if self.authority is not None:
+            return self.authority
+        path = self.disabled_authority_path.with_name("github-candidate.json")
+        if path.is_symlink() or path.stat().st_mode & 0o077 or path.stat().st_size > 1_048_576:
+            raise TrialOnboardingError("GitHub candidate authority is unprotected")
+        value = GitHubInstallationAuthorityV1.model_validate_json(path.read_bytes(), strict=True)
+        assert self.policy is not None
+        if value.enabled or any(
+            getattr(value, key) != item for key, item in self.policy.model_dump().items()
+        ):
+            raise TrialOnboardingError("GitHub candidate policy differs")
+        if value.credential_private_key_reference.secret_id != self._reference(
+            self.private_key_target()
+        ) or value.webhook_secret_reference.secret_id != self._reference(self.webhook_target()):
+            raise TrialOnboardingError("GitHub candidate credential targets differ")
+        return value
+
     def webhook_target(self) -> KubernetesSecretTargetV1:
         return KubernetesSecretTargetV1(
             namespace=self.webhook_namespace,
@@ -111,10 +183,7 @@ class GitHubSourceOnboardingRuntimeConfigV1(Contract):
 
     @staticmethod
     def _reference(target: KubernetesSecretTargetV1) -> str:
-        return (
-            "secret://kubernetes/"
-            f"{target.namespace}/{target.secret_name}/{target.secret_key}"
-        )
+        return f"secret://kubernetes/{target.namespace}/{target.secret_name}/{target.secret_key}"
 
 
 class _MountedGitHubActions:
@@ -160,14 +229,16 @@ def compose_github_source_onboarding_runtime_v1(
         },
         patch_secret=patch_secret or InClusterKubernetesSecretPatchV1(),
     )
+    identity = config.authority or config.policy
+    assert identity is not None
     lifecycle = store.load(
-        connector_installation_id=config.authority.connector_installation_id,
-        installation_generation=config.authority.installation_generation,
+        connector_installation_id=identity.connector_installation_id,
+        installation_generation=identity.installation_generation,
     )
     if lifecycle is None:
         lifecycle = SourceConnectionLifecycleV1(
-            connector_installation_id=config.authority.connector_installation_id,
-            installation_generation=config.authority.installation_generation,
+            connector_installation_id=identity.connector_installation_id,
+            installation_generation=identity.installation_generation,
             canary_item_limit=config.canary_item_limit,
             commit_transition=store.commit_transition,
         )
@@ -215,9 +286,7 @@ def compose_github_source_onboarding_runtime_v1(
             )
             transient = authority.model_copy(update={"enabled": True})
             token = mint_github_installation_token_v1(
-                GitHubAppTokenExchangeConfigV1(
-                    authority=transient, http_limits=config.http_limits
-                ),
+                GitHubAppTokenExchangeConfigV1(authority=transient, http_limits=config.http_limits),
                 GitHubAppPrivateKeyV1(private_key=private_key),
                 current_authority=lambda: transient,
                 clock=clock,
@@ -248,9 +317,7 @@ def compose_github_source_onboarding_runtime_v1(
                 )
             )
             uninstall_github_app_v1(
-                GitHubAppTokenExchangeConfigV1(
-                    authority=authority, http_limits=config.http_limits
-                ),
+                GitHubAppTokenExchangeConfigV1(authority=authority, http_limits=config.http_limits),
                 GitHubAppPrivateKeyV1(private_key=private_key),
                 current_authority=lambda: load_authority(True),
                 clock=clock,
@@ -264,29 +331,190 @@ def compose_github_source_onboarding_runtime_v1(
         for source_key in ("github_private_key", "github_webhook"):
             credential_store.put(
                 source_key=source_key,
-                connector_installation_id=config.authority.connector_installation_id,
-                installation_generation=config.authority.installation_generation,
+                connector_installation_id=identity.connector_installation_id,
+                installation_generation=identity.installation_generation,
                 credential=SecretStr("revoked-" + secrets.token_urlsafe(48)),
             )
 
-    bridge = GitHubSourceOnboardingBridgeV1(
-        lifecycle=lifecycle,
-        authority_template=config.authority,
-        verify_installation=discover,
-        run_bounded_canary=lambda authority, limit: min(
-            len(discover(authority).repositories), limit
-        ),
-        persist_authority=persist_authority,
-        load_authority=load_authority,
-        uninstall_installation=uninstall,
-        retire_credentials=retire_credentials,
-    )
+    def build_bridge(
+        template: GitHubInstallationAuthorityV1, first: GitHubDiscoveryResultV1 | None = None
+    ) -> GitHubSourceOnboardingBridgeV1:
+        return GitHubSourceOnboardingBridgeV1(
+            lifecycle=lifecycle,
+            authority_template=template,
+            verify_installation=lambda authority: first or discover(authority),
+            run_bounded_canary=lambda authority, limit: min(
+                len(discover(authority).repositories), limit
+            ),
+            persist_authority=persist_authority,
+            load_authority=load_authority,
+            uninstall_installation=uninstall,
+            retire_credentials=retire_credentials,
+        )
+
+    guided: GitHubGuidedSourceOnboardingV1 | None = None
+    if config.authority is not None:
+        bridge = build_bridge(config.authority)
+    else:
+        policy = config.policy
+        assert policy is not None
+        context_target = KubernetesSecretTargetV1(
+            namespace=private_target.namespace,
+            secret_name=private_target.secret_name,
+            secret_key=config.registration_secret_key,
+        )
+        context_resolver = MountedKubernetesSourceCredentialResolverV1(
+            targets={"github_context": context_target},
+            mount_roots={"github_context": config.private_key_mount_root},
+        )
+
+        def load_context() -> GitHubAppRegistrationContextV1 | None:
+            path = config.private_key_mount_root / config.registration_secret_key
+            if not path.exists():
+                return None
+            context = GitHubAppRegistrationContextV1.model_validate_json(
+                context_resolver.resolve(
+                    SourceSecretReferenceV1(secret_id=config._reference(context_target))
+                ).get_secret_value(),
+                strict=True,
+            )
+            if context.private_key_reference.secret_id != config._reference(
+                private_target
+            ) or context.webhook_secret_reference.secret_id != config._reference(webhook_target):
+                raise TrialOnboardingError("GitHub registration credential targets differ")
+            return context
+
+        def make_context(grant: GitHubAppManifestGrantV1) -> GitHubAppRegistrationContextV1:
+            return GitHubAppRegistrationContextV1(
+                connector_installation_id=policy.connector_installation_id,
+                installation_generation=policy.installation_generation,
+                github_app_id=grant.github_app_id,
+                app_slug=grant.app_slug,
+                app_html_url=grant.app_html_url,
+                owner_id=grant.owner_id,
+                owner_login=grant.owner_login,
+                owner_type=grant.owner_type,
+                private_key_reference=GitHubSecretReferenceV1(
+                    secret_id=config._reference(private_target)
+                ),
+                webhook_secret_reference=GitHubSecretReferenceV1(
+                    secret_id=config._reference(webhook_target)
+                ),
+            )
+
+        candidate_path = config.disabled_authority_path.with_name("github-candidate.json")
+
+        def load_candidate() -> GitHubInstallationAuthorityV1:
+            return config.candidate_authority()
+
+        def discover_candidate(
+            context: GitHubAppRegistrationContextV1,
+        ) -> tuple[GitHubInstallationAuthorityV1, GitHubDiscoveryResultV1]:
+            key = GitHubAppPrivateKeyV1(
+                private_key=resolver.resolve(
+                    SourceSecretReferenceV1(secret_id=context.private_key_reference.secret_id)
+                )
+            )
+            resolver.resolve(
+                SourceSecretReferenceV1(secret_id=context.webhook_secret_reference.secret_id)
+            )
+            installed = discover_github_app_installation_v1(
+                GitHubAppInstallationDiscoveryConfigV1(
+                    app_id=context.github_app_id,
+                    owner_id=context.owner_id,
+                    owner_type=context.owner_type,
+                    enabled_capabilities=policy.enabled_capabilities,
+                    http_limits=config.http_limits,
+                ),
+                key,
+                opener=opener,
+                clock=clock,
+                sleep=sleep,
+            )
+            transient = GitHubInstallationAuthorityV1(
+                **policy.model_dump(),
+                github_app_id=context.github_app_id,
+                provider_installation_id=installed.installation_id,
+                provider_account_id=installed.account_id,
+                provider_account_type=installed.account_type,
+                allowed_repository_ids=(1,),
+                enabled=True,
+                credential_private_key_reference=context.private_key_reference,
+                webhook_secret_reference=context.webhook_secret_reference,
+                github_api_version="2022-11-28",
+            )
+            token = mint_github_repository_discovery_token_v1(
+                GitHubRepositoryDiscoveryTokenConfigV1(
+                    app_id=context.github_app_id,
+                    installation_id=installed.installation_id,
+                    enabled_capabilities=policy.enabled_capabilities,
+                    http_limits=config.http_limits,
+                ),
+                key,
+                opener=opener,
+                clock=clock,
+                sleep=sleep,
+            )
+            inventory = discover_github_installation_repositories_v1(
+                GitHubCloudAcquisitionConfigV1(
+                    authority=transient,
+                    http_limits=config.http_limits,
+                    page_size=config.page_size,
+                    max_pages=config.max_pages,
+                    max_resources=500,
+                    max_requests=config.max_requests,
+                ),
+                token,
+                opener=opener,
+                sleep=sleep,
+            )
+            candidate = GitHubInstallationAuthorityV1.model_validate(
+                transient.model_copy(
+                    update={
+                        "enabled": False,
+                        "allowed_repository_ids": tuple(
+                            item.repository_id for item in inventory.repositories
+                        ),
+                    }
+                ).model_dump(),
+                strict=True,
+            )
+            return candidate, inventory
+
+        guided = GitHubGuidedSourceOnboardingV1(
+            lifecycle=lifecycle,
+            manifest=GitHubAppManifestCoordinatorV1(
+                public_base_url=origin,
+                app_name=config.app_name,
+                enabled_capabilities=policy.enabled_capabilities,
+                states=store.oauth_state_store(
+                    source_key="github",
+                    connector_installation_id=policy.connector_installation_id,
+                    installation_generation=policy.installation_generation,
+                ),
+                clock=clock,
+                opener=opener,
+            ),
+            custody=GitHubAppManifestCustodyV1(
+                private_key_target=private_target,
+                webhook_secret_target=webhook_target,
+                context_target=context_target,
+                patch_secret=patch_secret or InClusterKubernetesSecretPatchV1(),
+            ),
+            build_context=make_context,
+            load_context=load_context,
+            discover_candidate=discover_candidate,
+            persist_candidate=lambda value: write_private_contract(candidate_path, value),
+            load_candidate=load_candidate,
+            build_bridge=build_bridge,
+        )
     return GitHubSourceOnboardingRuntimeV1(
         binding=SourceOnboardingBinding(lifecycle, _MountedGitHubActions()),
         mounted_app=GitHubSourceOnboardingHttpApp(
-            bridge,
-            installation_generation=config.authority.installation_generation,
+            guided if guided is not None else bridge,
+            installation_generation=identity.installation_generation,
             origin=origin,
+            manifest_setup=guided,
         ),
     )
 

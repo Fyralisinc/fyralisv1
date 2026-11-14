@@ -17,7 +17,9 @@ from fyralis.app.source_connection_lifecycle import (
     SourceConnectionStateV1,
     SourceConnectionTransitionReceiptV1,
 )
+from fyralis.app.source_oauth_state import MemorySourceOAuthStateStoreV1
 from fyralis.app.source_onboarding_github_runtime import (
+    GitHubOnboardingPolicyV1,
     GitHubSourceOnboardingRuntimeConfigV1,
     compose_github_source_onboarding_runtime_v1,
 )
@@ -40,6 +42,10 @@ class _Store:
     def __init__(self) -> None:
         self.snapshot: SourceConnectionSnapshotV1 | None = None
         self.receipts: tuple[SourceConnectionTransitionReceiptV1, ...] = ()
+        self.states = MemorySourceOAuthStateStoreV1()
+
+    def oauth_state_store(self, **_kwargs):  # type: ignore[no-untyped-def]
+        return self.states
 
     def load(
         self, *, connector_installation_id: str, installation_generation: int
@@ -108,9 +114,7 @@ def _pem() -> bytes:
 
 
 def _reference(namespace: str, name: str, key: str) -> GitHubSecretReferenceV1:
-    return GitHubSecretReferenceV1(
-        secret_id=f"secret://kubernetes/{namespace}/{name}/{key}"
-    )
+    return GitHubSecretReferenceV1(secret_id=f"secret://kubernetes/{namespace}/{name}/{key}")
 
 
 def _authority() -> GitHubInstallationAuthorityV1:
@@ -134,9 +138,7 @@ def _authority() -> GitHubInstallationAuthorityV1:
         credential_private_key_reference=_reference(
             "fyralis", "github-private-key", "private-key.pem"
         ),
-        webhook_secret_reference=_reference(
-            "fyralis", "github-webhook", "webhook-secret"
-        ),
+        webhook_secret_reference=_reference("fyralis", "github-webhook", "webhook-secret"),
         github_api_version="2022-11-28",
         normalizer_policy_version="github-normalizer-v1",
         adapter_policy_version="github-adapter-v1",
@@ -319,6 +321,128 @@ def test_runtime_uses_mounted_secrets_native_reads_and_restarts_exactly(
         patch_secret=patch_secret,
     )
     assert disconnected.binding.lifecycle.snapshot.state is SourceConnectionStateV1.DISCONNECTED
+    assert opener.outcomes == []
+
+
+def test_guided_runtime_registration_restart_discovery_and_activation(tmp_path: Path) -> None:
+    from tests.app.test_source_onboarding_github_manifest import _payload
+
+    legacy = _config(tmp_path)
+    policy_fields = set(GitHubOnboardingPolicyV1.model_fields)
+    policy = GitHubOnboardingPolicyV1.model_validate(
+        {key: value for key, value in _authority().model_dump().items() if key in policy_fields}
+    )
+    values = legacy.model_dump()
+    values.update(
+        authority=None,
+        policy=policy,
+        webhook_secret_name=legacy.private_key_secret_name,
+        webhook_mount_root=legacy.private_key_mount_root,
+    )
+    config = GitHubSourceOnboardingRuntimeConfigV1.model_validate(values)
+    store = _Store()
+    pem = _pem().decode()
+    opener = _Opener(
+        [
+            (
+                201,
+                _payload(
+                    id=1001, pem=pem, owner={"id": 3001, "login": "atlas", "type": "Organization"}
+                ),
+            )
+        ]
+    )
+    patches: list[bytes] = []
+
+    def patch_secret(*, target, merge_patch):  # type: ignore[no-untyped-def]
+        patches.append(merge_patch)
+        for key, value in json.loads(merge_patch)["data"].items():
+            (config.private_key_mount_root / key).write_bytes(base64.b64decode(value))
+
+    def compose():  # type: ignore[no-untyped-def]
+        return compose_github_source_onboarding_runtime_v1(
+            config,
+            origin=ORIGIN,
+            store=store,
+            opener=opener,  # type: ignore[arg-type]
+            clock=FrozenClock(NOW),
+            patch_secret=patch_secret,
+            sleep=lambda _: None,
+        )
+
+    runtime = compose()
+    response = runtime.mounted_app.handle(
+        "POST",
+        "/manifest",
+        {"origin": ORIGIN, "content-type": "application/x-www-form-urlencoded"},
+        urlencode(
+            {
+                "csrf_token": "csrf",
+                "generation": "2",
+                "owner_kind": "organization",
+                "organization_login": "atlas",
+            }
+        ).encode(),
+        csrf_token="csrf",
+    )
+    assert response.status == 200
+    import re
+
+    state = re.search(r'name="state" value="([^"]+)"', response.body.decode())
+    assert state is not None
+    callback = runtime.mounted_app.handle(
+        "GET",
+        "/manifest/callback?" + urlencode({"state": state.group(1), "code": "code"}),
+        {},
+        b"",
+        csrf_token="csrf",
+    )
+    assert callback.status == 303
+    assert len(patches) == 1
+    runtime = compose()
+    assert (
+        b"installations/new"
+        in runtime.mounted_app.handle("GET", "/", {}, b"", csrf_token="csrf").body
+    )
+    events = [
+        "issue_comment",
+        "issues",
+        "pull_request",
+        "pull_request_review",
+        "pull_request_review_comment",
+        "push",
+        "repository",
+    ]
+    opener.outcomes.extend(
+        [
+            json.dumps(
+                [
+                    {
+                        "id": 2001,
+                        "app_id": 1001,
+                        "account": {"id": 3001, "login": "atlas", "type": "Organization"},
+                        "repository_selection": "selected",
+                        "suspended_at": None,
+                        "permissions": {"contents": "read", "issues": "read", "metadata": "read"},
+                        "events": events,
+                    }
+                ]
+            ).encode(),
+            _token((501, 902)),
+            _repositories((501, 902)),
+            _token((501,)),
+            _repositories((501,)),
+        ]
+    )
+    _post(runtime.mounted_app, "/connect")
+    _post(runtime.mounted_app, "/selection", repository_id="501")
+    _post(runtime.mounted_app, "/canary")
+    _post(runtime.mounted_app, "/ready")
+    _post(runtime.mounted_app, "/activate")
+    assert runtime.binding.lifecycle.snapshot.state is SourceConnectionStateV1.ACTIVE
+    opener.outcomes.extend([_token((501, 902)), _repositories((501, 902))])
+    restarted = compose()
+    assert restarted.binding.lifecycle.snapshot.state is SourceConnectionStateV1.ACTIVE
     assert opener.outcomes == []
 
 

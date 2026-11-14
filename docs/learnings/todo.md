@@ -2,6 +2,12 @@
 
 ## 2026-11-14 — Finish GitHub guided app setup and successor reconnect
 
+Production guided composition is now implemented with a connected provider-free runtime test from
+Manifest submission through active restart. Still required: migrate legacy deployment/launcher
+authority configuration to policy mode, qualify actual PostgreSQL/Kubernetes/provider boundaries,
+replace the inventory-only canary with bounded custodied work proof, and implement successor
+reconnect. Preserve legacy authority mode until its deployment migration gate passes.
+
 Exact installation disconnect is implemented: Fyralis uses the customer-owned app JWT to delete the
 reviewed installation, fences polling/webhook wakeups, retires the private key and webhook secret,
 and restores cleanup/disconnected state without provider calls after restart.
@@ -13,14 +19,12 @@ credentials in the mounted product flow. The manifest/conversion core now genera
 private read-only App, validates permissions/events/owner/RSA key/App URL, uses durable one-use state
 and atomically custodies the generated private key, webhook secret and restart context in one pre-
 created Secret patch. The guided controller/page now owns registration, callback, installation link,
-candidate persistence and handoff to selection/canary/activation. Wire it into production runtime
-configuration; controller proof now fences stale generation and foreign context before provider
-reads or candidate publication and proves saved-registration discovery retry. Wire the remaining
-configuration, load the mounted context, derive the
-installation/account IDs through the now-implemented bounded App-installation operation, derive
-repository IDs through the now-implemented ephemeral discovery-token and bounded inventory API,
-remove the deployment-
-authored authority path, and prove successor-generation reconnect. Live App uninstall, delivery,
+candidate persistence and handoff to selection/canary/activation. Production composition now loads
+the mounted context and derives installation/account/repository IDs through the App and inventory
+APIs. Controller proof fences stale generation and foreign context before provider reads or
+candidate publication and proves saved-registration discovery retry. Remove the legacy deployment-
+authored authority path after deployment migration and prove successor-generation reconnect.
+Live App uninstall, delivery,
 duplicate/restart and target-ingress proof remain external Phase 6/7 evidence after that internal
 gate closes.
 

@@ -1,5 +1,33 @@
 # Implementation journey
 
+## 2026-11-14 — Compose guided GitHub onboarding into the production Sources runtime
+
+GitHub runtime configuration now accepts a local policy without provider IDs or credentials. The
+composition binds the guided controller to generation-bound PostgreSQL authorization state, atomic
+Kubernetes conversion custody, mounted registration recovery, App installation discovery and bounded
+repository discovery. It persists a protected disabled candidate before entering the existing
+selection/canary/approval/activation bridge. Poll composition reads that same protected candidate
+for its expected lifecycle authority reference. Runtime tenant and credential target checks include
+the registration context key.
+
+A connected provider-free runtime test exercises Manifest POST, callback conversion, atomic
+key/secret/context projection, reconstruction before installation, native App/token/repository
+requests, explicit repository selection, bounded repository canary, approval, activation and active
+reconstruction. The existing configured-App runtime and disconnect tests remain supported. The
+canary still checks repository inventory rather than custodied work ingestion; live GitHub, actual
+PostgreSQL state, cluster projection and source-to-canonical qualification are separate open gates.
+
+Lifecycle accounting: added the guided policy configuration; modified GitHub/Sources/poll composition
+and focused runtime proof; added no schemas or migrations; preserved all custody and canonical
+writers. Legacy authority configuration remains explicitly selectable for existing deployments.
+Owner: onboarding completion work; removal gate: migrate launchers/deployment fixtures to policy
+configuration and pass their connected qualification. Successor reconnect remains open.
+
+Verification: 29 focused runtime/controller/composition/poll checks pass; one existing PostgreSQL
+hub integration cannot start because no local server or FYRALIS_TEST_ADMIN_DSN is configured.
+Strict mypy passes for all three changed runtime modules. This environment failure does not qualify
+the PostgreSQL boundary and is retained as an explicit proof gap.
+
 ## 2026-11-14 — Fence guided GitHub discovery before provider reads and candidate publication
 
 The guided controller now checks the submitted generation before discovery, validates loaded or
