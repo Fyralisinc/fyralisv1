@@ -134,6 +134,7 @@ def _authority() -> GitHubInstallationAuthorityV1:
             GitHubCapabilityV1.CONTENTS,
             GitHubCapabilityV1.ISSUES,
             GitHubCapabilityV1.METADATA,
+            GitHubCapabilityV1.PULL_REQUESTS,
         ),
         credential_private_key_reference=_reference(
             "fyralis", "github-private-key", "private-key.pem"
@@ -181,10 +182,33 @@ def _token(repository_ids: tuple[int, ...]) -> bytes:
         {
             "token": "ghs_runtime_secret",
             "expires_at": (NOW + timedelta(minutes=60)).isoformat().replace("+00:00", "Z"),
-            "permissions": {"contents": "read", "issues": "read", "metadata": "read"},
+            "permissions": {
+                "contents": "read",
+                "issues": "read",
+                "metadata": "read",
+                "pull_requests": "read",
+            },
             "repository_selection": "selected",
             "repositories": [{"id": value} for value in reversed(repository_ids)],
         }
+    ).encode()
+
+
+def _work_page() -> bytes:
+    return json.dumps(
+        [
+            {
+                "id": 701,
+                "number": 1,
+                "title": "Design partner canary",
+                "body": "Bounded work content",
+                "state": "open",
+                "labels": [],
+                "user": {"id": 8, "login": "admin", "type": "User"},
+                "created_at": "2026-11-01T10:00:00Z",
+                "updated_at": "2026-11-07T10:00:00Z",
+            }
+        ]
     ).encode()
 
 
@@ -226,7 +250,7 @@ def test_runtime_uses_mounted_secrets_native_reads_and_restarts_exactly(
             _token((501, 902)),
             _repositories((501, 902)),
             _token((501,)),
-            _repositories((501,)),
+            _work_page(),
             _token((501, 902)),
             _repositories((501, 902)),
         ]
@@ -347,7 +371,15 @@ def test_guided_runtime_registration_restart_discovery_and_activation(tmp_path: 
             (
                 201,
                 _payload(
-                    id=1001, pem=pem, owner={"id": 3001, "login": "atlas", "type": "Organization"}
+                    permissions={
+                        "contents": "read",
+                        "issues": "read",
+                        "metadata": "read",
+                        "pull_requests": "read",
+                    },
+                    id=1001,
+                    pem=pem,
+                    owner={"id": 3001, "login": "atlas", "type": "Organization"},
                 ),
             )
         ]
@@ -423,7 +455,12 @@ def test_guided_runtime_registration_restart_discovery_and_activation(tmp_path: 
                         "account": {"id": 3001, "login": "atlas", "type": "Organization"},
                         "repository_selection": "selected",
                         "suspended_at": None,
-                        "permissions": {"contents": "read", "issues": "read", "metadata": "read"},
+                        "permissions": {
+                            "contents": "read",
+                            "issues": "read",
+                            "metadata": "read",
+                            "pull_requests": "read",
+                        },
                         "events": events,
                     }
                 ]
@@ -431,7 +468,7 @@ def test_guided_runtime_registration_restart_discovery_and_activation(tmp_path: 
             _token((501, 902)),
             _repositories((501, 902)),
             _token((501,)),
-            _repositories((501,)),
+            _work_page(),
         ]
     )
     _post(runtime.mounted_app, "/connect")

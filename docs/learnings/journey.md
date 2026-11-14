@@ -1,5 +1,28 @@
 # Implementation journey
 
+## 2026-11-14 — Replace GitHub inventory canary with bounded disabled work custody
+
+The composed canary now mints an exact selected-repository installation token, requests one bounded
+page of open issues/pull requests from the first selected repository, commits the exact response to
+generation-bound protected review custody, then validates every item through the existing GitHub
+work-record parser. Issues and Pull requests read capabilities are required; the inventory-only
+success path has been removed. Approval follows custody and parsing, and a repeat canary reuses the
+captured bytes without another work-page read. A full page retains an incomplete continuation cursor
+and never claims complete historical ingestion. The administrator page explains this sample scope.
+
+Connected runtime proof now uses actual-shaped issue content through selection, canary, approval,
+activation and active restart. Additional tests prove exact byte custody, full-page bounded success,
+replay without another content read, and malformed-content custody without successful validation.
+Five focused canary/runtime tests and source type checks pass. This is local disabled review custody;
+it does not prove production S3/Kafka normalization or canonical delivery.
+
+Lifecycle accounting: added a bounded work-canary function and tests; modified GitHub composition,
+review copy and connected test fixtures; superseded repository-count canary success; preserved all
+active raw/canonical writers and historical artifacts. Successor reconnect remains unimplemented:
+inspection found no shared successor allocator. It requires durable current-generation selection
+shared by onboarding, credential projection and poll composition, plus restart/fence proof. No
+reconnect completion claim is made.
+
 ## 2026-11-14 — Compose guided GitHub onboarding into the production Sources runtime
 
 GitHub runtime configuration now accepts a local policy without provider IDs or credentials. The

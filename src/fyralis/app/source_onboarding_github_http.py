@@ -257,7 +257,9 @@ class GitHubSourceOnboardingHttpApp:
         elif snapshot.state is SourceConnectionStateV1.SCOPE_SELECTED:
             content = self._step(
                 "GitHub scope saved",
-                "Run one bounded native repository canary while disabled.",
+                "Capture and validate a bounded page of open issues and pull requests from "
+                "the first selected repository while disabled. This sample does not establish "
+                "complete repository history.",
                 "/canary",
                 "Run bounded canary",
                 csrf,
@@ -265,7 +267,8 @@ class GitHubSourceOnboardingHttpApp:
         elif snapshot.state is SourceConnectionStateV1.CANARY_PASSED:
             content = self._step(
                 "GitHub canary passed",
-                f"The disabled canary returned {snapshot.canary_item_count} item(s).",
+                f"The disabled canary captured and validated {snapshot.canary_item_count} "
+                "work item(s). Review the bounded sample before approval.",
                 "/ready",
                 "Approve this result",
                 csrf,

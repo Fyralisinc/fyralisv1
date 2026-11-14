@@ -28,6 +28,7 @@ from fyralis.app.source_onboarding_credential_custody import (
     MountedKubernetesSourceCredentialResolverV1,
 )
 from fyralis.app.source_onboarding_github import GitHubSourceOnboardingBridgeV1
+from fyralis.app.source_onboarding_github_canary import capture_github_onboarding_canary_v1
 from fyralis.app.source_onboarding_github_guided import GitHubGuidedSourceOnboardingV1
 from fyralis.app.source_onboarding_github_http import GitHubSourceOnboardingHttpApp
 from fyralis.app.source_onboarding_github_manifest import (
@@ -336,6 +337,40 @@ def compose_github_source_onboarding_runtime_v1(
                 credential=SecretStr("revoked-" + secrets.token_urlsafe(48)),
             )
 
+    def run_canary(authority: GitHubInstallationAuthorityV1, limit: int) -> int:
+        transient = authority.model_copy(update={"enabled": True})
+
+        def current() -> GitHubInstallationAuthorityV1:
+            reviewed = load_authority(False)
+            return reviewed.model_copy(update={"enabled": True})
+
+        private_key = resolver.resolve(
+            SourceSecretReferenceV1(secret_id=authority.credential_private_key_reference.secret_id)
+        )
+        token = mint_github_installation_token_v1(
+            GitHubAppTokenExchangeConfigV1(authority=transient, http_limits=config.http_limits),
+            GitHubAppPrivateKeyV1(private_key=private_key),
+            current_authority=current,
+            clock=clock,
+            opener=opener,
+            sleep=sleep,
+        )
+        return capture_github_onboarding_canary_v1(
+            configuration=GitHubCloudAcquisitionConfigV1(
+                authority=transient,
+                http_limits=config.http_limits,
+                page_size=limit,
+                max_pages=1,
+                max_resources=limit,
+                max_requests=config.max_requests,
+            ),
+            credential=token.credential,
+            root=disabled_path.parent / f"github-canary-{authority.installation_generation}",
+            current_authority=current,
+            opener=opener,
+            sleep=sleep,
+        )
+
     def build_bridge(
         template: GitHubInstallationAuthorityV1, first: GitHubDiscoveryResultV1 | None = None
     ) -> GitHubSourceOnboardingBridgeV1:
@@ -343,9 +378,7 @@ def compose_github_source_onboarding_runtime_v1(
             lifecycle=lifecycle,
             authority_template=template,
             verify_installation=lambda authority: first or discover(authority),
-            run_bounded_canary=lambda authority, limit: min(
-                len(discover(authority).repositories), limit
-            ),
+            run_bounded_canary=run_canary,
             persist_authority=persist_authority,
             load_authority=load_authority,
             uninstall_installation=uninstall,

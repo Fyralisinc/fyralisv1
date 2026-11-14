@@ -5,8 +5,10 @@
 Production guided composition is now implemented with a connected provider-free runtime test from
 Manifest submission through active restart. Still required: migrate legacy deployment/launcher
 authority configuration to policy mode, qualify actual PostgreSQL/Kubernetes/provider boundaries,
-replace the inventory-only canary with bounded custodied work proof, and implement successor
-reconnect. Preserve legacy authority mode until its deployment migration gate passes.
+implement successor reconnect with durable generation selection shared by onboarding and polling.
+The inventory-only canary is replaced by bounded local review custody and work parsing. Production
+S3/Kafka normalization/canonical proof remains separate. Preserve legacy authority mode until its
+deployment migration gate passes.
 
 Exact installation disconnect is implemented: Fyralis uses the customer-owned app JWT to delete the
 reviewed installation, fences polling/webhook wakeups, retires the private key and webhook secret,
