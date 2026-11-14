@@ -21264,8 +21264,8 @@ URLs in the generated manifest, then reject any conversion response whose effect
 events differ.
 
 GitHub's one-use conversion returns the only copy of both the App private key and webhook secret.
-Require them to target distinct keys in one pre-created Kubernetes Secret and write both in one
-merge patch. Two sequential Secret writes are not an admissible production path because a partial
-failure cannot safely replay the already-converted code. Ignore the returned OAuth client secret:
+Require them plus the non-secret App/owner restart context to target distinct keys in one pre-created
+Kubernetes Secret and write all three in one merge patch. Sequential Secret/context writes are not
+an admissible production path because a partial failure cannot safely replay the already-converted code. Ignore the returned OAuth client secret:
 the selected-repository runtime uses App JWT and installation tokens, so retaining an unused secret
 would expand custody without adding authority.

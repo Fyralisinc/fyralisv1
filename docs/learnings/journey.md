@@ -1,5 +1,26 @@
 # Implementation journey
 
+## 2026-11-14 — Make GitHub Manifest conversion restart-recoverable as one custody write
+
+GitHub's conversion code is one-use, so writing the generated private key and webhook secret before
+persisting App/owner context—or persisting context before two independent secret writes—left an
+unrecoverable partial-failure boundary. Manifest custody now writes the private key, webhook secret
+and a strictly validated non-secret registration context as three distinct keys in one exact pre-
+created Kubernetes Secret merge patch. The context binds the connector generation, App ID/slug/URL,
+owner ID/login/type and both opaque credential references.
+
+Startup can therefore reconstruct the pre-install state from the mounted `registration.json` key
+without Kubernetes read/list authority or another manifest conversion. Split Secrets, duplicate
+keys, grant/context drift, oversized values and patch failures fail safely; error messages do not
+include either generated secret. The earlier generic two-key pair writer was removed rather than
+leaving a second incomplete architecture.
+
+Lifecycle accounting: added source-specific atomic registration custody and context contract;
+removed the superseded generic pair writer and its tests; modified no schema, active route,
+authority artifact, poller, webhook or canonical writer. Eleven Manifest tests plus the focused
+credential-custody suite pass with Ruff and strict type checks. Mounted controller integration is
+the remaining consumer.
+
 ## 2026-11-14 — Derive the complete bounded GitHub repository inventory
 
 The setup boundary can now mint a short-lived installation token without repository filters solely
@@ -54,11 +75,11 @@ putting generated secrets in diagnostics. OAuth client credentials returned by G
 deliberately ignored because installation-token access uses App JWT authority and does not require
 user OAuth.
 
-The credential custody boundary now supports one atomic merge patch for the generated private key
-and webhook secret, requiring distinct keys in one exact pre-created Kubernetes Secret. This closes
-the partial-write hazard inherent in two sequential writes after GitHub's one-use conversion. It is
-not yet production-connected: the mounted setup controller still starts from a deployment-authored
-authority, and restartable pre-install context plus controller integration remain the next slice.
+The credential custody boundary now supports one atomic merge patch for the generated private key,
+webhook secret and restart context, requiring distinct keys in one exact pre-created Kubernetes
+Secret. This closes the partial-write hazard inherent in sequential writes after GitHub's one-use
+conversion. It is not yet production-connected: the mounted setup controller still starts from a
+deployment-authored authority, and controller integration remains the next slice.
 
 Lifecycle accounting: added the manifest coordinator, immutable start/grant contracts, focused
 provider-free proof and atomic pair custody; modified no schema, migration, active onboarding route,

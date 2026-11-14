@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import json
 import re
 import secrets
@@ -15,19 +17,25 @@ from urllib.request import HTTPRedirectHandler, OpenerDirector, ProxyHandler, Re
 
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 
 from fyralis.app.source_oauth_state import (
     SourceOAuthStateError,
     SourceOAuthStateStoreV1,
 )
+from fyralis.app.source_onboarding_credential_custody import (
+    KubernetesSecretPatch,
+    KubernetesSecretTargetV1,
+    SourceCredentialCustodyError,
+)
 from fyralis.connectors.github import (
     GITHUB_NATIVE_WEBHOOK_EVENTS_V1,
     GitHubAccountTypeV1,
     GitHubCapabilityV1,
+    GitHubSecretReferenceV1,
     github_permissions_for_capabilities_v1,
 )
-from fyralis.foundation import Clock, SystemClock
+from fyralis.foundation import Clock, Contract, SystemClock
 
 _ORGANIZATION_LOGIN = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
 _MAX_RESPONSE_BYTES = 1_048_576
@@ -54,6 +62,122 @@ class GitHubAppManifestGrantV1:
     owner_type: GitHubAccountTypeV1
     private_key: SecretStr
     webhook_secret: SecretStr
+
+
+class GitHubAppRegistrationContextV1(Contract):
+    """Non-secret restart context atomically projected with generated App credentials."""
+
+    connector_installation_id: str = Field(min_length=1, max_length=512, pattern=r"\S")
+    installation_generation: int = Field(ge=1)
+    github_app_id: int = Field(ge=1)
+    app_slug: str = Field(min_length=1, max_length=512)
+    app_html_url: str = Field(min_length=1, max_length=4096)
+    owner_id: int = Field(ge=1)
+    owner_login: str = Field(min_length=1, max_length=512)
+    owner_type: GitHubAccountTypeV1
+    private_key_reference: GitHubSecretReferenceV1
+    webhook_secret_reference: GitHubSecretReferenceV1
+
+
+class GitHubAppManifestCustodyV1:
+    """Atomically store GitHub's one-use conversion result and restart context."""
+
+    def __init__(
+        self,
+        *,
+        private_key_target: KubernetesSecretTargetV1,
+        webhook_secret_target: KubernetesSecretTargetV1,
+        context_target: KubernetesSecretTargetV1,
+        patch_secret: KubernetesSecretPatch,
+    ) -> None:
+        targets = (private_key_target, webhook_secret_target, context_target)
+        if (
+            len({(target.namespace, target.secret_name) for target in targets}) != 1
+            or len({target.secret_key for target in targets}) != 3
+        ):
+            raise ValueError(
+                "GitHub manifest custody requires three distinct keys in one Secret"
+            )
+        self._private_key_target = private_key_target
+        self._webhook_secret_target = webhook_secret_target
+        self._context_target = context_target
+        self._patch_secret = patch_secret
+
+    def put(
+        self,
+        *,
+        grant: GitHubAppManifestGrantV1,
+        context: GitHubAppRegistrationContextV1,
+    ) -> tuple[GitHubSecretReferenceV1, GitHubSecretReferenceV1]:
+        private_reference = GitHubSecretReferenceV1(
+            secret_id=self._reference(self._private_key_target)
+        )
+        webhook_reference = GitHubSecretReferenceV1(
+            secret_id=self._reference(self._webhook_secret_target)
+        )
+        if (
+            grant.github_app_id != context.github_app_id
+            or grant.app_slug != context.app_slug
+            or grant.app_html_url != context.app_html_url
+            or grant.owner_id != context.owner_id
+            or grant.owner_login != context.owner_login
+            or grant.owner_type is not context.owner_type
+            or context.private_key_reference != private_reference
+            or context.webhook_secret_reference != webhook_reference
+        ):
+            raise ValueError("GitHub manifest grant differs from registration context")
+        private_key = grant.private_key.get_secret_value().encode()
+        webhook_secret = grant.webhook_secret.get_secret_value().encode()
+        context_bytes = context.model_dump_json().encode()
+        if (
+            not private_key
+            or len(private_key) > 65_536
+            or not webhook_secret
+            or len(webhook_secret) > 65_536
+            or len(context_bytes) > 65_536
+        ):
+            raise ValueError("GitHub manifest custody value exceeded byte bound")
+        patch = json.dumps(
+            {
+                "metadata": {
+                    "annotations": {
+                        "fyralis.io/connector-installation-digest": hashlib.sha256(
+                            context.connector_installation_id.encode()
+                        ).hexdigest(),
+                        "fyralis.io/installation-generation": str(
+                            context.installation_generation
+                        ),
+                        "fyralis.io/source": "github",
+                    }
+                },
+                "data": {
+                    self._context_target.secret_key: base64.b64encode(context_bytes).decode(),
+                    self._private_key_target.secret_key: base64.b64encode(private_key).decode(),
+                    self._webhook_secret_target.secret_key: base64.b64encode(
+                        webhook_secret
+                    ).decode(),
+                },
+            },
+            ensure_ascii=True,
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode()
+        try:
+            self._patch_secret(target=self._private_key_target, merge_patch=patch)
+        except SourceCredentialCustodyError:
+            raise
+        except Exception as error:
+            raise SourceCredentialCustodyError(
+                "GitHub manifest conversion could not be stored"
+            ) from error
+        return private_reference, webhook_reference
+
+    @staticmethod
+    def _reference(target: KubernetesSecretTargetV1) -> str:
+        return (
+            "secret://kubernetes/"
+            f"{target.namespace}/{target.secret_name}/{target.secret_key}"
+        )
 
 
 class _NoRedirects(HTTPRedirectHandler):
@@ -310,7 +434,9 @@ class GitHubAppManifestCoordinatorV1:
 
 __all__ = [
     "GitHubAppManifestCoordinatorV1",
+    "GitHubAppManifestCustodyV1",
     "GitHubAppManifestError",
     "GitHubAppManifestGrantV1",
     "GitHubAppManifestStartV1",
+    "GitHubAppRegistrationContextV1",
 ]

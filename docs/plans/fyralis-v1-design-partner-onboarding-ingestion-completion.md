@@ -37,7 +37,7 @@ GitHub now deletes the exact customer-owned App installation with app-JWT author
 disconnect, retires both local secrets and fences webhook wakeups through the lifecycle. GitHub is
 now custody-first for signed webhook controls and normalizes them only to non-canonical audit
 controls. Its provider-free Manifest core now generates and validates the exact private App and
-atomically custodies GitHub's generated key/secret pair; bounded App API discovery derives and
+atomically custodies GitHub's generated key, webhook secret and restart context; bounded App API discovery derives and
 validates the installed owner authority, and an ephemeral installation token derives the complete
 bounded selected-repository inventory. It remains internally open for mounting that core,
 retaining restartable registration context, removing deployment-authored IDs and successor

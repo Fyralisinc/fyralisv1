@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import json
 from datetime import UTC, datetime, timedelta
 from urllib.error import URLError
@@ -11,11 +12,21 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 
 from fyralis.app.source_oauth_state import MemorySourceOAuthStateStoreV1
+from fyralis.app.source_onboarding_credential_custody import (
+    KubernetesSecretTargetV1,
+    SourceCredentialCustodyError,
+)
 from fyralis.app.source_onboarding_github_manifest import (
     GitHubAppManifestCoordinatorV1,
+    GitHubAppManifestCustodyV1,
     GitHubAppManifestError,
+    GitHubAppRegistrationContextV1,
 )
-from fyralis.connectors.github import GitHubAccountTypeV1, GitHubCapabilityV1
+from fyralis.connectors.github import (
+    GitHubAccountTypeV1,
+    GitHubCapabilityV1,
+    GitHubSecretReferenceV1,
+)
 from fyralis.foundation import FrozenClock
 
 NOW = datetime(2026, 11, 14, 12, 0, tzinfo=UTC)
@@ -162,6 +173,119 @@ def test_manifest_flow_derives_app_owner_and_generated_credentials() -> None:
     with pytest.raises(GitHubAppManifestError, match="already used"):
         coordinator.complete(state=start.state, code="another-code")
     assert opener.outcomes == []
+
+
+def test_manifest_conversion_custodies_credentials_and_restart_context_atomically() -> None:
+    opener = _Opener([_payload()])
+    coordinator = _coordinator(opener=opener)
+    state = coordinator.begin(organization_login="atlas").state
+    grant = coordinator.complete(state=state, code="code")
+    private_target = KubernetesSecretTargetV1(
+        namespace="fyralis", secret_name="github-atlas", secret_key="private-key.pem"
+    )
+    webhook_target = KubernetesSecretTargetV1(
+        namespace="fyralis", secret_name="github-atlas", secret_key="webhook-secret"
+    )
+    context_target = KubernetesSecretTargetV1(
+        namespace="fyralis", secret_name="github-atlas", secret_key="registration.json"
+    )
+    patches: list[bytes] = []
+    custody = GitHubAppManifestCustodyV1(
+        private_key_target=private_target,
+        webhook_secret_target=webhook_target,
+        context_target=context_target,
+        patch_secret=lambda **values: patches.append(values["merge_patch"]),
+    )
+    context = GitHubAppRegistrationContextV1(
+        connector_installation_id="github-atlas",
+        installation_generation=2,
+        github_app_id=grant.github_app_id,
+        app_slug=grant.app_slug,
+        app_html_url=grant.app_html_url,
+        owner_id=grant.owner_id,
+        owner_login=grant.owner_login,
+        owner_type=grant.owner_type,
+        private_key_reference=GitHubSecretReferenceV1(
+            secret_id="secret://kubernetes/fyralis/github-atlas/private-key.pem"
+        ),
+        webhook_secret_reference=GitHubSecretReferenceV1(
+            secret_id="secret://kubernetes/fyralis/github-atlas/webhook-secret"
+        ),
+    )
+
+    assert custody.put(grant=grant, context=context) == (
+        context.private_key_reference,
+        context.webhook_secret_reference,
+    )
+    assert len(patches) == 1
+    patch = json.loads(patches[0])
+    restored = GitHubAppRegistrationContextV1.model_validate_json(
+        base64.b64decode(patch["data"]["registration.json"]), strict=True
+    )
+    assert restored == context
+    assert base64.b64decode(patch["data"]["private-key.pem"]) == (
+        grant.private_key.get_secret_value().encode()
+    )
+    assert base64.b64decode(patch["data"]["webhook-secret"]) == (
+        grant.webhook_secret.get_secret_value().encode()
+    )
+    assert grant.private_key.get_secret_value().encode() not in patches[0]
+    assert grant.webhook_secret.get_secret_value().encode() not in patches[0]
+
+
+def test_manifest_custody_rejects_split_secret_and_redacts_patch_failure() -> None:
+    private_target = KubernetesSecretTargetV1(
+        namespace="fyralis", secret_name="github-atlas", secret_key="private-key.pem"
+    )
+    with pytest.raises(ValueError, match="one Secret"):
+        GitHubAppManifestCustodyV1(
+            private_key_target=private_target,
+            webhook_secret_target=KubernetesSecretTargetV1(
+                namespace="fyralis", secret_name="other", secret_key="webhook-secret"
+            ),
+            context_target=KubernetesSecretTargetV1(
+                namespace="fyralis", secret_name="github-atlas", secret_key="registration.json"
+            ),
+            patch_secret=lambda **_: None,
+        )
+
+    opener = _Opener([_payload()])
+    coordinator = _coordinator(opener=opener)
+    state = coordinator.begin(organization_login="atlas").state
+    grant = coordinator.complete(state=state, code="code")
+    context = GitHubAppRegistrationContextV1(
+        connector_installation_id="github-atlas",
+        installation_generation=2,
+        github_app_id=grant.github_app_id,
+        app_slug=grant.app_slug,
+        app_html_url=grant.app_html_url,
+        owner_id=grant.owner_id,
+        owner_login=grant.owner_login,
+        owner_type=grant.owner_type,
+        private_key_reference=GitHubSecretReferenceV1(
+            secret_id="secret://kubernetes/fyralis/github-atlas/private-key.pem"
+        ),
+        webhook_secret_reference=GitHubSecretReferenceV1(
+            secret_id="secret://kubernetes/fyralis/github-atlas/webhook-secret"
+        ),
+    )
+
+    def fail(**_: object) -> None:
+        raise RuntimeError(grant.private_key.get_secret_value())
+
+    custody = GitHubAppManifestCustodyV1(
+        private_key_target=private_target,
+        webhook_secret_target=KubernetesSecretTargetV1(
+            namespace="fyralis", secret_name="github-atlas", secret_key="webhook-secret"
+        ),
+        context_target=KubernetesSecretTargetV1(
+            namespace="fyralis", secret_name="github-atlas", secret_key="registration.json"
+        ),
+        patch_secret=fail,
+    )
+    with pytest.raises(SourceCredentialCustodyError) as captured:
+        custody.put(grant=grant, context=context)
+    assert grant.private_key.get_secret_value() not in str(captured.value)
 
 
 def test_manifest_flow_supports_personal_owner_and_consumes_denial() -> None:

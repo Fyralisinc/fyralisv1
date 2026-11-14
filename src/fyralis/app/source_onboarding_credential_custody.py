@@ -163,88 +163,6 @@ class KubernetesSourceCredentialStoreV1:
         )
 
 
-class AtomicKubernetesCredentialPairStoreV1:
-    """Custody one provider-issued credential pair in one exact Secret patch."""
-
-    def __init__(
-        self,
-        *,
-        first_target: KubernetesSecretTargetV1,
-        second_target: KubernetesSecretTargetV1,
-        patch_secret: KubernetesSecretPatch,
-    ) -> None:
-        if (
-            first_target.namespace != second_target.namespace
-            or first_target.secret_name != second_target.secret_name
-            or first_target.secret_key == second_target.secret_key
-        ):
-            raise ValueError("atomic credential pair must use distinct keys in one Secret")
-        self._first = first_target
-        self._second = second_target
-        self._patch_secret = patch_secret
-
-    def put(
-        self,
-        *,
-        source_key: str,
-        connector_installation_id: str,
-        installation_generation: int,
-        first_credential: SecretStr,
-        second_credential: SecretStr,
-    ) -> tuple[SourceSecretReferenceV1, SourceSecretReferenceV1]:
-        if _SOURCE_KEY.fullmatch(source_key) is None:
-            raise ValueError("source credential target key is invalid")
-        if not connector_installation_id.strip() or len(connector_installation_id) > 512:
-            raise ValueError("connector installation ID is invalid")
-        if type(installation_generation) is not int or installation_generation < 1:
-            raise ValueError("installation generation must be positive")
-        if not isinstance(first_credential, SecretStr) or not isinstance(
-            second_credential, SecretStr
-        ):
-            raise TypeError("source credentials must be secret-wrapped")
-        first = first_credential.get_secret_value().encode("utf-8")
-        second = second_credential.get_secret_value().encode("utf-8")
-        if (
-            not first
-            or len(first) > _MAX_CREDENTIAL_BYTES
-            or not second
-            or len(second) > _MAX_CREDENTIAL_BYTES
-        ):
-            raise ValueError("source credential byte length is invalid")
-        patch = json.dumps(
-            {
-                "metadata": {
-                    "annotations": {
-                        "fyralis.io/connector-installation-digest": hashlib.sha256(
-                            connector_installation_id.encode("utf-8")
-                        ).hexdigest(),
-                        "fyralis.io/installation-generation": str(installation_generation),
-                        "fyralis.io/source": source_key,
-                    }
-                },
-                "data": {
-                    self._first.secret_key: base64.b64encode(first).decode("ascii"),
-                    self._second.secret_key: base64.b64encode(second).decode("ascii"),
-                },
-            },
-            ensure_ascii=True,
-            sort_keys=True,
-            separators=(",", ":"),
-        ).encode("utf-8")
-        try:
-            self._patch_secret(target=self._first, merge_patch=patch)
-        except SourceCredentialCustodyError:
-            raise
-        except Exception as error:
-            raise SourceCredentialCustodyError(
-                "source credential pair could not be stored"
-            ) from error
-        return (
-            SourceSecretReferenceV1(secret_id=_target_reference(self._first)),
-            SourceSecretReferenceV1(secret_id=_target_reference(self._second)),
-        )
-
-
 def _target_reference(target: KubernetesSecretTargetV1) -> str:
     return (
         "secret://kubernetes/"
@@ -485,7 +403,6 @@ class SourceOnboardingCredentialEntryV1:
 
 
 __all__ = [
-    "AtomicKubernetesCredentialPairStoreV1",
     "InClusterKubernetesSecretPatchV1",
     "KubernetesSecretPatch",
     "KubernetesSecretTargetV1",

@@ -11,8 +11,8 @@ provider delivery IDs make duplicate controls idempotent while REST remains the 
 Still internal: replace deployment-authored GitHub app/installation/account IDs and pre-mounted
 credentials in the mounted product flow. The manifest/conversion core now generates the exact
 private read-only App, validates permissions/events/owner/RSA key/App URL, uses durable one-use state
-and can custody the generated private-key/webhook pair in one atomic pre-created Secret patch. Wire
-that core into the administrator page, durably retain the non-secret pre-install context, derive the
+and atomically custodies the generated private key, webhook secret and restart context in one pre-
+created Secret patch. Wire that core into the administrator page, load the mounted context, derive the
 installation/account IDs through the now-implemented bounded App-installation operation, derive
 repository IDs through the now-implemented ephemeral discovery-token and bounded inventory API,
 remove the deployment-
