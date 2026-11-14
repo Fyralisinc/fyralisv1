@@ -114,6 +114,7 @@ class MachineCredentialSourceOnboardingHttpApp:
             "/ready",
             "/activate",
             "/disconnect",
+            "/cleanup-credential",
         }:
             return self._text(404, "source setup route not found\n")
         stage = "origin"
@@ -199,6 +200,11 @@ class MachineCredentialSourceOnboardingHttpApp:
             self._bridge.activate(installation_generation=self._generation)
         elif path == "/disconnect":
             self._bridge.disconnect(installation_generation=self._generation)
+        elif path == "/cleanup-credential":
+            self._bridge.replace_cleanup_credential(
+                installation_generation=self._generation,
+                credential=SecretStr(self._one(form, "credential")),
+            )
 
     def _page(self, csrf_token: str, *, failure: str | None = None) -> str:
         snapshot = self._bridge.lifecycle.snapshot
@@ -257,6 +263,21 @@ class MachineCredentialSourceOnboardingHttpApp:
                 "<p>This generation is permanently stopped. Create a new generation to "
                 "reconnect and repeat authority verification, scope review and canary approval.</p>"
             )
+            if self._bridge.can_retire_credentials:
+                content += (
+                    "<p>After local retirement succeeds, revoke the cleanup token in the "
+                    "provider administrator console. "
+                    f'<a href="{html.escape(self._credential_help_url, quote=True)}" '
+                    'target="_blank" rel="noopener noreferrer">Open official token '
+                    "instructions</a>.</p>"
+                ) + self._step(
+                    "Retire local credentials",
+                    "Replace the disconnected generation's API and webhook credentials with "
+                    "unusable random values. This is safe to repeat after a custody failure.",
+                    "/disconnect",
+                    "Retire local credentials again",
+                    csrf_token,
+                )
         elif (
             snapshot.state is SourceConnectionStateV1.ACTION_REQUIRED
             and self._bridge.can_disconnect
@@ -270,6 +291,22 @@ class MachineCredentialSourceOnboardingHttpApp:
                 "Retry provider cleanup",
                 csrf_token,
             )
+            if self._bridge.can_replace_cleanup_credential:
+                content += (
+                    "<p>If the prior token expired or was revoked, provide a temporary "
+                    "administrator token with webhooks:write for cleanup only. Fyralis keeps "
+                    "acquisition fenced and will delete only the already reviewed subscription "
+                    "IDs. After storing it, wait for Secret projection and retry provider cleanup. "
+                    f'<a href="{html.escape(self._credential_help_url, quote=True)}" '
+                    'target="_blank" rel="noopener noreferrer">Open official token '
+                    "instructions</a>.</p>"
+                    f'<form method="post" action="/sources/{self._source_key}/setup/'
+                    'cleanup-credential">'
+                    f"{self._hidden(csrf_token)}"
+                    '<label>Cleanup-only credential<input name="credential" type="password" '
+                    'autocomplete="new-password" required></label>'
+                    '<button type="submit">Store cleanup credential</button></form>'
+                )
         else:
             content = f"<h1>{html.escape(self._source_name)} needs attention</h1>"
         return self._document(f"{failure_html}{content}")

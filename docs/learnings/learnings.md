@@ -14940,3 +14940,13 @@ belongs in the restricted raw tier and cannot be copied wholesale into a control
 passcode before custody, bind the event to a provider-issued subscription ID, and derive a new strict
 control containing only the event identity, action and raw digest. Authenticity at ingress plus
 immutable digest replay preserves evidence without turning normalization into secret propagation.
+
+## LRN-20261114-DISCONNECT-ORDER — Preserve cleanup authority until durable local fencing commits
+
+Provider deletion, lifecycle fencing and credential destruction are three distinct failure
+boundaries. Delete only the exact reviewed provider resources first, durably commit the local
+disconnected state second, and destroy local credentials last. If the database commit fails, the
+credential must remain usable so idempotent provider cleanup can retry. If credential retirement
+fails after the commit, the disconnected generation must stay inert while retirement retries without
+recontacting the provider. A revoked original credential may be replaced only while action-required,
+only for exact cleanup, and never to resume acquisition in the old generation.

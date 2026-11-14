@@ -82,6 +82,8 @@ RecoverMachineSource = Callable[
     [SourceSecretReferenceV1, Mapping[str, str], str, tuple[str, ...], int | None], None
 ]
 StoreAuxiliaryCredential = Callable[[SecretStr], None]
+StoreCleanupCredential = Callable[[SecretStr], None]
+RetireMachineCredentials = Callable[[], None]
 
 
 class MachineCredentialSourceOnboardingBridgeV1:
@@ -101,6 +103,8 @@ class MachineCredentialSourceOnboardingBridgeV1:
         recovery_store: MachineCredentialRecoveryStoreV1 | None = None,
         recover: RecoverMachineSource | None = None,
         store_auxiliary_credential: StoreAuxiliaryCredential | None = None,
+        store_cleanup_credential: StoreCleanupCredential | None = None,
+        retire_credentials: RetireMachineCredentials | None = None,
     ) -> None:
         if not source_key.strip():
             raise ValueError("machine-credential source key is required")
@@ -114,6 +118,8 @@ class MachineCredentialSourceOnboardingBridgeV1:
         self._recovery_store = recovery_store
         self._recover = recover
         self._store_auxiliary_credential = store_auxiliary_credential
+        self._store_cleanup_credential = store_cleanup_credential
+        self._retire_credentials = retire_credentials
         self._setup_values: dict[str, str] = {}
         self._result: MachineCredentialProviderResultV1 | None = None
         self._bridge = SourceOnboardingCredentialBridgeV1(
@@ -137,6 +143,14 @@ class MachineCredentialSourceOnboardingBridgeV1:
     @property
     def can_disconnect(self) -> bool:
         return self._disconnect is not None
+
+    @property
+    def can_replace_cleanup_credential(self) -> bool:
+        return self._store_cleanup_credential is not None
+
+    @property
+    def can_retire_credentials(self) -> bool:
+        return self._retire_credentials is not None
 
     def submit(
         self,
@@ -227,6 +241,11 @@ class MachineCredentialSourceOnboardingBridgeV1:
 
     def disconnect(self, *, installation_generation: int) -> None:
         snapshot = self._lifecycle.snapshot
+        if snapshot.state is SourceConnectionStateV1.DISCONNECTED:
+            if self._retire_credentials is None:
+                raise ValueError("machine source has no credential retirement operation")
+            self._retire_credentials()
+            return
         if snapshot.state not in {
             SourceConnectionStateV1.ACTIVE,
             SourceConnectionStateV1.HEALTHY,
@@ -251,6 +270,19 @@ class MachineCredentialSourceOnboardingBridgeV1:
                 )
             raise
         self._lifecycle.disconnect(installation_generation=installation_generation)
+        if self._retire_credentials is not None:
+            self._retire_credentials()
+
+    def replace_cleanup_credential(
+        self, *, installation_generation: int, credential: SecretStr
+    ) -> None:
+        if installation_generation != self._lifecycle.snapshot.installation_generation:
+            raise ValueError("machine-credential generation changed")
+        if self._lifecycle.snapshot.state is not SourceConnectionStateV1.ACTION_REQUIRED:
+            raise ValueError("cleanup credential is only accepted for a fenced generation")
+        if self._store_cleanup_credential is None:
+            raise ValueError("machine source has no cleanup credential operation")
+        self._store_cleanup_credential(credential)
 
     def _restore(self) -> None:
         snapshot = self._lifecycle.snapshot

@@ -551,6 +551,8 @@ def compose_machine_source_onboarding_runtime_v1(
     )
     resolver: _CredentialResolver = mounted_resolver
     store_auxiliary_credential: Callable[[SecretStr], None] | None = None
+    store_cleanup_credential: Callable[[SecretStr], None] | None = None
+    retire_credentials: Callable[[], None] | None = None
     if isinstance(config, FirefliesSourceOnboardingRuntimeConfigV1):
         auxiliary_store = KubernetesSourceCredentialStoreV1(
             targets={"fireflies_webhook": config.webhook_target()},
@@ -611,6 +613,32 @@ def compose_machine_source_onboarding_runtime_v1(
             )
 
         store_auxiliary_credential = store_figma_webhook_secret
+
+        def store_figma_cleanup_credential(credential: SecretStr) -> None:
+            credential_store.put(
+                source_key="figma",
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation,
+                credential=credential,
+            )
+
+        store_cleanup_credential = store_figma_cleanup_credential
+
+        def retire_figma_credentials() -> None:
+            auxiliary_store.put(
+                source_key="figma_webhook",
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation,
+                credential=SecretStr("revoked-" + secrets.token_urlsafe(48)),
+            )
+            credential_store.put(
+                source_key="figma",
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation,
+                credential=SecretStr("revoked-" + secrets.token_urlsafe(48)),
+            )
+
+        retire_credentials = retire_figma_credentials
     miro_oauth: MiroOAuthCoordinatorV1 | None = None
     credential_manager: SourceOAuthCredentialManagerV1 | None = None
     if isinstance(config, MiroSourceOnboardingRuntimeConfigV1):
@@ -729,6 +757,8 @@ def compose_machine_source_onboarding_runtime_v1(
         recovery_store=MachineCredentialRecoveryStoreV1(recovery_path),
         recover=recover,
         store_auxiliary_credential=store_auxiliary_credential,
+        store_cleanup_credential=store_cleanup_credential,
+        retire_credentials=retire_credentials,
     )
     source_name, credential_label, help_text, help_url, fields = _SOURCE_PRESENTATION[
         config.source_key

@@ -478,6 +478,7 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
             assert b"never-tagged resources are not included" in page
             assert b'name="credential"' not in page
         if isinstance(config, FigmaSourceOnboardingRuntimeConfigV1):
+            assert runtime.mounted_app._bridge.can_replace_cleanup_credential  # type: ignore[attr-defined]
             page = runtime.mounted_app.handle(
                 "GET", "/", {}, b"", csrf_token="csrf"
             ).body

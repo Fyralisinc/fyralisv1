@@ -15,9 +15,13 @@ the redacted error. That immediately fences both polling and webhook effects whi
 button for transient cleanup failures. Provider deletion response identity, context, endpoint and
 generation description are revalidated; partial teardown resumes safely across a 404 for an already
 deleted subscription. Focused disconnect, failure-fencing, lifecycle-ingress and production-binding
-tests pass. A token revoked before cleanup still needs a product path to supply temporary cleanup
-authority or explicitly attest local-only disconnect, and reconnect remains a separately reviewed
-successor generation.
+tests pass. If the old token was revoked first, the fenced page now accepts a temporary administrator
+token for cleanup only, tells the operator to wait for Secret projection, and never re-enables
+acquisition. After exact provider deletion and the durable disconnected transition, Fyralis replaces
+both local credential keys with unusable random values; a custody failure is safely retryable from
+the disconnected page without repeating provider deletion. The page links the official token guide
+and explicitly tells the administrator to revoke the temporary provider token. Reconnect remains a
+separately reviewed successor generation.
 
 ## 2026-11-14 — Compose Figma Webhooks V2 as selected-root reconciliation wakeups
 

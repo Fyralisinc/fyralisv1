@@ -139,11 +139,14 @@ def test_machine_credential_http_runs_disabled_reviewed_activation_without_secre
             ("disconnect", reference.secret_id, authority, scope)
         )
     )
+    retired: list[bool] = []
+    app._bridge._retire_credentials = lambda: retired.append(True)  # type: ignore[attr-defined]
     connected = app.handle("GET", "/", {}, b"", csrf_token="csrf").body
     assert b"Disconnect Grafana" in connected
     assert _post(app, "/disconnect", common).status == 303
     assert app._bridge.lifecycle.snapshot.state is SourceConnectionStateV1.DISCONNECTED  # type: ignore[attr-defined]
     assert calls[-1][0] == "disconnect"
+    assert retired == [True]
 
 
 def test_machine_credential_confirmation_field_is_explicit_checkbox() -> None:
@@ -272,12 +275,46 @@ def test_machine_disconnect_failure_fences_generation_for_retry() -> None:
     app._bridge._disconnect = (  # type: ignore[attr-defined]
         lambda *_args: (_ for _ in ()).throw(RuntimeError("private-provider-body"))
     )
+    cleanup_credentials: list[SecretStr] = []
+    app._bridge._store_cleanup_credential = cleanup_credentials.append  # type: ignore[attr-defined]
 
     response = _post(app, "/disconnect", common)
 
     assert response.status == 400
     assert b"private-provider-body" not in response.body
     assert app._bridge.lifecycle.snapshot.state is SourceConnectionStateV1.ACTION_REQUIRED  # type: ignore[attr-defined]
+    attention = app.handle("GET", "/", {}, b"", csrf_token="csrf").body
+    assert b"Cleanup-only credential" in attention
+    assert b"official token instructions" in attention
+    assert _post(
+        app,
+        "/cleanup-credential",
+        [*common, ("credential", "replacement-admin-token")],
+    ).status == 303
+    assert [value.get_secret_value() for value in cleanup_credentials] == [
+        "replacement-admin-token"
+    ]
+    assert app._bridge.lifecycle.snapshot.state is SourceConnectionStateV1.ACTION_REQUIRED  # type: ignore[attr-defined]
+    retired: list[bool] = []
+    retirement_attempts = [0]
+
+    def retire_after_retry() -> None:
+        retirement_attempts[0] += 1
+        if retirement_attempts[0] == 1:
+            raise RuntimeError("private-custody-failure")
+        retired.append(True)
+
+    app._bridge._disconnect = lambda *_args: None  # type: ignore[attr-defined]
+    app._bridge._retire_credentials = retire_after_retry  # type: ignore[attr-defined]
+    failed_retirement = _post(app, "/disconnect", common)
+    assert failed_retirement.status == 400
+    assert b"private-custody-failure" not in failed_retirement.body
+    assert app._bridge.lifecycle.snapshot.state is SourceConnectionStateV1.DISCONNECTED  # type: ignore[attr-defined]
+    assert b"Retire local credentials again" in app.handle(  # type: ignore[attr-defined]
+        "GET", "/", {}, b"", csrf_token="csrf"
+    ).body
+    assert _post(app, "/disconnect", common).status == 303
+    assert retired == [True]
 
 
 def test_machine_bridge_recovers_authority_scope_canary_ready_and_active(tmp_path) -> None:  # type: ignore[no-untyped-def]

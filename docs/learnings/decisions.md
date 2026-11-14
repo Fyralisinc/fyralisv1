@@ -21144,3 +21144,8 @@ audit control, and keep checkpointed REST reads as the sole canonical content ow
 handles the narrow activation interval before the enabled artifact is durable. Disconnect teardown
 deletes the exact stored IDs before marking the lifecycle disconnected. A provider failure moves the
 generation to action-required so both polling and ingress are fenced while exact cleanup can retry.
+Only action-required cleanup may replace the mounted API token, and that token may delete only the
+stored webhook IDs. Commit the disconnected lifecycle before overwriting both local credential keys
+with unusable random values, so a database failure never destroys the authority needed to retry
+provider deletion. Local retirement is idempotent and retryable after disconnect; provider-side token
+revocation remains an explicit administrator step linked in-product.
