@@ -455,6 +455,7 @@ def test_miro_operation_discovers_board_and_runs_full_custodied_canary(monkeypat
         ),
     )
     disabled, enabled = [], []
+    revoked = []
     operations = MiroMachineCredentialOperationsV1(
         tenant_id="tenant-test",
         source_instance_id="miro:test",
@@ -480,6 +481,9 @@ def test_miro_operation_discovers_board_and_runs_full_custodied_canary(monkeypat
         broker=cast(Any, object()),
         run_id="canary",
         persist_canary=lambda _receipt: None,
+        revoke_credential=lambda bundle: revoked.append(
+            source_onboarding_miro.miro_access_token_from_bundle(bundle).get_secret_value()
+        ),
     )
     values = {"team_id": "team-1", "user_id": "user-1"}
     result = operations.verify(REFERENCE, values)
@@ -487,10 +491,12 @@ def test_miro_operation_discovers_board_and_runs_full_custodied_canary(monkeypat
     operations.bind_scope(REFERENCE, result.authority_reference, scopes, values)
     assert operations.run_canary(REFERENCE, result.authority_reference, scopes, 10) == 4
     operations.activate(REFERENCE, result.authority_reference, scopes)
+    operations.disconnect(REFERENCE, result.authority_reference, scopes)
     assert not disabled[0].enabled and enabled[0].enabled
     assert disabled[0].selected_board_ids == ("board-1", "board-2")
     assert disabled[0].maximum_pages == 30
     assert enabled[0].maximum_pages == 1000
+    assert revoked == ["token"]
 
 
 def test_aws_requires_lifecycle_to_target_successor_generation() -> None:

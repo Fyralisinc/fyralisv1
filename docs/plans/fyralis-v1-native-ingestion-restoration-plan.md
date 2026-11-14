@@ -490,3 +490,11 @@ fences polling and retires its external ID, while the onboarding page directs th
 delete the generated CloudFormation stack using AWS's official flow. The read-only cross-account
 role deliberately cannot delete itself. Provider-free proof covers disconnect validation, local
 retirement and retry; live successor reconnect and deployed cross-account recovery remain open.
+
+### 2026-11-14 — Miro OAuth revoke and local retirement complete
+
+The exact reviewed Miro generation now resolves its latest versioned bundle, calls the documented
+v2 revoke endpoint before durable disconnect and retires the mounted access/refresh pair afterward.
+Provider failure enters action-required; an already absent token is retry-safe. The product links
+the official revoke reference and identifies team-app uninstall as a separate administrator step.
+Live expiry/revocation/uninstall, successor OAuth reconnect and deployed recovery remain open.

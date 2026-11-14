@@ -6,6 +6,7 @@ import json
 import secrets
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Any, Literal, Protocol, Self
 
@@ -553,6 +554,7 @@ def compose_machine_source_onboarding_runtime_v1(
         targets={config.source_key: target},
         patch_secret=patch,
     )
+    unversioned_credential_store = credential_store
     resolver: _CredentialResolver = mounted_resolver
     store_auxiliary_credential: Callable[[SecretStr], None] | None = None
     store_cleanup_credential: Callable[[SecretStr], None] | None = None
@@ -791,6 +793,34 @@ def compose_machine_source_onboarding_runtime_v1(
             connector_installation_id=config.connector_installation_id,
             installation_generation=config.installation_generation,
         )
+
+        def retire_miro_credentials() -> None:
+            now = datetime.now(UTC)
+            unusable = "revoked-" + secrets.token_urlsafe(48)
+            unversioned_credential_store.put(
+                source_key="miro",
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation,
+                credential=SecretStr(
+                    json.dumps(
+                        {
+                            "access_token": unusable,
+                            "expires_at": (now + timedelta(days=1)).isoformat().replace(
+                                "+00:00", "Z"
+                            ),
+                            "expires_in": 86400,
+                            "issued_at": now.isoformat().replace("+00:00", "Z"),
+                            "refresh_token": "revoked-" + secrets.token_urlsafe(48),
+                            "schema_version": "miro-oauth-token-bundle-v1",
+                            "token_type": "Bearer",
+                        },
+                        sort_keys=True,
+                        separators=(",", ":"),
+                    )
+                ),
+            )
+
+        retire_credentials = retire_miro_credentials
     recovery_path, disabled_path, enabled_path, canary_path = config.artifact_paths()
     artifacts = MachineProviderArtifactStoreV1(
         disabled_path=disabled_path,
@@ -807,6 +837,7 @@ def compose_machine_source_onboarding_runtime_v1(
         credential_manager=credential_manager,
         origin=origin,
         provisional_figma_webhook_passcode=fixed_auxiliary_credential,
+        revoke_miro_token=(miro_oauth.revoke if miro_oauth is not None else None),
     )
 
     def recover(
@@ -860,6 +891,7 @@ def compose_machine_source_onboarding_runtime_v1(
                     GrafanaSourceOnboardingRuntimeConfigV1,
                     HiBobSourceOnboardingRuntimeConfigV1,
                     AwsSourceOnboardingRuntimeConfigV1,
+                    MiroSourceOnboardingRuntimeConfigV1,
                 ),
             )
             else None
@@ -1034,7 +1066,14 @@ def compose_machine_source_onboarding_runtime_v1(
                             "AWS account where it was installed; the read-only cross-account role "
                             "cannot and must not delete its own customer-owned authority."
                             if isinstance(config, AwsSourceOnboardingRuntimeConfigV1)
-                            else None
+                            else (
+                                "Click Disconnect to revoke the exact Miro access/refresh token "
+                                "pair and fence this generation. Then uninstall the customer-owned "
+                                "Fyralis app from the authorized Miro team; token revocation alone "
+                                "does not uninstall it."
+                                if isinstance(config, MiroSourceOnboardingRuntimeConfigV1)
+                                else None
+                            )
                         )
                     )
                 )
@@ -1057,7 +1096,11 @@ def compose_machine_source_onboarding_runtime_v1(
                             "https://docs.aws.amazon.com/AWSCloudFormation/latest/"
                             "UserGuide/cfn-console-delete-stack.html"
                             if isinstance(config, AwsSourceOnboardingRuntimeConfigV1)
-                            else None
+                            else (
+                                "https://developers.miro.com/reference/revoke-token-v2"
+                                if isinstance(config, MiroSourceOnboardingRuntimeConfigV1)
+                                else None
+                            )
                         )
                     )
                 )
@@ -1099,6 +1142,7 @@ def _operations(
     credential_manager: SourceOAuthCredentialManagerV1 | None,
     origin: str,
     provisional_figma_webhook_passcode: SecretStr | None,
+    revoke_miro_token: Callable[[SecretStr], None] | None,
 ) -> tuple[Any, type[Contract]]:
     if isinstance(config, FirefliesSourceOnboardingRuntimeConfigV1):
         return (
@@ -1248,6 +1292,7 @@ def _operations(
                 load_canary=lambda: artifacts.load_canary(MiroCanaryReceiptV1),
                 persist_canary=artifacts.write_canary,
                 credential_manager=credential_manager,
+                revoke_credential=revoke_miro_token,
             ),
             MiroInstallationV1,
         )

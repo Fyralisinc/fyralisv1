@@ -1,5 +1,22 @@
 # Implementation journey
 
+## 2026-11-14 — Revoke Miro OAuth authority on disconnect
+
+Miro now completes provider-side disconnect through the documented v2 revoke endpoint. The exact
+reviewed team/user/board scope is revalidated, the latest mounted versioned access-token bundle is
+resolved, and the access token, client ID and client secret are sent only in the JSON request body.
+Miro revokes the paired refresh token with the access token. A non-404 provider or transport failure
+moves the generation into the existing action-required fence before durable disconnect; an already
+absent token is a restart-safe success.
+
+After provider revoke, Fyralis commits the permanent lifecycle fence and replaces the mounted token
+bundle with a structurally valid unusable pair. The connected page links Miro's official revocation
+reference and states that the administrator must still uninstall the customer/deployment-owned app
+from the team because token revocation does not uninstall it. Reconnect requires a successor OAuth
+generation. Focused OAuth, onboarding, runtime-composition, lint and type proof passes. No schema,
+migration, webhook, canonical writer or historical artifact changed; live revocation/reconnect and
+target-deployed recovery remain external qualification gates.
+
 ## 2026-11-14 — Complete AWS customer-owned authority disconnect
 
 AWS onboarding now exposes exact-generation disconnect for its generated customer-owned role. The

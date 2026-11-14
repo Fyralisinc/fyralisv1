@@ -160,6 +160,11 @@ administrator reconnect. Connector tests prove Miro's single authenticated retry
 the internal long-running rotation owner; current-build live provider and target-deployment
 qualification remain external Phase 6/7 gates and are not implied by these provider-free tests.
 
+Exact provider-side disconnect is also implemented: Fyralis revokes the current access/refresh pair,
+permanently fences the generation, retires the mounted bundle and guides team-app uninstall. The
+remaining Miro gate is a live target-deployment run proving expiry, revoke, uninstall and successor
+OAuth reconnect through canonical delivery; provider-free revocation request proof does not close it.
+
 ## 2026-11-07 — Complete live Signal onboarding after a mobile account is available
 
 Signal onboarding is deliberately postponed during the current browser-based source pass because

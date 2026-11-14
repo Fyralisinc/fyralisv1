@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from datetime import UTC, datetime
 from io import BytesIO
+from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
@@ -181,3 +182,68 @@ def test_miro_refresh_rotates_pair_and_records_absolute_expiration() -> None:
         },
         "timeout": 30,
     }
+
+
+def test_miro_revoke_sends_secrets_in_json_body() -> None:
+    coordinator = MiroOAuthCoordinatorV1(
+        public_base_url="https://fyralis.example",
+        client_id="client-id",
+        resolve_client_secret=lambda: "client-secret",
+    )
+    observed: dict[str, object] = {}
+
+    class NoContent(Response):
+        status = 204
+
+        def getcode(self) -> int:
+            return self.status
+
+    def open_request(request, timeout):  # type: ignore[no-untyped-def]
+        observed["url"] = request.full_url
+        observed["headers"] = dict(request.header_items())
+        observed["body"] = json.loads(request.data)
+        observed["timeout"] = timeout
+        return NoContent()
+
+    coordinator._opener.open = open_request  # type: ignore[method-assign]
+    coordinator.revoke(
+        SecretStr(
+            '{"access_token":"access-token","refresh_token":"refresh-token",'
+            '"schema_version":"miro-oauth-token-bundle-v1"}'
+        )
+    )
+
+    assert observed["url"] == "https://api.miro.com/v2/oauth/revoke"
+    assert observed["body"] == {
+        "accessToken": "access-token",
+        "clientId": "client-id",
+        "clientSecret": "client-secret",
+    }
+    assert observed["timeout"] == 30
+    assert observed["headers"] == {
+        "Accept": "application/json",
+        "Content-type": "application/json",
+    }
+
+
+def test_miro_revoke_accepts_already_absent_token_but_rejects_other_failures() -> None:
+    coordinator = MiroOAuthCoordinatorV1(
+        public_base_url="https://fyralis.example",
+        client_id="client-id",
+        resolve_client_secret=lambda: "client-secret",
+    )
+    bundle = SecretStr(
+        '{"access_token":"access-token","refresh_token":"refresh-token",'
+        '"schema_version":"miro-oauth-token-bundle-v1"}'
+    )
+
+    coordinator._opener.open = lambda request, **_kwargs: (_ for _ in ()).throw(  # type: ignore[method-assign]
+        HTTPError(request.full_url, 404, "absent", {}, None)
+    )
+    coordinator.revoke(bundle)
+
+    coordinator._opener.open = lambda request, **_kwargs: (_ for _ in ()).throw(  # type: ignore[method-assign]
+        HTTPError(request.full_url, 401, "unauthorized", {}, None)
+    )
+    with pytest.raises(MiroOAuthError, match="HTTP 401"):
+        coordinator.revoke(bundle)

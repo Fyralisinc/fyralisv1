@@ -171,6 +171,39 @@ class MiroOAuthCoordinatorV1:
             expires_in=expires_in,
         )
 
+    def revoke(self, token_bundle: SecretStr) -> None:
+        """Revoke Miro's current access/refresh pair without putting secrets in the URL."""
+
+        payload = _bundle_payload(token_bundle)
+        request = Request(
+            f"{self._api_origin}/v2/oauth/revoke",
+            data=json.dumps(
+                {
+                    "accessToken": payload["access_token"],
+                    "clientId": self._client_id,
+                    "clientSecret": self._resolve_client_secret(),
+                },
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode(),
+            method="POST",
+            headers={"Accept": "application/json", "Content-Type": "application/json"},
+        )
+        try:
+            with self._opener.open(request, timeout=30) as response:
+                status = getattr(response, "status", response.getcode())
+                if status != 204:
+                    raise MiroOAuthError(f"Miro OAuth revocation failed (HTTP {status})")
+        except HTTPError as error:
+            # Miro returns 404 when the exact token is already absent. This makes a successful
+            # provider revoke safely retryable if the later durable lifecycle write failed.
+            if error.code != 404:
+                raise MiroOAuthError(
+                    f"Miro OAuth revocation failed (HTTP {error.code})"
+                ) from error
+        except (TimeoutError, URLError) as error:
+            raise MiroOAuthError("Miro OAuth revocation transport failed") from error
+
     def _consume_state(self, state: str) -> None:
         try:
             self._states.consume(state, now=self._clock.now())

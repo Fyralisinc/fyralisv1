@@ -41,6 +41,7 @@ from fyralis.connectors import (
 from fyralis.foundation import SourceInstanceId, TenantId
 
 ResolveSecret = Callable[[SourceSecretReferenceV1], SecretStr]
+RevokeCredential = Callable[[SecretStr], None]
 WriteInstallation = Callable[[MiroInstallationV1], None]
 LoadInstallation = Callable[[], MiroInstallationV1]
 LoadCanary = Callable[[], MiroCanaryReceiptV1]
@@ -86,6 +87,7 @@ class MiroMachineCredentialOperationsV1:
         run_id: str,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
         credential_manager: SourceOAuthCredentialManagerV1 | None = None,
+        revoke_credential: RevokeCredential | None = None,
     ) -> None:
         self._tenant_id = tenant_id
         self._source_instance_id = source_instance_id
@@ -105,6 +107,7 @@ class MiroMachineCredentialOperationsV1:
         self._run_id = run_id
         self._now = now
         self._credential_manager = credential_manager
+        self._revoke_credential = revoke_credential
         self._reference: SourceSecretReferenceV1 | None = None
         self._installation: MiroInstallationV1 | None = None
         self._canary: MiroCanaryReceiptV1 | None = None
@@ -226,6 +229,17 @@ class MiroMachineCredentialOperationsV1:
         if self._canary is None:
             raise ValueError("Miro activation requires its reviewed canary")
         self._write_enabled(activate(installation, self._canary, explicitly_approved=True))
+
+    def disconnect(
+        self,
+        reference: SourceSecretReferenceV1,
+        authority_reference: str,
+        scope_ids: tuple[str, ...],
+    ) -> None:
+        self._selected(authority_reference, scope_ids)
+        if self._revoke_credential is None:
+            raise ValueError("Miro OAuth revocation is unavailable")
+        self._revoke_credential(self._resolve_secret(reference))
 
     def _installation_from(
         self, values: Mapping[str, str], *, selected_board_ids: tuple[str, ...]

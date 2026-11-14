@@ -503,6 +503,16 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
             retired = retire_and_decode(runtime, secret_patches)
             retired_bundle = json.loads(retired[-1])
             assert retired_bundle["external_id"].startswith("revoked-")
+        if isinstance(config, MiroSourceOnboardingRuntimeConfigV1):
+            assert runtime.mounted_app._common._bridge.can_disconnect  # type: ignore[attr-defined]
+            assert runtime.mounted_app._common._bridge.can_retire_credentials  # type: ignore[attr-defined]
+            assert "revoke the exact Miro access/refresh token" in (  # type: ignore[attr-defined]
+                runtime.mounted_app._common._disconnect_help_text  # type: ignore[attr-defined]
+            )
+            retired = retire_and_decode(runtime, secret_patches)
+            retired_bundle = json.loads(retired[-1])
+            assert retired_bundle["access_token"].startswith("revoked-")
+            assert retired_bundle["refresh_token"].startswith("revoked-")
         if isinstance(config, FirefliesSourceOnboardingRuntimeConfigV1):
             assert runtime.mounted_app._bridge.can_disconnect  # type: ignore[attr-defined]
             assert runtime.mounted_app._bridge.can_retire_credentials  # type: ignore[attr-defined]

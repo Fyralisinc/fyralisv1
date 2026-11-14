@@ -25,6 +25,9 @@ AWS now also completes its internally owned disconnect boundary: the reviewed ge
 its external ID is retired and the product directs the administrator to delete the customer-owned
 CloudFormation stack. The role cannot self-delete without violating its read-only authority.
 Successor reconnect and live/deployed cross-account recovery remain Phase 6/7 qualification gates.
+Miro now revokes the exact current OAuth access/refresh pair before permanent fencing, retires the
+local bundle and documents the separate team-app uninstall step. Its successor OAuth reconnect and
+live/deployed revocation recovery likewise remain Phase 6/7 qualification gates.
 
 ## Objective
 

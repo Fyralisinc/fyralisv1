@@ -21046,6 +21046,13 @@ This supersedes the manual Miro setup form and does not change the native acquis
 normalization, canonical or schema contracts. Token refresh is a separately owned long-running
 credential-rotation gate; merely retaining a refresh token does not qualify refresh behavior.
 
+Disconnect must resolve the latest versioned bundle, call Miro's v2 revoke endpoint before the
+durable disconnected transition and then retire the local bundle. Treat provider 404 as restart-safe
+absence because a successful revoke may precede a failed lifecycle write; other provider and
+transport failures remain action-required. Token revocation also invalidates the refresh token but
+does not uninstall the app, so the product must direct the administrator to remove the deployment-
+owned app from the authorized team. Reconnect uses a separately reviewed successor OAuth grant.
+
 ## DEC-20261108-BYOC-PROVIDER-AUTHORIZATION-OWNERSHIP — Make app ownership explicit per source
 
 - Status: accepted; catalog validation and operator-page rendering pass
