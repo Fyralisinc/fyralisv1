@@ -38,8 +38,9 @@ disconnect, retires both local secrets and fences webhook wakeups through the li
 now custody-first for signed webhook controls and normalizes them only to non-canonical audit
 controls. Its provider-free Manifest core now generates and validates the exact private App and
 atomically custodies GitHub's generated key/secret pair; bounded App API discovery derives and
-validates the installed owner authority. It remains internally open for mounting that core,
-retaining restartable pre-install context, removing deployment-authored IDs and successor
+validates the installed owner authority, and an ephemeral installation token derives the complete
+bounded selected-repository inventory. It remains internally open for mounting that core,
+retaining restartable registration context, removing deployment-authored IDs and successor
 reconnect; live/deployed uninstall and delivery recovery remain later qualification gates.
 
 ## Objective

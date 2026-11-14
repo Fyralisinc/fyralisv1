@@ -1,5 +1,26 @@
 # Implementation journey
 
+## 2026-11-14 — Derive the complete bounded GitHub repository inventory
+
+The setup boundary can now mint a short-lived installation token without repository filters solely
+for discovery, then paginate GitHub's official `GET /installation/repositories` endpoint. GitHub
+documents repository filters on installation-token creation as optional; the resulting token is
+accepted only when the installation remains in selected-repository mode and its permission set is
+the exact reviewed read-only capability policy. The token is never persisted.
+
+Repository discovery now has an explicit complete-inventory entry point, validates every repository
+against the provider-derived owner, rejects changing totals, duplicates with conflicting content,
+premature pagination and inventories above the configured resource bound, and returns stable ID-
+sorted resources for administrator selection. The existing activated path still filters to its
+persisted allowlist and now benefits from the same previously missing total-resource bound.
+
+Lifecycle accounting: added one ephemeral discovery-token contract/operation and one complete-
+inventory operation; modified the shared repository parser to enforce its configured resource
+bound; superseded no active runtime wiring; preserved selected-repository installation, the later
+500-repository activation-token ceiling, raw custody and canonical writers. Forty-nine focused
+GitHub connector tests, Ruff and strict type checks pass. Mounted UI and restart-safe registration
+custody remain open.
+
 ## 2026-11-14 — Derive GitHub installed-account authority through the App API
 
 The GitHub App boundary can now sign directly from the provider-derived App ID and list bounded App

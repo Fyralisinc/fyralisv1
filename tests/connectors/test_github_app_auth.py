@@ -18,10 +18,13 @@ from fyralis.connectors.github import (
     GitHubAppPrivateKeyV1,
     GitHubAppTokenExchangeConfigV1,
     GitHubCloudAcquisitionConfigV1,
+    GitHubRepositoryDiscoveryTokenConfigV1,
     GitHubRuntimeCredentialV1,
     discover_github_app_installation_v1,
+    discover_github_installation_repositories_v1,
     discover_github_repositories_v1,
     mint_github_installation_token_v1,
+    mint_github_repository_discovery_token_v1,
     uninstall_github_app_v1,
 )
 from fyralis.connectors.github.types import (
@@ -290,6 +293,107 @@ def test_discovers_exact_selected_repository_installation_from_app_authority(
         options={"verify_exp": False, "verify_iat": False},
     )
     assert claims["iss"] == "2001"
+
+
+def test_mints_unscoped_discovery_token_then_derives_complete_repository_inventory(
+    key_pair: tuple[SecretStr, bytes],
+) -> None:
+    token = token_response()
+    token_payload = json.loads(token)
+    token_payload.pop("repositories")
+    opener = RecordingOpener(
+        [
+            json.dumps(token_payload).encode(),
+            json.dumps(
+                {
+                    "total_count": 2,
+                    "repositories": [
+                        {
+                            "id": 902,
+                            "name": "second",
+                            "full_name": "synthetic-org/second",
+                            "owner": {"id": 7001, "type": "Organization"},
+                        },
+                        {
+                            "id": 501,
+                            "name": "first",
+                            "full_name": "synthetic-org/first",
+                            "owner": {"id": 7001, "type": "Organization"},
+                        },
+                    ],
+                }
+            ).encode(),
+        ]
+    )
+    credential = mint_github_repository_discovery_token_v1(
+        GitHubRepositoryDiscoveryTokenConfigV1(
+            app_id=2001,
+            installation_id=3001,
+            enabled_capabilities=authority().enabled_capabilities,
+            http_limits=configuration().http_limits,
+        ),
+        GitHubAppPrivateKeyV1(private_key=key_pair[0]),
+        clock=FrozenClock(NOW),
+        opener=opener,
+    )
+    result = discover_github_installation_repositories_v1(
+        cloud_configuration(authority=authority(allowed_repository_ids=(501,))),
+        credential,
+        opener=opener,
+    )
+
+    assert [item.repository_id for item in result.repositories] == [501, 902]
+    assert result.ignored_repository_ids == ()
+    token_request = opener.requests[0]
+    assert json.loads(token_request.data or b"{}") == {
+        "permissions": {
+            "contents": "read",
+            "issues": "read",
+            "metadata": "read",
+            "pull_requests": "read",
+        }
+    }
+    assert opener.requests[1].full_url.startswith(
+        "https://api.github.com/installation/repositories?"
+    )
+
+
+def test_repository_discovery_token_and_inventory_fail_closed_on_broad_or_oversized_scope(
+    key_pair: tuple[SecretStr, bytes],
+) -> None:
+    broad = token_response(repository_selection="all")
+    with pytest.raises(GitHubAcquisitionError, match="reviewed installation"):
+        mint_github_repository_discovery_token_v1(
+            GitHubRepositoryDiscoveryTokenConfigV1(
+                app_id=2001,
+                installation_id=3001,
+                enabled_capabilities=authority().enabled_capabilities,
+                http_limits=configuration().http_limits,
+            ),
+            GitHubAppPrivateKeyV1(private_key=key_pair[0]),
+            clock=FrozenClock(NOW),
+            opener=RecordingOpener([broad]),
+        )
+
+    response = json.dumps(
+        {
+            "total_count": 2,
+            "repositories": [
+                {
+                    "id": 501,
+                    "name": "first",
+                    "full_name": "synthetic-org/first",
+                    "owner": {"id": 7001, "type": "Organization"},
+                }
+            ],
+        }
+    ).encode()
+    with pytest.raises(GitHubAcquisitionError, match="resource bound"):
+        discover_github_installation_repositories_v1(
+            cloud_configuration(max_resources=1),
+            GitHubRuntimeCredentialV1(secret=SecretStr("ghs_discovery")),
+            opener=RecordingOpener([response]),
+        )
 
 
 @pytest.mark.parametrize(

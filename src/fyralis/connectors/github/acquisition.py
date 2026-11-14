@@ -376,6 +376,46 @@ def discover_github_repositories_v1(
     sleep: Callable[[float], None] = time.sleep,
     opener: OpenerDirector | Any | None = None,
 ) -> GitHubDiscoveryResultV1:
+    discovered = _discover_github_repository_inventory_v1(
+        configuration, credential, sleep=sleep, opener=opener
+    )
+    allowed = set(configuration.authority.allowed_repository_ids)
+    missing = allowed - discovered.keys()
+    if missing:
+        raise GitHubAcquisitionError("GitHub allowlisted repositories are missing from discovery")
+    return GitHubDiscoveryResultV1(
+        installation_generation=configuration.authority.installation_generation,
+        repositories=tuple(discovered[item] for item in sorted(allowed)),
+        ignored_repository_ids=tuple(sorted(discovered.keys() - allowed)),
+    )
+
+
+def discover_github_installation_repositories_v1(
+    configuration: _GitHubAcquisitionConfigurationV1,
+    credential: GitHubRuntimeCredentialV1,
+    *,
+    sleep: Callable[[float], None] = time.sleep,
+    opener: OpenerDirector | Any | None = None,
+) -> GitHubDiscoveryResultV1:
+    """Discover the complete bounded selected-installation inventory before local scoping."""
+
+    discovered = _discover_github_repository_inventory_v1(
+        configuration, credential, sleep=sleep, opener=opener
+    )
+    return GitHubDiscoveryResultV1(
+        installation_generation=configuration.authority.installation_generation,
+        repositories=tuple(discovered[item] for item in sorted(discovered)),
+        ignored_repository_ids=(),
+    )
+
+
+def _discover_github_repository_inventory_v1(
+    configuration: _GitHubAcquisitionConfigurationV1,
+    credential: GitHubRuntimeCredentialV1,
+    *,
+    sleep: Callable[[float], None],
+    opener: OpenerDirector | Any | None,
+) -> dict[int, GitHubDiscoveredRepositoryV1]:
     _assert_enabled(configuration)
     client = _GitHubReadOnlyClientV1(configuration, credential, sleep=sleep, opener=opener)
     discovered: dict[int, GitHubDiscoveredRepositoryV1] = {}
@@ -387,6 +427,10 @@ def discover_github_repositories_v1(
         )
         payload = _object(value, "repository discovery response")
         current_total = _positive_integer(payload.get("total_count"), "repository total")
+        if current_total > configuration.max_resources:
+            raise GitHubAcquisitionError(
+                "GitHub repository inventory exceeds the configured resource bound"
+            )
         if total_count is None:
             total_count = current_total
         elif current_total != total_count:
@@ -429,15 +473,7 @@ def discover_github_repositories_v1(
     else:
         raise GitHubAcquisitionError("GitHub repository discovery page bound exceeded")
 
-    allowed = set(configuration.authority.allowed_repository_ids)
-    missing = allowed - discovered.keys()
-    if missing:
-        raise GitHubAcquisitionError("GitHub allowlisted repositories are missing from discovery")
-    return GitHubDiscoveryResultV1(
-        installation_generation=configuration.authority.installation_generation,
-        repositories=tuple(discovered[item] for item in sorted(allowed)),
-        ignored_repository_ids=tuple(sorted(discovered.keys() - allowed)),
-    )
+    return discovered
 
 
 def _assert_current_authority(

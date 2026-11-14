@@ -14,7 +14,8 @@ private read-only App, validates permissions/events/owner/RSA key/App URL, uses 
 and can custody the generated private-key/webhook pair in one atomic pre-created Secret patch. Wire
 that core into the administrator page, durably retain the non-secret pre-install context, derive the
 installation/account IDs through the now-implemented bounded App-installation operation, derive
-repository IDs through the existing installation-token repository API, remove the deployment-
+repository IDs through the now-implemented ephemeral discovery-token and bounded inventory API,
+remove the deployment-
 authored authority path, and prove successor-generation reconnect. Live App uninstall, delivery,
 duplicate/restart and target-ingress proof remain external Phase 6/7 evidence after that internal
 gate closes.

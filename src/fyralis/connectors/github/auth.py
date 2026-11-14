@@ -99,6 +99,35 @@ class GitHubDiscoveredAppInstallationV1:
     repository_selection: str
 
 
+@dataclass(frozen=True)
+class GitHubRepositoryDiscoveryTokenConfigV1:
+    app_id: int
+    installation_id: int
+    enabled_capabilities: tuple[GitHubCapabilityV1, ...]
+    http_limits: SourceHttpLimitsV1
+    api_origin: str = "https://api.github.com"
+    api_version: str = "2022-11-28"
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.app_id) is not int
+            or self.app_id < 1
+            or type(self.installation_id) is not int
+            or self.installation_id < 1
+            or not self.enabled_capabilities
+            or len(self.enabled_capabilities) != len(set(self.enabled_capabilities))
+            or any(
+                not isinstance(capability, GitHubCapabilityV1)
+                for capability in self.enabled_capabilities
+            )
+            or GitHubCapabilityV1.METADATA not in self.enabled_capabilities
+            or not isinstance(self.http_limits, SourceHttpLimitsV1)
+            or self.api_origin != "https://api.github.com"
+            or self.api_version != "2022-11-28"
+        ):
+            raise ValueError("GitHub repository discovery token settings are invalid")
+
+
 def _closed_json(raw: bytes) -> dict[str, object]:
     def reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
         value: dict[str, object] = {}
@@ -155,12 +184,11 @@ def _read_response(response: Any, limit: int) -> bytes:
 
 def _post_token_request(
     request: Request,
-    configuration: GitHubAppTokenExchangeConfigV1,
+    limits: SourceHttpLimitsV1,
     *,
     opener: OpenerDirector | Any,
     sleep: Callable[[float], None],
 ) -> bytes:
-    limits = configuration.http_limits
     for attempt in range(1, limits.max_attempts + 1):
         try:
             with opener.open(request, timeout=limits.request_timeout_seconds) as response:
@@ -366,6 +394,65 @@ def discover_github_app_installation_v1(
     return matches[0]
 
 
+def mint_github_repository_discovery_token_v1(
+    configuration: GitHubRepositoryDiscoveryTokenConfigV1,
+    private_key: GitHubAppPrivateKeyV1,
+    *,
+    clock: Clock | None = None,
+    opener: OpenerDirector | Any | None = None,
+    sleep: Callable[[float], None] = time.sleep,
+) -> GitHubRuntimeCredentialV1:
+    """Mint an un-narrowed token only for discovering the selected installation inventory."""
+
+    now = (clock or SystemClock()).now().astimezone(UTC)
+    request = Request(
+        (
+            f"{configuration.api_origin}/app/installations/"
+            f"{configuration.installation_id}/access_tokens"
+        ),
+        data=json.dumps(
+            {
+                "permissions": github_permissions_for_capabilities_v1(
+                    configuration.enabled_capabilities
+                )
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode(),
+        method="POST",
+        headers={
+            "Accept": "application/vnd.github+json",
+            "Authorization": (
+                "Bearer "
+                + _app_jwt(configuration.app_id, private_key, now)
+            ),
+            "Content-Type": "application/json",
+            "X-GitHub-Api-Version": configuration.api_version,
+        },
+    )
+    raw = _post_token_request(
+        request,
+        configuration.http_limits,
+        opener=opener or build_opener(ProxyHandler({}), _NoRedirects()),
+        sleep=sleep,
+    )
+    value = _closed_json(raw)
+    token = value.get("token")
+    if (
+        type(token) is not str
+        or not token
+        or len(token) > 4096
+        or value.get("repository_selection") != "selected"
+        or value.get("permissions")
+        != github_permissions_for_capabilities_v1(configuration.enabled_capabilities)
+    ):
+        raise GitHubAcquisitionError(
+            "GitHub repository discovery token differs from the reviewed installation"
+        )
+    _parse_expiration(value.get("expires_at"), now)
+    return GitHubRuntimeCredentialV1(secret=SecretStr(token))
+
+
 def _closed_list(raw: bytes) -> list[dict[str, object]]:
     def reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
         value: dict[str, object] = {}
@@ -488,7 +575,7 @@ def mint_github_installation_token_v1(
     active_opener = opener or build_opener(ProxyHandler({}), _NoRedirects())
     raw = _post_token_request(
         request,
-        configuration,
+        configuration.http_limits,
         opener=active_opener,
         sleep=sleep,
     )
