@@ -1,8 +1,8 @@
 # Local GitHub Kubernetes qualification
 
-Recovery update (2026-11-14): local data restore and bounded synthetic load checks pass; automatic
-supervisor recovery does not. Read `docs/reports/github-deployment-recovery-20261114.md` before
-making a readiness claim. Isolated recovery brokers are stopped after proof; live roles remain up.
+Recovery update (2026-11-14): local data restore, bounded load and supervised infrastructure recovery
+now pass. Read `docs/reports/github-supervisor-recovery-20261114.md` for exact proof and remaining
+production gates. Isolated recovery brokers are stopped after proof; live roles remain up.
 
 This is a development qualification environment, not the signed production release. It uses the
 current checkout and installed Python dependencies, a dedicated kind cluster, local PostgreSQL,
@@ -114,9 +114,11 @@ callback origin remain unchanged. The earlier direct onboarding forward on 18443
 No URL or credential was changed at the provider. Before activation, an unsigned webhook request
 returns 503 because enabled authority is absent; this is not proof of live signature validation.
 
-The development image was rebuilt and loaded after the live webhook and revocation fixes;
-onboarding now runs that image. Existing ingestion processes use copied corrected work-budget,
-Evidence/control and activation modules; recreate their exec roles after any ingestion pod replacement.
+The development image was rebuilt/loaded after the supervisor correction and ingestion was
+recreated from it. All ingestion roles now execute `/app/scripts/run_local_github_role.py` directly;
+the former copied `/tmp` role/module launches were retired for this pod. After replacement, start
+`kafka-proxy` first, then `poll`, `raw`, `evidence` and `webhook` with their existing mounted environment.
+Re-establish the webhook port-forward on 18788 after replacing its target pod.
 Provider redelivery passed; the original quarantine remains in PostgreSQL.
 Do not treat the development image as the final release artifact.
 Readiness preflight passed database, S3 and Kafka without any provider request. The live poll budget
@@ -171,8 +173,12 @@ broker port on 127.0.0.1. The executed containers retain their exact Docker conf
 them for inspection, but the existing restore broker is no longer fresh.
 
 This rehearsal does not restore group positions, topic settings or production IAM/grants, and local
-archives are not encrypted off-host backups. The supervisor's ACTION_REQUIRED transport behavior is
-an internal engineering gap; worker retry success does not close it.
+archives are not encrypted off-host backups. The recovery/load harness now drives the real supervisor
+and durable lifecycle, preserving the same publisher across broker restart. Known typed transport
+faults use capped backoff; authentication, authority, integrity and unknown errors remain fenced.
+Synthetic provider fixtures and an injected scheduling clock keep this proof separate from live
+provider/production capacity claims. New supervised receipts supersede the earlier worker-only
+passing interpretation without rewriting its historical artifacts.
 
 Generation 1's exact installation was revoked, native cleanup retired both credentials, and generation
 2 is setup with empty scope. The old App registration is preserved. Reopen the public URL and sign

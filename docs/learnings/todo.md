@@ -2,6 +2,15 @@
 
 ## 2026-11-14 — Finish GitHub live-update and recovery qualification
 
+Completed automatic infrastructure-recovery correction: typed S3/Kafka/PostgreSQL failures now
+retry through the actual supervisor with capped backoff while permanent authority/credential/
+integrity errors stay fenced. Supervised real-transport outage → capture → normalization → canonical
+proof passes without publisher recreation or reauthorization. Corrected image/pod replacement and
+signed GitHub replay pass; predecessor fences and bounded historical checkpoints remain intact.
+Historical blocker/probe entries below are preserved. Remaining production recovery gates include
+consumer-position/topic-policy restore, actual deployment supervision/identity/retention, backup
+orchestration and partner workload/SLO; provider access/event-lifecycle and grounding remain separate.
+
 Local recovery update: actual database/files restore, original-offset Kafka export/restore and raw
 object byte restoration pass; combined restored marker lineage passes. Isolated real transport
 interruptions preserve acquisition checkpoints and a bounded 200-item mixed-shape load passes

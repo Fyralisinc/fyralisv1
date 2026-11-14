@@ -98,8 +98,9 @@ def test_github_composition_sizes_work_budget_from_pages_not_repository_count(
             return ()  # type: ignore[no-untyped-def]
 
     class Supervisor:
-        def __init__(self, provider):
+        def __init__(self, provider, **kwargs):
             self.provider = provider  # type: ignore[no-untyped-def]
+            observed["retryable_failure"] = kwargs["retryable_failure"]
 
         def process_once(self):
             self.provider()
@@ -142,6 +143,7 @@ def test_github_composition_sizes_work_budget_from_pages_not_repository_count(
         readiness=lambda: True,
     )
     process.run()
+    assert process.runtime is not None and process.runtime.process_one() is None
     assert observed["max_resources"] == 20
     GitHubResourceClientV1(
         GitHubCloudAcquisitionConfigV1(
@@ -326,7 +328,7 @@ def test_enabled_role_composes_jira_provider_with_durable_dependencies(
             return ()
 
     class Supervisor:
-        def __init__(self, provider: object) -> None:
+        def __init__(self, provider: object, **kwargs: object) -> None:
             observed["provider"] = provider
 
         def process_once(self) -> int:
@@ -514,7 +516,7 @@ def test_enabled_role_composes_bounded_providers_with_mounted_credentials(
             return ()
 
     class Supervisor:
-        def __init__(self, provider: object) -> None:
+        def __init__(self, provider: object, **kwargs: object) -> None:
             observed["provider"] = provider
 
         def process_once(self) -> int:

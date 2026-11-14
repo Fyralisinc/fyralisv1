@@ -4,6 +4,13 @@ Candidate parent: `1223590d`; branch: `codex/design-partner-ingestion-v1`.
 
 ## Current live delivery result
 
+Latest supervisor correction: known S3/Kafka/PostgreSQL outages now retry automatically under
+current authority with capped backoff, while credentials/authority/integrity errors remain fenced.
+The supervised real-transport capture-to-canonical rehearsal passes. A rebuilt ingestion pod then
+passes actual signed GitHub replay and 22 marker lineage checks, preserving one canonical marker
+revision, generation 1 fencing and generation 2's bounded checkpoint. See
+`github-supervisor-recovery-20261114.md`; earlier blocker receipts below remain historical.
+
 Deployment recovery update: actual local database/files and broker/object restoration now pass a
 combined marker lineage audit, and a bounded synthetic 200-item mixed-shape load passes duplicate/
 reverse replay. Automatic outage recovery remains an internal blocker: the actual supervisor

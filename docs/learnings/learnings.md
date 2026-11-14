@@ -1,5 +1,17 @@
 # Engineering learnings
 
+## LRN-20261114-RETRY-TAXONOMY — Retry typed transport failures at the actual lifecycle boundary
+
+Broad adapter bases mix unavailable transport with invalid publications, integrity failures and
+authorization denial. Retry only explicitly classified failures; never walk nested causes for retry
+authority. Kafka global authentication callbacks can precede a message timeout and must keep the
+error on the permanent path. When libpq omits SQLSTATE, authenticate a fresh connection with the same
+credentials before using server availability to distinguish rejection from outage: a dropped query
+connection can coexist with a reachable, recovered server.
+Prove the actual supervisor/runner/ledger recovers through canonical delivery, including a reused
+publisher, then preserve disconnect and successor fences. Synthetic cross-repository work must use
+globally unique provider IDs, or canonical conflicts correctly invalidate the qualification input.
+
 ## LRN-20261114-OUTAGE-SUPERVISOR — Worker recovery is not supervised lifecycle recovery
 
 A governed worker can preserve its cursor during real S3/Kafka/PostgreSQL failures and successfully

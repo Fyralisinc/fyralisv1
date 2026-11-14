@@ -1,5 +1,10 @@
 # GitHub local deployment recovery — 2026-11-14
 
+Latest update: the automatic supervision blocker identified below is corrected and passes a fresh
+supervisor-to-canonical real-transport rehearsal plus live signed delivery after pod replacement.
+See `github-supervisor-recovery-20261114.md`. Remaining disaster-recovery/capacity limits still apply.
+The following baseline and its failed probe are preserved historical evidence.
+
 Local data recovery and bounded load checks pass. **Automatic production outage recovery does not
 pass:** the activation supervisor converts transient infrastructure exceptions to ACTION_REQUIRED
 and stops processing that generation. This is internal work, not an unavailable provider approval.

@@ -68,6 +68,33 @@ class KafkaShutdownError(KafkaAdapterError):
     pass
 
 
+class KafkaTransportUnavailable(KafkaAdapterError):
+    """A bounded publication attempt failed because the broker transport is unavailable."""
+
+
+def _retryable_kafka_error(error: object) -> bool:
+    from confluent_kafka import KafkaError, KafkaException
+
+    value = error.args[0] if isinstance(error, KafkaException) and error.args else error
+    if not isinstance(value, KafkaError):
+        return False
+    if value.fatal() or value.code() in {
+        KafkaError._AUTHENTICATION,
+        KafkaError.SASL_AUTHENTICATION_FAILED,
+        KafkaError.TOPIC_AUTHORIZATION_FAILED,
+        KafkaError.GROUP_AUTHORIZATION_FAILED,
+        KafkaError.CLUSTER_AUTHORIZATION_FAILED,
+    }:
+        return False
+    return bool(value.retriable()) or value.code() in {
+        KafkaError._TRANSPORT,
+        KafkaError._ALL_BROKERS_DOWN,
+        KafkaError._TIMED_OUT,
+        KafkaError._MSG_TIMED_OUT,
+        KafkaError._RESOLVE,
+    }
+
+
 class KafkaTopicDrift(KafkaAdapterError):
     pass
 
@@ -192,6 +219,7 @@ class KafkaConfirmedPublisher:
     ) -> None:
         self._configuration = configuration
         self._closed = False
+        self._client_failed = False
         self._publish_attempts = 0
         self._confirmed_deliveries = 0
         self._failed_deliveries = 0
@@ -210,10 +238,21 @@ class KafkaConfirmedPublisher:
                     "max.in.flight.requests.per.connection": 5,
                     "delivery.timeout.ms": int(configuration.publish_timeout_seconds * 1_000),
                     "message.timeout.ms": int(configuration.publish_timeout_seconds * 1_000),
+                    "error_cb": self._client_error,
                 }
             )
             producer = Producer(values)
         self._producer = producer
+
+    def _client_error(self, error: object) -> None:
+        # Global authentication errors may arrive before the message's timeout callback.
+        # Never turn those into transient publication deadlines.
+        if not _retryable_kafka_error(error):
+            self._client_failed = True
+
+    def _check_client_failure(self) -> None:
+        if self._client_failed:
+            raise KafkaAdapterError("Kafka client requires operator action")
 
     def check_ready(self, *, topics: tuple[str, ...]) -> None:
         _check_topics_ready(self._producer, self._configuration, topics)
@@ -298,6 +337,7 @@ class KafkaConfirmedPublisher:
     ) -> tuple[str, int, int, str]:
         if self._closed:
             raise KafkaAdapterError("Kafka publisher is closed")
+        self._check_client_failure()
         if stream_name not in all_ingestion_topics_v1():
             raise KafkaAdapterError("Kafka topic is outside the ingestion manifest")
         if len(message_key) != 64 or any(
@@ -340,22 +380,32 @@ class KafkaConfirmedPublisher:
                 self._queue_full_retries += 1
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
-                    raise KafkaAdapterError("Kafka delivery deadline elapsed") from None
+                    raise KafkaTransportUnavailable("Kafka delivery deadline elapsed") from None
                 self._producer.poll(min(0.1, remaining))
+                self._check_client_failure()
             except Exception as error:
+                if _retryable_kafka_error(error):
+                    raise KafkaTransportUnavailable("Kafka publish is unavailable") from error
                 raise KafkaAdapterError("Kafka publish was rejected") from error
 
         while not outcome:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
-                raise KafkaAdapterError("Kafka delivery deadline elapsed")
+                raise KafkaTransportUnavailable("Kafka delivery deadline elapsed")
             try:
                 self._producer.poll(min(0.1, remaining))
             except Exception as error:
+                if _retryable_kafka_error(error):
+                    raise KafkaTransportUnavailable(
+                        "Kafka delivery polling is unavailable"
+                    ) from error
                 raise KafkaAdapterError("Kafka delivery polling failed") from error
+            self._check_client_failure()
 
         delivery_error, broker_message = outcome[0]
         if delivery_error is not None:
+            if _retryable_kafka_error(delivery_error):
+                raise KafkaTransportUnavailable("Kafka delivery is unavailable")
             raise KafkaAdapterError("Kafka delivery failed")
         try:
             topic = broker_message.topic()

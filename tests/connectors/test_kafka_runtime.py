@@ -357,6 +357,76 @@ def test_publish_failure_timeout_and_shutdown_are_typed_and_content_free() -> No
         publisher.close()
 
 
+@pytest.mark.parametrize(
+    "code,retryable",
+    [
+        ("_TRANSPORT", True),
+        ("_MSG_TIMED_OUT", True),
+        ("_ALL_BROKERS_DOWN", True),
+        ("_AUTHENTICATION", False),
+        ("TOPIC_AUTHORIZATION_FAILED", False),
+        ("SASL_AUTHENTICATION_FAILED", False),
+        ("CLUSTER_AUTHORIZATION_FAILED", False),
+    ],
+)
+def test_publisher_separates_transport_failure_from_authorization(
+    code: str, retryable: bool
+) -> None:
+    from confluent_kafka import KafkaError
+
+    from fyralis.connectors.runtime.kafka import KafkaTransportUnavailable
+
+    client = FakeProducer()
+    client.failure = KafkaError(getattr(KafkaError, code), "private detail", retriable=True)
+    publisher = KafkaConfirmedPublisher(_config(), producer=client)
+    with pytest.raises(KafkaAdapterError) as failure:
+        publisher.publish_confirmed(stream_name=RAW_TOPIC, message_key=KEY, message=MESSAGE)
+    assert isinstance(failure.value, KafkaTransportUnavailable) is retryable
+    assert "private detail" not in str(failure.value)
+
+
+def test_publication_deadline_is_transient_but_invalid_request_is_not() -> None:
+    from fyralis.connectors.runtime.kafka import KafkaTransportUnavailable
+
+    client = FakeProducer()
+    client.never_deliver = True
+    publisher = KafkaConfirmedPublisher(_config(publish_timeout_seconds=0.01), producer=client)
+    with pytest.raises(KafkaTransportUnavailable):
+        publisher.publish_confirmed(stream_name=RAW_TOPIC, message_key=KEY, message=MESSAGE)
+    with pytest.raises(KafkaAdapterError) as failure:
+        publisher.publish_confirmed(stream_name=RAW_TOPIC, message_key="bad", message=MESSAGE)
+    assert not isinstance(failure.value, KafkaTransportUnavailable)
+
+
+def test_global_authentication_callback_cannot_become_a_retryable_timeout(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import confluent_kafka
+
+    from fyralis.connectors.runtime.kafka import KafkaTransportUnavailable
+
+    client = FakeProducer()
+    callbacks = {}
+
+    def create(values):  # type: ignore[no-untyped-def]
+        callbacks.update(values)
+        return client
+
+    def fail_poll(_timeout):  # type: ignore[no-untyped-def]
+        callbacks["error_cb"](
+            confluent_kafka.KafkaError(confluent_kafka.KafkaError._AUTHENTICATION)
+        )
+        return 0
+
+    monkeypatch.setattr(confluent_kafka, "Producer", create)
+    client.poll = fail_poll
+    publisher = KafkaConfirmedPublisher(_config())
+    with pytest.raises(KafkaAdapterError) as failure:
+        publisher.publish_confirmed(stream_name=RAW_TOPIC, message_key=KEY, message=MESSAGE)
+    assert not isinstance(failure.value, KafkaTransportUnavailable)
+    assert "operator action" in str(failure.value)
+
+
 def test_same_key_different_content_is_not_falsely_deduplicated_by_adapter() -> None:
     client = FakeProducer()
     publisher = KafkaConfirmedPublisher(_config(), producer=client)

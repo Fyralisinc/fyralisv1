@@ -1,5 +1,60 @@
 # Implementation journey
 
+## 2026-11-14 — Recover supervised infrastructure failures without relaxing authority fences
+
+Current GitHub position: the automatic infrastructure-recovery blocker is corrected and locally
+qualified. Shared supervision now backs off known transient faults from 1 to 30 seconds per exact
+generation, resets on success and drops retry state on disconnect/successor. Binding-discovery DB
+outages also back off. The production CLI maps no due work to its existing idle path, preventing
+the retry schedule from spinning. Credentials, authority drift, integrity/publication violations
+and unknown errors retain rejection/operator-action behavior; nested causes grant no retry right.
+
+Inventory and lifecycle accounting: changed the shared supervisor, poll-role composition, Kafka
+publisher and S3 error producer; added one narrow app classifier and focused tests. All native
+polling providers consume this supervisor; governed GitHub/Jira/Grafana/Workspace/Figma/HiBob/Ashby/
+AWS/Fireflies/Telegram runners retain their existing authority, staging, custody, publication and
+durable recovery paths. Other broker consumers retain KafkaAdapterError base compatibility. No
+schema, migration, credential/OAuth flow, provider budget, canonical writer or feature flag changed.
+Preserved all historical migrations, receipts, failed quarantines and earlier failed proof artifacts.
+Removed the worker-only/manual-publisher-recreation path from the qualification harness; no runtime
+contract was retired and no temporary compatibility architecture needs later removal.
+
+Kafka now distinguishes transport deadlines/retriable delivery failures from authentication and
+publication errors. Its global client-error callback prevents authentication failures becoming
+retryable message timeouts. S3 recognizes the observed botocore closed connection while preserving
+permission/missing/integrity errors. Selected PostgreSQL transport/restart errors retry; protocol,
+privilege/authentication and rejected establishment do not. A bounded PQping handles SQLSTATE-less
+connectivity failures without treating a running server's rejected identity as an outage. Final
+review added same-credential authentication before that fallback: a broken established connection
+to a recovered server must retry too. A real TCP-drop test proves this path while the rejected-
+identity test stays fatal.
+
+Focused supervisor/classifier/composition, Kafka/S3 and GitHub activation/native-runner checks pass,
+including real PostgreSQL rejected identity, capped delay/reset, independent sources, disconnect,
+successor isolation, permanent faults after transient faults and global authentication callbacks.
+Four optional adapter integration checks were skipped in the component run; the actual transport
+rehearsal is separate. Scoped Ruff, source mypy and harness mypy pass.
+
+The real-transport harness now uses the actual supervisor, governed runner and durable lifecycle.
+S3 TCP failure, dedicated Kafka stop/start and DB TCP failure all recover without reauthorization,
+manual lifecycle changes or publisher recreation. Checkpoints are preserved and the source reaches
+HEALTHY. The resulting captures plus 200 mixed work items reach 408 normalized deliveries and 404
+canonical records; reverse replay preserves item/append counts. Backoff uses an injected monotonic
+clock for deterministic qualification, not a production scheduling override. Failed first supervised
+proof reused one globally unique GitHub issue ID in two repositories and correctly produced
+evidence_payload_conflict quarantines. Corrected only synthetic identities; retained that failed
+database/log. The corrected run has no quarantined deliveries.
+
+Rebuilt/loaded the development image, recreated ingestion and started all roles from image scripts
+instead of ephemeral copied modules. Real provider replay after replacement returns 204, produces
+the third matching completed control, and preserves one canonical marker revision. Twenty-two
+marker deliveries pass actual normalized/raw Kafka and S3 lineage checks; Evidence/append remain
+45/45. Generation 2 is HEALTHY; the exact completed historical checkpoint/window survives. Native
+predecessor poll/webhook/activation fences still reject and its captures remain 123. Grounding is
+pending and Think disabled. Production DR/group offsets/topic policies/IAM and partner capacity
+remain distinct gates. Updated decisions, TODO, learning, plan, report and runbook with new receipts;
+earlier failed/gap receipts remain historical evidence.
+
 ## 2026-11-14 — Rehearse local transport failures, restore and bounded load
 
 Current GitHub position: generation 2 remains healthy; all live roles are running. Local recovery

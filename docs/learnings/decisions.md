@@ -1,5 +1,33 @@
 # Decision record
 
+## DEC-20261114-SUPERVISED-TRANSPORT-RETRY — Retry known infrastructure faults within current authority
+
+- Status: accepted; focused gates, supervised real-transport rehearsal and local pod replacement pass
+
+Keep the reviewed lifecycle ACTIVE/HEALTHY for typed Kafka publication unavailability, S3
+unavailability and selected PostgreSQL connection/restart/capacity errors. Retry the exact current
+binding with monotonic exponential delay 1, 2, 4, 8, 16, then at most 30 seconds. Recheck current
+lifecycle/authority through the existing binding provider; pause/disconnect and a successor cancel
+old retry state. Reset delay after success. Delay is process-local; restart permits an immediate
+bounded attempt under the existing leases/checkpoints and request/page budgets. No schema or new
+customer setting is required. Discovery-time database failures back off too, and the CLI idles when
+the supervisor has no due work.
+
+Do not retry arbitrary KafkaAdapterError, RawCustodyError, nested causes, receipt/integrity errors,
+provider credential rejection, authority/scope drift or unknown failures. Add a narrow Kafka
+transport subtype while preserving its existing base contract. Global Kafka authentication errors
+must also reach the permanent path before a message deadline can mask them as transport timeouts.
+S3 permission/integrity errors remain distinct; recognize the observed closed-connection failure.
+
+For PostgreSQL OperationalError without SQLSTATE, first attempt a bounded fresh connection with
+the same credentials. Successful authentication permits retry after an established connection
+drops, even when the server is already reachable. If authentication/connect still fails without
+SQLSTATE, use bounded libpq PQping status to distinguish an unavailable/restarting server from an
+accepting server rejecting an identity. Do not parse error text or retry authentication errors. PostgreSQL
+documents that [PQping determines server status independently of valid credentials](https://www.postgresql.org/docs/16/libpq-connect.html#LIBPQ-PQPING).
+Known authentication, privilege, rejected-establishment and protocol errors remain outside the
+retry set. No provider authorization, history bound or canonical publication gate changes.
+
 ## DEC-20261108-DRIVE-CONTINUOUS-PERMISSION-REASSESSMENT — Verify authority before content work
 
 - Status: accepted; provider-free restart, interval and durable-fence proof passes

@@ -22,7 +22,12 @@ _RAW_KEY = re.compile(r"^raw/v[123]/[a-f0-9]{64}$")
 _SHA256 = re.compile(r"^[a-f0-9]{64}$")
 _MISSING_CODES = {"404", "NoSuchKey", "NotFound"}
 _PERMISSION_CODES = {"401", "403", "AccessDenied", "InvalidAccessKeyId", "SignatureDoesNotMatch"}
-_TIMEOUT_NAMES = {"ConnectTimeoutError", "EndpointConnectionError", "ReadTimeoutError"}
+_TIMEOUT_NAMES = {
+    "ConnectTimeoutError",
+    "EndpointConnectionError",
+    "ReadTimeoutError",
+    "ConnectionClosedError",
+}
 _UNAVAILABLE_CODES = {
     "InternalError",
     "RequestTimeout",

@@ -22,9 +22,7 @@ class Runner:
         self.fail = fail
         self.calls = 0
 
-    def process_once(
-        self, *, on_initial_backfill_complete: Callable[[], None]
-    ) -> None:
+    def process_once(self, *, on_initial_backfill_complete: Callable[[], None]) -> None:
         self.calls += 1
         if self.fail:
             raise RuntimeError("native worker failed")
@@ -33,30 +31,32 @@ class Runner:
             on_initial_backfill_complete()
 
 
-def lifecycle(*, state: SourceConnectionStateV1) -> SourceConnectionLifecycleV1:
+def lifecycle(
+    *, state: SourceConnectionStateV1, generation: int = 3
+) -> SourceConnectionLifecycleV1:
     value = SourceConnectionLifecycleV1(
         connector_installation_id=f"installation-{state.value}",
-        installation_generation=3,
+        installation_generation=generation,
         canary_item_limit=5,
     )
     value.record_authorization_ready(
-        installation_generation=3,
+        installation_generation=generation,
         secret_reference=SourceSecretReferenceV1(secret_id="vault://acme/source"),
     )
     value.record_authority_verified(
-        installation_generation=3,
+        installation_generation=generation,
         authority_reference="provider-account-acme",
     )
-    value.record_scope_selected(installation_generation=3, scope_ids=("scope-a",))
-    value.record_bounded_canary_passed(installation_generation=3, item_count=1)
-    value.record_ready(installation_generation=3)
-    value.activate(installation_generation=3)
+    value.record_scope_selected(installation_generation=generation, scope_ids=("scope-a",))
+    value.record_bounded_canary_passed(installation_generation=generation, item_count=1)
+    value.record_ready(installation_generation=generation)
+    value.activate(installation_generation=generation)
     if state is SourceConnectionStateV1.HEALTHY:
-        value.record_initial_sync_healthy(installation_generation=3)
+        value.record_initial_sync_healthy(installation_generation=generation)
     elif state is SourceConnectionStateV1.PAUSED:
-        value.pause(installation_generation=3)
+        value.pause(installation_generation=generation)
     elif state is SourceConnectionStateV1.DISCONNECTED:
-        value.disconnect(installation_generation=3)
+        value.disconnect(installation_generation=generation)
     elif state is not SourceConnectionStateV1.ACTIVE:
         raise ValueError("unsupported test lifecycle state")
     return value
@@ -65,18 +65,14 @@ def lifecycle(*, state: SourceConnectionStateV1) -> SourceConnectionLifecycleV1:
 def test_active_backfill_completion_transitions_to_healthy_exactly_once() -> None:
     value = lifecycle(state=SourceConnectionStateV1.ACTIVE)
     runner = Runner(complete_backfill=True)
-    supervisor = SourceActivationSupervisorV1(
-        (SourceAcquisitionBindingV1(value, runner),)
-    )
+    supervisor = SourceActivationSupervisorV1((SourceAcquisitionBindingV1(value, runner),))
 
     assert supervisor.process_once() == 1
 
     assert value.snapshot.state is SourceConnectionStateV1.HEALTHY
     assert runner.calls == 1
     healthy_receipts = [
-        receipt
-        for receipt in value.receipts
-        if receipt.to_state is SourceConnectionStateV1.HEALTHY
+        receipt for receipt in value.receipts if receipt.to_state is SourceConnectionStateV1.HEALTHY
     ]
     assert len(healthy_receipts) == 1
 
@@ -84,9 +80,7 @@ def test_active_backfill_completion_transitions_to_healthy_exactly_once() -> Non
 def test_healthy_binding_continues_processing_live_updates() -> None:
     value = lifecycle(state=SourceConnectionStateV1.HEALTHY)
     runner = Runner(complete_backfill=True)
-    supervisor = SourceActivationSupervisorV1(
-        (SourceAcquisitionBindingV1(value, runner),)
-    )
+    supervisor = SourceActivationSupervisorV1((SourceAcquisitionBindingV1(value, runner),))
     receipt_count = len(value.receipts)
 
     assert supervisor.process_once() == 1
@@ -101,9 +95,7 @@ def test_native_worker_error_requires_operator_action() -> None:
     for state in (SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY):
         value = lifecycle(state=state)
         runner = Runner(fail=True)
-        supervisor = SourceActivationSupervisorV1(
-            (SourceAcquisitionBindingV1(value, runner),)
-        )
+        supervisor = SourceActivationSupervisorV1((SourceAcquisitionBindingV1(value, runner),))
 
         assert supervisor.process_once() == 1
 
@@ -111,6 +103,133 @@ def test_native_worker_error_requires_operator_action() -> None:
         assert value.snapshot.state is SourceConnectionStateV1.ACTION_REQUIRED
         assert supervisor.process_once() == 0
         assert runner.calls == 1
+
+
+def test_transport_backoff_recovers_and_resets_without_lifecycle_change() -> None:
+    from fyralis.connectors.runtime.kafka import KafkaTransportUnavailable
+
+    value = lifecycle(state=SourceConnectionStateV1.HEALTHY)
+    clock = [0.0]
+
+    class TransportRunner(Runner):
+        failure: Exception | None = KafkaTransportUnavailable("broker down")
+
+        def process_once(self, *, on_initial_backfill_complete: Callable[[], None]) -> None:
+            self.calls += 1
+            if self.failure is not None:
+                raise self.failure
+            on_initial_backfill_complete()
+
+    runner = TransportRunner()
+    supervisor = SourceActivationSupervisorV1(
+        [SourceAcquisitionBindingV1(value, runner)], monotonic=lambda: clock[0]
+    )
+    receipts = value.receipts
+    for delay in (1, 2, 4, 8, 16, 30, 30):
+        assert supervisor.process_once() == 1
+        assert supervisor.process_once() == 0
+        clock[0] += delay
+    runner.failure = None
+    assert supervisor.process_once() == 1
+    assert value.snapshot.state is SourceConnectionStateV1.HEALTHY and value.receipts == receipts
+    runner.failure = KafkaTransportUnavailable("broker down again")
+    assert supervisor.process_once() == 1
+    clock[0] += 1
+    runner.failure = None
+    assert supervisor.process_once() == 1
+
+
+def test_retry_does_not_block_other_source_and_disconnect_cancels_it() -> None:
+    from fyralis.connectors.runtime.s3 import RawObjectStoreUnavailable
+
+    first = lifecycle(state=SourceConnectionStateV1.ACTIVE)
+    second = lifecycle(state=SourceConnectionStateV1.HEALTHY)
+
+    class TransportRunner(Runner):
+        def process_once(self, *, on_initial_backfill_complete: Callable[[], None]) -> None:
+            self.calls += 1
+            raise RawObjectStoreUnavailable("unavailable")
+
+    broken, healthy = TransportRunner(), Runner()
+    clock = [0.0]
+    supervisor = SourceActivationSupervisorV1(
+        [SourceAcquisitionBindingV1(first, broken), SourceAcquisitionBindingV1(second, healthy)],
+        monotonic=lambda: clock[0],
+    )
+    assert supervisor.process_once() == 2
+    assert supervisor.process_once() == 1
+    first.disconnect(installation_generation=3)
+    clock[0] = 60
+    assert supervisor.process_once() == 1
+    assert broken.calls == 1 and healthy.calls == 3
+
+
+def test_successor_does_not_inherit_predecessor_retry_schedule() -> None:
+    from fyralis.connectors.runtime.kafka import KafkaTransportUnavailable
+
+    class Unavailable(Runner):
+        def process_once(self, *, on_initial_backfill_complete: Callable[[], None]) -> None:
+            self.calls += 1
+            raise KafkaTransportUnavailable("down")
+
+    old = lifecycle(state=SourceConnectionStateV1.ACTIVE)
+    original = Unavailable()
+    bindings = [SourceAcquisitionBindingV1(old, original)]
+    supervisor = SourceActivationSupervisorV1(lambda: bindings, monotonic=lambda: 0.0)
+    assert supervisor.process_once() == 1
+    old.disconnect(installation_generation=3)
+    successor = lifecycle(state=SourceConnectionStateV1.ACTIVE, generation=4)
+    fresh = Runner(complete_backfill=True)
+    bindings[:] = [SourceAcquisitionBindingV1(successor, fresh)]
+    assert supervisor.process_once() == 1
+    assert successor.snapshot.state is SourceConnectionStateV1.HEALTHY
+    assert original.calls == fresh.calls == 1
+
+
+def test_retry_then_authority_failure_still_permanently_fences() -> None:
+    from fyralis.connectors.github.errors import GitHubAcquisitionError
+    from fyralis.connectors.runtime.kafka import KafkaTransportUnavailable
+
+    value = lifecycle(state=SourceConnectionStateV1.HEALTHY)
+    failures = [KafkaTransportUnavailable("down"), GitHubAcquisitionError("revoked")]
+
+    class Faults(Runner):
+        def process_once(self, *, on_initial_backfill_complete: Callable[[], None]) -> None:
+            self.calls += 1
+            raise failures.pop(0)
+
+    clock = [0.0]
+    runner = Faults()
+    supervisor = SourceActivationSupervisorV1(
+        [SourceAcquisitionBindingV1(value, runner)], monotonic=lambda: clock[0]
+    )
+    assert supervisor.process_once() == 1
+    clock[0] = 1
+    assert supervisor.process_once() == 1
+    assert value.snapshot.state is SourceConnectionStateV1.ACTION_REQUIRED
+    clock[0] = 60
+    assert supervisor.process_once() == 0 and runner.calls == 2
+
+
+def test_transient_discovery_failure_backs_off_then_reloads_current_binding() -> None:
+    from psycopg.errors import CannotConnectNow
+
+    clock = [0.0]
+    calls = []
+    runner = Runner()
+    value = lifecycle(state=SourceConnectionStateV1.HEALTHY)
+
+    def bindings():  # type: ignore[no-untyped-def]
+        calls.append(1)
+        if len(calls) == 1:
+            raise CannotConnectNow()
+        return [SourceAcquisitionBindingV1(value, runner)]
+
+    supervisor = SourceActivationSupervisorV1(bindings, monotonic=lambda: clock[0])
+    assert supervisor.process_once() == 0
+    assert supervisor.process_once() == 0 and len(calls) == 1
+    clock[0] = 1
+    assert supervisor.process_once() == 1 and runner.calls == 1
 
 
 def test_binding_provider_observes_activation_after_supervisor_start() -> None:
@@ -152,12 +271,8 @@ def test_background_loop_starts_and_stops_cleanly() -> None:
     processed = threading.Event()
 
     class SignallingRunner(Runner):
-        def process_once(
-            self, *, on_initial_backfill_complete: Callable[[], None]
-        ) -> None:
-            super().process_once(
-                on_initial_backfill_complete=on_initial_backfill_complete
-            )
+        def process_once(self, *, on_initial_backfill_complete: Callable[[], None]) -> None:
+            super().process_once(on_initial_backfill_complete=on_initial_backfill_complete)
             processed.set()
 
     value = lifecycle(state=SourceConnectionStateV1.ACTIVE)

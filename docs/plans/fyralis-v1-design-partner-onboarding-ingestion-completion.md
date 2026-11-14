@@ -18,8 +18,9 @@ signed edit/replay, exact marker lineage and duplicate-safe canonical persistenc
 queued replay after abrupt raw-worker termination. Broader recovery, load/access lifecycle and
 grounding remain open in its qualification matrix.
 Local Phase 6 checks now restore the actual database/files and Kafka/S3 bytes and pass a bounded
-200-item synthetic workload with duplicate/reverse replay. Automatic outage recovery remains an
-internal blocker: the actual activation supervisor permanently fences transient transport failures.
+200-item synthetic workload with duplicate/reverse replay. The automatic transport-recovery blocker
+is now corrected: the actual supervisor/runner/lifecycle recovers known S3/Kafka/PostgreSQL outages
+through canonical delivery with capped backoff, preserving credential and authority fences.
 Consumer-position/topic-policy restoration and deployed role supervision remain unqualified; a
 selected target and partner SLO are separate external inputs. See the dated deployment-recovery
 report; these local results do not close Phase 6 or overall Phase 4.

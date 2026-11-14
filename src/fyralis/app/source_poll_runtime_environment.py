@@ -1312,7 +1312,18 @@ def compose_environment_source_poll_role_process(
     def active_bindings() -> tuple[SourceAcquisitionBindingV1, ...]:
         return tuple(binding for provider in providers for binding in provider())
 
-    supervisor = SourceActivationSupervisorV1(active_bindings)
+    from fyralis.app.source_transport_recovery import retryable_source_transport_failure
+
+    supervisor = SourceActivationSupervisorV1(
+        active_bindings,
+        retryable_failure=lambda error: retryable_source_transport_failure(
+            error, database_url=database_url, connect_timeout=connect_timeout
+        ),
+    )
+
+    def process_one() -> int | None:
+        # PollingRoleRuntime idles on None. Preserve the existing integer supervisor API.
+        return supervisor.process_once() or None
 
     def close() -> None:
         if telegram_transport_runtime is not None:
@@ -1323,7 +1334,7 @@ def compose_environment_source_poll_role_process(
     return compose_ingestion_role_process(
         RuntimeRole.POLL_BACKFILL,
         environment,
-        process_one=supervisor.process_once,
+        process_one=process_one,
         shutdown_requested=shutdown_requested,
         idle_wait=idle_wait,
         readiness=readiness,

@@ -40,6 +40,20 @@ from fyralis.app.ingestion_composition import (
     compose_evidence_coordinator_role_process,
     compose_raw_normalizer_role_process,
 )
+from fyralis.app.source_activation_supervisor import (
+    SourceAcquisitionBindingV1,
+    SourceActivationSupervisorV1,
+)
+from fyralis.app.source_connection_lifecycle import (
+    SourceConnectionLifecycleV1,
+    SourceSecretReferenceV1,
+)
+from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
+from fyralis.app.source_native_runner import (
+    GovernedNativeAcquisitionRunnerV1,
+    durable_cycle_complete_probe_v1,
+)
+from fyralis.app.source_transport_recovery import retryable_source_transport_failure
 from fyralis.connectors.github import (
     GitHubCollectionV1,
     GitHubGovernedAcquisitionWorker,
@@ -51,9 +65,9 @@ from fyralis.connectors.runtime import (
     KafkaConfirmedPublisher,
     KafkaNormalizationBroker,
     KafkaRuntimeConfig,
-    KafkaShutdownError,
     PostgresAcquisitionState,
     RawCaptureCommandV3,
+    RawCustodyReceiptV3,
     RawDeliveryV1,
     S3RawObjectStore,
     S3RawObjectStoreConfig,
@@ -230,7 +244,18 @@ def main() -> None:
     )
     faults: dict[str, Any] = {}
     try:
-        with mock_github([(200, {}, FIXTURE)] * 8) as (base_url, server):
+        first_issue = json.loads(FIXTURE)[1]
+        second_issue = {
+            **first_issue,
+            "id": 81002,
+            "number": 82,
+            "html_url": "https://example.invalid/synthetic/second-repo/issues/82",
+        }
+        responses: list[tuple[int, dict[str, str], bytes]] = [
+            (200, {}, json.dumps([first_issue]).encode())
+        ] * 2
+        responses += [(200, {}, json.dumps([second_issue]).encode())] * 32
+        with mock_github(responses) as (base_url, server):
             cfg = config(base_url)
             authority = cfg.authority
             installation = github_acquisition_installation_v1(
@@ -264,57 +289,98 @@ def main() -> None:
                     owner_id="isolated-recovery",
                 )
 
+            lifecycles = PostgresSourceConnectionStoreV1(connect, tenant_id=authority.tenant_id)
+            lifecycle = SourceConnectionLifecycleV1(
+                connector_installation_id=authority.connector_installation_id,
+                installation_generation=7,
+                canary_item_limit=3,
+                commit_transition=lifecycles.commit_transition,
+            )
+            lifecycle.record_authorization_ready(
+                installation_generation=7,
+                secret_reference=SourceSecretReferenceV1(
+                    secret_id=installation.credential_reference
+                ),
+            )
+            lifecycle.record_authority_verified(
+                installation_generation=7,
+                authority_reference="github-app:" + github_authority_digest_v1(authority),
+            )
+            lifecycle.record_scope_selected(installation_generation=7, scope_ids=("501", "902"))
+            lifecycle.record_bounded_canary_passed(installation_generation=7, item_count=1)
+            lifecycle.record_ready(installation_generation=7)
+            lifecycle.activate(installation_generation=7)
+            clock = [0.0]
+            runner = GovernedNativeAcquisitionRunnerV1(
+                worker(),
+                tuple(durable_cycle_complete_probe_v1(state, installation, r) for r in resources),
+                now=lambda: CAPTURED_AT + timedelta(seconds=clock[0]),
+            )
+
+            def bindings() -> tuple[SourceAcquisitionBindingV1, ...]:
+                current = lifecycles.load(
+                    connector_installation_id=authority.connector_installation_id,
+                    installation_generation=7,
+                )
+                assert current is not None
+                return (SourceAcquisitionBindingV1(current, runner),)
+
+            def retryable(error: Exception) -> bool:
+                result = retryable_source_transport_failure(
+                    error, database_url=proxy_dsn, connect_timeout=2
+                )
+                faults.setdefault("observed_errors", []).append(
+                    {"type": type(error).__name__, "retryable": result}
+                )
+                return result
+
+            supervisor = SourceActivationSupervisorV1(
+                bindings, retryable_failure=retryable, monotonic=lambda: clock[0]
+            )
+
+            def step() -> int:
+                clock[0] += 1
+                return supervisor.process_once()
+
             s3_proxy.enabled.clear()
-            try:
-                worker().process_one(now=CAPTURED_AT)
-            except Exception as error:
-                faults["s3_failure"] = type(error).__name__
-            else:
-                raise AssertionError("S3 outage was not observed")
+            assert supervisor.process_once() == 1
+            assert supervisor.process_once() == 0
             assert all(state.cursor(installation, r).cursor_version == 0 for r in resources)
             s3_proxy.enabled.set()
-            first = worker().process_one(now=CAPTURED_AT + timedelta(seconds=1))
-            assert first is not None and first.cursor.cursor_version == 1
+            assert step() == 1 and state.cursor(installation, resources[0]).cursor_version == 1
             faults["s3_recovery_without_cursor_loss"] = True
             subprocess.run(
                 ["docker", "stop", "--timeout", "1", KAFKA_CONTAINER],
                 check=True,
                 stdout=subprocess.DEVNULL,
             )
-            try:
-                worker().process_one(now=CAPTURED_AT + timedelta(seconds=2))
-            except Exception as error:
-                faults["kafka_failure"] = type(error).__name__
-            else:
-                raise AssertionError("Kafka outage was not observed")
+            assert step() == 1
             assert state.cursor(installation, resources[1]).cursor_version == 0
-            try:
-                publisher.close()
-            except KafkaShutdownError:
-                faults["failed_publisher_close_reported_unconfirmed_message"] = True
             subprocess.run(
                 ["docker", "start", KAFKA_CONTAINER], check=True, stdout=subprocess.DEVNULL
             )
-            publisher = KafkaConfirmedPublisher(
-                kafka.model_copy(
-                    update={"publish_timeout_seconds": 30, "flush_timeout_seconds": 30}
-                )
-            )
-            second = worker().process_one(now=CAPTURED_AT + timedelta(seconds=3))
-            assert second is not None and second.cursor.cursor_version == 1
+            deadline = time.monotonic() + 60
+            while state.cursor(installation, resources[1]).cursor_version == 0:
+                assert time.monotonic() < deadline
+                step()
             faults["kafka_recovery_without_cursor_loss"] = True
+            faults["same_publisher_recovered_without_recreation"] = True
             provider_reads = len(server.requests)
             db_proxy.enabled.clear()
-            try:
-                worker().process_one(now=CAPTURED_AT + timedelta(seconds=4))
-            except psycopg.OperationalError:
-                faults["postgres_failure_before_provider_read"] = True
-            else:
-                raise AssertionError("database outage was not observed")
+            assert step() == 0
+            faults["postgres_failure_before_provider_read"] = True
             assert len(server.requests) == provider_reads
             db_proxy.enabled.set()
+            step()
             assert all(state.cursor(installation, r).cursor_version == 1 for r in resources)
+            recovered = lifecycles.load(
+                connector_installation_id=authority.connector_installation_id,
+                installation_generation=7,
+            )
+            assert recovered is not None and recovered.snapshot.state.value == "healthy"
             faults["postgres_recovery_preserves_checkpoints"] = True
+            faults["supervisor_state_after_recovery"] = recovered.snapshot.state.value
+            assert all(e["retryable"] for e in faults["observed_errors"])
 
         PostgresGitHubInstallationAuthorityStore(connect).record(authority, recorded_at=CAPTURED_AT)
         descriptor = SourceDescriptor(
@@ -346,7 +412,16 @@ def main() -> None:
         )
         capabilities = StaticIngestionCapabilitiesV1((capability,))
         published = Published(publisher)
-        receipts = []
+        with connect() as connection:
+            receipts = [
+                RawCustodyReceiptV3.model_validate_json(
+                    json.dumps(row[0]), strict=True
+                ).broker_receipt
+                for row in connection.execute(
+                    "SELECT receipt_payload FROM connector_runtime.raw_capture_attempts "
+                    "WHERE status='complete'"
+                ).fetchall()
+            ]
         total_bytes = 0
         load_started = time.monotonic()
         template = json.loads(FIXTURE)
@@ -399,7 +474,7 @@ def main() -> None:
             readiness=lambda: True,
             close=lambda: None,
         ).run()
-        assert len(raw_consumer.commits) == 12
+        assert len(raw_consumer.commits) == len(raw_deliveries) + 2
         normalized = read_receipts(published.receipts)
         for delivery, receipt in zip(normalized, published.receipts, strict=True):
             assert hashlib.sha256(delivery.message).hexdigest() == receipt.message_digest
@@ -435,7 +510,7 @@ def main() -> None:
                 == count
             )
         report = {
-            "scope": "synthetic_bounded_local_real_transport_not_provider_or_company_load",
+            "scope": "supervised_synthetic_local_real_transports_not_provider_or_partner_load",
             "database": database,
             "bucket": bucket,
             "faults": faults,
