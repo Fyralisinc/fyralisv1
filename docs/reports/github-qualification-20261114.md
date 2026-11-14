@@ -4,6 +4,14 @@ Candidate parent: `1223590d`; branch: `codex/design-partner-ingestion-v1`.
 
 ## Current live delivery result
 
+Live-update preflight: authenticated `GET /app/hook/config` confirms the configured URL matches
+the local public `/webhooks/github` endpoint, content type is JSON and TLS verification is enabled.
+Before the requested test edit, the database baseline is 49 completed poll captures, 104 normalized
+delivery receipts, 41 Evidence items and zero pipeline control receipts. An unsigned diagnostic
+request is rejected with HTTP 503; this is containment only, not valid-signature proof or correct
+authentication-error status classification. The planned disposable issue marker is
+`FYRALIS-LIVE-20261114-7C92`. No GitHub content mutation has been made by the agent.
+
 The administrator activated generation 1. Native polling reached HEALTHY and completed its initial
 seven-day backfill checkpoint. A repeatable-read audit snapshot verified all 25 completed captures
 against actual S3 bytes/digests and actual Kafka messages at their acknowledged partition/offset.
