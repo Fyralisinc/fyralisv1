@@ -1,5 +1,16 @@
 # Implementation journey
 
+## 2026-11-14 — Verify the successor's real bounded canary
+
+Current GitHub position: administrator browser installation, discovery and explicit repository
+selection now completed for generation 2. PostgreSQL reports CANARY_PASSED with three items and one
+selected repository; generation 1 remains DISCONNECTED. Readback of the actual successor review
+custody verifies one page with three items under the canary's transient capture authority. The
+saved reviewed artifact remains disabled and the generation 2 active artifact is absent. This is
+live successor canary proof, not activation or resumed canonical-delivery proof. Approval/activation
+remains the administrator's next action. No executable changes or application tests were needed;
+only the report/progress records changed. No new decision, reusable lesson or deferral arose.
+
 ## 2026-11-14 — Recover successor verification after delayed Secret projection
 
 Current position: generation 2 registration reached custody, but immediate verification read the

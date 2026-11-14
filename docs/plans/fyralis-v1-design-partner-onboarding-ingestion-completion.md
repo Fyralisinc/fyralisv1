@@ -10,7 +10,8 @@ surface. GitHub generation 1 now has live initial S3/Kafka-to-canonical Evidence
 healthy initial backfill and graceful normalizer/coordinator restart. A live test issue and signed
 webhook redelivery now reach duplicate-safe canonical persistence after correcting audit-control
 consumer wiring. Live revocation now disconnected generation 1 and retired its credentials;
-generation 2 is setup awaiting administrator browser authorization. Poll/UI recovery defects found
+generation 2 has completed browser authorization, selection and a verified three-item disabled
+canary; administrator approval/activation is next. Poll/UI recovery defects found
 by revocation are corrected. Successor delivery and grounding remain open in its qualification matrix.
 GitHub guided policy mode now connects registration through active restart in provider-free
 runtime proof; its canary now captures and parses a bounded work page in local disabled review

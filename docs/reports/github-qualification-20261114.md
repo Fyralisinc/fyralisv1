@@ -4,6 +4,13 @@ Candidate parent: `1223590d`; branch: `codex/design-partner-ingestion-v1`.
 
 ## Current live delivery result
 
+Latest successor result: generation 2 is CANARY_PASSED with one explicitly selected repository and
+three work items. Actual local review-custody readback verifies one page, SHA-256
+`8aaecf8f878af10ca8d1146366bc6c340c44f583a1efd661b005cc3d639c473f`.
+Its reviewed artifact is disabled and its active artifact is absent. Generation 1 remains
+DISCONNECTED. Administrator installation/selection/canary now pass; approval, activation and resumed
+raw-to-canonical delivery remain pending. No content or credentials are included in this receipt.
+
 Successor authorization update: generation 2 App creation succeeded. Immediate verification exposed
 delayed mounted Secret projection and read the retired predecessor key; the mount later contained a
 valid successor PEM/context. Fresh native discovery reached GitHub but found no matching completed

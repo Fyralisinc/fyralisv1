@@ -2,6 +2,11 @@
 
 ## 2026-11-14 — Finish GitHub live-update and recovery qualification
 
+Successor update: administrator installation, explicit selection and three-item bounded canary now
+pass for generation 2. Actual review custody readback verifies its page; the artifact is disabled,
+no successor active artifact exists, and generation 1 remains disconnected. Administrator approval/
+activation, resumed canonical delivery and post-activation live fencing remain open.
+
 Latest: exact live installation revocation and local credential retirement completed. Generation 1
 is disconnected; generation 2 is setup with empty scope. Same-generation UI refresh and fenced poll
 recovery bugs are corrected and focused checks pass. Fresh administrator browser authorization is
