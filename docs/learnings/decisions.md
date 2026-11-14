@@ -21275,3 +21275,14 @@ to one-use state. The required Manifest submission is a browser POST to GitHub, 
 may accept one internal response signal that expands `form-action` from self-only to exactly
 `https://github.com`; remove the signal before returning the response and ignore every other origin.
 Do not broaden the CSP for callbacks, installation links or other mounted source pages.
+
+## DEC-20261114-GITHUB-SUCCESSOR — Allocate disabled successors from disconnected predecessors
+
+Use the existing connection snapshots as the durable current-generation source for guided GitHub
+reconnect. Lock the exact tenant/connector/predecessor row; require disconnected state; insert N+1
+with empty setup evidence and the same canary budget. Allocation is idempotent and preserves prior
+receipts. Onboarding, Sources display, poll bindings and webhook authority must consult this shared
+selection. Keep authority/canary artifacts in generation-specific directories. Complete credential
+retirement before allocation, reject predecessor retirement after a successor exists, and require
+fresh authorization, scope, work sample and approval. Preconfigured legacy deployments retain their
+fixed generation until explicitly migrated to guided policy mode.

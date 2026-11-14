@@ -4,8 +4,9 @@
 
 Production guided composition is now implemented with a connected provider-free runtime test from
 Manifest submission through active restart. Still required: migrate legacy deployment/launcher
-authority configuration to policy mode, qualify actual PostgreSQL/Kubernetes/provider boundaries,
-implement successor reconnect with durable generation selection shared by onboarding and polling.
+authority configuration to policy mode and qualify actual Kubernetes/provider boundaries.
+Successor reconnect is implemented with durable generation selection shared by onboarding,
+polling and webhooks; the connected initial/reconnect/restart flow now passes with real PostgreSQL.
 The inventory-only canary is replaced by bounded local review custody and work parsing. Production
 S3/Kafka normalization/canonical proof remains separate. Preserve legacy authority mode until its
 deployment migration gate passes.
@@ -25,7 +26,8 @@ candidate persistence and handoff to selection/canary/activation. Production com
 the mounted context and derives installation/account/repository IDs through the App and inventory
 APIs. Controller proof fences stale generation and foreign context before provider reads or
 candidate publication and proves saved-registration discovery retry. Remove the legacy deployment-
-authored authority path after deployment migration and prove successor-generation reconnect.
+authored authority path after deployment migration. Successor reconnect provider-free/real-database
+proof is complete; live reinstallation and cluster projection recovery remain qualification work.
 Live App uninstall, delivery,
 duplicate/restart and target-ingress proof remain external Phase 6/7 evidence after that internal
 gate closes.

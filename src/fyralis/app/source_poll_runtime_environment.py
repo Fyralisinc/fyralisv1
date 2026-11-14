@@ -666,12 +666,22 @@ def compose_environment_source_poll_role_process(
                 )
             )
         if github is not None:
-            github_path = github.activation_directory / "github-installation.json"
             github_provider: GitHubActivationBindingProviderV1 | None = None
+            github_provider_generation: int | None = None
 
             def github_bindings() -> Sequence[SourceAcquisitionBindingV1]:
-                nonlocal github_provider
-                artifact = _load_enabled_github(github_path)
+                nonlocal github_provider, github_provider_generation
+                selected = github
+                if github.policy is not None:
+                    latest = store.latest_generation(
+                        connector_installation_id=github.policy.connector_installation_id,
+                        minimum_generation=github.policy.installation_generation)
+                    selected = github.for_generation(latest)
+                    if latest != github_provider_generation:
+                        github_provider = None
+                        github_provider_generation = latest
+                current_path = selected.activation_directory / "github-installation.json"
+                artifact = _load_enabled_github(current_path)
                 if artifact is None:
                     return ()
                 if github_provider is None:
@@ -683,7 +693,7 @@ def compose_environment_source_poll_role_process(
                     authority_store = PostgresGitHubInstallationAuthorityStore(connect)
                     github_provider = GitHubActivationBindingProviderV1(
                         state=state,
-                        load_enabled=lambda: _load_enabled_github(github_path),
+                        load_enabled=lambda: _load_enabled_github(current_path),
                         load_lifecycle=lambda value: store.load(
                             connector_installation_id=value.connector_installation_id,
                             installation_generation=value.installation_generation,
@@ -697,7 +707,8 @@ def compose_environment_source_poll_role_process(
                             value, recorded_at=observed_at
                         ),
                         expected_authority_reference=(
-                            "github-app:" + github_authority_digest_v1(github.candidate_authority())
+                            "github-app:"
+                            + github_authority_digest_v1(selected.candidate_authority())
                         ),
                         credential_reference=(
                             artifact.credential_private_key_reference.secret_id

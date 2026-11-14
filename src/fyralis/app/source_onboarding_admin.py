@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -36,6 +36,10 @@ class SourceOnboardingBinding:
     lifecycle: SourceConnectionLifecycleV1
     adapter: SourceOnboardingAdapter
     components: Mapping[str, SourceConnectionLifecycleV1] | None = None
+    lifecycle_provider: Callable[[], SourceConnectionLifecycleV1] | None = None
+
+    def current_lifecycle(self) -> SourceConnectionLifecycleV1:
+        return self.lifecycle if self.lifecycle_provider is None else self.lifecycle_provider()
 
 
 _STATE_COPY: dict[SourceConnectionStateV1, tuple[str, str, str]] = {
@@ -147,8 +151,8 @@ class SourceOnboardingAdminService:
             prerequisites=entry.operator_prerequisites,
             current_step=current_step,
             next_action=next_action,
-            generation=binding.lifecycle.snapshot.installation_generation,
-            actions=binding.adapter.available_actions(binding.lifecycle.snapshot),
+            generation=binding.current_lifecycle().snapshot.installation_generation,
+            actions=binding.adapter.available_actions(binding.current_lifecycle().snapshot),
             authorization_ownership=entry.authorization_ownership.value,
             official_documentation_url=entry.official_documentation_url,
         )
@@ -157,12 +161,12 @@ class SourceOnboardingAdminService:
         binding = self._bindings.get(source_key)
         if binding is None:
             raise KeyError("source onboarding adapter is not installed")
-        if generation != binding.lifecycle.snapshot.installation_generation:
+        if generation != binding.current_lifecycle().snapshot.installation_generation:
             raise PermissionError("source onboarding generation does not match")
-        available = binding.adapter.available_actions(binding.lifecycle.snapshot)
+        available = binding.adapter.available_actions(binding.current_lifecycle().snapshot)
         if action not in available:
             raise ValueError("source onboarding action is not available")
-        binding.adapter.apply_action(action=action, lifecycle=binding.lifecycle)
+        binding.adapter.apply_action(action=action, lifecycle=binding.current_lifecycle())
 
     def _card(self, entry: SourceConnectionCatalogEntry) -> SourceCardView:
         binding = self._bindings.get(entry.source_key)
@@ -185,7 +189,7 @@ class SourceOnboardingAdminService:
     def _copy(binding: SourceOnboardingBinding) -> tuple[str, str, str]:
         components = binding.components
         if not components:
-            return _STATE_COPY[binding.lifecycle.snapshot.state]
+            return _STATE_COPY[binding.current_lifecycle().snapshot.state]
         states = {name: lifecycle.snapshot.state for name, lifecycle in components.items()}
         if all(state is SourceConnectionStateV1.HEALTHY for state in states.values()):
             return _STATE_COPY[SourceConnectionStateV1.HEALTHY]

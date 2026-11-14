@@ -269,7 +269,6 @@ def compose_environment_source_webhook_role_process(
         def connect() -> psycopg.Connection[Any]:
             return psycopg.connect(database_url, connect_timeout=connect_timeout)
 
-        enabled_path = github.activation_directory / "github-installation.json"
         target = github.webhook_target()
         resolver = MountedKubernetesSourceCredentialResolverV1(
             targets={"github_webhook": target},
@@ -277,7 +276,13 @@ def compose_environment_source_webhook_role_process(
         )
 
         def load_authority():  # type: ignore[no-untyped-def]
-            authority = _load_enabled_github(enabled_path)
+            selected = github
+            if github.policy is not None:
+                selected = github.for_generation(github_lifecycles.latest_generation(
+                    connector_installation_id=github.policy.connector_installation_id,
+                    minimum_generation=github.policy.installation_generation))
+            authority = _load_enabled_github(
+                selected.activation_directory / "github-installation.json")
             if authority is None:
                 raise ValueError("GitHub webhook authority is unavailable")
             return authority
@@ -299,7 +304,7 @@ def compose_environment_source_webhook_role_process(
                     secret_id=authority.webhook_secret_reference.secret_id
                 )
             ),
-            credential_reference=github.authority.credential_private_key_reference.secret_id,
+            credential_reference=github._reference(github.private_key_target()),
             objects=raw_objects,
             broker=raw_broker,
             now=now,

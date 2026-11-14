@@ -93,6 +93,73 @@ class PostgresSourceConnectionStoreV1:
                 "stored source connection lifecycle is invalid"
             ) from error
 
+    def start_successor(
+        self, *, connector_installation_id: str, predecessor_generation: int
+    ) -> SourceConnectionLifecycleV1:
+        """Allocate exactly one disabled successor under the predecessor row lock."""
+        if type(predecessor_generation) is not int or predecessor_generation < 1:
+            raise ValueError("predecessor generation must be positive")
+        with self._connection_factory() as connection:
+            row = connection.execute(
+                """
+                SELECT snapshot FROM connector_runtime.source_connection_snapshots
+                WHERE tenant_id = %s AND connector_installation_id = %s
+                  AND installation_generation = %s FOR UPDATE
+                """,
+                (self._tenant_id, connector_installation_id, predecessor_generation),
+            ).fetchone()
+            if row is None:
+                raise SourceConnectionStoreError("source predecessor is unavailable")
+            predecessor = SourceConnectionSnapshotV1.model_validate_json(json.dumps(row[0]))
+            if (
+                predecessor.connector_installation_id != connector_installation_id
+                or predecessor.installation_generation != predecessor_generation
+            ):
+                raise SourceConnectionStoreError("source predecessor identity differs")
+            if predecessor.state is not SourceConnectionStateV1.DISCONNECTED:
+                raise SourceConnectionStoreError("source predecessor must be disconnected")
+            successor = SourceConnectionLifecycleV1(
+                connector_installation_id=connector_installation_id,
+                installation_generation=predecessor_generation + 1,
+                canary_item_limit=predecessor.canary_item_limit,
+            )
+            connection.execute(
+                """
+                INSERT INTO connector_runtime.source_connection_snapshots
+                    (tenant_id, connector_installation_id, installation_generation,
+                     receipt_sequence, snapshot)
+                VALUES (%s, %s, %s, 0, %s)
+                ON CONFLICT (tenant_id, connector_installation_id, installation_generation)
+                DO NOTHING
+                """,
+                (
+                    self._tenant_id,
+                    connector_installation_id,
+                    predecessor_generation + 1,
+                    Jsonb(successor.snapshot.model_dump(mode="json")),
+                ),
+            )
+        result = self.load(
+            connector_installation_id=connector_installation_id,
+            installation_generation=predecessor_generation + 1,
+        )
+        if result is None:
+            raise SourceConnectionStoreError("source successor is unavailable")
+        return result
+
+    def latest_generation(self, *, connector_installation_id: str, minimum_generation: int) -> int:
+        with self._connection_factory() as connection:
+            row = connection.execute(
+                """
+                SELECT max(installation_generation)
+                FROM connector_runtime.source_connection_snapshots
+                WHERE tenant_id = %s AND connector_installation_id = %s
+                  AND installation_generation >= %s
+                """,
+                (self._tenant_id, connector_installation_id, minimum_generation),
+            ).fetchone()
+        return minimum_generation if row is None or row[0] is None else int(row[0])
+
     def oauth_state_store(
         self,
         *,

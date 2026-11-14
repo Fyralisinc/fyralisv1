@@ -1,5 +1,13 @@
 # Engineering learnings
 
+## LRN-20261114-RECONNECT-ALL-CONSUMERS — Generation changes must reach every composition root
+
+A reconnect button cannot complete reconnect when the Sources card, worker or webhook listener
+retains the original generation. Inventory all generation readers, including cached binding
+providers and legacy authority dereferences, and make them resolve one durable selector. Prove
+restart before authorization and after activation, old-generation rejection, repeat allocation and
+preservation of prior receipts. A passing lifecycle transition alone does not prove this wiring.
+
 ## LRN-20261114-AUXILIARY-CREDENTIAL-NEEDS-A-WRITER — A rendered secret field is not custody
 
 A page can correctly explain a distinct webhook secret and still reject every real submission when

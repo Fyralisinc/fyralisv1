@@ -58,6 +58,11 @@ def test_composes_exact_github_route_with_lifecycle_and_raw_custody(
         activation_directory=Path("/var/lib/fyralis/source-onboarding/github"),
         webhook_mount_root=Path("/var/run/secrets/fyralis/github-webhook"),
         authority=authority,
+        policy=None,
+        private_key_target=lambda: KubernetesSecretTargetV1(
+            namespace="fyralis", secret_name="github-private", secret_key="private-key.pem"),
+        _reference=lambda value: (
+            f"secret://kubernetes/{value.namespace}/{value.secret_name}/{value.secret_key}"),
         webhook_target=lambda: target,
     )
     monkeypatch.setattr(

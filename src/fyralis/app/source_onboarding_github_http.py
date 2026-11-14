@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import html
 import secrets
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Protocol
 from urllib.parse import parse_qs, urlsplit
 
@@ -68,11 +68,13 @@ class GitHubSourceOnboardingHttpApp:
         installation_generation: int,
         origin: str | None = None,
         manifest_setup: GitHubManifestSetup | None = None,
+        reconnect: Callable[[], None] | None = None,
     ) -> None:
         self._bridge = bridge
         self._generation = installation_generation
         self._origin = origin.rstrip("/") if origin is not None else None
         self._manifest = manifest_setup
+        self._reconnect = reconnect
 
     @staticmethod
     def allows_unauthenticated(method: str, path: str) -> bool:
@@ -112,9 +114,7 @@ class GitHubSourceOnboardingHttpApp:
             return self._html(400, self._page(csrf_token, failure="GitHub setup failed safely."))
         return self._redirect("/sources/github/setup")
 
-    def _manifest_form(
-        self, form: Mapping[str, list[str]]
-    ) -> SourceOnboardingAdminHttpResponse:
+    def _manifest_form(self, form: Mapping[str, list[str]]) -> SourceOnboardingAdminHttpResponse:
         setup = self._manifest
         if setup is None:
             raise ValueError("manifest setup unavailable")
@@ -164,7 +164,12 @@ class GitHubSourceOnboardingHttpApp:
         return self._redirect("/sources/github/setup")
 
     def _apply(self, path: str, form: Mapping[str, list[str]]) -> None:
-        if path == "/connect":
+        if path == "/reconnect":
+            self._exact_fields(form, {"csrf_token", "generation"})
+            if self._reconnect is None:
+                raise ValueError("GitHub reconnect is unavailable")
+            self._reconnect()
+        elif path == "/connect":
             self._exact_fields(form, {"csrf_token", "generation"})
             self._bridge.connect(installation_generation=self._generation)
         elif path == "/selection":
@@ -196,9 +201,7 @@ class GitHubSourceOnboardingHttpApp:
             SourceConnectionStateV1.SETUP,
             SourceConnectionStateV1.AUTHORIZATION_READY,
         }:
-            context = (
-                None if self._manifest is None else self._manifest.registration_context
-            )
+            context = None if self._manifest is None else self._manifest.registration_context
             if self._manifest is not None and context is None:
                 content = (
                     "<h1>Create a private GitHub App</h1>"
@@ -210,7 +213,7 @@ class GitHubSourceOnboardingHttpApp:
                     '<label>App owner<select name="owner_kind">'
                     '<option value="organization">Organization</option>'
                     '<option value="personal">My GitHub account</option></select></label>'
-                    '<label>Organization login (required for organization ownership)'
+                    "<label>Organization login (required for organization ownership)"
                     '<input name="organization_login" autocomplete="off"></label>'
                     "<button>Review App configuration on GitHub</button></form>"
                 )
@@ -285,7 +288,7 @@ class GitHubSourceOnboardingHttpApp:
         elif snapshot.state in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}:
             content = (
                 "<h1>GitHub connected</h1><p>Initial native acquisition may now run.</p>"
-                '<p>Fyralis can uninstall this exact GitHub App installation through the '
+                "<p>Fyralis can uninstall this exact GitHub App installation through the "
                 '<a href="https://docs.github.com/en/rest/apps/apps#delete-an-installation-for-'
                 'the-authenticated-app" target="_blank" rel="noopener noreferrer">official '
                 "GitHub API</a>. This revokes its repository access without deleting the "
@@ -321,6 +324,15 @@ class GitHubSourceOnboardingHttpApp:
                 "Retire local credentials again",
                 csrf,
             )
+            if self._reconnect is not None:
+                content += self._step(
+                    "Reconnect GitHub",
+                    "Create a new disabled generation, authorize a new private App, select "
+                    "repositories and approve a fresh work sample.",
+                    "/reconnect",
+                    "Start a new GitHub connection",
+                    csrf,
+                )
         else:
             content = "<h1>GitHub needs attention</h1><p>Review it from the Sources hub.</p>"
         return self._document(error + content)

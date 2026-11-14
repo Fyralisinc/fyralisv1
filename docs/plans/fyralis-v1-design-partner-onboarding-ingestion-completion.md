@@ -8,8 +8,9 @@ Branch: `codex/design-partner-ingestion-v1`
 Current position: Phase 4 is active. All 15 onboarding families have a production-composed setup
 surface. GitHub guided policy mode now connects registration through active restart in provider-free
 runtime proof; its canary now captures and parses a bounded work page in local disabled review
-custody. Actual provider/cluster qualification, canonical pipeline proof and successor reconnect
-remain open. Legacy preconfigured authority mode awaits deployment migration and removal. All families have a setup
+custody. Successor reconnect and restart/fencing pass connected proof with real PostgreSQL.
+Actual provider/cluster qualification and canonical pipeline proof remain open. Legacy preconfigured
+authority mode awaits deployment migration and removal. All families have a setup
 surface; AWS, Figma, HiBob and Ashby now join the mature sources in exact-generation polling, raw
 normalization and canonical delivery. Figma owns selected-root Webhooks V2 creation, activation and
 disconnect cleanup; Ashby and HiBob have signed custody-before-wake ingress; AWS uses generated
@@ -45,8 +46,9 @@ atomically custodies GitHub's generated key, webhook secret and restart context;
 validates the installed owner authority, and an ephemeral installation token derives the complete
 bounded selected-repository inventory. Its guided page hands the derived candidate to the existing
 review/canary/activation lifecycle through the production composition. It remains internally open
-for migrating legacy deployments, qualifying the work canary through production transports, and implementing successor
-reconnect; live/deployed uninstall and delivery recovery remain later qualification gates.
+for migrating legacy deployments and qualifying the work canary through production transports.
+Successor reconnect is implemented with durable shared generation selection; live/deployed
+uninstall, reinstallation and delivery recovery remain later qualification gates.
 
 ## Objective
 

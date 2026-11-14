@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import secrets
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Self
@@ -15,11 +15,16 @@ from pydantic import Field, SecretStr, field_validator, model_validator
 from fyralis.app.source_connection_lifecycle import (
     SourceConnectionLifecycleV1,
     SourceConnectionSnapshotV1,
+    SourceConnectionStateV1,
     SourceSecretReferenceV1,
 )
 from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
 from fyralis.app.source_onboarding import TrialOnboardingError, write_private_contract
 from fyralis.app.source_onboarding_admin import SourceOnboardingBinding
+from fyralis.app.source_onboarding_admin_http import (
+    SourceOnboardingAdminHttpResponse,
+    SourceOnboardingMountedApp,
+)
 from fyralis.app.source_onboarding_credential_custody import (
     InClusterKubernetesSecretPatchV1,
     KubernetesSecretPatch,
@@ -175,6 +180,21 @@ class GitHubSourceOnboardingRuntimeConfigV1(Contract):
             raise TrialOnboardingError("GitHub candidate credential targets differ")
         return value
 
+    def for_generation(self, generation: int) -> GitHubSourceOnboardingRuntimeConfigV1:
+        if self.policy is None or generation == self.policy.installation_generation:
+            return self
+        if generation < self.policy.installation_generation:
+            raise ValueError("GitHub successor generation cannot go backwards")
+        return self.model_copy(
+            update={
+                "policy": self.policy.model_copy(update={"installation_generation": generation}),
+                "disabled_authority_path": self.disabled_authority_path.parent
+                / f"generation-{generation}"
+                / self.disabled_authority_path.name,
+                "activation_directory": self.activation_directory / f"generation-{generation}",
+            }
+        )
+
     def webhook_target(self) -> KubernetesSecretTargetV1:
         return KubernetesSecretTargetV1(
             namespace=self.webhook_namespace,
@@ -198,10 +218,11 @@ class _MountedGitHubActions:
 @dataclass(frozen=True, slots=True)
 class GitHubSourceOnboardingRuntimeV1:
     binding: SourceOnboardingBinding
-    mounted_app: GitHubSourceOnboardingHttpApp
+    mounted_app: SourceOnboardingMountedApp
+    finish_disconnect: Callable[[], None] | None = None
 
 
-def compose_github_source_onboarding_runtime_v1(
+def _compose_github_generation_v1(
     config: GitHubSourceOnboardingRuntimeConfigV1,
     *,
     origin: str,
@@ -210,6 +231,7 @@ def compose_github_source_onboarding_runtime_v1(
     clock: Clock | None = None,
     sleep: Callable[[float], None] = time.sleep,
     patch_secret: KubernetesSecretPatch | None = None,
+    reconnect: Callable[[], None] | None = None,
 ) -> GitHubSourceOnboardingRuntimeV1:
     """Bind mounted App secrets and native GitHub reads to one durable lifecycle."""
     if not config.private_key_mount_root.is_dir() or not config.webhook_mount_root.is_dir():
@@ -329,6 +351,17 @@ def compose_github_source_onboarding_runtime_v1(
             raise TrialOnboardingError("GitHub App uninstall failed safely") from error
 
     def retire_credentials() -> None:
+        if (
+            config.policy is not None
+            and store.latest_generation(
+                connector_installation_id=identity.connector_installation_id,
+                minimum_generation=identity.installation_generation,
+            )
+            != identity.installation_generation
+        ):
+            raise TrialOnboardingError(
+                "GitHub predecessor credentials cannot retire successor keys"
+            )
         for source_key in ("github_private_key", "github_webhook"):
             credential_store.put(
                 source_key=source_key,
@@ -411,6 +444,16 @@ def compose_github_source_onboarding_runtime_v1(
                 ).get_secret_value(),
                 strict=True,
             )
+            if context.installation_generation < policy.installation_generation:
+                previous = store.load(
+                    connector_installation_id=policy.connector_installation_id,
+                    installation_generation=context.installation_generation,
+                )
+                if (
+                    previous is not None
+                    and previous.snapshot.state is SourceConnectionStateV1.DISCONNECTED
+                ):
+                    return None
             if context.private_key_reference.secret_id != config._reference(
                 private_target
             ) or context.webhook_secret_reference.secret_id != config._reference(webhook_target):
@@ -548,7 +591,95 @@ def compose_github_source_onboarding_runtime_v1(
             installation_generation=identity.installation_generation,
             origin=origin,
             manifest_setup=guided,
+            reconnect=reconnect,
         ),
+        finish_disconnect=lambda: (guided if guided is not None else bridge).disconnect(
+            installation_generation=identity.installation_generation
+        ),
+    )
+
+
+class _GitHubCurrentGenerationApp:
+    def __init__(self, current: Callable[[], GitHubSourceOnboardingRuntimeV1]) -> None:
+        self._current = current
+
+    def allows_unauthenticated(self, method: str, path: str) -> bool:
+        return False
+
+    def handle(
+        self, method: str, path: str, headers: Mapping[str, str], body: bytes, *, csrf_token: str
+    ) -> SourceOnboardingAdminHttpResponse:
+        return self._current().mounted_app.handle(
+            method, path, headers, body, csrf_token=csrf_token
+        )
+
+
+def compose_github_source_onboarding_runtime_v1(
+    config: GitHubSourceOnboardingRuntimeConfigV1,
+    *,
+    origin: str,
+    store: PostgresSourceConnectionStoreV1,
+    opener: Any = None,
+    clock: Clock | None = None,
+    sleep: Callable[[float], None] = time.sleep,
+    patch_secret: KubernetesSecretPatch | None = None,
+) -> GitHubSourceOnboardingRuntimeV1:
+    if config.policy is None:
+        return _compose_github_generation_v1(
+            config,
+            origin=origin,
+            store=store,
+            opener=opener,
+            clock=clock,
+            sleep=sleep,
+            patch_secret=patch_secret,
+        )
+    policy = config.policy
+    cached: GitHubSourceOnboardingRuntimeV1 | None = None
+    generation = 0
+
+    def reconnect() -> None:
+        runtime = current()
+        snapshot = runtime.binding.lifecycle.snapshot
+        if snapshot.state is not SourceConnectionStateV1.DISCONNECTED:
+            raise TrialOnboardingError("Disconnect GitHub before reconnecting")
+        # Finish retirement before another generation may overwrite the shared mounted keys.
+        assert runtime.finish_disconnect is not None
+        runtime.finish_disconnect()
+        store.start_successor(
+            connector_installation_id=policy.connector_installation_id,
+            predecessor_generation=snapshot.installation_generation,
+        )
+
+    def current() -> GitHubSourceOnboardingRuntimeV1:
+        nonlocal cached, generation
+        latest = store.latest_generation(
+            connector_installation_id=policy.connector_installation_id,
+            minimum_generation=policy.installation_generation,
+        )
+        if cached is None or latest != generation:
+            cached = _compose_github_generation_v1(
+                config.for_generation(latest),
+                origin=origin,
+                store=store,
+                opener=opener,
+                clock=clock,
+                sleep=sleep,
+                patch_secret=patch_secret,
+                reconnect=reconnect,
+            )
+            generation = latest
+        return cached
+
+    initial = current()
+
+    return GitHubSourceOnboardingRuntimeV1(
+        binding=SourceOnboardingBinding(
+            initial.binding.lifecycle,
+            _MountedGitHubActions(),
+            lifecycle_provider=lambda: current().binding.lifecycle,
+        ),
+        mounted_app=_GitHubCurrentGenerationApp(current),
     )
 
 

@@ -1,5 +1,37 @@
 # Implementation journey
 
+## 2026-11-14 — Complete guided GitHub successor reconnect and connected PostgreSQL proof
+
+The authenticated disconnected page can now allocate a disabled successor and repeat App
+authorization, repository selection, work canary, approval and activation. PostgreSQL locks the
+disconnected predecessor row and inserts exactly generation N+1 at setup with no inherited scopes,
+credentials or approval. Repeated/concurrent allocation returns the existing successor; the old
+snapshot and receipts remain untouched. Latest-generation selection is tenant/connector bounded.
+
+The Sources hub resolves its current lifecycle dynamically. GitHub onboarding, polling and webhook
+composition consult the same durable generation selection; successor authority and canary artifacts
+use separate generation directories. Shared mounted keys are retired before allocation; stale
+generation retirement is rejected. A predecessor registration context can be ignored only after its
+generation is durably disconnected, allowing a fresh manifest without copying old authority.
+The guided webhook composition also no longer dereferences absent legacy authority configuration.
+
+Connected tests now run with both memory and real PostgreSQL, exercising initial authorization,
+work custody, activation, disconnect, successor allocation, restart before/after new authorization,
+fresh canary/approval/activation, active restart, stale generation request rejection and preservation
+of predecessor disconnect. Database proof includes concurrent allocation, restart, refusal before
+disconnect and tenant isolation. Existing webhook tests cover disconnected/concurrently fenced
+ingress; activation tests cover the reviewed authority boundary. Fifty-nine focused tests pass;
+the final hub assertion also passes on both connected backends, with strict type checks on all
+five affected runtime/store modules.
+
+Lifecycle accounting: added successor allocation/current-generation reads using the existing
+snapshot schema; modified Sources binding resolution, GitHub runtime/page, poll/webhook selection
+and focused tests; superseded the external-generation-only reconnect instruction in guided mode;
+preserved historical snapshots, receipts, migrations, artifacts and canonical writers. Legacy
+preconfigured mode remains until its documented deployment migration gate. Provider responses and
+Secret projection are injected in this proof; real GitHub, actual Kubernetes and production
+S3/Kafka-to-canonical delivery still require separate qualification.
+
 ## 2026-11-14 — Replace GitHub inventory canary with bounded disabled work custody
 
 The composed canary now mints an exact selected-repository installation token, requests one bounded
