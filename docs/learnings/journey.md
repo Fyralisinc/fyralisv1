@@ -1,5 +1,42 @@
 # Implementation journey
 
+## 2026-11-14 — Prepare named managed ingress and prove the local Service core
+
+Current position: stable-ingress local preparation is complete; public named-tunnel qualification is
+externally blocked. The administrator confirms no registered domain and nothing managed in
+Cloudflare; no account/zone/token access is available here. Use `connect.<owned-domain>` when one
+exists. The current temporary public URL remains healthy and is not represented as stable hosting.
+
+Replaced bare onboarding with a managed Deployment/ClusterIP Service, preserving its PVC, Secrets,
+configuration and operator authority. Removed the old pod, changed its temporary forward to target
+the Service and updated the backup reader's exec target. Added a pinned two-replica named-connector
+manifest with token-file/public-CA-only mounts and exact remote ingress renderer. The connector is
+server-validated but deliberately not applied without a real token; no dummy credential was created.
+No schema, migration, provider scope/budget, credentials or canonical writer changed.
+
+Actual cloudflared validates the generated config offline and passes five routing cases. Real
+Services pass TLS trust and rejection, operator auth and valid/invalid signature checks before/after
+onboarding/webhook pod deletion; replacement readiness takes 12.899/19.355 seconds. Both exact local
+signed GUIDs complete through durable control consumption; items/appends stay 45/45, historical
+backfill is unchanged, predecessor remains disconnected with 123 captures and successor healthy.
+These are local events using archived provider bytes, not Cloudflare edge proof. A separate renewed
+real GitHub redelivery through the existing temporary route returns 204, with exact custody/control
+and fresh marker work lineage into canonical Evidence. Think stays disabled; grounding pending.
+
+Sixteen scoped hostname/origin correction checks, affected-script Ruff/mypy, Kubernetes server
+validation and diff checks pass. Backup-file readability is checked through the new native target;
+no unrelated backup restore/application/frontend suite ran. Added the
+[report](../reports/github-managed-ingress-20261114.md), sanitized receipt and exact account/token/
+DNS/cutover handoff; updated decisions, learning, TODO, plan and active local runbook references.
+Failed historical receipts remain. The earlier hostname-loss lesson is now gated by actual parser,
+native Service restart and separate provider proof rather than another quick-tunnel availability claim.
+
+Temporary bridge owner is source-ingestion integration/root. Keep host quick tunnel/router/forward
+and webhook NodePort only until named connection, fixed-hostname provider delivery and connector
+restart proof pass; then retire them together. User domain registration/Cloudflare zone/setup access,
+actual named-token projection, edge connectivity/rotation/failover and the earlier production release/
+HA/identity/storage/monitoring/backup/SLO gates remain open. Phase 4 / production Phase 6 are not done.
+
 ## 2026-11-14 — Restore public ingress and real provider delivery through managed roles
 
 Current position: real provider-native GitHub redelivery now passes through the Kubernetes-managed

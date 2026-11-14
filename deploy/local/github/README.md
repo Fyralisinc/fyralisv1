@@ -2,6 +2,9 @@
 
 Current deployment (2026-11-14): ingestion uses four Kubernetes Deployments from `ingestion.yaml`,
 each with a managed local Kafka proxy sidecar. The old exec-launched `ingestion` pod is removed.
+Onboarding now also uses `deployment/github-onboarding` and a stable ClusterIP Service. A named
+tunnel connector and exact route generator are prepared; activation awaits an owned domain and
+Cloudflare account/token. Read [the stable ingress handoff](STABLE_INGRESS.md).
 Local data/offset/policy restore and supervised transport recovery are separately qualified.
 Public ingress is restored at https://richard-lib-nursing-rack.trycloudflare.com. Real provider-native
 redelivery now passes through the managed roles to a fresh canonical marker lineage; see
@@ -75,7 +78,7 @@ supervised production tunnel. Do not start a second tunnel just to test a health
 
 After an authorized tunnel replacement, use
 `PYTHONPATH=src:. .venv/bin/python scripts/qualify_local_github_public_ingress.py --origin <new-origin>`.
-The qualifier accepts only a temporary trycloudflare HTTPS origin, checks health and all managed
+The qualifier accepts an exact public HTTPS origin (owned hostname or the current temporary route), checks health and all managed
 roles, derives current App/installation/repository authority, updates and reads back only the webhook
 destination, requests one bounded provider-native issues/edited redelivery, and verifies custody,
 control completion and a fresh marker lineage into canonical Evidence. It does not edit repository
@@ -85,7 +88,7 @@ existing approved live issue-21 marker, with no new customer IDs or credentials.
 
 Also change `origin` in the protected local `onboarding.json` and the ConfigMap's `onboarding.json`
 entry, validating it with the existing runtime-config loader. Preserve a private previous copy.
-Recreate only the onboarding pod using `onboarding.yaml` and reconnect its loopback forward on
+Restart only `deployment/github-onboarding` and reconnect its temporary Service forward on
 18444; keep ingestion Deployments, Secret, PVC and database intact. Verify projected origin plus
 public `/healthz` and login `/` (200), and unauthenticated `/sources` (401). Do not consume the
 administrator bootstrap token for a probe. No App callback-setting change is needed for this
@@ -117,7 +120,7 @@ tar -c .venv/lib/python3.12/site-packages src migrations scripts deploy/local/gi
 ```
 
 Load that image with `kind load docker-image fyralis-github-qualification:local --name fyralis-github`.
-The persistent onboarding pod is defined in `onboarding.yaml`; its ConfigMap, local TLS Secret and
+The onboarding Deployment/Service are defined in `onboarding.yaml`; their ConfigMap, local TLS Secret and
 runtime Secret must already exist. The runtime Secret contains the database URL and bootstrap token.
 Do not print it in diagnostics. The PostgreSQL container is attached to the dedicated kind Docker
 network; recreate its runtime Secret reference if its network address changes.
@@ -127,10 +130,12 @@ Keep the loopback forward active:
 ```bash
 /home/sarthak/.local/share/fyralis-qualification/bin/kubectl \
   --kubeconfig /home/sarthak/.local/share/fyralis-qualification/kubeconfig \
-  -n fyralis-github port-forward pod/onboarding 18444:8443 --address 127.0.0.1
+  -n fyralis-github port-forward service/github-onboarding 18444:8443 --address 127.0.0.1
 ```
 
-The local TLS router owns 18443 and sends onboarding requests to 18444. The cluster, PVC, Secret and database are
+This forward/router is only the temporary bridge pending named-tunnel cutover. The named connector
+will route directly to Services with no host forward or router. The local TLS router owns 18443
+and sends onboarding requests to 18444. The cluster, PVC, Secret and database are
 left running for administrator authorization. Do not delete the cluster/PVC or reset the database:
 they now hold the qualification generation and will hold real App credentials after authorization.
 Only delete them after explicit cleanup approval and provider-side App removal.

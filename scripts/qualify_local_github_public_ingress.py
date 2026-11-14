@@ -15,6 +15,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import jwt
 import psycopg
@@ -32,6 +33,21 @@ from scripts.qualify_local_github_managed_roles import ROOT, kubectl, ready_pod,
 RAW = "fyralis.v1.raw.github"
 CONTROL = "fyralis.v1.control.github"
 MARKER = "FYRALIS-G2-LIVE-20261114-A7D3"
+
+
+def validate_public_origin(origin: str) -> None:
+    hostname = urlsplit(origin).hostname or ""
+    if (
+        origin != f"https://{hostname}"
+        or len(hostname) > 253
+        or "." not in hostname
+        or not re.fullmatch(r"[a-z][a-z0-9-]*", hostname.rsplit(".", 1)[-1])
+        or any(
+            not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?", p)
+            for p in hostname.split(".")
+        )
+    ):
+        raise ValueError("provide an exact public HTTPS origin without credentials, port or path")
 
 
 def provider(origin: str) -> dict[str, Any]:
@@ -160,7 +176,7 @@ def main() -> None:
     parser.add_argument("--origin", required=True)
     parser.add_argument("--provider-stage", action="store_true")
     args = parser.parse_args()
-    assert re.fullmatch(r"https://[a-z0-9-]+\.trycloudflare\.com", args.origin)
+    validate_public_origin(args.origin)
     if args.provider_stage:
         print(json.dumps(provider(args.origin)))
         return

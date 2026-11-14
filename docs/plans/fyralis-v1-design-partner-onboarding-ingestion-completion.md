@@ -31,7 +31,13 @@ provider polling and one S3/Kafka-to-canonical lineage pass after replacement. P
 restored at `https://richard-lib-nursing-rack.trycloudflare.com`; real provider-native redelivery
 records 204 and exact custody/control plus fresh marker lineage into canonical Evidence through
 managed roles. Counts/checkpoints/fences remain stable. This temporary tunnel does not qualify an
-owned stable hostname or managed production ingress. Production release/Helm,
+owned stable hostname or managed production ingress.
+Named-ingress local preparation now passes: managed onboarding Service/Deployment, pinned token-file
+connector manifest, actual cloudflared rule selection and native Service recovery across pod deletion.
+The working temporary route is requalified with real provider delivery after that migration. Public
+named activation is blocked on an owned domain and Cloudflare zone/access; the user currently has
+no domain. Named DNS/connection/token/restart/rotation proof and temporary-bridge retirement remain
+the cutover gate in `deploy/local/github/STABLE_INGRESS.md`. Production release/Helm,
 HA/identity/retention/backups and progress/stall monitoring remain unqualified; a selected target and
 partner SLO are separate external inputs. These local results do not close
 Phase 6 or overall Phase 4. Existing empty-array DLQ classification needs internal review.

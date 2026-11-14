@@ -1,5 +1,27 @@
 # Decision record
 
+## DEC-20261114-NAMED-INGRESS — Keep a named tunnel identity and route directly to Services
+
+- Status: local core accepted/qualified; public activation blocked on owned domain and Cloudflare access
+
+Use one remotely managed named tunnel for `connect.<owned-domain>`, with two Kubernetes-owned
+connector replicas sharing its token. Keep DNS pointed at that tunnel UUID across process/pod
+restarts. Mount a runtime token file and public origin CA; do not give connectors setup API authority,
+GitHub keys or Kubernetes API tokens. Route exact webhook traffic to its Service and remaining
+same-host paths to the onboarding TLS Service, verifying the existing CA/localhost SNI and rejecting
+unrelated hostnames. Manage onboarding with a Deployment too, preserving its single writer/PVC.
+
+Do not create fictitious account/credential/domain fixtures or start a dummy public connector to
+claim production proof. Prepare the manifest/config, verify the actual client parser and native
+Service/pipeline behavior locally, and label edge/DNS/token/restart proof externally blocked until
+access exists. Account/zone/tunnel IDs can be derived from scoped setup access; only owned domain
+and protected credentials are irreducible. No purchase/account subscription is inferred.
+
+Preserve the working temporary bridge until named connection, provider delivery and connector
+restart proof pass. Owner: source-ingestion integration/root; at that gate stop host tunnel/router/
+forward and remove the webhook NodePort in the same cutover. Preserve receipts/migrations. Do not
+build URL-rotation automation or retain two accidental ingress architectures indefinitely.
+
 ## DEC-20261114-PUBLIC-INGRESS-REPAIR — Repair the current App destination without new consent
 
 - Status: accepted for authorized local qualification; stable production ingress remains open

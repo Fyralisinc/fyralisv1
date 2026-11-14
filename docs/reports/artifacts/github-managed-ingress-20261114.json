@@ -1,0 +1,337 @@
+{
+  "date": "2026-11-14",
+  "private_local_run": "/home/sarthak/.local/share/fyralis-qualification/managed-ingress-1a41b3899728",
+  "local_proof": {
+    "scope": "local_named_tunnel_config_and_actual_managed_services",
+    "cloudflared_image": "cloudflare/cloudflared@sha256:b94b96edf2c9c4360f8879c8580cfaa99077f19c849ec595ca2f711b27d4f344",
+    "reserved_test_hostname": "connect.fyralis.invalid",
+    "cloudflared_offline_validation": true,
+    "rule_selection_cases": 5,
+    "service_urls_unchanged": true,
+    "before": {
+      "health_status": 200,
+      "login_status": 200,
+      "unauthenticated_sources_status": 401,
+      "untrusted_ca_rejected": true,
+      "signed_webhook_status": 204,
+      "bad_signature_status": 503,
+      "local_signed_delivery_guid": "dc672908-cd1d-4778-b9ae-7d898a33d911",
+      "rejected_delivery_guid": "31427df3-b5fe-4c68-ae45-cb4dba077239"
+    },
+    "after": {
+      "health_status": 200,
+      "login_status": 200,
+      "unauthenticated_sources_status": 401,
+      "untrusted_ca_rejected": true,
+      "signed_webhook_status": 204,
+      "bad_signature_status": 503,
+      "local_signed_delivery_guid": "ca017c34-844b-4cb7-bae6-d7946a4c3c5d",
+      "rejected_delivery_guid": "36da69b2-d991-451d-8ffa-613251173943"
+    },
+    "pod_replacements": {
+      "onboarding": {
+        "new_pod_uid": "90bd0701-eab9-4fd7-83e4-59cb7521e187",
+        "seconds_to_ready": 12.899
+      },
+      "webhook": {
+        "new_pod_uid": "bd50c1cf-4d8f-4e2f-bda7-becc4e92744c",
+        "seconds_to_ready": 19.355
+      }
+    },
+    "completed_controls": {
+      "ca017c34-844b-4cb7-bae6-d7946a4c3c5d": {
+        "partition": 1,
+        "offset": 6
+      },
+      "dc672908-cd1d-4778-b9ae-7d898a33d911": {
+        "partition": 2,
+        "offset": 4
+      }
+    },
+    "baseline": {
+      "states": [
+        [
+          1,
+          "disconnected"
+        ],
+        [
+          2,
+          "healthy"
+        ]
+      ],
+      "backfill": [
+        [
+          1,
+          "repository/1353755231/closed_work_items/none",
+          "2026-11-07 07:02:13.030939+00:00",
+          "2026-11-14 07:02:13.030939+00:00",
+          null,
+          1,
+          true
+        ],
+        [
+          2,
+          "repository/1353755231/closed_work_items/none",
+          "2026-11-07 07:42:19.034922+00:00",
+          "2026-11-14 07:42:19.034922+00:00",
+          null,
+          1,
+          true
+        ]
+      ],
+      "predecessor_captures": 123,
+      "canonical": {
+        "items": 45,
+        "appends": 45
+      },
+      "normalized_receipts": 2569,
+      "controls": 11,
+      "quarantined": 1
+    },
+    "final": {
+      "states": [
+        [
+          1,
+          "disconnected"
+        ],
+        [
+          2,
+          "healthy"
+        ]
+      ],
+      "backfill": [
+        [
+          1,
+          "repository/1353755231/closed_work_items/none",
+          "2026-11-07 07:02:13.030939+00:00",
+          "2026-11-14 07:02:13.030939+00:00",
+          null,
+          1,
+          true
+        ],
+        [
+          2,
+          "repository/1353755231/closed_work_items/none",
+          "2026-11-07 07:42:19.034922+00:00",
+          "2026-11-14 07:42:19.034922+00:00",
+          null,
+          1,
+          true
+        ]
+      ],
+      "predecessor_captures": 123,
+      "canonical": {
+        "items": 45,
+        "appends": 45
+      },
+      "normalized_receipts": 2623,
+      "controls": 13,
+      "quarantined": 1
+    },
+    "named_tunnel_live": false,
+    "cloudflare_account_or_domain_available": false,
+    "think_enabled": false
+  },
+  "temporary_route_real_provider_proof": {
+    "scope": "real_provider_redelivery_through_managed_local_roles",
+    "origin": "https://richard-lib-nursing-rack.trycloudflare.com",
+    "provider": {
+      "app_id": 5755693,
+      "app_slug": "fyralis-local-qualification-3",
+      "app_html_url": "https://github.com/apps/fyralis-local-qualification-3",
+      "app_homepage": "https://indie-responsibilities-bowling-marina.trycloudflare.com",
+      "previous_webhook_url": "https://richard-lib-nursing-rack.trycloudflare.com/webhooks/github",
+      "webhook_url": "https://richard-lib-nursing-rack.trycloudflare.com/webhooks/github",
+      "webhook_ssl_verification": "0",
+      "content_type": "json",
+      "redelivery_request_status": 202,
+      "provider_delivery": {
+        "id": 3853987028947435520,
+        "guid": "23177e00-e000-11f1-8a68-9c1c951828ef",
+        "delivered_at": "2026-11-14T10:36:01.178Z",
+        "redelivery": true,
+        "event": "issues",
+        "action": "edited",
+        "status_code": 204,
+        "url": "https://richard-lib-nursing-rack.trycloudflare.com/webhooks/github"
+      },
+      "provider_signature_header_present": true,
+      "generation": 2,
+      "installation_id": 181840899,
+      "repository_ids": [
+        1353755231
+      ],
+      "permissions": {
+        "contents": "read",
+        "issues": "read",
+        "metadata": "read",
+        "pull_requests": "read"
+      },
+      "events": [
+        "issues",
+        "issue_comment",
+        "pull_request",
+        "pull_request_review",
+        "pull_request_review_comment",
+        "push",
+        "repository"
+      ]
+    },
+    "native_webhook_custody": {
+      "raw_partition": 0,
+      "raw_offset": 327,
+      "s3_digest_verified": true,
+      "capture_id": "85ec60dc4e3a14fdef5e59bc77d4b9e5"
+    },
+    "control_partition": 2,
+    "control_offset": 5,
+    "control_outcome": "CONTROL_COMPLETE",
+    "fresh_marker_lineage_digests_verified": true,
+    "canonical_outcome": "EVIDENCE_STORED_PENDING_GROUNDING",
+    "baseline": {
+      "states": [
+        [
+          1,
+          "disconnected"
+        ],
+        [
+          2,
+          "healthy"
+        ]
+      ],
+      "backfill": [
+        [
+          1,
+          "repository/1353755231/closed_work_items/none",
+          "2026-11-07 07:02:13.030939+00:00",
+          "2026-11-14 07:02:13.030939+00:00",
+          null,
+          1,
+          true
+        ],
+        [
+          2,
+          "repository/1353755231/closed_work_items/none",
+          "2026-11-07 07:42:19.034922+00:00",
+          "2026-11-14 07:42:19.034922+00:00",
+          null,
+          1,
+          true
+        ]
+      ],
+      "predecessor_captures": 123,
+      "canonical": {
+        "items": 45,
+        "appends": 45
+      },
+      "normalized_receipts": 2678,
+      "controls": 13,
+      "quarantined": 1
+    },
+    "final": {
+      "states": [
+        [
+          1,
+          "disconnected"
+        ],
+        [
+          2,
+          "healthy"
+        ]
+      ],
+      "backfill": [
+        [
+          1,
+          "repository/1353755231/closed_work_items/none",
+          "2026-11-07 07:02:13.030939+00:00",
+          "2026-11-14 07:02:13.030939+00:00",
+          null,
+          1,
+          true
+        ],
+        [
+          2,
+          "repository/1353755231/closed_work_items/none",
+          "2026-11-07 07:42:19.034922+00:00",
+          "2026-11-14 07:42:19.034922+00:00",
+          null,
+          1,
+          true
+        ]
+      ],
+      "predecessor_captures": 123,
+      "canonical": {
+        "items": 45,
+        "appends": 45
+      },
+      "normalized_receipts": 2732,
+      "controls": 14,
+      "quarantined": 1
+    },
+    "think_enabled": false,
+    "production_stable_ingress_qualified": false
+  },
+  "backup_reader_smoke": {
+    "deployment_backup_paths_readable": true,
+    "paths_checked": 4
+  },
+  "final_source_state": {
+    "states": [
+      [
+        1,
+        "disconnected"
+      ],
+      [
+        2,
+        "healthy"
+      ]
+    ],
+    "backfill": [
+      [
+        1,
+        "repository/1353755231/closed_work_items/none",
+        "2026-11-07 07:02:13.030939+00:00",
+        "2026-11-14 07:02:13.030939+00:00",
+        null,
+        1,
+        true
+      ],
+      [
+        2,
+        "repository/1353755231/closed_work_items/none",
+        "2026-11-07 07:42:19.034922+00:00",
+        "2026-11-14 07:42:19.034922+00:00",
+        null,
+        1,
+        true
+      ]
+    ],
+    "predecessor_captures": 123,
+    "canonical": {
+      "items": 45,
+      "appends": 45
+    },
+    "normalized_receipts": 2732,
+    "controls": 14,
+    "quarantined": 1
+  },
+  "managed_onboarding_service": "https://github-onboarding.fyralis-github.svc.cluster.local:8443",
+  "managed_webhook_service": "http://github-webhook.fyralis-github.svc.cluster.local:8788",
+  "temporary_public_route_still_healthy": true,
+  "bare_onboarding_pod_removed": true,
+  "named_connector_manifest_server_dry_run_passed": true,
+  "named_connector_applied": false,
+  "external_blockers": [
+    "user has no registered domain",
+    "no Cloudflare account/active-zone access or credentials supplied",
+    "named tunnel ID, stable DNS record, and runtime connector token unavailable"
+  ],
+  "unqualified": [
+    "actual named-tunnel connection and credential projection",
+    "public fixed-hostname provider delivery",
+    "connector pod restart/token rotation/failover on fixed hostname",
+    "production node/zone HA, routing supervision and SLO qualification"
+  ],
+  "temporary_bridge_cleanup_owner": "source-ingestion integration/root",
+  "temporary_bridge_cleanup_gate": "Named tunnel healthy on owned hostname; fixed-hostname provider delivery and connector restart proof pass; retire host quick tunnel/router/forward and webhook NodePort"
+}

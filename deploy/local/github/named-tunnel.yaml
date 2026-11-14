@@ -1,0 +1,92 @@
+# Apply only after the named tunnel, hostname route and tunnel-token Secret exist.
+# No placeholder token is created by this manifest. Cloudflare account/domain setup is external.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: github-cloudflared
+  namespace: fyralis-github
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: github-cloudflared
+  template:
+    metadata:
+      labels:
+        app: github-cloudflared
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+      containers:
+        - name: cloudflared
+          # Official 2026.11.0 image, resolved and inspected locally.
+          image: cloudflare/cloudflared@sha256:b94b96edf2c9c4360f8879c8580cfaa99077f19c849ec595ca2f711b27d4f344
+          args:
+            - tunnel
+            - --no-autoupdate
+            - --metrics
+            - 0.0.0.0:2000
+            - --protocol
+            - http2
+            - --grace-period
+            - 30s
+            - run
+            - --token-file
+            - /etc/cloudflared/tunnel/token
+          ports:
+            - name: metrics
+              containerPort: 2000
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: metrics
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /metrics
+              port: metrics
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          volumeMounts:
+            - name: tunnel-token
+              mountPath: /etc/cloudflared/tunnel
+              readOnly: true
+            - name: origin-ca
+              mountPath: /etc/cloudflared/origin-ca
+              readOnly: true
+      volumes:
+        - name: tunnel-token
+          secret:
+            secretName: cloudflare-tunnel
+            defaultMode: 0440
+            items:
+              - key: token
+                path: token
+        - name: origin-ca
+          secret:
+            secretName: local-tls
+            items:
+              - key: tls.crt
+                path: tls.crt

@@ -1,5 +1,19 @@
 # Engineering learnings
 
+## LRN-20261114-INGRESS-PROOF-LAYERS — A Service and valid config are not a stable public hostname
+
+A stable origin Service removes pod-IP coupling; a named tunnel plus owned DNS removes hostname
+churn. Test those separately. Use the real cloudflared parser/rule matcher offline, then probe actual
+TLS/signature/auth and durable pipeline paths across backend replacement. Neither proves edge
+credentials, public DNS or connector failover without a real named tunnel. Keep temporary-route
+provider delivery as a distinct receipt and an explicitly owned cutover bridge.
+
+Changing Pod → Deployment affects operational consumers too: backup exec targets and forwards
+must select the Deployment/Service, while immutable data and prior receipts stay intact. A Service
+port-forward still pins a selected pod for that client session; the named connector should reach
+Services directly rather than depending on a host forward. Retire that temporary bridge only after
+fixed-hostname provider/restart proof, not merely after a configuration dry-run.
+
 ## LRN-20261114-PUBLIC-DESTINATION — Verify provider configuration and work lineage after URL repair
 
 A temporary tunnel hostname dies with its process. Local signed replay and healthy Kubernetes pods

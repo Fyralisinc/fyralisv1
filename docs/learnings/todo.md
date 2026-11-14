@@ -2,6 +2,19 @@
 
 ## 2026-11-14 — Finish GitHub live-update and recovery qualification
 
+Completed stable-ingress local preparation: managed onboarding Deployment/Service, exact remote
+route renderer and pinned token-file named-connector manifest. Actual cloudflared rule checks and
+native TLS/auth/signature/pipeline proof pass across onboarding/webhook pod replacement. The
+existing temporary public route also passes renewed real provider delivery into canonical Evidence.
+Public activation remains externally blocked: user has no domain or Cloudflare-managed zone, and
+no account/token access is supplied. Register a domain, activate its zone and provide scoped setup
+access or a named-tunnel token via protected storage; use `connect.<domain>`. See STABLE_INGRESS.md.
+Named DNS/token projection/connection, connector restart/rotation/failover and fixed-hostname
+provider proof are unqualified. Owner source-ingestion integration/root removes the host bridge
+and webhook NodePort once named connection + provider delivery + restart gates pass. No connector
+with a dummy token was applied. Earlier production release/identity/HA/storage/monitoring/SLO work
+remains separate; local completion is not the overall onboarding exit.
+
 Completed temporary public-ingress recovery: new tunnel origin is
 `https://richard-lib-nursing-rack.trycloudflare.com`; the current App webhook URL is updated/read back.
 Real provider-native redelivery records 204 through managed roles, exact custody/control completion
