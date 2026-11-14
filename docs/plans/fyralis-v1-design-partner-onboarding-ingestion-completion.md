@@ -6,11 +6,13 @@ Baseline: `eff069427c1a2ea0889b2bec4d23ef9c655c6159`
 Branch: `codex/design-partner-ingestion-v1`
 
 Current position: Phase 4 is active. All 15 onboarding families have a production-composed setup
-surface; activated polling, raw normalization and canonical document projection are now composed
-for the available mature sources. The matrix audit found that AWS, Figma, HiBob and Ashby still
-stop at protected enabled artifacts and provider-free canonical seams: their exact generations are
-not yet owned by the production poll and normalization roles. This is internal Phase 4 work, not an
-external-account block. Google Drive carries a reviewed provider-derived user/group
+surface; AWS, Figma, HiBob and Ashby now join the mature sources in exact-generation polling, raw
+normalization and canonical delivery. Figma owns selected-root Webhooks V2 creation, activation and
+disconnect cleanup; Ashby and HiBob have signed custody-before-wake ingress; AWS uses generated
+cross-account role setup and provider-derived enabled regions. HiBob now derives its bounded
+active/inactive workforce and supported fields rather than asking for typed provider IDs. Remaining
+Phase 4 work is source-specific lifecycle/reconnect behavior, not missing production composition.
+Google Drive carries a reviewed provider-derived user/group
 permission policy into activation and restartable initial file hydration is production-composed.
 My Drive, visible Shared Drive roots and Directory-backed Drive permission IDs are now reviewed in-
 product. The active owner revalidates that authority before content after restart and periodically,
@@ -48,11 +50,12 @@ The content-free source ledger is
   company-admin authorization through real live update and canonical pre-Think delivery.
 - Exact-generation production poll composition now exists for Jira, Slack, Notion, Miro, GitHub,
   Telegram, Fireflies, Grafana and the independently reviewed Gmail, Calendar and Drive services.
-- AWS, Figma, HiBob and Ashby have enabled-artifact and provider-free canonical contracts but still
-  require durable production acquisition and raw-normalizer composition. Discord and Signal retain
-  separate supported-provider decisions plus activation gaps. None may be shown as externally
-  blocked until its remaining internal work is either completed or deliberately removed from the
-  available catalog.
+- AWS, Figma, HiBob and Ashby have durable production acquisition and raw-normalizer composition.
+  Their remaining internal gaps are exact lifecycle/reconnect cases described in the repository
+  TODO, while real tenant and deployed-transport proof remains external qualification. Discord and
+  Signal retain separate supported-provider decisions plus activation gaps. None may be shown as
+  externally blocked until its remaining internal work is completed or deliberately removed from
+  the available catalog.
 
 ## Required phases and gates
 

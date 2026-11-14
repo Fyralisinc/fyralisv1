@@ -287,6 +287,7 @@ class HiBobSourceOnboardingRuntimeConfigV1(_GovernedMachineRuntimeConfigV1):
     source_key: Literal["hibob"] = "hibob"
     native_credential_reference: _NativeSecretReference
     run_id: Annotated[str, Field(pattern=r"^[a-z0-9_-]{1,80}$")]
+    operator_id: _Identifier
     webhook_secret_namespace: str
     webhook_secret_name: str
     webhook_secret_key: str = "webhook-signing-secret"
@@ -440,7 +441,10 @@ _SOURCE_PRESENTATION = {
     "hibob": (
         "HiBob",
         "Service-user token",
-        "Create a dedicated HiBob API service user and copy its token.",
+        "Create a dedicated API service user and permission group. Grant View only on the "
+        "employee fields Fyralis may ingest, and set Access data for to the intended active and "
+        "inactive company audience. Fyralis derives employee IDs and selectable scalar fields "
+        "through Bob; provide only the company ID, service-user ID and token.",
         "https://apidocs.hibob.com/docs/api-service-users",
         HIBOB_ONBOARDING_FIELDS_V1,
     ),
@@ -779,11 +783,19 @@ def compose_machine_source_onboarding_runtime_v1(
             "installation when boards require different employee audiences."
             if isinstance(config, MiroSourceOnboardingRuntimeConfigV1)
             else (
-                "Select at least one resource type and between one and eight enabled regions. "
-                "Fyralis discovers enabled regions through the reviewed role. The inventory "
-                "contains tagged or previously tagged resources only."
-                if isinstance(config, AwsSourceOnboardingRuntimeConfigV1)
-                else None
+                "Bob silently omits employees and fields outside the service user's audience and "
+                "field permissions. Select the exact discovered active/inactive workforce plus "
+                "root.id, and at most 16 discovered scalar fields. Company-wide coverage is valid "
+                "only when the dedicated permission group's Access data for audience includes the "
+                "intended active and inactive workforce."
+                if isinstance(config, HiBobSourceOnboardingRuntimeConfigV1)
+                else (
+                    "Select at least one resource type and between one and eight enabled regions. "
+                    "Fyralis discovers enabled regions through the reviewed role. The inventory "
+                    "contains tagged or previously tagged resources only."
+                    if isinstance(config, AwsSourceOnboardingRuntimeConfigV1)
+                    else None
+                )
             )
         ),
         auxiliary_credential_label=(
@@ -1049,6 +1061,7 @@ def _operations(
                 reader=raw.reader,
                 broker=raw.broker,
                 run_id=config.run_id,
+                operator_id=config.operator_id,
                 load_disabled=lambda: artifacts.load_disabled(HiBobInstallationV1),
             ),
             HiBobInstallationV1,

@@ -1,5 +1,37 @@
 # Implementation journey
 
+## 2026-11-14 — Derive HiBob company scope from the service-user audience
+
+HiBob onboarding no longer asks an administrator to transcribe employee IDs, field paths or an
+attestation string. The customer-owned integration remains a dedicated Bob API service user because
+Bob's OAuth flow is reserved for approved Marketplace partners. Fyralis now asks only for the
+irreducible company ID, service-user ID and token, records the authenticated Fyralis operator as the
+company-binding attestation, and requires an explicit confirmation that the service user's dedicated
+permission-group audience covers the intended active and inactive workforce.
+
+The disabled verification step reads field metadata and performs Bob's recommended lightweight
+People search for only `root.id` with inactive employees included. Strict bounded discovery rejects
+empty, duplicate, malformed, unexpectedly shaped or over-1,000-person inventories. The review page
+represents the exact discovered workforce as one explicit company scope and separately offers only
+the scalar field types supported by the existing canonical profile, requiring `root.id` and at most
+16 fields. The protected disabled artifact still freezes every exact employee and field ID for
+canary, activation, restart and runtime authority checks.
+
+Focused connector, onboarding, runtime-configuration, polling, webhook and raw-normalizer tests
+pass, along with Ruff, strict mypy and diff checks. Bob can silently omit employees or fields outside
+the service user's permissions, so API success is not proof of company-wide completeness; the page
+states that limitation and the administrator confirmation remains mandatory. No live HiBob tenant
+was available. New-hire discovery, employee removal/tombstones and other lifecycle events,
+successor-generation reconnect and target-deployment recovery remain internal or external gates as
+recorded in the TODO.
+
+Lifecycle accounting: added bounded People/metadata discovery and the authenticated operator ID in
+HiBob runtime configuration; modified only the HiBob onboarding adapter, source copy, exports and
+focused composition fixtures; superseded and removed the employee-ID, field-path and free-form
+attestation inputs; and preserved the existing protected authority schema, historical migrations,
+raw custody, polling, webhook, normalization and canonical writers. No migration, compatibility
+path, second acquisition owner or second canonical writer was added.
+
 ## 2026-11-14 — Fence and remove Figma provider subscriptions on disconnect
 
 The connected Figma page now exposes an administrator-authenticated, CSRF- and generation-bound

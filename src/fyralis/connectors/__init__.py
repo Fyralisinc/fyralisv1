@@ -453,6 +453,12 @@ from fyralis.connectors.hibob import (
     normalize_people,
     trusted_hibob_authority_v1,
 )
+from fyralis.connectors.hibob import (
+    discover_employee_ids as discover_hibob_employee_ids,
+)
+from fyralis.connectors.hibob import (
+    discover_fields as discover_hibob_fields,
+)
 from fyralis.connectors.hibob.native import (
     authority_digest as hibob_authority_digest,
 )
@@ -1228,6 +1234,8 @@ __all__ = [
     "deserialize_raw_capture_message_v3",
     "discover_figma_folders_v1",
     "discover_github_repositories_v1",
+    "discover_hibob_employee_ids",
+    "discover_hibob_fields",
     "finalize_telegram_installation_v1",
     "fireflies_acquisition_installation_v1",
     "fireflies_authority_digest_v1",

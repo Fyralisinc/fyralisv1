@@ -222,6 +222,7 @@ def test_enabled_role_registers_figma_with_shared_raw_reader_binding(
                         "required_compartments": ["hr-private"],
                         "native_credential_reference": "secret-ref:hibob/token",
                         "run_id": "production",
+                        "operator_id": "operator-1",
                         "webhook_secret_namespace": "fyralis",
                         "webhook_secret_name": "hibob-webhook",
                         "webhook_secret_mount_root": str(tmp_path / "hibob-webhook"),

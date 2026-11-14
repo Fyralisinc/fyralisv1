@@ -45,9 +45,12 @@ events, and only then wakes the same API reconciliation resource. The webhook ra
 to an audit control, never directly to employee content. Onboarding stores Bob's generated signing
 secret separately and contains the callback, event-selection and official-documentation steps.
 Real-PostgreSQL and production-composition tests prove restart, drift fencing, duplicate custody,
-ping-before-secret setup and signed custody-before-wake. HiBob remains open for provider-derived
-company inventory/minimum-input onboarding, deletion/lifecycle/revocation semantics, successor
-reconnect and unavailable live-tenant/deployed transport qualification.
+ping-before-secret setup and signed custody-before-wake. Onboarding now derives the exact bounded
+active/inactive employee inventory and supported scalar fields from Bob, groups the workforce into
+one explicit company scope, and requests only the irreducible company ID, service-user ID and token.
+HiBob remains open for newly added and removed employee reconciliation, deletion/lifecycle/access-
+revocation semantics, successor reconnect and unavailable live-tenant/deployed transport
+qualification.
 
 AWS's selected tagged-resource owner is now internally composed. One durable resource carries the
 bounded region/page checkpoint and obtains only a 15-minute session by assuming the exact reviewed
@@ -72,8 +75,8 @@ supported signed wakeup path; compose the trusted raw normalizer and canonical r
 restart, duplicate delivery, expired/revoked credential fencing and artifact drift. AWS must assume
 only the reviewed cross-account role without bootstrap-key persistence. Figma's webhook path is now
 a custody-backed wakeup over the proved polling/reconciliation owner; its remaining internal gate is
-successor-generation reconnect. HiBob must retain the metadata-
-first selected-employee boundary while closing company inventory and employee lifecycle semantics.
+successor-generation reconnect. HiBob must retain the metadata-first selected-employee boundary
+while closing ongoing workforce discovery and employee lifecycle semantics.
 Ashby's remaining webhook path must treat signed bodies as wakeups and
 reconcile jobs through the proved API owner. Only after this internal gate closes may missing
 accounts be the sole blocker.

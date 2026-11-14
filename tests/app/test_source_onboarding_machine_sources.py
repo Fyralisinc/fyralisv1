@@ -30,6 +30,7 @@ from fyralis.connectors import (
     FigmaFolderDiscoveryV1,
     GrafanaApiProfileV1,
     GrafanaServerIdentityV1,
+    HiBobSelectedFieldV1,
 )
 
 REFERENCE = SourceSecretReferenceV1(secret_id="secret://kubernetes/test/source/credential")
@@ -211,10 +212,22 @@ def test_hibob_operation_verifies_metadata_and_custodies_selected_people(monkeyp
         def people(self, _authority, _ids) -> bytes:  # type: ignore[no-untyped-def]
             return b"people"
 
+        def people_inventory(self, _authority) -> bytes:  # type: ignore[no-untyped-def]
+            return b"inventory"
+
     monkeypatch.setattr(source_onboarding_hibob, "HiBobReadOnlyClientV1", Client)
-    monkeypatch.setattr(source_onboarding_hibob, "verify_metadata", lambda *_args: None)
     monkeypatch.setattr(
-        source_onboarding_hibob, "normalize_people", lambda *_args: (SimpleNamespace(),)
+        source_onboarding_hibob,
+        "discover_hibob_employee_ids",
+        lambda _raw: ("1001", "1002"),
+    )
+    monkeypatch.setattr(
+        source_onboarding_hibob,
+        "discover_hibob_fields",
+        lambda _raw: (
+            HiBobSelectedFieldV1(id="root.id", category_id="root", type="text"),
+            HiBobSelectedFieldV1(id="work.department", category_id="work", type="list"),
+        ),
     )
 
     def capture(_authority, checkpoint, **_kwargs):  # type: ignore[no-untyped-def]
@@ -238,20 +251,45 @@ def test_hibob_operation_verifies_metadata_and_custodies_selected_people(monkeyp
         reader=cast(Any, object()),
         broker=cast(Any, object()),
         run_id="canary",
+        operator_id="operator-1",
     )
     values = {
         "company_id": "7",
-        "company_binding_attestation": "attestation:ticket/HIBOB-1",
         "service_user_id": "service-user",
-        "employee_ids": "1001",
-        "selected_fields": "root.id|root|text",
+        "company_audience_confirmed": "yes",
     }
     result = operations.verify(REFERENCE, values)
-    scopes = tuple(item.scope_id for item in result.scopes)
+    assert tuple(item.scope_id for item in result.scopes) == (
+        "employees:all-discovered",
+        "field:root.id",
+        "field:work.department",
+    )
+    scopes = ("employees:all-discovered", "field:root.id")
     operations.bind_scope(REFERENCE, result.authority_reference, scopes, values)
     assert operations.run_canary(REFERENCE, result.authority_reference, scopes, 10) == 1
-    operations.activate(REFERENCE, result.authority_reference, scopes)
+    recovered = HiBobMachineCredentialOperationsV1(
+        tenant_id="tenant-test",
+        source_instance_id="hibob:test",
+        connector_installation_id="hibob-install",
+        installation_generation=1,
+        native_credential_reference="secret-ref:hibob/token",
+        required_compartments=frozenset({"company"}),
+        resolve_secret=lambda _reference: SecretStr("token"),
+        write_disabled=disabled.append,
+        write_enabled=enabled.append,
+        objects=cast(Any, object()),
+        reader=cast(Any, object()),
+        broker=cast(Any, object()),
+        run_id="canary",
+        operator_id="operator-1",
+        load_disabled=lambda: disabled[0],
+    )
+    recovered.recover(REFERENCE, values, result.authority_reference, scopes, 1)
+    recovered.activate(REFERENCE, result.authority_reference, scopes)
     assert not disabled[0].enabled and enabled[0].enabled
+    assert disabled[0].company_binding_attestation == ("attestation:source-onboarding/operator-1")
+    assert disabled[0].selected_employee_ids == ("1001", "1002")
+    assert tuple(field.id for field in disabled[0].selected_fields) == ("root.id",)
 
 
 def test_figma_operation_verifies_exact_root_and_custodies_canary(monkeypatch) -> None:  # type: ignore[no-untyped-def]

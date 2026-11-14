@@ -350,6 +350,7 @@ def test_enabled_role_composes_bounded_providers_with_mounted_credentials(
                         "required_compartments": ["hr-private"],
                         "native_credential_reference": "secret-ref:hibob/token",
                         "run_id": "production",
+                        "operator_id": "operator-1",
                         "webhook_secret_namespace": "fyralis",
                         "webhook_secret_name": "hibob-webhook",
                         "webhook_secret_mount_root": str(tmp_path / "hibob-webhook"),

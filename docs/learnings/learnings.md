@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## LRN-20261114-SILENT-OMISSION-NEEDS-ADMIN-SCOPE — Discovery success can undercount authority
+
+Some provider inventory APIs return only what the credential may see and do not signal omitted
+resources or fields. A successful enumeration is therefore useful for deriving exact selectable IDs,
+but it cannot establish company-wide completeness. Preserve the returned identities as the runtime
+authority, explain the omission behavior in-product and require the company administrator to confirm
+the provider-side audience boundary. Keep live tenant comparison and lifecycle reconciliation as
+separate gates; neither a canary nor an attestation can invent records the provider withheld.
+
 ## LRN-20261108-REASSESS-INSIDE-THE-RUNNER — Binding discovery cannot persist a source fence
 
 Activation binding discovery is retried as an operational read and its failures do not belong to a

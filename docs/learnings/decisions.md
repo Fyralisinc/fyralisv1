@@ -21107,6 +21107,25 @@ the exact bytes, custody before acknowledgment/wake, reload authority after cust
 the provider-generated signing secret separately from the API token. Deletion and other lifecycle
 events remain rejected until a reviewed tombstone/access-revocation contract exists.
 
+## DEC-20261114-HIBOB-PROVIDER-DERIVED-SCOPE — Bind the reviewed service-user audience, not typed IDs
+
+- Status: accepted; provider-free onboarding and production-composition proof passes
+
+Keep HiBob customer-owned in the BYOC deployment: customer-built integrations use a dedicated API
+service user, while Bob OAuth requires approved Marketplace-partner distribution. Company ID,
+service-user ID and token are the irreducible customer inputs because the documented service-user
+API has no who-am-I/company endpoint. Derive supported field metadata and the exact active/inactive
+employee inventory through Bob instead of asking the administrator to transcribe provider IDs.
+
+Discover employees with one lightweight `POST /v1/people/search` requesting only `root.id` and
+`showInactive=true`. Present that exact bounded inventory as one explicit workforce scope and present
+supported scalar fields separately; persist every selected employee and field ID in the protected
+authority. Require an authenticated operator confirmation that the dedicated permission group's
+`Access data for` audience covers the intended workforce, because Bob silently omits inaccessible
+employees and fields and an API success cannot prove company-wide completeness. This confirmation
+does not replace live tenant qualification or authorize history, joins/leaves, deletion, revocation
+or any field outside the reviewed metadata and service-user permissions.
+
 ## DEC-20261108-AWS-CUSTODY-LEDGER — Seal pre-parse bytes before durable publish
 
 - Status: accepted; real-PostgreSQL restart proof passes

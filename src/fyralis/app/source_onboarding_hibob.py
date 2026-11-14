@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
-from typing import Literal, cast
 
 from pydantic import SecretStr
 
@@ -22,7 +21,8 @@ from fyralis.connectors import (
     RawBroker,
     RawObjectReader,
     RawObjectStore,
-    normalize_people,
+    discover_hibob_employee_ids,
+    discover_hibob_fields,
 )
 from fyralis.connectors import (
     capture_next_hibob as capture_next,
@@ -30,45 +30,22 @@ from fyralis.connectors import (
 from fyralis.connectors import (
     hibob_authority_digest as authority_digest,
 )
-from fyralis.connectors import (
-    verify_hibob_metadata as verify_metadata,
-)
 from fyralis.foundation import SourceInstanceId, TenantId
 
 ResolveSecret = Callable[[SourceSecretReferenceV1], SecretStr]
 WriteInstallation = Callable[[HiBobInstallationV1], None]
 LoadInstallation = Callable[[], HiBobInstallationV1]
+_ALL_DISCOVERED_EMPLOYEES_SCOPE = "employees:all-discovered"
 
 HIBOB_ONBOARDING_FIELDS_V1 = (
     MachineCredentialFieldV1("company_id", "HiBob company ID", "number"),
-    MachineCredentialFieldV1(
-        "company_binding_attestation",
-        "Administrator company attestation",
-        placeholder="attestation:change-ticket/HIBOB-1",
-    ),
     MachineCredentialFieldV1("service_user_id", "Service user ID"),
-    MachineCredentialFieldV1("employee_ids", "Employee IDs (comma-separated)"),
     MachineCredentialFieldV1(
-        "selected_fields",
-        "Fields (field|category|type, comma-separated)",
-        placeholder="root.id|root|text,root.displayName|root|text",
+        "company_audience_confirmed",
+        "I confirm this service user can view the intended active and inactive company audience",
+        input_type="checkbox",
     ),
 )
-
-
-def _ids(value: str) -> tuple[str, ...]:
-    return tuple(sorted({item.strip() for item in value.split(",") if item.strip()}))
-
-
-def _fields(value: str) -> tuple[HiBobSelectedFieldV1, ...]:
-    result: list[HiBobSelectedFieldV1] = []
-    for item in value.split(","):
-        parts = tuple(part.strip() for part in item.split("|"))
-        if len(parts) != 3:
-            raise ValueError("HiBob field selection must use field|category|type")
-        field_type = cast(Literal["text", "text-area", "list", "date", "number"], parts[2])
-        result.append(HiBobSelectedFieldV1(id=parts[0], category_id=parts[1], type=field_type))
-    return tuple(sorted(result, key=lambda field: field.id))
 
 
 class HiBobMachineCredentialOperationsV1:
@@ -91,6 +68,7 @@ class HiBobMachineCredentialOperationsV1:
         reader: RawObjectReader,
         broker: RawBroker,
         run_id: str,
+        operator_id: str,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         self._tenant_id = tenant_id
@@ -107,9 +85,10 @@ class HiBobMachineCredentialOperationsV1:
         self._reader = reader
         self._broker = broker
         self._run_id = run_id
+        self._operator_id = operator_id
         self._now = now
         self._installation: HiBobInstallationV1 | None = None
-        self._verified_count: int | None = None
+        self._available_fields: tuple[HiBobSelectedFieldV1, ...] = ()
         self._canary_complete = False
 
     def recover(
@@ -122,36 +101,45 @@ class HiBobMachineCredentialOperationsV1:
     ) -> None:
         if not scope_ids:
             return
-        installation = self._installation_from(values)
+        if self._load_disabled is None:
+            raise ValueError("HiBob reviewed disabled installation is unavailable")
+        installation = self._load_disabled()
         self._installation = installation
-        self._require_installation(authority_reference, scope_ids)
-        if self._load_disabled is None or self._load_disabled() != installation:
+        self._available_fields = installation.selected_fields
+        if self._selected(authority_reference, scope_ids) != installation:
             raise ValueError("HiBob reviewed disabled installation is unavailable")
         self._canary_complete = canary_item_count is not None
 
     def verify(
         self, reference: SourceSecretReferenceV1, values: Mapping[str, str]
     ) -> MachineCredentialProviderResultV1:
-        installation = self._installation_from(values)
+        installation = self._bootstrap(values)
         client = HiBobReadOnlyClientV1(installation, self._resolve_secret(reference))
-        verify_metadata(installation, client.metadata())
-        people = normalize_people(
-            installation,
-            client.people(installation, installation.selected_employee_ids),
-            installation.selected_employee_ids,
+        fields = discover_hibob_fields(client.metadata())
+        employee_ids = discover_hibob_employee_ids(client.people_inventory(installation))
+        root_id = next(field for field in fields if field.id == "root.id")
+        installation = installation.model_copy(
+            update={
+                "selected_employee_ids": employee_ids,
+                "selected_fields": (root_id,),
+            }
         )
         self._installation = installation
-        self._verified_count = len(people)
+        self._available_fields = fields
         scopes = tuple(
             sorted(
                 (
-                    *(
-                        MachineCredentialScopeV1(f"employee:{item}", f"Employee {item}")
-                        for item in installation.selected_employee_ids
+                    MachineCredentialScopeV1(
+                        _ALL_DISCOVERED_EMPLOYEES_SCOPE,
+                        (
+                            "All "
+                            f"{len(installation.selected_employee_ids)} discovered active and "
+                            "inactive employees"
+                        ),
                     ),
                     *(
                         MachineCredentialScopeV1(f"field:{item.id}", f"Field {item.id}")
-                        for item in installation.selected_fields
+                        for item in fields
                     ),
                 ),
                 key=lambda item: item.scope_id,
@@ -169,7 +157,10 @@ class HiBobMachineCredentialOperationsV1:
         scope_ids: tuple[str, ...],
         _values: Mapping[str, str],
     ) -> None:
-        self._write_disabled(self._require_installation(authority_reference, scope_ids))
+        selected = self._selected(authority_reference, scope_ids)
+        self._installation = selected
+        self._available_fields = selected.selected_fields
+        self._write_disabled(selected)
 
     def run_canary(
         self,
@@ -178,7 +169,7 @@ class HiBobMachineCredentialOperationsV1:
         scope_ids: tuple[str, ...],
         item_limit: int,
     ) -> int:
-        installation = self._require_installation(authority_reference, scope_ids)
+        installation = self._selected(authority_reference, scope_ids)
         client = HiBobReadOnlyClientV1(installation, self._resolve_secret(_reference))
         checkpoint = HiBobCheckpointV1(
             authority_digest=authority_digest(installation),
@@ -217,27 +208,29 @@ class HiBobMachineCredentialOperationsV1:
         authority_reference: str,
         scope_ids: tuple[str, ...],
     ) -> None:
-        installation = self._require_installation(authority_reference, scope_ids)
+        installation = self._selected(authority_reference, scope_ids)
         if not self._canary_complete:
             raise ValueError("HiBob activation requires its reviewed canary")
         self._write_enabled(installation.model_copy(update={"enabled": True}))
 
-    def _installation_from(self, values: Mapping[str, str]) -> HiBobInstallationV1:
+    def _bootstrap(self, values: Mapping[str, str]) -> HiBobInstallationV1:
+        if values["company_audience_confirmed"] != "yes":
+            raise ValueError("HiBob company audience authority must be confirmed")
         return HiBobInstallationV1(
             tenant_id=TenantId(self._tenant_id),
             source_instance_id=SourceInstanceId(self._source_instance_id),
             connector_installation_id=self._connector_installation_id,
             installation_generation=self._generation,
             company_id=int(values["company_id"]),
-            company_binding_attestation=values["company_binding_attestation"],
+            company_binding_attestation=f"attestation:source-onboarding/{self._operator_id}",
             service_user_id=values["service_user_id"],
             credential_reference=self._native_credential_reference,
-            selected_employee_ids=_ids(values["employee_ids"]),
-            selected_fields=_fields(values["selected_fields"]),
+            selected_employee_ids=("1",),
+            selected_fields=(HiBobSelectedFieldV1(id="root.id", category_id="root", type="text"),),
             required_compartments=self._required_compartments,
         )
 
-    def _require_installation(
+    def _selected(
         self, authority_reference: str, scope_ids: tuple[str, ...]
     ) -> HiBobInstallationV1:
         installation = self._installation
@@ -246,15 +239,34 @@ class HiBobMachineCredentialOperationsV1:
         expected_authority = (
             f"company:{installation.company_id}:service-user:{installation.service_user_id}"
         )
-        expected_scopes = tuple(
-            sorted(
-                [f"employee:{item}" for item in installation.selected_employee_ids]
-                + [f"field:{item.id}" for item in installation.selected_fields]
-            )
-        )
-        if authority_reference != expected_authority or scope_ids != expected_scopes:
+        available_scope_ids = {
+            _ALL_DISCOVERED_EMPLOYEES_SCOPE,
+            *(f"field:{item.id}" for item in self._available_fields),
+        }
+        if (
+            authority_reference != expected_authority
+            or not scope_ids
+            or not set(scope_ids) <= available_scope_ids
+        ):
             raise ValueError("HiBob authority or scope changed after verification")
-        return installation
+        employees = (
+            installation.selected_employee_ids
+            if _ALL_DISCOVERED_EMPLOYEES_SCOPE in scope_ids
+            else ()
+        )
+        fields = tuple(
+            item for item in self._available_fields if f"field:{item.id}" in scope_ids
+        )
+        if (
+            not employees
+            or not fields
+            or len(fields) > 16
+            or "root.id" not in {field.id for field in fields}
+        ):
+            raise ValueError("HiBob selection requires employees, root.id and at most 16 fields")
+        return installation.model_copy(
+            update={"selected_employee_ids": employees, "selected_fields": fields}
+        )
 
 
 __all__ = ["HIBOB_ONBOARDING_FIELDS_V1", "HiBobMachineCredentialOperationsV1"]

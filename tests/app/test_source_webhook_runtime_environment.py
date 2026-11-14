@@ -184,6 +184,7 @@ def test_composes_hibob_signed_wakeup_route_and_closes_transports(
         required_compartments=frozenset({"hr-private"}),
         native_credential_reference="secret-ref:hibob/token",
         run_id="canary",
+        operator_id="operator-1",
         webhook_secret_namespace="fyralis",
         webhook_secret_name="hibob-webhook",
         webhook_secret_mount_root=webhook_mount,

@@ -14,8 +14,11 @@ have distinct Kubernetes targets.
 
 This update supersedes the older statements below that deployment listeners, scheduling, Ping-test
 handling, canonical mapping and production activation were wholly outside the executable core.
-Still open are provider-derived company inventory/minimum-input selection, full employee lifecycle
-and removal semantics, live tenant proof, successor reconnect and target-deployment recovery. The
+Provider-derived company inventory and minimum-input selection are now implemented: onboarding asks
+only for company ID, service-user ID and token, discovers the exact bounded active/inactive workforce
+and supported scalar fields, and requires explicit administrator review of the provider-side audience.
+Still open are ongoing new-hire discovery, full employee lifecycle and removal semantics, live tenant
+proof, successor reconnect and target-deployment recovery. The
 historical 2026-11-06 boundary remains intact below as evidence of what was known at that time.
 
 The MCP qualification described below is historical and superseded by native acquisition.

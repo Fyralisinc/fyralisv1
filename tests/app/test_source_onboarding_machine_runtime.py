@@ -392,6 +392,7 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
             required_compartments=frozenset({"company"}),
             native_credential_reference="secret-ref:hibob/token",
             run_id="canary",
+            operator_id="operator-1",
             webhook_secret_namespace="fyralis",
             webhook_secret_name="hibob-webhook",
             webhook_secret_mount_root=(tmp_path / "hibob-webhook-mount").resolve(),
@@ -486,3 +487,10 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
             assert b"Fyralis creates paused Webhooks V2" in page
             assert b"developers.figma.com/docs/rest-api/webhooks/" in page
             assert b'name="auxiliary_credential"' not in page
+        if isinstance(config, HiBobSourceOnboardingRuntimeConfigV1):
+            page = runtime.mounted_app.handle("GET", "/", {}, b"", csrf_token="csrf").body
+            assert b"apidocs.hibob.com/docs/api-service-users" in page
+            assert b"intended active and inactive company audience" in page
+            assert b'name="company_audience_confirmed"' in page
+            assert b'name="employee_ids"' not in page
+            assert b'name="selected_fields"' not in page
