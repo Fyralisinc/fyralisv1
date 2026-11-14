@@ -1,5 +1,13 @@
 # Engineering learnings
 
+## LRN-20261114-AUXILIARY-CREDENTIAL-NEEDS-A-WRITER — A rendered secret field is not custody
+
+A page can correctly explain a distinct webhook secret and still reject every real submission when
+runtime composition omits the corresponding Secret writer. Trace auxiliary credentials from form
+parsing through the bridge, provider-specific store, mounted resolver and every retirement path.
+Keep a composition test that invokes the concrete writer and verifies the exact distinct targets;
+page text and low-level signature tests cannot prove this production path exists.
+
 ## LRN-20261114-SILENT-OMISSION-NEEDS-ADMIN-SCOPE — Discovery success can undercount authority
 
 Some provider inventory APIs return only what the credential may see and do not signal omitted

@@ -490,6 +490,28 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
             assert b"Fyralis creates paused Webhooks V2" in page
             assert b"developers.figma.com/docs/rest-api/webhooks/" in page
             assert b'name="auxiliary_credential"' not in page
+        if isinstance(config, AshbySourceOnboardingRuntimeConfigV1):
+            assert runtime.mounted_app._bridge.can_disconnect  # type: ignore[attr-defined]
+            assert runtime.mounted_app._bridge.can_retire_credentials  # type: ignore[attr-defined]
+            assert runtime.mounted_app._bridge._store_auxiliary_credential is not None  # type: ignore[attr-defined]
+            assert "Admin > Integrations > Webhooks" in (  # type: ignore[attr-defined]
+                runtime.mounted_app._disconnect_help_text  # type: ignore[attr-defined]
+            )
+            runtime.mounted_app._bridge._retire_credentials()  # type: ignore[attr-defined]
+            assert {
+                patch["target"].secret_name  # type: ignore[union-attr]
+                for patch in secret_patches
+            } == {"ashby-token", "ashby-webhook"}
+            retired = tuple(
+                base64.b64decode(
+                    json.loads(patch["merge_patch"])["data"][  # type: ignore[arg-type]
+                        patch["target"].secret_key  # type: ignore[union-attr]
+                    ]
+                ).decode()
+                for patch in secret_patches
+            )
+            assert len(set(retired)) == 2
+            assert all(value.startswith("revoked-") for value in retired)
         if isinstance(config, HiBobSourceOnboardingRuntimeConfigV1):
             assert runtime.mounted_app._bridge.can_disconnect  # type: ignore[attr-defined]
             assert runtime.mounted_app._bridge.can_retire_credentials  # type: ignore[attr-defined]

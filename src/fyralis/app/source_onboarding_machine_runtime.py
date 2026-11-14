@@ -587,6 +587,37 @@ def compose_machine_source_onboarding_runtime_v1(
             )
 
         store_auxiliary_credential = store_grafana_webhook_secret
+    if isinstance(config, AshbySourceOnboardingRuntimeConfigV1):
+        auxiliary_store = KubernetesSourceCredentialStoreV1(
+            targets={"ashby_webhook": config.webhook_target()},
+            patch_secret=patch,
+        )
+
+        def store_ashby_webhook_secret(credential: SecretStr) -> None:
+            auxiliary_store.put(
+                source_key="ashby_webhook",
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation,
+                credential=credential,
+            )
+
+        store_auxiliary_credential = store_ashby_webhook_secret
+
+        def retire_ashby_credentials() -> None:
+            auxiliary_store.put(
+                source_key="ashby_webhook",
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation,
+                credential=SecretStr("revoked-" + secrets.token_urlsafe(48)),
+            )
+            credential_store.put(
+                source_key="ashby",
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation,
+                credential=SecretStr("revoked-" + secrets.token_urlsafe(48)),
+            )
+
+        retire_credentials = retire_ashby_credentials
     if isinstance(config, HiBobSourceOnboardingRuntimeConfigV1):
         auxiliary_store = KubernetesSourceCredentialStoreV1(
             targets={"hibob_webhook": config.webhook_target()},
@@ -773,7 +804,11 @@ def compose_machine_source_onboarding_runtime_v1(
             operations.disconnect
             if isinstance(
                 config,
-                (FigmaSourceOnboardingRuntimeConfigV1, HiBobSourceOnboardingRuntimeConfigV1),
+                (
+                    AshbySourceOnboardingRuntimeConfigV1,
+                    FigmaSourceOnboardingRuntimeConfigV1,
+                    HiBobSourceOnboardingRuntimeConfigV1,
+                ),
             )
             else None
         ),
@@ -926,12 +961,22 @@ def compose_machine_source_onboarding_runtime_v1(
             "callback. Then click Disconnect to fence ingestion and retire both local secrets; "
             "afterward revoke or delete the dedicated API service user in Bob."
             if isinstance(config, HiBobSourceOnboardingRuntimeConfigV1)
-            else None
+            else (
+                "In Ashby Admin > Integrations > Webhooks, delete the jobCreate and jobUpdate "
+                "webhooks for this Fyralis callback. Then click Disconnect to fence ingestion "
+                "and retire both local secrets; afterward revoke the dedicated API key in Ashby."
+                if isinstance(config, AshbySourceOnboardingRuntimeConfigV1)
+                else None
+            )
         ),
         disconnect_help_url=(
             "https://apidocs.hibob.com/reference/getting-started-webhooks"
             if isinstance(config, HiBobSourceOnboardingRuntimeConfigV1)
-            else None
+            else (
+                "https://developers.ashbyhq.com/docs/setting-up-webhooks"
+                if isinstance(config, AshbySourceOnboardingRuntimeConfigV1)
+                else None
+            )
         ),
     )
     mounted_app: Any = common_app

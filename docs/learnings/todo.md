@@ -32,8 +32,10 @@ poll/raw-normalizer composition. Onboarding now stores a distinct customer-gener
 and gives the exact callback, `jobCreate`/`jobUpdate` event and signed-ping instructions. Production
 ingress verifies `Ashby-Signature` over exact bytes, requires the documented `webhookActionId`,
 custodies before waking the durable jobs resource, and normalizes the event only to an audit control.
-Ashby remains on this TODO only for uninstall/revocation recovery and unavailable live-tenant/
-deployed-transport qualification.
+The render-only signing-token gap is closed: onboarding now custodies the distinct webhook token,
+and exact local disconnect, pre/post-custody lifecycle fencing, guided webhook/API-key cleanup and
+two-secret retirement are implemented. Ashby remains on this TODO for successor-generation
+reconnect and unavailable live-tenant/deployed-transport qualification.
 
 HiBob's selected-profile owner is now internally composed. One stable `selected-people` resource
 runs metadata first, then bounded selected-employee batches; PostgreSQL owns leases, cursor versions,

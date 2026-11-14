@@ -175,6 +175,14 @@ class AshbyMachineCredentialOperationsV1:
             activate_ashby_v1(authority, self._canary, operator_id=self._operator_id)
         )
 
+    def disconnect(
+        self,
+        _reference: SourceSecretReferenceV1,
+        authority_reference: str,
+        scope_ids: tuple[str, ...],
+    ) -> None:
+        self._require_authority(authority_reference, scope_ids)
+
     def _authority_from(
         self, reference: SourceSecretReferenceV1, values: Mapping[str, str]
     ) -> AshbyAuthorityV1:

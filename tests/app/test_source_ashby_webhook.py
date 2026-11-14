@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import json
 from datetime import UTC, datetime
+from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
@@ -11,6 +12,7 @@ from pydantic import SecretStr
 
 from fyralis.app.source_activation_ashby import PersistedAshbyRawNormalizerV1
 from fyralis.app.source_ashby_webhook import AshbyWebhookWakeHandlerV1
+from fyralis.app.source_connection_lifecycle import SourceConnectionStateV1
 from fyralis.app.webhook_ingress import WebhookIngressRequestV1
 from fyralis.connectors.ashby import AshbyAuthenticationError
 from fyralis.connectors.runtime import (
@@ -59,10 +61,15 @@ def _request(raw: bytes, secret: bytes = b"secret") -> WebhookIngressRequestV1:
     )
 
 
+def _lifecycle(state: SourceConnectionStateV1 = SourceConnectionStateV1.ACTIVE) -> Any:
+    return SimpleNamespace(snapshot=SimpleNamespace(state=state))
+
+
 def _handler(state: State, objects: InMemoryRawObjectStore, broker: InMemoryRawBroker):  # type: ignore[no-untyped-def]
     return AshbyWebhookWakeHandlerV1(
         state=cast(PostgresAcquisitionState, state),
         load_authority=lambda: authority(enabled=True),
+        load_lifecycle=lambda _authority: _lifecycle(),
         resolve_signing_secret=lambda: SecretStr("secret"),
         objects=objects,
         broker=broker,
@@ -93,6 +100,48 @@ def test_signed_job_event_custodies_before_waking_jobs() -> None:
     with pytest.raises(AshbyAuthenticationError, match="signature"):
         handler(_request(raw, b"wrong"))
     assert len(state.wakes) == 1
+
+
+def test_disconnected_lifecycle_rejects_before_secret_or_custody() -> None:
+    objects, broker = InMemoryRawObjectStore(), InMemoryRawBroker()
+    handler = AshbyWebhookWakeHandlerV1(
+        state=cast(PostgresAcquisitionState, State()),
+        load_authority=lambda: authority(enabled=True),
+        load_lifecycle=lambda _authority: _lifecycle(SourceConnectionStateV1.DISCONNECTED),
+        resolve_signing_secret=lambda: (_ for _ in ()).throw(AssertionError("secret read")),
+        objects=objects,
+        broker=broker,
+        now=lambda: NOW,
+    )
+
+    with pytest.raises(ValueError, match="lifecycle authority"):
+        handler(_request(_raw("jobUpdate")))
+    assert objects.write_count == broker.publish_count == 0
+
+
+def test_lifecycle_change_after_custody_prevents_jobs_wake() -> None:
+    objects, broker = InMemoryRawObjectStore(), InMemoryRawBroker()
+    state = State()
+    lifecycles = iter(
+        (
+            _lifecycle(SourceConnectionStateV1.ACTIVE),
+            _lifecycle(SourceConnectionStateV1.ACTION_REQUIRED),
+        )
+    )
+    handler = AshbyWebhookWakeHandlerV1(
+        state=cast(PostgresAcquisitionState, state),
+        load_authority=lambda: authority(enabled=True),
+        load_lifecycle=lambda _authority: next(lifecycles),
+        resolve_signing_secret=lambda: SecretStr("secret"),
+        objects=objects,
+        broker=broker,
+        now=lambda: NOW,
+    )
+
+    with pytest.raises(ValueError, match="changed after custody"):
+        handler(_request(_raw("jobUpdate")))
+    assert objects.write_count == broker.publish_count == 1
+    assert state.wakes == []
 
 
 def test_custodied_event_normalizes_only_to_audit_control() -> None:

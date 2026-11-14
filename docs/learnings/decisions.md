@@ -21090,6 +21090,12 @@ not schedule it. For job events, custody and publish before making the one durab
 eligible. Use a separate mounted signing token from the API credential; the provider's optional-
 signature mode is not permitted in Fyralis production.
 
+The onboarding runtime must own a distinct Secret writer for that signing token; rendering its form
+field is not credential custody. Disconnect permanently fences the exact lifecycle, rechecks that
+lifecycle before and after webhook custody, retires both local credentials, and guides the
+administrator through deletion of both UI-managed Ashby webhooks and revocation of the API key.
+Reconnect requires a reviewed successor generation.
+
 ## DEC-20261108-HIBOB-WAKEUP — Bob events wake one metadata-first API owner
 
 - Status: accepted; provider-free production composition passes

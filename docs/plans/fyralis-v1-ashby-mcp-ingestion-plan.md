@@ -2,6 +2,16 @@
 
 ## Current position — 2026-11-06
 
+### 2026-11-14 production integration update
+
+The bounded jobs core is now production-composed through durable polling, raw normalization and
+canonical job snapshots. Signed `jobCreate`/`jobUpdate` webhooks are separately custodied and only
+wake that API reconciliation owner. Onboarding now persists the distinct customer-generated signing
+token, and exact local disconnect fences polling and webhook ingress before retiring both local
+credentials. The product guides deletion of the two UI-managed Ashby webhooks and API-key revocation.
+Successor reconnect, deployed recovery and a real Ashby tenant remain open; the broader recruiting
+entities listed below are still not claimed.
+
 The source-local MCP implementation is retired. The official native V1 core qualifies a bounded
 `job.list` inventory and deterministic typed metadata controls against provider-free fixtures.
 It does **not** qualify full Ashby recruiting ingestion, canonical Evidence, a live organization,

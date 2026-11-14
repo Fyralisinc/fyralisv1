@@ -1,5 +1,29 @@
 # Implementation journey
 
+## 2026-11-14 — Complete Ashby signing-token custody and safe disconnect
+
+The Ashby page already rendered a distinct customer-generated webhook signing-token field, but a
+global producer/consumer scan found that production composition had never supplied its auxiliary
+Kubernetes Secret writer. A real administrator submission would therefore have been rejected before
+provider verification even though rendering and lower-level webhook tests passed. The runtime now
+stores that token in its distinct target and focused composition proof exercises the writer.
+
+Ashby also now exposes an exact-generation disconnect. The connected page tells the administrator
+to delete the `jobCreate` and `jobUpdate` webhooks in Admin > Integrations > Webhooks, links the
+official guide, and instructs API-key revocation after local disconnect. The durable disconnected
+transition fences polling and webhook ingress; both the API key and signing token are then replaced
+with distinct unusable random values. Webhook ingress reloads the exact lifecycle before custody and
+again after custody, so a disconnected or concurrently fenced generation cannot wake jobs from a
+retained enabled artifact.
+
+Lifecycle accounting: added no schema, migration, compatibility path or content writer; modified
+Ashby auxiliary credential composition, disconnect wiring, webhook lifecycle checks, source copy and
+focused tests; superseded the render-only signing-token path; and preserved existing authority,
+cursor, raw custody, polling, normalization, canonical jobs and historical evidence. Provider-side
+webhook deletion and API-key revocation remain explicit administrator operations because this
+customer-created integration does not expose an app-owned installation to uninstall. Successor
+reconnect and real-tenant/deployed recovery remain open.
+
 ## 2026-11-14 — Derive HiBob company scope from the service-user audience
 
 HiBob onboarding no longer asks an administrator to transcribe employee IDs, field paths or an

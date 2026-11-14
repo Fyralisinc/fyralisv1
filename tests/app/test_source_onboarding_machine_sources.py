@@ -196,6 +196,7 @@ def test_ashby_operation_requires_attestation_read_and_custodied_canary(monkeypa
     operations.bind_scope(REFERENCE, result.authority_reference, scopes, {})
     assert operations.run_canary(REFERENCE, result.authority_reference, scopes, 10) == 2
     operations.activate(REFERENCE, result.authority_reference, scopes)
+    operations.disconnect(REFERENCE, result.authority_reference, scopes)
     assert not disabled[0].enabled and enabled[0].enabled
 
 

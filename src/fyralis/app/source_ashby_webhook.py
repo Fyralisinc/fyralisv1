@@ -7,6 +7,10 @@ from datetime import UTC, datetime
 
 from pydantic import SecretStr
 
+from fyralis.app.source_connection_lifecycle import (
+    SourceConnectionLifecycleV1,
+    SourceConnectionStateV1,
+)
 from fyralis.app.webhook_ingress import WebhookIngressRequestV1
 from fyralis.connectors.ashby import (
     AshbyAuthorityV1,
@@ -28,6 +32,7 @@ class AshbyWebhookWakeHandlerV1:
         *,
         state: PostgresAcquisitionState,
         load_authority: Callable[[], AshbyAuthorityV1],
+        load_lifecycle: Callable[[AshbyAuthorityV1], SourceConnectionLifecycleV1 | None],
         resolve_signing_secret: Callable[[], SecretStr],
         objects: RawObjectStore,
         broker: RawBroker,
@@ -35,6 +40,7 @@ class AshbyWebhookWakeHandlerV1:
     ) -> None:
         self._state = state
         self._load_authority = load_authority
+        self._load_lifecycle = load_lifecycle
         self._resolve_signing_secret = resolve_signing_secret
         self._objects = objects
         self._broker = broker
@@ -44,6 +50,12 @@ class AshbyWebhookWakeHandlerV1:
         authority = self._load_authority()
         if type(authority) is not AshbyAuthorityV1 or not authority.enabled:
             raise ValueError("Ashby webhook authority is unavailable")
+        lifecycle = self._load_lifecycle(authority)
+        if lifecycle is None or lifecycle.snapshot.state not in {
+            SourceConnectionStateV1.ACTIVE,
+            SourceConnectionStateV1.HEALTHY,
+        }:
+            raise ValueError("Ashby webhook lifecycle authority is unavailable")
         observed_at = self._now()
         if observed_at.tzinfo is None or observed_at.utcoffset() is None:
             raise ValueError("Ashby webhook clock must be timezone-aware")
@@ -61,7 +73,12 @@ class AshbyWebhookWakeHandlerV1:
             request.body,
             expected_digest=receipt.object_receipt.content_digest,
         )
-        if self._load_authority() != authority:
+        current_lifecycle = self._load_lifecycle(authority)
+        if (
+            self._load_authority() != authority
+            or current_lifecycle is None
+            or current_lifecycle.snapshot != lifecycle.snapshot
+        ):
             raise ValueError("Ashby webhook authority changed after custody")
         if control.action == "ping":
             return
