@@ -4,6 +4,33 @@ Candidate parent: `1223590d`; branch: `codex/design-partner-ingestion-v1`.
 
 ## Current live delivery result
 
+Latest replacement-App live update: administrator issue 21 edit with marker
+`FYRALIS-G2-LIVE-20261114-A7D3` produced issues/edited delivery GUID
+`23177e00-e000-11f1-8a68-9c1c951828ef`, HTTP 204, for the reviewed successor installation/repository.
+Authenticated App callback readback matches the public ingress URL, JSON and TLS verification.
+One native replay request returned 202 and its actual provider delivery returned 204. This uses
+the [official App webhook delivery API](https://docs.github.com/en/rest/apps/webhooks).
+
+The raw normalizer was abruptly stopped with SIGKILL before requesting that replay. The original
+edit was already canonical; its initial success is separate from the crash test. While stopped,
+an independent bounded 12-record raw Kafka tail found the two event messages at offsets 59 and 61,
+read their actual S3 objects and verified digests. Completed controls stayed at three. Restarting
+the same consumer group completed replay: total controls became four, with two completed receipts
+matching this GUID. Four marker receipts passed normalized Kafka, raw Kafka generation and S3
+lineage checks. The marker has exactly one canonical revision after replay; total Evidence/append
+counts are 45/45. The historical quarantine remains one. This qualifies queued-event recovery after
+an abrupt worker exit, not an instruction-boundary crash, whole-cluster outage or broker loss.
+See `artifacts/github-live-successor-webhook-20261114.json`.
+
+| Current GitHub boundary | Executed state | Remaining limit |
+| --- | --- | --- |
+| Organization-owned guided App, discovery, explicit repository selection, canary and activation | Live-qualified for one reviewed repository, successor generation 2 | Broader company/enterprise coverage is not implied |
+| Kubernetes credential projection, rotation and onboarding replacement | Qualified in local kind; real App authorization also succeeds | Development topology is not production identity/security qualification |
+| Bounded backfill, custody, normalization and canonical pre-Think persistence | Live-qualified through actual S3/Kafka/PostgreSQL | Grounding pending; Think disabled |
+| Replacement App signed edit and duplicate replay | Live-qualified, marker lineage verified, one canonical marker revision | Additional event families/access changes not live-qualified |
+| Revocation, reconnect and old-generation fence | Live provider revocation and successor browser authorization/delivery; native predecessor fences pass | Signed old-provider-event redelivery not tested |
+| Recovery | Graceful poll restart preserves checkpoint; abrupt raw-worker exit queues/replays correctly | Target transport/cluster outages, backup/restore, instruction-boundary crashes and representative load remain open |
+
 Latest successor activation result: generation 2 is HEALTHY and its initial bounded backfill is
 complete. The audit verified all 25 successor captures in its snapshot against actual S3 bytes and
 raw Kafka digests, plus all 376 normalized Kafka receipt digests. Exactly 57 normalized deliveries

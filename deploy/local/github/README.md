@@ -120,6 +120,11 @@ is derived from production page size × maximum pages, independently of selected
 
 ## Successor authorization handoff
 
+Latest qualification: the replacement App's issues/edited delivery and one provider-native replay
+received HTTP 204. Marker lineage and canonical deduplication pass. The raw normalizer was abruptly
+stopped; replay was confirmed in actual Kafka/S3 before same-group restart and then completed.
+All local roles are running again. Broader transport/cluster recovery and grounding remain open.
+
 Completed update: generation 2 is now activated and HEALTHY; its bounded backfill and real
 S3/Kafka-to-canonical audit pass. Graceful poll restart preserves the completed checkpoint/window.
 The development image was rebuilt/loaded with projection feedback and consistent lifecycle reads;

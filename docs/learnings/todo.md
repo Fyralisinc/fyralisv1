@@ -2,6 +2,15 @@
 
 ## 2026-11-14 — Finish GitHub live-update and recovery qualification
 
+Completed replacement-App signed-event gate: administrator issue 21 edit received provider HTTP 204,
+two matching controls complete after one provider-native replay, four marker lineages pass actual
+Kafka/S3 checks and the marker retains one canonical revision. An abrupt raw-normalizer stop held
+the replay in durable custody until same-group restart; it then completed. This is queued-event
+process recovery, not cluster/broker loss or an injected instruction-boundary crash. Remaining
+qualification: target deployment/transport outages, backups/restore, representative load and
+access/lifecycle cases; pending grounding is separate from the pre-Think persistence claim. Existing
+legacy deployment migration and other-source lifecycle work remain open. No model calls authorized.
+
 Completed successor gate: generation 2 activation now reaches HEALTHY and completed backfill.
 Actual S3/Kafka audit verifies 25 successor captures and 57 successor normalized deliveries into
 43 canonical items; total item/append counts remain 43/43. Graceful poll restart preserves its exact

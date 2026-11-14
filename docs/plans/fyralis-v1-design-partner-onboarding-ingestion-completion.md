@@ -14,7 +14,9 @@ generation 2 is activated and healthy, with verified successor S3/Kafka-to-canon
 completed bounded backfill and checkpoint-preserving poll restart. Preserved predecessor bindings,
 webhook handling and activation reject; its capture count is unchanged. Poll/UI recovery defects
 and a concurrent lifecycle read race found during qualification are corrected. Replacement-App
-signed webhooks, broader recovery and grounding remain open in its qualification matrix.
+signed edit/replay, exact marker lineage and duplicate-safe canonical persistence now pass, including
+queued replay after abrupt raw-worker termination. Broader recovery, load/access lifecycle and
+grounding remain open in its qualification matrix.
 GitHub guided policy mode now connects registration through active restart in provider-free
 runtime proof; its canary now captures and parses a bounded work page in local disabled review
 custody. Successor reconnect and restart/fencing pass connected proof with real PostgreSQL.

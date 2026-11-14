@@ -1,5 +1,31 @@
 # Implementation journey
 
+## 2026-11-14 — Qualify the replacement App's signed edit and raw-worker crash recovery
+
+Current GitHub position: the administrator appended marker FYRALIS-G2-LIVE-20261114-A7D3 to issue
+21. Replacement-App API readback confirms issues/edited, reviewed installation/repository and HTTP
+204. The marker has one canonical revision. Callback configuration matches public ingress, JSON
+content type and TLS verification. Setup-only ping/installation deliveries previously returned 503
+before activation; those are preserved observations, not work-event delivery proof.
+
+Abruptly terminated the local raw normalizer with SIGKILL. The original edit was already canonical,
+so its passage is not attributed to crash recovery. Requested one provider-native redelivery while
+the worker remained stopped. GitHub accepted the replay (202), then reported HTTP 204. An independent
+bounded Kafka tail read found original/replayed raw offsets 59/61 and verified both actual S3 object
+digests. Completed controls stayed at three while the worker was down. Restart with the same consumer
+group completed the replay, increasing controls to four. Two controls match this event's GUID.
+
+Four marker delivery receipts passed normalized Kafka digest, raw Kafka generation and S3 lineage
+checks. Canonical marker revisions remain one; total Evidence/append counts are 45/45. Generation 2
+remains HEALTHY, generation 1 DISCONNECTED with 123 completed captures. The historical invalid-control
+quarantine remains. This proves a queued provider replay survives an abrupt normalizer process exit,
+not a kill inside a specific object/publish/checkpoint instruction, cluster failure or broker loss.
+Grounding remains pending and Think disabled. No implementation, schema, permission or contract
+changed; no application tests were rerun. Reviewed documentation/JSON and scoped diff checks pass.
+Updated report, plan, TODO and runbook; decisions/learnings need no new entry because this stage
+confirms existing custody-before-consumption and duplicate-safe canonical behavior. Sanitized receipt:
+github-live-successor-webhook-20261114.json.
+
 ## 2026-11-14 — Qualify resumed successor delivery and predecessor fencing
 
 Current GitHub position: administrator-activated generation 2 is HEALTHY, with its bounded initial
