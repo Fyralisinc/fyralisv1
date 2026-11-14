@@ -40,6 +40,7 @@ class ScopeAuthorizationV1(Contract):
     authority_version: Positive
     access_state: Literal["allowed", "revoked", "unknown"]
     required_compartments: frozenset[str]
+    installation_generation: Positive | None = None
 
     @model_validator(mode="after")
     def reserved_scope_namespaces(self) -> ScopeAuthorizationV1:
@@ -356,7 +357,7 @@ class AuthorizationCoordinator:
         ):
             cursor.execute(
                 """
-                SELECT work.*, evidence.source_item_key,
+                SELECT work.*, evidence.source_item_key, descriptor.source_type,
                        source.current_head_evidence_id,
                        reference.object_id AS primary_object_id
                 FROM ingestion.grounding_readiness_work AS work
@@ -367,6 +368,10 @@ class AuthorizationCoordinator:
                   ON source.tenant_id = evidence.tenant_id
                  AND source.source_instance_id = evidence.source_instance_id
                  AND source.source_item_key = evidence.source_item_key
+                JOIN evidence.source_descriptors descriptor
+                  ON descriptor.tenant_id=evidence.tenant_id
+                 AND descriptor.source_instance_id=evidence.source_instance_id
+                 AND descriptor.descriptor_version=evidence.source_descriptor_version
                 LEFT JOIN ingestion.grounding_reference_decisions AS reference
                   ON reference.tenant_id = work.tenant_id
                  AND reference.grounding_work_id = work.grounding_work_id
@@ -419,6 +424,10 @@ class AuthorizationCoordinator:
                 WHERE auth_head.tenant_id = %s
                   AND auth_head.route_event_id = %s
                   AND auth_head.authorized
+                  AND evidence.current_native_source_authority_valid(
+                      auth_head.tenant_id, (SELECT evidence_id FROM evidence.route_outbox
+                        WHERE tenant_id=auth_head.tenant_id
+                          AND event_id=auth_head.route_event_id))
                   AND auth_head.principal_digest = %s
                   AND readiness.current_decision = 'READY_FOR_THINK'
                 """,
@@ -481,11 +490,68 @@ class AuthorizationCoordinator:
         }
         if installation is None or not installation["active"]:
             return snapshot, frozenset(), "installation_inactive_or_unknown"
+        if installation["connector_installation_id"] != work["connector_installation_id"]:
+            return snapshot, frozenset(), "installation_generation_mismatch"
+        witness = cursor.execute(
+            """SELECT cluster_id, stream_name, partition_id, offset_id, validated_authority
+               FROM ingestion.normalized_delivery_receipts
+               WHERE tenant_id=%s AND evidence_id=%s AND grounding_work_id=%s
+                 AND outcome='EVIDENCE_STORED_PENDING_GROUNDING'
+                 AND validated_authority @> %s::jsonb
+               ORDER BY committed_at, cluster_id, stream_name, partition_id, offset_id LIMIT 1""",
+            (
+                tenant,
+                work["evidence_id"],
+                work["grounding_work_id"],
+                json.dumps(
+                    {
+                        "tenant_id": tenant,
+                        "source_instance_id": source,
+                        "connector_installation_id": work["connector_installation_id"],
+                        "installation_generation": installation["installation_generation"],
+                        "source_type": work["source_type"],
+                    }
+                ),
+            ),
+        ).fetchone()
+        snapshot["verified_recapture"] = witness
         if (
-            installation["connector_installation_id"] != work["connector_installation_id"]
-            or installation["installation_generation"] != work["installation_generation"]
+            installation["installation_generation"] != work["installation_generation"]
+            and witness is None
         ):
             return snapshot, frozenset(), "installation_generation_mismatch"
+        native = cursor.execute(
+            """SELECT runtime.installation_generation, runtime.authority_digest,
+                      runtime.enabled, runtime.paused,
+                      lifecycle.installation_generation AS generation,
+                      lifecycle.snapshot->>'state' AS state
+               FROM connector_runtime.ingestion_installations runtime
+               JOIN LATERAL (
+                   SELECT installation_generation, snapshot
+                   FROM connector_runtime.source_connection_snapshots
+                   WHERE tenant_id=runtime.tenant_id
+                     AND connector_installation_id=runtime.connector_installation_id
+                   ORDER BY installation_generation DESC LIMIT 1
+               ) lifecycle ON true
+               WHERE runtime.tenant_id=%s AND runtime.source_instance_id=%s
+                 AND runtime.connector_installation_id=%s AND runtime.source_type='github'""",
+            (tenant, source, work["connector_installation_id"]),
+        ).fetchone()
+        if native is not None:
+            snapshot["managed_source"] = {
+                "generation": native["generation"],
+                "authority_digest": native["authority_digest"],
+            }
+            if (
+                not native["enabled"]
+                or native["paused"]
+                or native["state"] not in {"active", "healthy"}
+                or native["generation"] != installation["installation_generation"]
+                or native["installation_generation"] != installation["installation_generation"]
+                or witness is None
+                or witness["validated_authority"].get("source_type") != "github"
+            ):
+                return snapshot, frozenset(), "managed_source_inactive_or_unverified"
         if primary is None or primary["lifecycle_state"] != "active":
             return snapshot, frozenset(), "primary_inactive_or_unknown"
         if item is None or item["lifecycle_state"] != "active":
@@ -651,7 +717,15 @@ class AuthorizationCoordinator:
             "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
             (f"authorization-head:{head_table}:{lock_key}",),
         )
-        digest = _digest(values)
+        # A missing generation is not a new assertion. Keep pre-007 scope digests
+        # byte-compatible while the new nullable SQL column remains explicit.
+        digest = _digest(
+            {
+                key: value
+                for key, value in values.items()
+                if key != "installation_generation" or value is not None
+            }
+        )
         now = self._clock.now()
         columns = (*values.keys(), "payload_digest", "recorded_at")
         placeholders = ", ".join(["%s"] * len(columns))
@@ -662,8 +736,12 @@ class AuthorizationCoordinator:
         )
         where = " AND ".join(f"{column} = %s" for column in identity)
         keys = tuple(values[column] for column in identity)
+        generation_column = (
+            ", installation_generation" if "installation_generation" in values else ""
+        )
         existing = connection.execute(
-            f"SELECT authority_version, payload_digest FROM {head_table} WHERE {where} FOR UPDATE",
+            f"SELECT authority_version, payload_digest{generation_column} "
+            f"FROM {head_table} WHERE {where} FOR UPDATE",
             keys,
         ).fetchone()
         version_value = values["authority_version"]
@@ -671,6 +749,13 @@ class AuthorizationCoordinator:
             raise TypeError("authority version must be an integer")
         version = version_value
         if existing is not None:
+            proposed_generation = values.get("installation_generation")
+            if (
+                isinstance(proposed_generation, int)
+                and existing[2] is not None
+                and proposed_generation < int(existing[2])
+            ):
+                raise ValueError("installation generation is stale")
             current_version, current_digest = int(existing[0]), str(existing[1])
             if version < current_version:
                 raise ValueError("authority version is stale")

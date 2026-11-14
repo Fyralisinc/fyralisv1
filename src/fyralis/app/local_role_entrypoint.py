@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from threading import Event
 
 from fyralis.app.commands import RuntimeRole
+from fyralis.app.github_prethink import compose_github_prethink_role_process
 from fyralis.app.ingestion_process_selection import (
     compose_configured_evidence_coordinator_process,
 )
@@ -76,6 +77,14 @@ def compose_local_role_process(
 ) -> RoleProcess:
     """Bind only locally qualified runtime workloads; every other role remains fail closed."""
 
+    if role is RuntimeRole.IDENTITY_REPAIR_REDRIVE:
+        return compose_github_prethink_role_process(
+            environment,
+            clock=SystemClock(),
+            shutdown_requested=lifecycle.shutdown_requested,
+            idle_wait=lifecycle.idle_wait,
+            readiness=lambda: True,
+        )
     if role is RuntimeRole.WEBHOOK_API:
         if readiness_probe:
             return compose_environment_source_webhook_probe_process(environment)

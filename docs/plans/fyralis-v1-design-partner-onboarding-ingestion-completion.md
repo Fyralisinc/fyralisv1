@@ -5,6 +5,19 @@ Started: 2026-11-08
 Baseline: `eff069427c1a2ea0889b2bec4d23ef9c655c6159`  
 Branch: `codex/design-partner-ingestion-v1`
 
+2026-11-14 managed GitHub pre-Think gate: verified successor delivery attestations, scoped managed
+grounding/catalog/current-authority processing, native identity-role binding and current-use read/
+claim fences now pass local live qualification. The user's fresh issue edit traverses verified
+custody into READY; 43 current heads are eligible, including 41 work records retaining original
+generation 1. Four superseded records stay parked; all 47 live routes remain pending and Think/
+route release stay off. Worker-absent pause/resume, Kubernetes replacement and isolated restored
+four-member native lease recovery pass. See the
+[report](../reports/github-managed-prethink-20261114.md) and
+[v3 matrix](../reports/artifacts/design-partner-source-readiness-20261114-prethink-v3.json).
+Global Phase 4 remains active; this is the local GitHub collaboration Phase 5 reference, not cloud/
+all-source certification. Other sources, code/embeddings, identity/ACL/cloud release/security/load
+and legacy findings remain; domain/Cloudflare stays human-deferred.
+
 2026-11-14 all-source/pre-Think continuation: the
 [fresh 17-capability matrix](../reports/artifacts/design-partner-source-readiness-20261114.json)
 replaces the November 8 inventory for current status. GitHub's incorrect Jira-default policy is

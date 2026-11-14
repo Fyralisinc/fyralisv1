@@ -456,6 +456,9 @@ class IngestionCoordinator:
                 "route_event_id": route_id,
                 "grounding_work_id": work_id,
                 "quarantine_reason": None,
+                "validated_authority": authority.installation.model_dump(
+                    mode="json", exclude={"active"}
+                ),
             }
             stored = self._insert_or_compare_delivery(cursor, delivery_values, now)
             self._hit("after_delivery_receipt")
@@ -530,6 +533,7 @@ class IngestionCoordinator:
             "route_event_id": None,
             "grounding_work_id": None,
             "quarantine_reason": reason,
+            "validated_authority": None,
         }
         with (
             self._connect() as connection,
@@ -612,6 +616,7 @@ class IngestionCoordinator:
             values=values,
             identity=("cluster_id", "stream_name", "partition_id", "offset_id"),
             now=now,
+            legacy_nullable_fields=("validated_authority",),
         )
 
     def _verify_guarded_route(
@@ -650,6 +655,7 @@ def _insert_or_compare(
     created_field: str = "committed_at",
     extra_insert_values: dict[str, object] | None = None,
     mutable_fields: tuple[str, ...] = (),
+    legacy_nullable_fields: tuple[str, ...] = (),
 ) -> dict[str, Any]:
     stored_values = {**values, created_field: now, **(extra_insert_values or {})}
     columns = tuple(stored_values)
@@ -669,7 +675,11 @@ def _insert_or_compare(
     stored = cast(dict[str, Any] | None, cursor.fetchone())
     if stored is None:
         raise IngestionCoordinatorError(f"{table} insert disappeared")
-    immutable_values = {key: value for key, value in values.items() if key not in mutable_fields}
+    immutable_values = {
+        key: value
+        for key, value in values.items()
+        if key not in mutable_fields and not (key in legacy_nullable_fields and stored[key] is None)
+    }
     comparable = {key: _json_value(stored[key]) for key in immutable_values}
     if comparable != {key: _json_value(value) for key, value in immutable_values.items()}:
         label = "delivery position" if table.endswith("normalized_delivery_receipts") else table

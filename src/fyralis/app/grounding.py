@@ -61,6 +61,22 @@ class _GroundingEvidenceReader:
     ) -> tuple[Evidence, ...]:
         return self._ledger.through_sequence(tenant_id, maximum_sequence, principal)
 
+    def get_many(
+        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
+    ) -> tuple[Evidence, ...]:
+        return tuple(
+            item
+            for evidence_id in dict.fromkeys(evidence_ids)
+            if (item := self.get(tenant_id, evidence_id, principal)) is not None
+        )
+
+    def visible_ids(
+        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
+    ) -> frozenset[EvidenceId]:
+        return frozenset(
+            item.evidence_id for item in self.get_many(tenant_id, evidence_ids, principal)
+        )
+
 
 @dataclass(frozen=True)
 class GroundingWorkLease:
@@ -108,9 +124,15 @@ class ExactGroundingWorker:
         clock: Clock | None = None,
         max_attempts: int = _MAX_ATTEMPTS,
         max_workers: int = 4,
+        tenant_id: TenantId | None = None,
+        source_instance_id: SourceInstanceId | None = None,
     ) -> None:
         if max_attempts < 1 or max_workers < 1:
             raise ValueError("max_attempts and max_workers must be positive")
+        if (tenant_id is None) != (source_instance_id is None):
+            raise ValueError("grounding scope requires both tenant and source")
+        self._tenant_scope = tenant_id
+        self._source_scope = source_instance_id
         self._connect = connect
         self._clock = clock or SystemClock()
         self._objects = ObjectRegistry(
@@ -147,6 +169,8 @@ class ExactGroundingWorker:
                             )
                           )
                       AND work.attempt_number < %s
+                      AND (%s::text IS NULL OR work.tenant_id=%s)
+                      AND (%s::text IS NULL OR work.source_instance_id=%s)
                     ORDER BY work.created_at, work.tenant_id, work.grounding_work_id
                     FOR UPDATE SKIP LOCKED
                     LIMIT %s
@@ -169,7 +193,18 @@ class ExactGroundingWorker:
                  AND item.evidence_id = claimed.evidence_id
                 ORDER BY claimed.created_at, claimed.tenant_id, claimed.grounding_work_id
                 """,
-                (now, self._max_attempts, limit, worker_id, lease_until, now),
+                (
+                    now,
+                    self._max_attempts,
+                    self._tenant_scope,
+                    self._tenant_scope,
+                    self._source_scope,
+                    self._source_scope,
+                    limit,
+                    worker_id,
+                    lease_until,
+                    now,
+                ),
             )
             rows = cursor.fetchall()
             for row in rows:
@@ -213,10 +248,11 @@ class ExactGroundingWorker:
         }
         preparation_errors: dict[str, Exception] = {}
         for lease in leases:
-            if lease.source_grounding_policy_version != "grafana-occurrence-v1":
-                continue
             try:
-                self._provision_grafana_occurrence(lease)
+                if lease.source_grounding_policy_version == "grafana-occurrence-v1":
+                    self._provision_grafana_occurrence(lease)
+                elif lease.source_grounding_policy_version == "github-repository-v1":
+                    self._provision_github_actor(lease)
             except Exception as error:
                 preparation_errors[lease.grounding_work_id] = error
         catalogs = {
@@ -244,6 +280,31 @@ class ExactGroundingWorker:
             identity_parked=counts["IDENTITY_PARKED"],
             quarantined=counts["QUARANTINED"],
             retryable_failure=counts["RETRYABLE_FAILURE"],
+        )
+
+    def _provision_github_actor(self, lease: GroundingWorkLease) -> None:
+        if lease.author_locator is None:
+            return
+        prefix = "github:user:"
+        actor = lease.author_locator.removeprefix(prefix)
+        if (
+            not lease.author_locator.startswith(prefix)
+            or not actor.isascii()
+            or not actor.isdecimal()
+        ):
+            raise GroundingContractError("GitHub actor must be an exact numeric provider identity")
+        self._objects.register(
+            RegisterObjectRequest(
+                tenant_id=TenantId(lease.tenant_id),
+                kind=ObjectKind.PERSON,
+                canonical_name=f"GitHub user {actor}",
+                source_reference=SourceReferenceInput(
+                    source_instance_id=SourceInstanceId(lease.source_instance_id),
+                    namespace="github.user.id",
+                    value=actor,
+                ),
+            ),
+            f"github-native-actor-v1:{lease.source_instance_id}:{actor}",
         )
 
     def _provision_grafana_occurrence(self, lease: GroundingWorkLease) -> None:

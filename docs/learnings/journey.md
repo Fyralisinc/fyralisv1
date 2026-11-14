@@ -1,5 +1,58 @@
 # Implementation journey
 
+## 2026-11-14 — Qualify verified successor reauthorization and managed GitHub pre-Think
+
+Current position: the local managed GitHub collaboration reference reaches currently authorized
+durable pre-Think eligibility. All-source Phase 4 remains active; this is a scoped Phase 5 gate,
+not partner-production certification. Think/route release remain disabled and domain/Cloudflare
+remains human-deferred. The [versioned matrix](../reports/artifacts/design-partner-source-readiness-20261114-prethink-v3.json)
+advances only GitHub; earlier matrices and qualification receipts remain intact.
+
+Successful canonical handoffs now retain trusted authority on new delivery receipts. Legacy NULL
+receipts stay unchanged even on replay. The sole authorizer accepts a matching verified successor
+recapture without changing original work generations. Added optional scope-generation metadata to
+preserve explicit denials through restart and support newly approved generations. Added an
+invoker-rights current-source read/admission check: latest lifecycle/runtime generation and state,
+verified capture, current Evidence head and current authority versions must still match. Fixed
+`get_many`'s non-document visibility bypass; `visible_ids` inherits the fix. Both native claim APIs
+now check current source truth independently of stale READY state.
+
+Added source-scoped deterministic grounding/catalog/current-authority processing under the existing
+identity role and native CLI, plus a Kubernetes Deployment without source/broker/model credentials.
+Exact non-owner/RLS qualification exposed missing Object-event and identity-support read grants;
+added only dependencies required by the existing writers/readers. Tenant scope is set on a fresh
+session before REPEATABLE READ begins. Four forward migrations bring the bundle to 223; current
+hash/grant/function inventories and affected packaging assertions are updated, not historical SQL.
+Missing-state fault injection found SQL NULL semantics could pass the first guard; corrective
+forward 031 now denies it while preserving applied 030 bytes. Forward 032 also fences native
+unrouted historical custody without a work row; private custody remains intact. Both claim APIs
+apply the source check outside the policy conditional, including legacy-policy routes.
+Head writes reject a predecessor generation even with a higher local authority version; known
+prior-generation denial recovers through a newly approved successor and verified recapture. Legacy
+NULL scope provenance retains its old payload digest, so replay does not invent metadata or conflict.
+
+A protected backup preceded migration; all 3,777 legacy delivery receipts and 45/45 Evidence/append
+rows retain their hashes, with zero fabricated attestations. Fresh provider polling reauthorizes
+the 43 current heads. The user's new issue-21 marker is verified in S3/raw Kafka/normalized Kafka,
+grounded once by the managed worker and authorized. Its issue/provider-lifecycle updates bring
+items/appends to 47/47: 43 current eligible heads and four superseded parked revisions. Forty-one
+ready records still have original generation 1, attested by current generation 2. Predecessor
+captures stay 123. No live route is claimed/published and no semantic batch/model starts.
+
+With the worker stopped, live lifecycle pause leaves stored READY rows but changes effective
+eligibility 43 → 0 and denies four read surfaces and both batch claim APIs. Explicit resume restores
+43; backfill/canonical state is unchanged. Kubernetes replacement preserves eligibility. An isolated
+restored copy proves minimum-count admission, exact four-member lease recovery, old-owner fencing
+and pending-queue restoration. Native tests separately prove expired recovery is denied while
+paused and succeeds after resume; credential/action-required failures stay fenced.
+
+Scoped PostgreSQL/native/role tests, affected static checks, exact policy and reproducible/outside-
+checkout migration packaging checks pass; provider-free checks remain separately labelled from
+the live evidence. See the [report](../reports/github-managed-prethink-20261114.md) and receipt.
+Updated decision, reusable learning, active TODO status and plan/runbook. Other sources, code/
+embedding operations, employee/cloud identity, target release/Helm/security/load/monitoring and
+legacy DLQ gates remain. This does not close the completion PR or relax the release pgvector pin.
+
 ## 2026-11-14 — Inventory all sources and repair GitHub grounding policy
 
 Current position: Phase 4 remains active; the all-source pre-Think milestone is not closed. The

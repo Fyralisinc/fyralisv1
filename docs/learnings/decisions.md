@@ -1,5 +1,38 @@
 # Decision record
 
+## DEC-20261114-VERIFIED-PRETHINK — Attest new deliveries and check current authority at use
+
+- Status: accepted and locally live-qualified for managed GitHub collaboration; cloud/all-source gates remain open
+
+Use the existing normalized delivery receipt as the durable successor witness. Successful canonical
+handoffs persist authority from the trusted consumer input; quarantine and legacy receipts supply
+no witness. Never backfill an attestation on old-offset replay or rewrite original grounding-work
+generation. Authorize a successor only with an exact tenant/source/connector/generation/type and
+Evidence/work receipt match plus the existing current scope/lifecycle/head/Principal checks.
+
+The managed GitHub runtime uses the existing exact grounder and sole governed authorizer under
+the existing identity role, with source-scoped bounded claims and deterministic provider identities.
+Keep item access and provider lifecycle as independently versioned heads; complete authorization
+requires both. Optional scope-generation metadata preserves explicit same-generation denials and
+allows a newly approved generation to replace known older-generation scope state. Legacy ambiguous
+denials remain denied, requiring reviewed provenance rather than a guessed generation.
+Head updates are generation-monotonic under the existing lock; a higher local authority version
+cannot carry a predecessor generation over a successor. Preserve historical scope digests by
+treating NULL on the new optional generation field as absence, not as a new source assertion.
+
+Stored READY state is insufficient. Invoker-rights current-state checks fence reads and both native
+claim APIs even with the projector stopped or a stale READY write. Keep statement-snapshot semantics
+explicit; do not claim future Think execution/final admission from pre-Think queue qualification.
+Test batch claims/lease recovery in an isolated restored copy while live route release and Think stay
+off. No additional batch schema, dispatcher, semantic worker or model path is introduced.
+
+Preserve legacy NULL receipt replay support as a deliberate historical contract. The managed-source
+check preserves older trial semantics only where no managed lifecycle has existed; disappearance
+of a previously managed snapshot cannot regain that fallback. Owner: source-ingestion integration/
+root. Remove the trial branch only after supported deployments migrate and the existing direct-READY
+trial cleanup gate passes; retain receipts, migrations and historical wire readers. Do not enable a
+cloud role without the new migrations, exact grants, source config and independent target proof.
+
 ## DEC-20261114-SOURCE-GROUNDING-POLICY — Derive defaults from trusted source and audit repair
 
 - Status: accepted; local GitHub policy recovery and bounded grounding qualified, pre-Think runtime open

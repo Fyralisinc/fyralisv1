@@ -1,5 +1,27 @@
 # Engineering learnings
 
+## 2026-11-14 — Check current authority at every read/admission surface and under the real role
+
+A paused source was correctly denied by single-item reads but still visible through `get_many`'s
+non-document shortcut. Inventory alternate readers and exact/count-based claim paths, then prove
+them with a stopped projector and stale READY rows. A mutable projection is not the revocation
+boundary by itself. Keep the private arrival-authorized grounding reader separate from ordinary
+current-authorized reads to avoid an authorization/grounding cycle.
+
+Owner-database tests also hid missing Object-event trigger and identity-support read privileges.
+Qualify the real native path under the exact non-owner role, with RLS and its indirect function/
+trigger dependencies; grant only those evidenced dependencies. Set tenant scope on a fresh session
+before REPEATABLE READ begins, rather than opening a transaction with a scope-setting query first.
+Keep session scope tied to that fresh, closed-after-use connection, not a reused pooled session.
+
+Original generation preservation and successor authorization are separate facts. A nullable field
+on a new verified canonical receipt supplies the latter without relabelling history. Legacy NULL
+replay must not manufacture current attestation. Likewise, a repeated projector must preserve a
+denial from the same grant; generation metadata must come from source authority, not inference.
+Compare installation generation as well as local head version under the head lock: an in-flight
+predecessor can otherwise compute a larger local version and overwrite a successor denial. New
+optional provenance fields must not alter the digest of old NULL/absent metadata on replay.
+
 ## 2026-11-14 — Shared producer defaults can conceal missing downstream composition
 
 A correct source adapter and a durable canonical receipt did not prove GitHub grounding: the

@@ -23,7 +23,7 @@ DATABASE_ROLE_NAMES = (
     "assimilation",
     "reconciliation",
 )
-_EXPECTED_POLICY_DIGEST = "4dd5ebc5ef056599b58042eb8be539741ae817992d0ec9a8b998472906bcf5df"
+_EXPECTED_POLICY_DIGEST = "b32884f9f4ab4fa94fccde3d734ca0b9435a65879ec5d63b9261d3ff5b31efd1"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -407,6 +407,48 @@ def _specified_principal_policy() -> dict[str, object]:
         if name.startswith("connector_runtime."):
             del overrides[name]
     policies["document-projection"] = document_projection
+    # Invoker-rights current-authority checks need only these metadata reads.
+    native_reads = (
+        "connector_runtime.ingestion_installations",
+        "connector_runtime.source_connection_snapshots",
+        "evidence.source_descriptors",
+        "ingestion.grounding_readiness_work",
+        "ingestion.normalized_delivery_receipts",
+        "ingestion.installation_authorization_heads",
+        "ingestion.primary_lifecycle_heads",
+        "ingestion.item_lifecycle_heads",
+        "ingestion.scope_authorization_heads",
+    )
+    for name in (
+        "notion-aggregate",
+        "document-projection",
+        "identity-repair-redrive",
+        "assimilation",
+        "reconciliation",
+    ):
+        principal = cast(dict[str, Any], policies[name])
+        for table in native_reads:
+            if table.split(".")[0] not in principal["tables"]:
+                principal["table_overrides"].setdefault(table, ["SELECT"])
+    identity = cast(dict[str, Any], policies["identity-repair-redrive"])["table_overrides"]
+    identity["connector_runtime.github_installation_authorities"] = ["SELECT"]
+    for table in ("objects.object_aliases", "objects.objects"):
+        identity[table] = ["SELECT", "INSERT"]
+    identity["objects.registry_versions"] = ["SELECT", "INSERT", "UPDATE"]
+    identity["objects.object_source_refs"] = ["SELECT", "INSERT"]
+    identity["objects.identity_definition_support"] = ["SELECT"]
+    identity["objects.identity_reference_support"] = ["SELECT"]
+    identity["objects.identity_alias_support"] = ["SELECT"]
+    identity["objects.contextual_binding_support"] = ["SELECT"]
+    for table in (
+        "evidence.document_revision_sections",
+        "evidence.document_head_transitions",
+        "evidence.document_entitlement_transitions",
+        "evidence.document_entitlement_acl_entries",
+        "evidence.document_catalog_versions",
+        "evidence.document_entitlement_versions",
+    ):
+        identity[table] = ["SELECT"]
     return policies
 
 

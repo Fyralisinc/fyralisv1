@@ -30,6 +30,26 @@ def _environment(role: RuntimeRole, *, enabled: bool = True) -> dict[str, str]:
     }
 
 
+def test_github_prethink_binds_the_existing_identity_role(monkeypatch: pytest.MonkeyPatch) -> None:
+    role = RuntimeRole.IDENTITY_REPAIR_REDRIVE
+    environment = _environment(role)
+    lifecycle = LocalRoleLifecycle()
+    selected = cast(RoleProcess, object())
+    observed: dict[str, Any] = {}
+
+    def compose(received, **values):
+        assert received is environment
+        observed.update(values)
+        return selected
+
+    monkeypatch.setattr(
+        "fyralis.app.local_role_entrypoint.compose_github_prethink_role_process", compose
+    )
+    assert compose_local_role_process(role, environment, lifecycle=lifecycle) is selected
+    assert observed["shutdown_requested"] == lifecycle.shutdown_requested
+    assert observed["idle_wait"] == lifecycle.idle_wait
+
+
 def test_default_evidence_coordinator_remains_runtime_unavailable() -> None:
     process = compose_local_role_process(
         RuntimeRole.EVIDENCE_COORDINATOR,

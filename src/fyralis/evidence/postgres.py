@@ -580,15 +580,8 @@ class EvidenceLedger:
                   ON auth_head.tenant_id = item.tenant_id
                  AND auth_head.evidence_id = item.evidence_id
                 WHERE item.tenant_id = %s AND item.evidence_id = ANY(%s)
-                  AND (
-                      NOT EXISTS (
-                          SELECT 1 FROM evidence.document_revision_sections AS section
-                          WHERE section.tenant_id=item.tenant_id
-                            AND section.evidence_id=item.evidence_id
-                      )
-                      OR evidence.current_document_evidence_visible(
-                          item.tenant_id, item.evidence_id, %s, %s::text[]
-                      )
+                  AND evidence.current_document_evidence_visible(
+                      item.tenant_id, item.evidence_id, %s, %s::text[]
                   )
                 ORDER BY item.evidence_id
                 """,
@@ -916,6 +909,8 @@ class EvidenceLedger:
                         SELECT tenant_id, event_id
                         FROM evidence.route_outbox
                         WHERE identity_ready AND tenant_id = %s
+                          AND evidence.current_native_source_authority_valid(
+                              route_outbox.tenant_id, route_outbox.evidence_id)
                           AND (%s::text IS NULL OR semantic_route = %s)
                           AND (
                               route_readiness_policy IS NULL
@@ -1058,6 +1053,8 @@ class EvidenceLedger:
                         SELECT tenant_id, event_id
                         FROM evidence.route_outbox
                         WHERE identity_ready = %s AND tenant_id = %s
+                          AND evidence.current_native_source_authority_valid(
+                              route_outbox.tenant_id, route_outbox.evidence_id)
                           AND event_id = ANY(%s::text[])
                           AND (
                               route_readiness_policy IS NULL

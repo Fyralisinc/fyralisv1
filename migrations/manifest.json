@@ -47,7 +47,8 @@
         "ingestion/003_pipeline_delivery_receipts.sql",
         "ingestion/004_grounding_attempts.sql",
         "ingestion/005_current_authorization.sql",
-        "ingestion/006_authority_transition_receipts.sql"
+        "ingestion/006_authority_transition_receipts.sql",
+        "ingestion/007_verified_recapture.sql"
       ]
     },
     {
@@ -81,7 +82,10 @@
         "connector_runtime/026_source_oauth_authorization_states.sql",
         "connector_runtime/027_source_credential_versions.sql",
         "connector_runtime/028_miro_runtime_checkpoints.sql",
-        "connector_runtime/029_google_drive_initial_hydration.sql"
+        "connector_runtime/029_google_drive_initial_hydration.sql",
+        "connector_runtime/030_native_current_authority.sql",
+        "connector_runtime/031_native_authority_unknown_state.sql",
+        "connector_runtime/032_native_unrouted_authority.sql"
       ]
     },
     {

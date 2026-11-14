@@ -306,7 +306,7 @@ spec:
             memory: 512Mi
       containers:
       - name: role
-        image: fyralis-github-qualification:managed-v3
+        image: fyralis-github-qualification:managed-v8
         imagePullPolicy: Never
         command:
         - python

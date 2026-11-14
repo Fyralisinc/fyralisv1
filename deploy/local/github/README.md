@@ -1,17 +1,30 @@
 # Local GitHub Kubernetes qualification
 
-Pre-Think update (2026-11-14): the Evidence worker now uses `managed-v3`; other workers/proxies
-remain `managed-v2`. Build/load v3 using the same commands below with that tag before applying
-the current manifest. This fixes source-derived grounding-policy issuance. A protected database
-dump preceded the audited repair of 45 untouched GitHub/Jira-default work records; immutable
-receipts and original generations are preserved. A bounded operator-driven exact grounding pass
-now resolves 45 repository/23 available author references. All 45 routes remain pending current
-authorization, with Think and route release disabled. No supervised grounding/authorization worker
-is deployed yet. See `docs/reports/design-partner-all-source-prethink-20261114.md` and its receipts
-for the precise boundary and next gates; do not call this full pre-Think readiness.
+Current pre-Think runtime (2026-11-14): Evidence and the new `github-prethink` Deployment use
+`managed-v8`; other workers/proxies retain v2. Build/load v8 before applying `ingestion.yaml` and
+`prethink.yaml`. Apply the new forward migrations before starting these roles; install the updated
+exact database role policy for a non-owner deployment. The pre-Think pod mounts only config and
+the database Secret key, and uses the existing `identity-repair-redrive` role. The native CLI also
+binds that role when the guided GitHub policy, DB URL and disabled Think/route-release flags are
+provided. Its worker processes at most ten scoped items per tick with one grounding thread.
+
+All 43 current heads have verified current-generation recaptures and durable eligibility, including
+41 work records originally created under generation 1. A fresh issue edit traverses verified raw/
+normalized custody and managed grounding/authorization. Four superseded revisions stay parked;
+all 47 live routes remain pending, with zero semantic batches. Live worker-absent pause/resume and
+pod replacement pass; four-member batch lease recovery passes only in an isolated restored copy.
+Think and route release stay off. See `docs/reports/github-managed-prethink-20261114.md` and its
+versioned matrix/receipt for current proof, limits and remaining cloud/source work.
+
+Earlier policy-repair step (2026-11-14): v3 repaired 45 untouched GitHub/Jira-default work records
+with audits and preserved receipts/generations. Its bounded operator-driven grounding proof stopped
+before authorization. That historical boundary is retained in
+`docs/reports/design-partner-all-source-prethink-20261114.md`; current operation uses the managed
+v8 path described above.
 
 Current deployment (2026-11-14): ingestion uses four Kubernetes Deployments from `ingestion.yaml`,
 each with a managed local Kafka proxy sidecar. The old exec-launched `ingestion` pod is removed.
+The fifth ingestion Deployment, from `prethink.yaml`, needs no Kafka proxy or source credentials.
 Onboarding now also uses `deployment/github-onboarding` and a stable ClusterIP Service. A named
 tunnel connector and exact route generator are prepared; activation awaits an owned domain and
 Cloudflare account/token. Read [the stable ingress handoff](STABLE_INGRESS.md).
@@ -187,9 +200,11 @@ is derived from production page size × maximum pages, independently of selected
 
 ## Managed ingestion operation
 
-Build the development image as above, using tag `fyralis-github-qualification:managed-v2`, then load
-that tag into kind. Apply only `deploy/local/github/ingestion.yaml`; existing Secrets, config and PVC
-must remain intact. Never reapply the bootstrap `cluster.yaml` over real App credentials.
+Keep the retained v2 images for the unchanged poll/raw/webhook workers and their proxies. Build
+the current development image as above with tag `fyralis-github-qualification:managed-v8`, load it
+into kind, and apply `deploy/local/github/ingestion.yaml` plus `deploy/local/github/prethink.yaml`.
+Existing Secrets, config and PVC must remain intact. Never reapply the bootstrap `cluster.yaml`
+over real App credentials.
 
 The four single-replica Deployments are `github-poll`, `github-raw`, `github-evidence` and
 `github-webhook`. Each directly runs its role as PID 1 with SIGTERM handling and a 60-second grace
@@ -199,7 +214,7 @@ the pod UID; consumer-group identities are unchanged. State, config and App cred
 read-only. No service-account token is mounted, and the operator bootstrap token is not passed to
 ingestion. The existing transport Secret supplies disposable local transport configuration.
 
-The broker advertises localhost, so every pod needs its own native sidecar proxy. Native sidecars
+The broker advertises localhost, so each transport-bearing pod needs its own native sidecar proxy. Native sidecars
 require Kubernetes 1.33 or later; this cluster uses 1.35. Startup waits for the local proxy listener,
 then for composition to enter the processing loop. Sidecars terminate after the main role. The proxy
 explicitly handles SIGTERM/SIGINT as PID 1; the initial image ignored SIGTERM and exhausted the

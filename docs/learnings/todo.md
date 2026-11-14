@@ -1,5 +1,25 @@
 # Explicitly deferred work
 
+## 2026-11-14 — GitHub managed pre-Think reference gate completed locally
+
+Owner: source-ingestion integration/root. Completed the resumed GitHub verified successor witness,
+managed source-scoped catalog/grounding/current-authority worker, native identity-role binding and
+durable queue/batch-claim qualification. Fresh real provider edit, current-state fencing with the
+worker absent, approved resume, pod replacement and isolated four-member lease recovery pass.
+Original generations and legacy NULL receipts remain intact. All 47 live routes stay pending;
+Think/route release remain off. See the versioned matrix/report/receipt linked from journey.
+
+This completes that local reference subgate, not the all-source or design-partner production TODO.
+Continue other source canonical/authority/bootstrap/lifecycle work, GitHub code/embedding jobs,
+employee/admin identity integration, target-cloud release/Helm activation and least-privilege secret/
+workload identities, encrypted restore/retention, monitoring/representative load and legacy DLQ gates.
+Domain/Cloudflare remains the user's existing deferral; nothing else is newly deferred here.
+
+Preserve historical NULL receipt support. The legacy trial/non-managed authorization branch remains
+owned cleanup: remove it only after supported trial deployments migrate to managed lifecycles and
+the existing direct-READY trial retirement gate passes. Ambiguous legacy scope denials without a
+generation remain denied until their provenance is reviewed; do not weaken that fence for rollout.
+
 ## 2026-11-14 — All-source pre-Think closure resumed; GitHub policy incident repaired
 
 Active work, not a new deferral. Owner: source-ingestion integration/root. The user authorizes the

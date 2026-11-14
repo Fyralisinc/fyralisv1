@@ -75,6 +75,13 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         "database": ["CONNECT"],
         "tables": {},
         "table_overrides": {
+            "connector_runtime.source_connection_snapshots": ["SELECT"],
+            "ingestion.grounding_readiness_work": ["SELECT"],
+            "ingestion.installation_authorization_heads": ["SELECT"],
+            "ingestion.item_lifecycle_heads": ["SELECT"],
+            "ingestion.normalized_delivery_receipts": ["SELECT"],
+            "ingestion.primary_lifecycle_heads": ["SELECT"],
+            "ingestion.scope_authorization_heads": ["SELECT"],
             "connector_runtime.ingestion_installations": ["SELECT"],
             "connector_runtime.notion_installation_authorities": ["SELECT"],
             "connector_runtime.notion_single_operator_authorizations": ["SELECT"],
@@ -126,10 +133,20 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
                 "table_overrides"
             ].items()
             if not name.startswith("connector_runtime.")
+            or name
+            in {
+                "connector_runtime.ingestion_installations",
+                "connector_runtime.source_connection_snapshots",
+            }
         },
     }
     assert not any(
         name.startswith("connector_runtime.")
+        and name
+        not in {
+            "connector_runtime.ingestion_installations",
+            "connector_runtime.source_connection_snapshots",
+        }
         for name in document_projection["table_overrides"]
     )
     assert "memory" not in policy["principals"]["notion-aggregate"]["tables"]
@@ -139,6 +156,21 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
     )
     assert policy["principals"]["identity-repair-redrive"]["tables"] == {}
     assert policy["principals"]["identity-repair-redrive"]["table_overrides"] == {
+        "objects.identity_reference_support": ["SELECT"],
+        "objects.identity_alias_support": ["SELECT"],
+        "objects.identity_definition_support": ["SELECT"],
+        "objects.contextual_binding_support": ["SELECT"],
+        "evidence.document_revision_sections": ["SELECT"],
+        "evidence.document_head_transitions": ["SELECT"],
+        "evidence.document_entitlement_transitions": ["SELECT"],
+        "evidence.document_entitlement_acl_entries": ["SELECT"],
+        "evidence.document_catalog_versions": ["SELECT"],
+        "evidence.document_entitlement_versions": ["SELECT"],
+        "connector_runtime.github_installation_authorities": ["SELECT"],
+        "connector_runtime.ingestion_installations": ["SELECT"],
+        "connector_runtime.source_connection_snapshots": ["SELECT"],
+        "evidence.source_descriptors": ["SELECT"],
+        "ingestion.normalized_delivery_receipts": ["SELECT"],
         "evidence.evidence_authorization_heads": ["SELECT", "UPDATE"],
         "evidence.items": ["SELECT"],
         "evidence.route_authorization_decisions": ["SELECT", "INSERT"],
@@ -164,13 +196,13 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         "objects.evidence_binding_decisions": ["SELECT", "INSERT"],
         "objects.evidence_binding_objects": ["SELECT", "INSERT"],
         "objects.evidence_object_postings": ["SELECT", "INSERT", "UPDATE"],
-        "objects.object_aliases": ["SELECT"],
+        "objects.object_aliases": ["SELECT", "INSERT"],
         "objects.object_command_receipts": ["SELECT", "INSERT"],
         "objects.object_merges": ["SELECT"],
         "objects.object_outbox": ["INSERT"],
-        "objects.object_source_refs": ["SELECT"],
-        "objects.objects": ["SELECT"],
-        "objects.registry_versions": ["SELECT"],
+        "objects.object_source_refs": ["SELECT", "INSERT"],
+        "objects.objects": ["SELECT", "INSERT"],
+        "objects.registry_versions": ["SELECT", "INSERT", "UPDATE"],
         "semantic_runs.goal_gap_changes": ["INSERT"],
     }
     assert policy["principals"]["identity-repair-redrive"]["functions"] == {
@@ -182,6 +214,14 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
     assert policy["principals"]["assimilation"] == policy["principals"]["reconciliation"]
     assert policy["principals"]["assimilation"]["tables"]["evidence"] == ["SELECT"]
     assert policy["principals"]["assimilation"]["table_overrides"] == {
+        "connector_runtime.ingestion_installations": ["SELECT"],
+        "connector_runtime.source_connection_snapshots": ["SELECT"],
+        "ingestion.grounding_readiness_work": ["SELECT"],
+        "ingestion.installation_authorization_heads": ["SELECT"],
+        "ingestion.item_lifecycle_heads": ["SELECT"],
+        "ingestion.normalized_delivery_receipts": ["SELECT"],
+        "ingestion.primary_lifecycle_heads": ["SELECT"],
+        "ingestion.scope_authorization_heads": ["SELECT"],
         "evidence.route_outbox": ["SELECT", "UPDATE"],
         "retrieval.embedding_generations": ["SELECT"],
         "retrieval.evidence_embeddings": ["SELECT"],
@@ -238,6 +278,11 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         },
         {
             "schema": "evidence",
+            "name": "current_native_source_authority_valid",
+            "arguments": "requested_tenant text, requested_evidence text",
+        },
+        {
+            "schema": "evidence",
             "name": "document_evidence_arrival_visible_at",
             "arguments": (
                 "requested_tenant text, requested_evidence text, requested_principal text, "
@@ -258,8 +303,7 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
             "schema": "objects",
             "name": "identity_alias_visible",
             "arguments": (
-                "tenant text, object_key text, alias_key text, viewer text, "
-                "compartments text[]"
+                "tenant text, object_key text, alias_key text, viewer text, compartments text[]"
             ),
         },
         {
