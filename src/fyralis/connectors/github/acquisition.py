@@ -299,9 +299,15 @@ class _GitHubReadOnlyClientV1:
         self._opener = opener or build_opener(ProxyHandler({}), _NoRedirects())
         self._request_budget = request_budget or _GitHubRequestBudgetV1(configuration.max_requests)
 
-    def get(self, path: str, query: Mapping[str, str | int]) -> tuple[bytes, object]:
+    def get(
+        self, path: str, query: Mapping[str, str | int], *, raw_blob: bool = False
+    ) -> tuple[bytes, object]:
         if not path.startswith("/") or "?" in path or "#" in path:
             raise ValueError("GitHub request path must be absolute and query-free")
+        if raw_blob and (
+            query or re.fullmatch(r"/repositories/[1-9][0-9]*/git/blobs/[a-f0-9]{40}", path) is None
+        ):
+            raise ValueError("raw GitHub media is restricted to exact blob reads")
         authority = self.configuration.authority
         encoded_query = urlencode(query)
         url = f"{self.configuration.base_url}{path}"
@@ -311,7 +317,9 @@ class _GitHubReadOnlyClientV1:
             url,
             method="GET",
             headers={
-                "Accept": "application/vnd.github+json",
+                "Accept": "application/vnd.github.raw+json"
+                if raw_blob
+                else "application/vnd.github+json",
                 "Authorization": f"Bearer {self._credential.secret.get_secret_value()}",
                 "X-GitHub-Api-Version": authority.github_api_version,
             },
@@ -326,7 +334,7 @@ class _GitHubReadOnlyClientV1:
                         raise GitHubResponseTooLarge(
                             "GitHub response exceeded the configured byte bound"
                         )
-                    return raw, _closed_json(raw)
+                    return raw, raw if raw_blob else _closed_json(raw)
             except HTTPError as error:
                 if error.code == 401:
                     raise GitHubAcquisitionError("GitHub authentication failed") from error

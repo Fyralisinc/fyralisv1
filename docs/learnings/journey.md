@@ -1,5 +1,46 @@
 # Implementation journey
 
+## 2026-11-14 — Verified GitHub recovery and explicit file coverage; full blob backfill running
+
+Current position: all-source Phase 4 remains open. Generation 2 recovered through the real
+administrator HTTP flow: fresh installation/permissions/scope verification, a new three-item
+canary, approval and activation. The source is healthy; 43 existing Evidence items again pass
+current native authority checks. All 47 Evidence items retain their prior aggregate hash and all
+47 routes remain pending. The original ACTION_REQUIRED cause remains unknown and preserved; no
+SQL lifecycle reset, reinstall, new consent or provider data write was used. Think/route release
+stay off and domain/Cloudflare stays deferred.
+
+Added the guarded ACTION_REQUIRED → SCOPE_SELECTED transition for previously active/healthy scope;
+paused/incomplete states cannot use it. Recovery clears old canary count and uses per-review custody
+so a cached original sample cannot establish recovery. The authenticated Sources form exposes
+verification and explains the code coverage policy with a direct provider link. One forward
+coverage migration brings the bundle to 227, preserving all 226 historical SQL hashes.
+
+Full metadata walk: 4,778 regular files / 91,483,760 declared bytes; two oversized files retain path,
+Git SHA, size and file_too_large reason without blob tasks. Total inventory ceilings still include
+excluded sizes. New blob GETs use GitHub raw media, avoiding Base64 expansion for a real observed
+850,849-byte in-limit file, now verified from actual S3 custody; the unchanged HTTP/file ceilings
+remain. Both raw and legacy sealed
+JSON/Base64 custody are Git-hash/size verified. Final coverage manifest and snapshot handoff wait
+for all eligible bodies; metadata completeness is not code-index completeness.
+
+Actual Kubernetes replacement advances the same acquisition from 4→6 metadata checkpoints and
+26→36 body checkpoints; all 36 S3 body digests/Git SHAs were checked. All seven lifecycle readers
+were updated before recovery; code v8 and onboarding v7 contain the final transport/policy/readiness changes.
+Final live review caught the cold CLI probe exceeding ten seconds while actual dependencies were
+ready. Code now serves the running native readiness check on private pod HTTP; 25–32 ms checks
+pass during 2,430→2,443 blob progress, with zero restarts. Code ready-file production/CLI self-probes
+are retired; other role markers and operator CLI remain. Scoped PostgreSQL/native HTTP/SDK/custody/index correction, invalid metadata/total ceiling, release/
+wheel and static checks pass. Full real blob backfill remains under the managed code Deployment;
+there is no completed live code index or pinned-model qualification yet. This is running work,
+not an external approval blocker. See [report](../reports/github-verified-code-recovery-20261114.md),
+[receipt](../reports/artifacts/github-verified-code-recovery-20261114.json) and
+[v6 matrix](../reports/artifacts/design-partner-source-readiness-20261114-prethink-v6.json).
+
+Updated decision, active TODO, reusable learnings, plan and local runbook. Preserved older custody,
+failed attempts/migrations and supported explicit helpers; no new canonical/model/queue owner or
+obsolete automatic path remains. Overall completion PR stays unmerged.
+
 ## 2026-11-14 — Durable code ticks and managed scheduling; live completion remains blocked
 
 Current position: all-source Phase 4 remains active. Durable GitHub acquisition now commits each

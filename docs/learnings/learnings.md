@@ -15182,3 +15182,27 @@ succeed while local lifecycle remains legitimately fenced; do not force-reset hi
 whose cause was never recorded. Typed transport deadlines prevent known transient failures from
 being misclassified, but do not retroactively establish the cause of an old fence. Record causes
 safely at the originating supervisor and retain failed evidence.
+
+
+## LRN-20261114-RECOVERY-CANARY — Old cached samples cannot establish fresh recovery
+
+Reusing the original canary directory can make successful authentication look like fresh source
+acquisition while reading only old custody. A recovery review needs its own persisted identity,
+fresh bounded provider read and reapproval. Prove rejection for suspended/changed installation,
+expired credentials and lost scope, then actual correction through native HTTP and durable restart.
+Never offer that recovery as a way to clear human pause or incomplete authorization.
+
+An in-limit file can exceed transport limits after Base64 expansion. GitHub's raw blob media avoids
+that overhead without raising ceilings or unnecessarily excluding code. Verify raw bytes against
+the expected Git object/size and keep old sealed representation decoding. Metadata-only exclusions
+need path/SHA/size/reason and must still consume total inventory budgets. Prove full metadata walk,
+body custody, index completion and model quality separately: a successful metadata/body pod restart
+still does not establish a completed real repository index.
+
+
+The readiness timeout family recurred after increasing one second to ten: the dependency check
+was healthy, but importing the complete application consumed the timeout under actual backfill.
+Probe the running owner's real readiness callback instead of repeatedly bootstrapping another
+application or trusting a ready file. Prove live failure/recovery status and shutdown, then measure
+it under current acquisition. Four fast local samples are evidence for that window, not a general
+reliability/SLO claim. Preserve diagnostics and keep target-cloud composition unqualified.

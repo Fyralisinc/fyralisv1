@@ -21499,3 +21499,37 @@ Retain explicit native/trial helpers with owned cleanup gate in TODO; managed ru
 Applied migration 009 stays immutable; forward 010 corrects partial-receipt SQL NULL acceptance.
 Cloud Helm remains default-off catalog wiring, not activated production composition. No new model,
 Think, domain or Cloudflare authorization follows from this choice.
+
+
+## DEC-20261114-GITHUB-VERIFIED-RECOVERY — Reverify scope, recapture canary, then approve
+
+Status: accepted; real local provider recovery and checkpoint restart qualified.
+
+Permit ACTION_REQUIRED → SCOPE_SELECTED only for a previously active/healthy exact reviewed scope.
+The source bridge must freshly verify App installation/owner/permission/event contract, selected
+authority and repository inventory; changed identity requires successor reconnect. Preserve pause,
+setup, stale-generation and disconnect fences. Clear the old canary count and namespace fresh
+canary custody by persisted recovery sequence. Explicit review/activation still follows. Preserve
+old failure receipts even when the historical cause is unavailable; valid metadata is only one
+part of the proof. Use the authenticated existing Sources/CSRF/native lifecycle path, not SQL resets.
+
+Retain all supported regular-file metadata under the existing inventory ceilings. Above 1,000,000
+bytes, record file_too_large and do not schedule body reads. Bind complete file inventory/exclusions
+and response references in sealed coverage custody before existing snapshot/job handoff. Do not
+materialize placeholders or call a PR changed-path capture full repository content. Metadata,
+acquired bytes and syntax-selected indexing are different coverage counts.
+
+Use raw GitHub media for new managed exact blob GETs, preserving existing Contents read authority
+and HTTP bounds. A real 850,849-byte file proved Base64 expansion and index size are separate
+constraints. Preserve exact Git size/SHA validation and intentional historical JSON/Base64 decoding;
+SDK JSON defaults/explicit legacy helpers stay unchanged. Migration 011 adds only exclusion
+metadata/constraints; all historical SQL and failed custody remain immutable. No new canonical,
+queue or embedding owner is introduced. Local tick pacing returns to the native ten-request
+default inside the existing 1,000-request ceiling; provider retry deadlines and cadence are unchanged.
+
+
+Local code health must probe the running native process. Actual cold CLI startup exceeded ten
+seconds while dependencies were healthy. Replace both active code Kubernetes exec hooks with
+private HTTP calling RoleProcess.probe(READY), without duplicating settings/credential/SDK logic or
+raising timeouts. Remove code ready-file production; preserve other role markers/operator CLI.
+No public Service/route is added. Production signed-release/Helm composition is still an open gate.

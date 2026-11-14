@@ -37,6 +37,7 @@ _ALLOWED_RESTORED_TRANSITIONS = {
     (SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.PAUSED),
     (SourceConnectionStateV1.HEALTHY, SourceConnectionStateV1.PAUSED),
     (SourceConnectionStateV1.PAUSED, SourceConnectionStateV1.READY),
+    (SourceConnectionStateV1.ACTION_REQUIRED, SourceConnectionStateV1.SCOPE_SELECTED),
     *(
         (state, SourceConnectionStateV1.ACTION_REQUIRED)
         for state in SourceConnectionStateV1
@@ -304,6 +305,25 @@ class SourceConnectionLifecycleV1:
             installation_generation=installation_generation,
             expected=SourceConnectionStateV1.PAUSED,
             target=SourceConnectionStateV1.READY,
+        )
+
+    def record_reverified_scope(
+        self, *, installation_generation: int, authority_reference: str
+    ) -> SourceConnectionTransitionReceiptV1:
+        """Return verified existing scope to a fresh canary, never directly to active."""
+        if (
+            authority_reference != self._snapshot.authority_reference
+            or not self._snapshot.selected_scope_ids
+            or not self._receipts
+            or self._receipts[-1].from_state
+            not in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}
+        ):
+            raise SourceConnectionTransitionError("recovery requires previously active exact scope")
+        return self._transition(
+            installation_generation=installation_generation,
+            expected=SourceConnectionStateV1.ACTION_REQUIRED,
+            target=SourceConnectionStateV1.SCOPE_SELECTED,
+            canary_item_count=None,
         )
 
     def require_action(

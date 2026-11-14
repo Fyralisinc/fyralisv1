@@ -1,5 +1,44 @@
 # Local GitHub Kubernetes qualification
 
+Current verified-recovery qualification (2026-11-14): **generation 2 is healthy again**. The
+earlier dated entries below are historical qualification snapshots. Use the 227-migration bundle; forward
+`retrieval/011_github_code_coverage.sql` adds only excluded-file metadata/constraints. Existing exact
+nonowner grants/RLS remain. All seven lifecycle-reading roles were rolled to v5 before recovery;
+code now uses v8 (raw blob transport and running-process health), onboarding v7 (coverage guidance); Kafka proxies retain v2.
+The code role uses ten requests per tick, its existing native default, below the unchanged 1,000
+hard ceiling. Its five-second cadence and provider retry deadlines are unchanged. Code startup/readiness
+use private pod HTTP `/ready` on port 8799, invoking the running native process's actual DB/raw/code
+storage check. No public Service or route is added. Repeated full CLI imports exceeded ten seconds
+under live load despite healthy dependencies; code now produces no ready-file marker and does not
+bootstrap a second application for health. Other role markers/operator CLI remain unchanged.
+
+Recovery is available on the authenticated GitHub setup page for a previously active/healthy
+reviewed generation: verify the existing installation, run the fresh recovery canary, review,
+activate. Suspended/missing/changed installation, expired credentials or removed scope must leave
+the fence intact. Paused/incomplete states cannot use this action. Correction must restore the exact
+reviewed authority; changed installation identity uses successor reconnect. No App recreation or
+GitHub setting change was needed for this run. Do not replace the flow with SQL lifecycle edits.
+Old canary custody remains; recovery custody is namespaced by its durable review sequence.
+The HTTP qualification used the one-use bootstrap, then restarted onboarding to leave that same
+bootstrap available again. Credential values were not changed or printed. Local sessions are
+process-bound; after rollout, reopen onboarding with the existing operator bootstrap.
+
+Code coverage retains every supported regular-file path, Git SHA and size under inventory bounds.
+Files >1,000,000 bytes retain file_too_large metadata without a body request. Inventory bytes include
+them. Managed blob GETs use GitHub raw media; both raw bytes and old JSON/Base64 custody are size/
+Git-hash verified. Only complete bounded acquisition can seal its final coverage manifest and
+handoff to snapshot/index jobs. An acquired content snapshot, metadata inventory and selected
+syntax index have different counts. The onboarding page explains these limits before approval.
+
+The live metadata walk contains 4,778 files / 91,483,760 bytes, with two exclusions. Actual pod
+replacement resumed metadata and raw body checkpoints; all 36 bodies in the body-restart proof
+were verified from S3. The 4,016 eligible blob tasks are still backfilling under Kubernetes; this
+is not a completed live code index or an external approval blocker. Inspect acquisition status,
+per-kind completed requests, coverage/index-job metadata and current source lifecycle before
+claiming completion. Do not trigger another operator retry while this acquisition is progressing.
+See `docs/reports/github-verified-code-recovery-20261114.md`, its receipt and v6 matrix. Think and
+route release remain off; domain/Cloudflare and code-adjunct restore qualification remain open.
+
 Current durable-code continuation (2026-11-14): apply the 226-migration bundle and exact
 `code-index` database policy before `code.yaml`. Build/load `managed-code-v4`; `ingestion.yaml`
 updates only the poll role container to this image for typed GitHub transport retry. Other role/

@@ -65,7 +65,7 @@ def test_two_request_ticks_restart_to_complete_and_materialize_exact_bytes(
     assert (root / "worker.py").read_bytes() == b"def checkpoint():\n    return 'ready'\n"
     assert capture.commit_sha == "a" * 40 and capture.tree_sha == "d" * 40
     assert row["status"] == "captured"
-    assert objects.write_count == 5
+    assert objects.write_count == 6  # five provider responses plus explicit coverage manifest
 
 
 def test_crash_after_object_seal_replays_without_second_provider_read(
@@ -157,6 +157,7 @@ def test_pull_snapshot_resumes_changed_paths_and_verifies_final_head(
             pass
         root, capture, row = worker.materialize(job, tmp_path)
     assert capture.commit_sha == "a" * 40
+    assert row["metadata"]["coverage"]["content_complete_for_repository"] is False
     assert row["metadata"]["base_sha"] == "b" * 40
     assert row["metadata"]["changed_paths"] == ["worker.py"]
     assert (root / "worker.py").is_file()
@@ -307,3 +308,122 @@ def test_materialization_outage_cleans_staging_then_recovers_without_provider_re
         root, capture, _ = worker.materialize(acquisition, tmp_path)
         assert (root / "worker.py").is_file() and capture.file_count == 1
         assert len(server.requests) == 5
+
+
+def test_oversized_metadata_is_complete_without_blob_fetch_and_survives_restart(
+    connection_factory, instant, tmp_path
+):
+    from fyralis.app.github_code_acquisition import COVERAGE_POLICY_DIGEST
+
+    values = responses()
+    tree = json.loads(values[3][2])
+    tree["tree"].append(
+        {"path": "oversize.py", "type": "blob", "mode": "100644", "sha": "e" * 40, "size": 3453577}
+    )
+    values[3] = (200, {}, json.dumps(tree).encode())
+    raw = InMemoryRawObjectStore()
+    with mock_github(values) as (url, server):
+        worker = setup(connection_factory, instant, url, objects=raw)
+        acquisition = worker.schedule(501)
+        while worker.tick(acquisition, maximum_requests=2):
+            worker = setup(connection_factory, instant, url, objects=raw)
+        root, capture, row = worker.materialize(acquisition, tmp_path)
+        assert len(server.requests) == 5
+        assert not any("/git/blobs/" + "e" * 40 in r["path"] for r in server.requests)
+        assert capture.file_count == 1 and not (root / "oversize.py").exists()
+        assert row["metadata"]["coverage"] == {
+            "policy_digest": COVERAGE_POLICY_DIGEST,
+            "inventory_files": 2,
+            "inventory_bytes": 3453577 + len((root / "worker.py").read_bytes()),
+            "acquired_files": 1,
+            "excluded_files": 1,
+            "content_complete_for_repository": False,
+        }
+        with connection_factory() as c:
+            metadata = c.execute(
+                "SELECT metadata FROM retrieval.github_code_acquisitions WHERE acquisition_id=%s",
+                (acquisition,),
+            ).fetchone()[0]
+        manifest = json.loads(raw.read(metadata["coverage_manifest_key"]))
+        assert metadata["coverage_manifest_digest"] == capture.upstream_custody_digest
+        assert manifest["policy_digest"] == COVERAGE_POLICY_DIGEST
+        assert manifest["files"][0] == {
+            "path": "oversize.py",
+            "blob_sha": "e" * 40,
+            "byte_size": 3453577,
+            "exclusion_reason": "file_too_large",
+        }
+        root2, repeated, _ = worker.materialize(acquisition, tmp_path)
+        assert repeated == capture and (root2 / "worker.py").is_file()
+        assert len(server.requests) == 5
+
+
+def test_raw_blob_fits_unchanged_response_ceiling_when_base64_does_not(
+    connection_factory, instant, tmp_path
+):
+    import base64
+    import hashlib
+    from dataclasses import replace
+
+    content = b"x" * 850849
+    sha = hashlib.sha1(f"blob {len(content)}\0".encode() + content).hexdigest()
+    values = responses()
+    tree = json.loads(values[3][2])
+    tree["tree"][0].update(sha=sha, size=len(content))
+    values[3] = (200, {}, json.dumps(tree).encode())
+    values[4] = (200, {}, content)
+    raw = InMemoryRawObjectStore()
+    with mock_github(values) as (url, server):
+        worker = setup(connection_factory, instant, url, objects=raw)
+        worker.configuration = replace(
+            worker.configuration,
+            http_limits=worker.configuration.http_limits.model_copy(
+                update={"max_response_bytes": 1048576}
+            ),
+        )
+        assert len(base64.b64encode(content)) > worker.configuration.http_limits.max_response_bytes
+        acquisition = worker.schedule(501)
+        while worker.tick(acquisition, maximum_requests=2):
+            pass
+        root, capture, _ = worker.materialize(acquisition, tmp_path)
+        assert (root / "worker.py").read_bytes() == content
+        assert capture.file_count == 1 and capture.byte_count == 850849
+        assert server.requests[-1]["accept"] == "application/vnd.github.raw+json"
+
+
+@pytest.mark.parametrize(
+    "size,message",
+    [
+        (-1, "size is malformed"),
+        (True, "size is malformed"),
+        (2000000001, "inventory exceeds approved"),
+    ],
+)
+def test_exclusion_policy_preserves_metadata_validation_and_total_byte_ceiling(
+    connection_factory, instant, size, message
+):
+    values = responses()
+    tree = json.loads(values[3][2])
+    tree["tree"].append(
+        {"path": "bounded.py", "type": "blob", "mode": "100644", "sha": "e" * 40, "size": size}
+    )
+    values[3] = (200, {}, json.dumps(tree).encode())
+    with mock_github(values) as (url, server):
+        worker = setup(connection_factory, instant, url)
+        acquisition = worker.schedule(501)
+        with pytest.raises(Exception, match=message) as error:
+            while worker.tick(acquisition, maximum_requests=2):
+                pass
+        from fyralis.connectors.github.errors import GitHubAcquisitionError
+
+        assert isinstance(error.value, GitHubAcquisitionError)
+        assert len(server.requests) == 4
+        with connection_factory() as c:
+            assert c.execute(
+                "SELECT status FROM retrieval.github_code_acquisitions WHERE acquisition_id=%s",
+                (acquisition,),
+            ).fetchone() == ("acquiring",)
+            assert c.execute(
+                "SELECT count(*) FROM retrieval.github_code_files WHERE acquisition_id=%s",
+                (acquisition,),
+            ).fetchone() == (0,)

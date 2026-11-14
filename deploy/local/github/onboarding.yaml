@@ -30,7 +30,7 @@ spec:
       serviceAccountName: onboarding
       containers:
       - name: fyralis
-        image: fyralis-github-qualification:local
+        image: fyralis-github-qualification:managed-code-v7
         imagePullPolicy: Never
         command:
         - python

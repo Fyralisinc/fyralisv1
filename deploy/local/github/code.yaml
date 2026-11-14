@@ -20,7 +20,7 @@ spec:
       terminationGracePeriodSeconds: 60
       containers:
       - name: role
-        image: fyralis-github-qualification:managed-code-v4
+        image: fyralis-github-qualification:managed-code-v8
         imagePullPolicy: Never
         command: [python, /app/scripts/run_local_github_role.py, code]
         env:
@@ -46,7 +46,7 @@ spec:
         - name: FYRALIS_ROUTE_RELEASE_ENABLED
           value: 'false'
         - name: FYRALIS_CODE_REQUESTS_PER_TICK
-          value: '1'
+          value: '10'
         - name: FYRALIS_CODE_S3_BUCKET
           value: fyralis-github-code-qualification
         - name: AWS_ACCESS_KEY_ID
@@ -90,14 +90,16 @@ spec:
               name: transport-runtime
               key: FYRALIS_RAW_S3_RETENTION_CLASS
         startupProbe:
-          exec:
-            command: [python, -c, "from fyralis.app.cli import main; raise SystemExit(main())", role, probe, code-index, ready]
+          httpGet:
+            path: /ready
+            port: 8799
           periodSeconds: 5
           timeoutSeconds: 10
           failureThreshold: 60
         readinessProbe:
-          exec:
-            command: [python, -c, "from fyralis.app.cli import main; raise SystemExit(main())", role, probe, code-index, ready]
+          httpGet:
+            path: /ready
+            port: 8799
           periodSeconds: 10
           timeoutSeconds: 10
         volumeMounts:

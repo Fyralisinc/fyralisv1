@@ -10,6 +10,7 @@ import socketserver
 import sys
 import threading
 from collections.abc import Callable
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 import psycopg
@@ -36,6 +37,7 @@ from fyralis.app.source_raw_normalizer_runtime_environment import (
 from fyralis.app.source_webhook_runtime_environment import (
     compose_environment_source_webhook_role_process,
 )
+from fyralis.app.worker import ProbeKind
 from fyralis.connectors.runtime import KafkaConfirmedPublisher, S3RawObjectStore
 from fyralis.evidence import EvidenceLedger, RevisionCapability, SourceDescriptor
 from fyralis.foundation import SystemClock
@@ -58,6 +60,35 @@ def role_readiness(stopped: threading.Event, path: Path) -> Callable[[], bool]:
         return True
 
     return ready
+
+
+def start_code_readiness_server(
+    ready: Callable[[], bool], address: tuple[str, int] = ("0.0.0.0", 8799)
+) -> HTTPServer:
+    """Probe the running native process, with no fresh CLI import or cached ready file."""
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            if self.path != "/ready":
+                self.send_error(404)
+                return
+            try:
+                healthy = ready()
+            except Exception:
+                healthy = False
+            body = b"ready\n" if healthy else b"not ready\n"
+            self.send_response(200 if healthy else 503)
+            self.send_header("Content-Type", "text/plain")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, format: str, *args: object) -> None:
+            pass
+
+    server = HTTPServer(address, Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
 
 
 def main() -> None:
@@ -123,7 +154,9 @@ def main() -> None:
         "code": RuntimeRole.CODE_INDEX,
     }[mode]
     READY_FILE.unlink(missing_ok=True)
-    ready = role_readiness(stopped, READY_FILE)
+    ready = (
+        (lambda: not stopped.is_set()) if mode == "code" else role_readiness(stopped, READY_FILE)
+    )
     env.update(
         FYRALIS_ROLE=role.value,
         FYRALIS_RELEASE_VERSION=__version__,
@@ -139,8 +172,11 @@ def main() -> None:
 
     if mode == "code":
         process = compose_github_code_role_process(
-            env, clock=clock, idle_wait=idle,
-            shutdown_requested=stopped.is_set, readiness=ready,
+            env,
+            clock=clock,
+            idle_wait=idle,
+            shutdown_requested=stopped.is_set,
+            readiness=ready,
         )
     elif mode == "prethink":
         process = compose_github_prethink_role_process(
@@ -220,9 +256,17 @@ def main() -> None:
             readiness=ready,
         )
     print(f"GitHub local {mode}: composed", flush=True)
+    health = (
+        start_code_readiness_server(lambda: process.probe(ProbeKind.READY).ok)
+        if mode == "code"
+        else None
+    )
     try:
         process.run()
     finally:
+        if health is not None:
+            health.shutdown()
+            health.server_close()
         READY_FILE.unlink(missing_ok=True)
 
 

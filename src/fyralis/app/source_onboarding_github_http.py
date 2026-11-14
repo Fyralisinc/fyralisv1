@@ -36,7 +36,12 @@ class GitHubOnboardingController(Protocol):
     @property
     def can_disconnect(self) -> bool: ...
 
+    @property
+    def can_recover(self) -> bool: ...
+
     def connect(self, *, installation_generation: int) -> tuple[int, ...]: ...
+
+    def recover(self, *, installation_generation: int) -> None: ...
 
     def select_repositories(
         self, *, installation_generation: int, repository_ids: tuple[int, ...]
@@ -176,6 +181,9 @@ class GitHubSourceOnboardingHttpApp:
         elif path == "/connect":
             self._exact_fields(form, {"csrf_token", "generation"})
             self._bridge.connect(installation_generation=self._generation)
+        elif path == "/recover":
+            self._exact_fields(form, {"csrf_token", "generation"})
+            self._bridge.recover(installation_generation=self._generation)
         elif path == "/selection":
             self._exact_fields(form, {"csrf_token", "generation", "repository_id"})
             values = form.get("repository_id", [])
@@ -310,11 +318,30 @@ class GitHubSourceOnboardingHttpApp:
                     else ""
                 )
             )
+        elif snapshot.state is SourceConnectionStateV1.ACTION_REQUIRED and self._bridge.can_recover:
+            content = self._step(
+                "GitHub needs verification",
+                "Acquisition and webhook ingress are fenced. Verify the current App, permissions "
+                "and reviewed repositories, then run a fresh bounded canary "
+                "and approve activation. "
+                "Changed installations require successor reconnect.",
+                "/recover",
+                "Verify existing installation for recovery",
+                csrf,
+            )
+            if self._bridge.can_disconnect:
+                content += self._step(
+                    "Disconnect instead",
+                    "Uninstall the exact reviewed installation and retire credentials.",
+                    "/disconnect",
+                    "Retry GitHub uninstall",
+                    csrf,
+                )
         elif snapshot.state is SourceConnectionStateV1.ACTION_REQUIRED:
             content = self._step(
                 "GitHub cleanup needs attention",
-                "Acquisition and webhook ingress are fenced. Retry the exact installation "
-                "uninstall before local credential retirement.",
+                "This state cannot resume the previous scope. Finish the exact installation "
+                "uninstall and credential retirement before successor reconnect.",
                 "/disconnect",
                 "Retry GitHub uninstall",
                 csrf,
@@ -339,6 +366,15 @@ class GitHubSourceOnboardingHttpApp:
                 )
         else:
             content = "<h1>GitHub needs attention</h1><p>Review it from the Sources hub.</p>"
+        if snapshot.selected_scope_ids:
+            content += (
+                "<h2>Code coverage</h2><p>When code indexing is enabled, regular files larger "
+                "than 1,000,000 bytes retain metadata only: path, Git SHA, size and exclusion "
+                "reason. Other file content remains subject to response and total-inventory "
+                "limits. A completed bounded snapshot does not mean every repository file "
+                "was indexed.</p><p><a href=\"https://docs.github.com/en/rest/git/blobs"
+                "?apiVersion=2022-11-28#get-a-blob\">GitHub file access documentation</a>.</p>"
+            )
         return self._document(error + content)
 
     def _step(self, title: str, copy: str, action: str, label: str, csrf: str) -> str:

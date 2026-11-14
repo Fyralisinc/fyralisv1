@@ -23,9 +23,7 @@ from fyralis.app.source_onboarding_github_manifest import (
 )
 from fyralis.connectors import GitHubDiscoveryResultV1, GitHubInstallationAuthorityV1
 
-BuildRegistrationContext = Callable[
-    [GitHubAppManifestGrantV1], GitHubAppRegistrationContextV1
-]
+BuildRegistrationContext = Callable[[GitHubAppManifestGrantV1], GitHubAppRegistrationContextV1]
 LoadRegistrationContext = Callable[[], GitHubAppRegistrationContextV1 | None]
 DiscoverCandidateAuthority = Callable[
     [GitHubAppRegistrationContextV1],
@@ -90,6 +88,10 @@ class GitHubGuidedSourceOnboardingV1:
     def can_disconnect(self) -> bool:
         return self._bridge is not None and self._bridge.can_disconnect
 
+    @property
+    def can_recover(self) -> bool:
+        return self._bridge is not None and self._bridge.can_recover
+
     def begin_manifest(self, *, organization_login: str | None) -> GitHubAppManifestStartV1:
         if self.lifecycle.snapshot.state is not SourceConnectionStateV1.SETUP:
             raise TrialOnboardingError("GitHub App registration is no longer available")
@@ -143,6 +145,11 @@ class GitHubGuidedSourceOnboardingV1:
             self._persist_candidate(candidate)
             self._bridge = self._build_bridge(candidate, discovery)
         return self._bridge.connect(installation_generation=installation_generation)
+
+    def recover(self, *, installation_generation: int) -> None:
+        if self._bridge is None:
+            raise TrialOnboardingError("GitHub reviewed installation is unavailable")
+        self._bridge.recover(installation_generation=installation_generation)
 
     def _validate_context(self, context: GitHubAppRegistrationContextV1) -> None:
         snapshot = self.lifecycle.snapshot

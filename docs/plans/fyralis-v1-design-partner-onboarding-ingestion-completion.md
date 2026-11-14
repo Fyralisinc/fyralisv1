@@ -1,5 +1,15 @@
 # Fyralis V1 design-partner onboarding and ingestion completion
 
+2026-11-14 verified recovery/coverage continuation: generation 2 is healthy after fresh App/scope
+verification, fresh canary and explicit approval through authenticated native HTTP. Full metadata
+inventory/exclusion policy and actual metadata/body checkpoint restart pass; raw blob media avoids
+Base64 expansion under unchanged ceilings. All eligible bodies are still being acquired by the
+managed role; final custody/index/lexical/minimal-tree/replay qualification remains active. See
+[report](../reports/github-verified-code-recovery-20261114.md) and
+[v6 matrix](../reports/artifacts/design-partner-source-readiness-20261114-prethink-v6.json).
+Prior unknown failure is preserved; no forced reset or new App consent. Phase 4 stays open; Think/
+route release off, domain/Cloudflare deferred. Other source/model/cloud/ACL/restore gates remain.
+
 2026-11-14 durable-code continuation: [executed report](../reports/github-durable-code-20261114.md)
 and [v5 matrix](../reports/artifacts/design-partner-source-readiness-20261114-prethink-v5.json)
 qualify durable bounded ticks and managed default/PR core locally. The new dedicated Kubernetes

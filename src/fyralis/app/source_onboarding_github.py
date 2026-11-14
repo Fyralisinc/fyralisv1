@@ -47,6 +47,7 @@ class GitHubSourceOnboardingBridgeV1:
         load_authority: LoadGitHubAuthority | None = None,
         uninstall_installation: UninstallGitHubInstallation | None = None,
         retire_credentials: RetireGitHubCredentials | None = None,
+        verify_recovery: VerifyGitHubInstallation | None = None,
     ) -> None:
         snapshot = lifecycle.snapshot
         if (
@@ -63,6 +64,7 @@ class GitHubSourceOnboardingBridgeV1:
         self._load_authority = load_authority
         self._uninstall_installation = uninstall_installation
         self._retire_credentials = retire_credentials
+        self._verify_recovery = verify_recovery
         self._inventory: GitHubOnboardingInventoryV1 | None = None
         self._disabled: GitHubInstallationAuthorityV1 | None = None
         self._restore()
@@ -150,6 +152,34 @@ class GitHubSourceOnboardingBridgeV1:
     def can_disconnect(self) -> bool:
         return self._uninstall_installation is not None and self._retire_credentials is not None
 
+    @property
+    def can_recover(self) -> bool:
+        return bool(
+            self._verify_recovery is not None
+            and self.lifecycle.snapshot.state is SourceConnectionStateV1.ACTION_REQUIRED
+            and self.lifecycle.receipts
+            and self.lifecycle.receipts[-1].from_state
+            in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}
+        )
+
+    def recover(self, *, installation_generation: int) -> None:
+        self._check_generation(installation_generation)
+        if self.lifecycle.snapshot.state is not SourceConnectionStateV1.ACTION_REQUIRED:
+            raise TrialOnboardingError("GitHub recovery requires action-required state")
+        if self._verify_recovery is None:
+            raise TrialOnboardingError("Fresh GitHub installation verification is unavailable")
+        if not self.can_recover:
+            raise TrialOnboardingError(
+                "Recovery requires previously active scope; finish disconnect"
+            )
+        self._exact_active()
+        result = self._verify_recovery(self._template)
+        inventory = self._verified_inventory(result)
+        self.lifecycle.record_reverified_scope(
+            installation_generation=installation_generation,
+            authority_reference=inventory.authority_reference,
+        )
+
     def disconnect(self, *, installation_generation: int) -> None:
         self._check_generation(installation_generation)
         snapshot = self.lifecycle.snapshot
@@ -187,6 +217,9 @@ class GitHubSourceOnboardingBridgeV1:
 
     def _verify(self) -> GitHubOnboardingInventoryV1:
         result = self._verify_installation(self._template)
+        return self._verified_inventory(result)
+
+    def _verified_inventory(self, result: GitHubDiscoveryResultV1) -> GitHubOnboardingInventoryV1:
         expected = self._template.allowed_repository_ids
         actual = tuple(item.repository_id for item in result.repositories)
         if (

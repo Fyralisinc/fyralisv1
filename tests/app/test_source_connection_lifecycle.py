@@ -209,3 +209,35 @@ def test_restore_rejects_a_contiguous_but_forbidden_transition() -> None:
 
     with pytest.raises(ValueError, match="transition is invalid"):
         SourceConnectionLifecycleV1.restore(snapshot=value.snapshot, receipts=(fabricated,))
+
+
+def test_verified_recovery_cannot_bypass_pause_canary_approval_or_generation():
+    value = lifecycle()
+    advance_to_ready(value)
+    value.activate(installation_generation=7)
+    value.pause(installation_generation=7)
+    value.require_action(installation_generation=7)
+    with pytest.raises(SourceConnectionTransitionError, match="previously active"):
+        value.record_reverified_scope(
+            installation_generation=7, authority_reference="provider-account-acme"
+        )
+    assert value.snapshot.state is SourceConnectionStateV1.ACTION_REQUIRED
+
+
+def test_verified_recovery_rejects_wrong_authority_and_stale_generation():
+    value = lifecycle()
+    advance_to_ready(value)
+    value.activate(installation_generation=7)
+    value.require_action(installation_generation=7)
+    with pytest.raises(SourceConnectionTransitionError, match="previously active"):
+        value.record_reverified_scope(installation_generation=7, authority_reference="other")
+    with pytest.raises(SourceConnectionGenerationError):
+        value.record_reverified_scope(
+            installation_generation=6, authority_reference="provider-account-acme"
+        )
+    value.record_reverified_scope(
+        installation_generation=7, authority_reference="provider-account-acme"
+    )
+    assert value.snapshot.canary_item_count is None
+    with pytest.raises(SourceConnectionTransitionError):
+        value.activate(installation_generation=7)

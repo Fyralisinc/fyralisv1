@@ -112,7 +112,8 @@
         "retrieval/007_signal_index_jobs.sql",
         "retrieval/008_code_index_jobs.sql",
         "retrieval/009_github_code_acquisition.sql",
-        "retrieval/010_github_code_request_integrity.sql"
+        "retrieval/010_github_code_request_integrity.sql",
+        "retrieval/011_github_code_coverage.sql"
       ]
     },
     {

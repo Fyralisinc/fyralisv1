@@ -1,5 +1,31 @@
 # Explicitly deferred work
 
+## 2026-11-14 — Verified recovery and oversized-file policy implemented; full live code backfill active
+
+Owner: source-ingestion integration/root. Completed the resumed verified same-generation recovery
+and explicit bounded file-coverage policy. Generation 2 is healthy after fresh native App/scope
+reads, fresh three-item canary and administrator approval. The full metadata inventory and two
+oversized exclusions are recorded; no content fetch is scheduled for excluded files. Raw media
+solves the distinct Base64/HTTP-size conflict without raising ceilings. Positive real metadata and
+body checkpoint recovery across Kubernetes replacement passes. The observed cold-CLI readiness
+regression is corrected with running-process native HTTP checks, proved under advancing body load. Preserve the original unknown
+failure cause, old raw/canary custody and SQL; new policy is a forward migration. See the
+[report](../reports/github-verified-code-recovery-20261114.md) and v6 matrix.
+
+Active running qualification: complete the 4,016 eligible blob tasks, inspect final sealed coverage
+manifest/snapshot custody, actual CocoIndex/lexical/minimal-tree generation and replay, including
+the final snapshot. The 850,849-byte live raw body has now separately passed exact S3/Git
+verification. Full capture/index/replay are not yet qualified and are not external approval
+blockers. The managed code Deployment continues the bounded backfill. Do not mark full code or
+all-source readiness complete from metadata and restart evidence alone.
+
+Remaining internal gates: unchanged-head refresh without full reacquisition and branch-revert
+head qualification; live PR/shared-head/reopen/base-change overlay identity; pinned embedding
+runtime/artifact/resource qualification, employee-current-access retrieval, cloud Helm/IAM/KMS/
+admin/monitoring, signed-release/Helm worker-owned health, and code bucket/database-role/Secret restore. Retain the previously owned explicit
+API cleanup gate. Domain/Cloudflare remains the user's existing deferral; Think remains disabled.
+No new deferral or provider App consent requirement was introduced.
+
 ## 2026-11-14 — Durable code/managed core completed locally; representative closure still active
 
 Owner: source-ingestion integration/root. Resumed multi-tick acquisition, per-response immutable

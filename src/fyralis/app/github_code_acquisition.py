@@ -39,6 +39,9 @@ from fyralis.connectors.runtime import RawObjectStore
 from fyralis.connectors.runtime.types import RawCaptureCommandV3, raw_object_key_v3
 from fyralis.foundation import Clock
 
+COVERAGE_POLICY = "github-code-coverage-v1:regular-file-metadata;content-at-most-1000000-bytes"
+COVERAGE_POLICY_DIGEST = hashlib.sha256(COVERAGE_POLICY.encode()).hexdigest()
+
 
 def _sha(value: object) -> str:
     if not isinstance(value, str) or re.fullmatch(r"[a-f0-9]{40}", value) is None:
@@ -208,7 +211,10 @@ class DurableGitHubCodeAcquirer:
                 (now, a.tenant_id, a.source_instance_id, repository_id, pull_number),
             )
             acquisition_id = uuid.uuid4().hex
-            metadata = {"expected_head_sha": expected_head_sha}
+            metadata = {
+                "expected_head_sha": expected_head_sha,
+                "coverage_policy_digest": COVERAGE_POLICY_DIGEST,
+            }
             cur.execute(
                 """INSERT INTO retrieval.github_code_acquisitions
                    (tenant_id,acquisition_id,source_instance_id,connector_installation_id,
@@ -286,17 +292,40 @@ class DurableGitHubCodeAcquirer:
             ).fetchone()
             if task is None:
                 count = c.execute(
-                    "SELECT count(*) FROM retrieval.github_code_files WHERE tenant_id=%s AND "
+                    "SELECT count(*) FILTER (WHERE exclusion_reason IS NULL),count(*),"
+                    "coalesce(sum(byte_size),0) FROM retrieval.github_code_files "
+                    "WHERE tenant_id=%s AND "
                     "acquisition_id=%s",
                     (a.tenant_id, acquisition_id),
                 ).fetchone()
                 assert count is not None
                 if not count[0]:
-                    raise GitHubAcquisitionError("GitHub code snapshot contains no regular files")
+                    raise GitHubAcquisitionError(
+                        "GitHub code coverage has no files within the content ceiling"
+                    )
                 c.execute(
-                    "UPDATE retrieval.github_code_acquisitions SET status='captured',updated_at=%s "
+                    "UPDATE retrieval.github_code_acquisitions "
+                    "SET status='captured',updated_at=%s, "
+                    "metadata=metadata || %s "
                     "WHERE tenant_id=%s AND acquisition_id=%s",
-                    (self.clock.now(), a.tenant_id, acquisition_id),
+                    (
+                        self.clock.now(),
+                        Jsonb(
+                            {
+                                "coverage": {
+                                    "policy_digest": row["metadata"].get("coverage_policy_digest"),
+                                    "inventory_files": count[1],
+                                    "inventory_bytes": int(count[2]),
+                                    "acquired_files": count[0],
+                                    "excluded_files": count[1] - count[0],
+                                    "content_complete_for_repository": not row["pull_number"]
+                                    and count[0] == count[1],
+                                }
+                            }
+                        ),
+                        a.tenant_id,
+                        acquisition_id,
+                    ),
                 )
                 return False
             identity = hashlib.sha256(
@@ -317,9 +346,11 @@ class DurableGitHubCodeAcquirer:
             key = raw_object_key_v3(command)
             try:
                 raw = self.objects.read(key)
-                value = _closed_json(raw)
+                value = raw if task["kind"] == "blob" else _closed_json(raw)
             except KeyError:
-                raw, value = client.get(task["path"], task["query"])
+                raw, value = client.get(
+                    task["path"], task["query"], raw_blob=task["kind"] == "blob"
+                )
                 digest = hashlib.sha256(raw).hexdigest()
                 receipt = self.objects.put_if_absent(key, raw, digest)
                 if receipt.object_key != key or receipt.content_digest != digest:
@@ -360,6 +391,11 @@ class DurableGitHubCodeAcquirer:
     ) -> None:
         prefix = f"/repositories/{row['repository_id']}"
         kind = task["kind"]
+        if kind == "blob":
+            if not isinstance(value, bytes):
+                raise GitHubAcquisitionError("GitHub blob response bytes are missing")
+            self._blob_response(value, task["context"]["sha"], task["context"]["size"])
+            return
         obj: Any = (
             _object(value, "code response") if kind not in {"pull_files", "open_pulls"} else None
         )
@@ -539,21 +575,30 @@ class DurableGitHubCodeAcquirer:
                     )
                 elif item.get("type") == "blob" and item.get("mode") in {"100644", "100755"}:
                     size = item.get("size")
-                    if type(size) is not int or not 0 <= size <= 1000000:
+                    if type(size) is not int or size < 0:
+                        raise GitHubAcquisitionError("code file size is malformed")
+                    exclusion = "file_too_large" if size > 1000000 else None
+                    if (
+                        exclusion
+                        and metadata.get("coverage_policy_digest") != COVERAGE_POLICY_DIGEST
+                    ):
                         raise GitHubAcquisitionError(
-                            "code file exceeds existing index byte ceiling"
+                            "legacy code capture requires explicit coverage-policy retry"
                         )
                     c.execute(
-                        "INSERT INTO retrieval.github_code_files VALUES (%s,%s,%s,%s,%s)",
-                        (row["tenant_id"], row["acquisition_id"], path, sha, size),
+                        "INSERT INTO retrieval.github_code_files "
+                        "(tenant_id,acquisition_id,path,blob_sha,byte_size,exclusion_reason) "
+                        "VALUES (%s,%s,%s,%s,%s,%s)",
+                        (row["tenant_id"], row["acquisition_id"], path, sha, size, exclusion),
                     )
-                    self._task(
-                        c,
-                        row,
-                        "blob",
-                        f"{prefix}/git/blobs/{sha}",
-                        context={"sha": sha, "size": size},
-                    )
+                    if exclusion is None:
+                        self._task(
+                            c,
+                            row,
+                            "blob",
+                            f"{prefix}/git/blobs/{sha}",
+                            context={"sha": sha, "size": size},
+                        )
                 else:
                     raise GitHubAcquisitionError("code symlink/submodule mode is unsupported")
             counts = c.execute(
@@ -575,8 +620,14 @@ class DurableGitHubCodeAcquirer:
                 raise GitHubAcquisitionError("code inventory exceeds approved bounds")
             if row["pull_number"]:
                 self._task(c, row, "verify_pull", f"{prefix}/pulls/{row['pull_number']}")
-        elif kind == "blob":
-            self._blob(obj, task["context"]["sha"], task["context"]["size"])
+
+    @staticmethod
+    def _blob_response(raw: bytes, sha: str, size: int) -> bytes:
+        # New GETs use raw media. Preserve decoding of already sealed JSON/base64
+        # responses so representation changes never require a second provider read.
+        if len(raw) == size and hashlib.sha1(f"blob {size}\0".encode() + raw).hexdigest() == sha:
+            return raw
+        return DurableGitHubCodeAcquirer._blob(_object(_closed_json(raw), "blob"), sha, size)
 
     @staticmethod
     def _blob(obj: Mapping[str, Any], sha: str, size: int) -> bytes:
@@ -658,20 +709,73 @@ class DurableGitHubCodeAcquirer:
                 "ORDER BY request_id",
                 (a.tenant_id, acquisition_id),
             ).fetchall()
+            inventory = cur.execute(
+                "SELECT path,blob_sha,byte_size,exclusion_reason FROM retrieval.github_code_files "
+                "WHERE tenant_id=%s AND acquisition_id=%s ORDER BY path",
+                (a.tenant_id, acquisition_id),
+            ).fetchall()
         root = Path(tempfile.mkdtemp(prefix="snapshot-", dir=parent))
         try:
             for file in files:
                 raw = self.objects.read(file["object_key"])
                 if hashlib.sha256(raw).hexdigest() != file["content_digest"]:
                     raise GitHubAcquisitionConflict("code raw object digest changed")
-                content = self._blob(
-                    _object(_closed_json(raw), "blob"), file["blob_sha"], file["byte_size"]
-                )
+                content = self._blob_response(raw, file["blob_sha"], file["byte_size"])
                 target = root / _path(file["path"])
                 target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
                 target.write_bytes(content)
                 target.chmod(0o600)
-            manifest = json.dumps(refs, sort_keys=True, separators=(",", ":")).encode()
+            coverage = row["metadata"].get("coverage_policy_digest")
+            manifest = json.dumps(
+                {
+                    "schema_version": "github-code-coverage-manifest-v1",
+                    "policy_digest": coverage,
+                    "repository_id": row["repository_id"],
+                    "commit_sha": row["metadata"]["commit_sha"],
+                    "tree_sha": row["metadata"]["tree_sha"],
+                    "pull_number": row["pull_number"],
+                    "inventory_scope": "changed_paths" if row["pull_number"] else "repository",
+                    "files": inventory,
+                    "responses": refs,
+                }
+                if coverage
+                else refs,
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode()
+            digest = hashlib.sha256(manifest).hexdigest()
+            if coverage:
+                command = RawCaptureCommandV3(
+                    tenant_id=a.tenant_id,
+                    source_instance_id=a.source_instance_id,
+                    connector_installation_id=a.connector_installation_id,
+                    installation_generation=a.installation_generation,
+                    capture_id=hashlib.sha256(f"{acquisition_id}:coverage".encode()).hexdigest()[
+                        :32
+                    ],
+                    captured_at=row["created_at"],
+                    ingress_kind="code",
+                    resource_kind="github.code.coverage",
+                    resource_id=str(row["repository_id"]),
+                    stream_name="github-code",
+                )
+                key = raw_object_key_v3(command)
+                receipt = self.objects.put_if_absent(key, manifest, digest)
+                if receipt.object_key != key or receipt.content_digest != digest:
+                    raise GitHubAcquisitionConflict("code coverage custody receipt changed")
+                self._authority()
+                with self.connect() as c:
+                    c.execute(
+                        "UPDATE retrieval.github_code_acquisitions SET metadata=metadata || %s "
+                        "WHERE tenant_id=%s AND acquisition_id=%s",
+                        (
+                            Jsonb(
+                                {"coverage_manifest_key": key, "coverage_manifest_digest": digest}
+                            ),
+                            a.tenant_id,
+                            acquisition_id,
+                        ),
+                    )
             self._authority()
             return (
                 root,
@@ -685,7 +789,7 @@ class DurableGitHubCodeAcquirer:
                     row["metadata"]["tree_sha"],
                     len(files),
                     sum(f["byte_size"] for f in files),
-                    hashlib.sha256(manifest).hexdigest(),
+                    digest,
                     github_workspace_tree_digest_v1(root),
                 ),
                 row,

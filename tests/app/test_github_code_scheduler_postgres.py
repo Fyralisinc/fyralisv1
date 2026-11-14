@@ -374,3 +374,68 @@ def test_graceful_index_shutdown_requeues_and_restart_completes(
                 "attempt_number"
             ).fetchall() == [("FAILED", "worker_shutdown"), ("COMPLETE", None)]
         assert len(server.requests) == 5
+
+
+def test_original_oversized_capture_can_explicitly_retry_into_index_with_coverage(
+    connection_factory, instant, tmp_path
+):
+    values = responses()
+    tree = json.loads(values[3][2])
+    tree["tree"].append(
+        {"path": "oversize.py", "type": "blob", "mode": "100644", "sha": "e" * 40, "size": 3453577}
+    )
+    values[3] = (200, {}, json.dumps(tree).encode())
+    raw = InMemoryRawObjectStore()
+    with mock_github(values[:4] + values) as (url, server):
+        managed = scheduler(connection_factory, instant, tmp_path, url, objects=raw)
+        failed = managed.acquirer.schedule(501)
+        with connection_factory() as c:
+            c.execute(
+                "UPDATE retrieval.github_code_acquisitions SET "
+                "metadata=metadata - 'coverage_policy_digest' WHERE acquisition_id=%s",
+                (failed,),
+            )
+        from fyralis.connectors.github.errors import GitHubAcquisitionError
+
+        with pytest.raises(GitHubAcquisitionError, match="legacy code capture"):
+            for _ in range(4):
+                managed.tick(maximum_requests=2)
+        with connection_factory() as c:
+            assert c.execute(
+                "SELECT status FROM retrieval.github_code_acquisitions WHERE acquisition_id=%s",
+                (failed,),
+            ).fetchone() == ("failed",)
+        retry = managed.acquirer.retry_failed(failed, requested_by="reviewed-coverage-policy")
+        for _ in range(5):
+            managed = scheduler(
+                connection_factory,
+                instant,
+                tmp_path,
+                url,
+                objects=raw,
+                code_objects=managed.custody._store,
+            )
+            managed.tick(maximum_requests=2)
+        with connection_factory() as c:
+            state, metadata, job_id = c.execute(
+                "SELECT status,metadata,index_job_id FROM "
+                "retrieval.github_code_acquisitions WHERE acquisition_id=%s",
+                (retry,),
+            ).fetchone()
+            assert state == "enqueued" and metadata["coverage"]["excluded_files"] == 1
+            assert metadata["coverage"]["content_complete_for_repository"] is False
+            assert c.execute(
+                "SELECT state FROM retrieval.code_index_jobs WHERE job_id=%s", (job_id,)
+            ).fetchone() == ("COMPLETE",)
+            assert c.execute("SELECT count(*) FROM retrieval.code_generation_files").fetchone() == (
+                1,
+            )
+            assert c.execute(
+                "SELECT status,failure_code FROM retrieval.github_code_acquisitions "
+                "WHERE acquisition_id=%s",
+                (failed,),
+            ).fetchone() == ("superseded", "GitHubAcquisitionError")
+        assert len(server.requests) == 9
+        assert not any("/git/blobs/" + "e" * 40 in r["path"] for r in server.requests)
+        manifest = json.loads(raw.read(metadata["coverage_manifest_key"]))
+        assert len(manifest["files"]) == 2

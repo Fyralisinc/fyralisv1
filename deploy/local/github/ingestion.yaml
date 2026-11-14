@@ -60,7 +60,7 @@ spec:
             memory: 512Mi
       containers:
       - name: role
-        image: fyralis-github-qualification:managed-code-v4
+        image: fyralis-github-qualification:managed-code-v5
         imagePullPolicy: Never
         command:
         - python
@@ -183,7 +183,7 @@ spec:
             memory: 512Mi
       containers:
       - name: role
-        image: fyralis-github-qualification:managed-v2
+        image: fyralis-github-qualification:managed-code-v5
         imagePullPolicy: Never
         command:
         - python
@@ -306,7 +306,7 @@ spec:
             memory: 512Mi
       containers:
       - name: role
-        image: fyralis-github-qualification:managed-v8
+        image: fyralis-github-qualification:managed-code-v5
         imagePullPolicy: Never
         command:
         - python
@@ -429,7 +429,7 @@ spec:
             memory: 512Mi
       containers:
       - name: role
-        image: fyralis-github-qualification:managed-v2
+        image: fyralis-github-qualification:managed-code-v5
         imagePullPolicy: Never
         command:
         - python

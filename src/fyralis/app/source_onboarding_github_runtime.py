@@ -333,6 +333,39 @@ def _compose_github_generation_v1(
         except Exception as error:
             raise TrialOnboardingError("GitHub App verification failed safely") from error
 
+    def verify_recovery(authority: GitHubInstallationAuthorityV1) -> GitHubDiscoveryResultV1:
+        if (
+            store.latest_generation(
+                connector_installation_id=authority.connector_installation_id,
+                minimum_generation=authority.installation_generation,
+            )
+            != authority.installation_generation
+        ):
+            raise TrialOnboardingError("Recover only the current GitHub generation")
+        key = GitHubAppPrivateKeyV1(
+            private_key=resolver.resolve(
+                SourceSecretReferenceV1(
+                    secret_id=authority.credential_private_key_reference.secret_id
+                )
+            )
+        )
+        installed = discover_github_app_installation_v1(
+            GitHubAppInstallationDiscoveryConfigV1(
+                app_id=authority.github_app_id,
+                owner_id=authority.provider_account_id,
+                owner_type=authority.provider_account_type,
+                enabled_capabilities=authority.enabled_capabilities,
+                http_limits=config.http_limits,
+            ),
+            key,
+            opener=opener,
+            clock=clock,
+            sleep=sleep,
+        )
+        if installed.installation_id != authority.provider_installation_id:
+            raise TrialOnboardingError("GitHub installation changed; use successor reconnect")
+        return discover(authority)
+
     def uninstall(authority: GitHubInstallationAuthorityV1) -> None:
         try:
             private_key = resolver.resolve(
@@ -373,6 +406,18 @@ def _compose_github_generation_v1(
 
     def run_canary(authority: GitHubInstallationAuthorityV1, limit: int) -> int:
         transient = authority.model_copy(update={"enabled": True})
+        recovery = next(
+            (
+                r.sequence
+                for r in reversed(lifecycle.receipts)
+                if r.from_state is SourceConnectionStateV1.ACTION_REQUIRED
+                and r.to_state is SourceConnectionStateV1.SCOPE_SELECTED
+            ),
+            None,
+        )
+        canary_name = f"github-canary-{authority.installation_generation}"
+        if recovery is not None:
+            canary_name += f"-recovery-{recovery}"
 
         def current() -> GitHubInstallationAuthorityV1:
             reviewed = load_authority(False)
@@ -399,7 +444,7 @@ def _compose_github_generation_v1(
                 max_requests=config.max_requests,
             ),
             credential=token.credential,
-            root=disabled_path.parent / f"github-canary-{authority.installation_generation}",
+            root=disabled_path.parent / canary_name,
             current_authority=current,
             opener=opener,
             sleep=sleep,
@@ -417,6 +462,7 @@ def _compose_github_generation_v1(
             load_authority=load_authority,
             uninstall_installation=uninstall,
             retire_credentials=retire_credentials,
+            verify_recovery=verify_recovery,
         )
 
     guided: GitHubGuidedSourceOnboardingV1 | None = None
