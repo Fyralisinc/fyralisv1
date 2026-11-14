@@ -14931,3 +14931,12 @@ preserve that identity in the audit control, but do not treat the overlay job pa
 job snapshot. HMAC authenticity proves who sent the bytes, not that the partial event is sufficient
 for canonical state. Custody first, then wake the checkpointed jobs API owner; repeated action IDs
 remain harmless scheduling hints while exact delivery occurrences remain available for forensics.
+
+## LRN-20261114-WEBHOOK-BODY-SECRET — Restricted raw may contain a verifier that control must omit
+
+Some providers authenticate a webhook by echoing a configured passcode inside the JSON body rather
+than signing a header. Exact raw custody must retain those bytes for forensic replay, so that object
+belongs in the restricted raw tier and cannot be copied wholesale into a control topic. Compare the
+passcode before custody, bind the event to a provider-issued subscription ID, and derive a new strict
+control containing only the event identity, action and raw digest. Authenticity at ingress plus
+immutable digest replay preserves evidence without turning normalization into secret propagation.

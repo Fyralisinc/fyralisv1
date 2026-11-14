@@ -187,6 +187,44 @@ def test_machine_credential_fixed_authority_uses_generated_value_without_secret_
     assert store.credential.get_secret_value() == '{"external_id":"generated-by-fyralis"}'
 
 
+def test_machine_credential_generated_auxiliary_secret_is_not_customer_input() -> None:
+    calls: list[object] = []
+    original, _store = _app(calls)
+    stored: list[SecretStr] = []
+    original._bridge._store_auxiliary_credential = stored.append  # type: ignore[attr-defined]
+    app = MachineCredentialSourceOnboardingHttpApp(
+        original._bridge,  # type: ignore[attr-defined]
+        source_key="figma",
+        source_name="Figma",
+        credential_label="Plan access token",
+        credential_help_text="Create a scoped plan access token.",
+        credential_help_url="https://developers.figma.com/docs/rest-api/plan-access-tokens/",
+        fields=(MachineCredentialFieldV1("base_url", "Figma URL", "url"),),
+        installation_generation=2,
+        origin="https://fyralis.example",
+        auxiliary_credential_label="Webhook passcode",
+        auxiliary_credential_help_text="Fyralis owns selected Webhooks V2 subscriptions.",
+        auxiliary_credential_help_url="https://developers.figma.com/docs/rest-api/webhooks/",
+        fixed_auxiliary_credential=SecretStr("generated-passcode"),
+    )
+
+    page = app.handle("GET", "/", {}, b"", csrf_token="csrf").body
+    assert b"Fyralis generates and separately stores" in page
+    assert b'name="auxiliary_credential"' not in page
+    response = _post(
+        app,
+        "/credentials",
+        [
+            ("csrf_token", "csrf"),
+            ("generation", "2"),
+            ("base_url", "https://figma.com"),
+            ("credential", "plan-token"),
+        ],
+    )
+    assert response.status == 303
+    assert [item.get_secret_value() for item in stored] == ["generated-passcode"]
+
+
 def test_machine_credential_callback_failure_is_redacted_and_does_not_advance() -> None:
     calls: list[object] = []
     app, _store = _app(calls)

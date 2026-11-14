@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import secrets
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -253,6 +254,33 @@ class FigmaSourceOnboardingRuntimeConfigV1(_GovernedMachineRuntimeConfigV1):
     source_key: Literal["figma"] = "figma"
     operator_id: _Identifier
     cycle_id: Annotated[str, Field(pattern=r"^[a-f0-9]{32}$")]
+    webhook_secret_namespace: str
+    webhook_secret_name: str
+    webhook_secret_key: str = "webhook-passcode"
+    webhook_secret_mount_root: Path
+
+    @field_validator("webhook_secret_mount_root")
+    @classmethod
+    def absolute_webhook_mount(cls, value: Path) -> Path:
+        if not value.is_absolute():
+            raise ValueError("Figma webhook passcode mount must be absolute")
+        return value
+
+    @model_validator(mode="after")
+    def distinct_webhook_secret(self) -> FigmaSourceOnboardingRuntimeConfigV1:
+        if self.target() == self.webhook_target() or (
+            self.secret_mount_root.resolve() / self.secret_key
+            == self.webhook_secret_mount_root.resolve() / self.webhook_secret_key
+        ):
+            raise ValueError("Figma API and webhook credentials must be distinct")
+        return self
+
+    def webhook_target(self) -> KubernetesSecretTargetV1:
+        return KubernetesSecretTargetV1(
+            namespace=self.webhook_secret_namespace,
+            secret_name=self.webhook_secret_name,
+            secret_key=self.webhook_secret_key,
+        )
 
 
 class HiBobSourceOnboardingRuntimeConfigV1(_GovernedMachineRuntimeConfigV1):
@@ -421,7 +449,9 @@ _SOURCE_PRESENTATION = {
         "Figma API token",
         (
             "For production, create a read-only plan access token with file_content:read "
-            "and folders:read. Use a personal token only for qualification."
+            "and folders:read plus webhooks:read and webhooks:write. Fyralis creates and "
+            "operates the selected Webhooks V2 subscriptions. Use a personal token only for "
+            "qualification."
         ),
         "https://developers.figma.com/docs/rest-api/plan-access-tokens/",
         FIGMA_ONBOARDING_FIELDS_V1,
@@ -467,6 +497,7 @@ def compose_machine_source_onboarding_runtime_v1(
             (
                 FirefliesSourceOnboardingRuntimeConfigV1,
                 GrafanaSourceOnboardingRuntimeConfigV1,
+                FigmaSourceOnboardingRuntimeConfigV1,
                 HiBobSourceOnboardingRuntimeConfigV1,
             ),
         )
@@ -482,6 +513,9 @@ def compose_machine_source_onboarding_runtime_v1(
     if isinstance(config, GrafanaSourceOnboardingRuntimeConfigV1):
         targets["grafana_webhook"] = config.webhook_target()
         mount_roots["grafana_webhook"] = config.webhook_secret_mount_root
+    if isinstance(config, FigmaSourceOnboardingRuntimeConfigV1):
+        targets["figma_webhook"] = config.webhook_target()
+        mount_roots["figma_webhook"] = config.webhook_secret_mount_root
     if isinstance(config, HiBobSourceOnboardingRuntimeConfigV1):
         targets["hibob_webhook"] = config.webhook_target()
         mount_roots["hibob_webhook"] = config.webhook_secret_mount_root
@@ -502,6 +536,13 @@ def compose_machine_source_onboarding_runtime_v1(
         )
     elif lifecycle.snapshot.canary_item_limit != config.canary_item_limit:
         raise ValueError("machine onboarding canary bound changed for saved generation")
+    fixed_auxiliary_credential = (
+        SecretStr(secrets.token_urlsafe(48))
+        if isinstance(config, FigmaSourceOnboardingRuntimeConfigV1)
+        and lifecycle.snapshot.state
+        in {SourceConnectionStateV1.SETUP, SourceConnectionStateV1.AUTHORIZATION_READY}
+        else None
+    )
 
     patch = patch_secret or InClusterKubernetesSecretPatchV1()
     credential_store: SourceCredentialStore = KubernetesSourceCredentialStoreV1(
@@ -555,6 +596,21 @@ def compose_machine_source_onboarding_runtime_v1(
             )
 
         store_auxiliary_credential = store_hibob_webhook_secret
+    if isinstance(config, FigmaSourceOnboardingRuntimeConfigV1):
+        auxiliary_store = KubernetesSourceCredentialStoreV1(
+            targets={"figma_webhook": config.webhook_target()},
+            patch_secret=patch,
+        )
+
+        def store_figma_webhook_secret(credential: SecretStr) -> None:
+            auxiliary_store.put(
+                source_key="figma_webhook",
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation,
+                credential=credential,
+            )
+
+        store_auxiliary_credential = store_figma_webhook_secret
     miro_oauth: MiroOAuthCoordinatorV1 | None = None
     credential_manager: SourceOAuthCredentialManagerV1 | None = None
     if isinstance(config, MiroSourceOnboardingRuntimeConfigV1):
@@ -621,6 +677,8 @@ def compose_machine_source_onboarding_runtime_v1(
         raw_custody=raw_custody,
         aws_sdk=aws_sdk,
         credential_manager=credential_manager,
+        origin=origin,
+        provisional_figma_webhook_passcode=fixed_auxiliary_credential,
     )
 
     def recover(
@@ -694,7 +752,9 @@ def compose_machine_source_onboarding_runtime_v1(
             )
         ),
         auxiliary_credential_label=(
-            "Webhook signing secret"
+            "Webhook passcode"
+            if isinstance(config, FigmaSourceOnboardingRuntimeConfigV1)
+            else "Webhook signing secret"
             if isinstance(
                 config,
                 (
@@ -725,6 +785,12 @@ def compose_machine_source_onboarding_runtime_v1(
                     "ping succeeds. Fyralis uses events only to wake bounded jobs reconciliation."
                     if isinstance(config, AshbySourceOnboardingRuntimeConfigV1)
                     else (
+                        "Fyralis creates paused Webhooks V2 subscriptions for each selected file "
+                        "or folder, verifies Figma's passcode on every delivery, and activates "
+                        "them only after approval. Events wake bounded REST reconciliation; they "
+                        "never become canonical content directly."
+                        if isinstance(config, FigmaSourceOnboardingRuntimeConfigV1)
+                        else (
                         "In Bob, open Settings > Integrations > Webhooks, add a v2 webhook for "
                         f"{origin.rstrip('/')}/webhooks/hibob, validate the Ping test, and select "
                         "Employee created and Employee updated. Copy Bob's generated secret here. "
@@ -732,6 +798,7 @@ def compose_machine_source_onboarding_runtime_v1(
                         "wake a bounded selected-profile API reconciliation."
                         if isinstance(config, HiBobSourceOnboardingRuntimeConfigV1)
                         else None
+                        )
                     )
                 )
             )
@@ -747,9 +814,13 @@ def compose_machine_source_onboarding_runtime_v1(
                     "https://developers.ashbyhq.com/docs/setting-up-webhooks"
                     if isinstance(config, AshbySourceOnboardingRuntimeConfigV1)
                     else (
+                        "https://developers.figma.com/docs/rest-api/webhooks/"
+                        if isinstance(config, FigmaSourceOnboardingRuntimeConfigV1)
+                        else (
                         "https://apidocs.hibob.com/reference/getting-started-webhooks"
                         if isinstance(config, HiBobSourceOnboardingRuntimeConfigV1)
                         else None
+                        )
                     )
                 )
             )
@@ -757,6 +828,11 @@ def compose_machine_source_onboarding_runtime_v1(
         fixed_credential=(
             SecretStr(json.dumps({"external_id": config.external_id}))
             if isinstance(config, AwsSourceOnboardingRuntimeConfigV1)
+            else None
+        ),
+        fixed_auxiliary_credential=(
+            fixed_auxiliary_credential
+            if isinstance(config, FigmaSourceOnboardingRuntimeConfigV1)
             else None
         ),
         setup_artifact_url=(
@@ -813,6 +889,8 @@ def _operations(
     raw_custody: MachineOnboardingRawCustodyV1 | None,
     aws_sdk: AwsSdkPort | None,
     credential_manager: SourceOAuthCredentialManagerV1 | None,
+    origin: str,
+    provisional_figma_webhook_passcode: SecretStr | None,
 ) -> tuple[Any, type[Contract]]:
     if isinstance(config, FirefliesSourceOnboardingRuntimeConfigV1):
         return (
@@ -893,6 +971,29 @@ def _operations(
                 load_disabled=lambda: artifacts.load_disabled(FigmaAuthorityV1),
                 load_canary=lambda: artifacts.load_canary(FigmaCanaryV1),
                 persist_canary=artifacts.write_canary,
+                webhook_endpoint=f"{origin.rstrip('/')}/webhooks/figma",
+                webhook_passcode_reference=(
+                    f"secret://kubernetes/{config.webhook_secret_namespace}/"
+                    f"{config.webhook_secret_name}/{config.webhook_secret_key}"
+                ),
+                resolve_webhook_passcode=lambda: resolver.resolve(
+                    SourceSecretReferenceV1(
+                        secret_id=(
+                            f"secret://kubernetes/{config.webhook_secret_namespace}/"
+                            f"{config.webhook_secret_name}/{config.webhook_secret_key}"
+                        )
+                    )
+                )
+                if provisional_figma_webhook_passcode is None
+                else provisional_figma_webhook_passcode,
+                resolve_projected_webhook_passcode=lambda: resolver.resolve(
+                    SourceSecretReferenceV1(
+                        secret_id=(
+                            f"secret://kubernetes/{config.webhook_secret_namespace}/"
+                            f"{config.webhook_secret_name}/{config.webhook_secret_key}"
+                        )
+                    )
+                ),
             ),
             FigmaAuthorityV1,
         )

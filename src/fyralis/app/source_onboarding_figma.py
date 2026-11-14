@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 from collections.abc import Callable, Mapping
 from datetime import UTC, date, datetime, timedelta
 from typing import Literal
@@ -21,6 +22,7 @@ from fyralis.connectors import (
     FigmaClientV1,
     FigmaFolderDiscoveryV1,
     FigmaReadV1,
+    FigmaWebhookClientV1,
     RawBroker,
     RawObjectStore,
     activate_figma_v1,
@@ -34,6 +36,7 @@ WriteAuthority = Callable[[FigmaAuthorityV1], None]
 LoadAuthority = Callable[[], FigmaAuthorityV1]
 LoadCanary = Callable[[], FigmaCanaryV1]
 PersistCanary = Callable[[FigmaCanaryV1], None]
+ResolveWebhookPasscode = Callable[[], SecretStr]
 
 FIGMA_ONBOARDING_FIELDS_V1 = (
     MachineCredentialFieldV1(
@@ -123,6 +126,10 @@ class FigmaMachineCredentialOperationsV1:
         broker: RawBroker,
         operator_id: str,
         cycle_id: str,
+        webhook_endpoint: str,
+        webhook_passcode_reference: str,
+        resolve_webhook_passcode: ResolveWebhookPasscode,
+        resolve_projected_webhook_passcode: ResolveWebhookPasscode,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         self._tenant_id = tenant_id
@@ -140,6 +147,10 @@ class FigmaMachineCredentialOperationsV1:
         self._broker = broker
         self._operator_id = operator_id
         self._cycle_id = cycle_id
+        self._webhook_endpoint = webhook_endpoint
+        self._webhook_passcode_reference = webhook_passcode_reference
+        self._resolve_webhook_passcode = resolve_webhook_passcode
+        self._resolve_projected_webhook_passcode = resolve_projected_webhook_passcode
         self._now = now
         self._authority: FigmaAuthorityV1 | None = None
         self._canary: FigmaCanaryV1 | None = None
@@ -169,9 +180,14 @@ class FigmaMachineCredentialOperationsV1:
             folders=folders,
         )
         selected = self._selected(authority_reference, scope_ids)
-        if self._load_disabled is None or self._load_disabled() != selected:
+        if self._load_disabled is None:
             raise ValueError("Figma reviewed disabled authority is unavailable")
-        self._authority = selected
+        loaded = self._load_disabled()
+        if loaded.model_copy(
+            update={"webhook_ids": (), "webhook_passcode_reference": None}
+        ) != selected:
+            raise ValueError("Figma reviewed disabled authority is unavailable")
+        self._authority = loaded
         if canary_item_count is not None:
             if self._load_canary is None or canary_item_count != 1:
                 raise ValueError("Figma reviewed canary receipt is unavailable")
@@ -235,7 +251,22 @@ class FigmaMachineCredentialOperationsV1:
         scope_ids: tuple[str, ...],
         _values: Mapping[str, str],
     ) -> None:
-        self._write_disabled(self._selected(authority_reference, scope_ids))
+        selected = self._selected(authority_reference, scope_ids)
+        subscriptions = FigmaWebhookClientV1(
+            self._resolve_secret(_reference)
+        ).ensure_paused(
+            selected,
+            endpoint=self._webhook_endpoint,
+            passcode=self._resolve_webhook_passcode(),
+        )
+        prepared = selected.model_copy(
+            update={
+                "webhook_ids": tuple(item.webhook_id for item in subscriptions),
+                "webhook_passcode_reference": self._webhook_passcode_reference,
+            }
+        )
+        self._authority = prepared
+        self._write_disabled(prepared)
 
     def run_canary(
         self,
@@ -267,6 +298,13 @@ class FigmaMachineCredentialOperationsV1:
         authority = self._selected(authority_reference, scope_ids)
         if self._canary is None:
             raise ValueError("Figma activation requires its reviewed canary")
+        expected = self._resolve_webhook_passcode().get_secret_value()
+        projected = self._resolve_projected_webhook_passcode().get_secret_value()
+        if not expected or not hmac.compare_digest(expected.encode(), projected.encode()):
+            raise ValueError("Figma webhook passcode projection is not ready")
+        FigmaWebhookClientV1(self._resolve_secret(_reference)).activate(
+            authority, endpoint=self._webhook_endpoint
+        )
         self._write_enabled(
             activate_figma_v1(authority, self._canary, operator_id=self._operator_id)
         )

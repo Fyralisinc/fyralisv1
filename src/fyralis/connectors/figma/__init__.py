@@ -14,6 +14,9 @@ from .native import (
     FigmaReadV1,
     FigmaReconciliationV1,
     FigmaRetryLater,
+    FigmaWebhookClientV1,
+    FigmaWebhookControlV1,
+    FigmaWebhookSubscriptionV1,
     FigmaWebhookWakeupV1,
     activate_figma_v1,
     authority_digest,
@@ -26,6 +29,7 @@ from .native import (
     normalize_figma_page_v1,
     read_figma_canary_v1,
     reconcile_figma_roots_v1,
+    replay_figma_webhook_v1,
     trusted_figma_authority_v1,
 )
 
@@ -43,6 +47,9 @@ __all__ = [
     "FigmaReadV1",
     "FigmaReconciliationV1",
     "FigmaRetryLater",
+    "FigmaWebhookClientV1",
+    "FigmaWebhookControlV1",
+    "FigmaWebhookSubscriptionV1",
     "FigmaWebhookWakeupV1",
     "activate_figma_v1",
     "authority_digest",
@@ -55,5 +62,6 @@ __all__ = [
     "normalize_figma_page_v1",
     "read_figma_canary_v1",
     "reconcile_figma_roots_v1",
+    "replay_figma_webhook_v1",
     "trusted_figma_authority_v1",
 ]

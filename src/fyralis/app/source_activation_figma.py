@@ -27,6 +27,7 @@ from fyralis.connectors.figma import (
     capture_command,
     decode_page,
     figma_capture_id_v1,
+    replay_figma_webhook_v1,
 )
 from fyralis.connectors.runtime import (
     AcquisitionCaptureAttemptV1,
@@ -35,6 +36,7 @@ from fyralis.connectors.runtime import (
     AcquisitionLaneV1,
     AcquisitionResourceV1,
     AcquisitionStateConflict,
+    NormalizationOutputKindV1,
     NormalizationOutputV1,
     PostgresAcquisitionState,
     RawBroker,
@@ -463,6 +465,8 @@ class PersistedFigmaRawNormalizerV1:
             raise FigmaError("Figma normalization authority is unavailable")
         if not isinstance(message, RawCaptureMessageV3):
             raise FigmaError("Figma normalization requires raw capture v3")
+        if message.ingress_kind == "figma_webhook":
+            return self._webhook(authority, message, raw_page, delivery)
         installation = authority.acquisition_installation()
         attempt = self._state.capture_attempt(installation, message.capture_id)
         context = _read_context(attempt.cursor_after)
@@ -491,6 +495,38 @@ class PersistedFigmaRawNormalizerV1:
             project_inventory=inventory,
             inventory_custody=inventory_receipt,
         )(message, raw_page, delivery)
+
+    @staticmethod
+    def _webhook(
+        authority: FigmaAuthorityV1,
+        message: RawCaptureMessageV3,
+        raw_page: bytes,
+        delivery: RawDeliveryV1,
+    ) -> tuple[NormalizationOutputV1, ...]:
+        if (
+            message.tenant_id != authority.tenant_id
+            or message.source_instance_id != authority.source_instance_id
+            or message.connector_installation_id != authority.connector_installation_id
+            or message.installation_generation != authority.installation_generation
+            or message.resource_kind != "figma_webhook"
+            or message.resource_id not in authority.webhook_ids
+            or delivery.stream_name != message.stream_name
+        ):
+            raise FigmaError("Figma webhook normalization authority mismatch")
+        control = replay_figma_webhook_v1(
+            authority, raw_page, expected_digest=message.object_content_digest
+        )
+        payload = json.dumps(
+            control.model_dump(mode="json"), sort_keys=True, separators=(",", ":")
+        ).encode()
+        return (
+            NormalizationOutputV1(
+                stream_name="fyralis.v1.control.figma",
+                kind=NormalizationOutputKindV1.CONTROL,
+                message_key=hashlib.sha256(payload).hexdigest(),
+                payload=payload,
+            ),
+        )
 
 
 __all__ = [

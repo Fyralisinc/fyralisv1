@@ -312,8 +312,11 @@ def test_enabled_role_composes_bounded_providers_with_mounted_credentials(
                         "secret_mount_root": str(tmp_path / "figma-token"),
                         "artifact_directory": str(tmp_path / "figma-artifacts"),
                         "required_compartments": ["design"],
-                        "operator_id": "operator-1",
-                        "cycle_id": "0123456789abcdef0123456789abcdef",
+                            "operator_id": "operator-1",
+                            "cycle_id": "0123456789abcdef0123456789abcdef",
+                            "webhook_secret_namespace": "fyralis",
+                            "webhook_secret_name": "figma-webhook",
+                            "webhook_secret_mount_root": str(tmp_path / "figma-webhook"),
                     },
                     {
                         "source_key": "ashby",

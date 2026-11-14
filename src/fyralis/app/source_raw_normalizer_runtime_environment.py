@@ -287,7 +287,7 @@ def compose_environment_source_raw_normalizer_role_process(
             registrations.append(
                 RawNormalizerRegistrationV1(
                     source="figma",
-                    ingress_kinds=frozenset({"figma_rest"}),
+                    ingress_kinds=frozenset({"figma_rest", "figma_webhook"}),
                     normalizer=PersistedFigmaRawNormalizerV1(
                         state=PostgresAcquisitionState(connect),
                         reader=figma_reader,

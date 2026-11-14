@@ -406,6 +406,9 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
             required_compartments=frozenset({"company"}),
             operator_id="operator-1",
             cycle_id="0123456789abcdef0123456789abcdef",
+            webhook_secret_namespace="fyralis",
+            webhook_secret_name="figma-webhook",
+            webhook_secret_mount_root=(tmp_path / "figma-webhook-mount").resolve(),
         ),
         MiroSourceOnboardingRuntimeConfigV1(
             **common,
@@ -444,6 +447,7 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
                 FirefliesSourceOnboardingRuntimeConfigV1,
                 GrafanaSourceOnboardingRuntimeConfigV1,
                 AshbySourceOnboardingRuntimeConfigV1,
+                FigmaSourceOnboardingRuntimeConfigV1,
                 HiBobSourceOnboardingRuntimeConfigV1,
             ),
         ):
@@ -473,3 +477,11 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
             assert b"console.aws.amazon.com/cloudformation" in page
             assert b"never-tagged resources are not included" in page
             assert b'name="credential"' not in page
+        if isinstance(config, FigmaSourceOnboardingRuntimeConfigV1):
+            page = runtime.mounted_app.handle(
+                "GET", "/", {}, b"", csrf_token="csrf"
+            ).body
+            assert b"webhooks:read and webhooks:write" in page
+            assert b"Fyralis creates paused Webhooks V2" in page
+            assert b"developers.figma.com/docs/rest-api/webhooks/" in page
+            assert b'name="auxiliary_credential"' not in page

@@ -257,6 +257,16 @@ def test_hibob_operation_verifies_metadata_and_custodies_selected_people(monkeyp
 def test_figma_operation_verifies_exact_root_and_custodies_canary(monkeypatch) -> None:  # type: ignore[no-untyped-def]
     monkeypatch.setattr(
         source_onboarding_figma,
+        "FigmaWebhookClientV1",
+        lambda *_args, **_kwargs: SimpleNamespace(
+            ensure_paused=lambda authority, **_kwargs: (
+                SimpleNamespace(webhook_id=f"webhook-{authority.file_keys[0]}"),
+            ),
+            activate=lambda _authority, **_kwargs: None,
+        ),
+    )
+    monkeypatch.setattr(
+        source_onboarding_figma,
         "FigmaClientV1",
         lambda *_args, **_kwargs: SimpleNamespace(read=lambda _read: SimpleNamespace()),
     )
@@ -271,6 +281,7 @@ def test_figma_operation_verifies_exact_root_and_custodies_canary(monkeypatch) -
         lambda authority, _canary, **_kwargs: authority.model_copy(update={"enabled": True}),
     )
     disabled, enabled = [], []
+    projected_passcode = ["stale-passcode-value"]
     operations = FigmaMachineCredentialOperationsV1(
         tenant_id="tenant-test",
         source_instance_id="figma:test",
@@ -285,6 +296,10 @@ def test_figma_operation_verifies_exact_root_and_custodies_canary(monkeypatch) -
         operator_id="operator-1",
         cycle_id="0123456789abcdef0123456789abcdef",
         persist_canary=lambda _receipt: None,
+        webhook_endpoint="https://fyralis.example/webhooks/figma",
+        webhook_passcode_reference="secret://kubernetes/fyralis/figma-webhook/passcode",
+        resolve_webhook_passcode=lambda: SecretStr("passcode-long-enough"),
+        resolve_projected_webhook_passcode=lambda: SecretStr(projected_passcode[0]),
     )
     values = {
         "token_kind": "personal_access_token",
@@ -297,6 +312,9 @@ def test_figma_operation_verifies_exact_root_and_custodies_canary(monkeypatch) -
     scopes = ("file:file-1",)
     operations.bind_scope(REFERENCE, result.authority_reference, scopes, values)
     assert operations.run_canary(REFERENCE, result.authority_reference, scopes, 10) == 1
+    with pytest.raises(ValueError, match="projection is not ready"):
+        operations.activate(REFERENCE, result.authority_reference, scopes)
+    projected_passcode[0] = "passcode-long-enough"
     operations.activate(REFERENCE, result.authority_reference, scopes)
     assert not disabled[0].enabled and enabled[0].enabled
 
@@ -335,6 +353,10 @@ def test_figma_operation_parses_folder_url_and_requires_explicit_authority(monke
         broker=cast(Any, object()),
         operator_id="operator-1",
         cycle_id="0123456789abcdef0123456789abcdef",
+        webhook_endpoint="https://fyralis.example/webhooks/figma",
+        webhook_passcode_reference="secret://kubernetes/fyralis/figma-webhook/passcode",
+        resolve_webhook_passcode=lambda: SecretStr("passcode-long-enough"),
+        resolve_projected_webhook_passcode=lambda: SecretStr("passcode-long-enough"),
     )
     values = {
         "token_kind": "plan_access_token",

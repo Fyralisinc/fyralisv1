@@ -9,8 +9,9 @@ import math
 import unicodedata
 from collections.abc import Callable
 from datetime import UTC, date, datetime
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, cast
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 from pydantic import AwareDatetime, Field, SecretStr, TypeAdapter, model_validator
@@ -108,6 +109,10 @@ class FigmaAuthorityV1(Contract):
             raise ValueError("Figma requires exactly the selected granular read scopes")
         if bool(self.webhook_ids) != bool(self.webhook_passcode_reference):
             raise ValueError("Figma webhook IDs and passcode reference must be configured together")
+        if self.webhook_ids and len(self.webhook_ids) != len(self.file_keys) + len(
+            self.project_ids
+        ):
+            raise ValueError("Figma requires one webhook identity per selected root")
         return self
 
     def acquisition_installation(self) -> AcquisitionInstallationV1:
@@ -307,6 +312,222 @@ class FigmaDiscoveredFolderV1(Contract):
 
 class FigmaFolderDiscoveryV1(Contract):
     folders: tuple[FigmaDiscoveredFolderV1, ...]
+
+
+class FigmaWebhookSubscriptionV1(Contract):
+    webhook_id: Key
+    context: Literal["file", "project"]
+    context_id: Key
+    event_type: Literal["FILE_UPDATE"] = "FILE_UPDATE"
+    endpoint: Text
+    status: Literal["ACTIVE", "PAUSED"]
+    description: Text
+
+
+def _figma_webhook_id(value: Any) -> str:
+    if type(value) is int:
+        if value <= 0 or len(str(value)) > 30:
+            raise ValueError("webhook ID")
+        value = str(value)
+    elif (
+        type(value) is not str
+        or not value.isascii()
+        or not value.isdecimal()
+        or value.startswith("0")
+        or len(value) > 30
+    ):
+        raise ValueError("webhook ID")
+    return KEY.validate_python(value, strict=True)
+
+
+class FigmaWebhookClientV1:
+    """Bounded Webhooks V2 owner used only for reviewed selected contexts."""
+
+    def __init__(self, token: SecretStr, *, max_requests: int = 300) -> None:
+        secret = token.get_secret_value()
+        if not secret or any(char.isspace() for char in secret) or not secret.isascii():
+            raise FigmaError("Figma credential invalid; replace the referenced token")
+        if not 1 <= max_requests <= 500:
+            raise FigmaError("Figma webhook request bound is invalid")
+        self._secret = secret
+        self._maximum = max_requests
+        self._requests = 0
+        self._opener = build_opener(ProxyHandler({}), _NoRedirects())
+
+    def ensure_paused(
+        self,
+        authority: FigmaAuthorityV1,
+        *,
+        endpoint: str,
+        passcode: SecretStr,
+    ) -> tuple[FigmaWebhookSubscriptionV1, ...]:
+        if authority.enabled or authority.webhook_ids:
+            raise FigmaError("Figma webhook preparation requires unbound disabled authority")
+        if not endpoint.startswith("https://") or len(endpoint) > 2048:
+            raise FigmaError("Figma webhook endpoint must be bounded HTTPS")
+        secret = passcode.get_secret_value()
+        if not 16 <= len(secret) <= 100 or not secret.isascii():
+            raise FigmaError("Figma webhook passcode is invalid")
+        contexts: tuple[tuple[Literal["file", "project"], str], ...] = tuple(
+            [("file", item) for item in authority.file_keys]
+            + [("project", item) for item in authority.project_ids]
+        )
+        return tuple(
+            self._ensure_one(
+                authority,
+                context=context,
+                context_id=context_id,
+                endpoint=endpoint,
+                passcode=secret,
+            )
+            for context, context_id in contexts
+        )
+
+    def activate(self, authority: FigmaAuthorityV1, *, endpoint: str) -> None:
+        if authority.enabled or not authority.webhook_ids:
+            raise FigmaError("Figma webhook activation requires prepared disabled authority")
+        if not endpoint.startswith("https://") or len(endpoint) > 2048:
+            raise FigmaError("Figma webhook endpoint must be bounded HTTPS")
+        contexts: tuple[tuple[Literal["file", "project"], str], ...] = tuple(
+            [("file", item) for item in authority.file_keys]
+            + [("project", item) for item in authority.project_ids]
+        )
+        description = (
+            f"Fyralis {authority.connector_installation_id} generation "
+            f"{authority.installation_generation}"
+        )
+        for webhook_id, (context, context_id) in zip(
+            authority.webhook_ids, contexts, strict=True
+        ):
+            payload = self._request(
+                f"/v2/webhooks/{webhook_id}", method="PUT", body={"status": "ACTIVE"}
+            )
+            subscription = self._subscription(payload)
+            if (
+                subscription.webhook_id != webhook_id
+                or subscription.context != context
+                or subscription.context_id != context_id
+                or subscription.event_type != "FILE_UPDATE"
+                or subscription.endpoint != endpoint
+                or subscription.status != "ACTIVE"
+                or subscription.description != description
+            ):
+                raise FigmaError("Figma webhook activation returned changed authority")
+
+    def _ensure_one(
+        self,
+        authority: FigmaAuthorityV1,
+        *,
+        context: Literal["file", "project"],
+        context_id: str,
+        endpoint: str,
+        passcode: str,
+    ) -> FigmaWebhookSubscriptionV1:
+        description = (
+            f"Fyralis {authority.connector_installation_id} generation "
+            f"{authority.installation_generation}"
+        )
+        query = urlencode({"context": context, "context_id": context_id})
+        listed = self._request(f"/v2/webhooks?{query}", method="GET")
+        values = listed.get("webhooks")
+        if not isinstance(values, list) or len(values) > 20:
+            raise FigmaError("Figma webhook inventory is malformed or exceeds its bound")
+        owned = tuple(
+            raw
+            for raw in values
+            if isinstance(raw, dict)
+            and raw.get("context_id") == context_id
+            and raw.get("endpoint") == endpoint
+            and raw.get("description") == description
+        )
+        matches = tuple(self._subscription(raw) for raw in owned)
+        if len(matches) > 1:
+            raise FigmaError("Figma webhook inventory contains duplicate Fyralis authority")
+        if matches:
+            return matches[0]
+        created = self._subscription(
+            self._request(
+                "/v2/webhooks",
+                method="POST",
+                body={
+                    "event_type": "FILE_UPDATE",
+                    "context": context,
+                    "context_id": context_id,
+                    "endpoint": endpoint,
+                    "passcode": passcode,
+                    "status": "PAUSED",
+                    "description": description,
+                },
+            )
+        )
+        if (
+            created.context != context
+            or created.context_id != context_id
+            or created.endpoint != endpoint
+            or created.status != "PAUSED"
+            or created.description != description
+        ):
+            raise FigmaError("Figma webhook creation returned changed authority")
+        return created
+
+    def _request(
+        self,
+        path: str,
+        *,
+        method: Literal["GET", "POST", "PUT"],
+        body: dict[str, str] | None = None,
+    ) -> dict[str, Any]:
+        if self._requests >= self._maximum:
+            raise FigmaError("Figma webhook request budget exhausted")
+        raw_body = None if body is None else json.dumps(body, separators=(",", ":")).encode()
+        request = Request(
+            "https://api.figma.com" + path,
+            data=raw_body,
+            headers={
+                "X-Figma-Token": self._secret,
+                "Accept": "application/json",
+                **({"Content-Type": "application/json"} if raw_body is not None else {}),
+            },
+            method=method,
+        )
+        self._requests += 1
+        try:
+            with self._opener.open(request, timeout=20) as response:
+                if response.status not in ({200} if method != "POST" else {200, 201}):
+                    raise FigmaError("Figma webhook API returned an unexpected status")
+                return _json(response.read(1_048_577), 1_048_576)
+        except HTTPError as error:
+            status = error.code
+            error.close()
+            if status in {401, 403}:
+                raise FigmaError(
+                    "Figma token lacks webhooks:read/webhooks:write or context authority"
+                ) from None
+            if status == 429 or status >= 500:
+                raise FigmaRetryLater("Figma webhook API must retry later") from None
+            raise FigmaError("Figma webhook API rejected the reviewed configuration") from None
+        except (URLError, OSError, TimeoutError):
+            raise FigmaRetryLater("Figma webhook API transport failed") from None
+
+    @staticmethod
+    def _subscription(value: Any) -> FigmaWebhookSubscriptionV1:
+        if not isinstance(value, dict):
+            raise FigmaError("Figma webhook response is malformed")
+        try:
+            context = str(value["context"]).lower()
+            if context not in {"file", "project"}:
+                raise ValueError("context")
+            return FigmaWebhookSubscriptionV1(
+                webhook_id=_figma_webhook_id(value["id"]),
+                context=cast(Literal["file", "project"], context),
+                context_id=KEY.validate_python(value["context_id"], strict=True),
+                event_type=value["event_type"],
+                endpoint=value["endpoint"],
+                status=value["status"],
+                description=value["description"],
+            )
+        except (KeyError, TypeError, ValueError):
+            raise FigmaError("Figma webhook response is malformed") from None
 
 
 def discover_figma_folders_v1(
@@ -979,6 +1200,41 @@ class FigmaWebhookWakeupV1(Contract):
     deletion_claim: Literal[False] = False
 
 
+class FigmaWebhookControlV1(Contract):
+    authority_digest: Digest
+    raw_digest: Digest
+    webhook_id: Key
+    event_type: Literal["PING", "FILE_UPDATE", "FILE_DELETE", "FILE_VERSION_UPDATE"]
+    file_key: Key | None
+    action: Literal["ping", "reconcile_selected_roots"]
+
+
+def replay_figma_webhook_v1(
+    authority: FigmaAuthorityV1, raw: bytes, *, expected_digest: str
+) -> FigmaWebhookControlV1:
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != expected_digest:
+        raise FigmaError("Figma webhook custody digest mismatch")
+    payload = _json(raw, min(authority.max_response_bytes, 65_536))
+    try:
+        webhook_id = _figma_webhook_id(payload["webhook_id"])
+        if webhook_id not in authority.webhook_ids:
+            raise ValueError("unselected webhook")
+        event_type = payload["event_type"]
+        return FigmaWebhookControlV1.model_validate(
+            {
+                "authority_digest": authority_digest(authority),
+                "raw_digest": digest,
+                "webhook_id": webhook_id,
+                "event_type": event_type,
+                "file_key": None if event_type == "PING" else payload["file_key"],
+                "action": "ping" if event_type == "PING" else "reconcile_selected_roots",
+            }
+        )
+    except (ValueError, KeyError, TypeError):
+        raise FigmaError("Figma webhook replay is outside selected contract") from None
+
+
 def custody_figma_webhook_v1(
     authority: FigmaAuthorityV1,
     raw: bytes,
@@ -988,7 +1244,7 @@ def custody_figma_webhook_v1(
     objects: RawObjectStore,
     broker: RawBroker,
 ) -> tuple[FigmaWebhookWakeupV1, RawCustodyReceiptV3]:
-    if not authority.enabled or authority.webhook_passcode_reference is None:
+    if authority.webhook_passcode_reference is None:
         raise FigmaError("Figma webhook is disabled")
     payload = _json(raw, min(authority.max_response_bytes, 65_536))
     passcode = payload.get("passcode")
@@ -1000,7 +1256,7 @@ def custody_figma_webhook_v1(
     ):
         raise FigmaError("Figma webhook passcode rejected")
     try:
-        webhook_id = KEY.validate_python(payload["webhook_id"], strict=True)
+        webhook_id = _figma_webhook_id(payload["webhook_id"])
         if webhook_id not in authority.webhook_ids:
             raise ValueError("unselected webhook")
         event_type = payload["event_type"]
@@ -1019,6 +1275,8 @@ def custody_figma_webhook_v1(
         # Project hooks may signal new direct children; they only wake selected root scans.
         if wakeup.file_key not in (None, *authority.file_keys) and not authority.project_ids:
             raise ValueError("unselected file")
+        if not authority.enabled and wakeup.event_type != "PING":
+            raise ValueError("disabled authority")
     except (ValueError, KeyError, TypeError):
         raise FigmaError("Figma webhook outside selected contract") from None
     command = RawCaptureCommandV3(
@@ -1027,7 +1285,10 @@ def custody_figma_webhook_v1(
         connector_installation_id=authority.connector_installation_id,
         installation_generation=authority.installation_generation,
         capture_id=hashlib.sha256(
-            (authority_digest(authority) + wakeup.raw_digest).encode()
+            (
+                authority_digest(authority.model_copy(update={"enabled": False}))
+                + wakeup.raw_digest
+            ).encode()
         ).hexdigest()[:32],
         captured_at=captured_at,
         ingress_kind="figma_webhook",

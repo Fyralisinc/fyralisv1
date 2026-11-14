@@ -21124,3 +21124,22 @@ credential custody; never ask the customer to invent it or provide an access key
 assumed credentials memory-only and constrain the session policy to Tagging API reads in the
 selected regions plus the single read-only `ec2:DescribeRegions` operation used to derive the
 administrator's region choices.
+
+## DEC-20261114-FIGMA-WEBHOOK-WAKEUP — Own selected Webhooks V2 without a second content writer
+
+- Status: accepted; provider-free onboarding/ingress/normalizer proof passes
+
+Use the customer deployment's read-only plan access token to create generation-labelled Webhooks V2
+subscriptions for only the explicitly selected file and folder contexts. Fyralis, not the customer,
+generates and separately stores the passcode. Prepare subscriptions paused during review, persist
+their exact provider IDs in the disabled authority, and activate them only after the bounded canary
+and administrator approval. Reuse an exact existing paused subscription after restart; reject
+duplicate owned subscriptions or changed provider responses.
+
+Figma's passcode is echoed in the JSON body rather than supplied as an HMAC header. Verify it with a
+constant-time comparison before custody, require the registered webhook ID, and permit only a valid
+`PING` for the prepared disabled authority. Enabled update/delete/version events are scheduling hints:
+custody exact bytes before waking the already selected REST roots, normalize only a passcode-free
+audit control, and keep checkpointed REST reads as the sole canonical content owner. Provider retry
+handles the narrow activation interval before the enabled artifact is durable. Disconnect teardown
+must pause/delete the exact stored IDs before this lifecycle is called complete.

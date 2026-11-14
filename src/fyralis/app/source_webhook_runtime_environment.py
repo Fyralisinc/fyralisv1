@@ -9,11 +9,13 @@ from pathlib import Path
 from typing import Any
 
 import psycopg
+from pydantic import SecretStr
 
 from fyralis.app.commands import RuntimeRole
 from fyralis.app.settings import load_role_settings
 from fyralis.app.source_ashby_webhook import AshbyWebhookWakeHandlerV1
 from fyralis.app.source_connection_lifecycle import SourceSecretReferenceV1
+from fyralis.app.source_figma_webhook import FigmaWebhookWakeHandlerV1
 from fyralis.app.source_fireflies_webhook import FirefliesWebhookCustodyHandlerV1
 from fyralis.app.source_github_webhook import GitHubWebhookWakeHandlerV1
 from fyralis.app.source_grafana_webhook import GrafanaWebhookCustodyHandlerV1
@@ -23,6 +25,7 @@ from fyralis.app.source_onboarding_credential_custody import (
 )
 from fyralis.app.source_onboarding_machine_runtime import (
     AshbySourceOnboardingRuntimeConfigV1,
+    FigmaSourceOnboardingRuntimeConfigV1,
     FirefliesSourceOnboardingRuntimeConfigV1,
     GrafanaSourceOnboardingRuntimeConfigV1,
     HiBobSourceOnboardingRuntimeConfigV1,
@@ -34,6 +37,7 @@ from fyralis.app.source_onboarding_slack_notion_runtime import (
 from fyralis.app.source_poll_runtime_environment import (
     _kafka_configuration,
     _load_enabled_ashby,
+    _load_enabled_figma,
     _load_enabled_fireflies,
     _load_enabled_github,
     _load_enabled_grafana,
@@ -96,10 +100,16 @@ def compose_environment_source_webhook_role_process(
         for item in runtime.machine_sources
         if isinstance(item, HiBobSourceOnboardingRuntimeConfigV1)
     )
+    figma = tuple(
+        item
+        for item in runtime.machine_sources
+        if isinstance(item, FigmaSourceOnboardingRuntimeConfigV1)
+    )
     if (
         github is None
         and not ashby
         and not fireflies
+        and not figma
         and not grafana
         and not hibob
         and slack_notion is None
@@ -174,6 +184,60 @@ def compose_environment_source_webhook_role_process(
             )
         )
 
+    if figma:
+        if len(figma) != 1:
+            raise ValueError("webhook ingress supports one Figma installation per tenant")
+        figma_config = figma[0]
+        _recovery, disabled_path, enabled_path, _canary = figma_config.artifact_paths()
+        target = figma_config.webhook_target()
+        resolver = MountedKubernetesSourceCredentialResolverV1(
+            targets={"figma_webhook": target},
+            mount_roots={"figma_webhook": figma_config.webhook_secret_mount_root},
+        )
+        secret_reference = SourceSecretReferenceV1(
+            secret_id=(
+                f"secret://kubernetes/{target.namespace}/{target.secret_name}/{target.secret_key}"
+            )
+        )
+        database_url = _required(environment, "FYRALIS_DATABASE_URL")
+        connect_timeout = _positive_integer(
+            environment,
+            "FYRALIS_DATABASE_CONNECT_TIMEOUT_SECONDS",
+            default=10,
+            maximum=120,
+        )
+
+        def connect_figma() -> psycopg.Connection[Any]:
+            return psycopg.connect(database_url, connect_timeout=connect_timeout)
+
+        def resolve_figma_passcode(
+            _reference: str,
+            value: MountedKubernetesSourceCredentialResolverV1 = resolver,
+            reference: SourceSecretReferenceV1 = secret_reference,
+        ) -> SecretStr:
+            return value.resolve(reference)
+
+        def load_enabled_figma(path: Path = enabled_path):  # type: ignore[no-untyped-def]
+            return _load_enabled_figma(path)
+
+        def load_prepared_figma(path: Path = disabled_path):  # type: ignore[no-untyped-def]
+            return _load_enabled_figma(path)
+
+        raw_objects, raw_broker = raw_transports()
+        bindings.append(
+            WebhookRouteBindingV1(
+                "/webhooks/figma",
+                FigmaWebhookWakeHandlerV1(
+                    state=PostgresAcquisitionState(connect_figma),
+                    load_enabled_authority=load_enabled_figma,
+                    load_prepared_authority=load_prepared_figma,
+                    resolve_passcode=resolve_figma_passcode,
+                    objects=raw_objects,
+                    broker=raw_broker,
+                    now=now,
+                ),
+            )
+        )
     if github is not None:
         database_url = _required(environment, "FYRALIS_DATABASE_URL")
         connect_timeout = _positive_integer(

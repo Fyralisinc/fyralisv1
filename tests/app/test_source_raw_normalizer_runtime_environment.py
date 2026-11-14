@@ -184,8 +184,11 @@ def test_enabled_role_registers_figma_with_shared_raw_reader_binding(
                         "secret_mount_root": str(tmp_path / "figma-token"),
                         "artifact_directory": str(tmp_path / "figma-artifacts"),
                         "required_compartments": ["design"],
-                        "operator_id": "operator-1",
-                        "cycle_id": "0123456789abcdef0123456789abcdef",
+                            "operator_id": "operator-1",
+                            "cycle_id": "0123456789abcdef0123456789abcdef",
+                            "webhook_secret_namespace": "fyralis",
+                            "webhook_secret_name": "figma-webhook",
+                            "webhook_secret_mount_root": str(tmp_path / "figma-webhook"),
                     },
                     {
                         "source_key": "ashby",
@@ -276,4 +279,10 @@ def test_enabled_role_registers_figma_with_shared_raw_reader_binding(
     )
 
     assert observed["capabilities"].sources == ("figma", "ashby", "hibob", "aws")
+    figma = next(
+        item
+        for item in observed["capabilities"].registrations
+        if item.source == "figma"
+    )
+    assert figma.ingress_kinds == frozenset({"figma_rest", "figma_webhook"})
     assert callable(observed["bind_raw_object_reader"])

@@ -14,9 +14,12 @@ prepared capture from immutable object custody before provider I/O and advances 
 raw publication. Its raw normalizer reloads the exact persisted read plus selected-folder inventory
 capture through the role's managed object reader. Real-PostgreSQL tests prove bounded initial sync,
 restart after publish failure without a second provider read, deterministic duplicate normalization,
-scope drift rejection and production-role composition. Figma remains on this TODO because its
-supported webhook registration/signature/wakeup lifecycle and a real Organization/Enterprise plan-
-token qualification are not complete; polling is the implemented continuous owner today.
+scope drift rejection and production-role composition. Fyralis now inventories and creates exact
+selected-context Webhooks V2 subscriptions paused during review, activates them after approval,
+verifies the separately stored passcode and provider webhook ID, custodies before waking the same
+bounded REST roots, and emits only a passcode-free audit control. Figma remains on this TODO for
+subscription pause/delete during disconnect, credential revocation/rotation and successor reconnect,
+plus real Organization/Enterprise plan-token and deployed-transport qualification.
 
 Ashby's bounded jobs reconciliation is now internally composed as well. Its production owner binds
 the exact active organization, `jobs:read` scope and credential reference; persists opaque cursor/
@@ -66,8 +69,9 @@ enabled artifact; match lifecycle authority, scope and credential reference; reg
 resources/checkpoints; resume custody before network; run bounded periodic reconciliation and any
 supported signed wakeup path; compose the trusted raw normalizer and canonical route; and prove
 restart, duplicate delivery, expired/revoked credential fencing and artifact drift. AWS must assume
-only the reviewed cross-account role without bootstrap-key persistence. Figma's remaining webhook
-path must be a wakeup over the proved polling/reconciliation owner. HiBob must retain the metadata-
+only the reviewed cross-account role without bootstrap-key persistence. Figma's webhook path is now
+a custody-backed wakeup over the proved polling/reconciliation owner; its remaining internal gate is
+disconnect/revocation teardown and successor reconnect. HiBob must retain the metadata-
 first selected-employee boundary while closing company inventory and employee lifecycle semantics.
 Ashby's remaining webhook path must treat signed bodies as wakeups and
 reconcile jobs through the proved API owner. Only after this internal gate closes may missing

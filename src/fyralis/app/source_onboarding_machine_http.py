@@ -38,6 +38,7 @@ class MachineCredentialSourceOnboardingHttpApp:
         auxiliary_credential_help_text: str | None = None,
         auxiliary_credential_help_url: str | None = None,
         fixed_credential: SecretStr | None = None,
+        fixed_auxiliary_credential: SecretStr | None = None,
         setup_artifact_url: str | None = None,
         setup_artifact_label: str | None = None,
         provider_setup_url: str | None = None,
@@ -75,6 +76,9 @@ class MachineCredentialSourceOnboardingHttpApp:
         self._auxiliary_credential_label = auxiliary_credential_label
         self._auxiliary_credential_help_text = auxiliary_credential_help_text
         self._auxiliary_credential_help_url = auxiliary_credential_help_url
+        if fixed_auxiliary_credential is not None and auxiliary_credential_label is None:
+            raise ValueError("fixed auxiliary credential requires its presentation")
+        self._fixed_auxiliary_credential = fixed_auxiliary_credential
         if (setup_artifact_url is None) != (setup_artifact_label is None):
             raise ValueError("setup artifact presentation must be complete")
         if (provider_setup_url is None) != (provider_setup_label is None) or (
@@ -171,7 +175,11 @@ class MachineCredentialSourceOnboardingHttpApp:
                 auxiliary_credential=(
                     None
                     if self._auxiliary_credential_label is None
-                    else SecretStr(self._one(form, "auxiliary_credential"))
+                    else (
+                        self._fixed_auxiliary_credential
+                        if self._fixed_auxiliary_credential is not None
+                        else SecretStr(self._one(form, "auxiliary_credential"))
+                    )
                 ),
             )
         elif path == "/selection":
@@ -242,9 +250,15 @@ class MachineCredentialSourceOnboardingHttpApp:
                 f"<p>{html.escape(self._auxiliary_credential_help_text)} "
                 f'<a href="{html.escape(self._auxiliary_credential_help_url, quote=True)}" '
                 'target="_blank" rel="noopener noreferrer">Open webhook instructions</a>.</p>'
-                f"<label>{html.escape(self._auxiliary_credential_label)}"
-                '<input name="auxiliary_credential" type="password" '
-                'autocomplete="new-password" required></label>'
+                + (
+                    "<p>Fyralis generates and separately stores this webhook credential.</p>"
+                    if self._fixed_auxiliary_credential is not None
+                    else (
+                        f"<label>{html.escape(self._auxiliary_credential_label)}"
+                        '<input name="auxiliary_credential" type="password" '
+                        'autocomplete="new-password" required></label>'
+                    )
+                )
             )
         setup_artifact = (
             f'<p><a href="{html.escape(self._setup_artifact_url or "", quote=True)}" '

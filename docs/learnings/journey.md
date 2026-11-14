@@ -1,5 +1,31 @@
 # Implementation journey
 
+## 2026-11-14 — Compose Figma Webhooks V2 as selected-root reconciliation wakeups
+
+Figma onboarding now owns the documented Webhooks V2 lifecycle for the administrator's selected
+file and folder roots. Fyralis generates and separately custodies the passcode, inventories exact
+existing subscriptions, creates only missing generation-labelled subscriptions in `PAUSED` state,
+and persists their provider IDs in the reviewed disabled authority. Activation changes those exact
+subscriptions to `ACTIVE` only after the bounded canary is approved. The page requests the required
+`webhooks:read` and `webhooks:write` plan-token scopes, links the official webhook guide and asks the
+customer for no webhook credential or manual provider configuration. The wire boundary canonicalizes
+Figma's documented numeric webhook ID into the protected string identity used by Fyralis contracts.
+
+The production webhook role accepts a verified provider `PING` against the prepared generation so
+Figma can validate the endpoint during activation. Every content event requires the enabled exact
+generation, verifies the echoed passcode and registered webhook ID, custodies and publishes the raw
+bytes, reloads authority, then wakes only the already selected durable REST roots. Duplicate events
+remain harmless eligibility hints. Raw replay strips the passcode and emits one audit control;
+canonical Figma content continues to come solely from checkpointed REST reconciliation.
+
+Eighty-three focused non-PostgreSQL connector, onboarding, ingress, activation, poll and normalizer
+tests pass, including provider inventory restart/reuse, activation, duplicate custody, disabled PING,
+custody-before-wake, passcode-free control and exact production artifact binding. Ruff, strict mypy
+and diff checks pass. Historical artifacts and the existing REST canonical path are preserved; no
+compatibility path or second content writer was added. Subscription pause/delete during disconnect,
+credential revocation/rotation recovery, deployed transport recovery and live Organization/
+Enterprise plan-token delivery remain explicit gates.
+
 ## 2026-11-08 — Composed Ashby signed webhooks as custody-backed job wakeups
 
 The existing low-level Ashby HMAC/custody boundary is now part of production onboarding, ingress and
