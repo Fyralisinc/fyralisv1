@@ -2,6 +2,15 @@
 
 ## 2026-11-14 — Finish GitHub live-update and recovery qualification
 
+Completed temporary public-ingress recovery: new tunnel origin is
+`https://richard-lib-nursing-rack.trycloudflare.com`; the current App webhook URL is updated/read back.
+Real provider-native redelivery records 204 through managed roles, exact custody/control completion
+and fresh marker work lineage into canonical Evidence. Browser origin is aligned; counts remain
+45/45, scopes/checkpoints/fences preserved and operator token not consumed. No GitHub reinstall is
+needed. The old Homepage link may optionally be corrected in App settings. Stable owned hostname,
+managed ingress/route supervision and restart/failover without URL churn remain production gates.
+Historical tunnel-530 findings below describe the state before this repair, not current availability.
+
 Completed local deployed-role supervision: four Deployments and native proxy sidecars replace the
 exec pod; a Service replaces its webhook forward. Each role recovers after a forced kill; all pods
 are automatically replaced and all eight graceful exits are zero. Queued raw duplicates and signed

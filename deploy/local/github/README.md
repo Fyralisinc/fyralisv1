@@ -3,9 +3,10 @@
 Current deployment (2026-11-14): ingestion uses four Kubernetes Deployments from `ingestion.yaml`,
 each with a managed local Kafka proxy sidecar. The old exec-launched `ingestion` pod is removed.
 Local data/offset/policy restore and supervised transport recovery are separately qualified.
-The former public Cloudflare URL currently returns 530; local TLS routing remains available.
-Fresh provider-origin delivery needs a working public ingress; do not treat a local signed replay
-as that proof. No new GitHub authorization is required for the current installation scope.
+Public ingress is restored at https://richard-lib-nursing-rack.trycloudflare.com. Real provider-native
+redelivery now passes through the managed roles to a fresh canonical marker lineage; see
+`docs/reports/github-public-ingress-20261114.md`. This is still a temporary quick tunnel, not stable
+production ingress. No new GitHub authorization is required for the current installation scope.
 
 This is a development qualification environment, not the signed production release. It uses the
 current checkout and installed Python dependencies, a dedicated kind cluster, local PostgreSQL,
@@ -23,7 +24,7 @@ Current environment (2026-11-14):
 - App artifacts: persistent `onboarding-state` PVC. Database: separate local
   `fyralis_github_local` database in `fyralis-github-reconnect-proof`.
 - Runtime configuration: `/home/sarthak/.local/share/fyralis-qualification/onboarding.json`.
-- Previously active public URL (currently unavailable): https://indie-responsibilities-bowling-marina.trycloudflare.com/
+- Active public URL: https://richard-lib-nursing-rack.trycloudflare.com/
 
 ## Administrator authorization
 
@@ -45,9 +46,53 @@ items; closed history is limited to seven days. No provider credential needs to 
 
 The tunnel sends qualification traffic through Cloudflare. It is temporary and has no production
 availability promise. Its origin is loopback TLS; the cluster API and PostgreSQL are not tunneled.
-If the tunnel URL changes, update runtime origin/config and App callback/webhook URLs together;
-do not continue with mismatched URLs. The bootstrap token is one-use per server process; restarting
+If the tunnel URL changes, align runtime origin/config and the App webhook destination; future
+Manifest registration returns derive from that origin. The bootstrap token is one-use per server process; restarting
 the operator server also loses its in-memory administrator session.
+
+Current restoration: the existing App webhook URL was updated automatically with App JWT authority;
+no reinstall or additional consent was needed. This flow uses the Manifest registration redirect,
+not a user OAuth callback; future redirects derive from the corrected runtime origin. The App's
+Homepage URL remains the retired hostname. Optional manual correction: set **Homepage URL** to the
+new public origin in [App settings](https://github.com/organizations/Fyralisinc/settings/apps/fyralis-local-qualification-3).
+It is a navigation link and does not gate webhook ingestion. Browser sessions do not cross hostnames;
+sign in at the new origin using the existing operator bootstrap token if opening onboarding.
+
+### Restore temporary public ingress
+
+The currently connected tunnel uses the installed binary and verified local origin TLS:
+
+```bash
+/home/sarthak/.local/share/fyralis-qualification/bin/cloudflared tunnel \
+  --url https://127.0.0.1:18443 \
+  --origin-ca-pool /home/sarthak/.local/share/fyralis-qualification/tls/tls.crt \
+  --origin-server-name localhost --protocol http2 --no-autoupdate
+```
+
+Keep that process running. A new process may get a different public hostname. Its current log is
+`/home/sarthak/.local/share/fyralis-qualification/public-ingress-20261114.log`. This is not a named,
+supervised production tunnel. Do not start a second tunnel just to test a healthy route.
+
+After an authorized tunnel replacement, use
+`PYTHONPATH=src:. .venv/bin/python scripts/qualify_local_github_public_ingress.py --origin <new-origin>`.
+The qualifier accepts only a temporary trycloudflare HTTPS origin, checks health and all managed
+roles, derives current App/installation/repository authority, updates and reads back only the webhook
+destination, requests one bounded provider-native issues/edited redelivery, and verifies custody,
+control completion and a fresh marker lineage into canonical Evidence. It does not edit repository
+content. The private key and JWT remain inside the managed webhook pod; committed receipts exclude
+source bodies/signatures. It preserves JSON and provider SSL verification. A run requires the
+existing approved live issue-21 marker, with no new customer IDs or credentials.
+
+Also change `origin` in the protected local `onboarding.json` and the ConfigMap's `onboarding.json`
+entry, validating it with the existing runtime-config loader. Preserve a private previous copy.
+Recreate only the onboarding pod using `onboarding.yaml` and reconnect its loopback forward on
+18444; keep ingestion Deployments, Secret, PVC and database intact. Verify projected origin plus
+public `/healthz` and login `/` (200), and unauthenticated `/sources` (401). Do not consume the
+administrator bootstrap token for a probe. No App callback-setting change is needed for this
+Manifest-only flow; optional Homepage correction is described above.
+
+For partner use, replace this temporary hostname/process with an owned stable hostname and managed
+ingress, then test tunnel/route restart and provider settings drift without URL churn.
 
 ## Executed Kubernetes proof
 

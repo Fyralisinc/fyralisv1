@@ -1,5 +1,18 @@
 # Engineering learnings
 
+## LRN-20261114-PUBLIC-DESTINATION — Verify provider configuration and work lineage after URL repair
+
+A temporary tunnel hostname dies with its process. Local signed replay and healthy Kubernetes pods
+cannot establish that the provider can reach the configured public destination. Read the actual
+App webhook URL, repair it with current App authority and request provider-native redelivery. Bind
+the returned GUID to exact custody/control offsets, then separately verify fresh REST work lineage
+into canonical Evidence: GitHub webhook controls are not canonical work items.
+
+Keep browser origin and projected configuration aligned too. Manifest `redirect_url` is a registration
+handshake return, distinct from OAuth callback/setup URLs; do not demand an unnecessary reinstall
+or consent change for webhook routing. Preserve failed hostname/earlier proof and keep temporary
+transport recovery separate from stable-domain/managed-ingress availability qualification.
+
 ## LRN-20261114-MANAGED-PID-ONE — Test the process Kubernetes actually owns
 
 A healthy sleeping pod says nothing about exec-owned workers. Give each role a direct managed

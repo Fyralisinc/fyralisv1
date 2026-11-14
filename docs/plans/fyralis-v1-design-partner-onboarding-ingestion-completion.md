@@ -27,8 +27,11 @@ Actual consumers resume and replay after broker restart and publication/DB-befor
 exits without duplicate canonical effects or new DLQ/quarantine. See the dated Kafka restore report.
 Local deployed-role supervision passes with four Kubernetes Deployments, automatic container/pod
 recovery, clean worker/sidecar exits and custody/canonical replay with stable checkpoints. Fresh
-provider polling and one S3/Kafka-to-canonical lineage pass after replacement. The public tunnel
-returns 530; local signed replay is not fresh provider-origin webhook proof. Production release/Helm,
+provider polling and one S3/Kafka-to-canonical lineage pass after replacement. Public ingress is now
+restored at `https://richard-lib-nursing-rack.trycloudflare.com`; real provider-native redelivery
+records 204 and exact custody/control plus fresh marker lineage into canonical Evidence through
+managed roles. Counts/checkpoints/fences remain stable. This temporary tunnel does not qualify an
+owned stable hostname or managed production ingress. Production release/Helm,
 HA/identity/retention/backups and progress/stall monitoring remain unqualified; a selected target and
 partner SLO are separate external inputs. These local results do not close
 Phase 6 or overall Phase 4. Existing empty-array DLQ classification needs internal review.

@@ -1,5 +1,22 @@
 # Decision record
 
+## DEC-20261114-PUBLIC-INGRESS-REPAIR — Repair the current App destination without new consent
+
+- Status: accepted for authorized local qualification; stable production ingress remains open
+
+After a temporary public hostname expires, verify the new TLS route, then use the existing current
+App's JWT authority to update/read back its webhook URL and request one native redelivery. Derive
+the exact App, installation and repositories from registration/current authority and provider APIs;
+preserve generation, secrets, permissions/events, JSON and SSL verification. Prove actual provider
+204, exact custody/control completion and fresh REST work lineage into canonical Evidence. No new
+source revision or App reinstall is necessary for this transport repair.
+
+Align onboarding origin/config and restart its server/forward so browser actions use the new origin.
+The existing flow uses a Manifest registration redirect, not user OAuth callbacks; an old Homepage
+link can be corrected manually without gating ingestion. A new quick tunnel is a local development
+repair only. Do not add an automatic URL-rotation controller or claim production availability;
+stable owned hostname, managed routing and failover proof remain required. Preserve old receipts.
+
 ## DEC-20261114-MANAGED-LOCAL-ROLES — Make each ingestion role a Kubernetes-owned process
 
 - Status: accepted for the local GitHub qualification deployment; production rollout remains open

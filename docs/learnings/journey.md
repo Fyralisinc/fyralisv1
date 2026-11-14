@@ -1,5 +1,35 @@
 # Implementation journey
 
+## 2026-11-14 — Restore public ingress and real provider delivery through managed roles
+
+Current position: real provider-native GitHub redelivery now passes through the Kubernetes-managed
+roles at the restored public endpoint. The old quick-tunnel process was gone and its hostname
+returned 530. New origin: `https://richard-lib-nursing-rack.trycloudflare.com`. App JWT authority
+updates/reads back the existing App's webhook destination, preserving JSON/SSL settings, credentials,
+permissions/events and the selected installation scope. No reinstall or new consent is needed.
+
+GitHub accepts one issues/edited redelivery with 202 and records delivery 3853984133183176704 as
+204 at the new URL. Exact GUID/capture matches verified S3/raw custody and a completed control.
+A fresh post-trigger provider read carries the marker through raw/normalized Kafka and object
+digest checks into canonical Evidence. Items/appends remain 45/45, normalized receipts increase
+2,349 → 2,403, controls 10 → 11 and quarantine remains 1. Predecessor stays disconnected with 123
+captures; successor stays healthy and completed backfill checkpoints/windows are unchanged.
+This is a new provider transport attempt for existing work, not a new source revision; Think off.
+
+Aligned the local runtime file/ConfigMap origin, recreated onboarding and refreshed its host
+forward. Projected origin/public health/login pass, protected Sources remains 401, and the operator
+bootstrap token was not consumed. The old App Homepage link is an optional manual display-link
+correction, documented with the exact provider page; Manifest redirect is not an OAuth callback.
+
+Added one bounded qualifier and sanitized receipt; no application runtime, schema, migration,
+authority/credential, canonical writer or provider budget changed. Retired the old hostname from
+active configuration while preserving earlier receipts and the private previous config. Updated
+decisions, learning, TODO, plan and runbook; see the
+[report](../reports/github-public-ingress-20261114.md). Scoped Ruff/mypy and diff checks pass;
+the real-provider execution is the positive recovery gate. No unrelated tests or model calls.
+Production stable ingress/domain, route supervision, HA/SLO and earlier release/identity/storage/
+monitoring/backup/internal findings remain open. Phase 4 and production Phase 6 are not complete.
+
 ## 2026-11-14 — Put local ingestion roles under Kubernetes supervision
 
 Current position: local deployed-role supervision/restart/replay now passes. Phase 4 remains active
