@@ -143,6 +143,22 @@ def test_machine_credential_http_runs_disabled_reviewed_activation_without_secre
     app._bridge._retire_credentials = lambda: retired.append(True)  # type: ignore[attr-defined]
     connected = app.handle("GET", "/", {}, b"", csrf_token="csrf").body
     assert b"Disconnect Grafana" in connected
+    guided = MachineCredentialSourceOnboardingHttpApp(
+        app._bridge,  # type: ignore[attr-defined]
+        source_key="grafana",
+        source_name="Grafana",
+        credential_label="Service-account token",
+        credential_help_text="Create a read-only service account token.",
+        credential_help_url="https://example.com/grafana-token",
+        fields=(MachineCredentialFieldV1("base_url", "Grafana URL", "url"),),
+        installation_generation=2,
+        origin="https://fyralis.example",
+        disconnect_help_text="Delete the provider webhook before disconnecting.",
+        disconnect_help_url="https://example.com/webhook-removal",
+    )
+    guided_page = guided.handle("GET", "/", {}, b"", csrf_token="csrf").body
+    assert b"Delete the provider webhook before disconnecting" in guided_page
+    assert b'href="https://example.com/webhook-removal"' in guided_page
     assert _post(app, "/disconnect", common).status == 303
     assert app._bridge.lifecycle.snapshot.state is SourceConnectionStateV1.DISCONNECTED  # type: ignore[attr-defined]
     assert calls[-1][0] == "disconnect"

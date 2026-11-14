@@ -7,6 +7,10 @@ from datetime import UTC, datetime
 
 from pydantic import SecretStr
 
+from fyralis.app.source_connection_lifecycle import (
+    SourceConnectionLifecycleV1,
+    SourceConnectionStateV1,
+)
 from fyralis.app.webhook_ingress import (
     WebhookIngressRequestV1,
     WebhookIngressResponseV1,
@@ -31,6 +35,7 @@ class HiBobWebhookWakeHandlerV1:
         *,
         state: PostgresAcquisitionState,
         load_authority: Callable[[], HiBobInstallationV1],
+        load_lifecycle: Callable[[HiBobInstallationV1], SourceConnectionLifecycleV1 | None],
         resolve_signing_secret: Callable[[], SecretStr],
         objects: RawObjectStore,
         broker: RawBroker,
@@ -38,6 +43,7 @@ class HiBobWebhookWakeHandlerV1:
     ) -> None:
         self._state = state
         self._load_authority = load_authority
+        self._load_lifecycle = load_lifecycle
         self._resolve_signing_secret = resolve_signing_secret
         self._objects = objects
         self._broker = broker
@@ -53,6 +59,12 @@ class HiBobWebhookWakeHandlerV1:
         authority = self._load_authority()
         if type(authority) is not HiBobInstallationV1 or not authority.enabled:
             raise ValueError("HiBob webhook authority is unavailable")
+        lifecycle = self._load_lifecycle(authority)
+        if lifecycle is None or lifecycle.snapshot.state not in {
+            SourceConnectionStateV1.ACTIVE,
+            SourceConnectionStateV1.HEALTHY,
+        }:
+            raise ValueError("HiBob webhook lifecycle authority is unavailable")
         observed_at = self._now()
         if observed_at.tzinfo is None or observed_at.utcoffset() is None:
             raise ValueError("HiBob webhook clock must be timezone-aware")
@@ -65,7 +77,12 @@ class HiBobWebhookWakeHandlerV1:
             objects=self._objects,
             broker=self._broker,
         )
-        if self._load_authority() != authority:
+        current_lifecycle = self._load_lifecycle(authority)
+        if (
+            self._load_authority() != authority
+            or current_lifecycle is None
+            or current_lifecycle.snapshot != lifecycle.snapshot
+        ):
             raise ValueError("HiBob webhook authority changed after custody")
         installation = authority.acquisition_installation()
         self._state.wake_resource(

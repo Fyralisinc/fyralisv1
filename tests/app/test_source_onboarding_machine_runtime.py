@@ -457,13 +457,16 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
                 "projected-webhook"
             )
         store = LifecycleStore()
+        secret_patches: list[dict[str, object]] = []
         runtime = compose_machine_source_onboarding_runtime_v1(
             config,
             tenant_id="tenant-test",
             origin="https://fyralis.example",
             store=store,  # type: ignore[arg-type]
             raw_custody=custody,
-            patch_secret=lambda **_values: None,
+            patch_secret=lambda secret_patches=secret_patches, **values: secret_patches.append(
+                values
+            ),
             aws_sdk=SimpleNamespace(),  # used only after AWS credential submission
             environment={"MIRO_CLIENT_SECRET": "miro-secret"},
         )
@@ -488,6 +491,26 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
             assert b"developers.figma.com/docs/rest-api/webhooks/" in page
             assert b'name="auxiliary_credential"' not in page
         if isinstance(config, HiBobSourceOnboardingRuntimeConfigV1):
+            assert runtime.mounted_app._bridge.can_disconnect  # type: ignore[attr-defined]
+            assert runtime.mounted_app._bridge.can_retire_credentials  # type: ignore[attr-defined]
+            assert "Settings > Integrations > Webhooks" in (  # type: ignore[attr-defined]
+                runtime.mounted_app._disconnect_help_text  # type: ignore[attr-defined]
+            )
+            runtime.mounted_app._bridge._retire_credentials()  # type: ignore[attr-defined]
+            assert {
+                patch["target"].secret_name  # type: ignore[union-attr]
+                for patch in secret_patches
+            } == {"hibob-token", "hibob-webhook"}
+            retired = tuple(
+                base64.b64decode(
+                    json.loads(patch["merge_patch"])["data"][  # type: ignore[arg-type]
+                        patch["target"].secret_key  # type: ignore[union-attr]
+                    ]
+                ).decode()
+                for patch in secret_patches
+            )
+            assert len(set(retired)) == 2
+            assert all(value.startswith("revoked-") for value in retired)
             page = runtime.mounted_app.handle("GET", "/", {}, b"", csrf_token="csrf").body
             assert b"apidocs.hibob.com/docs/api-service-users" in page
             assert b"intended active and inactive company audience" in page

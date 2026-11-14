@@ -50,7 +50,8 @@ active/inactive employee inventory and supported scalar fields from Bob, groups 
 one explicit company scope, and requests only the irreducible company ID, service-user ID and token.
 HiBob remains open for newly added and removed employee reconciliation, deletion/lifecycle/access-
 revocation semantics, successor reconnect and unavailable live-tenant/deployed transport
-qualification.
+qualification. Exact local disconnect, webhook lifecycle fencing, guided provider cleanup and
+two-secret local retirement are implemented.
 
 AWS's selected tagged-resource owner is now internally composed. One durable resource carries the
 bounded region/page checkpoint and obtains only a 15-minute session by assuming the exact reviewed

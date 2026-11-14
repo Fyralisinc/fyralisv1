@@ -602,6 +602,22 @@ def compose_machine_source_onboarding_runtime_v1(
             )
 
         store_auxiliary_credential = store_hibob_webhook_secret
+
+        def retire_hibob_credentials() -> None:
+            auxiliary_store.put(
+                source_key="hibob_webhook",
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation,
+                credential=SecretStr("revoked-" + secrets.token_urlsafe(48)),
+            )
+            credential_store.put(
+                source_key="hibob",
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation,
+                credential=SecretStr("revoked-" + secrets.token_urlsafe(48)),
+            )
+
+        retire_credentials = retire_hibob_credentials
     if isinstance(config, FigmaSourceOnboardingRuntimeConfigV1):
         auxiliary_store = KubernetesSourceCredentialStoreV1(
             targets={"figma_webhook": config.webhook_target()},
@@ -755,7 +771,10 @@ def compose_machine_source_onboarding_runtime_v1(
         activate=operations.activate,
         disconnect=(
             operations.disconnect
-            if isinstance(config, FigmaSourceOnboardingRuntimeConfigV1)
+            if isinstance(
+                config,
+                (FigmaSourceOnboardingRuntimeConfigV1, HiBobSourceOnboardingRuntimeConfigV1),
+            )
             else None
         ),
         recovery_store=MachineCredentialRecoveryStoreV1(recovery_path),
@@ -900,6 +919,18 @@ def compose_machine_source_onboarding_runtime_v1(
         provider_setup_label=(
             "Open AWS CloudFormation to upload the template"
             if isinstance(config, AwsSourceOnboardingRuntimeConfigV1)
+            else None
+        ),
+        disconnect_help_text=(
+            "In Bob Settings > Integrations > Webhooks, delete the v2 webhook for this Fyralis "
+            "callback. Then click Disconnect to fence ingestion and retire both local secrets; "
+            "afterward revoke or delete the dedicated API service user in Bob."
+            if isinstance(config, HiBobSourceOnboardingRuntimeConfigV1)
+            else None
+        ),
+        disconnect_help_url=(
+            "https://apidocs.hibob.com/reference/getting-started-webhooks"
+            if isinstance(config, HiBobSourceOnboardingRuntimeConfigV1)
             else None
         ),
     )

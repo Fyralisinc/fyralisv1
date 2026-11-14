@@ -258,6 +258,7 @@ def test_composes_hibob_signed_wakeup_route_and_closes_transports(
     )
 
     assert observed["handler"]["state"].__class__.__name__ == "PostgresAcquisitionState"
+    assert callable(observed["handler"]["load_lifecycle"])
     assert events == ["objects-open", "broker-open"]
     process.close()
     assert events == [

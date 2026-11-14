@@ -21126,6 +21126,12 @@ employees and fields and an API success cannot prove company-wide completeness. 
 does not replace live tenant qualification or authorize history, joins/leaves, deletion, revocation
 or any field outside the reviewed metadata and service-user permissions.
 
+Disconnect is a permanent local fence for that generation. Recheck the durable lifecycle before
+and after webhook custody, retire both local secrets after the disconnected transition, and direct
+the administrator to remove the UI-managed Bob webhook and revoke the dedicated service user. Do
+not claim provider-side automatic deletion where this customer-created webhook flow exposes no
+app-owned subscription API. Reconnect requires a separately reviewed successor generation.
+
 ## DEC-20261108-AWS-CUSTODY-LEDGER — Seal pre-parse bytes before durable publish
 
 - Status: accepted; real-PostgreSQL restart proof passes

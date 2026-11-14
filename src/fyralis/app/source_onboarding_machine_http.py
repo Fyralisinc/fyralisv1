@@ -43,6 +43,8 @@ class MachineCredentialSourceOnboardingHttpApp:
         setup_artifact_label: str | None = None,
         provider_setup_url: str | None = None,
         provider_setup_label: str | None = None,
+        disconnect_help_text: str | None = None,
+        disconnect_help_url: str | None = None,
     ) -> None:
         if (
             not source_key.strip()
@@ -91,6 +93,13 @@ class MachineCredentialSourceOnboardingHttpApp:
         self._setup_artifact_label = setup_artifact_label
         self._provider_setup_url = provider_setup_url
         self._provider_setup_label = provider_setup_label
+        if (disconnect_help_text is None) != (disconnect_help_url is None) or (
+            disconnect_help_url is not None
+            and not disconnect_help_url.startswith("https://")
+        ):
+            raise ValueError("disconnect presentation must be complete")
+        self._disconnect_help_text = disconnect_help_text
+        self._disconnect_help_url = disconnect_help_url
 
     def allows_unauthenticated(self, _method: str, _path: str) -> bool:
         return False
@@ -241,9 +250,19 @@ class MachineCredentialSourceOnboardingHttpApp:
                 csrf_token,
             )
         elif snapshot.state in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}:
+            disconnect_help = (
+                f'<p>{html.escape(self._disconnect_help_text)} '
+                f'<a href="{html.escape(self._disconnect_help_url, quote=True)}" '
+                'target="_blank" rel="noopener noreferrer">Open official disconnect '
+                "instructions</a>.</p>"
+                if self._disconnect_help_text is not None
+                and self._disconnect_help_url is not None
+                else ""
+            )
             content = (
                 f"<h1>{html.escape(self._source_name)} connected</h1>"
                 "<p>Initial native acquisition may now run.</p>"
+                + disconnect_help
                 + (
                     self._step(
                         "Disconnect source",

@@ -4,12 +4,14 @@ import base64
 import hmac
 import json
 from datetime import UTC, datetime
+from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
 from pydantic import SecretStr
 
 from fyralis.app.source_activation_hibob import PersistedHiBobRawNormalizerV1
+from fyralis.app.source_connection_lifecycle import SourceConnectionStateV1
 from fyralis.app.source_hibob_webhook import HiBobWebhookWakeHandlerV1
 from fyralis.app.webhook_ingress import WebhookIngressRequestV1
 from fyralis.connectors.hibob import HiBobRejected
@@ -25,6 +27,10 @@ from fyralis.ingestion import ProducerVersionsV1
 from tests.connectors.test_hibob_native import authority, webhook_raw
 
 NOW = datetime(2026, 11, 8, 15, tzinfo=UTC)
+
+
+def _lifecycle(state: SourceConnectionStateV1 = SourceConnectionStateV1.ACTIVE) -> Any:
+    return SimpleNamespace(snapshot=SimpleNamespace(state=state))
 
 
 class State:
@@ -51,6 +57,9 @@ def test_setup_ping_is_side_effect_free_before_authority_or_secret_exists() -> N
     handler = HiBobWebhookWakeHandlerV1(
         state=cast(PostgresAcquisitionState, state),
         load_authority=lambda: (_ for _ in ()).throw(AssertionError("authority loaded")),
+        load_lifecycle=lambda _authority: (_ for _ in ()).throw(
+            AssertionError("lifecycle loaded")
+        ),
         resolve_signing_secret=lambda: (_ for _ in ()).throw(AssertionError("secret read")),
         objects=InMemoryRawObjectStore(),
         broker=InMemoryRawBroker(),
@@ -77,6 +86,7 @@ def test_signed_event_is_custodied_before_selected_resource_is_woken() -> None:
     handler = HiBobWebhookWakeHandlerV1(
         state=cast(PostgresAcquisitionState, state),
         load_authority=lambda: value,
+        load_lifecycle=lambda _authority: _lifecycle(),
         resolve_signing_secret=lambda: SecretStr("secret"),
         objects=objects,
         broker=broker,
@@ -94,6 +104,54 @@ def test_signed_event_is_custodied_before_selected_resource_is_woken() -> None:
     assert len(state.wakes) == 1
 
 
+def test_disconnected_lifecycle_rejects_event_before_secret_or_custody() -> None:
+    value = authority(enabled=True)
+    objects = InMemoryRawObjectStore()
+    broker = InMemoryRawBroker()
+    handler = HiBobWebhookWakeHandlerV1(
+        state=cast(PostgresAcquisitionState, State()),
+        load_authority=lambda: value,
+        load_lifecycle=lambda _authority: _lifecycle(SourceConnectionStateV1.DISCONNECTED),
+        resolve_signing_secret=lambda: (_ for _ in ()).throw(AssertionError("secret read")),
+        objects=objects,
+        broker=broker,
+        now=lambda: NOW,
+    )
+
+    with pytest.raises(ValueError, match="lifecycle authority"):
+        handler(_request(webhook_raw(), "unused"))
+    assert objects.write_count == broker.publish_count == 0
+
+
+def test_lifecycle_change_after_custody_prevents_resource_wake() -> None:
+    value = authority(enabled=True)
+    raw = webhook_raw()
+    signature = base64.b64encode(hmac.digest(b"secret", raw, "sha512")).decode()
+    objects = InMemoryRawObjectStore()
+    broker = InMemoryRawBroker()
+    state = State()
+    lifecycles = iter(
+        (
+            _lifecycle(SourceConnectionStateV1.ACTIVE),
+            _lifecycle(SourceConnectionStateV1.DISCONNECTED),
+        )
+    )
+    handler = HiBobWebhookWakeHandlerV1(
+        state=cast(PostgresAcquisitionState, state),
+        load_authority=lambda: value,
+        load_lifecycle=lambda _authority: next(lifecycles),
+        resolve_signing_secret=lambda: SecretStr("secret"),
+        objects=objects,
+        broker=broker,
+        now=lambda: NOW,
+    )
+
+    with pytest.raises(ValueError, match="changed after custody"):
+        handler(_request(raw, signature))
+    assert objects.write_count == broker.publish_count == 1
+    assert state.wakes == []
+
+
 def test_custodied_wakeup_normalizes_only_to_audit_control() -> None:
     value = authority(enabled=True)
     raw = webhook_raw()
@@ -104,6 +162,7 @@ def test_custodied_wakeup_normalizes_only_to_audit_control() -> None:
     HiBobWebhookWakeHandlerV1(
         state=cast(PostgresAcquisitionState, state),
         load_authority=lambda: value,
+        load_lifecycle=lambda _authority: _lifecycle(),
         resolve_signing_secret=lambda: SecretStr("secret"),
         objects=objects,
         broker=broker,

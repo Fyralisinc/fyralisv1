@@ -406,6 +406,10 @@ def compose_environment_source_webhook_role_process(
                 raise ValueError("HiBob webhook authority is unavailable")
             return configuration
 
+        hibob_lifecycles = PostgresSourceConnectionStoreV1(
+            connect_hibob, tenant_id=runtime.tenant_id
+        )
+
         raw_objects, raw_broker = raw_transports()
         bindings.append(
             WebhookRouteBindingV1(
@@ -413,6 +417,10 @@ def compose_environment_source_webhook_role_process(
                 HiBobWebhookWakeHandlerV1(
                     state=PostgresAcquisitionState(connect_hibob),
                     load_authority=load_hibob,
+                    load_lifecycle=lambda value: hibob_lifecycles.load(
+                        connector_installation_id=value.connector_installation_id,
+                        installation_generation=value.installation_generation,
+                    ),
                     resolve_signing_secret=lambda: resolver.resolve(secret_reference),
                     objects=raw_objects,
                     broker=raw_broker,

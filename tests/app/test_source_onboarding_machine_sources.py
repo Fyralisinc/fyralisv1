@@ -286,6 +286,7 @@ def test_hibob_operation_verifies_metadata_and_custodies_selected_people(monkeyp
     )
     recovered.recover(REFERENCE, values, result.authority_reference, scopes, 1)
     recovered.activate(REFERENCE, result.authority_reference, scopes)
+    recovered.disconnect(REFERENCE, result.authority_reference, scopes)
     assert not disabled[0].enabled and enabled[0].enabled
     assert disabled[0].company_binding_attestation == ("attestation:source-onboarding/operator-1")
     assert disabled[0].selected_employee_ids == ("1001", "1002")

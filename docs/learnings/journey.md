@@ -35,6 +35,18 @@ that production activation still decoded the superseded per-employee lifecycle s
 reviewed-scope contract now binds the grouped workforce issuer and activation consumer, and an
 executable regression rejects the obsolete scope shape before worker composition.
 
+HiBob now also exposes a safe exact-generation disconnect. The connected page tells the
+administrator to remove the UI-managed Bob v2 webhook, links the official webhook guide and tells
+them to revoke or delete the dedicated service user after disconnect. The durable lifecycle moves
+to `DISCONNECTED` before both locally stored API and webhook credentials are replaced with distinct
+unusable random values. Webhook ingress independently reloads the exact lifecycle before custody
+and after custody, so a disconnected or concurrently fenced generation cannot keep accepting or
+waking work merely because its enabled artifact is retained as evidence. Focused tests prove
+pre-custody rejection, custody-before-concurrent-fence, exact disconnect scope and two-secret local
+retirement. Bob does not expose an app-owned subscription lifecycle in this customer-created flow,
+so provider webhook removal and service-user revocation remain explicit administrator steps rather
+than falsely reported automatic cleanup.
+
 ## 2026-11-14 — Fence and remove Figma provider subscriptions on disconnect
 
 The connected Figma page now exposes an administrator-authenticated, CSRF- and generation-bound

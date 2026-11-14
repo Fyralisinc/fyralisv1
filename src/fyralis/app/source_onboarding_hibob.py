@@ -213,6 +213,14 @@ class HiBobMachineCredentialOperationsV1:
             raise ValueError("HiBob activation requires its reviewed canary")
         self._write_enabled(installation.model_copy(update={"enabled": True}))
 
+    def disconnect(
+        self,
+        _reference: SourceSecretReferenceV1,
+        authority_reference: str,
+        scope_ids: tuple[str, ...],
+    ) -> None:
+        self._selected(authority_reference, scope_ids)
+
     def _bootstrap(self, values: Mapping[str, str]) -> HiBobInstallationV1:
         if values["company_audience_confirmed"] != "yes":
             raise ValueError("HiBob company audience authority must be confirmed")
