@@ -2,6 +2,12 @@
 
 Candidate parent: `1223590d`; branch: `codex/design-partner-ingestion-v1`.
 
+Live administrator update: App creation and Kubernetes credential custody completed. An authenticated
+read of the App installation API returned zero installations. This is a pending install/approval
+condition, not a missing key or revoked credential. Verification exposed and repaired a source HTTP
+error-family mismatch; the connected regression now proves empty-inventory feedback followed by
+successful native retry. No live repository content or activation was attempted during diagnosis.
+
 Later update, same date: the user authorized a local Kubernetes environment. Actual production
 Secret PATCH, volume projection, rotation and pod-replacement checks now pass in dedicated kind.
 The public HTTPS onboarding page is healthy. Live GitHub App creation/installation awaits the

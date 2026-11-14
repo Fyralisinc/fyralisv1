@@ -389,7 +389,9 @@ def discover_github_app_installation_v1(
     if len(matches) != 1:
         raise GitHubAcquisitionError(
             "GitHub App must have exactly one active selected-repository installation "
-            "for its reviewed owner"
+            "for its reviewed owner. Open the App installation link, finish installation for "
+            "the reviewed organization, choose Only select repositories, and retry verification. "
+            "If GitHub shows a pending request, an organization owner must approve it first."
         )
     return matches[0]
 

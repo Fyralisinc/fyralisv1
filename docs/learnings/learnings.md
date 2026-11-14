@@ -1,5 +1,13 @@
 # Engineering learnings
 
+## LRN-20261114-SAFE-CONNECTOR-ERROR — Match connector error inheritance at the HTTP boundary
+
+GitHub's declared secret-safe acquisition error derives from Exception, so catching RuntimeError
+does not handle expected provider-state failures. Catch the source's actual error contract and
+escape its safe message. Prove the mistaken request gets actionable feedback, preserves its saved
+authorization and can complete after explicit provider-side correction through the native runtime.
+Generic hub containment and rejection-only assertions do not prove onboarding recovery.
+
 ## LRN-20261114-KAFKA-REPLAY — Test real at-least-once duplicates at distinct offsets
 
 An in-memory normalization broker may deduplicate publication by message identity while real Kafka

@@ -1,5 +1,27 @@
 # Implementation journey
 
+## 2026-11-14 — Recover missing GitHub installation through actionable native feedback
+
+Live administrator testing created an App and custodied its credentials through Kubernetes. On
+verification, App JWT authentication succeeded but `GET /app/installations` returned an empty
+array. The missing installation raised `GitHubAcquisitionError`, which inherits Exception rather
+than RuntimeError, so the mounted handler missed it and the hub returned generic HTTP 500.
+
+The GitHub page now handles the connector's declared secret-safe error family and presents escaped
+provider-safe feedback with the installation link retained. Missing/mismatched installation feedback
+explains selected repositories and pending organization-owner approval. No authorization, scope,
+candidate publication or lifecycle advance occurs on this failure. Existing generation-bound
+registration custody remains usable; another App conversion is unnecessary.
+
+The connected native runtime test now submits verification against an empty installation list,
+asserts actionable HTTP 400 feedback and unchanged setup state/no candidate artifact, then retries
+with installed authority and completes selection, work canary, activation and successor reconnect.
+Both memory and real PostgreSQL cases pass; 26 focused runtime/auth checks plus Ruff and mypy pass.
+
+Lifecycle accounting: modified only source HTTP error decoding, safe installation feedback and the
+connected regression gate; no schema, migration, permission, custody or canonical owner changed.
+No design decision or postponement was needed. Live installation still awaits administrator action.
+
 ## 2026-11-14 — Create local Kubernetes environment and prove actual Secret projection
 
 At the user's explicit request, created a dedicated kind 0.31.0 / Kubernetes 1.35.0 cluster and

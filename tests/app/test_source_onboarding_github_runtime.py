@@ -492,6 +492,19 @@ def test_guided_runtime_registration_restart_discovery_and_activation(
         "push",
         "repository",
     ]
+    opener.outcomes.append(b"[]")
+    missing_installation = runtime.mounted_app.handle(
+        "POST",
+        "/connect",
+        {"origin": ORIGIN, "content-type": "application/x-www-form-urlencoded"},
+        urlencode({"csrf_token": "csrf", "generation": "2"}).encode(),
+        csrf_token="csrf",
+    )
+    assert missing_installation.status == 400
+    assert b"organization owner must approve" in missing_installation.body
+    assert b"installations/new" in missing_installation.body
+    assert runtime.binding.current_lifecycle().snapshot.state is SourceConnectionStateV1.SETUP
+    assert not config.disabled_authority_path.with_name("github-candidate.json").exists()
     opener.outcomes.extend(
         [
             json.dumps(
@@ -535,6 +548,7 @@ def test_guided_runtime_registration_restart_discovery_and_activation(
     assert old is not None and old.snapshot.state is SourceConnectionStateV1.DISCONNECTED
     _post(restarted.mounted_app, "/reconnect")
     from fyralis.app.source_onboarding_admin import SourceOnboardingAdminService
+
     hub = SourceOnboardingAdminService(bindings={"github": restarted.binding})
     assert hub.get_source("github").generation == 3
     with pytest.raises(ValueError):

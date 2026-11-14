@@ -20,6 +20,7 @@ from fyralis.app.source_onboarding_github_manifest import (
     GitHubAppRegistrationContextV1,
 )
 from fyralis.connectors import GitHubInstallationAuthorityV1
+from fyralis.connectors.github.errors import GitHubAcquisitionError
 
 _FORM = "application/x-www-form-urlencoded"
 _MAX_FORM_BYTES = 131_072
@@ -110,6 +111,8 @@ class GitHubSourceOnboardingHttpApp:
             if parsed.path == "/manifest":
                 return self._manifest_form(form)
             self._apply(parsed.path, form)
+        except GitHubAcquisitionError as error:
+            return self._html(400, self._page(csrf_token, failure=str(error)))
         except (TrialOnboardingError, RuntimeError, TypeError, ValueError, PermissionError):
             return self._html(400, self._page(csrf_token, failure="GitHub setup failed safely."))
         return self._redirect("/sources/github/setup")
