@@ -1,5 +1,13 @@
 # Engineering learnings
 
+## LRN-20261114-REVOKED-LIFECYCLE — Observe durable lifecycle changes without stopping recovery
+
+Live revocation can change a lifecycle without changing its generation. Onboarding caches must
+observe the changed durable snapshot, and a permanently fenced source must yield no active binding
+rather than raise outside the worker supervisor. Test both boundaries: stale UI to actionable
+cleanup and explicit successor completion, plus repeated idle binding discovery without credential
+resolution or resource registration. Preserve active authority mismatch rejection.
+
 ## LRN-20261114-CONTROL-CONSUMER — Source control output must reach the shared audit validator
 
 A source can authenticate, custody and normalize a webhook correctly while its final shared

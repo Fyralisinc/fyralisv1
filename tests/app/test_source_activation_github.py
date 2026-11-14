@@ -117,8 +117,7 @@ def _provider(
         load_lifecycle=lambda _authority: _lifecycle(template),
         resolve_private_key=lambda _authority: SecretStr("private-key"),
         record_authority=lambda authority, _at: recorded.append(authority),
-        expected_authority_reference="github-app:"
-        + github_authority_digest_v1(template),
+        expected_authority_reference="github-app:" + github_authority_digest_v1(template),
         credential_reference=template.credential_private_key_reference.secret_id,
         http_limits=SourceHttpLimitsV1(),
         objects=InMemoryRawObjectStore(),
@@ -126,6 +125,31 @@ def _provider(
         owner_id="github-worker-a",
         now=lambda: NOW,
     )
+
+
+def test_provider_omits_action_required_generation_without_building_runner() -> None:
+    state = State()
+    artifact = _artifact()
+    lifecycle = _lifecycle(_github_authority())
+    lifecycle.require_action(installation_generation=artifact.installation_generation)
+    provider = GitHubActivationBindingProviderV1(
+        state=cast(PostgresAcquisitionState, state),
+        load_enabled=lambda: artifact,
+        load_lifecycle=lambda _: lifecycle,
+        resolve_private_key=lambda _: pytest.fail("fenced generation cannot mint tokens"),
+        record_authority=lambda *_: pytest.fail("fenced generation cannot publish authority"),
+        expected_authority_reference="github-app:"
+        + github_authority_digest_v1(_github_authority()),
+        credential_reference=artifact.credential_private_key_reference.secret_id,
+        http_limits=SourceHttpLimitsV1(),
+        objects=InMemoryRawObjectStore(),
+        broker=InMemoryRawBroker(),
+        owner_id="recovery-proof",
+        now=lambda: NOW,
+    )
+    assert provider() == ()
+    assert provider() == ()
+    assert state.installations == [] and state.resources == []
 
 
 def test_provider_registers_exact_reviewed_scope_and_bounded_history() -> None:
@@ -172,11 +196,8 @@ def test_provider_records_authority_that_normalization_can_reload(
         load_enabled=lambda: artifact,
         load_lifecycle=lambda _authority: _lifecycle(template),
         resolve_private_key=lambda _authority: SecretStr("private-key"),
-        record_authority=lambda authority, at: authorities.record(
-            authority, recorded_at=at
-        ),
-        expected_authority_reference="github-app:"
-        + github_authority_digest_v1(template),
+        record_authority=lambda authority, at: authorities.record(authority, recorded_at=at),
+        expected_authority_reference="github-app:" + github_authority_digest_v1(template),
         credential_reference=artifact.credential_private_key_reference.secret_id,
         http_limits=SourceHttpLimitsV1(),
         objects=InMemoryRawObjectStore(),

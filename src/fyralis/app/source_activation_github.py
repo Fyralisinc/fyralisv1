@@ -66,10 +66,9 @@ class GitHubActivationBindingProviderV1:
         max_requests: int = 1_000,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
-        if (
-            not credential_reference.startswith("secret://")
-            or not expected_authority_reference.startswith("github-app:")
-        ):
+        if not credential_reference.startswith(
+            "secret://"
+        ) or not expected_authority_reference.startswith("github-app:"):
             raise ValueError("GitHub activation credential reference must be opaque")
         if not owner_id.strip():
             raise ValueError("GitHub activation owner cannot be blank")
@@ -102,6 +101,11 @@ class GitHubActivationBindingProviderV1:
         if lifecycle is None:
             return ()
         snapshot = lifecycle.snapshot
+        if snapshot.state not in {
+            SourceConnectionStateV1.ACTIVE,
+            SourceConnectionStateV1.HEALTHY,
+        }:
+            return ()
         if (
             snapshot.connector_installation_id != authority.connector_installation_id
             or snapshot.installation_generation != authority.installation_generation
@@ -178,9 +182,7 @@ class GitHubActivationBindingProviderV1:
                         authority=authority,
                         http_limits=self._http_limits,
                     ),
-                    GitHubAppPrivateKeyV1(
-                        private_key=self._resolve_private_key(authority)
-                    ),
+                    GitHubAppPrivateKeyV1(private_key=self._resolve_private_key(authority)),
                     current_authority=current_authority,
                 )
             return token.credential

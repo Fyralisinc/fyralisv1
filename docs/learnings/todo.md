@@ -2,6 +2,12 @@
 
 ## 2026-11-14 — Finish GitHub live-update and recovery qualification
 
+Latest: exact live installation revocation and local credential retirement completed. Generation 1
+is disconnected; generation 2 is setup with empty scope. Same-generation UI refresh and fenced poll
+recovery bugs are corrected and focused checks pass. Fresh administrator browser authorization is
+required before successor canary/activation, resumed raw-to-canonical delivery and live old-generation
+fencing can be closed. Backend cleanup/allocation is not a completed browser reconnect proof.
+
 Update: live issue #21 and signed webhook delivery now pass after correcting the shared audit-control
 consumer registration. Two provider-native redeliveries produced completed controls and retained one
 canonical marker revision. The initial quarantined control is preserved as failure evidence. Live
@@ -12,8 +18,8 @@ S3/Kafka receipt readback and normalized Kafka digest checks pass; 41 canonical 
 41 append receipts are persisted, with 53 pending-grounding delivery receipts and no quarantine in
 the audited snapshot. Raw/coordinator process restart preserves item/append counts.
 
-Still required: genuine new provider edit and signed webhook delivery/duplicate handling, live
-credential revocation and successor reconnect, broader outage recovery, grounding/semantic readiness
+Still required: successor authorization and resumed delivery after revocation, broader outage
+recovery, grounding/semantic readiness
 where required for the design-partner claim, and migration of legacy launchers to final guided
 deployment wiring. No paid model calls are authorized by this qualification. The local development
 topology and count receipt are documented in the dated GitHub report; do not equate this snapshot

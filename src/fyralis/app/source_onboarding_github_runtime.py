@@ -657,7 +657,16 @@ def compose_github_source_onboarding_runtime_v1(
             connector_installation_id=policy.connector_installation_id,
             minimum_generation=policy.installation_generation,
         )
-        if cached is None or latest != generation:
+        persisted = store.load(
+            connector_installation_id=policy.connector_installation_id,
+            installation_generation=latest,
+        )
+        changed = (
+            cached is not None
+            and persisted is not None
+            and (cached.binding.lifecycle.snapshot != persisted.snapshot)
+        )
+        if cached is None or latest != generation or changed:
             cached = _compose_github_generation_v1(
                 config.for_generation(latest),
                 origin=origin,

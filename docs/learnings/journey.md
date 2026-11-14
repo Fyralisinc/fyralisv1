@@ -1,5 +1,29 @@
 # Implementation journey
 
+## 2026-11-14 — Revoke the live GitHub installation and prepare successor authorization
+
+Current GitHub position: generation 1 is DISCONNECTED, its mounted private key and webhook secret
+are retired, and generation 2 is SETUP with no inherited repository scope. The exact reviewed
+provider installation was deleted with App authority; its App registration is preserved. A bounded
+scheduled read observed revocation and durably required action. This exposed two recovery defects:
+binding discovery raised outside the supervisor and stopped polling, while onboarding cached stale
+same-generation lifecycle state. Fenced bindings now return no work, and onboarding reloads changed
+durable snapshots. Active authority mismatch rejection remains intact.
+
+Affected paths: enabled-artifact loading, lifecycle reads, binding/resource registration, secret
+resolution, onboarding runtime caching and native disconnect/successor allocation. Ten focused
+activation, connected onboarding (memory/PostgreSQL) and webhook checks pass, with scoped Ruff and
+mypy clean. Native backend cleanup retried the already-absent installation, retired credentials and
+allocated generation 2; this was not a fresh browser reconnect proof. A replacement poll process is
+idle, and completed captures/Evidence remain 123/43 on repeat read. Historical receipts remain.
+
+Rebuilt/loaded the development image and replaced only onboarding; public health passes. Fresh
+GitHub browser authorization is the remaining external step before successor canary, activation
+and resumed canonical-delivery qualification. Added regression checks and a sanitized revocation
+receipt; modified two runtime modules and progress/runbook records. No schema, migration, provider
+permission, canonical writer or compatibility contract changed or was removed. Existing cleanup
+and generation fencing are preserved; no new architecture decision was required.
+
 ## 2026-11-14 — Qualify issue #21 live webhook and duplicate-safe canonical delivery
 
 The administrator created the requested disposable issue #21. GitHub confirms issues/opened

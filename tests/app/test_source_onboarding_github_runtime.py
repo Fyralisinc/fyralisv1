@@ -542,6 +542,16 @@ def test_guided_runtime_registration_restart_discovery_and_activation(
     assert restarted.binding.lifecycle.snapshot.state is SourceConnectionStateV1.ACTIVE
     assert opener.outcomes == []
 
+    external = store.load(connector_installation_id="github-atlas", installation_generation=2)
+    assert external is not None
+    external.require_action(installation_generation=2)
+    page = restarted.mounted_app.handle("GET", "/", {}, b"", csrf_token="csrf")
+    assert page.status == 200 and b"Retry GitHub uninstall" in page.body
+    assert (
+        restarted.binding.current_lifecycle().snapshot.state
+        is SourceConnectionStateV1.ACTION_REQUIRED
+    )
+
     opener.outcomes.append((202, b""))
     _post(restarted.mounted_app, "/disconnect")
     old = store.load(connector_installation_id="github-atlas", installation_generation=2)

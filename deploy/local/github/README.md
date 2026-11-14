@@ -110,11 +110,21 @@ callback origin remain unchanged. The earlier direct onboarding forward on 18443
 No URL or credential was changed at the provider. Before activation, an unsigned webhook request
 returns 503 because enabled authority is absent; this is not proof of live signature validation.
 
-The ingestion pod has the corrected work-budget composition module copied from this checkout;
-it also has the corrected Evidence coordinator and strict GitHub webhook-control module copied
-after live issue #21 exposed the missing consumer schema registration. The coordinator was restarted
-and provider redelivery passed; the original quarantine remains in PostgreSQL.
-the development image predates that one-line fix. Rebuild/load the image before recreating this pod,
-or repeat the explicit module copy. Do not treat the development image as the final release artifact.
+The development image was rebuilt and loaded after the live webhook and revocation fixes;
+onboarding now runs that image. Existing ingestion processes use copied corrected work-budget,
+Evidence/control and activation modules; recreate their exec roles after any ingestion pod replacement.
+Provider redelivery passed; the original quarantine remains in PostgreSQL.
+Do not treat the development image as the final release artifact.
 Readiness preflight passed database, S3 and Kafka without any provider request. The live poll budget
 is derived from production page size × maximum pages, independently of selected repository count.
+
+## Successor authorization handoff
+
+Generation 1's exact installation was revoked, native cleanup retired both credentials, and generation
+2 is setup with empty scope. The old App registration is preserved. Reopen the public URL and sign
+in again using the operator token (onboarding restarted). Choose GitHub Connect, organization owner
+`Fyralisinc`, and create a new App with a unique name such as `Fyralis local qualification generation 2`.
+Install only for `fyralisv1`, verify, select that repository and run the bounded canary. Stop before
+approval/activation so successor authority and old-generation fencing can be inspected. Do not delete
+the old registration or reset local state. Fresh provider authorization requires the administrator's
+browser; no credential values need to be supplied in chat.

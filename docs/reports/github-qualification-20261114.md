@@ -4,6 +4,21 @@ Candidate parent: `1223590d`; branch: `codex/design-partner-ingestion-v1`.
 
 ## Current live delivery result
 
+Latest lifecycle result: the exact reviewed live installation was revoked through the GitHub App
+API. A scheduled bounded read transitioned generation 1 to action-required. Binding discovery then
+stopped the poll role, and the open onboarding runtime retained stale active state. Corrected both
+boundaries and passed ten focused activation/onboarding/webhook checks, including real PostgreSQL
+reconnect/restart proof; Ruff and scoped mypy pass. Existing active-authority rejection is preserved.
+
+Native backend cleanup retried uninstall (provider installation already absent), permanently
+disconnected generation 1, retired both mounted credentials and allocated generation 2 in setup
+with empty scope. The App registration and historical receipts remain. Replacement polling is idle;
+repeat database inspection remains 123 completed captures and 43 Evidence items. This is live
+revocation plus native cleanup/allocation, not a completed browser reconnect. Fresh administrator
+authorization, successor canary/activation and resumed canonical delivery remain open. The rebuilt
+development image is loaded and onboarding was replaced successfully; public health passes.
+See `artifacts/github-live-revocation-20261114.json`.
+
 Live update completed: administrator-created issue #21 carried marker
 `FYRALIS-LIVE-20261114-7C92`. GitHub reports the `issues/opened` delivery GUID
 `72d4c4bc-dffa-11f1-9fd2-0866f969fc80` received HTTP 204. Verified signature custody and REST
@@ -51,8 +66,8 @@ source content.
 The sanitized receipt is `artifacts/github-live-delivery-20261114.json`.
 
 This proves live raw custody, normalization and canonical Evidence persistence for the observed
-snapshot. It does not establish grounding completion, Think quality, a new edited provider event,
-signed webhook delivery, live revoke/reconnect or full-cluster crash recovery. The processes and
+snapshot. Subsequent stages above establish signed live updates and revocation. Successor delivery,
+grounding completion, Think quality and full-cluster crash recovery remain open. The processes and
 networking are the development qualification topology described in the local runbook.
 
 ## Preserved earlier qualification stages
