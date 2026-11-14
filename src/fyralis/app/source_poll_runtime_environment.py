@@ -719,7 +719,9 @@ def compose_environment_source_poll_role_process(
                         owner_id=owner_id,
                         page_size=github.production_page_size,
                         max_pages=github.production_max_pages,
-                        max_resources=len(artifact.allowed_repository_ids),
+                        max_resources=(
+                            github.production_page_size * github.production_max_pages
+                        ),
                         max_requests=github.production_max_requests,
                         now=clock.now,
                     )

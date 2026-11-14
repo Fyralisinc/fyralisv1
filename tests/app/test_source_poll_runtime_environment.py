@@ -55,6 +55,108 @@ def _role_environment(*, enabled: bool) -> dict[str, str]:
     }
 
 
+def test_github_composition_sizes_work_budget_from_pages_not_repository_count(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from fyralis.app import source_poll_runtime_environment as runtime
+    from fyralis.app.source_onboarding_runtime import SourceOnboardingRuntimeConfigV1
+    from fyralis.connectors.github import (
+        GitHubCloudAcquisitionConfigV1,
+        GitHubResourceClientV1,
+        GitHubRuntimeCredentialV1,
+    )
+    from tests.app.test_source_onboarding_github_runtime import _config as github_config
+
+    github = github_config(tmp_path)
+    github = github.model_copy(
+        update={
+            "production_page_size": 10,
+            "production_max_pages": 2,
+            "authority": github.authority.model_copy(update={"allowed_repository_ids": (501,)}),
+        }
+    )
+    artifact = github.authority.model_copy(update={"enabled": True})
+    write_private_contract(github.activation_directory / "github-installation.json", artifact)
+    config = SourceOnboardingRuntimeConfigV1(
+        tenant_id=artifact.tenant_id, origin="https://fyralis.example", github=github
+    )
+    observed: dict[str, Any] = {}
+
+    class Dependency:
+        def __init__(self, *args, **kwargs):
+            pass  # type: ignore[no-untyped-def]
+
+        def close(self):
+            pass  # type: ignore[no-untyped-def]
+
+    class Provider:
+        def __init__(self, **kwargs):
+            observed.update(kwargs)  # type: ignore[no-untyped-def]
+
+        def __call__(self):
+            return ()  # type: ignore[no-untyped-def]
+
+    class Supervisor:
+        def __init__(self, provider):
+            self.provider = provider  # type: ignore[no-untyped-def]
+
+        def process_once(self):
+            self.provider()
+            return 0  # type: ignore[no-untyped-def]
+
+    for name in (
+        "PostgresSourceConnectionStoreV1",
+        "PostgresAcquisitionState",
+        "S3RawObjectStore",
+        "KafkaConfirmedPublisher",
+        "MountedKubernetesSourceCredentialResolverV1",
+        "PostgresGitHubInstallationAuthorityStore",
+    ):
+        monkeypatch.setattr(runtime, name, Dependency)
+    monkeypatch.setattr(runtime, "load_source_onboarding_runtime_config_v1", lambda _: config)
+    monkeypatch.setattr(runtime, "GitHubActivationBindingProviderV1", Provider)
+    monkeypatch.setattr(runtime, "SourceActivationSupervisorV1", Supervisor)
+    env = {
+        **_role_environment(enabled=True),
+        "FYRALIS_SOURCE_ONBOARDING_CONFIG": "/config.json",
+        "FYRALIS_DATABASE_URL": "unused",
+        "FYRALIS_ACQUISITION_OWNER_ID": "proof",
+        "FYRALIS_RAW_KAFKA_BOOTSTRAP_SERVERS": "unused:9093",
+        "FYRALIS_RAW_S3_BUCKET": "unused",
+        "FYRALIS_RAW_S3_REGION": "us-east-1",
+        "FYRALIS_RAW_S3_RETENTION_CLASS": "raw-30d",
+    }
+    calls = 0
+
+    def stop() -> bool:
+        nonlocal calls
+        calls += 1
+        return calls > 1
+
+    process = compose_environment_source_poll_role_process(
+        env,
+        clock=SystemClock(),
+        shutdown_requested=stop,
+        idle_wait=lambda: None,
+        readiness=lambda: True,
+    )
+    process.run()
+    assert observed["max_resources"] == 20
+    GitHubResourceClientV1(
+        GitHubCloudAcquisitionConfigV1(
+            authority=artifact,
+            http_limits=github.http_limits,
+            page_size=observed["page_size"],
+            max_pages=observed["max_pages"],
+            max_resources=observed["max_resources"],
+            max_requests=observed["max_requests"],
+        ),
+        GitHubRuntimeCredentialV1(secret=SecretStr("synthetic")),
+        current_authority=lambda: artifact,
+    )
+
+
 def test_disabled_poll_role_requires_no_provider_or_custody_configuration() -> None:
     process = compose_environment_source_poll_role_process(
         _role_environment(enabled=False),
@@ -312,11 +414,11 @@ def test_enabled_role_composes_bounded_providers_with_mounted_credentials(
                         "secret_mount_root": str(tmp_path / "figma-token"),
                         "artifact_directory": str(tmp_path / "figma-artifacts"),
                         "required_compartments": ["design"],
-                            "operator_id": "operator-1",
-                            "cycle_id": "0123456789abcdef0123456789abcdef",
-                            "webhook_secret_namespace": "fyralis",
-                            "webhook_secret_name": "figma-webhook",
-                            "webhook_secret_mount_root": str(tmp_path / "figma-webhook"),
+                        "operator_id": "operator-1",
+                        "cycle_id": "0123456789abcdef0123456789abcdef",
+                        "webhook_secret_namespace": "fyralis",
+                        "webhook_secret_name": "figma-webhook",
+                        "webhook_secret_mount_root": str(tmp_path / "figma-webhook"),
                     },
                     {
                         "source_key": "ashby",
@@ -374,7 +476,7 @@ def test_enabled_role_composes_bounded_providers_with_mounted_credentials(
                             "arn:aws:iam::210987654321:role/FyralisWorkload"
                         ),
                         "external_id": "01234567-89ab-cdef-0123-456789abcdef",
-                    }
+                    },
                 ],
             }
         )

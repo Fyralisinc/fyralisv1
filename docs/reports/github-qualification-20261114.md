@@ -2,6 +2,12 @@
 
 Candidate parent: `1223590d`; branch: `codex/design-partner-ingestion-v1`.
 
+Activation preparation: administrator reached READY; all four local ingestion compositions are
+prepared, database/S3/Kafka preflight passes, and the public webhook path reaches its separate
+service. The selected source remains disabled until the administrator activates it. A production
+work-budget composition defect was corrected with a concrete single-repository regression. No
+live canonical or actual signed-provider-webhook completion is claimed yet.
+
 Current live result: the administrator completed organization App installation and selected one
 repository. Native verification and a real bounded work canary succeeded. Read-only inspection of
 the running Kubernetes pod confirmed generation 1 is `canary_passed`, `enabled=false`, with one

@@ -1,5 +1,12 @@
 # Engineering learnings
 
+## LRN-20261114-WORK-BUDGET — Repository count is not a content pagination budget
+
+An authority may contain one repository and thousands of work items. Keep resource-discovery
+counts distinct from work-page budgets at composition. Exercise the actual provider arguments
+with a single-repository installation and instantiate the concrete resource client; testing the
+provider's larger defaults alone misses invalid values supplied by the production composition.
+
 ## LRN-20261114-SAFE-CONNECTOR-ERROR — Match connector error inheritance at the HTTP boundary
 
 GitHub's declared secret-safe acquisition error derives from Exception, so catching RuntimeError

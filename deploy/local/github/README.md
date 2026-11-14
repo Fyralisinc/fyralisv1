@@ -86,3 +86,32 @@ Only delete them after explicit cleanup approval and provider-side App removal.
 Remaining qualification: administrator App creation/installation, live work read, actual provider
 webhook delivery, target raw/normalizer/canonical wiring and recovery. Kubernetes projection is now
 proved locally; the synthetic transport proof remains separate from live provider evidence.
+
+## Live ingestion preparation update
+
+The administrator has reached READY after real installation, selection, a three-item work canary and
+approval. Four production role compositions now run via `scripts/run_local_github_role.py` in the
+`ingestion` pod: poll, raw normalizer, Evidence coordinator and webhook API. The poller stays idle
+until the reviewed authority becomes active; Think is disabled in all launch environments.
+The role launcher uses existing source compositions and the concrete GitHub Evidence capability;
+it adds no canonical writer. These qualification processes are started through exec sessions and
+must be relaunched after pod replacement; they are not production Deployments.
+
+Live qualification data uses a separate `fyralis-github-live-kafka` Docker broker at port 19092 and
+versioned `fyralis-github-live-qualification` S3 bucket. The broker is attached to the kind network;
+the pod's local Kafka TCP forwarder handles its localhost advertised listener. Transport credentials
+are in `transport-runtime`, never in the checked-in manifests. The local-only broker is plaintext,
+and the local S3 adapter uses the disposable store's credentials; neither qualifies production IAM.
+
+`scripts/run_local_github_https_router.py` now listens on loopback TLS port 18443. It sends only
+`/webhooks/github` to the signed webhook service via port 18788 and all other paths to the
+authenticated Sources service via port 18444. The public tunnel URL is unchanged; cookies and
+callback origin remain unchanged. The earlier direct onboarding forward on 18443 has been replaced.
+No URL or credential was changed at the provider. Before activation, an unsigned webhook request
+returns 503 because enabled authority is absent; this is not proof of live signature validation.
+
+The ingestion pod has the corrected work-budget composition module copied from this checkout;
+the development image predates that one-line fix. Rebuild/load the image before recreating this pod,
+or repeat the explicit module copy. Do not treat the development image as the final release artifact.
+Readiness preflight passed database, S3 and Kafka without any provider request. The live poll budget
+is derived from production page size × maximum pages, independently of selected repository count.

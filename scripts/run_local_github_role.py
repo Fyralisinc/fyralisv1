@@ -1,0 +1,183 @@
+"""Local qualification launcher for the existing native GitHub production role compositions."""
+
+from __future__ import annotations
+
+import os
+import select
+import signal
+import socket
+import socketserver
+import sys
+import threading
+
+import psycopg
+
+from fyralis import __version__
+from fyralis.app.commands import ROLE_SPECS, RuntimeRole
+from fyralis.app.github_ingestion_capability import github_v3_ingestion_capability
+from fyralis.app.github_installation_authority import PostgresGitHubInstallationAuthorityStore
+from fyralis.app.ingestion_composition import StaticIngestionCapabilitiesV1
+from fyralis.app.ingestion_runtime import (
+    EvidenceCoordinatorRuntimeConfigV1,
+    compose_concrete_evidence_coordinator_role_process,
+)
+from fyralis.app.source_poll_runtime_environment import (
+    _kafka_configuration,
+    _object_configuration,
+    compose_environment_source_poll_role_process,
+)
+from fyralis.app.source_raw_normalizer_runtime_environment import (
+    compose_environment_source_raw_normalizer_role_process,
+)
+from fyralis.app.source_webhook_runtime_environment import (
+    compose_environment_source_webhook_role_process,
+)
+from fyralis.connectors.runtime import KafkaConfirmedPublisher, S3RawObjectStore
+from fyralis.evidence import EvidenceLedger, RevisionCapability, SourceDescriptor
+from fyralis.foundation import SystemClock
+from fyralis.ingestion import IngestionCoordinator, ProducerVersionsV1
+
+
+def main() -> None:
+    mode = sys.argv[1]
+    env = dict(os.environ)
+    if mode == "kafka-proxy":
+
+        class Proxy(socketserver.BaseRequestHandler):
+            def handle(self) -> None:
+                with socket.create_connection(
+                    (env["LOCAL_KAFKA_IP"], 19092), timeout=10
+                ) as upstream:
+                    while True:
+                        ready, _, _ = select.select([self.request, upstream], [], [], 30)
+                        for source in ready:
+                            data = source.recv(65536)
+                            if not data:
+                                return
+                            (upstream if source is self.request else self.request).sendall(data)
+
+        class Server(socketserver.ThreadingTCPServer):
+            allow_reuse_address = True
+            daemon_threads = True
+
+        with Server(("127.0.0.1", 19092), Proxy) as server:
+            server.serve_forever()
+        return
+    clock = SystemClock()
+    stopped = threading.Event()
+    signal.signal(signal.SIGTERM, lambda *_: stopped.set())
+    signal.signal(signal.SIGINT, lambda *_: stopped.set())
+    if mode == "preflight":
+        with psycopg.connect(env["FYRALIS_DATABASE_URL"]) as connection:
+            assert connection.execute("SELECT 1").fetchone() == (1,)
+        objects = S3RawObjectStore(_object_configuration(env))
+        publisher = KafkaConfirmedPublisher(_kafka_configuration(env))
+        try:
+            objects.check_ready()
+            publisher.check_ready(
+                topics=(
+                    "fyralis.v1.raw.github",
+                    "fyralis.v1.normalized.github",
+                    "fyralis.v1.control.github",
+                    "fyralis.v1.dlq.github",
+                )
+            )
+        finally:
+            objects.close()
+            publisher.close()
+        print("GitHub transport/database preflight: PASS; no provider calls")
+        return
+    role = {
+        "poll": RuntimeRole.POLL_BACKFILL,
+        "raw": RuntimeRole.RAW_NORMALIZER,
+        "evidence": RuntimeRole.EVIDENCE_COORDINATOR,
+        "webhook": RuntimeRole.WEBHOOK_API,
+    }[mode]
+    env.update(
+        FYRALIS_ROLE=role.value,
+        FYRALIS_RELEASE_VERSION=__version__,
+        FYRALIS_ROLE_ENABLED="true",
+        FYRALIS_SOURCE_INTAKE_ENABLED="true",
+        FYRALIS_ROUTE_RELEASE_ENABLED="false",
+        FYRALIS_THINK_ENABLED="false",
+        FYRALIS_DATABASE_CONNECTIONS_PER_POD=str(ROLE_SPECS[role].database_connections_per_pod),
+    )
+
+    def idle() -> None:
+        stopped.wait(0.2)
+
+    if mode == "poll":
+        process = compose_environment_source_poll_role_process(
+            env,
+            clock=clock,
+            idle_wait=idle,
+            shutdown_requested=stopped.is_set,
+            readiness=lambda: True,
+        )
+    elif mode == "raw":
+        process = compose_environment_source_raw_normalizer_role_process(
+            env,
+            now=clock.now,
+            idle_wait=idle,
+            shutdown_requested=stopped.is_set,
+            readiness=lambda: True,
+        )
+    elif mode == "webhook":
+        process = compose_environment_source_webhook_role_process(
+            env, now=clock.now, shutdown_requested=stopped.is_set, readiness=lambda: True
+        )
+    else:
+
+        def connect():  # type: ignore[no-untyped-def]
+            return psycopg.connect(env["FYRALIS_DATABASE_URL"])
+
+        ledger = EvidenceLedger(connect, clock=clock)
+
+        def descriptor(authority):  # type: ignore[no-untyped-def]
+            installation = authority.installation
+            result = SourceDescriptor(
+                tenant_id=installation.tenant_id,
+                source_instance_id=installation.source_instance_id,
+                descriptor_version=1,
+                source_type="github",
+                semantic_role="attributed GitHub work record",
+                authority_notes="administrator-selected local qualification repository",
+                freshness_notes="native GitHub acquisition",
+                revision_capability=RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
+            )
+            ledger.register_source(result)
+            return result
+
+        capability = github_v3_ingestion_capability(
+            authority_store=PostgresGitHubInstallationAuthorityStore(connect),
+            producer_versions=ProducerVersionsV1(
+                connector_version="github-native-v1",
+                parser_version="github-parser-v1",
+                normalizer_version="github-normalizer-v1",
+            ),
+            descriptor_loader=descriptor,
+            coordinator=IngestionCoordinator(
+                connect, ledger, clock=clock.now, accepted_normalizer_version="github-normalizer-v1"
+            ),
+        )
+        process = compose_concrete_evidence_coordinator_role_process(
+            env,
+            capabilities=StaticIngestionCapabilitiesV1((capability,)),
+            configuration=EvidenceCoordinatorRuntimeConfigV1(
+                normalized_consumer_kafka=_kafka_configuration(env),
+                consumer_group_id="github-local-canonical-v1",
+                cluster_id="github-local",
+            ),
+            normalized_transport_password=lambda: None,
+            database_url=lambda: env["FYRALIS_DATABASE_URL"],
+            clock=clock.now,
+            idle_wait=idle,
+            shutdown_requested=stopped.is_set,
+            readiness=lambda: True,
+        )
+    print(f"GitHub local {mode}: composed", flush=True)
+    process.run()
+
+
+if __name__ == "__main__":
+    main()

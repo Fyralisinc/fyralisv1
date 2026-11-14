@@ -1,0 +1,43 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ingestion
+  namespace: fyralis-github
+spec:
+  automountServiceAccountToken: false
+  containers:
+    - name: fyralis
+      image: fyralis-github-qualification:local
+      imagePullPolicy: Never
+      command: [python, -c, "import time; time.sleep(604800)"]
+      envFrom:
+        - secretRef:
+            name: local-runtime
+        - secretRef:
+            name: transport-runtime
+      volumeMounts:
+        - name: github-app
+          mountPath: /var/run/secrets/fyralis/github
+          readOnly: true
+        - name: config
+          mountPath: /config
+          readOnly: true
+        - name: state
+          mountPath: /state
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          cpu: "2"
+          memory: 2Gi
+  volumes:
+    - name: github-app
+      secret:
+        secretName: github-app
+    - name: config
+      configMap:
+        name: onboarding-config
+    - name: state
+      persistentVolumeClaim:
+        claimName: onboarding-state

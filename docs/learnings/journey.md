@@ -1,5 +1,27 @@
 # Implementation journey
 
+## 2026-11-14 — Prepare the live GitHub ingestion roles before administrator activation
+
+The administrator approved the disabled real work sample and reached READY. Preparation identified
+a concrete composition defect: GitHub polling passed selected repository count as the maximum work
+resource budget. A single selected repository therefore failed the resource-client page-plan guard.
+The production composition now derives that budget from production page size × maximum pages.
+A focused test invokes the actual composition callback, captures its provider arguments and builds
+the real resource client for a one-repository, twenty-work-item plan. All six poll-composition tests
+pass; the changed module and local launchers pass Ruff and mypy.
+
+Local qualification launchers now compose polling, raw normalization, GitHub Evidence coordination
+and webhook ingress inside a dedicated ingestion pod sharing protected authority state and mounted
+credentials. A separate Kafka broker and versioned bucket isolate live data from synthetic tests.
+Database/S3/Kafka readiness preflight passes without provider reads. Polling is idle at READY.
+The unchanged public origin now routes the signed webhook endpoint separately from authenticated
+Sources; pre-activation unsigned ingress returns 503 for unavailable enabled authority.
+
+Lifecycle accounting: modified one production poll budget; added local-only role/router launchers,
+pod manifest and composition regression; no schemas, migrations or canonical owners changed.
+Preserved active App credentials and state. The administrator has been told activation is ready;
+the agent has not activated the source. Actual provider raw/canonical delivery and signed webhook
+recovery remain the next live gates. The runbook records local credentials/networking/process limits.
 ## 2026-11-14 — Verify the first live GitHub onboarding work canary
 
 The administrator completed installation and native resource selection. The real provider canary
