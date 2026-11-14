@@ -21250,3 +21250,22 @@ non-canonical audit control keyed by delivery ID, so duplicates are harmless and
 checkpointed REST owner remains the sole GitHub work/code writer. Reload lifecycle and enabled
 authority after custody before wake; a concurrent fence may leave an inert control in custody but
 cannot authorize native acquisition.
+
+## DEC-20261114-GITHUB-APP-MANIFEST-CUSTODY — Atomically custody generated App secrets
+
+- Status: accepted; provider-free manifest conversion and pair-custody proof passes
+
+For the accepted BYOC model, generate a private customer-owned GitHub App through GitHub's App
+Manifest flow rather than asking an administrator to create an App and paste credentials. Request
+only whether the registration owner is the current user or a named organization; derive App and
+owner IDs from conversion and installation/account/repository IDs from authenticated App APIs.
+Pin the read-only capabilities, seven native reconciliation events, Fyralis callback and webhook
+URLs in the generated manifest, then reject any conversion response whose effective permissions or
+events differ.
+
+GitHub's one-use conversion returns the only copy of both the App private key and webhook secret.
+Require them to target distinct keys in one pre-created Kubernetes Secret and write both in one
+merge patch. Two sequential Secret writes are not an admissible production path because a partial
+failure cannot safely replay the already-converted code. Ignore the returned OAuth client secret:
+the selected-repository runtime uses App JWT and installation tokens, so retaining an unused secret
+would expand custody without adding authority.

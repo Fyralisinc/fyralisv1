@@ -15,6 +15,7 @@ from fyralis.app.source_connection_lifecycle import (
     SourceSecretReferenceV1,
 )
 from fyralis.app.source_onboarding_credential_custody import (
+    AtomicKubernetesCredentialPairStoreV1,
     InClusterKubernetesSecretPatchV1,
     KubernetesSecretTargetV1,
     KubernetesSourceCredentialStoreV1,
@@ -69,6 +70,88 @@ def test_kubernetes_store_patches_only_the_closed_target_and_returns_opaque_refe
         "fyralis.io/source": "grafana",
     }
     assert b"synthetic-provider-token" not in raw_patch
+
+
+def test_atomic_pair_store_custodies_provider_generated_pair_in_one_patch() -> None:
+    calls: list[tuple[KubernetesSecretTargetV1, bytes]] = []
+    private_key = KubernetesSecretTargetV1(
+        namespace="fyralis-system",
+        secret_name="github-atlas-app",
+        secret_key="private-key.pem",
+    )
+    webhook = KubernetesSecretTargetV1(
+        namespace="fyralis-system",
+        secret_name="github-atlas-app",
+        secret_key="webhook-secret",
+    )
+    store = AtomicKubernetesCredentialPairStoreV1(
+        first_target=private_key,
+        second_target=webhook,
+        patch_secret=lambda **values: calls.append(
+            (values["target"], values["merge_patch"])
+        ),
+    )
+
+    references = store.put(
+        source_key="github",
+        connector_installation_id="github-atlas",
+        installation_generation=2,
+        first_credential=SecretStr("generated-private-key"),
+        second_credential=SecretStr("generated-webhook-secret"),
+    )
+
+    assert tuple(item.secret_id for item in references) == (
+        "secret://kubernetes/fyralis-system/github-atlas-app/private-key.pem",
+        "secret://kubernetes/fyralis-system/github-atlas-app/webhook-secret",
+    )
+    assert len(calls) == 1
+    target, raw = calls[0]
+    assert target == private_key
+    patch = json.loads(raw)
+    assert base64.b64decode(patch["data"]["private-key.pem"]) == b"generated-private-key"
+    assert base64.b64decode(patch["data"]["webhook-secret"]) == (
+        b"generated-webhook-secret"
+    )
+    assert b"generated-private-key" not in raw
+    assert b"generated-webhook-secret" not in raw
+
+
+def test_atomic_pair_store_rejects_non_atomic_targets_and_hides_transport_secrets() -> None:
+    first = KubernetesSecretTargetV1(
+        namespace="fyralis", secret_name="github-one", secret_key="private-key.pem"
+    )
+    second = KubernetesSecretTargetV1(
+        namespace="fyralis", secret_name="github-two", secret_key="webhook-secret"
+    )
+    with pytest.raises(ValueError, match="one Secret"):
+        AtomicKubernetesCredentialPairStoreV1(
+            first_target=first,
+            second_target=second,
+            patch_secret=lambda **_: None,
+        )
+
+    def fail(**_: object) -> None:
+        raise RuntimeError("generated-private-key generated-webhook-secret")
+
+    store = AtomicKubernetesCredentialPairStoreV1(
+        first_target=first,
+        second_target=second.__class__(
+            namespace="fyralis",
+            secret_name="github-one",
+            secret_key="webhook-secret",
+        ),
+        patch_secret=fail,
+    )
+    with pytest.raises(SourceCredentialCustodyError) as captured:
+        store.put(
+            source_key="github",
+            connector_installation_id="github-atlas",
+            installation_generation=2,
+            first_credential=SecretStr("generated-private-key"),
+            second_credential=SecretStr("generated-webhook-secret"),
+        )
+    assert "generated-private-key" not in str(captured.value)
+    assert "generated-webhook-secret" not in str(captured.value)
 
 
 def test_kubernetes_store_rejects_unknown_shared_or_unwrapped_credentials() -> None:

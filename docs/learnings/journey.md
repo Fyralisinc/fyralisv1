@@ -1,5 +1,29 @@
 # Implementation journey
 
+## 2026-11-14 — Establish the restart-safe GitHub App Manifest acquisition boundary
+
+The guided GitHub setup now has an executable provider boundary rather than prose instructions.
+Fyralis can generate the exact private, read-only customer-owned App manifest, webhook URL and
+subscribed event set; direct an administrator to the personal or organization registration page;
+issue durable one-use, generation-bound state; exchange GitHub's one-hour conversion code; and
+derive the App and owner identities. The conversion rejects permission/event drift, duplicate JSON,
+non-RSA keys, unexpected owner types, non-GitHub App URLs, oversized responses and replay without
+putting generated secrets in diagnostics. OAuth client credentials returned by GitHub are
+deliberately ignored because installation-token access uses App JWT authority and does not require
+user OAuth.
+
+The credential custody boundary now supports one atomic merge patch for the generated private key
+and webhook secret, requiring distinct keys in one exact pre-created Kubernetes Secret. This closes
+the partial-write hazard inherent in two sequential writes after GitHub's one-use conversion. It is
+not yet production-connected: the mounted setup controller still starts from a deployment-authored
+authority, and installation discovery plus restartable pre-install context remain the next slice.
+
+Lifecycle accounting: added the manifest coordinator, immutable start/grant contracts, focused
+provider-free proof and atomic pair custody; modified no schema, migration, active onboarding route,
+poller, webhook owner or canonical writer; superseded no compatibility path yet; preserved the
+preconfigured GitHub runtime until the guided controller replaces it. Twenty-four focused tests,
+Ruff and strict type checks pass.
+
 ## 2026-11-14 — Custody GitHub webhook controls before reconciliation wake
 
 GitHub webhook ingress now verifies the exact body signature and provider delivery/account/repository

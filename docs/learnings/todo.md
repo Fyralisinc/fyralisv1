@@ -9,9 +9,12 @@ Signed webhook controls now enter V3 raw custody before wake and normalize only 
 provider delivery IDs make duplicate controls idempotent while REST remains the sole content owner.
 
 Still internal: replace deployment-authored GitHub app/installation/account IDs and pre-mounted
-credentials with an in-product generated registration manifest or exact prefilled registration
-flow; derive provider IDs through the installed App APIs; validate permissions, subscribed events,
-callback and secret; then prove successor-generation reconnect. Live App uninstall, delivery,
+credentials in the mounted product flow. The manifest/conversion core now generates the exact
+private read-only App, validates permissions/events/owner/RSA key/App URL, uses durable one-use state
+and can custody the generated private-key/webhook pair in one atomic pre-created Secret patch. Wire
+that core into the administrator page, durably retain the non-secret pre-install context, derive the
+installation/account/repository IDs through installed-App APIs, remove the deployment-authored
+authority path, and prove successor-generation reconnect. Live App uninstall, delivery,
 duplicate/restart and target-ingress proof remain external Phase 6/7 evidence after that internal
 gate closes.
 
