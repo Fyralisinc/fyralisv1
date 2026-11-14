@@ -1,5 +1,26 @@
 # Implementation journey
 
+## 2026-11-14 — Verify live GitHub custody, normalization and canonical Evidence delivery
+
+After administrator activation, generation 1 reached healthy with its initial seven-day historical
+checkpoint complete. A read-only repeatable-read snapshot found 25 completed captures. The live audit
+read each actual S3 object and Kafka raw record, checked receipt digests, then read all 53 persisted
+normalized records from actual Kafka offsets and checked their wire digests. Canonical PostgreSQL
+persistence has 41 Evidence items and 41 append receipts; every normalized outcome is
+EVIDENCE_STORED_PENDING_GROUNDING and none is quarantined. No source content or secrets are printed
+or committed; the sanitized report retains counts and explicit qualification limits.
+
+Gracefully restarted both raw-normalizer and Evidence-coordinator processes with their existing
+consumer groups; immediate post-restart item and append counts remained 41/41. A subsequent audit
+checks ongoing persistence. This is process recovery in the local Kubernetes topology, not a
+cluster-crash or consumer-rebalance qualification. Signed provider webhooks, new provider edit,
+live revocation/successor reconnect, grounding and Think remain open.
+
+Lifecycle accounting: added a read-only live-delivery audit and sanitized qualification artifact;
+modified only progress/report records; added no runtime contracts, schemas, migrations or provider
+permissions; preserved active acquisition and all custody/canonical owners. Ruff/mypy pass for the
+audit; actual live audit execution supplies its behavior proof. No design decision changed.
+
 ## 2026-11-14 — Prepare the live GitHub ingestion roles before administrator activation
 
 The administrator approved the disabled real work sample and reached READY. Preparation identified

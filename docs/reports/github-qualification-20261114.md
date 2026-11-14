@@ -2,6 +2,31 @@
 
 Candidate parent: `1223590d`; branch: `codex/design-partner-ingestion-v1`.
 
+## Current live delivery result
+
+The administrator activated generation 1. Native polling reached HEALTHY and completed its initial
+seven-day backfill checkpoint. A repeatable-read audit snapshot verified all 25 completed captures
+against actual S3 bytes/digests and actual Kafka messages at their acknowledged partition/offset.
+All 53 persisted normalized-delivery receipts matched the wire digests at their Kafka offsets.
+PostgreSQL contains 41 Evidence items and 41 append receipts; all normalized receipts report
+`EVIDENCE_STORED_PENDING_GROUNDING`, with zero quarantined deliveries and no incomplete initial
+backfill resources. These are actual authorized repository records, not synthetic provider input.
+
+The local raw normalizer and Evidence coordinator were gracefully terminated and restarted, keeping
+consumer groups and database state. Evidence and append counts remained 41/41 immediately after
+restart. The full post-restart audit also passed with the same 25 captures, 53 normalized records
+and 41/41 Evidence/append counts. The implementation is `scripts/verify_local_github_delivery.py`;
+its output contains only state/counts and checks raw/normalized bytes in memory without printing
+source content.
+The sanitized receipt is `artifacts/github-live-delivery-20261114.json`.
+
+This proves live raw custody, normalization and canonical Evidence persistence for the observed
+snapshot. It does not establish grounding completion, Think quality, a new edited provider event,
+signed webhook delivery, live revoke/reconnect or full-cluster crash recovery. The processes and
+networking are the development qualification topology described in the local runbook.
+
+## Preserved earlier qualification stages
+
 Activation preparation: administrator reached READY; all four local ingestion compositions are
 prepared, database/S3/Kafka preflight passes, and the public webhook path reaches its separate
 service. The selected source remains disabled until the administrator activates it. A production

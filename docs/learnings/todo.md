@@ -1,5 +1,19 @@
 # Explicitly deferred work
 
+## 2026-11-14 — Finish GitHub live-update and recovery qualification
+
+Live initial intake now reaches healthy and completes the seven-day backfill checkpoint. Actual
+S3/Kafka receipt readback and normalized Kafka digest checks pass; 41 canonical Evidence items and
+41 append receipts are persisted, with 53 pending-grounding delivery receipts and no quarantine in
+the audited snapshot. Raw/coordinator process restart preserves item/append counts.
+
+Still required: genuine new provider edit and signed webhook delivery/duplicate handling, live
+credential revocation and successor reconnect, broader outage recovery, grounding/semantic readiness
+where required for the design-partner claim, and migration of legacy launchers to final guided
+deployment wiring. No paid model calls are authorized by this qualification. The local development
+topology and count receipt are documented in the dated GitHub report; do not equate this snapshot
+with whole-company or production completeness.
+
 ## 2026-11-14 — GitHub live provider and Kubernetes qualification access
 
 Current: live organization App installation, native discovery, selection and three-item work
