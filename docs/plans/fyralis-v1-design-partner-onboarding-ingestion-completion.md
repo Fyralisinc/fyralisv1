@@ -1,5 +1,13 @@
 # Fyralis V1 design-partner onboarding and ingestion completion
 
+2026-11-14 code continuation: the [native code core report](../reports/github-code-prethink-20261114.md)
+and [v4 matrix](../reports/artifacts/design-partner-source-readiness-20261114-prethink-v4.json)
+qualify provider-free capture/custody/durable CocoIndex/minimal-tree/lexical/vector contracts only.
+Real App metadata reads succeed; representative capture fails early at the unchanged request budget.
+Durable multi-tick acquisition, managed code/PR jobs and pinned embedding runtime/artifact/resource
+qualification remain active internal work. The prior managed collaboration reference stays intact.
+Think/route release remain disabled and domain/Cloudflare remains deferred; Phase 4 is not closed.
+
 Status: active  
 Started: 2026-11-08  
 Baseline: `eff069427c1a2ea0889b2bec4d23ef9c655c6159`  

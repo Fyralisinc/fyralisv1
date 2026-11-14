@@ -21,6 +21,7 @@ from fyralis.code_index import (
     CodeIndexServiceV1,
     derive_code_index_generation_id_v1,
 )
+from fyralis.code_index.service import CodeEmbeddingModelV1
 from fyralis.foundation import Clock, Contract, SystemClock, TenantId
 
 ConnectionFactory = Callable[[], Connection[Any]]
@@ -71,12 +72,16 @@ class CodeIndexWorker:
         *,
         snapshot_resolver: CodeIndexSnapshotResolverV1,
         authority_reader: AuthorityReader,
+        embedding_model: CodeEmbeddingModelV1 | None = None,
+        source_instance_id: str | None = None,
         clock: Clock | None = None,
     ) -> None:
         self._connect = connect
         self._service = service
         self._snapshot_resolver = snapshot_resolver
         self._authority_reader = authority_reader
+        self._embedding_model = embedding_model
+        self._source_instance_id = source_instance_id
         self._clock = clock or SystemClock()
 
     def enqueue(
@@ -91,8 +96,19 @@ class CodeIndexWorker:
         snapshot = CodeIndexSnapshotV1.model_validate(
             snapshot.model_dump(mode="python"), strict=True
         )
+        if (
+            self._source_instance_id is not None
+            and identity.source_instance_id != self._source_instance_id
+        ):
+            raise PermissionError("code-index worker cannot enqueue another source")
         authority = self._authority_reader(identity.tenant_id, str(identity.source_instance_id))
         self._assert_authority(identity, authority)
+        if identity.embedding_model_digest is not None and (
+            self._embedding_model is None
+            or self._embedding_model.model_digest != identity.embedding_model_digest
+            or self._embedding_model.dimensions != identity.embedding_dimensions
+        ):
+            raise ValueError("code-index job requires its exact configured embedding model")
         generation_id = derive_code_index_generation_id_v1(identity)
         if snapshot.generation_id is not None and snapshot.generation_id != generation_id:
             raise ValueError("code-index snapshot generation does not match job generation")
@@ -200,13 +216,14 @@ class CodeIndexWorker:
             cursor.execute(
                 """
                 SELECT * FROM retrieval.code_index_jobs
-                WHERE tenant_id=%s AND (
+                WHERE tenant_id=%s
+                AND (%s::text IS NULL OR source_instance_id=%s) AND (
                     state='QUEUED'
                     OR (state IN ('RUNNING','CANCEL_REQUESTED') AND lease_expires_at <= %s)
                 )
                 ORDER BY requested_at, job_id FOR UPDATE SKIP LOCKED LIMIT 1
                 """,
-                (str(tenant_id), now),
+                (str(tenant_id), self._source_instance_id, self._source_instance_id, now),
             )
             row = cursor.fetchone()
             if row is None:
@@ -311,6 +328,9 @@ class CodeIndexWorker:
                 root,
                 identity=identity,
                 authority=current_authority,
+                embedding_model=(
+                    self._embedding_model if identity.embedding_model_digest is not None else None
+                ),
                 authority_reader=authority_reader,
                 continue_requested=continue_requested,
                 expected_current_generation_id=row["expected_current_generation_id"],

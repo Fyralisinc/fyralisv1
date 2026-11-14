@@ -1,0 +1,132 @@
+{
+  "code_is_canonical_evidence": false,
+  "component_proof": {
+    "checks": [
+      "Git commit and tree SHAs differ; exact blobs and sealed response manifest",
+      "custody digest, Git blob hash, path, mode, size and truncation rejection",
+      "oversized recursive response -> bounded subtree recovery with unchanged ceilings; total-budget rejection includes failed response",
+      "staging mutation rejected -> original bytes restored -> actual custody/enqueue/build succeeds",
+      "tenant/source mismatch rejection and scoped claims",
+      "lexical head before vectors; failed vector build preserves lexical availability; explicit retry completes",
+      "complete semantic generation; restart/idempotent enqueue makes no further embedding calls",
+      "managed lifecycle pause and wrong tenant fence",
+      "zero canonical Evidence produced by code path",
+      "Healthy collaboration without approved contents capability does not grant code authority"
+    ],
+    "chunking": "pinned CocoIndex 1.0.23",
+    "embeddings": "deterministic test double under pinned model identity; not Jina qualification",
+    "executed_scopes": [
+      {
+        "result": "47 passed before final scope and early-budget additions",
+        "selection": "four affected acquisition/worker/pipeline modules"
+      },
+      {
+        "result": "12 passed",
+        "selection": "durable worker + pipeline PostgreSQL modules after source scoping"
+      },
+      {
+        "result": "1 passed, 2 deselected",
+        "selection": "final source-scoped native-to-graph/vector pipeline"
+      },
+      {
+        "result": "9 passed",
+        "selection": "native snapshot module before budget parametrization"
+      },
+      {
+        "result": "2 passed, 8 deselected",
+        "selection": "final oversized-tree correction at exact request boundary"
+      },
+      {
+        "result": "2 passed, 2 deselected",
+        "selection": "final managed code authority with/without contents, pause and tenant scope"
+      }
+    ],
+    "minimal_tree": "repository head -> exact generation -> file membership; file -> chunk containment",
+    "persistence": "real local PostgreSQL disposable databases",
+    "provider": "loopback native GitHub HTTP fixture",
+    "snapshot_custody": "S3CodeObjectStore with FakeS3Client"
+  },
+  "domain_cloudflare": "human_deferred_unchanged",
+  "embedding_environment": {
+    "installed_versions": {
+      "cocoindex": "1.0.23",
+      "numpy": "2.5.3",
+      "onnxruntime": null,
+      "tokenizers": null
+    },
+    "model_download_performed": false,
+    "pinned_artifact_found": false,
+    "pinned_model_execution_performed": false
+  },
+  "external_blockers": [],
+  "external_notes": "Current App contents authorization works; no new consent requested. Target cloud and model-artifact provisioning remain deployment inputs, not provider approval failures.",
+  "live_provider": {
+    "code_jobs_enqueued_in_live_tenant": 0,
+    "commit_sha": "e376cb59abce8a81739a0f30899e61be0169cc9b",
+    "commit_tree_distinct": true,
+    "credential": "current read-only customer-owned App; private key read from existing Kubernetes Secret only in memory",
+    "final_failure": "GitHub code tree exceeds the approved request budget",
+    "final_private_receipt": "/home/sarthak/.local/share/fyralis-qualification/code-prethink-inbg521h/receipt.json",
+    "final_receipt_sha256": "a126a31ae9e657ffb34bb4a47976a64ae94500a922317b80ac47fdff8adb5c72",
+    "final_status": "blocked",
+    "initial_failure": "GitHub response exceeded the configured byte bound",
+    "initial_private_receipt": "/home/sarthak/.local/share/fyralis-qualification/code-prethink-sz8bh3nv/receipt.json",
+    "installation_generation": 2,
+    "intermediate_stopped_run": {
+      "code_job_enqueued": false,
+      "observation_kind": "retrospective_local_inventory_not_runtime_completion_receipt",
+      "partial_blob_paths_observed": 3258,
+      "partial_tree_entries_observed": 3688,
+      "partial_unique_blobs_observed": 2837,
+      "run_directory": "/home/sarthak/.local/share/fyralis-qualification/code-prethink-7nnkzhbg",
+      "sealed_object_count": 356,
+      "status": "operator_stopped_after_budget_infeasibility_observed",
+      "think_invoked": false
+    },
+    "limits": {
+      "max_file_bytes": 1000000,
+      "max_inventory_bytes": 2000000000,
+      "max_requests": 1000,
+      "max_resources": 10000,
+      "max_response_bytes": 1048576
+    },
+    "limits_increased": false,
+    "live_snapshot_or_code_delivery_qualified": false,
+    "partial_blob_paths_observed": 981,
+    "partial_tree_entries_observed": 1077,
+    "partial_unique_blobs_observed": 980,
+    "repository_id": 1353755231,
+    "sealed_object_count": 90,
+    "sealed_response_receipts": 91,
+    "source_state": "healthy",
+    "tree_sha": "79ff2227ead554f7d23b2c8ff000d9bf20af6c8d"
+  },
+  "overall_status": "provider_free_core_passes_live_code_and_managed_gate_open",
+  "paid_or_live_model_calls": 0,
+  "preserved_live_state": {
+    "code_jobs": 0,
+    "evidence_items": 47,
+    "managed_deployments_ready": 6,
+    "source_generation_states": {
+      "1": "disconnected",
+      "2": "healthy"
+    }
+  },
+  "recorded_at": "2026-11-14T14:06:15.263455+00:00",
+  "remaining_internal": [
+    "Resumable bounded tree/blob acquisition across durable ticks; avoid a repository-wide one-tick request ceiling.",
+    "Persist and replay native acquisition/provenance/checkpoints under deployed supervision; interrupted staging is never a completed capture.",
+    "Connect approved UI activation and live refresh to derived scheduling without blocking canonical intake; dedicated role/release/secret/storage/DB policy wiring.",
+    "Manage PR-head snapshots and overlay retirement with complete open-work inventory in the final deployed composition.",
+    "Inject locked ONNX/tokenizer runtime and checksum-verified pinned Jina artifact; qualify representative local resource/restart behavior under unchanged ceilings.",
+    "Qualify exact Evidence-selected code retrieval under current source and employee authority, concurrent revocation and final pre-Think composition."
+  ],
+  "route_release_enabled": false,
+  "schema_version": "github-code-prethink-qualification-v1",
+  "static_checks": {
+    "git_diff_check": "passed at closeout",
+    "mypy": "3 source entrypoints passed",
+    "ruff": "passed"
+  },
+  "think_enabled": false
+}

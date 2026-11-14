@@ -21,6 +21,7 @@ from .errors import (
     GitHubAccessOrExistenceUnknown,
     GitHubAcquisitionConflict,
     GitHubAcquisitionError,
+    GitHubResponseTooLarge,
 )
 from .types import (
     GitHubAccountTypeV1,
@@ -319,7 +320,7 @@ class _GitHubReadOnlyClientV1:
                 with self._opener.open(request, timeout=limits.request_timeout_seconds) as response:
                     raw = response.read(limits.max_response_bytes + 1)
                     if len(raw) > limits.max_response_bytes:
-                        raise GitHubAcquisitionError(
+                        raise GitHubResponseTooLarge(
                             "GitHub response exceeded the configured byte bound"
                         )
                     return raw, _closed_json(raw)
@@ -529,13 +530,18 @@ def inspect_github_default_branch_v1(
     commit_sha = _text(commit.get("sha"), "default branch commit SHA")
     if re.fullmatch(r"[a-f0-9]{40}", commit_sha) is None:
         raise GitHubAcquisitionError("GitHub returned malformed default branch commit SHA")
+    commit_body = _object(commit.get("commit"), "default branch commit body")
+    tree = _object(commit_body.get("tree"), "default branch commit tree")
+    tree_sha = _text(tree.get("sha"), "default branch tree SHA")
+    if re.fullmatch(r"[a-f0-9]{40}", tree_sha) is None:
+        raise GitHubAcquisitionError("GitHub returned malformed default branch tree SHA")
 
     _assert_current_authority(authority, current_authority)
     _, raw_tree = client.get(
-        f"/repositories/{repository_id}/git/trees/{commit_sha}", {"recursive": 1}
+        f"/repositories/{repository_id}/git/trees/{tree_sha}", {"recursive": 1}
     )
     tree_response = _object(raw_tree, "default branch tree response")
-    if _text(tree_response.get("sha"), "default branch tree SHA") != commit_sha:
+    if _text(tree_response.get("sha"), "default branch tree SHA") != tree_sha:
         raise GitHubAcquisitionConflict("GitHub default branch tree changed during inspection")
     truncated = _boolean(tree_response.get("truncated"), "default branch tree coverage")
     if truncated:

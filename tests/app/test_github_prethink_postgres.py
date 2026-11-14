@@ -45,8 +45,8 @@ from tests.deployment.test_database_access_postgres import _disposable_database
 from tests.ingestion.test_grounding_worker_postgres import _seed_work as seed_jira_work
 
 
-def _setup(connect, tmp_path):
-    source = authority()
+def _setup(connect, tmp_path, *, source=None):
+    source = source or authority()
     PostgresAcquisitionState(connect).register_installation(
         github_acquisition_installation_v1(
             source,

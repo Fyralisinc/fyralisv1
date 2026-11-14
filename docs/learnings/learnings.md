@@ -15146,3 +15146,18 @@ credential must remain usable so idempotent provider cleanup can retry. If crede
 fails after the commit, the disconnected generation must stay inert while retirement retries without
 recontacting the provider. A revoked original credential may be replaced only while action-required,
 only for exact cleanup, and never to resume acquisition in the old generation.
+
+
+## LRN-20261114-CODE-COMMIT-TREE — Pin provenance before mutable staging
+
+A fixture giving a commit and its tree the same SHA concealed a real provider contract defect.
+Use deliberately different identities and verify blob bytes against Git hashes. Capture the
+workspace digest from those verified bytes; recomputing it only at custody would let a changed
+staging directory acquire an apparently valid receipt for the original commit. Prove both rejection
+and successful explicit correction through the real custody/job boundary.
+
+One large recursive metadata response and total repository acquisition are separate budgets. A
+bounded subtree walk can solve the former while still exceeding the latter. Count rejected requests
+and retries, reject known infeasibility early, preserve failed evidence and require durable bounded
+ticks for representative scale. Deterministic embeddings prove contracts, not a pinned model's
+runtime/resource quality; passing them cannot close missing model/deployment gates.

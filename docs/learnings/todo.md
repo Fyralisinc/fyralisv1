@@ -1,5 +1,22 @@
 # Explicitly deferred work
 
+## 2026-11-14 — GitHub code/pre-Think core progressed; managed/live closure remains active
+
+Owner: source-ingestion integration/root. Native Git capture → immutable snapshot → durable job →
+CocoIndex/minimal tree/lexical → optional complete vector contract now passes provider-free actual
+PostgreSQL proof, with fake S3 and deterministic embeddings explicitly labelled. Source-bound
+receipts, mutable-staging correction, source-scoped claims and vector failure/retry are covered.
+The live App's contents reads succeed, but full capture rejects at unchanged byte/request ceilings.
+Preserve all three private failed/stopped attempts; final receipt/report and v4 matrix are linked
+from journey. No representative live code snapshot/job or pinned-model qualification exists.
+
+Active next work: durable multi-tick tree/blob acquisition/provenance; managed activation/live/PR
+scheduling and exact dedicated role/release/security wiring; verified pinned Jina artifact plus
+locked optional runtime/resource proof; real S3/restart and Evidence-selected current-access/employee
+ACL retrieval qualification. These are internal gaps, not provider/account approval blockers. No
+scope/allowance increase, new deferral, Think execution or domain/Cloudflare action is authorized or
+performed here. Preserve existing explicit trial APIs until managed parity and consumer-audit gate.
+
 ## 2026-11-14 — GitHub managed pre-Think reference gate completed locally
 
 Owner: source-ingestion integration/root. Completed the resumed GitHub verified successor witness,

@@ -1,5 +1,31 @@
 # Implementation journey
 
+## 2026-11-14 — Native GitHub code intake core; representative acquisition gate remains open
+
+Current position: all-source Phase 4 remains active. The local collaboration pre-Think reference
+is preserved; code/embedding readiness is not closed. Native Git-object acquisition now derives
+exact commit/tree identities, seals accepted responses, verifies blobs and binds the captured tree
+digest to existing snapshot custody and durable jobs. The worker supports injected pinned-identity
+embeddings and source-scoped claims; lexical jobs do not call a model. Core proof reaches actual
+PostgreSQL CocoIndex chunks, minimal relational tree, lexical reads and complete vector upgrade
+using a deterministic double. Mutation rejection followed by explicit correction, vector failure/
+retry, replay and lifecycle/source fences pass. No migration, deployment or canonical writer changes.
+
+Real generation-2 App reads confirm contents authority and distinct commit/tree SHAs. Recursive
+metadata exceeded the existing 1 MiB ceiling; added bounded subtree traversal without raising it.
+A stopped intermediate walk and fresh early-budget rejection preserve private failed evidence.
+The final partial inventory proves a complete capture cannot fit the current one-tick 1,000-request
+ceiling. No live code job/snapshot was produced. Resumable bounded acquisition and managed code/PR
+scheduling remain internal work. ONNX/tokenizer runtime and the pinned Jina artifact are absent;
+no model was downloaded/invoked and deterministic vectors are not live embedding qualification.
+
+Affected PostgreSQL/native tests and scoped static checks pass. The live tenant still has 47
+Evidence items, zero code jobs, healthy generation 2 and six ready deployments. Think/route release
+remain off; domain/Cloudflare stays deferred. See the [report](../reports/github-code-prethink-20261114.md),
+[sanitized receipt](../reports/artifacts/github-code-prethink-20261114.json) and
+[v4 matrix](../reports/artifacts/design-partner-source-readiness-20261114-prethink-v4.json).
+Updated decision/learning/active TODO and plan; historical receipts and migrations remain intact.
+
 ## 2026-11-14 — Qualify verified successor reauthorization and managed GitHub pre-Think
 
 Current position: the local managed GitHub collaboration reference reaches currently authorized

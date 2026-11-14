@@ -196,10 +196,12 @@ def test_default_branch_and_rate_limit_inspection_are_bounded_and_exact() -> Non
             "owner": {"id": 7001, "type": "Organization"},
         }
     ).encode()
-    branch = json.dumps({"name": "main", "commit": {"sha": "a" * 40}}).encode()
+    branch = json.dumps(
+        {"name": "main", "commit": {"sha": "a" * 40, "commit": {"tree": {"sha": "d" * 40}}}}
+    ).encode()
     tree = json.dumps(
         {
-            "sha": "a" * 40,
+            "sha": "d" * 40,
             "truncated": False,
             "tree": [
                 {"path": "README.md", "type": "blob", "sha": "b" * 40, "size": 42},
@@ -265,7 +267,7 @@ def test_default_branch_and_rate_limit_inspection_are_bounded_and_exact() -> Non
     assert [item["path"].split("?")[0] for item in server.requests] == [
         "/repositories/501",
         "/repositories/501/branches/main",
-        f"/repositories/501/git/trees/{'a' * 40}",
+        f"/repositories/501/git/trees/{'d' * 40}",
         "/rate_limit",
     ]
 
@@ -281,8 +283,10 @@ def test_default_branch_inspection_rejects_truncated_tree_and_authority_change()
             "owner": {"id": 7001, "type": "Organization"},
         }
     ).encode()
-    branch = json.dumps({"name": "main", "commit": {"sha": "a" * 40}}).encode()
-    tree = json.dumps({"sha": "a" * 40, "truncated": True, "tree": []}).encode()
+    branch = json.dumps(
+        {"name": "main", "commit": {"sha": "a" * 40, "commit": {"tree": {"sha": "d" * 40}}}}
+    ).encode()
+    tree = json.dumps({"sha": "d" * 40, "truncated": True, "tree": []}).encode()
     with mock_github([(200, {}, repository), (200, {}, branch), (200, {}, tree)]) as (
         base_url,
         _,
@@ -873,9 +877,9 @@ def test_verified_webhook_wakes_only_exact_native_api_resources() -> None:
         separators=(",", ":"),
     ).encode()
     secret = SecretStr("synthetic-webhook-secret")
-    signature = "sha256=" + hmac.new(
-        secret.get_secret_value().encode(), body, hashlib.sha256
-    ).hexdigest()
+    signature = (
+        "sha256=" + hmac.new(secret.get_secret_value().encode(), body, hashlib.sha256).hexdigest()
+    )
     delivery = verify_github_webhook_v1(
         trusted,
         headers={

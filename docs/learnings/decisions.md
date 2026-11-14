@@ -21451,3 +21451,26 @@ selection. Keep authority/canary artifacts in generation-specific directories. C
 retirement before allocation, reject predecessor retirement after a successor exists, and require
 fresh authorization, scope, work sample and approval. Preconfigured legacy deployments retain their
 fixed generation until explicitly migrated to guided policy mode.
+
+
+## DEC-20261114-NATIVE-CODE-INTAKE — Exact native code remains derived context
+
+Status: accepted; provider-free custody/job/tree/vector core qualified, managed/live gate open.
+
+Use the existing GitHub App contents scope, native Git-object API and immutable snapshot/code-job
+owners. A branch commit and its tree have different identities; verify each against its own API
+field. Bind a capture's provider-verified workspace digest to custody, rather than deriving fresh
+provenance from mutable staging at enqueue. Keep tenant/source/connector/generation attached.
+Code never becomes independent canonical Evidence or State authority.
+
+Retain lexical-first, complete-only optional vectors. Inject the selected pinned model into the
+existing durable worker; do not create another queue or turn CocoIndex into a model provider.
+New managed callers bind source scope. Existing unscoped generic/trial callers remain compatible;
+integration/root retires explicit-only production paths only after managed lifecycle/recovery
+parity and a full consumer inventory. Historical migrations/receipts remain immutable.
+
+A real oversized recursive tree justifies bounded subtree traversal under the same HTTP/request
+limits. An infeasible total request count must reject early, not silently increase ceilings or
+publish partial coverage. Durable multi-tick acquisition and deployed scheduling remain the next
+internal boundary; no new deployment/role/schema is introduced before that core is specified.
+Domain/Cloudflare and Think policy are unchanged.
