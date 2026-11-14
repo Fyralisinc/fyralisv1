@@ -1,5 +1,22 @@
 # Engineering learnings
 
+## LRN-20261114-KAFKA-RESTORE — Verify the saved next position through actual restart and replay
+
+Offsets without effective topic policy can change retention after restore. A missing commit is not
+an instruction to seek to the restored end: append the first record to an unset partition and prove
+it is consumed. Exercise exits after publication/DB commit and before consumer commit, then restart
+the broker and actual subscribed consumers. Canonical counts must remain stable while delivery
+receipts progress; duplicate publications are expected at this boundary.
+
+The installed confluent-kafka/librdkafka 2.14.2 crashed on an empty-group offset request without
+explicit partitions. Always pass the reviewed partitions and gate that API shape, including no call
+for an empty partition set. Separately, throttled shutdown predicates must latch completion:
+PollingRoleRuntime checks shutdown in its idle branch and at its loop boundary. A one-shot true
+result can be lost. Fixed watermark targets, throttled committed-position reads and a tested sticky
+completion predicate resolved the rehearsal timeout without increasing the original bound.
+Preserve failed stores/logs and queued work; rerun cold from sealed archives into a new target
+instead of resetting offsets to obtain a passing result.
+
 ## LRN-20261114-RETRY-TAXONOMY — Retry typed transport failures at the actual lifecycle boundary
 
 Broad adapter bases mix unavailable transport with invalid publications, integrity failures and

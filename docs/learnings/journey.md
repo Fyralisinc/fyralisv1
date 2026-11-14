@@ -1,5 +1,39 @@
 # Implementation journey
 
+## 2026-11-14 — Restore Kafka consumer positions and effective topic policies
+
+Current position: the bounded local Kafka metadata/restart/replay gate now passes. Phase 4 remains
+active; this advances local Phase 6 evidence without claiming production DR or all-source readiness.
+Quiesced the four ingestion exec roles for a coordinated database/files/Kafka/S3 cut and resumed them.
+Restored 2,274 broker records, 514 raw objects, 132 effective topic settings and two groups' nine
+partition positions, preserving one unset position. A second Kafka/database restore uses sealed
+archives without reading live source stores. The target's one-hour broker retention default is
+overridden by the restored seven-day topic policy.
+
+Actual manual consumers acquire assignments, resume without old reads, and survive forced exits
+after normalized publication/before raw commit and after DB persistence/before normalized commit.
+After real broker restart all five acknowledged raw replays complete; normalized receipts increase
+1,309 → 1,501, canonical items/appends remain 45/45, and no new quarantine or DLQ appears. A first
+control record on the previously unset partition completes from offset zero and commits next=1.
+The original live groups were never reset. Live generation 1 remains disconnected and generation 2
+healthy; all five live roles run with canonical counts 45/45.
+
+Added a local metadata/archive helper, commit-boundary replay qualifier and scoped gates; changed
+the existing transport qualifier to share the archive core and restore settings/positions. No runtime,
+schema, migration, provider/OAuth, credential, canonical writer, budget or feature flag changed.
+New runs supersede bytes-only recovery claims; historical receipts and failed target data remain.
+No temporary compatibility path exists. Two failed rehearsals exposed excessive metadata queries
+and a throttled shutdown check that lost completion between repeated runtime checks; use fixed end
+watermarks and sticky completion, with a regression gate and unchanged 60-second phase bound.
+An empty-group SDK lookup crashed natively; explicit partitions avoid that call shape and are gated.
+
+The 19 scoped checks, Ruff and three-script mypy pass. Updated decisions, learning, TODO, plan and
+local runbook; added the [report](../reports/github-kafka-offset-policy-restore-20261114.md) and
+versioned sanitized receipt. Task-owned offset brokers are stopped with data retained. Production
+HA/identity/retention, encrypted off-host/PITR backup orchestration, deployed supervision and partner
+SLO tests remain. Preserved 441 existing empty-array DLQs need separate internal classification
+review; local pgvector release-version mismatch is unchanged. Grounding remains pending; Think off.
+
 ## 2026-11-14 — Recover supervised infrastructure failures without relaxing authority fences
 
 Current GitHub position: the automatic infrastructure-recovery blocker is corrected and locally

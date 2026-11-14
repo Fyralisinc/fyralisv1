@@ -159,11 +159,16 @@ exact container, never `fyralis-github-live-kafka`. It creates its own synthetic
 uses run-owned TCP proxies for S3/PostgreSQL faults and leaves the shared S3/database servers up.
 The provider inputs come from repository fixtures; no GitHub credential or model is used.
 
-`scripts/qualify_local_github_transport_restore.py` requires a fresh dedicated restore broker on
-39092 with no application topics. It exports only four live GitHub topics, rejects truncated source
-offsets or more than 5,000 records, restores into that broker and a new bucket, and verifies bytes.
-It never resets live consumer positions. Re-execution requires another fresh restore broker; do not
-delete existing evidence to make it pass.
+`scripts/qualify_local_github_transport_restore.py` now requires a fresh dedicated restore broker on
+49092 with a different cluster ID and no application topics. Gracefully stop poll/raw/evidence/webhook,
+prevent administrator mutations, and run the database/files backup first. Keep these roles stopped
+through transport export and verify both actual source groups have no members. The export captures
+only four live GitHub topics, their effective writable settings/topology/ranges and both actual groups'
+next positions. It rejects truncated/noncontiguous logs, LogAppendTime and more than 5,000 records.
+It restores bytes plus metadata into that broker and a new bucket, verifies records/objects/policies/
+positions and rechecks the source cut is unchanged. Preserve unset positions as absence. Resume all
+four live roles afterward, including after failure. It never resets live consumer positions.
+Re-execution requires another fresh target; do not delete existing evidence to make it pass.
 
 Both isolated brokers use the already present pinned Apache Kafka image. Configure each with node
 1, combined broker/controller roles, EXTERNAL/CONTROLLER plaintext listeners, controller port one
@@ -172,14 +177,58 @@ factors/min-ISR 1, group initial rebalance delay 0 and auto topic creation disab
 broker port on 127.0.0.1. The executed containers retain their exact Docker configuration; restart
 them for inspection, but the existing restore broker is no longer fresh.
 
-This rehearsal does not restore group positions, topic settings or production IAM/grants, and local
-archives are not encrypted off-host backups. The recovery/load harness now drives the real supervisor
+The earlier 39092 bytes-only receipt remains historical evidence. New runs restore group positions
+and topic settings, but not production IAM/grants; local archives are not encrypted off-host backups.
+The recovery/load harness now drives the real supervisor
 and durable lifecycle, preserving the same publisher across broker restart. Known typed transport
 faults use capped backoff; authentication, authority, integrity and unknown errors remain fenced.
 Synthetic provider fixtures and an injected scheduling clock keep this proof separate from live
 provider/production capacity claims. New supervised receipts supersede the earlier worker-only
 passing interpretation without rewriting its historical artifacts.
 
+### Saved-position restart and replay
+
+After a successful coordinated restore, run the actual-consumer qualifier against that target and
+its matching backup receipt. It requires an initially drained cut; this is a repeatable bounded
+test, not an instruction to advance offsets to obtain one. The qualifier stops/starts only the
+named isolated container and verifies it owns the loopback broker endpoint:
+
+```bash
+PYTHONPATH=src:. .venv/bin/python scripts/qualify_local_github_offset_replay.py \
+  --transport-receipt /absolute/private/transport-run/receipt.json \
+  --backup-receipt /absolute/private/database-run/receipt.json \
+  --broker 127.0.0.1:49092 \
+  --broker-container fyralis-github-offset-restore-kafka
+```
+
+It reads restored custody, publishes five duplicate/reverse raw records, interrupts the actual
+consumers before offset commits, restarts the isolated broker and drains through composed canonical
+delivery. It also appends the first control record to a previously unset partition. Success requires
+all acknowledged replays, stable canonical item/append counts, no new quarantine/DLQ and the control's
+durable receipt. Its credential read is limited to the existing disposable S3 store Secret in memory;
+it does not contact GitHub. Archives and failed stores remain private evidence. Do not rerun this
+qualifier on an already modified target; cold-restore the original cut to another fresh target.
+
+For cold Kafka restore, import `restore_records_archive` from `scripts/local_kafka_restore_state.py`.
+Supply an AdminClient, idempotent Producer and manual/no-auto-commit Consumer connected only to a
+fresh loopback target, the saved `kafka-state.json`, `broker.jsonl`, and the receipt's
+`records_archive_sha256`. First verify the state file against `kafka_state_sha256`. The function
+creates/reads back exact topic policy, restores/verifies every record, then restores/reads back group
+positions. Restore the matching protected `database.dump` to a new local database with
+`pg_restore --exit-on-error --single-transaction --no-owner --no-privileges`; compare both schema and
+logical digests using `scripts/rehearse_deployment_recovery.py`. Write new receipts identifying the
+new target without altering original receipt files. Raw objects may be reused read-only from the
+verified restored bucket. Never connect the restored deployment to the original live database/broker.
+
+Executed cold restore/replay used `fyralis-github-offset-final-kafka` on 59092, database
+`fyralis_github_restore_8d5ab64016de`, and private run `cold-offsets-54b88a5a09f7` under the recovery
+root. Its target broker defaults to one-hour retention; all four restored topics retain seven days.
+Both offset brokers are now stopped with data retained. The original broker at 19092 remains running.
+See [the report](../../../docs/reports/github-kafka-offset-policy-restore-20261114.md) for hashes,
+failed attempts and exact production limits. No production backup service, retention-gap restoration,
+HA, role scheduler or IAM/TLS/ACL configuration is supplied by these local qualification tools.
+
+Historical successor handoff (completed; no further authorization currently required):
 Generation 1's exact installation was revoked, native cleanup retired both credentials, and generation
 2 is setup with empty scope. The old App registration is preserved. Reopen the public URL and sign
 in again using the operator token (onboarding restarted). Choose GitHub Connect, organization owner

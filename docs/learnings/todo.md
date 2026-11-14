@@ -2,24 +2,33 @@
 
 ## 2026-11-14 — Finish GitHub live-update and recovery qualification
 
+Completed local consumer-position/topic-policy restoration: two groups/nine partitions (one unset),
+132 settings, 2,274 records and 514 objects restore from a coordinated cut. Cold archive restore,
+actual group assignment, broker restart and both publication/DB-before-offset-commit replay gates
+pass with canonical items/appends 45/45 and no new DLQ/quarantine. See the dated Kafka restore report.
+This completes the local gate only. Production HA/ACL/TLS/IAM, retention/compaction gaps, encrypted
+off-host/PITR backup orchestration, deployed supervision and partner SLO tests remain engineering/
+qualification work dependent on the selected target. Existing 441 empty-array DLQs require internal
+normalizer classification review, not provider approval; no redrive/deletion occurred in this task.
+
 Completed automatic infrastructure-recovery correction: typed S3/Kafka/PostgreSQL failures now
 retry through the actual supervisor with capped backoff while permanent authority/credential/
 integrity errors stay fenced. Supervised real-transport outage → capture → normalization → canonical
 proof passes without publisher recreation or reauthorization. Corrected image/pod replacement and
 signed GitHub replay pass; predecessor fences and bounded historical checkpoints remain intact.
 Historical blocker/probe entries below are preserved. Remaining production recovery gates include
-consumer-position/topic-policy restore, actual deployment supervision/identity/retention, backup
-orchestration and partner workload/SLO; provider access/event-lifecycle and grounding remain separate.
+production-scale consumer-position/topic-policy restore, deployment supervision/identity/retention,
+backup orchestration and partner workload/SLO; provider access/event-lifecycle and grounding remain separate.
 
 Local recovery update: actual database/files restore, original-offset Kafka export/restore and raw
 object byte restoration pass; combined restored marker lineage passes. Isolated real transport
 interruptions preserve acquisition checkpoints and a bounded 200-item mixed-shape load passes
 canonical duplicate/reverse replay. These do not close deployment recovery.
 
-Required internal work identified by executed supervisor probe: distinguish retryable Kafka/S3/DB
-faults from credential/authority rejection. Current production supervisor makes all three
-ACTION_REQUIRED and will not automatically resume; preserve authorization and publication fences
-when correcting this. Inventory shared runners/owners before implementation. Also still unqualified:
+Historical internal work identified by executed supervisor probe (corrected above): distinguish
+retryable Kafka/S3/DB faults from credential/authority rejection. At probe time the supervisor made
+all three ACTION_REQUIRED and would not automatically resume; preserve authorization and publication fences
+when correcting this. Inventory shared runners/owners before implementation. Still unqualified in production:
 consumer positions/topic-policy recovery, actual deployed role supervision, backup orchestration and
 production roles/grants/retention. These are engineering/qualification gaps, not provider blockers.
 External inputs: selected target infrastructure/identity/backup destination and a partner workload

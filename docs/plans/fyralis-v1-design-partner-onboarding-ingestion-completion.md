@@ -21,9 +21,13 @@ Local Phase 6 checks now restore the actual database/files and Kafka/S3 bytes an
 200-item synthetic workload with duplicate/reverse replay. The automatic transport-recovery blocker
 is now corrected: the actual supervisor/runner/lifecycle recovers known S3/Kafka/PostgreSQL outages
 through canonical delivery with capped backoff, preserving credential and authority fences.
-Consumer-position/topic-policy restoration and deployed role supervision remain unqualified; a
-selected target and partner SLO are separate external inputs. See the dated deployment-recovery
-report; these local results do not close Phase 6 or overall Phase 4.
+Bounded local consumer-position/topic-policy restoration now passes: a coordinated cut restores
+2,274 records, 514 objects, 132 settings and two groups' nine positions, including one unset.
+Actual consumers resume and replay after broker restart and publication/DB-before-offset-commit
+exits without duplicate canonical effects or new DLQ/quarantine. See the dated Kafka restore report.
+Production HA/identity/retention/backup orchestration and deployed role supervision remain unqualified;
+a selected target and partner SLO are separate external inputs. These local results do not close
+Phase 6 or overall Phase 4. Existing empty-array DLQ classification needs internal review.
 GitHub guided policy mode now connects registration through active restart in provider-free
 runtime proof; its canary now captures and parses a bounded work page in local disabled review
 custody. Successor reconnect and restart/fencing pass connected proof with real PostgreSQL.

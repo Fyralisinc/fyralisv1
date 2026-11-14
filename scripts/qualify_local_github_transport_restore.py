@@ -1,6 +1,7 @@
 """Export bounded live qualification broker/object bytes and verify isolated restoration.
 
-Requires a fresh local restore broker at 39092. Never resets the live broker or consumer groups.
+Requires inactive source groups and a fresh local restore broker at 49092 with a different
+cluster ID. Never resets the live broker or consumer groups.
 """
 
 from __future__ import annotations
@@ -17,9 +18,10 @@ from typing import Any, cast
 
 import boto3  # type: ignore[import-untyped]
 from confluent_kafka import Consumer, Producer, TopicPartition
-from confluent_kafka.admin import AdminClient, NewTopic  # type: ignore[attr-defined]
+from confluent_kafka.admin import AdminClient
 
 from fyralis.connectors.runtime import RawCaptureMessageV3, S3RawObjectStore, S3RawObjectStoreConfig
+from scripts.local_kafka_restore_state import capture_state, restore_records_archive
 
 ROOT = Path("/home/sarthak/.local/share/fyralis-qualification/recovery-20261114")
 
@@ -66,10 +68,10 @@ def main() -> None:
             "enable.auto.commit": False,
         }
     )
-    target = Producer({"bootstrap.servers": "127.0.0.1:39092", "enable.idempotence": True})
+    target = Producer({"bootstrap.servers": "127.0.0.1:49092", "enable.idempotence": True})
     verify = Consumer(
         {
-            "bootstrap.servers": "127.0.0.1:39092",
+            "bootstrap.servers": "127.0.0.1:49092",
             "group.id": "verify-" + run.name,
             "enable.auto.commit": False,
         }
@@ -77,32 +79,24 @@ def main() -> None:
     topics = [
         "fyralis.v1." + stage + ".github" for stage in ("raw", "normalized", "control", "dlq")
     ]
-    metadata = source.list_topics(timeout=15)
-    partitions = {t: len(metadata.topics[t].partitions) for t in topics}
-    target_admin = AdminClient({"bootstrap.servers": "127.0.0.1:39092"})
-    futures = target_admin.create_topics(
-        [NewTopic(t, num_partitions=partitions[t], replication_factor=1) for t in topics]
-    )
-    for future in futures.values():
-        future.result(30)
-    ranges = []
-    for topic in topics:
-        for partition in range(partitions[topic]):
-            low, high = source.get_watermark_offsets(TopicPartition(topic, partition), timeout=15)
-            assert low == 0, "cannot preserve offsets after source retention truncation"
-            ranges.append((topic, partition, low, high))
+    source_admin = AdminClient({"bootstrap.servers": "127.0.0.1:19092"})
+    target_admin = AdminClient({"bootstrap.servers": "127.0.0.1:49092"})
+    group_topics = {
+        env.get("FYRALIS_RAW_NORMALIZER_CONSUMER_GROUP", "fyralis-source-normalizer-v1"): [
+            topics[0]
+        ],
+        "github-local-canonical-v1": [topics[1], topics[2]],
+    }
+    state = capture_state(source_admin, source, topics, group_topics)
+    (run / "kafka-state.json").write_text(json.dumps(state, indent=2) + "\n")
+    ranges = [
+        (topic, p["partition"], p["low"], p["high"])
+        for topic, spec in state["topics"].items()
+        for p in spec["ranges"]
+    ]
     assert sum(high - low for _, _, low, high in ranges) <= 5000
     objects: dict[str, str] = {}
     records: list[dict[str, Any]] = []
-    errors = []
-    acknowledged = []
-
-    def delivered(expected: int, error: Any, message: Any) -> None:
-        if error is not None or message.offset() != expected:
-            errors.append(str(error) if error else "restored offset differs")
-        else:
-            acknowledged.append(expected)
-
     try:
         with (run / "broker.jsonl").open("x") as output:
             for topic, partition, low, high in ranges:
@@ -135,6 +129,7 @@ def main() -> None:
                             for n, v in headers
                         ],
                         "sha256": hashlib.sha256(body).hexdigest(),
+                        "timestamp_ms": message.timestamp()[1],
                     }
                     output.write(json.dumps(record) + "\n")
                     records.append(record)
@@ -142,18 +137,6 @@ def main() -> None:
                         capture_message = RawCaptureMessageV3.model_validate_json(body, strict=True)
                         objects[capture_message.object_key] = capture_message.object_content_digest
 
-                    def callback(error: Any, result: Any, offset: int = expected) -> None:
-                        delivered(offset, error, result)
-
-                    target.produce(
-                        topic,
-                        partition=partition,
-                        key=message_key,
-                        value=body,
-                        headers=headers,
-                        on_delivery=callback,
-                    )
-        assert target.flush(30) == 0 and not errors and len(acknowledged) == len(records)
         object_directory = run / "objects"
         object_directory.mkdir(mode=0o700)
         total_bytes = 0
@@ -164,24 +147,18 @@ def main() -> None:
             restored_objects.put_if_absent(key, path.read_bytes(), digest)
             assert restored_objects.read_verified(key, expected_digest=digest) == raw
             total_bytes += len(raw)
-        for topic, partition, low, high in ranges:
-            if low == high:
-                continue
-            verify.assign([TopicPartition(topic, partition, low)])
-            expected_records = [
-                r for r in records if r["topic"] == topic and r["partition"] == partition
-            ]
-            for record in expected_records:
-                message = verify.poll(15)
-                assert message is not None and message.error() is None
-                assert message.offset() == record["offset"]
-                restored_body = message.value()
-                assert restored_body is not None
-                assert hashlib.sha256(restored_body).hexdigest() == record["sha256"]
-                expected_key = (
-                    base64.b64decode(record["key"]) if record["key"] is not None else None
-                )
-                assert message.key() == expected_key
+        restored_count = restore_records_archive(
+            target_admin,
+            target,
+            verify,
+            state,
+            run / "broker.jsonl",
+            hashlib.sha256((run / "broker.jsonl").read_bytes()).hexdigest(),
+        )
+        assert restored_count == len(records)
+        assert capture_state(source_admin, source, topics, group_topics) == state, (
+            "source changed during recovery cut"
+        )
         report = {
             "scope": "bounded_local_live_transport_bytes_restore_not_managed_cluster_dr",
             "backup_directory": str(run),
@@ -190,8 +167,21 @@ def main() -> None:
             "objects_exported_restored_and_digest_verified": len(objects),
             "raw_object_bytes": total_bytes,
             "source_retention_low_offsets_all_zero": True,
-            "consumer_group_offsets_restored": False,
-            "topic_configuration_restored": False,
+            "consumer_group_offsets_restored": True,
+            "topic_configuration_restored": True,
+            "consumer_groups": len(state["groups"]),
+            "group_partitions": sum(len(v) for v in state["groups"].values()),
+            "unset_group_positions_preserved": sum(
+                p["next_offset"] is None for v in state["groups"].values() for p in v
+            ),
+            "effective_topic_policy_entries": sum(
+                len(v["policies"]) for v in state["topics"].values()
+            ),
+            "record_keys_headers_and_timestamps_preserved": True,
+            "source_state_unchanged_during_export": True,
+            "kafka_state_sha256": hashlib.sha256(
+                (run / "kafka-state.json").read_bytes()
+            ).hexdigest(),
             "original_object_version_ids_preserved": False,
             "records_archive_sha256": hashlib.sha256(
                 (run / "broker.jsonl").read_bytes()

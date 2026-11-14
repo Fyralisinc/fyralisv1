@@ -1,5 +1,23 @@
 # Decision record
 
+## DEC-20261114-LOCAL-KAFKA-RESTORE — Restore positions and policies with the coordinated data cut
+
+- Status: accepted for bounded local qualification; production DR remains unqualified
+
+Recovery of archived records alone is insufficient: snapshot effective writable topic configuration,
+topology, log ranges and actual groups' committed **next** positions while source roles/groups are
+inactive, alongside the database/files cut. Preserve an unset commit as absence. Restore only to a
+different fresh cluster, verify every original record and effective policy, then restore inactive
+groups and read back positions. A target group must be empty or already identical; never silently
+reset differing state. Identical metadata can be retried, while interrupted record restoration uses
+a new target. Do not alter the original source groups or delete historical/failed evidence.
+
+The implemented local helper requires contiguous untruncated CreateTime logs and at most 5,000
+records. It does not implement production retention-gap/compaction restoration, cluster metadata/ACL
+recovery, managed-service topology or encrypted off-host backup orchestration. Actual consumers prove
+resume and commit-boundary replay against restored live data; canonical effects deduplicate even
+though normalized broker publications may repeat. No exactly-once publication claim is made.
+
 ## DEC-20261114-SUPERVISED-TRANSPORT-RETRY — Retry known infrastructure faults within current authority
 
 - Status: accepted; focused gates, supervised real-transport rehearsal and local pod replacement pass
