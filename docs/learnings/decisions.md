@@ -21204,3 +21204,22 @@ stored webhook IDs. Commit the disconnected lifecycle before overwriting both lo
 with unusable random values, so a database failure never destroys the authority needed to retry
 provider deletion. Local retirement is idempotent and retryable after disconnect; provider-side token
 revocation remains an explicit administrator step linked in-product.
+
+## DEC-20261114-SLACK-NOTION-DISCONNECT — Remove provider authority where the API permits it
+
+- Status: accepted; provider-free disconnect, retirement and Slack ingress fencing proof passes
+
+For Slack, call the documented `apps.uninstall` operation with the current refresh-capable user
+token plus the customer/deployment-owned app credentials before committing the permanent lifecycle
+fence. This removes the whole workspace installation and associated tokens; `auth.revoke` is not an
+equivalent substitute under token rotation. A provider failure moves the generation to
+action-required and permits exact cleanup retry. After the fence commits, overwrite the mounted
+versioned token pair with a structurally valid unusable successor. If retirement fails, retain the
+disconnected state and permit retirement-only retry without repeating provider cleanup.
+
+For Notion, do not invent an uninstall API. Require the company administrator to remove the
+connection through the documented workspace Settings > Connections flow, then commit the permanent
+local fence and retire the versioned token pair. In both sources, reconnect requires a separately
+reviewed successor generation; never reactivate the disconnected generation. Slack webhook ingress
+must consult the exact durable lifecycle before custody and reload it after custody so the protected
+enabled artifact alone cannot authorize post-disconnect delivery.

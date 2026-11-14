@@ -1,7 +1,9 @@
 import json
 import stat
 from datetime import UTC, datetime, timedelta
+from io import BytesIO
 from pathlib import Path
+from urllib.parse import parse_qs
 
 import pytest
 from pydantic import SecretStr, ValidationError
@@ -233,6 +235,49 @@ def test_slack_and_notion_refresh_rotate_both_token_values(
         "refresh_token": "notion-refresh-2",
         "schema_version": "notion-oauth-token-pair-v1",
     }
+
+
+def test_slack_uninstall_uses_current_token_and_app_credentials(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("FYRALIS_SLACK_CLIENT_SECRET", "slack-secret")
+    coordinator = TrialOAuthCoordinator(
+        settings("https://slack.example"),
+        TrialOAuthStateStore(),
+        secret_store(tmp_path / "vault.gpg"),
+    )
+    requests = []
+
+    class RecordingOpener:
+        def open(self, request, *, timeout):  # type: ignore[no-untyped-def]
+            requests.append(request)
+            return BytesIO(b'{"ok":true}')
+
+    coordinator._opener = RecordingOpener()  # type: ignore[assignment]
+    coordinator.uninstall_slack(SecretStr("slack-access"))
+
+    assert len(requests) == 1
+    request = requests[0]
+    assert request.full_url == "https://slack.example/api/apps.uninstall"
+    assert parse_qs(request.data.decode()) == {
+        "client_id": ["slack-client-id"],
+        "client_secret": ["slack-secret"],
+    }
+    assert request.get_header("Authorization") == "Bearer slack-access"
+    assert b"slack-access" not in request.data
+
+
+def test_slack_uninstall_does_not_treat_an_ambiguous_revoked_token_as_completion(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("FYRALIS_SLACK_CLIENT_SECRET", "slack-secret")
+    response = b'{"ok":false,"error":"token_revoked"}'
+    with mock_source([(200, {}, response)]) as (base_url, _requests):
+        coordinator = TrialOAuthCoordinator(
+            settings(base_url), TrialOAuthStateStore(), secret_store(tmp_path / "vault.gpg")
+        )
+        with pytest.raises(TrialOAuthError, match="rejected"):
+            coordinator.uninstall_slack(SecretStr("slack-access"))
 
 
 def test_oauth_rejects_missing_scope_and_denial_without_storing_provider_body(

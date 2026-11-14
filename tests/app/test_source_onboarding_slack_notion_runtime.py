@@ -140,6 +140,9 @@ class MemoryCredentialVersions:
     def require_reconnect(self, credential_version, *, now):
         del credential_version, now
 
+    def active(self):
+        return SimpleNamespace(credential_version=self.version)
+
 
 def test_token_store_accepts_custody_before_projection_and_keeps_closed_reference(tmp_path):
     config = configuration(tmp_path)
@@ -306,6 +309,8 @@ def test_concrete_oauth_custody_canary_activation_and_exact_restart(
         (200, {}, json.dumps(value).encode())
         for value in [exchange, *discovery, *probe, *discovery, *discovery]
     ]
+    if provider == "slack":
+        responses.append((200, {}, b'{"ok":true}'))
     saved = MemoryStore()
     patches = []
 
@@ -387,8 +392,19 @@ def test_concrete_oauth_custody_canary_activation_and_exact_restart(
         active.write_text(json.dumps(changed))
         with pytest.raises(TrialOnboardingError, match="validation"):
             compose()
-    assert len(patches) == 1
-    assert len(requests) == 10
+        composed.bridge.disconnect(provider, installation_generation=3)
+        assert lifecycle.snapshot.state is SourceConnectionStateV1.DISCONNECTED
+        retired = json.loads(
+            (tmp_path / provider / "credential").read_text()
+        )
+        assert retired["access_token"].startswith("revoked-")
+        assert retired["refresh_token"].startswith("revoked-")
+        assert (
+            compose().bindings[provider].lifecycle.snapshot.state
+            is SourceConnectionStateV1.DISCONNECTED
+        )
+    assert len(patches) == 2
+    assert len(requests) == (11 if provider == "slack" else 10)
     assert "synthetic-token" not in repr(saved.rows)
     assert "client-secret" not in repr(saved.rows)
 

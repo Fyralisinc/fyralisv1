@@ -22,7 +22,11 @@ from fyralis.app.trial_onboarding import (
     TrialOnboardingService,
     TrialOnboardingSnapshotV1,
 )
-from fyralis.app.trial_onboarding_oauth import TrialOAuthConnectionV1, TrialOAuthProvider
+from fyralis.app.trial_onboarding_oauth import (
+    TrialOAuthConnectionV1,
+    TrialOAuthError,
+    TrialOAuthProvider,
+)
 from fyralis.connectors.notion import NotionDiscoveredPageV1, NotionDiscoveryResultV1
 from fyralis.connectors.slack import SlackDiscoveredConversationV1, SlackDiscoveryResultV1
 
@@ -306,6 +310,16 @@ def test_byoc_app_setup_is_complete_in_product_and_slack_manifest_is_generated()
 def test_mounted_review_actions_exist_only_with_bound_source_callbacks() -> None:
     service = StubService()
     activated: list[tuple[object, ...]] = []
+    disconnected: list[str] = []
+    retired: list[str] = []
+    retirement_attempts = 0
+
+    def retire(provider: TrialOAuthProvider) -> None:
+        nonlocal retirement_attempts
+        retirement_attempts += 1
+        if retirement_attempts == 1:
+            raise TrialOAuthError("synthetic private provider response")
+        retired.append(provider)
 
     def canary(provider: TrialOAuthProvider, path: Path, limit: int) -> int:
         assert (provider, path.name, limit) == ("slack", "slack-installation.json", 10)
@@ -325,6 +339,8 @@ def test_mounted_review_actions_exist_only_with_bound_source_callbacks() -> None
         activate_installation=lambda provider, path, generation, authority: activated.append(
             (provider, path, generation, authority)
         ),
+        disconnect_installation=disconnected.append,
+        retire_credential=retire,
     )
     bridge.complete_oauth(
         "slack", installation_generation=7, state="state-slack", code="code-slack"
@@ -356,6 +372,75 @@ def test_mounted_review_actions_exist_only_with_bound_source_callbacks() -> None
 
     assert bridge.lifecycle("slack").snapshot.state is SourceConnectionStateV1.ACTIVE
     assert activated == [("slack", Path("/private/slack-installation.json"), 7, "T-ACME")]
+    connected = mounted.handle("GET", "/", {}, b"", csrf_token="csrf")
+    assert b"apps.uninstall" in connected.body
+    failed_retirement = mounted.handle(
+        "POST", "/disconnect", headers, body, csrf_token="csrf"
+    )
+    assert failed_retirement.status == 400
+    assert b"synthetic private provider response" not in failed_retirement.body
+    assert bridge.lifecycle("slack").snapshot.state is SourceConnectionStateV1.DISCONNECTED
+    assert disconnected == ["slack"]
+    assert retired == []
+    disconnected_page = mounted.handle("GET", "/", {}, b"", csrf_token="csrf")
+    assert b"Retire local credentials again" in disconnected_page.body
+    assert mounted.handle("POST", "/disconnect", headers, body, csrf_token="csrf").status == 303
+    assert disconnected == ["slack"]
+    assert retired == ["slack"]
+
+
+def test_notion_disconnect_requires_explicit_provider_cleanup_confirmation() -> None:
+    service = StubService()
+    disconnected: list[str] = []
+    bridge = SlackNotionSourceOnboardingBridgeV1(
+        cast(TrialOnboardingService, service),
+        installation_generation=7,
+        canary_item_limit=10,
+        slack_secret_reference=SourceSecretReferenceV1(
+            secret_id="trial-vault://oauth/slack-user-token"
+        ),
+        notion_secret_reference=SourceSecretReferenceV1(
+            secret_id="trial-vault://oauth/notion-access-token"
+        ),
+        run_bounded_canary=lambda _provider, _path, _limit: 1,
+        activate_installation=lambda *_arguments: None,
+        disconnect_installation=disconnected.append,
+        retire_credential=lambda _provider: None,
+    )
+    bridge.complete_oauth(
+        "notion", installation_generation=7, state="state-notion", code="code-notion"
+    )
+    bridge.verify_authority("notion", installation_generation=7)
+    bridge.save_notion_selection(
+        installation_generation=7,
+        page_ids=frozenset({"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}),
+    )
+    bridge.run_canary("notion", installation_generation=7)
+    bridge.mark_ready("notion", installation_generation=7)
+    bridge.activate("notion", installation_generation=7)
+    mounted = SlackNotionSourceOnboardingHttpApp(
+        bridge,
+        provider="notion",
+        installation_generation=7,
+        origin="http://127.0.0.1:9080",
+    )
+    headers = {
+        "origin": "http://127.0.0.1:9080",
+        "content-type": "application/x-www-form-urlencoded",
+    }
+    base = {"csrf_token": "csrf", "generation": "7"}
+
+    page = mounted.handle("GET", "/", {}, b"", csrf_token="csrf")
+    assert b"provider_cleanup_confirmed" in page.body
+    assert mounted.handle(
+        "POST", "/disconnect", headers, urlencode(base).encode(), csrf_token="csrf"
+    ).status == 400
+    assert disconnected == []
+    confirmed = urlencode({**base, "provider_cleanup_confirmed": "yes"}).encode()
+    assert mounted.handle(
+        "POST", "/disconnect", headers, confirmed, csrf_token="csrf"
+    ).status == 303
+    assert disconnected == ["notion"]
 
 
 def test_selection_rejects_wrong_origin_csrf_and_generation_before_provider_save() -> None:

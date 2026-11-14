@@ -1,5 +1,19 @@
 # Explicitly deferred work
 
+## 2026-11-14 — Live-qualify Slack and Notion disconnect and successor reconnect
+
+The internal disconnect boundaries are implemented. Slack invokes `apps.uninstall` before durable
+disconnect, local retirement is independently retryable, and event ingress checks the lifecycle
+before and after custody. Notion honestly guides the administrator through workspace connection
+removal because its public OAuth documentation exposes no uninstall endpoint, then permanently
+fences acquisition and retires the local token pair.
+
+Still open: create and approve successor generations through the deployed administrator flow;
+exercise real Slack uninstall, duplicate event delivery and revoked/expired-token recovery; exercise
+real Notion connection removal, refresh rejection and reconnect; and prove both through target
+callback ingress, Kubernetes projection and outage restart. Provider-free lifecycle tests do not
+close these Phase 6/7 gates.
+
 ## 2026-11-14 — Complete Fireflies and Grafana successor reconnect and deployed recovery
 
 Exact local disconnect is implemented for both sources. Governed polling stops through the durable

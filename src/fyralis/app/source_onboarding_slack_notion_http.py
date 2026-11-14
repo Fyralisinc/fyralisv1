@@ -106,6 +106,7 @@ class SlackNotionSourceOnboardingHttpApp:
                 "/canary",
                 "/ready",
                 "/activate",
+                "/disconnect",
             }
             and not parsed.query
         ):
@@ -166,6 +167,10 @@ class SlackNotionSourceOnboardingHttpApp:
                 invalid = actual_fields - expected_fields
                 if any(not name.startswith("access.") for name in invalid):
                     raise ValueError("source selection fields are invalid")
+            elif path == "/disconnect" and self._provider == "notion":
+                expected_fields.add("provider_cleanup_confirmed")
+                if actual_fields != expected_fields:
+                    raise ValueError("source disconnect fields are invalid")
             elif actual_fields != expected_fields:
                 raise ValueError("source selection fields are invalid")
             if path == "/selection" and not expected_fields <= actual_fields:
@@ -174,10 +179,16 @@ class SlackNotionSourceOnboardingHttpApp:
                 return self._text(403, "csrf token required\n")
             if int(self._one(form, "generation")) != self._generation:
                 raise ValueError("source selection generation is stale")
+            if (
+                path == "/disconnect"
+                and self._provider == "notion"
+                and self._one(form, "provider_cleanup_confirmed") != "yes"
+            ):
+                raise ValueError("Notion connection removal is not confirmed")
             self._apply(path, form)
         except SourceCredentialProjectionPendingError:
             return self._text(409, "credential projection pending; retry verification\n")
-        except (TrialOnboardingError, UnicodeDecodeError, ValueError):
+        except (TrialOAuthError, TrialOnboardingError, UnicodeDecodeError, ValueError):
             return self._html(
                 400,
                 self._page(csrf_token, failure="Resource selection failed safely."),
@@ -232,6 +243,12 @@ class SlackNotionSourceOnboardingHttpApp:
             return
         if path == "/activate":
             self._bridge.activate(
+                self._provider,
+                installation_generation=self._generation,
+            )
+            return
+        if path == "/disconnect":
+            self._bridge.disconnect(
                 self._provider,
                 installation_generation=self._generation,
             )
@@ -352,9 +369,62 @@ class SlackNotionSourceOnboardingHttpApp:
                 csrf_token,
             )
         elif lifecycle.state in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}:
+            provider_cleanup = (
+                "Fyralis will call Slack apps.uninstall to remove the complete workspace "
+                "installation and revoke all associated tokens."
+                if self._provider == "slack"
+                else "First remove the Fyralis connection from the selected pages and workspace "
+                "in Notion Settings > Connections; Notion exposes no OAuth uninstall API."
+            )
+            instructions = (
+                "https://docs.slack.dev/reference/methods/apps.uninstall/"
+                if self._provider == "slack"
+                else "https://www.notion.com/help/add-and-manage-connections-with-the-api"
+            )
             content = (
                 f"<h1>{html.escape(self._provider.title())} connected</h1>"
                 "<p>Initial native acquisition may now run.</p>"
+                f"<p>{html.escape(provider_cleanup)} "
+                f'<a href="{html.escape(instructions, quote=True)}" target="_blank" '
+                'rel="noopener noreferrer">Open official disconnect instructions</a>.</p>'
+                + (
+                    (
+                        self._notion_disconnect_step(csrf_token)
+                        if self._provider == "notion"
+                        else self._step(
+                            "Disconnect source",
+                            "Permanently fence this generation and retire its stored OAuth token "
+                            "pair. Reconnect through a separately reviewed successor generation.",
+                            "/disconnect",
+                            f"Disconnect {self._provider.title()}",
+                            csrf_token,
+                        )
+                    )
+                    if self._bridge.can_disconnect
+                    else ""
+                )
+            )
+        elif lifecycle.state is SourceConnectionStateV1.DISCONNECTED:
+            content = (
+                f"<h1>{html.escape(self._provider.title())} disconnected</h1>"
+                "<p>This generation is permanently stopped. Reconnect with a new generation and "
+                "repeat authorization, scope review and canary approval.</p>"
+                + self._step(
+                    "Retire local credentials",
+                    "Replace the disconnected generation's OAuth pair with unusable values. This "
+                    "is safe to repeat after a custody failure.",
+                    "/disconnect",
+                    "Retire local credentials again",
+                    csrf_token,
+                )
+            )
+        elif lifecycle.state is SourceConnectionStateV1.ACTION_REQUIRED:
+            content = self._step(
+                f"{self._provider.title()} cleanup needs attention",
+                "Acquisition is fenced. Retry provider cleanup before completing disconnect.",
+                "/disconnect",
+                "Retry provider cleanup",
+                csrf_token,
             )
         else:
             content = (
@@ -445,6 +515,21 @@ class SlackNotionSourceOnboardingHttpApp:
             f'value="{html.escape(csrf_token, quote=True)}">'
             f'<input type="hidden" name="generation" value="{self._generation}">'
             f"<button>{html.escape(action)}</button></form>"
+        )
+
+    def _notion_disconnect_step(self, csrf_token: str) -> str:
+        return (
+            "<h1>Disconnect source</h1>"
+            "<p>Permanently fence this generation and retire its stored OAuth token pair. "
+            "Reconnect through a separately reviewed successor generation.</p>"
+            f'<form method="post" action="/sources/{self._provider}/setup/disconnect">'
+            f'<input type="hidden" name="csrf_token" '
+            f'value="{html.escape(csrf_token, quote=True)}">'
+            f'<input type="hidden" name="generation" value="{self._generation}">'
+            '<label><input type="checkbox" name="provider_cleanup_confirmed" value="yes" '
+            "required> I removed the Fyralis connection in Notion Settings &gt; "
+            "Connections.</label>"
+            "<button>Disconnect Notion</button></form>"
         )
 
     @staticmethod

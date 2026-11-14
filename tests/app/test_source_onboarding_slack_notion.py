@@ -476,6 +476,27 @@ def test_active_restart_requires_successful_enabled_artifact_validation() -> Non
         rejected.lifecycle("slack")
 
 
+@pytest.mark.parametrize(
+    "state",
+    [SourceConnectionStateV1.ACTION_REQUIRED, SourceConnectionStateV1.DISCONNECTED],
+)
+def test_cleanup_restart_restores_durable_fence_without_retired_provider_token(
+    state: SourceConnectionStateV1,
+) -> None:
+    restored = lifecycle("slack", state=SourceConnectionStateV1.ACTIVE)
+    if state is SourceConnectionStateV1.ACTION_REQUIRED:
+        restored.require_action(installation_generation=7)
+    else:
+        restored.disconnect(installation_generation=7)
+    service = StubTrialOnboardingService()
+    adapter = bridge(service)
+
+    adapter.recompose("slack", lifecycle=restored)
+
+    assert adapter.lifecycle("slack") is restored
+    assert service.calls == []
+
+
 def test_restart_rejects_unverified_or_changed_authority_before_attachment() -> None:
     service = StubTrialOnboardingService()
     adapter = bridge(service)
@@ -508,3 +529,40 @@ def test_outstanding_oauth_is_started_again_instead_of_rehydrating_state() -> No
         bridge(restarted_service).begin_oauth("slack", installation_generation=7).endswith("/slack")
     )
     assert restarted_service.calls == [("begin", "slack")]
+
+
+def test_disconnect_failure_requires_action_before_retrying_provider_cleanup() -> None:
+    service = StubTrialOnboardingService()
+    cleanup_attempts = 0
+    cleaned: list[TrialOAuthProvider] = []
+
+    def cleanup(provider: TrialOAuthProvider) -> None:
+        nonlocal cleanup_attempts
+        cleanup_attempts += 1
+        if cleanup_attempts == 1:
+            raise TrialOnboardingError("provider cleanup failed")
+        cleaned.append(provider)
+
+    adapter = SlackNotionSourceOnboardingBridgeV1(
+        cast(TrialOnboardingService, service),
+        installation_generation=7,
+        canary_item_limit=10,
+        slack_secret_reference=SourceSecretReferenceV1(
+            secret_id="trial-vault://oauth/slack-user-token"
+        ),
+        notion_secret_reference=SourceSecretReferenceV1(
+            secret_id="trial-vault://oauth/notion-access-token"
+        ),
+        validate_active_installation=lambda *_arguments: None,
+        disconnect_installation=cleanup,
+        retire_credential=lambda _provider: None,
+    )
+    adapter.recompose("slack", lifecycle=lifecycle("slack", state=SourceConnectionStateV1.ACTIVE))
+
+    with pytest.raises(TrialOnboardingError, match="provider cleanup failed"):
+        adapter.disconnect("slack", installation_generation=7)
+    assert adapter.lifecycle("slack").snapshot.state is SourceConnectionStateV1.ACTION_REQUIRED
+
+    adapter.disconnect("slack", installation_generation=7)
+    assert cleaned == ["slack"]
+    assert adapter.lifecycle("slack").snapshot.state is SourceConnectionStateV1.DISCONNECTED

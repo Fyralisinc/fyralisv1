@@ -529,6 +529,27 @@ class TrialOAuthCoordinator:
             return self._refresh_notion(payload)
         raise TrialOAuthError("stored OAuth token bundle is malformed")
 
+    def uninstall_slack(self, access_token: SecretStr) -> None:
+        """Remove the complete Slack workspace installation and all associated tokens."""
+
+        secret = self._resolve_client_secret(self._settings.slack_client_secret_reference)
+        payload = self._post(
+            f"{self._settings.slack_api_origin}/api/apps.uninstall",
+            urlencode(
+                {
+                    "client_id": self._settings.slack_client_id,
+                    "client_secret": secret,
+                }
+            ).encode(),
+            {
+                "Authorization": f"Bearer {access_token.get_secret_value()}",
+                "Content-Type": "application/x-www-form-urlencoded",
+            },
+        )
+        if payload.get("ok") is True:
+            return
+        raise TrialOAuthError("Slack rejected the app uninstall")
+
     def _refresh_slack(self, bundle: Mapping[str, object]) -> SecretStr:
         secret = self._resolve_client_secret(self._settings.slack_client_secret_reference)
         payload = self._post(

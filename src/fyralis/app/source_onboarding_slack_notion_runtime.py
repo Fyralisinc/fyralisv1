@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import json
+import secrets
 from collections.abc import Callable, Mapping
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import cast
 
@@ -300,6 +301,41 @@ class KubernetesSlackNotionTokenStoreV1(TrialSecretStore):
         except KeyError:
             raise TrialOAuthError("OAuth versioned custody is unavailable") from None
 
+    def retire(self, provider: TrialOAuthProvider) -> None:
+        """Replace a disconnected generation's mount without creating a live version."""
+
+        installation_id = self.installation_id(provider)
+        unusable_access = "revoked-" + secrets.token_urlsafe(48)
+        if provider == "slack":
+            now = datetime.now(UTC)
+            credential = SecretStr(
+                json.dumps(
+                    {
+                        "access_token": unusable_access,
+                        "expires_at": (now + timedelta(days=1))
+                        .isoformat()
+                        .replace("+00:00", "Z"),
+                        "expires_in": 86400,
+                        "issued_at": now.isoformat().replace("+00:00", "Z"),
+                        "refresh_token": "revoked-" + secrets.token_urlsafe(48),
+                        "schema_version": "slack-oauth-user-token-bundle-v1",
+                        "token_type": "Bearer",
+                    },
+                    sort_keys=True,
+                    separators=(",", ":"),
+                )
+            )
+        else:
+            credential = notion_token_bundle_v1(
+                unusable_access, "revoked-" + secrets.token_urlsafe(48)
+            )
+        self._store.put(
+            source_key=provider,
+            connector_installation_id=installation_id,
+            installation_generation=self._generation,
+            credential=credential,
+        )
+
     def installation_id(self, provider: TrialOAuthProvider) -> str:
         try:
             return self._installation_ids[provider]
@@ -559,6 +595,12 @@ class SlackNotionSourceOnboardingRuntimeV1:
             activate_installation=operations.activate_installation,
             validate_active_installation=operations.validate_active_installation,
             create_lifecycle=create_lifecycle,
+            disconnect_installation=lambda provider: (
+                oauth.uninstall_slack(manager("slack").credential().secret)
+                if provider == "slack"
+                else None
+            ),
+            retire_credential=tokens.retire,
         )
         for provider, lifecycle in self._lifecycles.items():
             if lifecycle.snapshot.state is SourceConnectionStateV1.AUTHORIZATION_READY:

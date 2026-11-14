@@ -611,7 +611,10 @@ def test_composes_slack_signed_event_route_with_mounted_app_secret(
     monkeypatch.setattr(
         "fyralis.app.source_webhook_runtime_environment.load_source_onboarding_runtime_config_v1",
         lambda path: SimpleNamespace(
-            github=None, machine_sources=(), slack_notion=slack_notion
+            tenant_id="tenant-test",
+            github=None,
+            machine_sources=(),
+            slack_notion=slack_notion,
         ),
     )
     monkeypatch.setattr(
@@ -681,6 +684,7 @@ def test_composes_slack_signed_event_route_with_mounted_app_secret(
 
     assert observed["objects"].__class__ is Objects
     assert observed["broker"].__class__ is Broker
+    assert callable(observed["load_lifecycle"])
     process.close()
     assert events == [
         "objects-open",

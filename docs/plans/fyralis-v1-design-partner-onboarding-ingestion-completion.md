@@ -28,6 +28,11 @@ Successor reconnect and live/deployed cross-account recovery remain Phase 6/7 qu
 Miro now revokes the exact current OAuth access/refresh pair before permanent fencing, retires the
 local bundle and documents the separate team-app uninstall step. Its successor OAuth reconnect and
 live/deployed revocation recovery likewise remain Phase 6/7 qualification gates.
+Slack now removes the whole workspace installation with `apps.uninstall`, permanently fences its
+polling and event ingress and retires the versioned token pair. Notion now exposes its required
+administrator connection-removal step in-product before the same local fence and retirement because
+the provider documents no OAuth uninstall API. Both still require successor-generation reconnect
+and fresh live/deployed recovery proof before Phase 4 can be called complete.
 
 ## Objective
 

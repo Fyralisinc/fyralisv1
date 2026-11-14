@@ -23,6 +23,8 @@ from fyralis.app.trial_onboarding_oauth import TrialOAuthProvider
 RunSlackNotionBoundedCanary = Callable[[TrialOAuthProvider, Path, int], int]
 ActivateSlackNotionInstallation = Callable[[TrialOAuthProvider, Path, int, str], None]
 ValidateSlackNotionActiveInstallation = Callable[[TrialOAuthProvider, Path, int, str], None]
+DisconnectSlackNotionInstallation = Callable[[TrialOAuthProvider], None]
+RetireSlackNotionCredential = Callable[[TrialOAuthProvider], None]
 
 
 class SlackNotionSourceOnboardingBridgeV1:
@@ -46,6 +48,8 @@ class SlackNotionSourceOnboardingBridgeV1:
         activate_installation: ActivateSlackNotionInstallation | None = None,
         validate_active_installation: ValidateSlackNotionActiveInstallation | None = None,
         create_lifecycle: Callable[[str], SourceConnectionLifecycleV1] | None = None,
+        disconnect_installation: DisconnectSlackNotionInstallation | None = None,
+        retire_credential: RetireSlackNotionCredential | None = None,
     ) -> None:
         if type(installation_generation) is not int or installation_generation < 1:
             raise ValueError("source onboarding installation generation is invalid")
@@ -64,6 +68,8 @@ class SlackNotionSourceOnboardingBridgeV1:
         self._activate_installation = activate_installation
         self._validate_active_installation = validate_active_installation
         self._create_lifecycle = create_lifecycle
+        self._disconnect_installation = disconnect_installation
+        self._retire_credential = retire_credential
 
     @property
     def lifecycle_callbacks_bound(self) -> bool:
@@ -212,6 +218,12 @@ class SlackNotionSourceOnboardingBridgeV1:
         snapshot = lifecycle.snapshot
         self._require_generation(snapshot.installation_generation)
         self._validate_recomposition_authority(provider, snapshot)
+        if snapshot.state in {
+            SourceConnectionStateV1.ACTION_REQUIRED,
+            SourceConnectionStateV1.DISCONNECTED,
+        }:
+            self._lifecycles[provider] = lifecycle
+            return
         selected_scope_ids = frozenset(snapshot.selected_scope_ids)
         result = self._service.recompose_existing(
             provider,
@@ -364,6 +376,45 @@ class SlackNotionSourceOnboardingBridgeV1:
         )
         lifecycle.activate(installation_generation=installation_generation)
 
+    @property
+    def can_disconnect(self) -> bool:
+        return self._disconnect_installation is not None
+
+    def disconnect(
+        self,
+        provider: TrialOAuthProvider,
+        *,
+        installation_generation: int,
+    ) -> None:
+        self._require_provider(provider)
+        self._require_generation(installation_generation)
+        lifecycle = self.lifecycle(provider)
+        snapshot = lifecycle.snapshot
+        if snapshot.state is SourceConnectionStateV1.DISCONNECTED:
+            if self._retire_credential is None:
+                raise TrialOnboardingError("source credential retirement is unavailable")
+            self._retire_credential(provider)
+            return
+        if snapshot.state not in {
+            SourceConnectionStateV1.ACTIVE,
+            SourceConnectionStateV1.HEALTHY,
+            SourceConnectionStateV1.PAUSED,
+            SourceConnectionStateV1.ACTION_REQUIRED,
+        }:
+            raise TrialOnboardingError("source OAuth installation is not disconnectable")
+        cleanup = self._disconnect_installation
+        if cleanup is None:
+            raise TrialOnboardingError("source provider disconnect is unavailable")
+        try:
+            cleanup(provider)
+        except Exception:
+            if snapshot.state is not SourceConnectionStateV1.ACTION_REQUIRED:
+                lifecycle.require_action(installation_generation=installation_generation)
+            raise
+        lifecycle.disconnect(installation_generation=installation_generation)
+        if self._retire_credential is not None:
+            self._retire_credential(provider)
+
     def _selected_configuration(self, provider: TrialOAuthProvider) -> Path:
         try:
             return self._selected_configurations[provider]
@@ -409,6 +460,8 @@ class SlackNotionSourceOnboardingBridgeV1:
             SourceConnectionStateV1.READY,
             SourceConnectionStateV1.ACTIVE,
             SourceConnectionStateV1.HEALTHY,
+            SourceConnectionStateV1.ACTION_REQUIRED,
+            SourceConnectionStateV1.DISCONNECTED,
         }
         if snapshot.state not in resumable_states:
             raise TrialOnboardingError(
@@ -447,6 +500,8 @@ class SlackNotionSourceOnboardingBridgeV1:
 
 __all__ = [
     "ActivateSlackNotionInstallation",
+    "DisconnectSlackNotionInstallation",
+    "RetireSlackNotionCredential",
     "RunSlackNotionBoundedCanary",
     "SlackNotionSourceOnboardingBridgeV1",
     "ValidateSlackNotionActiveInstallation",

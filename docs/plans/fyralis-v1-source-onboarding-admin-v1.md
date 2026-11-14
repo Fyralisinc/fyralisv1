@@ -117,6 +117,10 @@ stale process fails closed instead of overwriting a newer transition.
 
 Provider-specific recovery is now proved for the mounted sources. Slack/Notion rediscover their
 workspace and exact selected resources, then require the exact enabled artifact for active states.
+Their disconnect path removes the Slack workspace installation where the provider API permits it,
+guides Notion's administrator-owned connection removal, permanently fences the generation and
+supports retirement-only retry after local credential projection failure. Slack event ingress also
+reloads the durable lifecycle before and after custody.
 Telegram restores the prepared disabled artifact, refreshes TDLib account/dialog authority and
 requires a matching enabled artifact for active states. Jira persists only its non-secret site and
 account context before credential advancement, rediscovers authority before scope selection, and

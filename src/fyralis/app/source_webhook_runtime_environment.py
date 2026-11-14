@@ -478,6 +478,20 @@ def compose_environment_source_webhook_role_process(
             )
         )
         raw_objects, raw_broker = raw_transports()
+        database_url = _required(environment, "FYRALIS_DATABASE_URL")
+        connect_timeout = _positive_integer(
+            environment,
+            "FYRALIS_DATABASE_CONNECT_TIMEOUT_SECONDS",
+            default=10,
+            maximum=120,
+        )
+
+        def connect_slack() -> psycopg.Connection[Any]:
+            return psycopg.connect(database_url, connect_timeout=connect_timeout)
+
+        slack_lifecycles = PostgresSourceConnectionStoreV1(
+            connect_slack, tenant_id=runtime.tenant_id
+        )
 
         def load_slack():  # type: ignore[no-untyped-def]
             configuration = _load_enabled_slack(slack_path)
@@ -490,6 +504,10 @@ def compose_environment_source_webhook_role_process(
                 "/webhooks/slack",
                 SlackWebhookCustodyHandlerV1(
                     load_configuration=load_slack,
+                    load_lifecycle=lambda value: slack_lifecycles.load(
+                        connector_installation_id=value.connector_installation_id,
+                        installation_generation=value.installation_generation,
+                    ),
                     resolve_signing_secret=lambda: resolver.resolve(secret_reference),
                     objects=raw_objects,
                     broker=raw_broker,

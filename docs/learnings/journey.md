@@ -1,5 +1,29 @@
 # Implementation journey
 
+## 2026-11-14 — Complete Slack and Notion disconnect boundaries
+
+Slack now removes the complete customer-owned workspace installation through the documented
+`apps.uninstall` operation using the refresh-capable current user token and deployment-owned app
+credentials. Provider cleanup completes before the permanent lifecycle fence; a provider failure
+moves the exact generation to action-required so cleanup can retry. After disconnect, the mounted
+versioned access/refresh bundle is replaced with a structurally valid unusable successor. A failed
+local retirement is redacted, leaves the generation disconnected and can be retried without a
+second provider uninstall.
+
+Notion exposes no documented OAuth uninstall endpoint. Its connected page therefore requires the
+administrator to remove the workspace connection in Settings > Connections, links the official
+Notion instructions, and then commits the same permanent local fence and credential retirement.
+The Slack event route now checks the durable lifecycle before custody and reloads it after custody,
+so a retained enabled artifact cannot accept events after disconnect or across a concurrent fence.
+
+Lifecycle accounting: added no schema, migration, canonical writer or compatibility path; modified
+the existing OAuth coordinator, shared onboarding bridge/runtime, Slack webhook composition, source
+copy and focused tests; superseded artifact-only Slack event eligibility; preserved all historical
+artifacts and the existing polling/raw-normalization owners. Sixty-one focused tests plus scoped
+Ruff and strict source type checks pass. Successor-generation reconnect, real Slack uninstall/event
+delivery, real Notion connection removal/refresh revocation and target-deployed recovery remain
+Phase 6/7 qualification gates.
+
 ## 2026-11-14 — Revoke Miro OAuth authority on disconnect
 
 Miro now completes provider-side disconnect through the documented v2 revoke endpoint. The exact
