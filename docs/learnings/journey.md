@@ -1,5 +1,45 @@
 # Implementation journey
 
+## 2026-11-14 — Inventory all sources and repair GitHub grounding policy
+
+Current position: Phase 4 remains active; the all-source pre-Think milestone is not closed. The
+fresh [matrix](../reports/artifacts/design-partner-source-readiness-20261114.json) covers 17
+capabilities/15 onboarding families and finds activation bindings for 15 capabilities. Discord/Signal lack
+the current operational binding; Signal remains unsupported. Other internal onboarding/bootstrap,
+grounding/current-access, code adjunct and cloud/security gates are explicit, separately from
+account/plan/approval prerequisites. Think/route release remain off and domain/Cloudflare remains
+human-deferred. No all-source readiness or production approval is claimed.
+
+Found a live producer defect: the shared coordinator defaulted to Jira's grounding policy, so all
+45 GitHub work records were mislabelled. Derive known defaults from trusted source, explicitly
+label unsupported Evidence-source policies unconfigured, and retain explicit policy overrides.
+Added a narrowly scoped, transactional, audited repair for untouched GitHub pending work; it
+preserves raw/canonical/delivery receipts and original generation IDs. No schema/migration/wire,
+provider permissions/budgets, credential or canonical writer changes. Document owners are separate.
+
+After a protected database dump, stopped only Evidence, repaired 45 policies with 45 audit entries,
+verified immutable table hashes/generation/claims unchanged, and restored its managed replica with
+the new development image. Fifty-four fresh deliveries completed without new quarantine or duplicate
+canonical effects. Current registered healthy generation-2 authority validates the approved
+repository; one repository and three provider-user Objects now support a bounded deterministic
+grounding pass over the captured data. Five batches complete all 45 primary/23 available author
+references; restarted grounder claims zero. All 45 routes remain pending, with zero ready decisions
+and no synthetic installation grants. This is an operator-driven local live-data pass, not managed
+pre-Think composition or a new provider revision.
+
+The first harness compared string claim IDs with integer provider IDs and failed before Object
+writes; compare canonical numeric identities and retain that failure in the receipt. Fifty-nine
+scoped PostgreSQL/component checks pass, two real-transport variants are skipped; affected static
+and diff checks pass. The native GitHub correction/replay/grounding path is tested, including
+missing/attempted repair rejection, idempotence and no readiness bypass. See the
+[report and exact next gates](../reports/design-partner-all-source-prethink-20261114.md).
+
+Next: durable verified successor recapture authority (43 original work rows are generation 1),
+current source/employee-access projection/fences, supervised grounding/authorization and durable
+batch eligibility with Think off. Earlier code/embedding, cloud identity/KMS/RBAC/release/monitoring,
+legacy DLQ and all-source qualification gates remain open. Updated decision, learning, active TODO
+status, completion plan and local runbook; old receipts/migrations/trial paths are preserved.
+
 ## 2026-11-14 — Reconcile the design-partner pre-Think readiness milestone
 
 The user explicitly leaves domain/Cloudflare work until they have that setup. Recorded that

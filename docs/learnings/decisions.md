@@ -1,5 +1,28 @@
 # Decision record
 
+## DEC-20261114-SOURCE-GROUNDING-POLICY — Derive defaults from trusted source and audit repair
+
+- Status: accepted; local GitHub policy recovery and bounded grounding qualified, pre-Think runtime open
+
+The shared ingestion coordinator derives known grounding defaults from trusted source type, never
+from a Jira constructor default or a producer-supplied normalizer label. Keep explicit policy
+versions supported. A source without an implemented Evidence-grounding contract receives an
+explicit source-specific unconfigured policy and remains fenced by the existing grounder. This
+does not change document/aggregate owners or fabricate support for their distinct admission path.
+
+For the observed GitHub incident, repair only an explicitly selected tenant/source/work set whose
+registered descriptor and typed repository claim agree and whose work is untouched/pending.
+Atomically append actor/reason/old/new policy to the existing redrive audit. Preserve original
+installation generation, canonical identity, immutable custody/delivery receipts and completed work;
+do not turn a replay into a hidden migration or grant. Keep the sole existing authorization writer.
+Successor reauthorization requires its own durable verified current-generation recapture proof;
+rewriting original generation IDs or using the trial's direct READY path is not an acceptable repair.
+
+Repair-helper owner: source-ingestion integration/root. Remove the incident helper after supported
+deployment inventory finds no affected untouched GitHub/Jira-default work; preserve audit rows,
+historical receipts/migrations and recovery tests. Managed catalog/current-authority composition and
+durable batch admission remain active engineering gates, not external account blockers.
+
 ## DEC-20261114-NAMED-INGRESS — Keep a named tunnel identity and route directly to Services
 
 - Status: local core accepted/qualified; public activation blocked on owned domain and Cloudflare access

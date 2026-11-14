@@ -1,5 +1,15 @@
 # Local GitHub Kubernetes qualification
 
+Pre-Think update (2026-11-14): the Evidence worker now uses `managed-v3`; other workers/proxies
+remain `managed-v2`. Build/load v3 using the same commands below with that tag before applying
+the current manifest. This fixes source-derived grounding-policy issuance. A protected database
+dump preceded the audited repair of 45 untouched GitHub/Jira-default work records; immutable
+receipts and original generations are preserved. A bounded operator-driven exact grounding pass
+now resolves 45 repository/23 available author references. All 45 routes remain pending current
+authorization, with Think and route release disabled. No supervised grounding/authorization worker
+is deployed yet. See `docs/reports/design-partner-all-source-prethink-20261114.md` and its receipts
+for the precise boundary and next gates; do not call this full pre-Think readiness.
+
 Current deployment (2026-11-14): ingestion uses four Kubernetes Deployments from `ingestion.yaml`,
 each with a managed local Kafka proxy sidecar. The old exec-launched `ingestion` pod is removed.
 Onboarding now also uses `deployment/github-onboarding` and a stable ClusterIP Service. A named

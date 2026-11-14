@@ -5,6 +5,18 @@ Started: 2026-11-08
 Baseline: `eff069427c1a2ea0889b2bec4d23ef9c655c6159`  
 Branch: `codex/design-partner-ingestion-v1`
 
+2026-11-14 all-source/pre-Think continuation: the
+[fresh 17-capability matrix](../reports/artifacts/design-partner-source-readiness-20261114.json)
+replaces the November 8 inventory for current status. GitHub's incorrect Jira-default policy is
+fixed in shared issuance and explicitly repaired for 45 untouched pending records with preserved
+immutable receipts/generations. Bounded grounding of the real-provider-origin data now resolves
+all 45 primary/23 available actor references; restart claims zero. All 45 routes remain pending
+authorization, Think/route release off. This is not managed pre-Think closure. Next gates are
+durable verified successor recapture authorization, current authority/employee ACL invalidation,
+supervised grounding/authorization and durable batch eligibility. See the
+[executed proof and lifecycle inventory](../reports/design-partner-all-source-prethink-20261114.md).
+Other source/code/cloud gates remain internal work; domain/Cloudflare stays human-deferred.
+
 Current position: Phase 4 is active. All 15 onboarding families have a production-composed setup
 surface. GitHub generation 1 now has live initial S3/Kafka-to-canonical Evidence delivery proof,
 healthy initial backfill and graceful normalizer/coordinator restart. A live test issue and signed
@@ -164,8 +176,10 @@ The content-free source ledger is
    enabled source has independent backfill/live checkpoints and continuous health.
 5. **Canonical pre-Think spine.** Prove custody before checkpoint, confirmed broker handoff,
    deterministic replay, normalization/control/DLQ and sole-writer canonical projection including
-   access and lifecycle changes. Exit per source on exact bounded backfill plus one genuine live
-   update with duplicate and out-of-order replay.
+   access and lifecycle changes. Continue through deterministic structural grounding, current
+   source/employee authorization and durable queue/batch eligibility with Think execution disabled.
+   Exit per source on exact bounded backfill plus one genuine live update, duplicate/out-of-order
+   replay, successor/current-access fencing and restart recovery through that entire boundary.
 6. **Deployment and recovery.** Qualify the target cluster, callback ingress, secret projection,
    database roles/RLS, session persistence, outage recovery, backup/restore, observability and
    representative load. Exit with no silent-loss crash boundary and tested pause/disconnect/restore.

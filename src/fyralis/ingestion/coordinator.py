@@ -47,6 +47,12 @@ from fyralis.ingestion.types import (
 from fyralis.ingestion.wire import deserialize_normalized_envelope, normalized_wire_digest
 
 ConnectionFactory = Callable[[], Connection[Any]]
+_GROUNDING_POLICIES = {
+    "jira": "jira-project-v1",
+    "github": "github-repository-v1",
+    "slack": "slack-channel-v1",
+    "grafana": "grafana-occurrence-v1",
+}
 type TrustedCoordinatorAuthorityV1 = (
     TrustedJiraAuthorityV1
     | TrustedGitHubAuthorityV1
@@ -75,13 +81,16 @@ class IngestionCoordinator:
         *,
         clock: Callable[[], datetime],
         source_authority_version: int = 1,
-        source_grounding_policy_version: str = "jira-project-v1",
+        source_grounding_policy_version: str | None = None,
         accepted_normalizer_version: str = "jira-normalizer-v1",
         fault_injector: CoordinatorFaultInjector | None = None,
     ) -> None:
         if (
             source_authority_version < 1
-            or not source_grounding_policy_version.strip()
+            or (
+                source_grounding_policy_version is not None
+                and not source_grounding_policy_version.strip()
+            )
             or not accepted_normalizer_version.strip()
         ):
             raise ValueError("coordinator policy versions must be explicit and valid")
@@ -190,8 +199,18 @@ class IngestionCoordinator:
         authority: TrustedCoordinatorAuthorityV1,
         active_descriptor: SourceDescriptor,
         source_type: Literal[
-            "jira", "github", "slack", "grafana", "ashby", "aws", "figma", "hibob", "miro",
-            "telegram", "discord", "signal"
+            "jira",
+            "github",
+            "slack",
+            "grafana",
+            "ashby",
+            "aws",
+            "figma",
+            "hibob",
+            "miro",
+            "telegram",
+            "discord",
+            "signal",
         ],
     ) -> IngestionDeliveryOutcomeV1:
         try:
@@ -326,6 +345,10 @@ class IngestionCoordinator:
         command_basis: dict[str, object],
         result: AppendResult,
     ) -> IngestionDeliveryOutcomeV1:
+        # Derive the default from the trusted source, never from the normalizer's name
+        # or the first source supported by this shared coordinator. Unsupported policies
+        # remain explicit and fail closed in grounding, while retaining canonical custody.
+        policy = self._grounding_policy_for(authority.installation.source_type)
         tenant_id = str(authority.installation.tenant_id)
         evidence_id = str(result.evidence.evidence_id)
         wire_digest = normalized_wire_digest(delivery.envelope_bytes)
@@ -400,7 +423,7 @@ class IngestionCoordinator:
                     "primary_object_claim": adapted.primary_object_claim.model_dump(mode="json"),
                     "captured_primary_reference": adapted.primary_object_claim.reference_value,
                     "arrival_access_assertion": arrival_access_assertion,
-                    "source_grounding_policy_version": self._source_grounding_policy_version,
+                    "source_grounding_policy_version": policy,
                     "source_instance_id": str(authority.installation.source_instance_id),
                     "connector_installation_id": authority.installation.connector_installation_id,
                     "source_descriptor_version": result.evidence.source_descriptor_version,
@@ -532,6 +555,12 @@ class IngestionCoordinator:
             identity=("tenant_id", "command_id"),
             now=now,
         )
+
+    def _grounding_policy_for(self, source_type: str) -> str:
+        configured = self._source_grounding_policy_version
+        if configured is not None:
+            return configured
+        return _GROUNDING_POLICIES.get(source_type, f"{source_type}-unconfigured-v1")
 
     def _insert_or_compare_work(
         self, cursor: Any, values: dict[str, object], now: datetime

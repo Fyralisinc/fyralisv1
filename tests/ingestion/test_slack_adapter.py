@@ -220,7 +220,6 @@ def test_slack_coordinator_stores_pending_grounding_without_releasing_route(
         connection_factory,
         ledger,
         clock=lambda: NOW,
-        source_grounding_policy_version="slack-channel-v1",
         accepted_normalizer_version="slack-event-v1",
     )
 

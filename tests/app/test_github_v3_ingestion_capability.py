@@ -3,19 +3,21 @@ from __future__ import annotations
 import hashlib
 import os
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
 from fyralis.app.commands import RuntimeRole
+from fyralis.app.github_grounding_repair import repair_unattempted_github_grounding_policy
 from fyralis.app.github_ingestion_capability import github_v3_ingestion_capability
 from fyralis.app.github_installation_authority import (
     PostgresGitHubInstallationAuthorityStore,
     github_authority_digest_v1,
     trusted_github_authority_v1,
 )
+from fyralis.app.grounding import ExactGroundingWorker
 from fyralis.app.ingestion_composition import (
     StaticIngestionCapabilitiesV1,
     compose_evidence_coordinator_role_process,
@@ -40,6 +42,7 @@ from fyralis.ingestion import (
     ProducerVersionsV1,
     deserialize_normalized_envelope,
 )
+from fyralis.objects import ObjectKind, ObjectRegistry, RegisterObjectRequest, SourceReferenceInput
 from tests.connectors.test_github_acquisition_runtime import authority
 
 ROOT = Path(__file__).parents[2]
@@ -91,6 +94,7 @@ def _environment(role: RuntimeRole, *, database_connections: int) -> dict[str, s
     }
 
 
+@pytest.mark.parametrize("repair_legacy_policy", [False, True])
 @pytest.mark.parametrize(
     "real_transports",
     [
@@ -108,6 +112,7 @@ def test_github_v3_capability_restarts_both_composed_roles_without_duplicate_sta
     connection_factory,
     request,
     real_transports,
+    repair_legacy_policy,
 ) -> None:
     source = authority()
     installation = AcquisitionInstallationV1(
@@ -288,6 +293,42 @@ def test_github_v3_capability_restarts_both_composed_roles_without_duplicate_sta
         assert connection.execute("SELECT count(*) FROM evidence.append_receipts").fetchone() == (
             1,
         )
+        work_id, policy = connection.execute(
+            "SELECT grounding_work_id, source_grounding_policy_version "
+            "FROM ingestion.grounding_readiness_work"
+        ).fetchone()
+        assert policy == "github-repository-v1"
+        if repair_legacy_policy:
+            connection.execute(
+                "UPDATE ingestion.grounding_readiness_work "
+                "SET source_grounding_policy_version='jira-project-v1'"
+            )
+    if repair_legacy_policy:
+        arguments = dict(
+            tenant_id=str(source.tenant_id),
+            source_instance_id=str(source.source_instance_id),
+            work_ids=(work_id,),
+            requested_by="qualification",
+            reason="reproduce the historical shared coordinator default",
+            now=CAPTURED_AT,
+        )
+        with pytest.raises(ValueError, match="missing or outside"):
+            repair_unattempted_github_grounding_policy(
+                connection_factory, **{**arguments, "work_ids": (work_id, "missing")}
+            )
+        with connection_factory() as connection:
+            assert connection.execute(
+                "SELECT count(*) FROM ingestion.grounding_redrives"
+            ).fetchone() == (0,)
+            connection.execute("UPDATE ingestion.grounding_readiness_work SET attempt_number=1")
+        with pytest.raises(ValueError, match="untouched pending"):
+            repair_unattempted_github_grounding_policy(connection_factory, **arguments)
+        with connection_factory() as connection:
+            connection.execute("UPDATE ingestion.grounding_readiness_work SET attempt_number=0")
+        assert repair_unattempted_github_grounding_policy(connection_factory, **arguments) == (
+            work_id,
+        )
+        assert repair_unattempted_github_grounding_policy(connection_factory, **arguments) == ()
 
     replay_delivery = normalized_delivery if transport is None else transport[2].deliveries[4]
     evidence_consumer = _EvidenceConsumer(replay_delivery)
@@ -314,6 +355,72 @@ def test_github_v3_capability_restarts_both_composed_roles_without_duplicate_sta
         assert connection.execute("SELECT count(*) FROM evidence.append_receipts").fetchone() == (
             1,
         )
+        claim = connection.execute(
+            "SELECT primary_object_claim FROM ingestion.grounding_readiness_work"
+        ).fetchone()[0]
+    registry = ObjectRegistry(connection_factory, ledger, clock=FrozenClock(CAPTURED_AT))
+    registry.register(
+        RegisterObjectRequest(
+            tenant_id=source.tenant_id,
+            kind=ObjectKind.REPOSITORY,
+            canonical_name=f"GitHub repository {claim['reference_value']}",
+            source_reference=SourceReferenceInput(
+                source_instance_id=source.source_instance_id,
+                namespace="github.repository.id",
+                value=claim["reference_value"],
+            ),
+        ),
+        "qualification-register-repository",
+    )
+    grounder = ExactGroundingWorker(connection_factory, ledger, clock=FrozenClock(CAPTURED_AT))
+    grounded = grounder.run_batch(
+        worker_id="github-grounding",
+        limit=1,
+        lease_until=CAPTURED_AT + timedelta(minutes=1),
+    )
+    assert grounded.completed_pending_authorization == 1
+    assert (
+        ExactGroundingWorker(connection_factory, ledger, clock=FrozenClock(CAPTURED_AT))
+        .run_batch(
+            worker_id="github-grounding-restarted",
+            limit=1,
+            lease_until=CAPTURED_AT + timedelta(minutes=1),
+        )
+        .claimed
+        == 0
+    )
+    after_grounding_consumer = _EvidenceConsumer(replay_delivery)
+    compose_evidence_coordinator_role_process(
+        _environment(RuntimeRole.EVIDENCE_COORDINATOR, database_connections=1),
+        capabilities=capabilities,
+        consumer=after_grounding_consumer,
+        connect=connection_factory,
+        clock=lambda: CAPTURED_AT,
+        cluster_id="github-v3-provider-free",
+        shutdown_requested=lambda: bool(after_grounding_consumer.commits),
+        idle_wait=lambda: None,
+        readiness=lambda: True,
+        close=close_evidence,
+    ).run()
+    assert after_grounding_consumer.commits[0].outcome == "EVIDENCE_STORED_PENDING_GROUNDING"
+    assert evidence_close_count == 3
+    with connection_factory() as connection:
+        assert connection.execute("SELECT count(*) FROM evidence.items").fetchone() == (1,)
+        assert connection.execute("SELECT count(*) FROM evidence.append_receipts").fetchone() == (
+            1,
+        )
+        assert connection.execute(
+            "SELECT current_state, installation_generation FROM ingestion.grounding_readiness_work"
+        ).fetchone() == (
+            "GROUNDING_COMPLETE_PENDING_AUTHORIZATION",
+            source.installation_generation,
+        )
+        assert connection.execute(
+            "SELECT current_decision FROM evidence.route_readiness"
+        ).fetchone() == (None,)
+        assert connection.execute(
+            "SELECT count(*) FROM ingestion.grounding_redrives"
+        ).fetchone() == (int(repair_legacy_policy),)
 
 
 def _real_github_transports(request):  # type: ignore[no-untyped-def]

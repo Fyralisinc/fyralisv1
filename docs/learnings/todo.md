@@ -1,5 +1,22 @@
 # Explicitly deferred work
 
+## 2026-11-14 — All-source pre-Think closure resumed; GitHub policy incident repaired
+
+Active work, not a new deferral. Owner: source-ingestion integration/root. The user authorizes the
+all-source matrix and full pre-Think closure with GitHub as reference, Think off and domain setup
+still deferred. Matrix/report now separate internal gaps from external account prerequisites.
+GitHub's wrong Jira-default policy is repaired with audits; all 45 captured work items have exact
+grounding, but remain pending authorization with zero ready routes. Forty-three retain original
+generation 1, so successor recapture authorization must be proved without changing historical IDs.
+
+Remaining: durable validated recapture witness; current source/employee ACL/lifecycle projection
+and concurrent invalidation; supervised grounding/sole-authorizer composition and durable batch
+eligibility; all-source bootstrap/lifecycle and fresh provider proof; code snapshot/CocoIndex/minimal
+graph/embedding operations; production cloud identity/secret/role/encryption/recovery/release/load
+gates. No models, paid calls or budget increases ran. Do not call these internal gates externally
+blocked or mark the broader TODO complete. The incident repair helper remains until inventory
+finds no affected untouched work; remove that helper at its decision-record gate and retain audits.
+
 ## 2026-11-14 — Human defers domain and Cloudflare activation
 
 The user explicitly says to leave domain/Cloudflare setup until they have it. Named public-ingress

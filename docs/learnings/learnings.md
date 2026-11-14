@@ -1,5 +1,20 @@
 # Engineering learnings
 
+## 2026-11-14 — Shared producer defaults can conceal missing downstream composition
+
+A correct source adapter and a durable canonical receipt did not prove GitHub grounding: the
+shared coordinator silently issued a Jira policy, no source Objects were registered, and current
+authorization heads were absent. Gate the policy at the actual native handoff, derive its default
+from trusted source, and test original-delivery correction/replay through the real deterministic
+consumer. A policy string or a passing canary is not an implemented grounding/authorization path.
+
+Preserving original work generation across successor recapture prevents duplicate canonical work,
+but does not by itself permit current authorization. Require a durable verified recapture witness
+before relaxing an original/current-generation mismatch; preserve the original generation and
+current scope/lifecycle fences. Never fabricate grants to make a grounding qualification green.
+Use bounded real-data passes to locate the next uncomposed boundary, label them separately from
+supervised/live-provider operation, and retain explicit no-ready/no-Think assertions.
+
 ## LRN-20261114-INGRESS-PROOF-LAYERS — A Service and valid config are not a stable public hostname
 
 A stable origin Service removes pod-IP coupling; a named tunnel plus owned DNS removes hostname
