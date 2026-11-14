@@ -1,3 +1,4 @@
+import base64
 import hashlib
 import hmac
 import json
@@ -5,10 +6,25 @@ import uuid
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
+from typing import TypedDict
 
 from pydantic import SecretStr
 
-from fyralis.connectors.runtime import AcquisitionInstallationV1, PostgresAcquisitionState
+from fyralis.connectors.runtime import (
+    AcquisitionInstallationV1,
+    NormalizationOutputKindV1,
+    NormalizationOutputV1,
+    PostgresAcquisitionState,
+    RawBroker,
+    RawCaptureCommandV3,
+    RawCaptureMessageV3,
+    RawCustodyReceiptV3,
+    RawDeliveryV1,
+    RawObjectStore,
+    capture_raw_page_v3,
+)
+from fyralis.foundation import Contract
+from fyralis.ingestion import TrustedGitHubAuthorityV1
 
 from .acquisition import GitHubCollectionV1
 from .errors import GitHubAcquisitionError
@@ -37,6 +53,32 @@ class GitHubWebhookWakeReceiptV1:
     repository_id: int
     resource_ids: tuple[str, ...]
     changed_resource_ids: tuple[str, ...]
+
+
+class GitHubWebhookControlV1(Contract):
+    schema_version: str = "github-webhook-control-v1"
+    capture_id: str
+    delivery_id: str
+    event_name: str
+    repository_id: int
+    payload_digest: str
+    disposition: str = "native_reconciliation_wakeup"
+    canonical_eligible: bool = False
+
+
+@dataclass
+class _GitHubWebhookCustodyPageV1:
+    installation_generation: int
+    raw_response: bytes
+    raw_digest: str
+
+
+class _GitHubWebhookCustodyEnvelopeV1(TypedDict):
+    delivery_id: str
+    event_name: str
+    installation_generation: int
+    payload_digest: str
+    repository_id: int
 
 
 _HYDRATION_EVENTS = frozenset(
@@ -141,6 +183,157 @@ def verify_github_webhook_v1(
         work_item_number=_work_item_number(payload, event_name),
         payload_digest=hashlib.sha256(body).hexdigest(),
     )
+
+
+def custody_github_webhook_v1(
+    authority: GitHubInstallationAuthorityV1,
+    *,
+    headers: Mapping[str, str],
+    body: bytes,
+    secret: SecretStr,
+    captured_at: datetime,
+    objects: RawObjectStore,
+    broker: RawBroker,
+) -> tuple[GitHubVerifiedWebhookV1, RawCustodyReceiptV3]:
+    """Authenticate and custody a control event; REST remains the sole content owner."""
+
+    delivery = verify_github_webhook_v1(authority, headers=headers, body=body, secret=secret)
+    envelope = json.dumps(
+        {
+            "body_base64": base64.b64encode(body).decode("ascii"),
+            "delivery_id": delivery.delivery_id,
+            "event_name": delivery.event_name,
+            "installation_generation": delivery.installation_generation,
+            "payload_digest": delivery.payload_digest,
+            "repository_id": delivery.repository_id,
+            "schema_version": "github-webhook-custody-v1",
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+    page = _GitHubWebhookCustodyPageV1(
+        installation_generation=authority.installation_generation,
+        raw_response=envelope,
+        raw_digest=hashlib.sha256(envelope).hexdigest(),
+    )
+    command = RawCaptureCommandV3(
+        tenant_id=authority.tenant_id,
+        source_instance_id=authority.source_instance_id,
+        connector_installation_id=authority.connector_installation_id,
+        installation_generation=authority.installation_generation,
+        capture_id=hashlib.sha256(
+            (_webhook_authority_digest(authority) + delivery.delivery_id).encode()
+        ).hexdigest()[:32],
+        captured_at=captured_at,
+        ingress_kind="github_webhook_wakeup",
+        resource_kind="github_repository",
+        resource_id=str(delivery.repository_id),
+        stream_name="fyralis.v1.raw.github",
+    )
+    receipt = capture_raw_page_v3(
+        command,
+        page,
+        objects=objects,
+        broker=broker,
+        partition_key=hashlib.sha256(str(delivery.repository_id).encode()).hexdigest(),
+    )
+    return delivery, receipt
+
+
+def normalize_github_webhook_control_v1(
+    message: RawCaptureMessageV3,
+    raw: bytes,
+    delivery: RawDeliveryV1,
+    *,
+    authority: TrustedGitHubAuthorityV1,
+) -> NormalizationOutputV1:
+    if (
+        not authority.installation.active
+        or message.ingress_kind != "github_webhook_wakeup"
+        or message.resource_kind != "github_repository"
+        or message.stream_name != "fyralis.v1.raw.github"
+        or delivery.stream_name != message.stream_name
+        or message.tenant_id != authority.installation.tenant_id
+        or message.source_instance_id != authority.installation.source_instance_id
+        or message.connector_installation_id
+        != authority.installation.connector_installation_id
+        or message.installation_generation
+        != authority.installation.installation_generation
+        or hashlib.sha256(raw).hexdigest() != message.object_content_digest
+    ):
+        raise GitHubAcquisitionError("GitHub webhook custody authority differs")
+    envelope = _webhook_custody_envelope(raw)
+    repository_id = envelope["repository_id"]
+    if (
+        repository_id not in authority.allowed_repository_ids
+        or message.resource_id != str(repository_id)
+        or envelope["installation_generation"] != message.installation_generation
+    ):
+        raise GitHubAcquisitionError("GitHub webhook custody scope differs")
+    control = GitHubWebhookControlV1(
+        capture_id=message.capture_id,
+        delivery_id=envelope["delivery_id"],
+        event_name=envelope["event_name"],
+        repository_id=repository_id,
+        payload_digest=envelope["payload_digest"],
+    )
+    payload = control.model_dump_json().encode()
+    return NormalizationOutputV1(
+        stream_name="fyralis.v1.control.github",
+        kind=NormalizationOutputKindV1.CONTROL,
+        message_key=hashlib.sha256(control.delivery_id.encode()).hexdigest(),
+        payload=payload,
+    )
+
+
+def _webhook_custody_envelope(raw: bytes) -> _GitHubWebhookCustodyEnvelopeV1:
+    value = _closed_object(raw)
+    expected = {
+        "body_base64",
+        "delivery_id",
+        "event_name",
+        "installation_generation",
+        "payload_digest",
+        "repository_id",
+        "schema_version",
+    }
+    if set(value) != expected or value.get("schema_version") != "github-webhook-custody-v1":
+        raise GitHubAcquisitionError("GitHub webhook custody envelope is malformed")
+    body_base64 = value["body_base64"]
+    delivery_id = value["delivery_id"]
+    event_name = value["event_name"]
+    installation_generation = value["installation_generation"]
+    payload_digest = value["payload_digest"]
+    repository_id = value["repository_id"]
+    if type(body_base64) is not str:
+        raise GitHubAcquisitionError("GitHub webhook custody body is malformed")
+    try:
+        body = base64.b64decode(body_base64, validate=True)
+    except (TypeError, ValueError) as error:
+        raise GitHubAcquisitionError("GitHub webhook custody body is malformed") from error
+    if (
+        type(delivery_id) is not str
+        or type(event_name) is not str
+        or type(installation_generation) is not int
+        or type(repository_id) is not int
+        or type(payload_digest) is not str
+        or hashlib.sha256(body).hexdigest() != payload_digest
+    ):
+        raise GitHubAcquisitionError("GitHub webhook custody envelope is malformed")
+    return {
+        "delivery_id": delivery_id,
+        "event_name": event_name,
+        "installation_generation": installation_generation,
+        "payload_digest": payload_digest,
+        "repository_id": repository_id,
+    }
+
+
+def _webhook_authority_digest(authority: GitHubInstallationAuthorityV1) -> str:
+    payload = json.dumps(
+        authority.model_dump(mode="json"), sort_keys=True, separators=(",", ":")
+    ).encode()
+    return hashlib.sha256(payload).hexdigest()
 
 
 def wake_github_webhook_v1(

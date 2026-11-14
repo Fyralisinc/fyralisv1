@@ -1,18 +1,19 @@
 # Explicitly deferred work
 
-## 2026-11-14 — Finish GitHub guided app setup and custody-backed webhook control
+## 2026-11-14 — Finish GitHub guided app setup and successor reconnect
 
 Exact installation disconnect is implemented: Fyralis uses the customer-owned app JWT to delete the
 reviewed installation, fences polling/webhook wakeups, retires the private key and webhook secret,
 and restores cleanup/disconnected state without provider calls after restart.
+Signed webhook controls now enter V3 raw custody before wake and normalize only to an audit control;
+provider delivery IDs make duplicate controls idempotent while REST remains the sole content owner.
 
 Still internal: replace deployment-authored GitHub app/installation/account IDs and pre-mounted
 credentials with an in-product generated registration manifest or exact prefilled registration
 flow; derive provider IDs through the installed App APIs; validate permissions, subscribed events,
-callback and secret; and custody signed webhook control bytes before acknowledging/waking the native
-REST reconciliation owner. Then prove successor-generation reconnect. Live App uninstall, delivery,
-duplicate/restart and target-ingress proof remain external Phase 6/7 evidence after those internal
-gates close.
+callback and secret; then prove successor-generation reconnect. Live App uninstall, delivery,
+duplicate/restart and target-ingress proof remain external Phase 6/7 evidence after that internal
+gate closes.
 
 ## 2026-11-14 — Live-qualify Slack and Notion disconnect and successor reconnect
 

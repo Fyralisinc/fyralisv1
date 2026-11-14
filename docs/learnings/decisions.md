@@ -21242,3 +21242,11 @@ The enabled artifact alone never authorizes webhook wakeup: ingress must require
 lifecycle to remain active/healthy. Reconnect creates a separately reviewed successor generation;
 disconnect removes the account installation but deliberately does not delete the customer-owned app
 registration.
+
+Treat every accepted GitHub webhook as an authenticated scheduling hint, never provider content to
+project directly. Before wake, seal a V3 envelope that preserves the exact body bytes plus only the
+verified delivery ID, event name, generation, repository ID and digest. Normalize that envelope to a
+non-canonical audit control keyed by delivery ID, so duplicates are harmless and the existing
+checkpointed REST owner remains the sole GitHub work/code writer. Reload lifecycle and enabled
+authority after custody before wake; a concurrent fence may leave an inert control in custody but
+cannot authorize native acquisition.

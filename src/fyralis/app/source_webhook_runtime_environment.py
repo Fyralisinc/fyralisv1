@@ -74,6 +74,8 @@ def compose_environment_source_webhook_role_process(
     settings = load_role_settings(RuntimeRole.WEBHOOK_API, environment)
     if not settings.execution_enabled:
         return RoleProcess(settings=settings)
+    host = environment.get("FYRALIS_WEBHOOK_LISTEN_HOST", "0.0.0.0")
+    port = _port(environment.get("FYRALIS_WEBHOOK_LISTEN_PORT", "8788"))
 
     config_path = Path(_required(environment, "FYRALIS_SOURCE_ONBOARDING_CONFIG"))
     runtime = load_source_onboarding_runtime_config_v1(config_path)
@@ -283,6 +285,7 @@ def compose_environment_source_webhook_role_process(
         github_lifecycles = PostgresSourceConnectionStoreV1(
             connect, tenant_id=runtime.tenant_id
         )
+        raw_objects, raw_broker = raw_transports()
 
         handler = GitHubWebhookWakeHandlerV1(
             state=PostgresAcquisitionState(connect),
@@ -297,6 +300,8 @@ def compose_environment_source_webhook_role_process(
                 )
             ),
             credential_reference=github.authority.credential_private_key_reference.secret_id,
+            objects=raw_objects,
+            broker=raw_broker,
             now=now,
         )
         bindings.append(WebhookRouteBindingV1("/webhooks/github", handler))
@@ -525,8 +530,6 @@ def compose_environment_source_webhook_role_process(
         )
 
     application = WebhookIngressV1(tuple(bindings))
-    host = environment.get("FYRALIS_WEBHOOK_LISTEN_HOST", "0.0.0.0")
-    port = _port(environment.get("FYRALIS_WEBHOOK_LISTEN_PORT", "8788"))
     try:
         server = build_webhook_ingress_server_v1(
             application,

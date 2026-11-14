@@ -16,9 +16,11 @@ from fyralis.app.raw_normalizer import RawNormalizerRegistrationV1
 from fyralis.connectors import (
     NormalizationOutputV1,
     RawCaptureMessage,
+    RawCaptureMessageV3,
     RawDeliveryV1,
     normalize_github_resource_page_v3,
 )
+from fyralis.connectors.github import normalize_github_webhook_control_v1
 from fyralis.evidence import SourceDescriptor
 from fyralis.ingestion import (
     AuthorityAssertionV1,
@@ -54,6 +56,15 @@ def github_v3_raw_normalizer_registration(
                 )
             )
         )
+        if (
+            isinstance(message, RawCaptureMessageV3)
+            and message.ingress_kind == "github_webhook_wakeup"
+        ):
+            return (
+                normalize_github_webhook_control_v1(
+                    message, raw_page, delivery, authority=authority
+                ),
+            )
         return normalize_github_resource_page_v3(
             message,
             raw_page,
@@ -64,7 +75,7 @@ def github_v3_raw_normalizer_registration(
 
     return RawNormalizerRegistrationV1(
         source="github",
-        ingress_kinds=frozenset({"github_poll"}),
+        ingress_kinds=frozenset({"github_poll", "github_webhook_wakeup"}),
         normalizer=normalize,
     )
 

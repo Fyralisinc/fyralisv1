@@ -1,5 +1,27 @@
 # Implementation journey
 
+## 2026-11-14 — Custody GitHub webhook controls before reconciliation wake
+
+GitHub webhook ingress now verifies the exact body signature and provider delivery/account/repository
+identities, then seals a deterministic V3 custody envelope before it can wake native acquisition.
+The envelope preserves the exact provider body bytes in Base64 plus only the authenticated delivery
+ID, event name, generation, repository ID and payload digest. Repeated delivery of the same provider
+ID and bytes at the same capture boundary is idempotent.
+
+The production GitHub raw-normalizer registration now owns both `github_poll` content pages and
+`github_webhook_wakeup` controls. Webhook envelopes revalidate current authority, generation,
+repository scope, raw digest and exact embedded body digest, then emit only a
+`github-webhook-control-v1` audit control keyed by provider delivery ID. They cannot emit canonical
+GitHub work or code; checkpointed REST reconciliation remains the sole content writer. Lifecycle
+and enabled-authority checks run again after custody and before wake.
+
+Lifecycle accounting: added no schema, migration, canonical writer or compatibility path; modified
+GitHub webhook custody/normalization, production transport composition, exports and focused tests;
+superseded wake-before-custody ingress; preserved polling, checkpoints, canonical projections and
+historical artifacts. Focused connector/handler/composition tests plus Ruff and strict source type
+checks pass. Guided GitHub App Manifest onboarding, successor reconnect and live/deployed delivery
+remain open.
+
 ## 2026-11-14 — Uninstall exact GitHub App authority on disconnect
 
 GitHub now completes provider-side disconnect through the authenticated-app installation deletion
@@ -20,8 +42,8 @@ Lifecycle accounting: added one connector uninstall operation; modified the GitH
 bridge/runtime/page, production webhook lifecycle composition, exports and focused tests; retired no
 schema, migration, canonical writer or historical evidence; and preserved the customer-owned app
 registration plus existing polling/raw-normalization owners. Fifty-nine focused tests, Ruff and
-strict source type checks pass. Guided app registration/manifest acquisition, raw custody of webhook
-control events, successor reconnect and live/deployed uninstall/recovery remain open.
+strict source type checks pass. Guided app registration/manifest acquisition, successor reconnect
+and live/deployed uninstall/recovery remain open. Webhook raw custody closed in the following slice.
 The same executable retirement-failure audit also tightened Slack/Notion so Kubernetes custody
 errors are converted to the existing redacted, retryable onboarding failure instead of escaping the
 HTTP boundary; no lifecycle or provider behavior changed there.

@@ -41,7 +41,7 @@ def _environment() -> dict[str, str]:
     }
 
 
-def test_composes_exact_github_route_without_provider_or_raw_credentials(
+def test_composes_exact_github_route_with_lifecycle_and_raw_custody(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     target = KubernetesSecretTargetV1(
@@ -78,6 +78,28 @@ def test_composes_exact_github_route_without_provider_or_raw_credentials(
     monkeypatch.setattr(
         "fyralis.app.source_webhook_runtime_environment.GitHubWebhookWakeHandlerV1",
         Handler,
+    )
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment._object_configuration",
+        lambda environment: object(),
+    )
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment._kafka_configuration",
+        lambda environment: object(),
+    )
+
+    class Transport:
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            pass
+
+        def close(self) -> None:
+            pass
+
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment.S3RawObjectStore", Transport
+    )
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment.KafkaConfirmedPublisher", Transport
     )
 
     class Server:
@@ -118,6 +140,8 @@ def test_composes_exact_github_route_without_provider_or_raw_credentials(
     assert observed["handler"]["credential_reference"] == (
         "secret://kubernetes/fyralis/github-private/private-key.pem"
     )
+    assert isinstance(observed["handler"]["objects"], Transport)
+    assert isinstance(observed["handler"]["broker"], Transport)
     process.close()
     assert observed["closed"] is True
 

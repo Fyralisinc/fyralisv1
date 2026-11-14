@@ -73,8 +73,11 @@ from fyralis.connectors.github.types import (
 )
 from fyralis.connectors.github.webhooks import (
     GitHubVerifiedWebhookV1,
+    GitHubWebhookControlV1,
     GitHubWebhookDeliveryGuardV1,
     GitHubWebhookWakeReceiptV1,
+    custody_github_webhook_v1,
+    normalize_github_webhook_control_v1,
     verify_github_webhook_v1,
     wake_github_webhook_v1,
 )
@@ -117,10 +120,12 @@ __all__ = [
     "GitHubRuntimeCredentialV1",
     "GitHubSecretReferenceV1",
     "GitHubVerifiedWebhookV1",
+    "GitHubWebhookControlV1",
     "GitHubWebhookDeliveryGuardV1",
     "GitHubWebhookWakeReceiptV1",
     "GitHubWorkRecordModeV1",
     "GitHubWorkRecordV1",
+    "custody_github_webhook_v1",
     "derive_github_pull_code_context_digest_v1",
     "discover_github_repositories_v1",
     "github_acquisition_installation_v1",
@@ -136,6 +141,7 @@ __all__ = [
     "normalize_github_pull_code_context_responses_v1",
     "normalize_github_resource_page_v1",
     "normalize_github_resource_page_v3",
+    "normalize_github_webhook_control_v1",
     "poll_github_collection_v1",
     "poll_github_initial_history_v1",
     "replay_github_pull_code_context_v1",

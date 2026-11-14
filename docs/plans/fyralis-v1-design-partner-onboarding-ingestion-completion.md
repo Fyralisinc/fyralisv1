@@ -35,8 +35,9 @@ the provider documents no OAuth uninstall API. Both still require successor-gene
 and fresh live/deployed recovery proof before Phase 4 can be called complete.
 GitHub now deletes the exact customer-owned App installation with app-JWT authority before durable
 disconnect, retires both local secrets and fences webhook wakeups through the lifecycle. GitHub is
-still internally open for guided app registration/manifest acquisition and webhook raw custody;
-successor reconnect and live/deployed uninstall recovery remain later qualification gates.
+now custody-first for signed webhook controls and normalizes them only to non-canonical audit
+controls. It is still internally open for guided app registration/manifest acquisition and successor
+reconnect; live/deployed uninstall and delivery recovery remain later qualification gates.
 
 ## Objective
 

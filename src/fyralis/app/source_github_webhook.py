@@ -15,11 +15,11 @@ from fyralis.app.source_connection_lifecycle import (
 from fyralis.app.webhook_ingress import WebhookIngressRequestV1
 from fyralis.connectors.github import (
     GitHubInstallationAuthorityV1,
+    custody_github_webhook_v1,
     github_acquisition_installation_v1,
-    verify_github_webhook_v1,
     wake_github_webhook_v1,
 )
-from fyralis.connectors.runtime import PostgresAcquisitionState
+from fyralis.connectors.runtime import PostgresAcquisitionState, RawBroker, RawObjectStore
 
 
 class GitHubWebhookWakeHandlerV1:
@@ -35,6 +35,8 @@ class GitHubWebhookWakeHandlerV1:
         ],
         resolve_webhook_secret: Callable[[GitHubInstallationAuthorityV1], SecretStr],
         credential_reference: str,
+        objects: RawObjectStore,
+        broker: RawBroker,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         if not credential_reference.startswith("secret://"):
@@ -44,6 +46,8 @@ class GitHubWebhookWakeHandlerV1:
         self._load_lifecycle = load_lifecycle
         self._resolve_webhook_secret = resolve_webhook_secret
         self._credential_reference = credential_reference
+        self._objects = objects
+        self._broker = broker
         self._now = now
 
     def __call__(self, request: WebhookIngressRequestV1) -> None:
@@ -59,11 +63,14 @@ class GitHubWebhookWakeHandlerV1:
         observed_at = self._now()
         if observed_at.tzinfo is None or observed_at.utcoffset() is None:
             raise ValueError("GitHub webhook clock must be timezone-aware")
-        delivery = verify_github_webhook_v1(
+        delivery, _receipt = custody_github_webhook_v1(
             authority,
             headers=request.headers,
             body=request.body,
             secret=self._resolve_webhook_secret(authority),
+            captured_at=observed_at,
+            objects=self._objects,
+            broker=self._broker,
         )
         authority_digest = github_authority_digest_v1(authority)
         installation = github_acquisition_installation_v1(
@@ -72,7 +79,11 @@ class GitHubWebhookWakeHandlerV1:
             credential_reference=self._credential_reference,
         )
         current_lifecycle = self._load_lifecycle(authority)
-        if current_lifecycle is None or current_lifecycle.snapshot != lifecycle.snapshot:
+        if (
+            self._load_authority() != authority
+            or current_lifecycle is None
+            or current_lifecycle.snapshot != lifecycle.snapshot
+        ):
             raise ValueError("GitHub webhook lifecycle changed before wake")
         wake_github_webhook_v1(
             self._state,
