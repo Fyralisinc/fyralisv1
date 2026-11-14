@@ -2,6 +2,11 @@
 
 ## 2026-11-14 — Finish GitHub live-update and recovery qualification
 
+Update: live issue #21 and signed webhook delivery now pass after correcting the shared audit-control
+consumer registration. Two provider-native redeliveries produced completed controls and retained one
+canonical marker revision. The initial quarantined control is preserved as failure evidence. Live
+credential revoke/successor reconnect, broader recovery and grounding/semantic readiness remain open.
+
 Live initial intake now reaches healthy and completes the seven-day backfill checkpoint. Actual
 S3/Kafka receipt readback and normalized Kafka digest checks pass; 41 canonical Evidence items and
 41 append receipts are persisted, with 53 pending-grounding delivery receipts and no quarantine in

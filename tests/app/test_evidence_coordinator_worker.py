@@ -209,6 +209,57 @@ def test_worker_does_not_commit_when_authority_reload_fails() -> None:
     assert consumer.commits == []
 
 
+@pytest.mark.parametrize(
+    "mutation",
+    [{}, {"canonical_eligible": True}, {"payload_digest": "invalid"}, {"repository_id": 0}],
+)
+def test_github_webhook_control_is_audit_only_and_strictly_validated(mutation) -> None:  # type: ignore[no-untyped-def]
+    import json
+
+    from fyralis.connectors.github.webhooks import GitHubWebhookControlV1
+
+    control = GitHubWebhookControlV1(
+        capture_id="a" * 32,
+        delivery_id="delivery-github",
+        event_name="issues",
+        repository_id=501,
+        payload_digest="b" * 64,
+    )
+    payload = control.model_dump()
+    payload.update(mutation)
+    delivery = RawDeliveryV1(
+        stream_name=ingestion_topic_v1("control", "github"),
+        partition=0,
+        offset=7,
+        message=json.dumps(payload).encode(),
+    )
+    consumer = FakeConsumer([delivery])
+    worker = EvidenceCoordinatorWorker(
+        consumer=consumer,
+        registry=StaticEvidenceCapabilityRegistry(
+            (
+                EvidenceCapabilityRegistrationV1(
+                    source="github",
+                    accepted_normalizer_version="github-normalizer-v1",
+                    authority_loader=lambda _: pytest.fail(
+                        "control cannot load Evidence authority"
+                    ),
+                    descriptor_loader=lambda _: pytest.fail(
+                        "control cannot load source descriptor"
+                    ),
+                    coordinator=lambda *_: pytest.fail("control cannot write Evidence"),
+                ),
+            )
+        ),
+        non_evidence_store=cast(PostgresPipelineDeliveryStore, FakeNonEvidenceStore()),
+        cluster_id="github-controls",
+    )
+    outcome = worker.process_one()
+    expected = "QUARANTINED" if mutation else "CONTROL_COMPLETE"
+    assert outcome.outcome == expected
+    assert consumer.commits[0].outcome == expected
+
+
 def test_bounded_source_control_does_not_require_an_evidence_registration() -> None:
     control = AshbyJobControlV1(
         authority_digest="a" * 64,

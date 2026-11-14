@@ -111,6 +111,9 @@ No URL or credential was changed at the provider. Before activation, an unsigned
 returns 503 because enabled authority is absent; this is not proof of live signature validation.
 
 The ingestion pod has the corrected work-budget composition module copied from this checkout;
+it also has the corrected Evidence coordinator and strict GitHub webhook-control module copied
+after live issue #21 exposed the missing consumer schema registration. The coordinator was restarted
+and provider redelivery passed; the original quarantine remains in PostgreSQL.
 the development image predates that one-line fix. Rebuild/load the image before recreating this pod,
 or repeat the explicit module copy. Do not treat the development image as the final release artifact.
 Readiness preflight passed database, S3 and Kafka without any provider request. The live poll budget

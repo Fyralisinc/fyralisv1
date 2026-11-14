@@ -4,6 +4,28 @@ Candidate parent: `1223590d`; branch: `codex/design-partner-ingestion-v1`.
 
 ## Current live delivery result
 
+Live update completed: administrator-created issue #21 carried marker
+`FYRALIS-LIVE-20261114-7C92`. GitHub reports the `issues/opened` delivery GUID
+`72d4c4bc-dffa-11f1-9fd2-0866f969fc80` received HTTP 204. Verified signature custody and REST
+reconciliation ran through the public webhook route. The event's normalized audit control exposed
+a missing consumer schema registration: the canonical coordinator quarantined it as
+`invalid_control_record` even though the producer correctly declared it non-canonical.
+
+The coordinator now strictly validates `GitHubWebhookControlV1` on the GitHub control topic.
+The shared producer contract pins schema/disposition/canonical-ineligible literals, digest/capture
+formats, supported events and positive repository IDs. Focused worker tests prove successful audit
+completion without invoking an Evidence coordinator, plus quarantine for malformed or
+canonical-eligible controls. Source authority and signature gates are unchanged.
+
+After deploying that correction, requested two GitHub-native redeliveries of the same event.
+Both were accepted by the provider (202) and produced `CONTROL_COMPLETE` receipts. The historical
+quarantine remains immutable; it was not deleted or rewritten. Four actual normalized deliveries
+referencing the marker matched their S3 raw lineage and actual Kafka wire digests. Canonical marker
+revision count remained exactly one after duplicate delivery; total Evidence items are 43 and the
+source remains healthy. This proves live update and webhook-to-canonical operation after correction,
+not absence of the earlier failure or lower long-run failure incidence. Grounding is pending.
+See `artifacts/github-live-webhook-20261114.json` for the sanitized receipt.
+
 Live-update preflight: authenticated `GET /app/hook/config` confirms the configured URL matches
 the local public `/webhooks/github` endpoint, content type is JSON and TLS verification is enabled.
 Before the requested test edit, the database baseline is 49 completed poll captures, 104 normalized

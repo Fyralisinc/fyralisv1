@@ -7,8 +7,9 @@ Branch: `codex/design-partner-ingestion-v1`
 
 Current position: Phase 4 is active. All 15 onboarding families have a production-composed setup
 surface. GitHub generation 1 now has live initial S3/Kafka-to-canonical Evidence delivery proof,
-healthy initial backfill and graceful normalizer/coordinator restart. Grounding, new provider edits,
-signed webhook delivery and live revoke/reconnect remain open in its qualification matrix.
+healthy initial backfill and graceful normalizer/coordinator restart. A live test issue and signed
+webhook redelivery now reach duplicate-safe canonical persistence after correcting audit-control
+consumer wiring. Grounding and live revoke/reconnect remain open in its qualification matrix.
 GitHub guided policy mode now connects registration through active restart in provider-free
 runtime proof; its canary now captures and parses a bounded work page in local disabled review
 custody. Successor reconnect and restart/fencing pass connected proof with real PostgreSQL.

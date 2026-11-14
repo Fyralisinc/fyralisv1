@@ -429,6 +429,14 @@ def _validate_control(payload: bytes, *, source: str) -> str:
         if control.source != source:
             raise ValueError("document normalization control source mismatch")
         return schema
+    if source == "github":
+        from fyralis.connectors.github.webhooks import GitHubWebhookControlV1
+
+        try:
+            GitHubWebhookControlV1.model_validate_json(payload, strict=True)
+        except ValidationError as error:
+            raise ValueError("invalid GitHub webhook control") from error
+        return schema
     if source == "discord":
         from fyralis.connectors.discord.normalization import DiscordNativeControlV1
 

@@ -1,5 +1,33 @@
 # Implementation journey
 
+## 2026-11-14 — Qualify issue #21 live webhook and duplicate-safe canonical delivery
+
+The administrator created the requested disposable issue #21. GitHub confirms issues/opened
+delivery HTTP 204, authenticated ingress custodied its exact body, and native REST reconciliation
+ran. The emitted audit control was incorrectly quarantined because the generic Evidence coordinator
+had no GitHub control-schema branch. Inventory traced the accepted control producer, source
+normalizer registration, Kafka topic and coordinator validator; no new content writer was needed.
+
+Added strict shared GitHub audit-control validation to the coordinator and constrained the existing
+producer contract to non-canonical disposition, supported events, digest/capture formats and positive
+repository identity. Executable gates prove control completion without Evidence authority/descriptor/
+coordinator calls and preserve quarantine for malformed/canonical-eligible inputs. Focused coordinator,
+GitHub V3, webhook and acquisition tests pass; two optional real-transport tests were skipped in that
+component run. Ruff and source mypy pass. The live corrected consumer runs in the qualification pod.
+
+Requested two provider-native redeliveries of the same event. Both produced CONTROL_COMPLETE;
+the original invalid-control quarantine is preserved. Four marker deliveries passed exact S3 raw
+lineage and normalized Kafka digest checks; the marker has one canonical revision after duplicates.
+Total Evidence items are 43, the source stays healthy and grounding remains pending. No company
+content or credentials were copied into the qualification record beyond the user-provided test URL
+and marker. Live revocation/successor reconnect and broader crash/grounding gates remain open.
+
+Lifecycle accounting: modified the existing GitHub control contract and shared coordinator schema
+consumer; added focused regression and sanitized receipts; no schemas, migrations, provider scopes,
+canonical writers or historical records were removed. No architectural decision changed: the
+existing audit-only webhook decision now reaches its actual consumer. The local image predates
+the copied correction; rebuild it before pod replacement as documented in the runbook.
+
 ## 2026-11-14 — Verify live GitHub custody, normalization and canonical Evidence delivery
 
 After administrator activation, generation 1 reached healthy with its initial seven-day historical

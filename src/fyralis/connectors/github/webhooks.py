@@ -6,9 +6,9 @@ import uuid
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
-from typing import TypedDict
+from typing import Annotated, Literal, TypedDict
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 
 from fyralis.connectors.runtime import (
     AcquisitionInstallationV1,
@@ -57,14 +57,22 @@ class GitHubWebhookWakeReceiptV1:
 
 
 class GitHubWebhookControlV1(Contract):
-    schema_version: str = "github-webhook-control-v1"
-    capture_id: str
-    delivery_id: str
-    event_name: str
-    repository_id: int
-    payload_digest: str
-    disposition: str = "native_reconciliation_wakeup"
-    canonical_eligible: bool = False
+    schema_version: Literal["github-webhook-control-v1"] = "github-webhook-control-v1"
+    capture_id: Annotated[str, Field(pattern=r"^[a-f0-9]{32}$")]
+    delivery_id: Annotated[str, Field(min_length=1, max_length=200)]
+    event_name: Literal[
+        "issues",
+        "issue_comment",
+        "pull_request",
+        "pull_request_review",
+        "pull_request_review_comment",
+        "push",
+        "repository",
+    ]
+    repository_id: Annotated[int, Field(ge=1)]
+    payload_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+    disposition: Literal["native_reconciliation_wakeup"] = "native_reconciliation_wakeup"
+    canonical_eligible: Literal[False] = False
 
 
 @dataclass
@@ -246,10 +254,8 @@ def normalize_github_webhook_control_v1(
         or delivery.stream_name != message.stream_name
         or message.tenant_id != authority.installation.tenant_id
         or message.source_instance_id != authority.installation.source_instance_id
-        or message.connector_installation_id
-        != authority.installation.connector_installation_id
-        or message.installation_generation
-        != authority.installation.installation_generation
+        or message.connector_installation_id != authority.installation.connector_installation_id
+        or message.installation_generation != authority.installation.installation_generation
         or hashlib.sha256(raw).hexdigest() != message.object_content_digest
     ):
         raise GitHubAcquisitionError("GitHub webhook custody authority differs")
@@ -261,12 +267,15 @@ def normalize_github_webhook_control_v1(
         or envelope["installation_generation"] != message.installation_generation
     ):
         raise GitHubAcquisitionError("GitHub webhook custody scope differs")
-    control = GitHubWebhookControlV1(
-        capture_id=message.capture_id,
-        delivery_id=envelope["delivery_id"],
-        event_name=envelope["event_name"],
-        repository_id=repository_id,
-        payload_digest=envelope["payload_digest"],
+    control = GitHubWebhookControlV1.model_validate(
+        {
+            "capture_id": message.capture_id,
+            "delivery_id": envelope["delivery_id"],
+            "event_name": envelope["event_name"],
+            "repository_id": repository_id,
+            "payload_digest": envelope["payload_digest"],
+        },
+        strict=True,
     )
     payload = control.model_dump_json().encode()
     return NormalizationOutputV1(
@@ -388,9 +397,7 @@ def wake_github_webhook_v1(
             repository_id=delivery.repository_id,
             collection=collection,
             parent_number=(
-                delivery.work_item_number
-                if collection is GitHubCollectionV1.PULL_REVIEWS
-                else None
+                delivery.work_item_number if collection is GitHubCollectionV1.PULL_REVIEWS else None
             ),
         )
         for collection in collections

@@ -1,5 +1,13 @@
 # Engineering learnings
 
+## LRN-20261114-CONTROL-CONSUMER — Source control output must reach the shared audit validator
+
+A source can authenticate, custody and normalize a webhook correctly while its final shared
+coordinator rejects the new control schema. Test the actual producer contract at the shared consumer,
+prove audit completion without any Evidence write, and retain malformed/canonical-eligible rejection
+gates. After a live failure, preserve the old quarantine and prove corrected provider redelivery at
+a new broker offset instead of rewriting the receipt into a success.
+
 ## LRN-20261114-WORK-BUDGET — Repository count is not a content pagination budget
 
 An authority may contain one repository and thousands of work items. Keep resource-discovery
