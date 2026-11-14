@@ -454,6 +454,7 @@ def compose_source_onboarding_runtime_v1(
                 config.github,
                 origin=config.origin,
                 store=store,
+                patch_secret=patch_secret,
             )
             bindings["github"] = github_runtime.binding
             mounted_apps["github"] = github_runtime.mounted_app

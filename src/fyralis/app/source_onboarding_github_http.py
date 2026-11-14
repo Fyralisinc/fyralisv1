@@ -81,6 +81,9 @@ class GitHubSourceOnboardingHttpApp:
         elif path == "/activate":
             self._exact_fields(form, {"csrf_token", "generation"})
             self._bridge.activate(installation_generation=self._generation)
+        elif path == "/disconnect":
+            self._exact_fields(form, {"csrf_token", "generation"})
+            self._bridge.disconnect(installation_generation=self._generation)
         else:
             raise ValueError("unsupported action")
 
@@ -145,7 +148,44 @@ class GitHubSourceOnboardingHttpApp:
                 csrf,
             )
         elif snapshot.state in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}:
-            content = "<h1>GitHub connected</h1><p>Initial native acquisition may now run.</p>"
+            content = (
+                "<h1>GitHub connected</h1><p>Initial native acquisition may now run.</p>"
+                '<p>Fyralis can uninstall this exact GitHub App installation through the '
+                '<a href="https://docs.github.com/en/rest/apps/apps#delete-an-installation-for-'
+                'the-authenticated-app" target="_blank" rel="noopener noreferrer">official '
+                "GitHub API</a>. This revokes its repository access without deleting the "
+                "customer-owned app registration.</p>"
+                + (
+                    self._step(
+                        "Disconnect GitHub",
+                        "Uninstall the reviewed account installation, permanently fence this "
+                        "generation and retire its mounted private key and webhook secret.",
+                        "/disconnect",
+                        "Uninstall and disconnect GitHub",
+                        csrf,
+                    )
+                    if self._bridge.can_disconnect
+                    else ""
+                )
+            )
+        elif snapshot.state is SourceConnectionStateV1.ACTION_REQUIRED:
+            content = self._step(
+                "GitHub cleanup needs attention",
+                "Acquisition and webhook ingress are fenced. Retry the exact installation "
+                "uninstall before local credential retirement.",
+                "/disconnect",
+                "Retry GitHub uninstall",
+                csrf,
+            )
+        elif snapshot.state is SourceConnectionStateV1.DISCONNECTED:
+            content = self._step(
+                "GitHub disconnected",
+                "This generation is permanently stopped. Repeat local credential retirement if "
+                "needed; reconnect requires a separately reviewed successor generation.",
+                "/disconnect",
+                "Retire local credentials again",
+                csrf,
+            )
         else:
             content = "<h1>GitHub needs attention</h1><p>Review it from the Sources hub.</p>"
         return self._document(error + content)

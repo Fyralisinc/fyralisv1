@@ -33,6 +33,10 @@ polling and event ingress and retires the versioned token pair. Notion now expos
 administrator connection-removal step in-product before the same local fence and retirement because
 the provider documents no OAuth uninstall API. Both still require successor-generation reconnect
 and fresh live/deployed recovery proof before Phase 4 can be called complete.
+GitHub now deletes the exact customer-owned App installation with app-JWT authority before durable
+disconnect, retires both local secrets and fences webhook wakeups through the lifecycle. GitHub is
+still internally open for guided app registration/manifest acquisition and webhook raw custody;
+successor reconnect and live/deployed uninstall recovery remain later qualification gates.
 
 ## Objective
 

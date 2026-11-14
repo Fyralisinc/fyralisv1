@@ -20,6 +20,7 @@ from fyralis.connectors.github import (
     GitHubRuntimeCredentialV1,
     discover_github_repositories_v1,
     mint_github_installation_token_v1,
+    uninstall_github_app_v1,
 )
 from fyralis.connectors.github.types import (
     GitHubAccountTypeV1,
@@ -83,8 +84,9 @@ def key_pair() -> tuple[SecretStr, bytes]:
 
 
 class Response:
-    def __init__(self, body: bytes) -> None:
+    def __init__(self, body: bytes, *, status: int = 200) -> None:
         self._body = body
+        self.status = status
 
     def __enter__(self) -> "Response":
         return self
@@ -97,7 +99,7 @@ class Response:
 
 
 class RecordingOpener:
-    def __init__(self, outcomes: list[bytes | Exception]) -> None:
+    def __init__(self, outcomes: list[bytes | tuple[int, bytes] | Exception]) -> None:
         self.outcomes = outcomes
         self.requests: list[Request] = []
 
@@ -107,6 +109,8 @@ class RecordingOpener:
         outcome = self.outcomes.pop(0)
         if isinstance(outcome, Exception):
             raise outcome
+        if isinstance(outcome, tuple):
+            return Response(outcome[1], status=outcome[0])
         return Response(outcome)
 
 
@@ -206,6 +210,27 @@ def test_mints_generation_bound_selected_repository_token(
         "iat": int((NOW - timedelta(seconds=60)).timestamp()),
         "iss": "2001",
     }
+
+
+def test_uninstalls_exact_installation_with_app_jwt(
+    key_pair: tuple[SecretStr, bytes],
+) -> None:
+    private_key, _ = key_pair
+    opener = RecordingOpener([(202, b"")])
+
+    uninstall_github_app_v1(
+        configuration(),
+        GitHubAppPrivateKeyV1(private_key=private_key),
+        current_authority=authority,
+        clock=FrozenClock(NOW),
+        opener=opener,
+    )
+
+    request = opener.requests[0]
+    assert request.full_url == "https://api.github.com/app/installations/3001"
+    assert request.get_method() == "DELETE"
+    assert request.data is None
+    assert request.headers["Authorization"].startswith("Bearer ")
 
 
 def test_cloud_configuration_uses_exact_origin_and_existing_discovery_client() -> None:

@@ -23,6 +23,8 @@ VerifyGitHubInstallation = Callable[[GitHubInstallationAuthorityV1], GitHubDisco
 RunGitHubCanary = Callable[[GitHubInstallationAuthorityV1, int], int]
 PersistGitHubAuthority = Callable[[GitHubInstallationAuthorityV1], None]
 LoadGitHubAuthority = Callable[[bool], GitHubInstallationAuthorityV1]
+UninstallGitHubInstallation = Callable[[GitHubInstallationAuthorityV1], None]
+RetireGitHubCredentials = Callable[[], None]
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,6 +45,8 @@ class GitHubSourceOnboardingBridgeV1:
         run_bounded_canary: RunGitHubCanary,
         persist_authority: PersistGitHubAuthority,
         load_authority: LoadGitHubAuthority | None = None,
+        uninstall_installation: UninstallGitHubInstallation | None = None,
+        retire_credentials: RetireGitHubCredentials | None = None,
     ) -> None:
         snapshot = lifecycle.snapshot
         if (
@@ -57,6 +61,8 @@ class GitHubSourceOnboardingBridgeV1:
         self._run_bounded_canary = run_bounded_canary
         self._persist_authority = persist_authority
         self._load_authority = load_authority
+        self._uninstall_installation = uninstall_installation
+        self._retire_credentials = retire_credentials
         self._inventory: GitHubOnboardingInventoryV1 | None = None
         self._disabled: GitHubInstallationAuthorityV1 | None = None
         self._restore()
@@ -140,6 +146,45 @@ class GitHubSourceOnboardingBridgeV1:
         self.lifecycle.activate(installation_generation=installation_generation)
         return enabled
 
+    @property
+    def can_disconnect(self) -> bool:
+        return self._uninstall_installation is not None and self._retire_credentials is not None
+
+    def disconnect(self, *, installation_generation: int) -> None:
+        self._check_generation(installation_generation)
+        snapshot = self.lifecycle.snapshot
+        if snapshot.state is SourceConnectionStateV1.DISCONNECTED:
+            self._retire()
+            return
+        if snapshot.state not in {
+            SourceConnectionStateV1.ACTIVE,
+            SourceConnectionStateV1.HEALTHY,
+            SourceConnectionStateV1.PAUSED,
+            SourceConnectionStateV1.ACTION_REQUIRED,
+        }:
+            raise TrialOnboardingError("GitHub installation is not disconnectable")
+        uninstall = self._uninstall_installation
+        if uninstall is None:
+            raise TrialOnboardingError("GitHub installation uninstall is unavailable")
+        active = self._exact_active()
+        try:
+            uninstall(active)
+        except Exception:
+            if snapshot.state is not SourceConnectionStateV1.ACTION_REQUIRED:
+                self.lifecycle.require_action(installation_generation=installation_generation)
+            raise
+        self.lifecycle.disconnect(installation_generation=installation_generation)
+        self._retire()
+
+    def _retire(self) -> None:
+        retire = self._retire_credentials
+        if retire is None:
+            raise TrialOnboardingError("GitHub credential retirement is unavailable")
+        try:
+            retire()
+        except Exception as error:
+            raise TrialOnboardingError("GitHub credential retirement failed safely") from error
+
     def _verify(self) -> GitHubOnboardingInventoryV1:
         result = self._verify_installation(self._template)
         expected = self._template.allowed_repository_ids
@@ -167,6 +212,11 @@ class GitHubSourceOnboardingBridgeV1:
         state = self.lifecycle.snapshot.state
         if state in {SourceConnectionStateV1.SETUP, SourceConnectionStateV1.AUTHORIZATION_READY}:
             return
+        if state in {
+            SourceConnectionStateV1.ACTION_REQUIRED,
+            SourceConnectionStateV1.DISCONNECTED,
+        }:
+            return
         inventory = self._verify()
         if self.lifecycle.snapshot.authority_reference != inventory.authority_reference:
             raise TrialOnboardingError("GitHub App installation authority changed")
@@ -178,6 +228,13 @@ class GitHubSourceOnboardingBridgeV1:
             active = self._load(enabled=True)
             if active != self._disabled.model_copy(update={"enabled": True}):
                 raise TrialOnboardingError("GitHub active authority differs from reviewed scope")
+
+    def _exact_active(self) -> GitHubInstallationAuthorityV1:
+        disabled = self._exact_disabled()
+        active = self._load(enabled=True)
+        if active != disabled.model_copy(update={"enabled": True}):
+            raise TrialOnboardingError("GitHub active authority differs from reviewed scope")
+        return active
 
     def _load(self, *, enabled: bool) -> GitHubInstallationAuthorityV1:
         if self._load_authority is None:
@@ -220,6 +277,8 @@ __all__ = [
     "GitHubSourceOnboardingBridgeV1",
     "LoadGitHubAuthority",
     "PersistGitHubAuthority",
+    "RetireGitHubCredentials",
     "RunGitHubCanary",
+    "UninstallGitHubInstallation",
     "VerifyGitHubInstallation",
 ]

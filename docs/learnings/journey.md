@@ -1,5 +1,31 @@
 # Implementation journey
 
+## 2026-11-14 — Uninstall exact GitHub App authority on disconnect
+
+GitHub now completes provider-side disconnect through the authenticated-app installation deletion
+endpoint. The runtime resolves the mounted customer-owned App private key, creates a short-lived app
+JWT, revalidates the exact enabled authority and deletes only the reviewed provider installation ID.
+GitHub's accepted response permanently fences the generation; a 404 is restart-safe absence, while
+authorization, transport or provider failure moves the lifecycle to action-required before any
+local secret is destroyed.
+
+After the durable fence, Fyralis overwrites the private-key and webhook-secret mounts with distinct
+unusable values. Partial retirement can be repeated without a second provider uninstall, and a
+restart restores disconnected/action-required state without attempting provider discovery through
+retired credentials. The connected page links GitHub's official uninstall endpoint and distinguishes
+removing the installation from deleting the customer-owned app registration. Production webhook
+wakeups now require the exact lifecycle to remain active/healthy before and around the wake.
+
+Lifecycle accounting: added one connector uninstall operation; modified the GitHub onboarding
+bridge/runtime/page, production webhook lifecycle composition, exports and focused tests; retired no
+schema, migration, canonical writer or historical evidence; and preserved the customer-owned app
+registration plus existing polling/raw-normalization owners. Fifty-nine focused tests, Ruff and
+strict source type checks pass. Guided app registration/manifest acquisition, raw custody of webhook
+control events, successor reconnect and live/deployed uninstall/recovery remain open.
+The same executable retirement-failure audit also tightened Slack/Notion so Kubernetes custody
+errors are converted to the existing redacted, retryable onboarding failure instead of escaping the
+HTTP boundary; no lifecycle or provider behavior changed there.
+
 ## 2026-11-14 — Complete Slack and Notion disconnect boundaries
 
 Slack now removes the complete customer-owned workspace installation through the documented

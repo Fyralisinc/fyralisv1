@@ -143,6 +143,7 @@ from fyralis.connectors.github import (
     mint_github_installation_token_v1,
     normalize_github_resource_page_v3,
     replay_github_pull_code_context_v1,
+    uninstall_github_app_v1,
 )
 from fyralis.connectors.github.mcp_code import GitHubMcpCodeSourceReceiptV1
 from fyralis.connectors.gmail import (
@@ -1337,6 +1338,7 @@ __all__ = [
     "trusted_grafana_authority_v1",
     "trusted_hibob_authority_v1",
     "trusted_miro_authority_v1",
+    "uninstall_github_app_v1",
     "validate_bounded_native_control_v1",
     "validate_fireflies_api_url",
     "validate_gmail_api_url",

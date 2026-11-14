@@ -12,6 +12,7 @@ from fyralis.app.source_onboarding_github import GitHubSourceOnboardingBridgeV1
 from fyralis.app.source_onboarding_github_http import GitHubSourceOnboardingHttpApp
 from fyralis.app.source_onboarding_signal import SignalSourceOnboardingBridgeV1
 from fyralis.app.source_onboarding_signal_http import SignalSourceOnboardingHttpApp
+from fyralis.connectors.github import GitHubInstallationAuthorityV1
 from tests.app.test_source_onboarding_github_discord_signal import (
     _discord_authority,
     _discord_identity,
@@ -41,6 +42,8 @@ def _post(app, path: str, values: Mapping[str, object] | None = None) -> int:
 
 def test_github_mounted_forms_reach_separate_reviewed_activation() -> None:
     stored = {}
+    uninstalled: list[GitHubInstallationAuthorityV1] = []
+    retired: list[bool] = []
     bridge = GitHubSourceOnboardingBridgeV1(
         lifecycle=_lifecycle("github-atlas"),
         authority_template=_github_authority(),
@@ -48,6 +51,8 @@ def test_github_mounted_forms_reach_separate_reviewed_activation() -> None:
         run_bounded_canary=lambda authority, limit: 1,
         persist_authority=lambda value: stored.__setitem__(value.enabled, value),
         load_authority=stored.__getitem__,
+        uninstall_installation=uninstalled.append,
+        retire_credentials=lambda: retired.append(True),
     )
     app = GitHubSourceOnboardingHttpApp(bridge, installation_generation=4, origin=ORIGIN)
     assert _post(app, "/connect") == 303
@@ -58,6 +63,11 @@ def test_github_mounted_forms_reach_separate_reviewed_activation() -> None:
     assert _post(app, "/ready") == 303
     assert _post(app, "/activate") == 303
     assert stored[True].allowed_repository_ids == (101,)
+    connected = app.handle("GET", "/", {}, b"", csrf_token="csrf-token")
+    assert b"official GitHub API" in connected.body
+    assert _post(app, "/disconnect") == 303
+    assert uninstalled == [stored[True]]
+    assert retired == [True]
 
 
 def test_discord_mounted_forms_reach_separate_reviewed_activation() -> None:

@@ -283,3 +283,84 @@ def mint_github_installation_token_v1(
     if current_authority() != authority:
         raise GitHubAcquisitionConflict("GitHub installation authority changed during token mint")
     return _parse_token_response(raw, authority, now)
+
+
+def uninstall_github_app_v1(
+    configuration: GitHubAppTokenExchangeConfigV1,
+    private_key: GitHubAppPrivateKeyV1,
+    *,
+    current_authority: Callable[[], GitHubInstallationAuthorityV1],
+    clock: Clock | None = None,
+    opener: OpenerDirector | Any | None = None,
+    sleep: Callable[[float], None] = time.sleep,
+) -> None:
+    """Uninstall the exact reviewed GitHub App installation with app JWT authority."""
+
+    authority = configuration.authority
+    if not authority.enabled or current_authority() != authority:
+        raise GitHubAcquisitionConflict("GitHub installation authority changed before uninstall")
+    now = (clock or SystemClock()).now().astimezone(UTC)
+    encoded_jwt = _app_jwt(authority, private_key, now)
+    request = Request(
+        (
+            f"{authority.github_cloud_api_base_url}/app/installations/"
+            f"{authority.provider_installation_id}"
+        ),
+        method="DELETE",
+        headers={
+            "Accept": "application/vnd.github+json",
+            "Authorization": f"Bearer {encoded_jwt}",
+            "X-GitHub-Api-Version": authority.github_api_version,
+        },
+    )
+    limits = configuration.http_limits
+    active_opener = opener or build_opener(ProxyHandler({}), _NoRedirects())
+    for attempt in range(1, limits.max_attempts + 1):
+        if current_authority() != authority:
+            raise GitHubAcquisitionConflict(
+                "GitHub installation authority changed during uninstall"
+            )
+        try:
+            with active_opener.open(
+                request, timeout=limits.request_timeout_seconds
+            ) as response:
+                status = getattr(response, "status", None)
+                _read_response(response, limits.max_response_bytes)
+                if status not in {202, 204}:
+                    raise GitHubAcquisitionError("GitHub App uninstall returned an invalid status")
+                return
+        except HTTPError as error:
+            if error.code == 404:
+                return
+            retry_after = error.headers.get("Retry-After")
+            rate_limited = error.code == 429 or (
+                error.code == 403
+                and (retry_after is not None or error.headers.get("X-RateLimit-Remaining") == "0")
+            )
+            if rate_limited:
+                if (
+                    retry_after is None
+                    or not retry_after.isascii()
+                    or not retry_after.isdigit()
+                    or int(retry_after) > limits.max_retry_after_seconds
+                ):
+                    raise GitHubAcquisitionError(
+                        "GitHub uninstall rate limit cannot be retried within the configured bound"
+                    ) from error
+                delay = float(int(retry_after))
+            elif error.code in {401, 403}:
+                raise GitHubAcquisitionError(
+                    "GitHub App uninstall authority was rejected"
+                ) from error
+            elif 500 <= error.code <= 599:
+                delay = float(min(2 ** (attempt - 1), limits.max_retry_after_seconds))
+            else:
+                raise GitHubAcquisitionError(
+                    f"GitHub App uninstall failed (HTTP {error.code})"
+                ) from error
+        except (TimeoutError, URLError):
+            delay = float(min(2 ** (attempt - 1), limits.max_retry_after_seconds))
+        if attempt == limits.max_attempts:
+            raise GitHubAcquisitionError("GitHub App uninstall retry limit exhausted")
+        sleep(delay)
+    raise AssertionError("unreachable")

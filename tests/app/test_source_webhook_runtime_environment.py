@@ -62,7 +62,9 @@ def test_composes_exact_github_route_without_provider_or_raw_credentials(
     )
     monkeypatch.setattr(
         "fyralis.app.source_webhook_runtime_environment.load_source_onboarding_runtime_config_v1",
-        lambda path: SimpleNamespace(github=github, machine_sources=()),
+        lambda path: SimpleNamespace(
+            github=github, machine_sources=(), tenant_id="tenant-atlas"
+        ),
     )
     observed: dict[str, Any] = {}
 
@@ -138,7 +140,9 @@ def test_rejects_invalid_listen_port_before_binding(
     )
     monkeypatch.setattr(
         "fyralis.app.source_webhook_runtime_environment.load_source_onboarding_runtime_config_v1",
-        lambda path: SimpleNamespace(github=github, machine_sources=()),
+        lambda path: SimpleNamespace(
+            github=github, machine_sources=(), tenant_id="tenant-atlas"
+        ),
     )
     environment = _environment()
     environment["FYRALIS_WEBHOOK_LISTEN_PORT"] = port

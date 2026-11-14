@@ -24,6 +24,7 @@ from fyralis.connectors.github.auth import (
     GitHubAppTokenExchangeConfigV1,
     GitHubInstallationTokenV1,
     mint_github_installation_token_v1,
+    uninstall_github_app_v1,
 )
 from fyralis.connectors.github.errors import (
     GitHubAccessOrExistenceUnknown,
@@ -140,6 +141,7 @@ __all__ = [
     "replay_github_pull_code_context_v1",
     "seal_github_poll_outcomes_v1",
     "seal_github_pull_code_context_v1",
+    "uninstall_github_app_v1",
     "verify_github_webhook_v1",
     "wake_github_webhook_v1",
 ]

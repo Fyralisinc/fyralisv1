@@ -378,7 +378,7 @@ class SlackNotionSourceOnboardingBridgeV1:
 
     @property
     def can_disconnect(self) -> bool:
-        return self._disconnect_installation is not None
+        return self._disconnect_installation is not None and self._retire_credential is not None
 
     def disconnect(
         self,
@@ -391,9 +391,7 @@ class SlackNotionSourceOnboardingBridgeV1:
         lifecycle = self.lifecycle(provider)
         snapshot = lifecycle.snapshot
         if snapshot.state is SourceConnectionStateV1.DISCONNECTED:
-            if self._retire_credential is None:
-                raise TrialOnboardingError("source credential retirement is unavailable")
-            self._retire_credential(provider)
+            self._retire(provider)
             return
         if snapshot.state not in {
             SourceConnectionStateV1.ACTIVE,
@@ -412,8 +410,16 @@ class SlackNotionSourceOnboardingBridgeV1:
                 lifecycle.require_action(installation_generation=installation_generation)
             raise
         lifecycle.disconnect(installation_generation=installation_generation)
-        if self._retire_credential is not None:
-            self._retire_credential(provider)
+        self._retire(provider)
+
+    def _retire(self, provider: TrialOAuthProvider) -> None:
+        retire = self._retire_credential
+        if retire is None:
+            raise TrialOnboardingError("source credential retirement is unavailable")
+        try:
+            retire(provider)
+        except Exception as error:
+            raise TrialOnboardingError("source credential retirement failed safely") from error
 
     def _selected_configuration(self, provider: TrialOAuthProvider) -> Path:
         try:

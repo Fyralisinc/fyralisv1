@@ -280,9 +280,17 @@ def compose_environment_source_webhook_role_process(
                 raise ValueError("GitHub webhook authority is unavailable")
             return authority
 
+        github_lifecycles = PostgresSourceConnectionStoreV1(
+            connect, tenant_id=runtime.tenant_id
+        )
+
         handler = GitHubWebhookWakeHandlerV1(
             state=PostgresAcquisitionState(connect),
             load_authority=load_authority,
+            load_lifecycle=lambda value: github_lifecycles.load(
+                connector_installation_id=value.connector_installation_id,
+                installation_generation=value.installation_generation,
+            ),
             resolve_webhook_secret=lambda authority: resolver.resolve(
                 SourceSecretReferenceV1(
                     secret_id=authority.webhook_secret_reference.secret_id

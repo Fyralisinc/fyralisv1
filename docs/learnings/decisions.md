@@ -21223,3 +21223,22 @@ local fence and retire the versioned token pair. In both sources, reconnect requ
 reviewed successor generation; never reactivate the disconnected generation. Slack webhook ingress
 must consult the exact durable lifecycle before custody and reload it after custody so the protected
 enabled artifact alone cannot authorize post-disconnect delivery.
+
+## DEC-20261114-GITHUB-APP-DISCONNECT — Delete the exact installation before retiring App secrets
+
+- Status: accepted; provider-free uninstall, retirement, restart and ingress-fencing proof passes
+
+Keep the GitHub App registration customer-owned under the BYOC deployment, but let Fyralis remove
+the exact reviewed installation through `DELETE /app/installations/{installation_id}` authenticated
+with a short-lived app JWT. Revalidate the enabled authority and provider installation ID before the
+request. Treat provider 404 as restart-safe absence; any other provider/authorization/transport
+failure moves the generation to action-required and preserves the private key for exact retry.
+
+After provider success, commit the permanent disconnected lifecycle before overwriting the mounted
+private key and webhook secret with distinct unusable values. Credential retirement is independently
+retryable and must not repeat provider uninstall. Restart of action-required or disconnected state
+uses durable authority rather than provider discovery through an expired or retired credential.
+The enabled artifact alone never authorizes webhook wakeup: ingress must require the exact durable
+lifecycle to remain active/healthy. Reconnect creates a separately reviewed successor generation;
+disconnect removes the account installation but deliberately does not delete the customer-owned app
+registration.

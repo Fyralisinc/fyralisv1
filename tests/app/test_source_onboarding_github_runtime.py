@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -69,8 +70,9 @@ class _Store:
 
 
 class _Response:
-    def __init__(self, body: bytes) -> None:
+    def __init__(self, body: bytes, *, status: int = 200) -> None:
         self._body = body
+        self.status = status
 
     def __enter__(self) -> _Response:
         return self
@@ -83,14 +85,17 @@ class _Response:
 
 
 class _Opener:
-    def __init__(self, outcomes: list[bytes]) -> None:
+    def __init__(self, outcomes: list[bytes | tuple[int, bytes]]) -> None:
         self.outcomes = outcomes
         self.requests: list[Request] = []
 
     def open(self, request: Request, *, timeout: float) -> _Response:
         del timeout
         self.requests.append(request)
-        return _Response(self.outcomes.pop(0))
+        outcome = self.outcomes.pop(0)
+        if isinstance(outcome, tuple):
+            return _Response(outcome[1], status=outcome[0])
+        return _Response(outcome)
 
 
 def _pem() -> bytes:
@@ -225,6 +230,18 @@ def test_runtime_uses_mounted_secrets_native_reads_and_restarts_exactly(
         ]
     )
     store = _Store()
+    patches: list[str] = []
+
+    def patch_secret(*, target, merge_patch):  # type: ignore[no-untyped-def]
+        patches.append(target.secret_key)
+        raw = base64.b64decode(json.loads(merge_patch)["data"][target.secret_key])
+        root = (
+            config.private_key_mount_root
+            if target == config.private_key_target()
+            else config.webhook_mount_root
+        )
+        (root / target.secret_key).write_bytes(raw)
+
     runtime = compose_github_source_onboarding_runtime_v1(
         config,
         origin=ORIGIN,
@@ -232,6 +249,7 @@ def test_runtime_uses_mounted_secrets_native_reads_and_restarts_exactly(
         opener=opener,
         clock=FrozenClock(NOW),
         sleep=lambda _delay: None,
+        patch_secret=patch_secret,
     )
 
     _post(runtime.mounted_app, "/connect")
@@ -261,6 +279,7 @@ def test_runtime_uses_mounted_secrets_native_reads_and_restarts_exactly(
         opener=opener,
         clock=FrozenClock(NOW),
         sleep=lambda _delay: None,
+        patch_secret=patch_secret,
     )
     assert restarted.binding.lifecycle.snapshot.state is SourceConnectionStateV1.ACTIVE
     assert opener.outcomes == []
@@ -282,6 +301,25 @@ def test_runtime_uses_mounted_secrets_native_reads_and_restarts_exactly(
         receipt.model_dump_json() for receipt in store.receipts
     )
     assert "ghs_runtime_secret" not in durable_text
+
+    opener.outcomes.append((202, b""))
+    _post(restarted.mounted_app, "/disconnect")
+    assert restarted.binding.lifecycle.snapshot.state is SourceConnectionStateV1.DISCONNECTED
+    assert opener.requests[-1].get_method() == "DELETE"
+    assert patches == ["private-key.pem", "webhook-secret"]
+    assert (config.private_key_mount_root / "private-key.pem").read_text().startswith("revoked-")
+    assert (config.webhook_mount_root / "webhook-secret").read_text().startswith("revoked-")
+    disconnected = compose_github_source_onboarding_runtime_v1(
+        config,
+        origin=ORIGIN,
+        store=store,  # type: ignore[arg-type]
+        opener=opener,
+        clock=FrozenClock(NOW),
+        sleep=lambda _delay: None,
+        patch_secret=patch_secret,
+    )
+    assert disconnected.binding.lifecycle.snapshot.state is SourceConnectionStateV1.DISCONNECTED
+    assert opener.outcomes == []
 
 
 def test_runtime_config_rejects_secret_reference_or_provider_bound_mismatch(

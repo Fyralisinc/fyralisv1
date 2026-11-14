@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import secrets
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -9,7 +10,7 @@ from pathlib import Path
 from typing import Any, Self
 from urllib.request import OpenerDirector
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 
 from fyralis.app.source_connection_lifecycle import (
     SourceConnectionLifecycleV1,
@@ -20,7 +21,10 @@ from fyralis.app.source_connection_postgres import PostgresSourceConnectionStore
 from fyralis.app.source_onboarding import TrialOnboardingError, write_private_contract
 from fyralis.app.source_onboarding_admin import SourceOnboardingBinding
 from fyralis.app.source_onboarding_credential_custody import (
+    InClusterKubernetesSecretPatchV1,
+    KubernetesSecretPatch,
     KubernetesSecretTargetV1,
+    KubernetesSourceCredentialStoreV1,
     MountedKubernetesSourceCredentialResolverV1,
 )
 from fyralis.app.source_onboarding_github import GitHubSourceOnboardingBridgeV1
@@ -34,6 +38,7 @@ from fyralis.connectors import (
     SourceHttpLimitsV1,
     discover_github_repositories_v1,
     mint_github_installation_token_v1,
+    uninstall_github_app_v1,
 )
 from fyralis.foundation import Clock, Contract
 
@@ -134,6 +139,7 @@ def compose_github_source_onboarding_runtime_v1(
     opener: OpenerDirector | Any | None = None,
     clock: Clock | None = None,
     sleep: Callable[[float], None] = time.sleep,
+    patch_secret: KubernetesSecretPatch | None = None,
 ) -> GitHubSourceOnboardingRuntimeV1:
     """Bind mounted App secrets and native GitHub reads to one durable lifecycle."""
     if not config.private_key_mount_root.is_dir() or not config.webhook_mount_root.is_dir():
@@ -146,6 +152,13 @@ def compose_github_source_onboarding_runtime_v1(
             "github_private_key": config.private_key_mount_root,
             "github_webhook": config.webhook_mount_root,
         },
+    )
+    credential_store = KubernetesSourceCredentialStoreV1(
+        targets={
+            "github_private_key": private_target,
+            "github_webhook": webhook_target,
+        },
+        patch_secret=patch_secret or InClusterKubernetesSecretPatchV1(),
     )
     lifecycle = store.load(
         connector_installation_id=config.authority.connector_installation_id,
@@ -227,6 +240,35 @@ def compose_github_source_onboarding_runtime_v1(
         except Exception as error:
             raise TrialOnboardingError("GitHub App verification failed safely") from error
 
+    def uninstall(authority: GitHubInstallationAuthorityV1) -> None:
+        try:
+            private_key = resolver.resolve(
+                SourceSecretReferenceV1(
+                    secret_id=authority.credential_private_key_reference.secret_id
+                )
+            )
+            uninstall_github_app_v1(
+                GitHubAppTokenExchangeConfigV1(
+                    authority=authority, http_limits=config.http_limits
+                ),
+                GitHubAppPrivateKeyV1(private_key=private_key),
+                current_authority=lambda: load_authority(True),
+                clock=clock,
+                opener=opener,
+                sleep=sleep,
+            )
+        except Exception as error:
+            raise TrialOnboardingError("GitHub App uninstall failed safely") from error
+
+    def retire_credentials() -> None:
+        for source_key in ("github_private_key", "github_webhook"):
+            credential_store.put(
+                source_key=source_key,
+                connector_installation_id=config.authority.connector_installation_id,
+                installation_generation=config.authority.installation_generation,
+                credential=SecretStr("revoked-" + secrets.token_urlsafe(48)),
+            )
+
     bridge = GitHubSourceOnboardingBridgeV1(
         lifecycle=lifecycle,
         authority_template=config.authority,
@@ -236,6 +278,8 @@ def compose_github_source_onboarding_runtime_v1(
         ),
         persist_authority=persist_authority,
         load_authority=load_authority,
+        uninstall_installation=uninstall,
+        retire_credentials=retire_credentials,
     )
     return GitHubSourceOnboardingRuntimeV1(
         binding=SourceOnboardingBinding(lifecycle, _MountedGitHubActions()),
