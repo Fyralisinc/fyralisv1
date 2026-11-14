@@ -18,8 +18,9 @@ scope drift rejection and production-role composition. Fyralis now inventories a
 selected-context Webhooks V2 subscriptions paused during review, activates them after approval,
 verifies the separately stored passcode and provider webhook ID, custodies before waking the same
 bounded REST roots, and emits only a passcode-free audit control. Figma remains on this TODO for
-subscription pause/delete during disconnect, credential revocation/rotation and successor reconnect,
-plus real Organization/Enterprise plan-token and deployed-transport qualification.
+credential replacement when the old token is revoked before provider cleanup, successor-generation
+reconnect, plus real Organization/Enterprise plan-token and deployed-transport qualification. Exact
+subscription deletion, lifecycle fencing and restart-safe partial cleanup are implemented.
 
 Ashby's bounded jobs reconciliation is now internally composed as well. Its production owner binds
 the exact active organization, `jobs:read` scope and credential reference; persists opaque cursor/
@@ -71,7 +72,7 @@ supported signed wakeup path; compose the trusted raw normalizer and canonical r
 restart, duplicate delivery, expired/revoked credential fencing and artifact drift. AWS must assume
 only the reviewed cross-account role without bootstrap-key persistence. Figma's webhook path is now
 a custody-backed wakeup over the proved polling/reconciliation owner; its remaining internal gate is
-disconnect/revocation teardown and successor reconnect. HiBob must retain the metadata-
+revoked-token cleanup authority and successor reconnect. HiBob must retain the metadata-
 first selected-employee boundary while closing company inventory and employee lifecycle semantics.
 Ashby's remaining webhook path must treat signed bodies as wakeups and
 reconcile jobs through the proved API owner. Only after this internal gate closes may missing

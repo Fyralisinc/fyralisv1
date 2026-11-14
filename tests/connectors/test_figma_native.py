@@ -828,3 +828,42 @@ def test_webhook_client_reuses_exact_prepared_subscription_after_restart() -> No
 
     assert tuple(item.webhook_id for item in subscriptions) == ("22",)
     assert cast(Mock, native._opener).open.call_count == 1
+
+
+def test_webhook_client_restart_safely_deletes_exact_bound_subscriptions() -> None:
+    deleted = {
+        "id": 23,
+        "event_type": "FILE_UPDATE",
+        "context": "FILE",
+        "context_id": "Second",
+        "endpoint": "https://fyralis.example/webhooks/figma",
+        "status": "ACTIVE",
+        "description": "Fyralis figma-installation generation 1",
+    }
+    native = FigmaWebhookClientV1(SecretStr("token"))
+    native._opener = Mock()
+    native._opener.open.side_effect = (
+        HTTPError(
+            "https://api.figma.com/v2/webhooks/22",
+            404,
+            "missing",
+            Message(),
+            io.BytesIO(b"private-body"),
+        ),
+        response(json.dumps(deleted).encode()),
+    )
+    bound = authority(
+        enabled=True,
+        file_keys=("Selected", "Second"),
+        webhook_ids=("22", "23"),
+        webhook_passcode_reference="secret://figma/webhook",
+    )
+
+    native.delete(bound, endpoint="https://fyralis.example/webhooks/figma")
+
+    requests = [item.args[0] for item in cast(Mock, native._opener).open.call_args_list]
+    assert [item.method for item in requests] == ["DELETE", "DELETE"]
+    assert [item.full_url for item in requests] == [
+        "https://api.figma.com/v2/webhooks/22",
+        "https://api.figma.com/v2/webhooks/23",
+    ]

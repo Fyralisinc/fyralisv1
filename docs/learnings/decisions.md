@@ -21127,7 +21127,7 @@ administrator's region choices.
 
 ## DEC-20261114-FIGMA-WEBHOOK-WAKEUP — Own selected Webhooks V2 without a second content writer
 
-- Status: accepted; provider-free onboarding/ingress/normalizer proof passes
+- Status: accepted; provider-free onboarding/ingress/normalizer/disconnect proof passes
 
 Use the customer deployment's read-only plan access token to create generation-labelled Webhooks V2
 subscriptions for only the explicitly selected file and folder contexts. Fyralis, not the customer,
@@ -21142,4 +21142,5 @@ constant-time comparison before custody, require the registered webhook ID, and 
 custody exact bytes before waking the already selected REST roots, normalize only a passcode-free
 audit control, and keep checkpointed REST reads as the sole canonical content owner. Provider retry
 handles the narrow activation interval before the enabled artifact is durable. Disconnect teardown
-must pause/delete the exact stored IDs before this lifecycle is called complete.
+deletes the exact stored IDs before marking the lifecycle disconnected. A provider failure moves the
+generation to action-required so both polling and ingress are fenced while exact cleanup can retry.

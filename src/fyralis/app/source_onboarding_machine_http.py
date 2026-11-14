@@ -113,6 +113,7 @@ class MachineCredentialSourceOnboardingHttpApp:
             "/canary",
             "/ready",
             "/activate",
+            "/disconnect",
         }:
             return self._text(404, "source setup route not found\n")
         stage = "origin"
@@ -196,6 +197,8 @@ class MachineCredentialSourceOnboardingHttpApp:
             self._bridge.mark_ready(installation_generation=self._generation)
         elif path == "/activate":
             self._bridge.activate(installation_generation=self._generation)
+        elif path == "/disconnect":
+            self._bridge.disconnect(installation_generation=self._generation)
 
     def _page(self, csrf_token: str, *, failure: str | None = None) -> str:
         snapshot = self._bridge.lifecycle.snapshot
@@ -235,6 +238,37 @@ class MachineCredentialSourceOnboardingHttpApp:
             content = (
                 f"<h1>{html.escape(self._source_name)} connected</h1>"
                 "<p>Initial native acquisition may now run.</p>"
+                + (
+                    self._step(
+                        "Disconnect source",
+                        "Remove provider subscriptions and stop this reviewed generation. "
+                        "Reconnect by creating and approving a successor generation.",
+                        "/disconnect",
+                        f"Disconnect {self._source_name}",
+                        csrf_token,
+                    )
+                    if self._bridge.can_disconnect
+                    else ""
+                )
+            )
+        elif snapshot.state is SourceConnectionStateV1.DISCONNECTED:
+            content = (
+                f"<h1>{html.escape(self._source_name)} disconnected</h1>"
+                "<p>This generation is permanently stopped. Create a new generation to "
+                "reconnect and repeat authority verification, scope review and canary approval.</p>"
+            )
+        elif (
+            snapshot.state is SourceConnectionStateV1.ACTION_REQUIRED
+            and self._bridge.can_disconnect
+        ):
+            content = self._step(
+                f"{self._source_name} cleanup needs attention",
+                "Acquisition is fenced. Retry removal of the exact provider subscriptions; "
+                "if the credential was revoked first, restore equivalent administrator authority "
+                "only long enough to complete cleanup.",
+                "/disconnect",
+                "Retry provider cleanup",
+                csrf_token,
             )
         else:
             content = f"<h1>{html.escape(self._source_name)} needs attention</h1>"

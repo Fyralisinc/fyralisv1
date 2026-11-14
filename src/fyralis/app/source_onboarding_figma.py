@@ -309,6 +309,17 @@ class FigmaMachineCredentialOperationsV1:
             activate_figma_v1(authority, self._canary, operator_id=self._operator_id)
         )
 
+    def disconnect(
+        self,
+        reference: SourceSecretReferenceV1,
+        authority_reference: str,
+        scope_ids: tuple[str, ...],
+    ) -> None:
+        authority = self._selected(authority_reference, scope_ids)
+        FigmaWebhookClientV1(self._resolve_secret(reference)).delete(
+            authority, endpoint=self._webhook_endpoint
+        )
+
     def _authority_from(
         self,
         reference: SourceSecretReferenceV1,

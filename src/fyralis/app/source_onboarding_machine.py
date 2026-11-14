@@ -77,6 +77,7 @@ BindMachineScope = Callable[
 ]
 RunMachineCanary = Callable[[SourceSecretReferenceV1, str, tuple[str, ...], int], int]
 ActivateMachineSource = Callable[[SourceSecretReferenceV1, str, tuple[str, ...]], None]
+DisconnectMachineSource = Callable[[SourceSecretReferenceV1, str, tuple[str, ...]], None]
 RecoverMachineSource = Callable[
     [SourceSecretReferenceV1, Mapping[str, str], str, tuple[str, ...], int | None], None
 ]
@@ -96,6 +97,7 @@ class MachineCredentialSourceOnboardingBridgeV1:
         bind_scope: BindMachineScope,
         run_canary: RunMachineCanary,
         activate: ActivateMachineSource,
+        disconnect: DisconnectMachineSource | None = None,
         recovery_store: MachineCredentialRecoveryStoreV1 | None = None,
         recover: RecoverMachineSource | None = None,
         store_auxiliary_credential: StoreAuxiliaryCredential | None = None,
@@ -108,6 +110,7 @@ class MachineCredentialSourceOnboardingBridgeV1:
         self._verify = verify
         self._bind_scope = bind_scope
         self._activate = activate
+        self._disconnect = disconnect
         self._recovery_store = recovery_store
         self._recover = recover
         self._store_auxiliary_credential = store_auxiliary_credential
@@ -130,6 +133,10 @@ class MachineCredentialSourceOnboardingBridgeV1:
     @property
     def discovered_scopes(self) -> tuple[MachineCredentialScopeV1, ...]:
         return self._result.scopes if self._result is not None else ()
+
+    @property
+    def can_disconnect(self) -> bool:
+        return self._disconnect is not None
 
     def submit(
         self,
@@ -217,6 +224,33 @@ class MachineCredentialSourceOnboardingBridgeV1:
             snapshot.selected_scope_ids,
         )
         self._lifecycle.activate(installation_generation=installation_generation)
+
+    def disconnect(self, *, installation_generation: int) -> None:
+        snapshot = self._lifecycle.snapshot
+        if snapshot.state not in {
+            SourceConnectionStateV1.ACTIVE,
+            SourceConnectionStateV1.HEALTHY,
+            SourceConnectionStateV1.PAUSED,
+            SourceConnectionStateV1.ACTION_REQUIRED,
+        }:
+            raise ValueError("machine-credential source is not disconnectable")
+        if self._disconnect is None:
+            raise ValueError("machine source has no safe disconnect operation")
+        if snapshot.secret_reference is None or snapshot.authority_reference is None:
+            raise ValueError("machine-credential source is missing reviewed authority")
+        try:
+            self._disconnect(
+                snapshot.secret_reference,
+                snapshot.authority_reference,
+                snapshot.selected_scope_ids,
+            )
+        except Exception:
+            if snapshot.state is not SourceConnectionStateV1.ACTION_REQUIRED:
+                self._lifecycle.require_action(
+                    installation_generation=installation_generation
+                )
+            raise
+        self._lifecycle.disconnect(installation_generation=installation_generation)
 
     def _restore(self) -> None:
         snapshot = self._lifecycle.snapshot

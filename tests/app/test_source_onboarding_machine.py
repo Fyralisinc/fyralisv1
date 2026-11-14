@@ -134,6 +134,16 @@ def test_machine_credential_http_runs_disabled_reviewed_activation_without_secre
     assert b"Grafana connected" in app.handle("GET", "/", {}, b"", csrf_token="csrf").body
     assert store.credential.get_secret_value() == "private-token"
     assert [call[0] for call in calls] == ["verify", "bind", "canary", "activate"]
+    app._bridge._disconnect = (  # type: ignore[attr-defined]
+        lambda reference, authority, scope: calls.append(
+            ("disconnect", reference.secret_id, authority, scope)
+        )
+    )
+    connected = app.handle("GET", "/", {}, b"", csrf_token="csrf").body
+    assert b"Disconnect Grafana" in connected
+    assert _post(app, "/disconnect", common).status == 303
+    assert app._bridge.lifecycle.snapshot.state is SourceConnectionStateV1.DISCONNECTED  # type: ignore[attr-defined]
+    assert calls[-1][0] == "disconnect"
 
 
 def test_machine_credential_confirmation_field_is_explicit_checkbox() -> None:
@@ -244,6 +254,30 @@ def test_machine_credential_callback_failure_is_redacted_and_does_not_advance() 
     assert response.status == 400
     assert b"private-token" not in response.body
     assert app._bridge.lifecycle.snapshot.state is SourceConnectionStateV1.AUTHORIZATION_READY  # type: ignore[attr-defined]
+
+
+def test_machine_disconnect_failure_fences_generation_for_retry() -> None:
+    calls: list[object] = []
+    app, _store = _app(calls)
+    common = [("csrf_token", "csrf"), ("generation", "2")]
+    assert _post(
+        app,
+        "/credentials",
+        [*common, ("base_url", "https://grafana.example"), ("credential", "token")],
+    ).status == 303
+    assert _post(app, "/selection", [*common, ("resource_id", "dashboard:a")]).status == 303
+    assert _post(app, "/canary", common).status == 303
+    assert _post(app, "/ready", common).status == 303
+    assert _post(app, "/activate", common).status == 303
+    app._bridge._disconnect = (  # type: ignore[attr-defined]
+        lambda *_args: (_ for _ in ()).throw(RuntimeError("private-provider-body"))
+    )
+
+    response = _post(app, "/disconnect", common)
+
+    assert response.status == 400
+    assert b"private-provider-body" not in response.body
+    assert app._bridge.lifecycle.snapshot.state is SourceConnectionStateV1.ACTION_REQUIRED  # type: ignore[attr-defined]
 
 
 def test_machine_bridge_recovers_authority_scope_canary_ready_and_active(tmp_path) -> None:  # type: ignore[no-untyped-def]

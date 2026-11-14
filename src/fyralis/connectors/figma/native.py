@@ -414,6 +414,39 @@ class FigmaWebhookClientV1:
             ):
                 raise FigmaError("Figma webhook activation returned changed authority")
 
+    def delete(self, authority: FigmaAuthorityV1, *, endpoint: str) -> None:
+        if not authority.webhook_ids or authority.webhook_passcode_reference is None:
+            raise FigmaError("Figma webhook deletion requires bound authority")
+        if not endpoint.startswith("https://") or len(endpoint) > 2048:
+            raise FigmaError("Figma webhook endpoint must be bounded HTTPS")
+        contexts: tuple[tuple[Literal["file", "project"], str], ...] = tuple(
+            [("file", item) for item in authority.file_keys]
+            + [("project", item) for item in authority.project_ids]
+        )
+        description = (
+            f"Fyralis {authority.connector_installation_id} generation "
+            f"{authority.installation_generation}"
+        )
+        for webhook_id, (context, context_id) in zip(
+            authority.webhook_ids, contexts, strict=True
+        ):
+            payload = self._request(
+                f"/v2/webhooks/{webhook_id}",
+                method="DELETE",
+                missing_ok=True,
+            )
+            if not payload:
+                continue
+            deleted = self._subscription(payload)
+            if (
+                deleted.webhook_id != webhook_id
+                or deleted.context != context
+                or deleted.context_id != context_id
+                or deleted.endpoint != endpoint
+                or deleted.description != description
+            ):
+                raise FigmaError("Figma webhook deletion returned changed authority")
+
     def _ensure_one(
         self,
         authority: FigmaAuthorityV1,
@@ -474,8 +507,9 @@ class FigmaWebhookClientV1:
         self,
         path: str,
         *,
-        method: Literal["GET", "POST", "PUT"],
+        method: Literal["DELETE", "GET", "POST", "PUT"],
         body: dict[str, str] | None = None,
+        missing_ok: bool = False,
     ) -> dict[str, Any]:
         if self._requests >= self._maximum:
             raise FigmaError("Figma webhook request budget exhausted")
@@ -505,6 +539,8 @@ class FigmaWebhookClientV1:
                 ) from None
             if status == 429 or status >= 500:
                 raise FigmaRetryLater("Figma webhook API must retry later") from None
+            if status == 404 and missing_ok:
+                return {}
             raise FigmaError("Figma webhook API rejected the reviewed configuration") from None
         except (URLError, OSError, TimeoutError):
             raise FigmaRetryLater("Figma webhook API transport failed") from None

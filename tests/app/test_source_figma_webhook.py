@@ -2,11 +2,14 @@ from __future__ import annotations
 
 import json
 from datetime import UTC, datetime
+from types import SimpleNamespace
 from typing import Any, cast
 
+import pytest
 from pydantic import SecretStr
 
 from fyralis.app.source_activation_figma import PersistedFigmaRawNormalizerV1
+from fyralis.app.source_connection_lifecycle import SourceConnectionStateV1
 from fyralis.app.source_figma_webhook import FigmaWebhookWakeHandlerV1
 from fyralis.app.webhook_ingress import WebhookIngressRequestV1
 from fyralis.connectors.figma import FigmaAuthorityV1
@@ -71,11 +74,23 @@ def _handler(
     state: State,
     objects: InMemoryRawObjectStore,
     broker: InMemoryRawBroker,
+    lifecycle_state: SourceConnectionStateV1 | None = None,
 ) -> FigmaWebhookWakeHandlerV1:
+    lifecycle = SimpleNamespace(
+        snapshot=SimpleNamespace(
+            state=lifecycle_state
+            or (
+                SourceConnectionStateV1.ACTIVE
+                if value.enabled
+                else SourceConnectionStateV1.READY
+            )
+        )
+    )
     return FigmaWebhookWakeHandlerV1(
         state=cast(PostgresAcquisitionState, state),
         load_enabled_authority=lambda: value if value.enabled else None,
         load_prepared_authority=lambda: value if not value.enabled else None,
+        load_lifecycle=lambda _authority: lifecycle,
         resolve_passcode=lambda _reference: SecretStr("passcode-long-enough"),
         objects=objects,
         broker=broker,
@@ -106,6 +121,23 @@ def test_enabled_event_custodies_before_idempotent_selected_root_wakeup() -> Non
 
     assert objects.write_count == broker.publish_count == 1
     assert [item[1].resource_id for item in state.wakes] == ["Selected", "Selected"]
+
+
+def test_disconnected_lifecycle_rejects_event_before_custody() -> None:
+    value = _authority(enabled=True)
+    state = State()
+    objects, broker = InMemoryRawObjectStore(), InMemoryRawBroker()
+
+    with pytest.raises(ValueError, match="lifecycle authority"):
+        _handler(
+            value,
+            state,
+            objects,
+            broker,
+            lifecycle_state=SourceConnectionStateV1.DISCONNECTED,
+        )(_request(_raw("FILE_UPDATE")))
+
+    assert objects.write_count == broker.publish_count == 0
 
 
 def test_custodied_event_normalizes_only_to_passcode_free_audit_control() -> None:

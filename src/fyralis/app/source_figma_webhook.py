@@ -7,6 +7,10 @@ from datetime import UTC, datetime
 
 from pydantic import SecretStr
 
+from fyralis.app.source_connection_lifecycle import (
+    SourceConnectionLifecycleV1,
+    SourceConnectionStateV1,
+)
 from fyralis.app.webhook_ingress import WebhookIngressRequestV1
 from fyralis.connectors.figma import FigmaAuthorityV1, custody_figma_webhook_v1
 from fyralis.connectors.runtime import (
@@ -27,6 +31,7 @@ class FigmaWebhookWakeHandlerV1:
         state: PostgresAcquisitionState,
         load_enabled_authority: Callable[[], FigmaAuthorityV1 | None],
         load_prepared_authority: Callable[[], FigmaAuthorityV1 | None],
+        load_lifecycle: Callable[[FigmaAuthorityV1], SourceConnectionLifecycleV1 | None],
         resolve_passcode: Callable[[str], SecretStr],
         objects: RawObjectStore,
         broker: RawBroker,
@@ -35,6 +40,7 @@ class FigmaWebhookWakeHandlerV1:
         self._state = state
         self._load_enabled = load_enabled_authority
         self._load_prepared = load_prepared_authority
+        self._load_lifecycle = load_lifecycle
         self._resolve_passcode = resolve_passcode
         self._objects = objects
         self._broker = broker
@@ -44,6 +50,18 @@ class FigmaWebhookWakeHandlerV1:
         authority = self._load_enabled() or self._load_prepared()
         if type(authority) is not FigmaAuthorityV1:
             raise ValueError("Figma webhook authority is unavailable")
+        lifecycle = self._load_lifecycle(authority)
+        allowed_states = (
+            {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}
+            if authority.enabled
+            else {
+                SourceConnectionStateV1.SCOPE_SELECTED,
+                SourceConnectionStateV1.CANARY_PASSED,
+                SourceConnectionStateV1.READY,
+            }
+        )
+        if lifecycle is None or lifecycle.snapshot.state not in allowed_states:
+            raise ValueError("Figma webhook lifecycle authority is unavailable")
         observed_at = self._now()
         if observed_at.tzinfo is None or observed_at.utcoffset() is None:
             raise ValueError("Figma webhook clock must be timezone-aware")
@@ -56,7 +74,12 @@ class FigmaWebhookWakeHandlerV1:
             broker=self._broker,
         )
         current = self._load_enabled() if authority.enabled else self._load_prepared()
-        if current != authority:
+        current_lifecycle = self._load_lifecycle(authority)
+        if (
+            current != authority
+            or current_lifecycle is None
+            or current_lifecycle.snapshot != lifecycle.snapshot
+        ):
             raise ValueError("Figma webhook authority changed after custody")
         if wakeup.action == "ping":
             return

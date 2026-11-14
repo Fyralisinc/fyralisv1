@@ -15,6 +15,7 @@ from fyralis.app.commands import RuntimeRole
 from fyralis.app.settings import load_role_settings
 from fyralis.app.source_ashby_webhook import AshbyWebhookWakeHandlerV1
 from fyralis.app.source_connection_lifecycle import SourceSecretReferenceV1
+from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
 from fyralis.app.source_figma_webhook import FigmaWebhookWakeHandlerV1
 from fyralis.app.source_fireflies_webhook import FirefliesWebhookCustodyHandlerV1
 from fyralis.app.source_github_webhook import GitHubWebhookWakeHandlerV1
@@ -223,6 +224,10 @@ def compose_environment_source_webhook_role_process(
         def load_prepared_figma(path: Path = disabled_path):  # type: ignore[no-untyped-def]
             return _load_enabled_figma(path)
 
+        figma_lifecycles = PostgresSourceConnectionStoreV1(
+            connect_figma, tenant_id=runtime.tenant_id
+        )
+
         raw_objects, raw_broker = raw_transports()
         bindings.append(
             WebhookRouteBindingV1(
@@ -231,6 +236,10 @@ def compose_environment_source_webhook_role_process(
                     state=PostgresAcquisitionState(connect_figma),
                     load_enabled_authority=load_enabled_figma,
                     load_prepared_authority=load_prepared_figma,
+                    load_lifecycle=lambda value: figma_lifecycles.load(
+                        connector_installation_id=value.connector_installation_id,
+                        installation_generation=value.installation_generation,
+                    ),
                     resolve_passcode=resolve_figma_passcode,
                     objects=raw_objects,
                     broker=raw_broker,

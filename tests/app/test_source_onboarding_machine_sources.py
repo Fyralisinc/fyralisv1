@@ -263,6 +263,7 @@ def test_figma_operation_verifies_exact_root_and_custodies_canary(monkeypatch) -
                 SimpleNamespace(webhook_id=f"webhook-{authority.file_keys[0]}"),
             ),
             activate=lambda _authority, **_kwargs: None,
+            delete=lambda _authority, **_kwargs: None,
         ),
     )
     monkeypatch.setattr(
@@ -316,6 +317,7 @@ def test_figma_operation_verifies_exact_root_and_custodies_canary(monkeypatch) -
         operations.activate(REFERENCE, result.authority_reference, scopes)
     projected_passcode[0] = "passcode-long-enough"
     operations.activate(REFERENCE, result.authority_reference, scopes)
+    operations.disconnect(REFERENCE, result.authority_reference, scopes)
     assert not disabled[0].enabled and enabled[0].enabled
 
 

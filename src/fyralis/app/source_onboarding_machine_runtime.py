@@ -721,6 +721,11 @@ def compose_machine_source_onboarding_runtime_v1(
         bind_scope=operations.bind_scope,
         run_canary=operations.run_canary,
         activate=operations.activate,
+        disconnect=(
+            operations.disconnect
+            if isinstance(config, FigmaSourceOnboardingRuntimeConfigV1)
+            else None
+        ),
         recovery_store=MachineCredentialRecoveryStoreV1(recovery_path),
         recover=recover,
         store_auxiliary_credential=store_auxiliary_credential,

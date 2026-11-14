@@ -1,5 +1,24 @@
 # Implementation journey
 
+## 2026-11-14 — Fence and remove Figma provider subscriptions on disconnect
+
+The connected Figma page now exposes an administrator-authenticated, CSRF- and generation-bound
+disconnect action. It deletes only the exact provider webhook IDs bound to the reviewed roots and
+treats a previously deleted ID as restart-safe success before moving the lifecycle to permanently
+`DISCONNECTED`. Polling already follows lifecycle eligibility; webhook ingress now independently
+reloads the exact lifecycle before custody and again after custody, so an action-required or
+disconnected generation cannot continue accepting callbacks merely because its protected enabled
+artifact remains preserved as evidence.
+
+If provider cleanup fails, the bridge moves the generation to `ACTION_REQUIRED` before returning
+the redacted error. That immediately fences both polling and webhook effects while retaining a retry
+button for transient cleanup failures. Provider deletion response identity, context, endpoint and
+generation description are revalidated; partial teardown resumes safely across a 404 for an already
+deleted subscription. Focused disconnect, failure-fencing, lifecycle-ingress and production-binding
+tests pass. A token revoked before cleanup still needs a product path to supply temporary cleanup
+authority or explicitly attest local-only disconnect, and reconnect remains a separately reviewed
+successor generation.
+
 ## 2026-11-14 — Compose Figma Webhooks V2 as selected-root reconciliation wakeups
 
 Figma onboarding now owns the documented Webhooks V2 lifecycle for the administrator's selected
@@ -22,8 +41,8 @@ Eighty-three focused non-PostgreSQL connector, onboarding, ingress, activation, 
 tests pass, including provider inventory restart/reuse, activation, duplicate custody, disabled PING,
 custody-before-wake, passcode-free control and exact production artifact binding. Ruff, strict mypy
 and diff checks pass. Historical artifacts and the existing REST canonical path are preserved; no
-compatibility path or second content writer was added. Subscription pause/delete during disconnect,
-credential revocation/rotation recovery, deployed transport recovery and live Organization/
+compatibility path or second content writer was added. Credential revocation/rotation recovery,
+successor reconnect, deployed transport recovery and live Organization/
 Enterprise plan-token delivery remain explicit gates.
 
 ## 2026-11-08 — Composed Ashby signed webhooks as custody-backed job wakeups

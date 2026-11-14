@@ -190,7 +190,9 @@ def test_composes_hibob_signed_wakeup_route_and_closes_transports(
     )
     monkeypatch.setattr(
         "fyralis.app.source_webhook_runtime_environment.load_source_onboarding_runtime_config_v1",
-        lambda path: SimpleNamespace(github=None, machine_sources=(config,)),
+        lambda path: SimpleNamespace(
+            tenant_id="tenant-test", github=None, machine_sources=(config,)
+        ),
     )
     monkeypatch.setattr(
         "fyralis.app.source_webhook_runtime_environment._object_configuration",
@@ -375,7 +377,9 @@ def test_composes_figma_passcode_wakeup_route(
     )
     monkeypatch.setattr(
         "fyralis.app.source_webhook_runtime_environment.load_source_onboarding_runtime_config_v1",
-        lambda path: SimpleNamespace(github=None, machine_sources=(config,)),
+        lambda path: SimpleNamespace(
+            tenant_id="tenant-test", github=None, machine_sources=(config,)
+        ),
     )
     monkeypatch.setattr(
         "fyralis.app.source_webhook_runtime_environment._object_configuration",
@@ -439,6 +443,7 @@ def test_composes_figma_passcode_wakeup_route(
     assert observed["handler"]["state"].__class__.__name__ == "PostgresAcquisitionState"
     assert observed["handler"]["load_enabled_authority"]
     assert observed["handler"]["load_prepared_authority"]
+    assert observed["handler"]["load_lifecycle"]
     assert observed["handler"]["resolve_passcode"]
     observed["handler"]["load_enabled_authority"]()
     observed["handler"]["load_prepared_authority"]()
