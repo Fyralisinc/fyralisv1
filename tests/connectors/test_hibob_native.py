@@ -26,6 +26,7 @@ from fyralis.connectors.hibob.native import (
     capture_next,
     discover_employee_ids,
     discover_fields,
+    hibob_reviewed_scope_ids_v1,
     normalize_people,
     replay_control,
     trusted_hibob_authority_v1,
@@ -90,6 +91,15 @@ def test_trusted_hibob_authority_preserves_selected_access_scope() -> None:
     assert trusted.installation.active
     assert trusted.allowed_primary_references == ("101", "102")
     assert trusted.required_compartments == frozenset({"hr-private"})
+
+
+def test_reviewed_scope_groups_exact_provider_derived_workforce() -> None:
+    assert hibob_reviewed_scope_ids_v1(authority()) == (
+        "employees:all-discovered",
+        "field:root.firstName",
+        "field:root.id",
+        "field:work.department",
+    )
 
 
 class Checkpoints:

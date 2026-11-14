@@ -25,6 +25,7 @@ from fyralis.connectors.hibob import (
     authority_digest,
     hibob_batch_ids_v1,
     hibob_capture_command_v1,
+    hibob_reviewed_scope_ids_v1,
     normalize_people,
     replay_employee_wakeup,
     verify_metadata,
@@ -281,12 +282,7 @@ class HiBobActivationBindingProviderV1:
         if lifecycle is None:
             return ()
         snapshot = lifecycle.snapshot
-        expected_scopes = tuple(
-            sorted(
-                [f"employee:{item}" for item in authority.selected_employee_ids]
-                + [f"field:{item.id}" for item in authority.selected_fields]
-            )
-        )
+        expected_scopes = hibob_reviewed_scope_ids_v1(authority)
         if (
             snapshot.secret_reference is None
             or snapshot.secret_reference.secret_id != self._expected_secret_reference

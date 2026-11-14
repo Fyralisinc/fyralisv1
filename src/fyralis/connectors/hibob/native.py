@@ -132,6 +132,19 @@ def authority_digest(authority: HiBobInstallationV1) -> str:
     return hashlib.sha256(_canonical(value)).hexdigest()
 
 
+def hibob_reviewed_scope_ids_v1(authority: HiBobInstallationV1) -> tuple[str, ...]:
+    """Lifecycle scope issued for one exact provider-derived workforce authority."""
+
+    return tuple(
+        sorted(
+            (
+                "employees:all-discovered",
+                *(f"field:{field.id}" for field in authority.selected_fields),
+            )
+        )
+    )
+
+
 def trusted_hibob_authority_v1(
     authority: HiBobInstallationV1,
 ) -> TrustedBoundedSourceAuthorityV1:

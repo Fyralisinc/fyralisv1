@@ -30,7 +30,10 @@ HiBob runtime configuration; modified only the HiBob onboarding adapter, source 
 focused composition fixtures; superseded and removed the employee-ID, field-path and free-form
 attestation inputs; and preserved the existing protected authority schema, historical migrations,
 raw custody, polling, webhook, normalization and canonical writers. No migration, compatibility
-path, second acquisition owner or second canonical writer was added.
+path, second acquisition owner or second canonical writer was added. A closeout consumer scan found
+that production activation still decoded the superseded per-employee lifecycle scopes; the shared
+reviewed-scope contract now binds the grouped workforce issuer and activation consumer, and an
+executable regression rejects the obsolete scope shape before worker composition.
 
 ## 2026-11-14 — Fence and remove Figma provider subscriptions on disconnect
 

@@ -19,7 +19,11 @@ from fyralis.app.source_connection_lifecycle import (
     SourceSecretReferenceV1,
 )
 from fyralis.app.source_native_runner import GovernedNativeAcquisitionRunnerV1
-from fyralis.connectors.hibob import HiBobInstallationV1, HiBobRejected
+from fyralis.connectors.hibob import (
+    HiBobInstallationV1,
+    HiBobRejected,
+    hibob_reviewed_scope_ids_v1,
+)
 from fyralis.connectors.runtime import (
     InMemoryRawBroker,
     InMemoryRawObjectStore,
@@ -40,7 +44,9 @@ def _authority() -> HiBobInstallationV1:
     return authority(enabled=True)
 
 
-def _lifecycle(value: HiBobInstallationV1) -> SourceConnectionLifecycleV1:
+def _lifecycle(
+    value: HiBobInstallationV1, *, scope_ids: tuple[str, ...] | None = None
+) -> SourceConnectionLifecycleV1:
     lifecycle = SourceConnectionLifecycleV1(
         connector_installation_id=value.connector_installation_id,
         installation_generation=value.installation_generation,
@@ -58,12 +64,7 @@ def _lifecycle(value: HiBobInstallationV1) -> SourceConnectionLifecycleV1:
     )
     lifecycle.record_scope_selected(
         installation_generation=value.installation_generation,
-        scope_ids=tuple(
-            sorted(
-                [f"employee:{item}" for item in value.selected_employee_ids]
-                + [f"field:{item.id}" for item in value.selected_fields]
-            )
-        ),
+        scope_ids=scope_ids or hibob_reviewed_scope_ids_v1(value),
     )
     lifecycle.record_bounded_canary_passed(
         installation_generation=value.installation_generation, item_count=2
@@ -173,6 +174,31 @@ def test_provider_rejects_reviewed_scope_drift() -> None:
     provider = HiBobActivationBindingProviderV1(
         state=cast(PostgresAcquisitionState, object()),
         load_enabled=lambda: changed,
+        load_lifecycle=lambda _value: lifecycle,
+        expected_secret_reference=SECRET_REFERENCE,
+        resolve_credential=lambda _reference: SecretStr("hibob-token"),
+        objects=InMemoryRawObjectStore(),
+        reader=InMemoryRawObjectStore(),
+        broker=InMemoryRawBroker(),
+        owner_id="hibob-worker",
+        now=lambda: NOW,
+    )
+    with pytest.raises(HiBobRejected, match="reviewed lifecycle authority"):
+        provider()
+
+
+def test_provider_rejects_superseded_per_employee_scope_contract() -> None:
+    value = _authority()
+    legacy_scopes = tuple(
+        sorted(
+            [f"employee:{item}" for item in value.selected_employee_ids]
+            + [f"field:{item.id}" for item in value.selected_fields]
+        )
+    )
+    lifecycle = _lifecycle(value, scope_ids=legacy_scopes)
+    provider = HiBobActivationBindingProviderV1(
+        state=cast(PostgresAcquisitionState, object()),
+        load_enabled=lambda: value,
         load_lifecycle=lambda _value: lifecycle,
         expected_secret_reference=SECRET_REFERENCE,
         resolve_credential=lambda _reference: SecretStr("hibob-token"),
