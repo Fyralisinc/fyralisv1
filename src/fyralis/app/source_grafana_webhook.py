@@ -8,6 +8,10 @@ from datetime import datetime
 
 from pydantic import SecretStr
 
+from fyralis.app.source_connection_lifecycle import (
+    SourceConnectionLifecycleV1,
+    SourceConnectionStateV1,
+)
 from fyralis.app.webhook_ingress import WebhookIngressRequestV1
 from fyralis.connectors import (
     GrafanaInstallationConfigV1,
@@ -26,6 +30,9 @@ class GrafanaWebhookCustodyHandlerV1:
         self,
         *,
         load_configuration: Callable[[], GrafanaInstallationConfigV1],
+        load_lifecycle: Callable[
+            [GrafanaInstallationConfigV1], SourceConnectionLifecycleV1 | None
+        ],
         resolve_signing_secret: Callable[[], SecretStr],
         replay_guard: Callable[[GrafanaInstallationConfigV1], GrafanaWebhookReplayGuard],
         objects: RawObjectStore,
@@ -33,6 +40,7 @@ class GrafanaWebhookCustodyHandlerV1:
         now: Callable[[], datetime],
     ) -> None:
         self._load_configuration = load_configuration
+        self._load_lifecycle = load_lifecycle
         self._resolve_signing_secret = resolve_signing_secret
         self._replay_guard = replay_guard
         self._objects = objects
@@ -41,6 +49,12 @@ class GrafanaWebhookCustodyHandlerV1:
 
     def __call__(self, request: WebhookIngressRequestV1) -> None:
         configuration = self._load_configuration()
+        lifecycle = self._load_lifecycle(configuration)
+        if lifecycle is None or lifecycle.snapshot.state not in {
+            SourceConnectionStateV1.ACTIVE,
+            SourceConnectionStateV1.HEALTHY,
+        }:
+            raise ValueError("Grafana webhook lifecycle authority is unavailable")
         observed_at = self._now()
         if observed_at.tzinfo is None or observed_at.utcoffset() is None:
             raise ValueError("Grafana webhook clock must be timezone-aware")
@@ -67,6 +81,9 @@ class GrafanaWebhookCustodyHandlerV1:
             objects=self._objects,
             broker=self._broker,
         )
+        current_lifecycle = self._load_lifecycle(configuration)
+        if current_lifecycle is None or current_lifecycle.snapshot != lifecycle.snapshot:
+            raise ValueError("Grafana webhook lifecycle changed after custody")
 
 
 def _header(request: WebhookIngressRequestV1, name: str) -> str:

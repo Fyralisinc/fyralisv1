@@ -7,6 +7,10 @@ from datetime import datetime
 
 from pydantic import SecretStr
 
+from fyralis.app.source_connection_lifecycle import (
+    SourceConnectionLifecycleV1,
+    SourceConnectionStateV1,
+)
 from fyralis.app.webhook_ingress import WebhookIngressRequestV1
 from fyralis.connectors import (
     FirefliesInstallationConfigV1,
@@ -24,12 +28,16 @@ class FirefliesWebhookCustodyHandlerV1:
         self,
         *,
         load_configuration: Callable[[], FirefliesInstallationConfigV1],
+        load_lifecycle: Callable[
+            [FirefliesInstallationConfigV1], SourceConnectionLifecycleV1 | None
+        ],
         resolve_signing_secret: Callable[[], SecretStr],
         objects: RawObjectStore,
         broker: RawBroker,
         now: Callable[[], datetime],
     ) -> None:
         self._load_configuration = load_configuration
+        self._load_lifecycle = load_lifecycle
         self._resolve_signing_secret = resolve_signing_secret
         self._objects = objects
         self._broker = broker
@@ -40,6 +48,12 @@ class FirefliesWebhookCustodyHandlerV1:
         reference = configuration.webhook_signing_secret_reference
         if not configuration.enabled or not configuration.webhook_enabled or reference is None:
             raise ValueError("Fireflies webhook authority is unavailable")
+        lifecycle = self._load_lifecycle(configuration)
+        if lifecycle is None or lifecycle.snapshot.state not in {
+            SourceConnectionStateV1.ACTIVE,
+            SourceConnectionStateV1.HEALTHY,
+        }:
+            raise ValueError("Fireflies webhook lifecycle authority is unavailable")
         signature = _header(request.headers, "x-hub-signature")
         secret = self._resolve_signing_secret()
         accept_fireflies_webhook_v2(
@@ -52,6 +66,9 @@ class FirefliesWebhookCustodyHandlerV1:
             broker=self._broker,
             captured_at=self._now(),
         )
+        current_lifecycle = self._load_lifecycle(configuration)
+        if current_lifecycle is None or current_lifecycle.snapshot != lifecycle.snapshot:
+            raise ValueError("Fireflies webhook lifecycle changed after custody")
 
 
 def _header(headers: Mapping[str, str], name: str) -> str:

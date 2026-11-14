@@ -195,6 +195,14 @@ class GrafanaMachineCredentialOperationsV1:
         configuration = self._require_configuration(authority_reference, scope_ids)
         self._write_enabled(configuration.model_copy(update={"enabled": True}))
 
+    def disconnect(
+        self,
+        _reference: SourceSecretReferenceV1,
+        authority_reference: str,
+        scope_ids: tuple[str, ...],
+    ) -> None:
+        self._require_configuration(authority_reference, scope_ids)
+
     def _configuration_from_identity(
         self,
         *,

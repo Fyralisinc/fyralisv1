@@ -1,5 +1,12 @@
 # Fyralis V1 Grafana ingestion plan
 
+## Production lifecycle update — 2026-11-14
+
+Production onboarding now owns exact local disconnect, guided Grafana contact-point removal, and
+independent retirement of the service-account token and signing secret. Alert webhook ingress
+requires the exact durable lifecycle before and after custody. Successor reconnect, target-deployed
+recovery and refreshed live webhook proof remain open.
+
 ## Native restoration — 2026-11-06
 
 The native client and guarded native capture/replay runner are the sole acquisition path for

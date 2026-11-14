@@ -14,6 +14,7 @@ from fyralis.app.source_onboarding_machine_runtime import (
     AshbySourceOnboardingRuntimeConfigV1,
     FigmaSourceOnboardingRuntimeConfigV1,
     FirefliesSourceOnboardingRuntimeConfigV1,
+    GrafanaSourceOnboardingRuntimeConfigV1,
     HiBobSourceOnboardingRuntimeConfigV1,
 )
 from fyralis.app.source_onboarding_slack_notion_runtime import SlackNotionTokenTargetV1
@@ -480,9 +481,28 @@ def test_composes_fireflies_custody_route_and_closes_transports(
         webhook_secret_name="fireflies-webhook",
         webhook_secret_mount_root=webhook_mount,
     )
+    grafana_webhook_mount = (tmp_path / "grafana-webhook").resolve()
+    grafana_webhook_mount.mkdir()
+    grafana = GrafanaSourceOnboardingRuntimeConfigV1(
+        source_instance_id="grafana:test",
+        connector_installation_id="grafana-test",
+        installation_generation=3,
+        canary_item_limit=4,
+        secret_namespace="fyralis",
+        secret_name="grafana-api",
+        secret_mount_root=(tmp_path / "grafana-api").resolve(),
+        artifact_directory=(tmp_path / "grafana-artifacts").resolve(),
+        credential_variable_name="GRAFANA_TOKEN",
+        webhook_signing_secret_variable_name="GRAFANA_WEBHOOK_SIGNING_SECRET",
+        webhook_secret_namespace="fyralis",
+        webhook_secret_name="grafana-webhook",
+        webhook_secret_mount_root=grafana_webhook_mount,
+    )
     monkeypatch.setattr(
         "fyralis.app.source_webhook_runtime_environment.load_source_onboarding_runtime_config_v1",
-        lambda path: SimpleNamespace(github=None, machine_sources=(config,)),
+        lambda path: SimpleNamespace(
+            tenant_id="tenant-test", github=None, machine_sources=(config, grafana)
+        ),
     )
     monkeypatch.setattr(
         "fyralis.app.source_webhook_runtime_environment._object_configuration",
@@ -523,9 +543,20 @@ def test_composes_fireflies_custody_route_and_closes_transports(
         def __call__(self, request: object) -> None:
             return None
 
+    class GrafanaHandler:
+        def __init__(self, **values: Any) -> None:
+            observed["grafana_handler"] = values
+
+        def __call__(self, request: object) -> None:
+            return None
+
     monkeypatch.setattr(
         "fyralis.app.source_webhook_runtime_environment.FirefliesWebhookCustodyHandlerV1",
         Handler,
+    )
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment.GrafanaWebhookCustodyHandlerV1",
+        GrafanaHandler,
     )
 
     class Server:
@@ -550,6 +581,8 @@ def test_composes_fireflies_custody_route_and_closes_transports(
 
     assert observed["handler"]["objects"].__class__ is Objects
     assert observed["handler"]["broker"].__class__ is Broker
+    assert callable(observed["handler"]["load_lifecycle"])
+    assert callable(observed["grafana_handler"]["load_lifecycle"])
     process.close()
     assert events == [
         "objects-open",

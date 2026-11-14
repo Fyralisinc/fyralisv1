@@ -77,6 +77,7 @@ def test_fireflies_native_operations_verify_bind_canary_and_activate(monkeypatch
     assert operations.run_canary(REFERENCE, result.authority_reference, scope, 4) == 2
     assert reads == [{"from_date": now - timedelta(days=30), "to_date": now, "skip": 0}]
     operations.activate(REFERENCE, result.authority_reference, scope)
+    operations.disconnect(REFERENCE, result.authority_reference, scope)
     assert len(disabled) == len(enabled) == 1
     assert not disabled[0].enabled and enabled[0].enabled
     assert enabled[0].webhook_enabled is True
@@ -141,6 +142,7 @@ def test_grafana_native_operations_verify_explicit_subset_canary_and_activate(mo
     operations.bind_scope(REFERENCE, result.authority_reference, scope, values)
     assert operations.run_canary(REFERENCE, result.authority_reference, scope, 2) == 2
     operations.activate(REFERENCE, result.authority_reference, scope)
+    operations.disconnect(REFERENCE, result.authority_reference, scope)
     assert disabled[0].expected_organization_name == "Example"
     assert disabled[0].expected_major_version == 13
     assert disabled[0].api_namespace == "stacks-9"

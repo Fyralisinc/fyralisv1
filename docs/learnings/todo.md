@@ -1,5 +1,17 @@
 # Explicitly deferred work
 
+## 2026-11-14 — Complete Fireflies and Grafana successor reconnect and deployed recovery
+
+Exact local disconnect is implemented for both sources. Governed polling stops through the durable
+lifecycle, webhook ingress checks that lifecycle before and after custody, the product documents the
+provider-managed webhook/contact-point removal step, and both local credentials are independently
+retired. No provider-owned subscription API is claimed for these customer-managed configurations.
+
+Still open: create and approve successor generations through the deployed administrator workflow,
+exercise revoked/expired credentials and reconnect in the target deployment, and refresh live
+provider proof for public webhook delivery and outage recovery. These are not closed by the focused
+provider-free lifecycle tests.
+
 ## 2026-11-08 — Compose enabled bounded machine sources into production ingestion
 
 The source-matrix audit found an internal Phase 4 gap hidden by the older “provider-free handoff

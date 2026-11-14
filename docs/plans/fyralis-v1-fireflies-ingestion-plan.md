@@ -12,6 +12,13 @@
 - **Donor use:** the local `fyraliscore` Fireflies research and connector are read-only historical
   input. They are not an implementation source of truth and must not be imported.
 
+### 2026-11-14 production lifecycle update
+
+Production onboarding now owns exact local disconnect, guided removal of the customer-managed
+Fireflies webhook, and independent retirement of API and signing secrets. Webhook ingress requires
+the exact durable lifecycle before and after custody. Successor reconnect, target-deployed recovery
+and refreshed live delivery proof remain open.
+
 ## 1. Purpose
 
 ### Native restoration lifecycle — 2026-11-06

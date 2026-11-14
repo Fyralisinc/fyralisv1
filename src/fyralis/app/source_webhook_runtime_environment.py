@@ -305,6 +305,20 @@ def compose_environment_source_webhook_role_process(
                 "fireflies_webhook": fireflies_config.webhook_secret_mount_root
             },
         )
+        database_url = _required(environment, "FYRALIS_DATABASE_URL")
+        connect_timeout = _positive_integer(
+            environment,
+            "FYRALIS_DATABASE_CONNECT_TIMEOUT_SECONDS",
+            default=10,
+            maximum=120,
+        )
+
+        def connect_fireflies() -> psycopg.Connection[Any]:
+            return psycopg.connect(database_url, connect_timeout=connect_timeout)
+
+        fireflies_lifecycles = PostgresSourceConnectionStoreV1(
+            connect_fireflies, tenant_id=runtime.tenant_id
+        )
         raw_objects, raw_broker = raw_transports()
 
         def load_fireflies():  # type: ignore[no-untyped-def]
@@ -323,6 +337,10 @@ def compose_environment_source_webhook_role_process(
                 "/webhooks/fireflies",
                 FirefliesWebhookCustodyHandlerV1(
                     load_configuration=load_fireflies,
+                    load_lifecycle=lambda value: fireflies_lifecycles.load(
+                        connector_installation_id=value.connector_installation_id,
+                        installation_generation=value.installation_generation,
+                    ),
                     resolve_signing_secret=lambda: resolver.resolve(secret_reference),
                     objects=raw_objects,
                     broker=raw_broker,
@@ -365,12 +383,20 @@ def compose_environment_source_webhook_role_process(
                 raise ValueError("Grafana webhook authority is unavailable")
             return configuration
 
+        grafana_lifecycles = PostgresSourceConnectionStoreV1(
+            connect_grafana, tenant_id=runtime.tenant_id
+        )
+
         raw_objects, raw_broker = raw_transports()
         bindings.append(
             WebhookRouteBindingV1(
                 "/webhooks/grafana",
                 GrafanaWebhookCustodyHandlerV1(
                     load_configuration=load_grafana,
+                    load_lifecycle=lambda value: grafana_lifecycles.load(
+                        connector_installation_id=value.connector_installation_id,
+                        installation_generation=value.installation_generation,
+                    ),
                     resolve_signing_secret=lambda: resolver.resolve(secret_reference),
                     replay_guard=lambda configuration: PostgresGrafanaWebhookReplayGuard(
                         connect_grafana, configuration, clock=now

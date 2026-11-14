@@ -1,5 +1,27 @@
 # Implementation journey
 
+## 2026-11-14 — Fence Fireflies and Grafana webhook ingestion on disconnect
+
+Fireflies and Grafana now expose exact-generation disconnect through the shared machine-source
+flow. Their connected pages identify the provider-managed webhook or contact point to remove, link
+the official provider instructions and tell the administrator which API credential to revoke after
+local disconnect. The durable disconnected transition stops governed polling, then both the API and
+webhook secrets are replaced with distinct unusable random values. Retry after a partial Secret
+write remains safe because a disconnected generation can repeat local retirement.
+
+Both webhook roles now load the exact PostgreSQL lifecycle before signature verification/custody
+and reload it after custody. A disconnected or action-required generation cannot begin accepting
+events merely because its protected enabled artifact remains on disk, while a concurrent lifecycle
+change prevents successful completion after custody. The existing provider-specific exact-authority
+checks, raw custody, normalization and canonical writers remain unchanged.
+
+Lifecycle accounting: added no schema, migration, compatibility path or writer; modified the two
+onboarding adapters, shared runtime disconnect/retirement composition, webhook handlers, production
+lifecycle loaders, source copy and focused tests; superseded artifact-only webhook eligibility; and
+preserved all historical evidence and existing canonical ownership. Provider-side Fireflies webhook
+deletion and Grafana contact-point removal remain guided administrator operations. Successor
+reconnect and target-deployed/live-provider recovery remain open.
+
 ## 2026-11-14 — Complete Ashby signing-token custody and safe disconnect
 
 The Ashby page already rendered a distinct customer-generated webhook signing-token field, but a

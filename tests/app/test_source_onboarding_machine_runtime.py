@@ -439,6 +439,18 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
             external_id="01234567-89ab-cdef-0123-456789abcdef",
         ),
     )
+
+    def retire_and_decode(runtime: object, patches: list[dict[str, object]]) -> tuple[str, ...]:
+        runtime.mounted_app._bridge._retire_credentials()  # type: ignore[attr-defined]
+        return tuple(
+            base64.b64decode(
+                json.loads(patch["merge_patch"])["data"][  # type: ignore[arg-type]
+                    patch["target"].secret_key  # type: ignore[union-attr]
+                ]
+            ).decode()
+            for patch in patches
+        )
+
     for config in source_configs:
         config.secret_mount_root.mkdir()
         (config.secret_mount_root / config.secret_key).write_text("projected")
@@ -481,6 +493,32 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
             assert b"console.aws.amazon.com/cloudformation" in page
             assert b"never-tagged resources are not included" in page
             assert b'name="credential"' not in page
+        if isinstance(config, FirefliesSourceOnboardingRuntimeConfigV1):
+            assert runtime.mounted_app._bridge.can_disconnect  # type: ignore[attr-defined]
+            assert runtime.mounted_app._bridge.can_retire_credentials  # type: ignore[attr-defined]
+            assert "Fireflies webhook settings" in (  # type: ignore[attr-defined]
+                runtime.mounted_app._disconnect_help_text  # type: ignore[attr-defined]
+            )
+            retired = retire_and_decode(runtime, secret_patches)
+            assert {
+                patch["target"].secret_name  # type: ignore[union-attr]
+                for patch in secret_patches
+            } == {"fireflies-token", "fireflies-webhook"}
+            assert len(set(retired)) == 2
+            assert all(value.startswith("revoked-") for value in retired)
+        if isinstance(config, GrafanaSourceOnboardingRuntimeConfigV1):
+            assert runtime.mounted_app._bridge.can_disconnect  # type: ignore[attr-defined]
+            assert runtime.mounted_app._bridge.can_retire_credentials  # type: ignore[attr-defined]
+            assert "Alerting > Contact points" in (  # type: ignore[attr-defined]
+                runtime.mounted_app._disconnect_help_text  # type: ignore[attr-defined]
+            )
+            retired = retire_and_decode(runtime, secret_patches)
+            assert {
+                patch["target"].secret_name  # type: ignore[union-attr]
+                for patch in secret_patches
+            } == {"grafana-token", "grafana-webhook"}
+            assert len(set(retired)) == 2
+            assert all(value.startswith("revoked-") for value in retired)
         if isinstance(config, FigmaSourceOnboardingRuntimeConfigV1):
             assert runtime.mounted_app._bridge.can_replace_cleanup_credential  # type: ignore[attr-defined]
             page = runtime.mounted_app.handle(

@@ -572,6 +572,22 @@ def compose_machine_source_onboarding_runtime_v1(
             )
 
         store_auxiliary_credential = store_fireflies_webhook_secret
+
+        def retire_fireflies_credentials() -> None:
+            auxiliary_store.put(
+                source_key="fireflies_webhook",
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation,
+                credential=SecretStr("revoked-" + secrets.token_urlsafe(48)),
+            )
+            credential_store.put(
+                source_key="fireflies",
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation,
+                credential=SecretStr("revoked-" + secrets.token_urlsafe(48)),
+            )
+
+        retire_credentials = retire_fireflies_credentials
     if isinstance(config, GrafanaSourceOnboardingRuntimeConfigV1):
         auxiliary_store = KubernetesSourceCredentialStoreV1(
             targets={"grafana_webhook": config.webhook_target()},
@@ -587,6 +603,22 @@ def compose_machine_source_onboarding_runtime_v1(
             )
 
         store_auxiliary_credential = store_grafana_webhook_secret
+
+        def retire_grafana_credentials() -> None:
+            auxiliary_store.put(
+                source_key="grafana_webhook",
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation,
+                credential=SecretStr("revoked-" + secrets.token_urlsafe(48)),
+            )
+            credential_store.put(
+                source_key="grafana",
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation,
+                credential=SecretStr("revoked-" + secrets.token_urlsafe(48)),
+            )
+
+        retire_credentials = retire_grafana_credentials
     if isinstance(config, AshbySourceOnboardingRuntimeConfigV1):
         auxiliary_store = KubernetesSourceCredentialStoreV1(
             targets={"ashby_webhook": config.webhook_target()},
@@ -807,6 +839,8 @@ def compose_machine_source_onboarding_runtime_v1(
                 (
                     AshbySourceOnboardingRuntimeConfigV1,
                     FigmaSourceOnboardingRuntimeConfigV1,
+                    FirefliesSourceOnboardingRuntimeConfigV1,
+                    GrafanaSourceOnboardingRuntimeConfigV1,
                     HiBobSourceOnboardingRuntimeConfigV1,
                 ),
             )
@@ -966,7 +1000,19 @@ def compose_machine_source_onboarding_runtime_v1(
                 "webhooks for this Fyralis callback. Then click Disconnect to fence ingestion "
                 "and retire both local secrets; afterward revoke the dedicated API key in Ashby."
                 if isinstance(config, AshbySourceOnboardingRuntimeConfigV1)
-                else None
+                else (
+                    "In Fireflies webhook settings, delete this Fyralis callback. Then click "
+                    "Disconnect to fence ingestion and retire both local secrets; afterward "
+                    "revoke the dedicated Fireflies API key."
+                    if isinstance(config, FirefliesSourceOnboardingRuntimeConfigV1)
+                    else (
+                        "In Grafana Alerting > Contact points, remove or disable the Fyralis "
+                        "webhook contact point. Then click Disconnect to fence ingestion and "
+                        "retire both local secrets; afterward revoke the service-account token."
+                        if isinstance(config, GrafanaSourceOnboardingRuntimeConfigV1)
+                        else None
+                    )
+                )
             )
         ),
         disconnect_help_url=(
@@ -975,7 +1021,16 @@ def compose_machine_source_onboarding_runtime_v1(
             else (
                 "https://developers.ashbyhq.com/docs/setting-up-webhooks"
                 if isinstance(config, AshbySourceOnboardingRuntimeConfigV1)
-                else None
+                else (
+                    "https://guide.fireflies.ai/articles/4539113610-how-to-integrate-webhooks-with-fireflies"
+                    if isinstance(config, FirefliesSourceOnboardingRuntimeConfigV1)
+                    else (
+                        "https://grafana.com/docs/grafana/latest/alerting/configure-notifications/"
+                        "manage-contact-points/integrations/webhook-notifier/"
+                        if isinstance(config, GrafanaSourceOnboardingRuntimeConfigV1)
+                        else None
+                    )
+                )
             )
         ),
     )

@@ -20914,6 +20914,12 @@ qualification remains possible. Do not weaken the native installation contract, 
 coverage from administrator status, or adopt the content-incomplete MCP acquisition path merely to
 obtain OAuth onboarding.
 
+Disconnect permanently fences the exact lifecycle before retiring both the API and webhook secrets.
+Webhook ingress must require an active/healthy durable lifecycle before custody and recheck the same
+snapshot afterward; the retained enabled artifact alone is insufficient. Guide the administrator to
+remove the provider-managed callback and revoke the API key, then require a reviewed successor
+generation for reconnect.
+
 ## DEC-20261107-GRAFANA-DERIVED-INSTALLATION — Discover authority before exact scope review
 
 - Status: accepted; provider-free bootstrap and onboarding regressions pass
@@ -20928,6 +20934,11 @@ Do not ask operators to transcribe provider metadata or opaque UIDs. Do not infe
 namespace from the ordinary organization ID: the authenticated frontend settings are authoritative.
 The temporary unselected inventory read exists only inside onboarding and never becomes a runtime
 installation, compatibility path or alternate acquisition owner.
+
+Disconnect permanently fences the exact lifecycle before retiring both the service-account token
+and webhook signing secret. Alert webhook ingress must require active/healthy lifecycle state before
+custody and recheck it afterward. The product guides removal or disabling of the Grafana contact
+point and service-account-token revocation; reconnect requires a reviewed successor generation.
 
 ## DEC-20261106-GOOGLE-DWD-GMAIL-ONBOARDING — Separate token authority from acquisition activation
 
