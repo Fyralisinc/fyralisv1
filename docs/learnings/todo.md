@@ -1,5 +1,14 @@
 # Explicitly deferred work
 
+## 2026-11-14 — GitHub live provider and Kubernetes qualification access
+
+Real local S3/Kafka/PostgreSQL raw-to-representative-Evidence proof now passes with synthetic GitHub
+input, role replay and duplicate delivery across distinct Kafka offsets. Live GitHub authorization
+and actual Kubernetes projection remain externally blocked: supply an authorized onboarding config
+and target context/namespace with exact pre-created Secret mounts and reachable HTTPS callbacks.
+Full company-source-to-canonical proof, grounding and deployed consumer-group recovery remain open;
+the local transport test does not close those gates. See the dated GitHub qualification matrix.
+
 ## 2026-11-14 — Finish GitHub guided app setup and successor reconnect
 
 Production guided composition is now implemented with a connected provider-free runtime test from

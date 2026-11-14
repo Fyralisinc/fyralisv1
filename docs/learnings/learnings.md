@@ -1,5 +1,12 @@
 # Engineering learnings
 
+## LRN-20261114-KAFKA-REPLAY — Test real at-least-once duplicates at distinct offsets
+
+An in-memory normalization broker may deduplicate publication by message identity while real Kafka
+receives another copy after a commit failure. Expect repeated identical payloads at new offsets;
+prove canonical idempotence by consuming the actual replay. Reusing the original offset tests
+receipt replay but does not by itself prove semantic duplicate protection across broker offsets.
+
 ## LRN-20261114-RECONNECT-ALL-CONSUMERS — Generation changes must reach every composition root
 
 A reconnect button cannot complete reconnect when the Sources card, worker or webhook listener

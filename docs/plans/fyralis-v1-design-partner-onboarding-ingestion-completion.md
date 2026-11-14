@@ -9,7 +9,10 @@ Current position: Phase 4 is active. All 15 onboarding families have a productio
 surface. GitHub guided policy mode now connects registration through active restart in provider-free
 runtime proof; its canary now captures and parses a bounded work page in local disabled review
 custody. Successor reconnect and restart/fencing pass connected proof with real PostgreSQL.
-Actual provider/cluster qualification and canonical pipeline proof remain open. Legacy preconfigured
+Actual provider/cluster qualification and full canonical pipeline proof remain open.
+GitHub now has real local S3/Kafka/PostgreSQL raw-to-representative-
+Evidence replay proof with synthetic source bytes; live App access and actual Kubernetes projection
+are externally blocked as recorded in `docs/reports/github-qualification-20261114.md`. Legacy preconfigured
 authority mode awaits deployment migration and removal. All families have a setup
 surface; AWS, Figma, HiBob and Ashby now join the mature sources in exact-generation polling, raw
 normalization and canonical delivery. Figma owns selected-root Webhooks V2 creation, activation and

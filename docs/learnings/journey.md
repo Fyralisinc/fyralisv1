@@ -1,5 +1,23 @@
 # Implementation journey
 
+## 2026-11-14 — Qualify GitHub raw-to-Evidence with real local transports
+
+The GitHub V3 role-restart test now has an opt-in real RustFS/Kafka/PostgreSQL mode. It proves exact
+raw object readback, confirmed broker writes and actual Kafka readback, deterministic normalization,
+and representative Evidence persistence after offset-commit failure and duplicate replay at a new
+Kafka offset. The original in-memory broker expectation failed on valid real at-least-once delivery;
+the corrected gate asserts identical duplicate payloads and one Evidence item/append receipt.
+
+Both memory and real-transport variants pass. This uses synthetic provider input and injected
+consumer failures; it does not establish live GitHub or target-deployment completeness. Real App
+authorization is blocked by absent App/deployment configuration. Actual Kubernetes projection is
+blocked by absent kubeconfig, service-account mount, kubectl and selected cluster/namespace.
+The exact matrix and remaining inputs are in `docs/reports/github-qualification-20261114.md`.
+
+Lifecycle accounting: changed only focused test adapter wiring and qualification documentation;
+added no runtime architecture, schema or migration; preserved services and historical evidence.
+No architectural decision changed. The public provider was not contacted and no model calls ran.
+
 ## 2026-11-14 — Complete guided GitHub successor reconnect and connected PostgreSQL proof
 
 The authenticated disconnected page can now allocate a disabled successor and repeat App

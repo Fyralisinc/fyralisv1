@@ -1,0 +1,47 @@
+# GitHub qualification — 2026-11-14
+
+Candidate parent: `1223590d`; branch: `codex/design-partner-ingestion-v1`.
+
+| Boundary | Result | Evidence / remaining requirement |
+| --- | --- | --- |
+| Guided registration, successor, restart, old-generation fencing | Qualified with simulated GitHub and real PostgreSQL | Connected runtime test; provider conversion and Secret projection injected |
+| Real GitHub administrator authorization / installation | Externally blocked | No App credential or onboarding deployment configured in this session; the GitHub connector is not the native App authorization path |
+| Kubernetes credential projection | Externally blocked | No kubectl, kubeconfig, in-cluster service-account mount or selected cluster/namespace; existing component tests inject the Secret transport/projection |
+| Raw custody | Qualified on disposable real transports with synthetic source bytes | Versioned RustFS S3 object read back byte-for-byte, confirmed Kafka publication, Kafka readback at acknowledged partition/offset |
+| Normalization and replay | Qualified on disposable real transports | Composed raw-normalizer role emits four records; injected raw-offset commit failure and restart yields eight broker records in two identical sets |
+| Canonical Evidence persistence and duplicate delivery | Qualified for representative output on real PostgreSQL | Composed coordinator persists first normalized work envelope; injected commit failure then replay from another actual Kafka offset leaves one Evidence item and one append receipt |
+| Full company-source-to-canonical / target deployment | Open | No live provider intake, public webhook, target-cluster outage or actual Kubernetes projection proof; representative canonical outcome remains `EVIDENCE_STORED_PENDING_GROUNDING` |
+
+The transport proof extends
+`tests/app/test_github_v3_ingestion_capability.py::test_github_v3_capability_restarts_both_composed_roles_without_duplicate_state`
+with opt-in `FYRALIS_GITHUB_TRANSPORT_QUALIFICATION=1`. It uses production S3/Kafka adapters and
+composed normalizer/coordinator roles with real PostgreSQL. Test consumers inject offset-commit
+failures; this does not prove consumer-group rebalancing or target-cluster process recovery.
+
+Synthetic fixture digest: `bf6cbe4ae4a89f00ac24c1587f6247d81dd0bef2b233f311103d21cace18f960`.
+No live GitHub content was fetched or stored. Think and model calls remain disabled.
+
+Executed verification: 19 focused checks pass across both V3 pipeline variants, connected GitHub
+onboarding/reconnect (memory and PostgreSQL), and credential-custody components. Ruff and scoped
+diff/whitespace checks pass. Injected custody components are not counted as actual Kubernetes proof.
+
+Transport images:
+
+- RustFS: `sha256:ed9210d6411d77ffceb70d94b964a3cb7d225983368bc25bebe01e995293dcc2`.
+- Kafka: `sha256:836cafdad9f4825880d7cf1d5a21202915ae2527bd0ef1c3600c526ed7814d1f`.
+- PostgreSQL test container: existing local `pgvector/pgvector:pg16` image, isolated test databases.
+
+Failed approach retained: the initial real-transport run expected the in-memory broker's four
+deduplicated records after retry. Real Kafka correctly received eight at-least-once records.
+The corrected executable gate checks duplicate byte equality and canonical idempotence across
+distinct broker offsets rather than imposing in-memory deduplication semantics on Kafka.
+
+Required external inputs: authorized onboarding configuration path, selected Kubernetes
+context/namespace with the pre-created exact Secret and mounted keys, and an administrator able to
+complete GitHub App creation/installation through reachable HTTPS callbacks. Keep credential values
+in the deployment secret store. No new cluster or live company scope was inferred.
+
+Lifecycle accounting: test-only opt-in adapter wiring and qualification records added; no runtime
+contract, schema, migration, provider permission, custody owner or canonical writer changed. Existing
+Kafka/S3 services and historical artifacts are preserved. Synthetic qualification objects remain in
+the disposable local raw store; no customer data was used.
