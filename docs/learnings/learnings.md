@@ -1,5 +1,14 @@
 # Engineering learnings
 
+## LRN-20261114-OUTAGE-SUPERVISOR — Worker recovery is not supervised lifecycle recovery
+
+A governed worker can preserve its cursor during real S3/Kafka/PostgreSQL failures and successfully
+retry while its production supervisor would permanently require administrator action for the same
+exception. Exercise the outer lifecycle boundary before closing outage recovery. Keep credential/
+authority fencing distinct from transient infrastructure classification; checkpoint safety alone
+does not establish automatic service recovery. Likewise, byte-identical database/broker/object
+restoration does not restore consumer positions, topic policy, IAM or the operational deployment.
+
 ## LRN-20261114-LIFECYCLE-READ-SNAPSHOT — Load snapshots and receipts from one database view
 
 Two READ COMMITTED queries can straddle an atomic lifecycle transition: the old snapshot and new

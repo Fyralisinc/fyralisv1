@@ -1,5 +1,51 @@
 # Implementation journey
 
+## 2026-11-14 — Rehearse local transport failures, restore and bounded load
+
+Current GitHub position: generation 2 remains healthy; all live roles are running. Local recovery
+qualification is partial, with a concrete internal automatic-recovery blocker. Three scoped scripts
+now reproduce database/files backup, isolated real-transport failures/load, and broker/object export
+and restoration. No production runtime, schema, migration, provider permissions or lifecycle policy
+changed. Added scripts and versioned sanitized receipts; preserved the live stores, private backup
+archives, isolated databases/buckets and failed-run logs. No compatibility path was added or retired.
+
+Quiesced the four local exec roles, exported a PostgreSQL snapshot and protected mode-0600 archives,
+then restored into a fresh database/directory and resumed all live roles. Schema and complete logical
+digests match. Restored file-backed App credentials pass native provider verification and the restored
+onboarding page returns HEALTHY/200. The release rehearsal's pgvector 0.8.6 gate correctly rejects
+this actual 0.8.7 development database; it was not relaxed. The separate local result is not signed
+release/production-role qualification. Source schemas/grants remain unchanged; restore omitted ACLs.
+
+Exported/restored 1,216 actual live Kafka records at their original topic/partition/offsets and 272
+raw objects (1,952,987 bytes) into an isolated broker/bucket. Repeated marker audit using the restored
+database, broker and bucket verifies six canonical lineages and one marker revision, with 45/45
+Evidence/append counts. This is data restoration, not operational cluster recovery: consumer-group
+offsets, topic configuration, original S3 version IDs, IAM/retention and off-host backup are not proved.
+
+Real isolated S3 TCP interruption, dedicated Kafka stop/start and database TCP interruption preserve
+governed acquisition cursors; retries complete after restoration. PostgreSQL fails before another
+provider read. These use synthetic GitHub responses and actual transport adapters/ledger, not live
+provider outage proof. A 200-item mixed issue/PR, Unicode/large-body workload (1,023,390 raw bytes)
+produces 480 normalized deliveries including duplicate/out-of-order pages and 400 canonical records.
+All 200 generated titles are present. Reverse delivery replay preserves 400 item/append counts. The
+serial local path including replay takes 34.954 seconds, peak process RSS 212,244 KiB. This is a
+bounded mixed-shape baseline, not a partner capacity/SLO or consumer-rebalance qualification.
+
+Failure evidence: first immediate Kafka restart retry exhausted a three-second harness deadline and
+publisher shutdown reported an unconfirmed message. Recreating the publisher with the normal
+30-second recovery deadline succeeds without changing live policy. First transport-export attempt
+lost its temporary AdminClient before futures resolved; retaining the client fixes the harness.
+Failed logs/partial isolated data are preserved. Scoped Ruff and mypy (silent imported fixtures)
+pass; actual script runs supply behavior proof, so unrelated application suites were not run.
+
+An explicit provider-free probe through the actual supervisor proves KafkaAdapterError,
+RawCustodyError and OperationalError each permanently produce ACTION_REQUIRED; a later iteration
+does no work. Worker-only retry success must not close this requirement. Internal follow-up must
+distinguish retryable infrastructure faults from credential/authority faults while retaining fences,
+then qualify the production owners and recovery orchestration. External inputs remain target
+topology/IAM/backups and partner workload/SLO. Updated report, TODO, plan, runbook and reusable
+learning; no architecture decision changed. No model execution was authorized or performed.
+
 ## 2026-11-14 — Qualify the replacement App's signed edit and raw-worker crash recovery
 
 Current GitHub position: the administrator appended marker FYRALIS-G2-LIVE-20261114-A7D3 to issue

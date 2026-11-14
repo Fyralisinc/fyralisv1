@@ -2,6 +2,20 @@
 
 ## 2026-11-14 — Finish GitHub live-update and recovery qualification
 
+Local recovery update: actual database/files restore, original-offset Kafka export/restore and raw
+object byte restoration pass; combined restored marker lineage passes. Isolated real transport
+interruptions preserve acquisition checkpoints and a bounded 200-item mixed-shape load passes
+canonical duplicate/reverse replay. These do not close deployment recovery.
+
+Required internal work identified by executed supervisor probe: distinguish retryable Kafka/S3/DB
+faults from credential/authority rejection. Current production supervisor makes all three
+ACTION_REQUIRED and will not automatically resume; preserve authorization and publication fences
+when correcting this. Inventory shared runners/owners before implementation. Also still unqualified:
+consumer positions/topic-policy recovery, actual deployed role supervision, backup orchestration and
+production roles/grants/retention. These are engineering/qualification gaps, not provider blockers.
+External inputs: selected target infrastructure/identity/backup destination and a partner workload
+and SLO. No paid/model calls or live policy changes are authorized by these local tests.
+
 Completed replacement-App signed-event gate: administrator issue 21 edit received provider HTTP 204,
 two matching controls complete after one provider-native replay, four marker lineages pass actual
 Kafka/S3 checks and the marker retains one canonical revision. An abrupt raw-normalizer stop held

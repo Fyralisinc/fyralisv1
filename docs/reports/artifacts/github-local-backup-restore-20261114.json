@@ -1,0 +1,29 @@
+{
+  "scope": "actual_local_database_and_files_not_release_certification",
+  "restore_database": "fyralis_github_restore_a2b526320ea4",
+  "backup_directory": "/home/sarthak/.local/share/fyralis-qualification/recovery-20261114/a2b526320ea4",
+  "pgvector_version": "0.8.7",
+  "database_archive_sha256": "250ec59e46027f6e552ee7a18aeabb6a3954da0b5d85b83f3ade9fa47c8d560b",
+  "files_archive_sha256": "8a485e876d2a868450a5605370740007b4165dec8bd52e3ea8eee43e1f138ec6",
+  "logical_database_digest": "e249530a5a1e128823efe0830c89643743de6cbc6a6fffac5cb9a3a35a041bfa",
+  "schema_digest": "e0f020fa627224a2e1c6832cb132213410a84e7fef053f81eb25336c76e71968",
+  "logical_and_schema_restore_match": true,
+  "state_and_credential_files_restored": true,
+  "states": [
+    [
+      1,
+      "disconnected"
+    ],
+    [
+      2,
+      "healthy"
+    ]
+  ],
+  "transport_restore_included": false,
+  "production_grants_reapplied": false,
+  "restored_files_native_onboarding_http_status": 200,
+  "restored_credentials_native_provider_verification": true,
+  "restored_database_broker_bucket_marker_lineage_checks": 6,
+  "restored_canonical_marker_revisions": 1,
+  "restored_evidence_and_append_counts": [45, 45]
+}

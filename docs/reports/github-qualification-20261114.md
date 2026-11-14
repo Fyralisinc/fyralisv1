@@ -4,6 +4,13 @@ Candidate parent: `1223590d`; branch: `codex/design-partner-ingestion-v1`.
 
 ## Current live delivery result
 
+Deployment recovery update: actual local database/files and broker/object restoration now pass a
+combined marker lineage audit, and a bounded synthetic 200-item mixed-shape load passes duplicate/
+reverse replay. Automatic outage recovery remains an internal blocker: the actual supervisor
+permanently makes transport failures ACTION_REQUIRED. See
+`github-deployment-recovery-20261114.md` for executed boundaries, receipts, preserved failures and
+the internal/external gap matrix. These tests do not close production readiness.
+
 Latest replacement-App live update: administrator issue 21 edit with marker
 `FYRALIS-G2-LIVE-20261114-A7D3` produced issues/edited delivery GUID
 `23177e00-e000-11f1-8a68-9c1c951828ef`, HTTP 204, for the reviewed successor installation/repository.

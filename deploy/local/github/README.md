@@ -1,5 +1,9 @@
 # Local GitHub Kubernetes qualification
 
+Recovery update (2026-11-14): local data restore and bounded synthetic load checks pass; automatic
+supervisor recovery does not. Read `docs/reports/github-deployment-recovery-20261114.md` before
+making a readiness claim. Isolated recovery brokers are stopped after proof; live roles remain up.
+
 This is a development qualification environment, not the signed production release. It uses the
 current checkout and installed Python dependencies, a dedicated kind cluster, local PostgreSQL,
 and a temporary Cloudflare HTTPS tunnel. No company source is enabled automatically.
@@ -132,6 +136,43 @@ onboarding was replaced and poll/webhook owners restarted. No further authorizat
 the current scope. The administrator session was lost on restart; use the operator token again if
 opening the UI. Replacement-App signed events and broader outage/grounding checks remain separate.
 The handoff instructions below describe the completed browser stage.
+
+## Local recovery rehearsal
+
+The added scripts are deliberately tied to this local qualification environment, not arbitrary
+customer databases. Run them from the repository root with `PYTHONPATH=src:. .venv/bin/python`.
+They retain their created databases/buckets/archives and print only sanitized metadata. The private
+recovery root is `/home/sarthak/.local/share/fyralis-qualification/recovery-20261114` (mode 0700).
+Do not commit its archives or credentials.
+
+`scripts/qualify_local_github_backup.py` requires the four ingestion exec roles to be gracefully
+stopped first, with no concurrent administrator mutations. Keep onboarding/PVC/Secrets intact.
+It uses an exported database snapshot, a new target database and a separate restored-file directory;
+never point the live deployment at its target. Restart poll/raw/evidence/webhook exec roles afterward
+using `scripts/run_local_github_role.py`, even if a rehearsal fails. Do not reapply `cluster.yaml`.
+
+`scripts/qualify_local_github_recovery_load.py` requires a **dedicated** disposable broker named
+`fyralis-github-recovery-kafka`, advertised/listening on loopback port 29092. It stops/starts that
+exact container, never `fyralis-github-live-kafka`. It creates its own synthetic database/bucket,
+uses run-owned TCP proxies for S3/PostgreSQL faults and leaves the shared S3/database servers up.
+The provider inputs come from repository fixtures; no GitHub credential or model is used.
+
+`scripts/qualify_local_github_transport_restore.py` requires a fresh dedicated restore broker on
+39092 with no application topics. It exports only four live GitHub topics, rejects truncated source
+offsets or more than 5,000 records, restores into that broker and a new bucket, and verifies bytes.
+It never resets live consumer positions. Re-execution requires another fresh restore broker; do not
+delete existing evidence to make it pass.
+
+Both isolated brokers use the already present pinned Apache Kafka image. Configure each with node
+1, combined broker/controller roles, EXTERNAL/CONTROLLER plaintext listeners, controller port one
+greater than its broker port, `KAFKA_ADVERTISED_LISTENERS=EXTERNAL://localhost:<port>`, replication
+factors/min-ISR 1, group initial rebalance delay 0 and auto topic creation disabled. Publish only its
+broker port on 127.0.0.1. The executed containers retain their exact Docker configuration; restart
+them for inspection, but the existing restore broker is no longer fresh.
+
+This rehearsal does not restore group positions, topic settings or production IAM/grants, and local
+archives are not encrypted off-host backups. The supervisor's ACTION_REQUIRED transport behavior is
+an internal engineering gap; worker retry success does not close it.
 
 Generation 1's exact installation was revoked, native cleanup retired both credentials, and generation
 2 is setup with empty scope. The old App registration is preserved. Reopen the public URL and sign
