@@ -41,10 +41,31 @@ def main() -> None:
             (policy.tenant_id, policy.connector_installation_id, generation),
         ).fetchall()
         normalized = connection.execute(
-            """SELECT stream_name,partition_id,offset_id,normalized_wire_digest,outcome
+            """SELECT stream_name,partition_id,offset_id,normalized_wire_digest,outcome,
+                      raw_lineage,evidence_id
                FROM ingestion.normalized_delivery_receipts WHERE tenant_id=%s""",
             (policy.tenant_id,),
         ).fetchall()
+        capture_offsets = {
+            (
+                r[0]["broker_receipt"]["stream_name"],
+                r[0]["broker_receipt"]["partition"],
+                r[0]["broker_receipt"]["offset"],
+            )
+            for r in rows
+        }
+        generation_normalized = [
+            r
+            for r in normalized
+            if (r[5]["raw_topic"], r[5]["partition"], r[5]["offset"]) in capture_offsets
+        ]
+        assert generation_normalized
+        generation_evidence_ids = {r[6] for r in generation_normalized}
+        canonical_row = connection.execute(
+            "SELECT count(*) FROM evidence.items WHERE tenant_id=%s AND evidence_id=ANY(%s)",
+            (policy.tenant_id, list(generation_evidence_ids)),
+        ).fetchone()
+        assert canonical_row is not None and canonical_row[0] == len(generation_evidence_ids)
         evidence_row = connection.execute(
             "SELECT count(*) FROM evidence.items WHERE tenant_id=%s AND source_instance_id=%s",
             (policy.tenant_id, policy.source_instance_id),
@@ -92,7 +113,7 @@ def main() -> None:
                 read_digest(broker.stream_name, broker.partition, broker.offset)
                 == receipt.raw_message_digest
             )
-        for topic, partition, offset, digest, outcome in normalized:
+        for topic, partition, offset, digest, outcome, _lineage, _evidence in normalized:
             assert read_digest(topic, partition, offset) == digest
             assert outcome == "EVIDENCE_STORED_PENDING_GROUNDING"
     finally:
@@ -108,6 +129,8 @@ def main() -> None:
                 "s3_digest_checks": len(rows),
                 "raw_kafka_digest_checks": len(rows),
                 "normalized_kafka_digest_checks": len(normalized),
+                "generation_normalized_deliveries": len(generation_normalized),
+                "generation_canonical_evidence_items": len(generation_evidence_ids),
                 "evidence_items": evidence,
                 "append_receipts": appends,
                 "incomplete_backfill_resources": incomplete,

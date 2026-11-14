@@ -120,6 +120,14 @@ is derived from production page size × maximum pages, independently of selected
 
 ## Successor authorization handoff
 
+Completed update: generation 2 is now activated and HEALTHY; its bounded backfill and real
+S3/Kafka-to-canonical audit pass. Graceful poll restart preserves the completed checkpoint/window.
+The development image was rebuilt/loaded with projection feedback and consistent lifecycle reads;
+onboarding was replaced and poll/webhook owners restarted. No further authorization is needed for
+the current scope. The administrator session was lost on restart; use the operator token again if
+opening the UI. Replacement-App signed events and broader outage/grounding checks remain separate.
+The handoff instructions below describe the completed browser stage.
+
 Generation 1's exact installation was revoked, native cleanup retired both credentials, and generation
 2 is setup with empty scope. The old App registration is preserved. Reopen the public URL and sign
 in again using the operator token (onboarding restarted). Choose GitHub Connect, organization owner

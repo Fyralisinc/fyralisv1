@@ -47,6 +47,7 @@ class PostgresSourceConnectionStoreV1:
         """Load one generation and bind its next transition to this store."""
 
         with self._connection_factory() as connection:
+            connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
             row = connection.execute(
                 """
                 SELECT snapshot, receipt_sequence

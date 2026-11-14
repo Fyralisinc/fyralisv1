@@ -1,5 +1,13 @@
 # Engineering learnings
 
+## LRN-20261114-LIFECYCLE-READ-SNAPSHOT — Load snapshots and receipts from one database view
+
+Two READ COMMITTED queries can straddle an atomic lifecycle transition: the old snapshot and new
+receipt sequence appear corrupt even though both persisted versions are valid. Read the pair in
+one read-only REPEATABLE READ transaction. Force a writer commit between the two reads in a real
+database regression; prove coherent restoration, later visibility and stale-writer rejection.
+Do not suppress receipt-integrity checks or retry apparent corruption without establishing its cause.
+
 ## LRN-20261114-MANIFEST-PROJECTION — Cached registration is not mounted credential readiness
 
 An atomic Kubernetes Secret PATCH does not immediately replace mounted bytes. A successful Manifest

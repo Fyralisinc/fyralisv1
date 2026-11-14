@@ -1,5 +1,37 @@
 # Implementation journey
 
+## 2026-11-14 — Qualify resumed successor delivery and predecessor fencing
+
+Current GitHub position: administrator-activated generation 2 is HEALTHY, with its bounded initial
+backfill complete. The live audit verified 25 successor captures against S3 bytes and raw Kafka
+digests, and all 376 normalized receipts in its snapshot against Kafka digests. Of these, 57
+deliveries trace directly to generation 2 raw offsets and resolve to 43 persisted canonical
+Evidence items. Evidence/append counts remain 43/43 across reconnect: rereading existing work did
+not duplicate canonical state. Grounding remains pending; Think stays disabled.
+
+Qualification exposed a poll exit during concurrent onboarding: the lifecycle loader read snapshot
+and receipts in separate READ COMMITTED snapshots, falsely reporting receipt-count corruption.
+The shared loader now uses one read-only REPEATABLE READ transaction. A forced interleaving with
+real PostgreSQL proves a coherent prior snapshot/receipt pair, visibility of the new state on the
+next load and stale-writer rejection. Eight focused persistence/connected GitHub checks, Ruff and
+source/audit mypy pass. The first regression fixture reused a closed read connection for its write;
+the corrected factory supplies a fresh connection for subsequent operations.
+
+Affected paths: provider-neutral lifecycle loading used by onboarding, activation and webhooks;
+snapshot/receipt writers and corruption/stale-writer guards are preserved. Added the concurrency
+regression and generation-specific audit lineage accounting. No schemas, migrations, provider
+permissions, contracts or historical evidence were removed or superseded. Rebuilt/loaded the local
+development image, replaced onboarding and restarted poll/webhook owners with the correction.
+Fresh onboarding composition returns generation 2 HEALTHY and HTTP 200; public health passes.
+
+Graceful poll restart preserved the exact completed backfill cursor/version/window. Using the
+preserved live predecessor artifact and database, two binding calls return no work, webhook handling
+rejects before secret resolution, and activation rejects. Its completed capture count remains 123
+and state DISCONNECTED. This native-handler fence proof is not provider-signed old-event redelivery.
+The historical control quarantine remains. Replacement-App signed-webhook delivery, broader outage
+recovery and grounding remain separate gates. Updated report, plan, TODO, runbook and reusable
+learning; no architectural decision changed. See the sanitized successor receipt.
+
 ## 2026-11-14 — Verify the successor's real bounded canary
 
 Current GitHub position: administrator browser installation, discovery and explicit repository

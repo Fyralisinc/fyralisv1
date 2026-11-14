@@ -4,6 +4,29 @@ Candidate parent: `1223590d`; branch: `codex/design-partner-ingestion-v1`.
 
 ## Current live delivery result
 
+Latest successor activation result: generation 2 is HEALTHY and its initial bounded backfill is
+complete. The audit verified all 25 successor captures in its snapshot against actual S3 bytes and
+raw Kafka digests, plus all 376 normalized Kafka receipt digests. Exactly 57 normalized deliveries
+trace to successor raw offsets and resolve to 43 persisted canonical Evidence items. Total Evidence/
+append counts remain 43/43 across reconnect; existing work did not duplicate canonical state.
+Outcomes remain EVIDENCE_STORED_PENDING_GROUNDING. See
+`artifacts/github-live-successor-20261114.json`.
+
+The poll process had stopped during onboarding because shared lifecycle loading straddled a
+concurrent transition: snapshot and receipt queries used different READ COMMITTED views. A read-only
+REPEATABLE READ load now preserves the pair without weakening integrity validation. Eight focused
+real-PostgreSQL persistence/connected onboarding checks pass, including forced interleaving and
+stale-writer rejection; Ruff and scoped mypy pass. The local image was rebuilt/loaded, onboarding
+replaced, and poll/webhook owners restarted with corrected code. Public health and restored native
+onboarding generation 2 HEALTHY/HTTP 200 pass.
+
+Graceful poll restart preserved the exact completed historical cursor/version/window. Native
+activation-binding and webhook-handler calls with the real persisted predecessor artifact reject
+before credential reads; predecessor activation rejects too. Generation 1 remains DISCONNECTED
+with 123 completed captures. Webhook fencing used a diagnostic native request, not provider-signed
+redelivery. Replacement-App signed-webhook delivery, full-cluster/crash recovery and grounding remain
+unqualified; the historical control quarantine remains preserved. Earlier stage results follow.
+
 Latest successor result: generation 2 is CANARY_PASSED with one explicitly selected repository and
 three work items. Actual local review-custody readback verifies one page, SHA-256
 `8aaecf8f878af10ca8d1146366bc6c340c44f583a1efd661b005cc3d639c473f`.

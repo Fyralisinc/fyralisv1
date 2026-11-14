@@ -2,6 +2,15 @@
 
 ## 2026-11-14 — Finish GitHub live-update and recovery qualification
 
+Completed successor gate: generation 2 activation now reaches HEALTHY and completed backfill.
+Actual S3/Kafka audit verifies 25 successor captures and 57 successor normalized deliveries into
+43 canonical items; total item/append counts remain 43/43. Graceful poll restart preserves its exact
+backfill checkpoint/window. Preserved generation 1 bindings/webhook/activation reject, with its 123
+completed captures unchanged. Native-handler fencing does not claim signed old-event redelivery.
+The shared lifecycle read race found during qualification is fixed and regression-proven. Remaining:
+replacement-App signed-webhook qualification, broader outage recovery, grounding/semantic readiness
+where required and legacy deployment migration. Historical entries below preserve earlier stages.
+
 Successor update: administrator installation, explicit selection and three-item bounded canary now
 pass for generation 2. Actual review custody readback verifies its page; the artifact is disabled,
 no successor active artifact exists, and generation 1 remains disconnected. Administrator approval/
