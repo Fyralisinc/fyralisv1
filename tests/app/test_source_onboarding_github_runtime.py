@@ -432,11 +432,13 @@ def test_guided_runtime_registration_restart_discovery_and_activation(
         ]
     )
     patches: list[bytes] = []
+    delay_projection = True
 
     def patch_secret(*, target, merge_patch):  # type: ignore[no-untyped-def]
         patches.append(merge_patch)
-        for key, value in json.loads(merge_patch)["data"].items():
-            (config.private_key_mount_root / key).write_bytes(base64.b64decode(value))
+        if not delay_projection:
+            for key, value in json.loads(merge_patch)["data"].items():
+                (config.private_key_mount_root / key).write_bytes(base64.b64decode(value))
 
     def compose():  # type: ignore[no-untyped-def]
         return compose_github_source_onboarding_runtime_v1(
@@ -478,6 +480,22 @@ def test_guided_runtime_registration_restart_discovery_and_activation(
     )
     assert callback.status == 303
     assert len(patches) == 1
+    pending = runtime.mounted_app.handle(
+        "POST",
+        "/connect",
+        {"origin": ORIGIN, "content-type": "application/x-www-form-urlencoded"},
+        urlencode({"csrf_token": "csrf", "generation": "2"}).encode(),
+        csrf_token="csrf",
+    )
+    assert pending.status == 400
+    assert b"still updating in Kubernetes" in pending.body
+    assert b"do not need to recreate" in pending.body
+    assert opener.outcomes == []
+    assert runtime.binding.current_lifecycle().snapshot.state is SourceConnectionStateV1.SETUP
+    assert not config.disabled_authority_path.with_name("github-candidate.json").exists()
+    delay_projection = False
+    for key, value in json.loads(patches[0])["data"].items():
+        (config.private_key_mount_root / key).write_bytes(base64.b64decode(value))
     runtime = compose()
     assert (
         b"installations/new"

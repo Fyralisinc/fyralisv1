@@ -1,5 +1,28 @@
 # Implementation journey
 
+## 2026-11-14 — Recover successor verification after delayed Secret projection
+
+Current position: generation 2 registration reached custody, but immediate verification read the
+retired generation 1 PEM before Kubernetes projected the atomic replacement. The registration was
+cached in memory while its key still came from the old mounted Secret. Subsequent mounted inspection
+confirmed a valid generation 2 PEM/context. A real discovery retry reached GitHub and reported no
+matching completed installation; organization installation remains the administrator's next step.
+No repository selection, activation or successor delivery is claimed.
+
+The Manifest callback/custody producer, in-memory registration cache, mounted context/key resolver,
+native discovery and HTTP error page are affected. Discovery now checks mounted registration equality
+before resolving the key or reading the provider and returns actionable projection-pending feedback.
+Four connected runtime checks, including real PostgreSQL, prove delayed projection makes no provider
+call or candidate write, then correction completes selection/canary/activation and successor restart.
+Scoped HTTP checks, Ruff and source mypy also pass. The initial test fixture delayed every later
+rotation unintentionally; it was corrected to delay only the targeted first projection.
+
+Only runtime verification, its HTTP feedback, a connected fixture and records changed; no schemas,
+migrations, permissions, canonical paths or historical evidence were removed. The running service
+already recovered when projection completed; the feedback correction remains in the checkout for
+the next image build/restart so the current administrator session can finish installation. Existing
+generation/authority rejection remains. No new architectural decision or explicit deferral was made.
+
 ## 2026-11-14 — Revoke the live GitHub installation and prepare successor authorization
 
 Current GitHub position: generation 1 is DISCONNECTED, its mounted private key and webhook secret

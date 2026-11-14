@@ -4,6 +4,14 @@ Candidate parent: `1223590d`; branch: `codex/design-partner-ingestion-v1`.
 
 ## Current live delivery result
 
+Successor authorization update: generation 2 App creation succeeded. Immediate verification exposed
+delayed mounted Secret projection and read the retired predecessor key; the mount later contained a
+valid successor PEM/context. Fresh native discovery reached GitHub but found no matching completed
+installation. The administrator must finish organization installation before repository selection.
+The checkout now gates discovery on matching mounted registration and gives retry feedback; the
+connected delayed-projection test completes the flow after correction. This feedback change awaits
+the next service image build/restart; the existing session is preserved for installation.
+
 Latest lifecycle result: the exact reviewed live installation was revoked through the GitHub App
 API. A scheduled bounded read transitioned generation 1 to action-required. Binding discovery then
 stopped the poll role, and the open onboarding runtime retained stale active state. Corrected both

@@ -14,6 +14,7 @@ from fyralis.app.source_connection_lifecycle import (
 )
 from fyralis.app.source_onboarding import TrialOnboardingError
 from fyralis.app.source_onboarding_admin_http import SourceOnboardingAdminHttpResponse
+from fyralis.app.source_onboarding_credential_custody import SourceCredentialProjectionPendingError
 from fyralis.app.source_onboarding_github import GitHubOnboardingInventoryV1
 from fyralis.app.source_onboarding_github_manifest import (
     GitHubAppManifestStartV1,
@@ -111,7 +112,7 @@ class GitHubSourceOnboardingHttpApp:
             if parsed.path == "/manifest":
                 return self._manifest_form(form)
             self._apply(parsed.path, form)
-        except GitHubAcquisitionError as error:
+        except (GitHubAcquisitionError, SourceCredentialProjectionPendingError) as error:
             return self._html(400, self._page(csrf_token, failure=str(error)))
         except (TrialOnboardingError, RuntimeError, TypeError, ValueError, PermissionError):
             return self._html(400, self._page(csrf_token, failure="GitHub setup failed safely."))

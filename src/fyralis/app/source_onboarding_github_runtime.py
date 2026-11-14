@@ -31,6 +31,7 @@ from fyralis.app.source_onboarding_credential_custody import (
     KubernetesSecretTargetV1,
     KubernetesSourceCredentialStoreV1,
     MountedKubernetesSourceCredentialResolverV1,
+    SourceCredentialProjectionPendingError,
 )
 from fyralis.app.source_onboarding_github import GitHubSourceOnboardingBridgeV1
 from fyralis.app.source_onboarding_github_canary import capture_github_onboarding_canary_v1
@@ -486,6 +487,12 @@ def _compose_github_generation_v1(
         def discover_candidate(
             context: GitHubAppRegistrationContextV1,
         ) -> tuple[GitHubInstallationAuthorityV1, GitHubDiscoveryResultV1]:
+            if load_context() != context:
+                raise SourceCredentialProjectionPendingError(
+                    "GitHub App credentials are still updating in Kubernetes. "
+                    "Wait a moment, then click 'I installed the App — verify' again. "
+                    "You do not need to recreate the App."
+                )
             key = GitHubAppPrivateKeyV1(
                 private_key=resolver.resolve(
                     SourceSecretReferenceV1(secret_id=context.private_key_reference.secret_id)

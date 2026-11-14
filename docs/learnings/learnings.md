@@ -1,5 +1,13 @@
 # Engineering learnings
 
+## LRN-20261114-MANIFEST-PROJECTION — Cached registration is not mounted credential readiness
+
+An atomic Kubernetes Secret PATCH does not immediately replace mounted bytes. A successful Manifest
+callback can cache new registration while verification still reads a retired predecessor key. Check
+the mounted registration against the reviewed context before resolving credentials/provider reads;
+give a retry action that preserves the created App. Connected tests must delay projection and then
+complete the original flow after projection, rather than always projecting inside the PATCH mock.
+
 ## LRN-20261114-REVOKED-LIFECYCLE — Observe durable lifecycle changes without stopping recovery
 
 Live revocation can change a lifecycle without changing its generation. Onboarding caches must
