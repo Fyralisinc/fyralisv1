@@ -599,7 +599,15 @@ class SourceOnboardingAdminHttpApp:
     ) -> SourceOnboardingAdminHttpResponse:
         """Apply the hub's security and visual shell to every source-owned response."""
 
-        headers = response.headers | cls._headers()
+        mounted_headers = dict(response.headers)
+        provider_form_origin = mounted_headers.pop("X-Fyralis-Form-Action", None)
+        security_headers = cls._headers()
+        if provider_form_origin == "https://github.com":
+            security_headers["Content-Security-Policy"] = (
+                "default-src 'none'; style-src 'unsafe-inline'; "
+                "form-action 'self' https://github.com; frame-ancestors 'none'"
+            )
+        headers = mounted_headers | security_headers
         content_type = response.headers.get("Content-Type", "").partition(";")[0].strip().lower()
         body = response.body
         if content_type == "text/html" and b"</head>" in body:

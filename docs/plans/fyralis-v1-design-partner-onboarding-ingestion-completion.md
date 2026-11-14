@@ -39,8 +39,9 @@ now custody-first for signed webhook controls and normalizes them only to non-ca
 controls. Its provider-free Manifest core now generates and validates the exact private App and
 atomically custodies GitHub's generated key, webhook secret and restart context; bounded App API discovery derives and
 validates the installed owner authority, and an ephemeral installation token derives the complete
-bounded selected-repository inventory. It remains internally open for mounting that core,
-retaining restartable registration context, removing deployment-authored IDs and successor
+bounded selected-repository inventory. Its guided page hands the derived candidate to the existing
+review/canary/activation lifecycle. It remains internally open for production-composing that
+controller, removing deployment-authored IDs and implementing successor
 reconnect; live/deployed uninstall and delivery recovery remain later qualification gates.
 
 ## Objective

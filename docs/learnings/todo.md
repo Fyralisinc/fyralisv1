@@ -12,7 +12,9 @@ Still internal: replace deployment-authored GitHub app/installation/account IDs 
 credentials in the mounted product flow. The manifest/conversion core now generates the exact
 private read-only App, validates permissions/events/owner/RSA key/App URL, uses durable one-use state
 and atomically custodies the generated private key, webhook secret and restart context in one pre-
-created Secret patch. Wire that core into the administrator page, load the mounted context, derive the
+created Secret patch. The guided controller/page now owns registration, callback, installation link,
+candidate persistence and handoff to selection/canary/activation. Wire it into production runtime
+configuration, load the mounted context, derive the
 installation/account IDs through the now-implemented bounded App-installation operation, derive
 repository IDs through the now-implemented ephemeral discovery-token and bounded inventory API,
 remove the deployment-

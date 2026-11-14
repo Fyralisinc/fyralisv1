@@ -21269,3 +21269,9 @@ Kubernetes Secret and write all three in one merge patch. Sequential Secret/cont
 an admissible production path because a partial failure cannot safely replay the already-converted code. Ignore the returned OAuth client secret:
 the selected-repository runtime uses App JWT and installation tokens, so retaining an unused secret
 would expand custody without adding authority.
+
+Keep GitHub's Manifest callback behind the existing authenticated administrator session in addition
+to one-use state. The required Manifest submission is a browser POST to GitHub, so the Sources shell
+may accept one internal response signal that expands `form-action` from self-only to exactly
+`https://github.com`; remove the signal before returning the response and ignore every other origin.
+Do not broaden the CSP for callbacks, installation links or other mounted source pages.

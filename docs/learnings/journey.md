@@ -1,5 +1,26 @@
 # Implementation journey
 
+## 2026-11-14 — Complete the guided GitHub page and lifecycle handoff
+
+The mounted GitHub page now owns the App Manifest interaction instead of instructing an
+administrator to install a deployment-configured App. It collects only the irreducible owner choice
+and organization login, POSTs the exact generated manifest to GitHub, handles the authenticated
+state-bound callback, shows the derived App installation URL, and asks the administrator to choose
+repositories before verification. Direct links cover GitHub's Manifest and installation docs.
+
+A guided controller holds the lifecycle in setup through conversion custody, derives and persists
+the candidate installation authority before any lifecycle transition, then hands off to the existing
+repository-selection, bounded-canary, approval, activation and disconnect bridge. The Sources
+shell now recognizes only a private `https://github.com` form-action signal from mounted content,
+removes that signal from the response, and retains its self-only CSP for every other origin.
+
+Lifecycle accounting: added the guided controller and focused provider-free page/lifecycle proof;
+modified the GitHub mounted page and administrator CSP wrapper; superseded the configured-App copy
+in guided mode but preserved the legacy bridge and runtime composition until the new runtime config
+is connected; changed no schema, acquisition owner, custody format or canonical writer. Twenty-
+seven focused controller/page/admin tests pass with Ruff and strict type checks. Production runtime
+composition remains the next internal gate.
+
 ## 2026-11-14 — Make GitHub Manifest conversion restart-recoverable as one custody write
 
 GitHub's conversion code is one-use, so writing the generated private key and webhook secret before
