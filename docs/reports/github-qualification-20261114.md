@@ -2,6 +2,17 @@
 
 Candidate parent: `1223590d`; branch: `codex/design-partner-ingestion-v1`.
 
+Current live result: the administrator completed organization App installation and selected one
+repository. Native verification and a real bounded work canary succeeded. Read-only inspection of
+the running Kubernetes pod confirmed generation 1 is `canary_passed`, `enabled=false`, with one
+custodied response containing exactly three work items and an incomplete historical cursor.
+Receipt readback verified raw bytes; SHA-256:
+`913512e9ff9dadd0f5dca60269fa9a3df5c8860f777c8e44626740679c5aa0ef`.
+No work titles, bodies, tokens or private keys are included in this report. Raw content stays on
+the local qualification PVC. Approval, activation, live-source S3/Kafka normalization/canonical
+delivery and actual provider webhook delivery remain pending. Earlier access-blocked observations
+below are historical and do not describe the current App/canary state.
+
 Live administrator update: App creation and Kubernetes credential custody completed. An authenticated
 read of the App installation API returned zero installations. This is a pending install/approval
 condition, not a missing key or revoked credential. Verification exposed and repaired a source HTTP

@@ -2,6 +2,11 @@
 
 ## 2026-11-14 — GitHub live provider and Kubernetes qualification access
 
+Current: live organization App installation, native discovery, selection and three-item work
+canary have passed. Generation 1 remains disabled at canary-passed, confirmed from custody and
+PostgreSQL. Administrator approval/activation, provider-content S3/Kafka/canonical delivery and
+public provider webhooks remain pending. Earlier access blockers below are preserved history.
+
 Update: the user authorized local cluster setup. Actual in-cluster Secret patch/projection,
 rotation and pod-replacement proof now pass. The public Sources page is ready; live GitHub App
 creation/installation awaits the administrator browser action described in the local GitHub

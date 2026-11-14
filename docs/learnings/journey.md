@@ -1,5 +1,18 @@
 # Implementation journey
 
+## 2026-11-14 — Verify the first live GitHub onboarding work canary
+
+The administrator completed installation and native resource selection. The real provider canary
+captured and parsed three issue/PR records from one selected repository. Read-only inspection of
+the running pod verified the protected receipt and response count against PostgreSQL: generation 1,
+canary-passed, three recorded work items, authority still disabled, historical continuation incomplete.
+Only a digest/count/state summary is retained in the qualification report; company content and
+credentials remain outside Git. Approval and activation have not been performed by the agent.
+
+This closes the live authorization/discovery/local-canary gap, while provider-content delivery
+through production transports and canonical persistence, public webhook delivery and live recovery
+remain open. Documentation-only update; inspected live custody and lifecycle, ran diff checks, added
+no code/schema/tests or design decisions. The pending qualification steps remain on the existing TODO.
 ## 2026-11-14 — Recover missing GitHub installation through actionable native feedback
 
 Live administrator testing created an App and custodied its credentials through Kubernetes. On
