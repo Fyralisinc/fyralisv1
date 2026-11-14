@@ -2,6 +2,12 @@
 
 Candidate parent: `1223590d`; branch: `codex/design-partner-ingestion-v1`.
 
+Later update, same date: the user authorized a local Kubernetes environment. Actual production
+Secret PATCH, volume projection, rotation and pod-replacement checks now pass in dedicated kind.
+The public HTTPS onboarding page is healthy. Live GitHub App creation/installation awaits the
+administrator action in `deploy/local/github/README.md`. The original access-preflight matrix below
+is preserved as historical evidence; its Kubernetes-blocked row is superseded by this executed proof.
+
 | Boundary | Result | Evidence / remaining requirement |
 | --- | --- | --- |
 | Guided registration, successor, restart, old-generation fencing | Qualified with simulated GitHub and real PostgreSQL | Connected runtime test; provider conversion and Secret projection injected |

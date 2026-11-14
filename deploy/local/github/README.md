@@ -1,0 +1,88 @@
+# Local GitHub Kubernetes qualification
+
+This is a development qualification environment, not the signed production release. It uses the
+current checkout and installed Python dependencies, a dedicated kind cluster, local PostgreSQL,
+and a temporary Cloudflare HTTPS tunnel. No company source is enabled automatically.
+
+Current environment (2026-11-14):
+
+- kind 0.31.0; Kubernetes/kubectl 1.35.0. Download checksums verified.
+- Cluster/context: `fyralis-github` / `kind-fyralis-github`.
+- Kubeconfig: `/home/sarthak/.local/share/fyralis-qualification/kubeconfig`.
+- Tools: `/home/sarthak/.local/share/fyralis-qualification/bin/`.
+- Namespace: `fyralis-github`.
+- App credentials: pre-created `github-app` Secret; its service account can patch only this Secret,
+  cannot read/list Secrets through the API, and cannot patch another Secret.
+- App artifacts: persistent `onboarding-state` PVC. Database: separate local
+  `fyralis_github_local` database in `fyralis-github-reconnect-proof`.
+- Runtime configuration: `/home/sarthak/.local/share/fyralis-qualification/onboarding.json`.
+- Active public URL: https://indie-responsibilities-bowling-marina.trycloudflare.com/
+
+## Administrator authorization
+
+Run this locally to display the one-time operator token. Keep it out of chat and Git history:
+
+```bash
+/home/sarthak/.local/share/fyralis-qualification/bin/kubectl \
+  --kubeconfig /home/sarthak/.local/share/fyralis-qualification/kubeconfig \
+  -n fyralis-github get secret local-runtime \
+  -o jsonpath='{.data.FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN}' | base64 -d
+```
+
+Open the public URL, sign in, choose GitHub setup, select organization ownership and enter its login,
+then create the prefilled private read-only App on GitHub. GitHub may require a unique App name.
+Install it for that organization using selected repositories only. Return to Fyralis to verify the
+installation and choose the exact qualification repositories. Stop before activation until the
+remaining live acquisition/webhook routing is prepared. The configured sample bound is three work
+items; closed history is limited to seven days. No provider credential needs to be pasted.
+
+The tunnel sends qualification traffic through Cloudflare. It is temporary and has no production
+availability promise. Its origin is loopback TLS; the cluster API and PostgreSQL are not tunneled.
+If the tunnel URL changes, update runtime origin/config and App callback/webhook URLs together;
+do not continue with mismatched URLs. The bootstrap token is one-use per server process; restarting
+the operator server also loses its in-memory administrator session.
+
+## Executed Kubernetes proof
+
+The production `InClusterKubernetesSecretPatchV1` and `GitHubAppManifestCustodyV1` ran inside the
+`qualification` pod using the actual service-account token and cluster CA. Synthetic RSA PEM,
+webhook secret and registration context were patched atomically and observed through the Secret
+volume. A second key/secret rotation projected successfully. After deleting/recreating only the
+qualification pod, `--verify-only` validated the persisted projection without another write.
+Synthetic credentials/context were then cleared before starting live onboarding.
+
+`scripts/run_github_kubernetes_projection.py` reproduces this test in the qualification pod. Do not
+run its write mode against a Secret containing a real App credential. `cluster.yaml` is initial
+bootstrap scaffolding and includes synthetic placeholders: do not reapply it after real authorization.
+
+## Build and operate
+
+From the repository root, build without the release-oriented root `.dockerignore`:
+
+```bash
+tar -c .venv/lib/python3.12/site-packages src migrations scripts deploy/local/github/Dockerfile |
+  docker build -t fyralis-github-qualification:local -f deploy/local/github/Dockerfile -
+```
+
+Load that image with `kind load docker-image fyralis-github-qualification:local --name fyralis-github`.
+The persistent onboarding pod is defined in `onboarding.yaml`; its ConfigMap, local TLS Secret and
+runtime Secret must already exist. The runtime Secret contains the database URL and bootstrap token.
+Do not print it in diagnostics. The PostgreSQL container is attached to the dedicated kind Docker
+network; recreate its runtime Secret reference if its network address changes.
+
+Keep the loopback forward active:
+
+```bash
+/home/sarthak/.local/share/fyralis-qualification/bin/kubectl \
+  --kubeconfig /home/sarthak/.local/share/fyralis-qualification/kubeconfig \
+  -n fyralis-github port-forward pod/onboarding 18443:8443 --address 127.0.0.1
+```
+
+The current tunnel process forwards HTTPS to that port. The cluster, PVC, Secret and database are
+left running for administrator authorization. Do not delete the cluster/PVC or reset the database:
+they now hold the qualification generation and will hold real App credentials after authorization.
+Only delete them after explicit cleanup approval and provider-side App removal.
+
+Remaining qualification: administrator App creation/installation, live work read, actual provider
+webhook delivery, target raw/normalizer/canonical wiring and recovery. Kubernetes projection is now
+proved locally; the synthetic transport proof remains separate from live provider evidence.

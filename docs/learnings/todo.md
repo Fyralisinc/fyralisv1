@@ -2,6 +2,12 @@
 
 ## 2026-11-14 — GitHub live provider and Kubernetes qualification access
 
+Update: the user authorized local cluster setup. Actual in-cluster Secret patch/projection,
+rotation and pod-replacement proof now pass. The public Sources page is ready; live GitHub App
+creation/installation awaits the administrator browser action described in the local GitHub
+runbook. Keep the cluster/Secret/PVC and database intact during this handoff. Live provider webhook
+routing and source-to-canonical proof remain open after authorization.
+
 Real local S3/Kafka/PostgreSQL raw-to-representative-Evidence proof now passes with synthetic GitHub
 input, role replay and duplicate delivery across distinct Kafka offsets. Live GitHub authorization
 and actual Kubernetes projection remain externally blocked: supply an authorized onboarding config

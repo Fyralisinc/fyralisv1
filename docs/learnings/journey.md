@@ -1,5 +1,26 @@
 # Implementation journey
 
+## 2026-11-14 — Create local Kubernetes environment and prove actual Secret projection
+
+At the user's explicit request, created a dedicated kind 0.31.0 / Kubernetes 1.35.0 cluster and
+separate kubeconfig, built a development image of this checkout, and deployed a patch-only service
+account plus exact pre-created GitHub Secret. The actual in-cluster production writer atomically
+patched synthetic PEM/webhook/context, observed both initial and rotated volume projection, and
+validated persisted projection after pod replacement. RBAC rejects Secret GET and unrelated PATCH.
+Synthetic credentials were cleared before the live onboarding pod started.
+
+The HTTPS Sources service is ready through a temporary Cloudflare tunnel; PostgreSQL is local,
+artifacts use a PVC, and the administrator bootstrap is retained only in its Kubernetes Secret.
+Public health and login routes pass. The user has been given the authorization URL and local token
+retrieval instructions. Real GitHub creation/installation is now pending the administrator's browser
+action rather than missing Kubernetes infrastructure. No GitHub account operation was performed.
+
+Lifecycle accounting: added local-only Docker/Kubernetes manifests, runbook and actual projection
+assay; no production runtime, schema, provider authority or canonical owner changed. Existing
+Kafka/S3 services and historical evidence remain. Cluster, local database, forwarding and tunnel
+remain running for the authorization handoff. See `deploy/local/github/README.md` for boundaries,
+bootstrap and cleanup instructions. This development environment is not a production deployment.
+
 ## 2026-11-14 — Qualify GitHub raw-to-Evidence with real local transports
 
 The GitHub V3 role-restart test now has an opt-in real RustFS/Kafka/PostgreSQL mode. It proves exact
