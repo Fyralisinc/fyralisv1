@@ -1,5 +1,38 @@
 # Implementation journey
 
+## 2026-11-14 — Put local ingestion roles under Kubernetes supervision
+
+Current position: local deployed-role supervision/restart/replay now passes. Phase 4 remains active
+and production Phase 6 remains open. Four Deployments directly own poll, raw, Evidence and webhook
+processes, with native Kafka proxy sidecars and a stable webhook Service. Removed the old sleeping
+ingestion pod, exec workers and pod-specific webhook forward. Preserved stores/authority/groups;
+use pod UIDs as acquisition owners and read-only artifact/config/credential mounts. No schema,
+migration, provider budget, OAuth, lifecycle/canonical contract or production Helm template changed.
+
+Each role recovers after container SIGKILL; all four deleted pods are automatically replaced.
+Three acknowledged archived work-page duplicates queue while consumers are absent and drain through
+managed canonical delivery. Local signed webhook replay returns 204 before/after replacement and
+controls complete. All eight worker/proxy shutdowns exit zero; proxies finish one to two seconds
+after workers. Backfill windows/cursors/versions are unchanged; canonical items/appends stay 45/45,
+predecessor stays disconnected with 123 captures and successor stays healthy. A separate probe
+finds two fresh provider captures after replacement; one lineage passes S3/raw Kafka/normalized
+Kafka digest checks into canonical Evidence. Grounding remains pending and Think disabled.
+
+Initial proxy limits caused OOMKilled/137; correct requests/limits to 256/512 MiB for the launcher
+imports. The first proxy image ignored SIGTERM as PID 1 and exhausted grace; its signal-aware
+request loop now closes cleanly. Harness selection initially used the wrong webhook ingress kind;
+match the native producer. CRI inspection raced GC; retain pod status with a test-only finalizer,
+inspect exits and remove the marker in finally. No markers remain. Failed/earlier receipts are
+preserved outside Git. Three focused checks, affected-script Ruff/mypy and diff checks pass.
+
+Updated decisions, learning, TODO, plan and local runbook; added the
+[report](../reports/github-managed-role-recovery-20261114.md) and sanitized receipt. No temporary
+runtime compatibility path remains; the router requires explicit Service upstream configuration.
+The old public tunnel returns 530: local replay is not fresh provider-origin webhook proof. Stable
+production ingress, signed release/Helm rollout, identity/network/storage, progress/stall monitoring,
+HA and partner SLO/backup qualification remain, alongside the earlier DLQ/release-version findings.
+Managed roles and original stores remain running.
+
 ## 2026-11-14 — Restore Kafka consumer positions and effective topic policies
 
 Current position: the bounded local Kafka metadata/restart/replay gate now passes. Phase 4 remains

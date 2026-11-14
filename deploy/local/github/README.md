@@ -1,8 +1,11 @@
 # Local GitHub Kubernetes qualification
 
-Recovery update (2026-11-14): local data restore, bounded load and supervised infrastructure recovery
-now pass. Read `docs/reports/github-supervisor-recovery-20261114.md` for exact proof and remaining
-production gates. Isolated recovery brokers are stopped after proof; live roles remain up.
+Current deployment (2026-11-14): ingestion uses four Kubernetes Deployments from `ingestion.yaml`,
+each with a managed local Kafka proxy sidecar. The old exec-launched `ingestion` pod is removed.
+Local data/offset/policy restore and supervised transport recovery are separately qualified.
+The former public Cloudflare URL currently returns 530; local TLS routing remains available.
+Fresh provider-origin delivery needs a working public ingress; do not treat a local signed replay
+as that proof. No new GitHub authorization is required for the current installation scope.
 
 This is a development qualification environment, not the signed production release. It uses the
 current checkout and installed Python dependencies, a dedicated kind cluster, local PostgreSQL,
@@ -20,7 +23,7 @@ Current environment (2026-11-14):
 - App artifacts: persistent `onboarding-state` PVC. Database: separate local
   `fyralis_github_local` database in `fyralis-github-reconnect-proof`.
 - Runtime configuration: `/home/sarthak/.local/share/fyralis-qualification/onboarding.json`.
-- Active public URL: https://indie-responsibilities-bowling-marina.trycloudflare.com/
+- Previously active public URL (currently unavailable): https://indie-responsibilities-bowling-marina.trycloudflare.com/
 
 ## Administrator authorization
 
@@ -79,10 +82,10 @@ Keep the loopback forward active:
 ```bash
 /home/sarthak/.local/share/fyralis-qualification/bin/kubectl \
   --kubeconfig /home/sarthak/.local/share/fyralis-qualification/kubeconfig \
-  -n fyralis-github port-forward pod/onboarding 18443:8443 --address 127.0.0.1
+  -n fyralis-github port-forward pod/onboarding 18444:8443 --address 127.0.0.1
 ```
 
-The current tunnel process forwards HTTPS to that port. The cluster, PVC, Secret and database are
+The local TLS router owns 18443 and sends onboarding requests to 18444. The cluster, PVC, Secret and database are
 left running for administrator authorization. Do not delete the cluster/PVC or reset the database:
 they now hold the qualification generation and will hold real App credentials after authorization.
 Only delete them after explicit cleanup approval and provider-side App removal.
@@ -91,15 +94,14 @@ Remaining qualification: administrator App creation/installation, live work read
 webhook delivery, target raw/normalizer/canonical wiring and recovery. Kubernetes projection is now
 proved locally; the synthetic transport proof remains separate from live provider evidence.
 
-## Live ingestion preparation update
+## Historical live ingestion preparation (exec mode retired)
 
-The administrator has reached READY after real installation, selection, a three-item work canary and
-approval. Four production role compositions now run via `scripts/run_local_github_role.py` in the
+The administrator reached READY after real installation, selection, a three-item work canary and
+approval. Four production role compositions originally ran via `scripts/run_local_github_role.py` in the
 `ingestion` pod: poll, raw normalizer, Evidence coordinator and webhook API. The poller stays idle
 until the reviewed authority becomes active; Think is disabled in all launch environments.
 The role launcher uses existing source compositions and the concrete GitHub Evidence capability;
-it adds no canonical writer. These qualification processes are started through exec sessions and
-must be relaunched after pod replacement; they are not production Deployments.
+it adds no canonical writer. That exec-session ownership is superseded by the managed workloads below.
 
 Live qualification data uses a separate `fyralis-github-live-kafka` Docker broker at port 19092 and
 versioned `fyralis-github-live-qualification` S3 bucket. The broker is attached to the kind network;
@@ -116,13 +118,63 @@ returns 503 because enabled authority is absent; this is not proof of live signa
 
 The development image was rebuilt/loaded after the supervisor correction and ingestion was
 recreated from it. All ingestion roles now execute `/app/scripts/run_local_github_role.py` directly;
-the former copied `/tmp` role/module launches were retired for this pod. After replacement, start
-`kafka-proxy` first, then `poll`, `raw`, `evidence` and `webhook` with their existing mounted environment.
-Re-establish the webhook port-forward on 18788 after replacing its target pod.
+the former copied `/tmp` role/module launches were retired for that pod. Both that pod and its
+18788 webhook port-forward are now removed; do not recreate either to operate ingestion.
 Provider redelivery passed; the original quarantine remains in PostgreSQL.
 Do not treat the development image as the final release artifact.
 Readiness preflight passed database, S3 and Kafka without any provider request. The live poll budget
 is derived from production page size × maximum pages, independently of selected repository count.
+
+## Managed ingestion operation
+
+Build the development image as above, using tag `fyralis-github-qualification:managed-v2`, then load
+that tag into kind. Apply only `deploy/local/github/ingestion.yaml`; existing Secrets, config and PVC
+must remain intact. Never reapply the bootstrap `cluster.yaml` over real App credentials.
+
+The four single-replica Deployments are `github-poll`, `github-raw`, `github-evidence` and
+`github-webhook`. Each directly runs its role as PID 1 with SIGTERM handling and a 60-second grace
+period. Recreate updates avoid rollout overlap; deletion can briefly leave a terminating predecessor
+alongside its replacement, so durable leases/fences and consumer groups still matter. The poller's lease-owner identity is
+the pod UID; consumer-group identities are unchanged. State, config and App credentials are mounted
+read-only. No service-account token is mounted, and the operator bootstrap token is not passed to
+ingestion. The existing transport Secret supplies disposable local transport configuration.
+
+The broker advertises localhost, so every pod needs its own native sidecar proxy. Native sidecars
+require Kubernetes 1.33 or later; this cluster uses 1.35. Startup waits for the local proxy listener,
+then for composition to enter the processing loop. Sidecars terminate after the main role. The proxy
+explicitly handles SIGTERM/SIGINT as PID 1; the initial image ignored SIGTERM and exhausted the
+grace period. Its request loop now exits and closes the listener. The proxy
+uses the same Python launcher/imports and needs its measured memory allowance: initial 128 MiB limits
+caused OOMKilled/137; current requests/limits are 256/512 MiB. Worker limits are 1 GiB.
+Readiness means composition and loop entry, not freshness or a stalled-loop detector. Container exit
+is handled by the kubelet; pod loss is handled by the Deployment. No heartbeat-based liveness or
+multi-node availability claim is made. [Native sidecar lifecycle](https://kubernetes.io/docs/concepts/workloads/pods/sidecar-containers/).
+
+The `github-webhook` Service exposes node port 30788. The host TLS router points at the kind node's
+Docker IP and that port, so it does not pin one ephemeral pod. Discover the node IP with
+`docker inspect fyralis-github-control-plane`; start the router with `LOCAL_WEBHOOK_HOST=<node-ip>`
+and `LOCAL_WEBHOOK_PORT=30788`. Both variables are required; the obsolete pod-forward default is
+removed. This plaintext node port is for the isolated Docker
+network, not a production public endpoint. The TLS router and temporary public tunnel remain host
+development processes; production needs stable managed ingress/TLS and provider URL configuration.
+
+Use `kubectl rollout status deployment/github-<role>` and container logs (`-c role` or
+`-c kafka-proxy`). Deleting a managed pod must not require an exec launch or manual restart of any
+role or webhook forward. Do not reset Kafka offsets or lifecycle rows to recover a pod.
+
+`scripts/qualify_local_github_managed_roles.py --run-directory <private-managed-roles-run>` exercises
+container kills, durable backlog and controller replacement using this cluster's exact resource names.
+Its directory must be directly under the private qualification root, named `managed-roles-*`, with
+a `baseline.json` containing source states, complete backfill checkpoint/window rows, predecessor
+capture count and canonical counts. It requires the retired pod to be absent and existing approved
+authority/stores intact. It uses sealed live raw data for bounded duplicates and locally signs an
+archived webhook body in memory. It temporarily scales only raw/Evidence consumers to zero, then
+restores one replica even on failure. Think remains off and provider budgets are unchanged.
+For clean-exit auditing it retains terminating pod status with the test-only finalizer
+`fyralis.local/qualification`; the qualifier removes only that marker in `finally`. If the host
+qualifier is forcibly killed, remove that marker from the four named old pods after saving their
+termination status; do not remove unrelated finalizers. The completion gate requires no marker left.
+Never run it against production resources or repurpose its fixed local Docker/container targets.
 
 ## Successor authorization handoff
 
@@ -147,11 +199,12 @@ They retain their created databases/buckets/archives and print only sanitized me
 recovery root is `/home/sarthak/.local/share/fyralis-qualification/recovery-20261114` (mode 0700).
 Do not commit its archives or credentials.
 
-`scripts/qualify_local_github_backup.py` requires the four ingestion exec roles to be gracefully
-stopped first, with no concurrent administrator mutations. Keep onboarding/PVC/Secrets intact.
+`scripts/qualify_local_github_backup.py` requires the four managed Deployments to be scaled to zero
+and their pods fully terminated first, with no concurrent administrator mutations. Keep
+onboarding/PVC/Secrets intact.
 It uses an exported database snapshot, a new target database and a separate restored-file directory;
-never point the live deployment at its target. Restart poll/raw/evidence/webhook exec roles afterward
-using `scripts/run_local_github_role.py`, even if a rehearsal fails. Do not reapply `cluster.yaml`.
+never point the live deployment at its target. Scale all four Deployments back to one afterward,
+even if a rehearsal fails, and wait for their readiness. Do not exec-launch workers or reapply `cluster.yaml`.
 
 `scripts/qualify_local_github_recovery_load.py` requires a **dedicated** disposable broker named
 `fyralis-github-recovery-kafka`, advertised/listening on loopback port 29092. It stops/starts that
@@ -160,14 +213,14 @@ uses run-owned TCP proxies for S3/PostgreSQL faults and leaves the shared S3/dat
 The provider inputs come from repository fixtures; no GitHub credential or model is used.
 
 `scripts/qualify_local_github_transport_restore.py` now requires a fresh dedicated restore broker on
-49092 with a different cluster ID and no application topics. Gracefully stop poll/raw/evidence/webhook,
+49092 with a different cluster ID and no application topics. Scale all four managed Deployments to zero,
 prevent administrator mutations, and run the database/files backup first. Keep these roles stopped
 through transport export and verify both actual source groups have no members. The export captures
 only four live GitHub topics, their effective writable settings/topology/ranges and both actual groups'
 next positions. It rejects truncated/noncontiguous logs, LogAppendTime and more than 5,000 records.
 It restores bytes plus metadata into that broker and a new bucket, verifies records/objects/policies/
-positions and rechecks the source cut is unchanged. Preserve unset positions as absence. Resume all
-four live roles afterward, including after failure. It never resets live consumer positions.
+positions and rechecks the source cut is unchanged. Preserve unset positions as absence. Scale all
+four Deployments back to one afterward, including after failure. It never resets live consumer positions.
 Re-execution requires another fresh target; do not delete existing evidence to make it pass.
 
 Both isolated brokers use the already present pinned Apache Kafka image. Configure each with node

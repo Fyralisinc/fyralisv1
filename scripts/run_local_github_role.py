@@ -9,6 +9,8 @@ import socket
 import socketserver
 import sys
 import threading
+from collections.abc import Callable
+from pathlib import Path
 
 import psycopg
 
@@ -37,6 +39,24 @@ from fyralis.evidence import EvidenceLedger, RevisionCapability, SourceDescripto
 from fyralis.foundation import SystemClock
 from fyralis.ingestion import IngestionCoordinator, ProducerVersionsV1
 
+READY_FILE = Path("/tmp/fyralis-role-ready")
+
+
+def role_readiness(stopped: threading.Event, path: Path) -> Callable[[], bool]:
+    """Advertise that composition succeeded and the managed worker entered its loop."""
+    announced = False
+
+    def ready() -> bool:
+        nonlocal announced
+        if stopped.is_set():
+            return False
+        if not announced:
+            path.touch()
+            announced = True
+        return True
+
+    return ready
+
 
 def main() -> None:
     mode = sys.argv[1]
@@ -60,8 +80,13 @@ def main() -> None:
             allow_reuse_address = True
             daemon_threads = True
 
+        proxy_stopped = threading.Event()
+        signal.signal(signal.SIGTERM, lambda *_: proxy_stopped.set())
+        signal.signal(signal.SIGINT, lambda *_: proxy_stopped.set())
         with Server(("127.0.0.1", 19092), Proxy) as server:
-            server.serve_forever()
+            server.timeout = 0.5
+            while not proxy_stopped.is_set():
+                server.handle_request()
         return
     clock = SystemClock()
     stopped = threading.Event()
@@ -93,6 +118,8 @@ def main() -> None:
         "evidence": RuntimeRole.EVIDENCE_COORDINATOR,
         "webhook": RuntimeRole.WEBHOOK_API,
     }[mode]
+    READY_FILE.unlink(missing_ok=True)
+    ready = role_readiness(stopped, READY_FILE)
     env.update(
         FYRALIS_ROLE=role.value,
         FYRALIS_RELEASE_VERSION=__version__,
@@ -112,7 +139,7 @@ def main() -> None:
             clock=clock,
             idle_wait=idle,
             shutdown_requested=stopped.is_set,
-            readiness=lambda: True,
+            readiness=ready,
         )
     elif mode == "raw":
         process = compose_environment_source_raw_normalizer_role_process(
@@ -120,11 +147,11 @@ def main() -> None:
             now=clock.now,
             idle_wait=idle,
             shutdown_requested=stopped.is_set,
-            readiness=lambda: True,
+            readiness=ready,
         )
     elif mode == "webhook":
         process = compose_environment_source_webhook_role_process(
-            env, now=clock.now, shutdown_requested=stopped.is_set, readiness=lambda: True
+            env, now=clock.now, shutdown_requested=stopped.is_set, readiness=ready
         )
     else:
 
@@ -173,10 +200,13 @@ def main() -> None:
             clock=clock.now,
             idle_wait=idle,
             shutdown_requested=stopped.is_set,
-            readiness=lambda: True,
+            readiness=ready,
         )
     print(f"GitHub local {mode}: composed", flush=True)
-    process.run()
+    try:
+        process.run()
+    finally:
+        READY_FILE.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 """Local-only HTTPS split between authenticated onboarding and signed webhook ingress."""
 
 import http.client
+import os
 import ssl
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -24,7 +25,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(413)
             return
         if self.path.partition("?")[0] == "/webhooks/github":
-            connection = http.client.HTTPConnection("127.0.0.1", 18788, timeout=30)
+            connection = http.client.HTTPConnection(
+                os.environ["LOCAL_WEBHOOK_HOST"],
+                int(os.environ["LOCAL_WEBHOOK_PORT"]),
+                timeout=30,
+            )
         else:
             connection = http.client.HTTPSConnection(
                 "127.0.0.1",
@@ -55,6 +60,9 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    for name in ("LOCAL_WEBHOOK_HOST", "LOCAL_WEBHOOK_PORT"):
+        if not os.environ.get(name):
+            raise SystemExit(f"{name} is required for the managed webhook Service")
     server = ThreadingHTTPServer(("127.0.0.1", 18443), Handler)
     tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     tls.load_cert_chain(TLS / "tls.crt", TLS / "tls.key")

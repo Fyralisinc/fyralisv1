@@ -1,5 +1,20 @@
 # Engineering learnings
 
+## LRN-20261114-MANAGED-PID-ONE — Test the process Kubernetes actually owns
+
+A healthy sleeping pod says nothing about exec-owned workers. Give each role a direct managed
+process, then kill that container and delete the pod; verify both recovery modes through the durable
+pipeline. Keep consumer groups and persisted authority/checkpoints stable, with distinct acquisition
+owners for replacement pods. A loop-entry readiness marker is not a delivery-freshness signal.
+
+Do not size a sidecar as a tiny socket forwarder when it imports the entire application launcher:
+128 MiB produced observed OOMKilled/137 startup failures. Use measured allowances and prove fresh
+pod startup. Python as namespace PID 1 also needs explicit SIGTERM handling; the first proxy image
+waited out the full termination grace. The corrected request loop closes promptly, with a focused
+signal-handler regression and actual container-exit metadata as the shutdown gate. A stable Service
+must replace a forward pinned to the deleted pod. Preserve failed artifacts and distinguish local
+signed replays from fresh provider-origin delivery when temporary public ingress is unavailable.
+
 ## LRN-20261114-KAFKA-RESTORE — Verify the saved next position through actual restart and replay
 
 Offsets without effective topic policy can change retention after restore. A missing commit is not

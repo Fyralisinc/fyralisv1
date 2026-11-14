@@ -2,6 +2,16 @@
 
 ## 2026-11-14 — Finish GitHub live-update and recovery qualification
 
+Completed local deployed-role supervision: four Deployments and native proxy sidecars replace the
+exec pod; a Service replaces its webhook forward. Each role recovers after a forced kill; all pods
+are automatically replaced and all eight graceful exits are zero. Queued raw duplicates and signed
+local controls complete without duplicate canonical effects or checkpoint drift. Fresh provider
+polling and one complete custody/canonical lineage also pass after replacement. No test finalizer
+remains. See the managed-role recovery report. Production release/Helm, multi-node identities/storage/
+network/ingress, progress/stall alerts and HA/SLO qualification remain engineering work. The old
+public tunnel returns 530: restore stable ingress and matching provider URLs before another
+provider-origin webhook claim. No new consent is needed for the current local App scope.
+
 Completed local consumer-position/topic-policy restoration: two groups/nine partitions (one unset),
 132 settings, 2,274 records and 514 objects restore from a coordinated cut. Cold archive restore,
 actual group assignment, broker restart and both publication/DB-before-offset-commit replay gates

@@ -25,8 +25,12 @@ Bounded local consumer-position/topic-policy restoration now passes: a coordinat
 2,274 records, 514 objects, 132 settings and two groups' nine positions, including one unset.
 Actual consumers resume and replay after broker restart and publication/DB-before-offset-commit
 exits without duplicate canonical effects or new DLQ/quarantine. See the dated Kafka restore report.
-Production HA/identity/retention/backup orchestration and deployed role supervision remain unqualified;
-a selected target and partner SLO are separate external inputs. These local results do not close
+Local deployed-role supervision passes with four Kubernetes Deployments, automatic container/pod
+recovery, clean worker/sidecar exits and custody/canonical replay with stable checkpoints. Fresh
+provider polling and one S3/Kafka-to-canonical lineage pass after replacement. The public tunnel
+returns 530; local signed replay is not fresh provider-origin webhook proof. Production release/Helm,
+HA/identity/retention/backups and progress/stall monitoring remain unqualified; a selected target and
+partner SLO are separate external inputs. These local results do not close
 Phase 6 or overall Phase 4. Existing empty-array DLQ classification needs internal review.
 GitHub guided policy mode now connects registration through active restart in provider-free
 runtime proof; its canary now captures and parses a bounded work page in local disabled review

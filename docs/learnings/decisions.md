@@ -1,5 +1,29 @@
 # Decision record
 
+## DEC-20261114-MANAGED-LOCAL-ROLES — Make each ingestion role a Kubernetes-owned process
+
+- Status: accepted for the local GitHub qualification deployment; production rollout remains open
+
+Replace the sleeping ingestion pod and exec sessions with four single-replica Recreate Deployments,
+one per existing production role composition. Each role is PID 1 and retains SIGTERM cleanup, exact
+authority, durable checkpoints and the existing Kafka group. Use the pod UID as acquisition owner;
+do not share one fixed owner across replacement pods. Recreate controls rollout overlap, while
+ordinary deletion/replacement still requires durable lease fencing and broker group coordination.
+Mount current artifacts/config/App credentials read-only, omit service-account tokens and do not
+pass the administrator bootstrap token to workers. No new writer, schema or feature flag is needed.
+
+The local broker advertises localhost, requiring one native Kafka proxy sidecar per role pod. Native
+sidecar startup ordering keeps the listener ahead of worker composition and termination keeps it
+until the worker exits. A proxy running as PID 1 must explicitly handle termination. Route webhook
+traffic through a Service/node port on the isolated kind Docker network, replacing the pod-specific
+host port-forward. This node port/proxy and host TLS router are local development wiring, not a
+production ingress or network-security design. Existing production Helm/release paths are unchanged.
+
+Readiness proves composition and processing-loop entry; it does not certify freshness or detect
+every hung process. Kubernetes restarts exited containers/replaces pods; durable authorization stays
+in the existing lifecycle stores. Production needs its own release, identities, storage/network,
+progress monitoring and multi-node recovery qualification. Preserve failed runs and prior receipts.
+
 ## DEC-20261114-LOCAL-KAFKA-RESTORE — Restore positions and policies with the coordinated data cut
 
 - Status: accepted for bounded local qualification; production DR remains unqualified
