@@ -21167,6 +21167,12 @@ assumed credentials memory-only and constrain the session policy to Tagging API 
 selected regions plus the single read-only `ec2:DescribeRegions` operation used to derive the
 administrator's region choices.
 
+Disconnect must validate that exact reviewed authority, commit the permanent lifecycle fence and
+retire the stored external ID. Provider cleanup remains an explicit administrator deletion of the
+generated CloudFormation stack: the least-privilege cross-account role must not receive authority to
+delete itself. Reconnect creates a successor generation with a new external ID and stack rather than
+reactivating the disconnected generation.
+
 ## DEC-20261114-FIGMA-WEBHOOK-WAKEUP — Own selected Webhooks V2 without a second content writer
 
 - Status: accepted; provider-free onboarding/ingress/normalizer/disconnect proof passes

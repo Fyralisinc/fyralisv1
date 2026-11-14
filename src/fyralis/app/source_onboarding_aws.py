@@ -228,6 +228,16 @@ class AwsMachineCredentialOperationsV1:
             raise ValueError("AWS native activation did not produce the reviewed target generation")
         self._write_enabled(enabled)
 
+    def disconnect(
+        self,
+        _reference: SourceSecretReferenceV1,
+        authority_reference: str,
+        scope_ids: tuple[str, ...],
+    ) -> None:
+        """Validate the reviewed role before the shared lifecycle permanently fences it."""
+
+        self._require_authority(authority_reference, scope_ids)
+
     def _authority_from(
         self, values: Mapping[str, str], regions: tuple[str, ...], resource_types: tuple[str, ...]
     ) -> AwsInstallationV1:

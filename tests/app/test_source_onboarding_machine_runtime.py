@@ -441,7 +441,9 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
     )
 
     def retire_and_decode(runtime: object, patches: list[dict[str, object]]) -> tuple[str, ...]:
-        runtime.mounted_app._bridge._retire_credentials()  # type: ignore[attr-defined]
+        app = runtime.mounted_app  # type: ignore[attr-defined]
+        common = app._common if hasattr(app, "_common") else app  # type: ignore[attr-defined]
+        common._bridge._retire_credentials()  # type: ignore[attr-defined]
         return tuple(
             base64.b64decode(
                 json.loads(patch["merge_patch"])["data"][  # type: ignore[arg-type]
@@ -493,6 +495,14 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
             assert b"console.aws.amazon.com/cloudformation" in page
             assert b"never-tagged resources are not included" in page
             assert b'name="credential"' not in page
+            assert runtime.mounted_app._common._bridge.can_disconnect  # type: ignore[attr-defined]
+            assert runtime.mounted_app._common._bridge.can_retire_credentials  # type: ignore[attr-defined]
+            assert "delete the generated CloudFormation stack" in (  # type: ignore[attr-defined]
+                runtime.mounted_app._common._disconnect_help_text  # type: ignore[attr-defined]
+            )
+            retired = retire_and_decode(runtime, secret_patches)
+            retired_bundle = json.loads(retired[-1])
+            assert retired_bundle["external_id"].startswith("revoked-")
         if isinstance(config, FirefliesSourceOnboardingRuntimeConfigV1):
             assert runtime.mounted_app._bridge.can_disconnect  # type: ignore[attr-defined]
             assert runtime.mounted_app._bridge.can_retire_credentials  # type: ignore[attr-defined]

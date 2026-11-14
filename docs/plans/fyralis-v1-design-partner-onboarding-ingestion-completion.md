@@ -21,6 +21,11 @@ remain open before its Phase 4 exit. The exact
 migrated database inventory, production-role grants and tenant RLS now pass fresh pinned-PostgreSQL
 rehearsal; target-cluster recovery remains a later Phase 6 gate.
 
+AWS now also completes its internally owned disconnect boundary: the reviewed generation is fenced,
+its external ID is retired and the product directs the administrator to delete the customer-owned
+CloudFormation stack. The role cannot self-delete without violating its read-only authority.
+Successor reconnect and live/deployed cross-account recovery remain Phase 6/7 qualification gates.
+
 ## Objective
 
 Complete the native source onboarding and ingestion backbone so a company administrator can

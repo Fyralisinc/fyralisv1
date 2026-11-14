@@ -482,3 +482,11 @@ the required generated CloudFormation/IAM onboarding experience, provider-derive
 cross-account least-privilege/expiry/revocation/reconnect proof or deployed S3/Kafka/PostgreSQL
 recovery. Those remain explicit internal or external gates and no provider-free result is relabeled
 as live qualification.
+
+### 2026-11-14 — AWS disconnect and customer-owned role cleanup complete
+
+The activated AWS generation now has an exact reviewed-authority disconnect. Fyralis permanently
+fences polling and retires its external ID, while the onboarding page directs the administrator to
+delete the generated CloudFormation stack using AWS's official flow. The read-only cross-account
+role deliberately cannot delete itself. Provider-free proof covers disconnect validation, local
+retirement and retry; live successor reconnect and deployed cross-account recovery remain open.

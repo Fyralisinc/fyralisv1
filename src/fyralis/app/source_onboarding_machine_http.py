@@ -284,15 +284,16 @@ class MachineCredentialSourceOnboardingHttpApp:
             )
             if self._bridge.can_retire_credentials:
                 content += (
-                    "<p>After local retirement succeeds, revoke the cleanup token in the "
-                    "provider administrator console. "
+                    "<p>After local retirement succeeds, confirm the provider authorization "
+                    "was revoked using the administrator instructions above. "
                     f'<a href="{html.escape(self._credential_help_url, quote=True)}" '
                     'target="_blank" rel="noopener noreferrer">Open official token '
                     "instructions</a>.</p>"
                 ) + self._step(
                     "Retire local credentials",
-                    "Replace the disconnected generation's API and webhook credentials with "
-                    "unusable random values. This is safe to repeat after a custody failure.",
+                    "Replace the disconnected generation's stored provider credentials with "
+                    "structurally valid unusable values. This is safe to repeat after a custody "
+                    "failure.",
                     "/disconnect",
                     "Retire local credentials again",
                     csrf_token,

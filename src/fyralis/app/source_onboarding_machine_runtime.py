@@ -557,6 +557,23 @@ def compose_machine_source_onboarding_runtime_v1(
     store_auxiliary_credential: Callable[[SecretStr], None] | None = None
     store_cleanup_credential: Callable[[SecretStr], None] | None = None
     retire_credentials: Callable[[], None] | None = None
+    if isinstance(config, AwsSourceOnboardingRuntimeConfigV1):
+
+        def retire_aws_external_id() -> None:
+            credential_store.put(
+                source_key="aws",
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation,
+                credential=SecretStr(
+                    json.dumps(
+                        {"external_id": "revoked-" + secrets.token_urlsafe(48)},
+                        sort_keys=True,
+                        separators=(",", ":"),
+                    )
+                ),
+            )
+
+        retire_credentials = retire_aws_external_id
     if isinstance(config, FirefliesSourceOnboardingRuntimeConfigV1):
         auxiliary_store = KubernetesSourceCredentialStoreV1(
             targets={"fireflies_webhook": config.webhook_target()},
@@ -842,6 +859,7 @@ def compose_machine_source_onboarding_runtime_v1(
                     FirefliesSourceOnboardingRuntimeConfigV1,
                     GrafanaSourceOnboardingRuntimeConfigV1,
                     HiBobSourceOnboardingRuntimeConfigV1,
+                    AwsSourceOnboardingRuntimeConfigV1,
                 ),
             )
             else None
@@ -1010,7 +1028,14 @@ def compose_machine_source_onboarding_runtime_v1(
                         "webhook contact point. Then click Disconnect to fence ingestion and "
                         "retire both local secrets; afterward revoke the service-account token."
                         if isinstance(config, GrafanaSourceOnboardingRuntimeConfigV1)
-                        else None
+                        else (
+                            "Click Disconnect to fence this reviewed generation and retire its "
+                            "external ID. Then delete the generated CloudFormation stack in every "
+                            "AWS account where it was installed; the read-only cross-account role "
+                            "cannot and must not delete its own customer-owned authority."
+                            if isinstance(config, AwsSourceOnboardingRuntimeConfigV1)
+                            else None
+                        )
                     )
                 )
             )
@@ -1028,7 +1053,12 @@ def compose_machine_source_onboarding_runtime_v1(
                         "https://grafana.com/docs/grafana/latest/alerting/configure-notifications/"
                         "manage-contact-points/integrations/webhook-notifier/"
                         if isinstance(config, GrafanaSourceOnboardingRuntimeConfigV1)
-                        else None
+                        else (
+                            "https://docs.aws.amazon.com/AWSCloudFormation/latest/"
+                            "UserGuide/cfn-console-delete-stack.html"
+                            if isinstance(config, AwsSourceOnboardingRuntimeConfigV1)
+                            else None
+                        )
                     )
                 )
             )

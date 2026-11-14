@@ -1,5 +1,20 @@
 # Implementation journey
 
+## 2026-11-14 — Complete AWS customer-owned authority disconnect
+
+AWS onboarding now exposes exact-generation disconnect for its generated customer-owned role. The
+operation revalidates the reviewed account, role, regions and resource types, durably fences polling,
+then replaces the locally stored external ID with a structurally valid unusable successor. The
+connected page links AWS's stack-deletion instructions and explicitly directs the administrator to
+delete the generated CloudFormation stack in every installed account.
+
+The cross-account role remains deliberately unable to delete its own IAM authority: granting that
+power would violate the read-only role boundary. Reconnect therefore requires a new reviewed
+generation, external ID and customer stack. Focused onboarding, runtime composition, lifecycle
+retry, lint and type checks pass. No webhook, schema, migration, canonical writer or protected
+historical artifact changed; live cross-account revocation/reconnect and target-deployed recovery
+remain open qualification gates.
+
 ## 2026-11-14 — Fence Fireflies and Grafana webhook ingestion on disconnect
 
 Fireflies and Grafana now expose exact-generation disconnect through the shared machine-source

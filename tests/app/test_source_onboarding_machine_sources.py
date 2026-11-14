@@ -566,5 +566,6 @@ def test_aws_activation_persists_exact_successor_generation(monkeypatch) -> None
     operations.bind_scope(REFERENCE, result.authority_reference, scopes, values)
     assert operations.run_canary(REFERENCE, result.authority_reference, scopes, 5) == 2
     operations.activate(REFERENCE, result.authority_reference, scopes)
+    operations.disconnect(REFERENCE, result.authority_reference, scopes)
     assert disabled[0].installation_generation == 3 and not disabled[0].enabled
     assert enabled[0].installation_generation == 4 and enabled[0].enabled

@@ -81,7 +81,9 @@ states that the Tagging API excludes never-tagged resources. Real-PostgreSQL, co
 template tests pass. The same reviewed role now discovers enabled regions through bounded
 `ec2:DescribeRegions`; the administrator selects one to eight of those regions and one or more of
 the three product-supported tagged-resource types rather than typing provider identifiers. AWS
-remains open for live cross-account least-privilege/rotation/revocation proof and deployed recovery.
+now has exact reviewed-authority disconnect, durable polling fencing, local external-ID retirement
+and in-product CloudFormation stack-deletion guidance. It remains open for live cross-account
+least-privilege/rotation/revocation and successor reconnect proof plus deployed recovery.
 
 Owner: bounded native production ingestion. Completion gate, per source: load the exact protected
 enabled artifact; match lifecycle authority, scope and credential reference; register durable
