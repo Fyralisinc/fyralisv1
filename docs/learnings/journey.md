@@ -1,5 +1,31 @@
 # Implementation journey
 
+## 2026-11-14 — Reconcile the design-partner pre-Think readiness milestone
+
+The user explicitly leaves domain/Cloudflare work until they have that setup. Recorded that
+deferral immediately in TODO; existing local deployments/temporary route are preserved. No
+provider, source, model or runtime action is part of this status review.
+
+Reviewed the current catalog, source-owned pages, activation/normalization wiring, current GitHub
+receipts, older Telegram/Fireflies proof, code-index/embedding code and accepted execution plans.
+All 15 UI families / 17 capabilities do not imply all-source readiness. GitHub collaboration is the
+strongest current local live reference; other source/lifecycle rows retain internal and external
+gaps. Current live GitHub canonical persistence is pending grounding, so deterministic grounding,
+authorization and durable pre-Think readiness must be included before the broader milestone closes.
+Code snapshot/CocoIndex/minimal graph jobs and the requested embedding feature are separate from
+that collaboration flow and remain operational completion/qualification work. The existing embedding
+candidate is Jina code ONNX; CocoIndex is not the embedding model. The earlier resource ceiling and
+failed qualification remain intact, with no paid/model or resource-increase authority inferred.
+
+Added the [readiness assessment](../reports/design-partner-pre-think-readiness-20261114.md) and
+clarified the completion plan. It distinguishes guided customer-owned apps from scoped credentials,
+human sessions and unsupported Signal; records actual UX/secret-bootstrap gaps; and lists cloud
+admin identity, credential/access/retention/recovery and live certification gates. Existing BYOC
+ownership and minimal code-graph decisions stand, so decisions.md needs no new architectural entry.
+No new reusable implementation incident warrants a learning entry. Docs only: reviewed edited
+text and scoped whitespace checks; no application tests or deployment changes. Phase 4 remains
+active; no global completion percentage or design-partner-production approval is claimed.
+
 ## 2026-11-14 — Prepare named managed ingress and prove the local Service core
 
 Current position: stable-ingress local preparation is complete; public named-tunnel qualification is

@@ -91,6 +91,25 @@ uninstall, reinstallation and delivery recovery remain later qualification gates
 
 ## Objective
 
+### 2026-11-14 — Clarified partner-readiness scope and deferred ingress
+
+The user explicitly defers domain/Cloudflare work until those prerequisites exist. Continue the
+readiness assessment and internal completion path for all offered supported sources, with Think
+and downstream processing excluded. The milestone includes smooth guided customer-owned app or
+appropriate credential/session onboarding, automatic post-approval backfill/live acquisition, exact
+raw/canonical delivery and the complete deterministic pre-Think grounding/authorization/readiness
+handoff. Current pending-grounding GitHub receipts do not close that latter boundary.
+
+GitHub's offered code capability must also connect exact snapshots, CocoIndex, the accepted minimal
+structural graph and requested code embeddings to managed bounded jobs. Async derived indexing
+must not block canonical intake; disabled indexing/embedding cannot be labelled complete. Treat
+“minimal tree” as approved source/code structure for this assessment, not Think-generated semantic
+State; broader meaning requires clarification. Existing code model candidate/resource failures,
+activation gates and budgets remain explicit. No model call, worker activation or budget increase
+is authorized by the status review. Cloud identity/secret custody and target deployment are exit
+gates, not assumptions derived from local Kubernetes tests. See
+`docs/reports/design-partner-pre-think-readiness-20261114.md` for the reconciled gap assessment.
+
 Complete the native source onboarding and ingestion backbone so a company administrator can
 authorize a bounded source scope and Fyralis can backfill and continuously ingest that scope through
 immutable raw custody, deterministic normalization and the source's sole canonical pre-Think owner.

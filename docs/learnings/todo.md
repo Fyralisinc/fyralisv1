@@ -1,5 +1,20 @@
 # Explicitly deferred work
 
+## 2026-11-14 — Human defers domain and Cloudflare activation
+
+The user explicitly says to leave domain/Cloudflare setup until they have it. Named public-ingress
+provisioning, DNS, token installation and its public restart/failover qualification are deferred
+until the user resumes that work with domain/account access. Preserve current local deployments,
+temporary route, prepared manifests, receipts and the existing cleanup gate. This is not a request
+to disconnect sources or stop the running qualification environment.
+
+Continue readiness planning for all supported source onboarding, automatic approved activation /
+backfill/live acquisition, the complete pre-Think boundary, code snapshots/CocoIndex/minimal code
+graph and code-embedding delivery, and cloud credential security. The readiness review does not
+activate workers/models, increase historical resource ceilings, authorize paid calls or resume
+unrelated paused campaigns. See the dated design-partner readiness assessment for internal versus
+external gaps. Existing embedding/runtime deferrals remain historical state, not completed features.
+
 ## 2026-11-14 — Finish GitHub live-update and recovery qualification
 
 Completed stable-ingress local preparation: managed onboarding Deployment/Service, exact remote
