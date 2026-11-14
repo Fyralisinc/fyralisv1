@@ -1,5 +1,26 @@
 # Implementation journey
 
+## 2026-11-14 — Derive GitHub installed-account authority through the App API
+
+The GitHub App boundary can now sign directly from the provider-derived App ID and list bounded App
+installations through `GET /app/installations`. It accepts exactly one active installation for the
+reviewed owner and requires selected-repository mode plus the exact manifest permissions and seven
+native reconciliation events. App ID, owner, suspension, repository-selection, permission or event
+drift fails before repository discovery; pagination and retry delays are bounded, and every page
+receives a fresh short-lived App JWT.
+
+Manifest generation, installation verification, installation-token minting and webhook admission
+now share one executable capability-to-permission and native-event policy. This removes the prior
+risk that setup could authorize a permission/event shape that runtime token minting or ingress did
+not recognize. Existing installation-token and webhook behavior is preserved; the new discovery
+operation is not yet mounted in the administrator controller.
+
+Lifecycle accounting: added one read-only App-installation discovery contract/operation and shared
+policy module; modified Manifest generation, token minting and webhook event admission to consume
+that policy; retired duplicated permission/event maps; preserved all authority artifacts,
+installation-token scope, custody, normalization, disconnect and canonical owners. Seventy-one
+focused GitHub/custody tests pass with Ruff and strict source type checks.
+
 ## 2026-11-14 — Establish the restart-safe GitHub App Manifest acquisition boundary
 
 The guided GitHub setup now has an executable provider boundary rather than prose instructions.
@@ -16,7 +37,7 @@ The credential custody boundary now supports one atomic merge patch for the gene
 and webhook secret, requiring distinct keys in one exact pre-created Kubernetes Secret. This closes
 the partial-write hazard inherent in two sequential writes after GitHub's one-use conversion. It is
 not yet production-connected: the mounted setup controller still starts from a deployment-authored
-authority, and installation discovery plus restartable pre-install context remain the next slice.
+authority, and restartable pre-install context plus controller integration remain the next slice.
 
 Lifecycle accounting: added the manifest coordinator, immutable start/grant contracts, focused
 provider-free proof and atomic pair custody; modified no schema, migration, active onboarding route,

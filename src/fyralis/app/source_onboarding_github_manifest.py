@@ -8,7 +8,6 @@ import secrets
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import timedelta
-from types import MappingProxyType
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlsplit
@@ -22,33 +21,16 @@ from fyralis.app.source_oauth_state import (
     SourceOAuthStateError,
     SourceOAuthStateStoreV1,
 )
-from fyralis.connectors.github import GitHubAccountTypeV1, GitHubCapabilityV1
+from fyralis.connectors.github import (
+    GITHUB_NATIVE_WEBHOOK_EVENTS_V1,
+    GitHubAccountTypeV1,
+    GitHubCapabilityV1,
+    github_permissions_for_capabilities_v1,
+)
 from fyralis.foundation import Clock, SystemClock
 
 _ORGANIZATION_LOGIN = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$")
 _MAX_RESPONSE_BYTES = 1_048_576
-_PERMISSION_BY_CAPABILITY = MappingProxyType(
-    {
-        GitHubCapabilityV1.ACTIONS: "actions",
-        GitHubCapabilityV1.CHECKS: "checks",
-        GitHubCapabilityV1.CONTENTS: "contents",
-        GitHubCapabilityV1.DEPLOYMENTS: "deployments",
-        GitHubCapabilityV1.ISSUES: "issues",
-        GitHubCapabilityV1.MEMBERS: "members",
-        GitHubCapabilityV1.METADATA: "metadata",
-        GitHubCapabilityV1.PULL_REQUESTS: "pull_requests",
-        GitHubCapabilityV1.STATUSES: "statuses",
-    }
-)
-_EVENTS = (
-    "issue_comment",
-    "issues",
-    "pull_request",
-    "pull_request_review",
-    "pull_request_review_comment",
-    "push",
-    "repository",
-)
 
 
 class GitHubAppManifestError(RuntimeError):
@@ -149,7 +131,7 @@ class GitHubAppManifestCoordinatorV1:
                 "could not issue unique GitHub App Manifest state"
             ) from error
         manifest = {
-            "default_events": list(_EVENTS),
+            "default_events": list(GITHUB_NATIVE_WEBHOOK_EVENTS_V1),
             "default_permissions": self._permissions(),
             "hook_attributes": {
                 "active": True,
@@ -219,7 +201,7 @@ class GitHubAppManifestCoordinatorV1:
         if permissions != self._permissions() or (
             type(events) is not list
             or any(type(item) is not str for item in events)
-            or tuple(sorted(events)) != _EVENTS
+            or tuple(sorted(events)) != GITHUB_NATIVE_WEBHOOK_EVENTS_V1
         ):
             raise GitHubAppManifestError(
                 "GitHub App permissions or event subscriptions differ from the reviewed manifest"
@@ -268,10 +250,7 @@ class GitHubAppManifestCoordinatorV1:
         raise GitHubAppManifestError("GitHub App creation was cancelled")
 
     def _permissions(self) -> dict[str, str]:
-        return {
-            _PERMISSION_BY_CAPABILITY[capability]: "read"
-            for capability in self._capabilities
-        }
+        return github_permissions_for_capabilities_v1(self._capabilities)
 
     @staticmethod
     def _closed_json(raw: bytes) -> dict[str, object]:

@@ -32,6 +32,7 @@ from .governed import (
     github_acquisition_installation_v1,
     github_collection_resource_v1,
 )
+from .policy import GITHUB_NATIVE_WEBHOOK_EVENTS_V1
 from .types import GitHubInstallationAuthorityV1
 
 
@@ -81,17 +82,7 @@ class _GitHubWebhookCustodyEnvelopeV1(TypedDict):
     repository_id: int
 
 
-_HYDRATION_EVENTS = frozenset(
-    {
-        "issues",
-        "issue_comment",
-        "pull_request",
-        "pull_request_review",
-        "pull_request_review_comment",
-        "push",
-        "repository",
-    }
-)
+_HYDRATION_EVENTS = frozenset(GITHUB_NATIVE_WEBHOOK_EVENTS_V1)
 
 
 def _closed_object(body: bytes) -> dict[str, object]:

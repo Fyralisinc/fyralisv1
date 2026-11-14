@@ -14,10 +14,12 @@ from pydantic import SecretStr
 from fyralis.connectors.github import (
     GitHubAcquisitionConflict,
     GitHubAcquisitionError,
+    GitHubAppInstallationDiscoveryConfigV1,
     GitHubAppPrivateKeyV1,
     GitHubAppTokenExchangeConfigV1,
     GitHubCloudAcquisitionConfigV1,
     GitHubRuntimeCredentialV1,
+    discover_github_app_installation_v1,
     discover_github_repositories_v1,
     mint_github_installation_token_v1,
     uninstall_github_app_v1,
@@ -163,6 +165,55 @@ def token_response(**changes: object) -> bytes:
     return json.dumps(value).encode()
 
 
+def installation_response(**changes: object) -> bytes:
+    value: dict[str, object] = {
+        "id": 3001,
+        "app_id": 2001,
+        "account": {"id": 7001, "login": "synthetic-org", "type": "Organization"},
+        "repository_selection": "selected",
+        "permissions": {
+            "contents": "read",
+            "issues": "read",
+            "metadata": "read",
+            "pull_requests": "read",
+        },
+        "events": [
+            "issue_comment",
+            "issues",
+            "pull_request",
+            "pull_request_review",
+            "pull_request_review_comment",
+            "push",
+            "repository",
+        ],
+        "suspended_at": None,
+    }
+    value.update(changes)
+    return json.dumps([value]).encode()
+
+
+def installation_configuration(**changes: object) -> GitHubAppInstallationDiscoveryConfigV1:
+    values: dict[str, object] = {
+        "app_id": 2001,
+        "owner_id": 7001,
+        "owner_type": GitHubAccountTypeV1.ORGANIZATION,
+        "enabled_capabilities": (
+            GitHubCapabilityV1.CONTENTS,
+            GitHubCapabilityV1.ISSUES,
+            GitHubCapabilityV1.METADATA,
+            GitHubCapabilityV1.PULL_REQUESTS,
+        ),
+        "http_limits": SourceHttpLimitsV1(
+            request_timeout_seconds=2,
+            max_attempts=2,
+            max_retry_after_seconds=5,
+            max_response_bytes=16_384,
+        ),
+    }
+    values.update(changes)
+    return GitHubAppInstallationDiscoveryConfigV1(**values)
+
+
 def test_mints_generation_bound_selected_repository_token(
     key_pair: tuple[SecretStr, bytes],
 ) -> None:
@@ -210,6 +261,99 @@ def test_mints_generation_bound_selected_repository_token(
         "iat": int((NOW - timedelta(seconds=60)).timestamp()),
         "iss": "2001",
     }
+
+
+def test_discovers_exact_selected_repository_installation_from_app_authority(
+    key_pair: tuple[SecretStr, bytes],
+) -> None:
+    opener = RecordingOpener([installation_response()])
+
+    result = discover_github_app_installation_v1(
+        installation_configuration(),
+        GitHubAppPrivateKeyV1(private_key=key_pair[0]),
+        clock=FrozenClock(NOW),
+        opener=opener,
+    )
+
+    assert result.installation_id == 3001
+    assert result.account_id == 7001
+    assert result.account_login == "synthetic-org"
+    assert result.account_type is GitHubAccountTypeV1.ORGANIZATION
+    request = opener.requests[0]
+    assert request.full_url == "https://api.github.com/app/installations?per_page=100&page=1"
+    assert request.get_method() == "GET"
+    encoded = request.headers["Authorization"].removeprefix("Bearer ")
+    claims = jwt.decode(
+        encoded,
+        key_pair[1],
+        algorithms=["RS256"],
+        options={"verify_exp": False, "verify_iat": False},
+    )
+    assert claims["iss"] == "2001"
+
+
+@pytest.mark.parametrize(
+    ("response", "message"),
+    [
+        (installation_response(app_id=9999), "differs from the reviewed manifest"),
+        (installation_response(repository_selection="all"), "reviewed manifest"),
+        (installation_response(suspended_at="2026-11-14T00:00:00Z"), "reviewed manifest"),
+        (
+            installation_response(
+                permissions={"contents": "write", "metadata": "read"}
+            ),
+            "reviewed manifest",
+        ),
+        (installation_response(events=["issues"]), "reviewed manifest"),
+        (
+            installation_response(
+                account={"id": 7002, "login": "other-org", "type": "Organization"}
+            ),
+            "exactly one active",
+        ),
+    ],
+)
+def test_installation_discovery_rejects_owner_or_effective_authority_drift(
+    key_pair: tuple[SecretStr, bytes], response: bytes, message: str
+) -> None:
+    with pytest.raises(GitHubAcquisitionError, match=message):
+        discover_github_app_installation_v1(
+            installation_configuration(),
+            GitHubAppPrivateKeyV1(private_key=key_pair[0]),
+            clock=FrozenClock(NOW),
+            opener=RecordingOpener([response]),
+        )
+
+
+def test_installation_discovery_retries_and_enforces_page_bound(
+    key_pair: tuple[SecretStr, bytes],
+) -> None:
+    failure = HTTPError(
+        "https://api.github.com/app/installations",
+        503,
+        "unavailable",
+        Message(),
+        BytesIO(b"provider-secret"),
+    )
+    sleeps: list[float] = []
+    result = discover_github_app_installation_v1(
+        installation_configuration(),
+        GitHubAppPrivateKeyV1(private_key=key_pair[0]),
+        clock=FrozenClock(NOW),
+        opener=RecordingOpener([failure, installation_response()]),
+        sleep=sleeps.append,
+    )
+    assert result.installation_id == 3001
+    assert sleeps == [1.0]
+
+    one = json.loads(installation_response())[0]
+    with pytest.raises(GitHubAcquisitionError, match="page bound"):
+        discover_github_app_installation_v1(
+            installation_configuration(page_size=1, max_pages=1),
+            GitHubAppPrivateKeyV1(private_key=key_pair[0]),
+            clock=FrozenClock(NOW),
+            opener=RecordingOpener([json.dumps([one]).encode()]),
+        )
 
 
 def test_uninstalls_exact_installation_with_app_jwt(

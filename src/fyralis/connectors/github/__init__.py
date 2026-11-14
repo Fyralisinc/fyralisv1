@@ -20,9 +20,12 @@ from fyralis.connectors.github.acquisition import (
     poll_github_initial_history_v1,
 )
 from fyralis.connectors.github.auth import (
+    GitHubAppInstallationDiscoveryConfigV1,
     GitHubAppPrivateKeyV1,
     GitHubAppTokenExchangeConfigV1,
+    GitHubDiscoveredAppInstallationV1,
     GitHubInstallationTokenV1,
+    discover_github_app_installation_v1,
     mint_github_installation_token_v1,
     uninstall_github_app_v1,
 )
@@ -45,6 +48,10 @@ from fyralis.connectors.github.normalizer import (
     normalize_github_resource_page_v1,
     normalize_github_resource_page_v3,
     seal_github_poll_outcomes_v1,
+)
+from fyralis.connectors.github.policy import (
+    GITHUB_NATIVE_WEBHOOK_EVENTS_V1,
+    github_permissions_for_capabilities_v1,
 )
 from fyralis.connectors.github.pull_context import (
     GitHubPullCodeContextCustodyReceiptV1,
@@ -83,6 +90,7 @@ from fyralis.connectors.github.webhooks import (
 )
 
 __all__ = [
+    "GITHUB_NATIVE_WEBHOOK_EVENTS_V1",
     "GitHubAccessOrExistenceUnknown",
     "GitHubAccountTypeV1",
     "GitHubAcquisitionCheckpointV1",
@@ -90,12 +98,14 @@ __all__ = [
     "GitHubAcquisitionError",
     "GitHubActorKindV1",
     "GitHubActorReferenceV1",
+    "GitHubAppInstallationDiscoveryConfigV1",
     "GitHubAppPrivateKeyV1",
     "GitHubAppTokenExchangeConfigV1",
     "GitHubCapabilityV1",
     "GitHubCloudAcquisitionConfigV1",
     "GitHubCollectionV1",
     "GitHubDefaultBranchSnapshotV1",
+    "GitHubDiscoveredAppInstallationV1",
     "GitHubDiscoveredRepositoryV1",
     "GitHubDiscoveryResultV1",
     "GitHubGovernedAcquisitionWorker",
@@ -127,11 +137,13 @@ __all__ = [
     "GitHubWorkRecordV1",
     "custody_github_webhook_v1",
     "derive_github_pull_code_context_digest_v1",
+    "discover_github_app_installation_v1",
     "discover_github_repositories_v1",
     "github_acquisition_installation_v1",
     "github_capture_configuration_digest_v1",
     "github_collection_resource_v1",
     "github_initial_work_resources_v1",
+    "github_permissions_for_capabilities_v1",
     "github_pull_code_context_canonical_bytes_v1",
     "inspect_github_default_branch_v1",
     "inspect_github_pull_code_context_v1",
