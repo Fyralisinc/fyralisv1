@@ -1,5 +1,26 @@
 # Decision record
 
+## DEC-20261115-EMPLOYEE-READ — Prove per-use provider access before adding IAM persistence
+
+Status: accepted for the first unwired employee-read core; deployment/live qualification remains open.
+
+Service ingestion READY and project/channel compartments are not an employee permission grant.
+Construct employee reads with server-owned verified identity/provider mappings and managed employee
+credentials. Request IDs cannot specify a principal, provider account or compartments. Verify the
+exact object in that employee's provider-token context before native content reads and revalidate
+identity/provider/native source state afterward. No positive cache, new grant table or background
+permission reconstruction is needed for this executable core. Preserve native custody/generation/
+scope/receipt guards; deny only this employee response without globally revoking service READY.
+
+Jira Cloud identity comes from the existing exact protected enabled/approved artifact pair, whose
+installation/account/scope/digest must match current native authority. Its lifecycle reference is
+account-valued and typed authority lacks Cloud ID; neither is relabeled as a realm. Slack realm is
+its typed workspace. Missing source/employee binding denies, never falls back to the administrator.
+The initial core covers Jira issues/comments and typed-public Slack top-level messages; unsupported
+private/DM/files/replies deny. Core is deliberately uncomposed until ingestion/root wires employee
+SSO/account linking, credential lifecycle, select-only serving credentials and all read callers.
+No production employee-access claim from scripted HTTP/nonowner tests or static operator policy.
+
 ## DEC-20261115-SOURCE-RUNTIME — Native source custody and reviewed successor authority
 
 Status: accepted; local Jira/Slack qualification does not certify cloud or employee access.

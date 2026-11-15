@@ -1,5 +1,31 @@
 # Implementation journey
 
+## 2026-11-15 — Employee current-access core qualified; serving and live removal still open
+
+Current position: Phase 4 remains open. Existing Jira2/Slack4 connected ingestion-service proof is
+preserved. The new bounded employee reader/verifier core passes 59 HTTP and three exact-nonowner
+native PostgreSQL cases. Concrete per-employee HTTP checks precede content reads and repeat after
+native reads; source/identity/approval revalidation fences mid-read changes. Employee A401/object404
+removal denies without a content query, B remains readable, and explicit A correction succeeds
+through the same native boundary with shared READY/routes unchanged. Jira issue/comment and Slack
+public top-level message core only; no employee SSO/session/credential issuer or serving endpoint
+is composed. This is provider-free qualification, not deployed employee isolation. Think/routes off.
+
+Jira's durable authority reference is an account ID, not a Cloud ID. Resolve its realm only from
+exact protected enabled/approved configuration plus typed/current digest and identity; Slack uses
+typed workspace authority. No schema/grants/cache/background job or source-worker change. Native
+static operator/service callers are preserved. Integration owner ingestion/root must supply verified
+sessions/account linking, managed employee credentials, select-only serving role and every employee
+read surface; private/DM/files/replies and representative Jira security remain unqualified. User has
+no disposable second accounts, so live permission removal/revocation/regrant is externally blocked.
+Domain/Cloudflare remains human-deferred. See the [report](../reports/jira-slack-employee-access-20261115.md)
+and [v9 matrix](../reports/artifacts/design-partner-source-readiness-20261115-prethink-v9.json).
+
+A disposable-test diagnostic exposed the local database connection string. The local admin
+credential was rotated and a fresh connection verified; current protected reference updated,
+provider/runtime-role credentials unchanged. Private test capture/no traceback plus credential-
+output checking now gates the scoped qualification runner. No credential is in repository records.
+
 ## 2026-11-15 — Connected Jira successor and Slack rotating authorization under managed roles
 
 Current position: all-source Phase 4 remains open. The real administrator completed Jira successor

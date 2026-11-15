@@ -1,5 +1,13 @@
 # Fyralis V1 design-partner onboarding and ingestion completion
 
+2026-11-15 employee continuation: per-use exact employee provider-object checks and native read
+revalidation pass 59 scripted HTTP plus three exact-nonowner PostgreSQL gates. No employee-serving
+endpoint/session/account-link/credential-lifecycle composition is present; no production employee
+isolation claim. User has no second accounts for live removal/revocation. See
+[employee report](../reports/jira-slack-employee-access-20261115.md) and
+[v9 matrix](../reports/artifacts/design-partner-source-readiness-20261115-prethink-v9.json).
+Phase4 remains open; Think/routes off, domain/Cloudflare human-deferred.
+
 2026-11-15 connected continuation: native Jira rotating refresh/reviewed successor2 and Slack
 rotating-user generation4 are activated under managed local Kubernetes roles. Slack initial and
 post-activation new-message markers reach verified custody/current-authorized pre-Think readiness;

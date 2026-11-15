@@ -1,5 +1,27 @@
 # Engineering learnings
 
+## 2026-11-15 — Source authority, employee permission and provider realm are distinct
+
+A source worker's union of approved compartments establishes service processing authority, not a
+particular employee's current provider access. Test two subjects through concrete provider HTTP and
+native reads: A loses access, B stays readable, A explicitly corrects, shared READY/routes stay
+unchanged. Recheck after provider I/O; pre-read checks alone can miss a source pause, approval change
+or employee revocation while the body is being loaded. Preserve snapshot/observation semantics;
+this is not zero-latency cross-provider atomicity.
+
+Read the actual producer contract before naming a field's meaning: Jira lifecycle authority_reference
+is the administrator account ID, whereas Cloud ID lives in protected selected configuration. The
+immutable typed project authority does not contain the realm. Bind a protected approval pair to
+current native identity/digest before using its Cloud ID. Public Slack native producers intentionally
+omit conversation-kind metadata; missing kind is public compatibility only with typed-public scope
+and actual provider public-conversation checks. Leaving a public channel alone need not revoke read
+permission. Avoid inferring employee identity or private access from administrator membership.
+
+A setup failure can expose a credential via fixture traceback even when normal application logging
+is redacted. Rotate the affected local credential, update the authoritative protected reference,
+keep child test output private and emit finite checked summaries. Provider and runtime-role
+credentials need not rotate when the exposed credential belongs only to local database setup.
+
 ## 2026-11-15 — Qualify the actual factory, response shape and sealed user revision
 
 A passing exact-role privilege inspection does not prove an unbound native connection can see its

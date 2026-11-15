@@ -71,3 +71,16 @@ Local signed fixtures are not real Slack webhook delivery.
 Preserve original raw/DLQ/quarantine receipts and historical migrations. Recover rejected pages
 only with the audited bounded redrive API and an operator reason, never offset resets or silent
 raw rewrites. Read-only proof helpers record hashes/marker booleans, not provider content.
+
+## Employee access boundary
+
+These Deployments qualify ingestion-service access, not individual employee permission. The new
+`EmployeeEvidenceReaderV1` / `EmployeeProviderAccessVerifierV1` core is not composed into this
+deployment or an employee endpoint. Before employee serving, supply verified sessions, exact
+provider-account linking and managed employee credentials; route employee reads through that core.
+Do not substitute the onboarding administrator token or the service principal's compartments.
+Jira additionally needs the protected enabled/approved configuration pair for its source realm;
+its lifecycle authority reference is an account ID, not a Cloud ID. The initial core covers Jira
+issues/comments and Slack public top-level messages. Private/DM/file/reply and real two-account
+removal/revocation qualification remain open. See the
+[employee qualification report](../../../docs/reports/jira-slack-employee-access-20261115.md).

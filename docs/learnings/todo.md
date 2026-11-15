@@ -1,5 +1,26 @@
 # Explicitly deferred work
 
+## 2026-11-15 — Employee qualification resumed; core complete, integration and live tests open
+
+Owner: ingestion/root. Completed the first employee-read core with per-use exact provider identity/
+object verification, existing native guards, final revalidation and explicit correction. Executed
+59 HTTP and three actual nonowner native cases; Jira issues/comments and Slack public top-level
+messages only. No schema/grant/cache/runtime flag or deployed employee serving was added. Preserve
+service/operator paths and historical receipts; this is intentional uncomposed core, not a dual
+active architecture. No internal source worker is converted into an employee permission issuer.
+
+Next internal gate: employee authentication/session plus verified provider-account linking; managed
+per-user OAuth credential custody/refresh/revocation/reconnect; select-only serving database role;
+compose every employee retrieval/read surface through the verified core, including any future
+employee-scoped admission/release. Static operator tokens and administrator ingestion credentials
+are insufficient. Extend/qualify private channels/DMs/files/replies and representative Jira issue/
+comment security, rate limits, expiry and provider failure UX before full employee-access closure.
+
+External: user confirmed no disposable second employee accounts. Real employee access removal,
+OAuth revocation and regrant are unqualified; do not label scripted HTTP tests live proof. Domain/
+Cloudflare and public Slack Events API remain human-deferred. Think/route release stay disabled.
+All-source, cloud/security and GitHub code-index internal blockers remain as previously recorded.
+
 ## 2026-11-15 — Jira/Slack connected deployment progressed; closure gates remain explicit
 
 Owner: ingestion/root. Completed local managed Deployments, exact source-runtime policy/native
