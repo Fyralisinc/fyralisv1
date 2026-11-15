@@ -6,7 +6,14 @@ from typing import cast
 import pytest
 from pydantic import SecretStr
 
-from fyralis.app.source_activation_jira import JiraActivationBindingProviderV1
+from fyralis.app.jira_installation_authority import (
+    PostgresJiraInstallationAuthorityStore,
+    jira_authority_digest_v1,
+)
+from fyralis.app.source_activation_jira import (
+    JiraActivationBindingProviderV1,
+    jira_activation_authority_v1,
+)
 from fyralis.app.source_connection_lifecycle import (
     SourceConnectionLifecycleV1,
     SourceSecretReferenceV1,
@@ -28,6 +35,9 @@ from fyralis.connectors.runtime import (
     InMemoryRawBroker,
     InMemoryRawObjectStore,
     PostgresAcquisitionState,
+)
+from fyralis.ingestion import (
+    AuthorityAssertionV1,
 )
 
 NOW = datetime(2026, 11, 8, tzinfo=UTC)
@@ -83,9 +93,7 @@ def _artifact(*, enabled: bool = True) -> JiraCloudTrialInstallationConfigV1:
         cloud_id="cloud-a",
         auth_mode=JiraAuthModeV1.OAUTH_BEARER,
         expected_account_id="account-a",
-        credential_reference=EnvironmentSecretReferenceV1(
-            variable_name="JIRA_OAUTH_BUNDLE"
-        ),
+        credential_reference=EnvironmentSecretReferenceV1(variable_name="JIRA_OAUTH_BUNDLE"),
         allowed_project_ids=frozenset({"10001", "10002"}),
         http_limits=SourceHttpLimitsV1(),
     )
@@ -101,12 +109,8 @@ def _lifecycle() -> SourceConnectionLifecycleV1:
         installation_generation=3,
         secret_reference=SourceSecretReferenceV1(secret_id="secret://jira/a"),
     )
-    value.record_authority_verified(
-        installation_generation=3, authority_reference="account-a"
-    )
-    value.record_scope_selected(
-        installation_generation=3, scope_ids=("10001", "10002")
-    )
+    value.record_authority_verified(installation_generation=3, authority_reference="account-a")
+    value.record_scope_selected(installation_generation=3, scope_ids=("10001", "10002"))
     value.record_bounded_canary_passed(installation_generation=3, item_count=2)
     value.record_ready(installation_generation=3)
     value.activate(installation_generation=3)
@@ -118,14 +122,14 @@ def _provider(
     load_enabled,
     *,
     lifecycle: SourceConnectionLifecycleV1 | None = None,
+    record_authority=lambda _authority, _now: None,
 ) -> JiraActivationBindingProviderV1:
     return JiraActivationBindingProviderV1(
         state=cast(PostgresAcquisitionState, state),
         load_enabled=load_enabled,
         load_lifecycle=lambda _artifact: lifecycle,
-        resolve_credential=lambda: SourceRuntimeCredentialV1(
-            secret=SecretStr("jira-access-token")
-        ),
+        resolve_credential=lambda: SourceRuntimeCredentialV1(secret=SecretStr("jira-access-token")),
+        record_authority=record_authority,
         credential_reference=JiraSecretReferenceV1(
             secret_name="jira-oauth", secret_key="credential"
         ),
@@ -151,6 +155,9 @@ def test_provider_registers_bounded_backfill_and_live_per_selected_project() -> 
     assert len(first) == len(second) == 1
     assert first[0].runner is second[0].runner
     assert len(state.installations) == 1
+    assert state.installations[0].authority_digest == jira_authority_digest_v1(
+        jira_activation_authority_v1(artifact)
+    )
     assert [(item.resource_id, item.lane.value) for item in state.resources] == [
         ("project/10001", "backfill"),
         ("project/10001", "live"),
@@ -158,8 +165,7 @@ def test_provider_registers_bounded_backfill_and_live_per_selected_project() -> 
         ("project/10002", "live"),
     ]
     assert all(
-        item.range_start == datetime(2026, 10, 9, tzinfo=UTC)
-        and item.range_end == NOW
+        item.range_start == datetime(2026, 10, 9, tzinfo=UTC) and item.range_end == NOW
         for item in state.resources
         if item.lane.value == "backfill"
     )
@@ -186,11 +192,20 @@ def test_provider_waits_for_artifact_and_lifecycle_and_rejects_disabled() -> Non
         _provider(state, lambda: _artifact(enabled=False), lifecycle=_lifecycle())()
 
 
+@pytest.mark.parametrize("action", ["pause", "require_action", "disconnect"])
+def test_provider_leaves_nonactive_generation_inert_without_blocking_discovery(action: str) -> None:
+    state = State()
+    lifecycle = _lifecycle()
+    getattr(lifecycle, action)(installation_generation=3)
+    provider = _provider(state, _artifact, lifecycle=lifecycle)
+    assert provider() == ()
+    assert state.installations == []
+    assert state.resources == []
+
+
 def test_provider_rejects_artifact_that_does_not_match_reviewed_scope() -> None:
     state = State()
-    artifact = _artifact().model_copy(
-        update={"allowed_project_ids": frozenset({"10001"})}
-    )
+    artifact = _artifact().model_copy(update={"allowed_project_ids": frozenset({"10001"})})
 
     with pytest.raises(JiraAcquisitionError, match="reviewed lifecycle authority"):
         _provider(state, lambda: artifact, lifecycle=_lifecycle())()
@@ -205,3 +220,58 @@ def test_runner_fails_closed_if_enabled_artifact_changes_after_binding() -> None
 
     with pytest.raises(JiraAcquisitionError, match="generation changed"):
         binding.runner.worker.client.fetch(state.resources[0], cursor=None)
+
+
+def test_derived_authority_has_exact_selected_project_service_compartments() -> None:
+    authority = jira_activation_authority_v1(_artifact())
+    assert authority.native_signal_type is None
+    assert {
+        item.project_id: item.access.required_compartments
+        for item in authority.accepted_project_access
+    } == {
+        "10001": frozenset({"jira.project:10001"}),
+        "10002": frozenset({"jira.project:10002"}),
+    }
+    with pytest.raises(JiraAcquisitionError, match="enabled"):
+        jira_activation_authority_v1(_artifact(enabled=False))
+
+
+def test_authority_persistence_failure_does_not_register_resources_then_correction_succeeds() -> (
+    None
+):
+    state = State()
+    fail = [True]
+
+    def record(_authority, _observed_at):
+        if fail[0]:
+            raise RuntimeError("typed authority persistence unavailable")
+
+    provider = _provider(state, _artifact, lifecycle=_lifecycle(), record_authority=record)
+    with pytest.raises(RuntimeError, match="persistence unavailable"):
+        provider()
+    assert state.resources == []
+    fail[0] = False
+    assert len(provider()) == 1
+    assert len(state.resources) == 4
+
+
+def test_activation_persists_exact_typed_authority_and_restarts(connection_factory) -> None:
+    artifact = _artifact()
+    authority = jira_activation_authority_v1(artifact)
+    state = PostgresAcquisitionState(connection_factory)
+    store = PostgresJiraInstallationAuthorityStore(connection_factory)
+    recorded = []
+
+    def record(value, observed_at):
+        store.record(value, recorded_at=observed_at)
+        recorded.append(value)
+
+    for _ in range(2):
+        _provider(state, lambda: artifact, lifecycle=_lifecycle(), record_authority=record)()
+    assertion = AuthorityAssertionV1(**authority.installation.model_dump(exclude={"active"}))
+    assert PostgresJiraInstallationAuthorityStore(connection_factory).load(assertion) == authority
+    assert recorded == [authority, authority]
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT count(*) FROM connector_runtime.jira_installation_authorities"
+        ).fetchone() == (1,)

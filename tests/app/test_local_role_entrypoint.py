@@ -43,7 +43,7 @@ def test_github_prethink_binds_the_existing_identity_role(monkeypatch: pytest.Mo
         return selected
 
     monkeypatch.setattr(
-        "fyralis.app.local_role_entrypoint.compose_github_prethink_role_process", compose
+        "fyralis.app.local_role_entrypoint.compose_managed_prethink_role_process", compose
     )
     assert compose_local_role_process(role, environment, lifecycle=lifecycle) is selected
     assert observed["shutdown_requested"] == lifecycle.shutdown_requested

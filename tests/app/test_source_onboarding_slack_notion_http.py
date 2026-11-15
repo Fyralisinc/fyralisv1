@@ -160,6 +160,29 @@ def _login(app: SourceOnboardingAdminHttpApp) -> str:
     return response.headers["Set-Cookie"].split(";", 1)[0]
 
 
+def test_slack_callback_reports_scope_correction_without_provider_details() -> None:
+    class MissingScopeService(StubService):
+        def complete_authorization(
+            self, provider: TrialOAuthProvider, *, state: str, code: str
+        ) -> TrialOAuthConnectionV1:
+            raise TrialOAuthError("synthetic-private-provider-response")
+
+    mounted = SlackNotionSourceOnboardingHttpApp(
+        _bridge(MissingScopeService()), provider="slack", installation_generation=7
+    )
+    response = mounted.handle(
+        "GET",
+        "/oauth/callback?state=state-slack&code=code-slack",
+        {},
+        b"",
+        csrf_token="csrf",
+    )
+    assert response.status == 400
+    assert b"files:read" in response.body
+    assert b"start a new authorization from setup" in response.body
+    assert b"synthetic-private-provider-response" not in response.body
+
+
 def test_slack_oauth_callback_and_selection_run_through_sources_hub() -> None:
     service = StubService()
     bridge = _bridge(service)
@@ -374,9 +397,7 @@ def test_mounted_review_actions_exist_only_with_bound_source_callbacks() -> None
     assert activated == [("slack", Path("/private/slack-installation.json"), 7, "T-ACME")]
     connected = mounted.handle("GET", "/", {}, b"", csrf_token="csrf")
     assert b"apps.uninstall" in connected.body
-    failed_retirement = mounted.handle(
-        "POST", "/disconnect", headers, body, csrf_token="csrf"
-    )
+    failed_retirement = mounted.handle("POST", "/disconnect", headers, body, csrf_token="csrf")
     assert failed_retirement.status == 400
     assert b"synthetic private provider response" not in failed_retirement.body
     assert bridge.lifecycle("slack").snapshot.state is SourceConnectionStateV1.DISCONNECTED
@@ -432,14 +453,17 @@ def test_notion_disconnect_requires_explicit_provider_cleanup_confirmation() -> 
 
     page = mounted.handle("GET", "/", {}, b"", csrf_token="csrf")
     assert b"provider_cleanup_confirmed" in page.body
-    assert mounted.handle(
-        "POST", "/disconnect", headers, urlencode(base).encode(), csrf_token="csrf"
-    ).status == 400
+    assert (
+        mounted.handle(
+            "POST", "/disconnect", headers, urlencode(base).encode(), csrf_token="csrf"
+        ).status
+        == 400
+    )
     assert disconnected == []
     confirmed = urlencode({**base, "provider_cleanup_confirmed": "yes"}).encode()
-    assert mounted.handle(
-        "POST", "/disconnect", headers, confirmed, csrf_token="csrf"
-    ).status == 303
+    assert (
+        mounted.handle("POST", "/disconnect", headers, confirmed, csrf_token="csrf").status == 303
+    )
     assert disconnected == ["notion"]
 
 

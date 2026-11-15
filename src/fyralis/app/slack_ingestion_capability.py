@@ -4,11 +4,13 @@ from collections.abc import Callable
 
 from fyralis.app.evidence_coordinator import (
     AuthorityObserver,
+    ConnectionFactory,
     EvidenceCapabilityRegistrationV1,
     TrustedAuthorityV1,
 )
 from fyralis.app.ingestion_composition import IngestionSourceCapabilityV1
 from fyralis.app.raw_normalizer import RawNormalizerRegistrationV1
+from fyralis.app.slack_authority import SlackAuthorizationProjector
 from fyralis.app.slack_installation_authority import (
     PostgresSlackInstallationAuthorityStore,
     trusted_slack_authority_v1,
@@ -26,6 +28,7 @@ from fyralis.ingestion import (
     IngestionCoordinator,
     IngestionDeliveryOutcomeV1,
     NormalizedDeliveryV1,
+    NormalizedEnvelopeV1,
     TrustedSlackAuthorityV1,
 )
 
@@ -67,8 +70,23 @@ def slack_v3_ingestion_capability(
     descriptor_loader: SlackDescriptorLoader,
     coordinator: IngestionCoordinator,
     authority_observer: AuthorityObserver | None = None,
+    authority_connect: ConnectionFactory | None = None,
 ) -> IngestionSourceCapabilityV1:
     """Build the sole current Slack raw-to-Evidence capability row."""
+
+    projector = SlackAuthorizationProjector(authority_connect or coordinator._connect)
+    reconciled: TrustedSlackAuthorityV1 | None = None
+
+    def observe(envelope: NormalizedEnvelopeV1, authority: TrustedAuthorityV1) -> None:
+        nonlocal reconciled
+        if not isinstance(authority, TrustedSlackAuthorityV1):
+            raise TypeError("Slack capability requires Slack authority")
+        if reconciled != authority:
+            projector.reconcile_authority(
+                authority, authority_version=authority.installation.installation_generation
+            )
+            reconciled = authority
+        projector.observe(envelope, authority)
 
     def load_installation(
         assertion: AuthorityAssertionV1,
@@ -98,15 +116,13 @@ def slack_v3_ingestion_capability(
 
     return IngestionSourceCapabilityV1(
         source="slack",
-        raw_normalizer=slack_v3_raw_normalizer_registration(
-            authority_store=authority_store
-        ),
+        raw_normalizer=slack_v3_raw_normalizer_registration(authority_store=authority_store),
         evidence_capability=EvidenceCapabilityRegistrationV1(
             source="slack",
             accepted_normalizer_version="slack-governed-v1",
             authority_loader=load_evidence,
             descriptor_loader=descriptor,
             coordinator=coordinate,
-            authority_observer=authority_observer,
+            authority_observer=authority_observer or observe,
         ),
     )

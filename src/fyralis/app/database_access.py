@@ -24,7 +24,7 @@ DATABASE_ROLE_NAMES = (
     "reconciliation",
     "code-index",
 )
-_EXPECTED_POLICY_DIGEST = "29f805a23b135db8964266bae2dc40ac9dc737d757e119e5d87fa2290530d652"
+_EXPECTED_POLICY_DIGEST = "bfab1547285ec759f21bb7b51300436d30cbbd7c0b1a2d86db205b5abe23202f"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -432,7 +432,10 @@ def _specified_principal_policy() -> dict[str, object]:
             if table.split(".")[0] not in principal["tables"]:
                 principal["table_overrides"].setdefault(table, ["SELECT"])
     identity = cast(dict[str, Any], policies["identity-repair-redrive"])["table_overrides"]
+    identity["evidence.source_descriptors"] = ["SELECT", "INSERT"]
     identity["connector_runtime.github_installation_authorities"] = ["SELECT"]
+    identity["connector_runtime.jira_installation_authorities"] = ["SELECT"]
+    identity["connector_runtime.slack_installation_authorities"] = ["SELECT"]
     for table in ("objects.object_aliases", "objects.objects"):
         identity[table] = ["SELECT", "INSERT"]
     identity["objects.registry_versions"] = ["SELECT", "INSERT", "UPDATE"]

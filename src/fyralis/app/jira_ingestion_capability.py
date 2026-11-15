@@ -4,10 +4,12 @@ from collections.abc import Callable
 
 from fyralis.app.evidence_coordinator import (
     AuthorityObserver,
+    ConnectionFactory,
     EvidenceCapabilityRegistrationV1,
     TrustedAuthorityV1,
 )
 from fyralis.app.ingestion_composition import IngestionSourceCapabilityV1
+from fyralis.app.jira_authority import JiraAuthorizationProjector
 from fyralis.app.jira_installation_authority import PostgresJiraInstallationAuthorityStore
 from fyralis.app.raw_normalizer import RawNormalizerRegistrationV1
 from fyralis.connectors import (
@@ -22,6 +24,7 @@ from fyralis.ingestion import (
     IngestionCoordinator,
     IngestionDeliveryOutcomeV1,
     NormalizedDeliveryV1,
+    NormalizedEnvelopeV1,
     ProducerVersionsV1,
     TrustedJiraAuthorityV1,
 )
@@ -69,6 +72,7 @@ def jira_v3_ingestion_capability(
     descriptor_loader: JiraDescriptorLoader,
     coordinator: IngestionCoordinator,
     authority_observer: AuthorityObserver | None = None,
+    authority_connect: ConnectionFactory | None = None,
 ) -> IngestionSourceCapabilityV1:
     """Build the sole current Jira raw-to-Evidence capability row."""
 
@@ -92,6 +96,16 @@ def jira_v3_ingestion_capability(
             authority=authority,
             active_descriptor=active_descriptor,
         )
+
+    if authority_observer is None:
+        projector = JiraAuthorizationProjector(authority_connect or coordinator._connect)
+
+        def observe(envelope: NormalizedEnvelopeV1, authority: TrustedAuthorityV1) -> None:
+            if not isinstance(authority, TrustedJiraAuthorityV1):
+                raise TypeError("Jira capability requires Jira authority")
+            projector.observe(envelope, authority)
+
+        authority_observer = observe
 
     return IngestionSourceCapabilityV1(
         source="jira",

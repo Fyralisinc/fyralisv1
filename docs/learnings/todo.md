@@ -1,5 +1,29 @@
 # Explicitly deferred work
 
+## 2026-11-15 — Jira/Slack priority resumed; shared core progressed, connected closure open
+
+Owner: ingestion/root. User explicitly prioritizes Jira/Slack after the current GitHub capture/index
+check and authorizes parallel Sol medium agents. Reuse qualified shared infrastructure and test only
+changed boundaries. GitHub capture/custody check is completed; representative full index OOM at the
+unchanged 2 GiB budget is preserved as an internal repair gate. Code Deployment is zero replicas,
+job queued, zero visible heads. Resume it only after an evidenced memory-bounded correction; no
+allowance increase or provider approval assumption. Code embeddings/PR identity/refresh/cloud gates
+below remain active. This prioritization is not an agreement to declare those gates complete.
+
+Completed core: Jira typed authority/approved-artifact binding; Slack file OAuth/origin correction;
+shared source-scoped managed grounding/current-use read/claim guards; configured canonical binding
+with explicit authority credential. Provider-free and nonowner proof does not close live operation.
+Active next: current local UI/Secret/mount setup (old scaffold has callback/signing/legacy-artifact
+gaps), Jira native refresh then verified recovery/successor UI, Slack explicit files:read consent
+and conversation/DM access review; actual Kubernetes backfill/live/custody/canonical/pre-Think flow,
+restart/replay/expiry/revoke/reconnect/deletion/access narrowing and employee isolation. Do not
+manually enable old artifacts or reset lifecycle SQL. See current report and v7 matrix.
+
+Preserve GitHub compatibility aliases, owner ingestion/root, until supported imports/scripts migrate
+and exact regression passes; no dual automatic worker remains. Preserve historical migrations,
+receipts and failed-run evidence. Think remains disabled; domain/Cloudflare is still the user's
+explicit deferral. Overall completion PR cannot merge as a readiness claim while these gates remain.
+
 ## 2026-11-14 — Verified recovery and oversized-file policy implemented; full live code backfill active
 
 Owner: source-ingestion integration/root. Completed the resumed verified same-generation recovery

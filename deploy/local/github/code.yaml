@@ -4,7 +4,8 @@ metadata:
   name: github-code
   namespace: fyralis-github
 spec:
-  replicas: 1
+  # Full index OOM at existing 2Gi budget; preserve job/custody pending memory-bounded repair.
+  replicas: 0
   strategy:
     type: Recreate
   selector:

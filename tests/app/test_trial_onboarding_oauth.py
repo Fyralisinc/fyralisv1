@@ -176,6 +176,59 @@ def test_notion_oauth_exchanges_code_and_private_store_is_collision_safe(
         ).resolve(NOTION_TOKEN_VARIABLE)
 
 
+def test_slack_file_scope_rejection_allows_explicit_fresh_authorization(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("FYRALIS_SLACK_CLIENT_SECRET", "synthetic-client-secret")
+    granted = set(SLACK_REQUIRED_USER_SCOPES) - {"files:read"}
+
+    def response(scopes: set[str]) -> bytes:
+        return json.dumps(
+            {
+                "ok": True,
+                "team": {"id": "T-ACME"},
+                "authed_user": {
+                    "id": "U-ADMIN",
+                    "scope": ",".join(sorted(scopes)),
+                    "access_token": "xoxp-synthetic-user-token",
+                    "refresh_token": "xoxe-synthetic-refresh-token",
+                    "expires_in": 43200,
+                },
+            }
+        ).encode()
+
+    path = tmp_path / "credentials.gpg"
+    tokens = iter(("original-state", "corrected-state"))
+    with mock_source(
+        [(200, {}, response(granted)), (200, {}, response(granted | {"files:read"}))]
+    ) as (base_url, requests):
+        coordinator = TrialOAuthCoordinator(
+            settings(base_url),
+            TrialOAuthStateStore(token_factory=lambda: next(tokens)),
+            secret_store(path),
+        )
+        authorization = coordinator.begin("slack")
+        assert "files%3Aread" in authorization
+        with pytest.raises(TrialOAuthError, match=r"files:read.*start a new authorization"):
+            coordinator.complete("slack", state="original-state", code="original-code")
+        assert not path.exists()
+        with pytest.raises(TrialOAuthError, match="invalid or already used"):
+            coordinator.complete("slack", state="original-state", code="original-code")
+
+        coordinator.begin("slack")
+        corrected = coordinator.complete("slack", state="corrected-state", code="corrected-code")
+
+    assert corrected.external_installation_id == "T-ACME"
+    assert "files:read" in corrected.granted_scopes
+    assert (
+        slack_access_token_from_bundle(
+            secret_store(path).resolve(SLACK_TOKEN_VARIABLE)
+        ).get_secret_value()
+        == "xoxp-synthetic-user-token"
+    )
+    assert len(requests) == 2
+
+
 def test_slack_and_notion_refresh_rotate_both_token_values(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -362,6 +415,7 @@ def test_slack_customer_owned_manifest_has_only_required_user_scopes() -> None:
         "scopes": {"user": list(SLACK_REQUIRED_USER_SCOPES)},
     }
     assert "bot" not in oauth["scopes"]
+    assert "files:read" in oauth["scopes"]["user"]
     assert manifest["settings"]["socket_mode_enabled"] is False
     assert manifest["settings"]["token_rotation_enabled"] is True
 

@@ -1,5 +1,34 @@
 # Implementation journey
 
+## 2026-11-15 — Reuse GitHub backbone for Jira/Slack; full GitHub capture sealed
+
+Current position: all-source Phase 4 remains open. The user selected Jira/Slack next and explicitly
+authorized parallel Sol medium agents, with shared verification reused. Think/route release remain
+off and domain/Cloudflare stays deferred. Full GitHub eligible capture and actual manifest/archive
+custody now verify: 4,778 inventory files, 4,776 acquired, two oversized exclusions; all 4,016 blob
+and 588 tree tasks complete. Full indexing OOMKilled at unchanged 2 GiB, so the code Deployment is
+scaled to zero with its durable queued job and failed attempts preserved, zero visible code heads.
+Memory-bounded indexing remains internal work, not a provider approval blocker.
+
+Jira now persists exact typed authority before acquisition and validates the enabled artifact
+against protected approval. Jira shared project heads no longer inherit independently ordered issue
+revision clocks; reverse-order/replay and explicit control preservation have dedicated gates. Slack requests files:read and allows exact official-host bounded file
+downloads. Existing source projectors supply authority truth; the shared managed worker catalogs,
+grounds and evaluates Jira/Slack through existing native read/claim boundaries. Forward migration
+033 extends current-use guards to these source types (228 immutable bundle entries). Native Evidence
+composition binds existing capabilities with separate canonical/authority credentials; exact-role
+qualification is required before deployment. Scoped source/provider-free PostgreSQL checks cover
+restart, denial/correction, deletion, tenant/RLS and projector-absent pause with stale READY rows.
+
+Actual read-only preflight reuses mounted credentials: Slack authenticates and all ten approved
+conversation identities remain readable, but files:read is absent. Jira access token401 is not proof
+of revocation; its saved refresh token needs the native recovery path. The old local scaffold has
+callback, signing and legacy-artifact gaps and is not current managed qualification. Fresh connected
+Jira/Slack flow, lifecycle/reconnect UX and cloud/employee-ACL gates remain internal work. See
+[report](../reports/jira-slack-shared-prethink-20261115.md), [preflight](../reports/jira-slack-live-preflight-20261115.md)
+and [v7 matrix](../reports/artifacts/design-partner-source-readiness-20261115-prethink-v7.json).
+Preserve old receipts/migrations and GitHub compatibility imports; overall completion stays open.
+
 ## 2026-11-14 — Verified GitHub recovery and explicit file coverage; full blob backfill running
 
 Current position: all-source Phase 4 remains open. Generation 2 recovered through the real

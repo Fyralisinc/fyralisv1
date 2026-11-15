@@ -1,5 +1,26 @@
 # Decision record
 
+## DEC-20261115-SHARED-PRETHINK — Reuse native owners and separate source authority credentials
+
+Status: accepted for GitHub/Jira/Slack core; live Jira/Slack/deployment closure remains open.
+
+Use one managed catalog/grounding/current-authorizer worker over trusted source identities. Preserve
+Jira/Slack's existing source projectors as sole writers of their lifecycle/scope truth, rather than
+copying GitHub's reconstruction/version clock into them. Preserve GitHub's original identities and
+projection. Match current-use native guards to each row's exact source type, tenant and generation.
+Jira typed authority derives only ingestion-service project compartments; it is not employee ACL
+proof. Restricted Slack conversations require explicit member-authorized scope and access labels.
+
+Native Evidence composition keeps canonical SQL on its Evidence role and requires the independently
+provisioned `FYRALIS_AUTHORITY_DATABASE_URL` identity-role credential for source projection and
+source-descriptor issuance. Add only evidenced identity-role descriptor INSERT and Jira/Slack typed
+metadata SELECT; do not grant Evidence the ability to update authority/READY. These credentials must
+remain deployment-managed Secrets. This local composition is not cloud-secret/IAM qualification.
+Initialize missing Jira shared project truth from installation authority; do not advance project
+heads on each issue update. Explicit project/access controls own later changes, and item snapshots
+retain atomic lifecycle/access projection. No new canonical owner, queue or model path. Preserve GitHub public
+compatibility imports until all supported callers migrate; ingestion/root owns that removal gate.
+
 ## DEC-20261114-VERIFIED-PRETHINK — Attest new deliveries and check current authority at use
 
 - Status: accepted and locally live-qualified for managed GitHub collaboration; cloud/all-source gates remain open

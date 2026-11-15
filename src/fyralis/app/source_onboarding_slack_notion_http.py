@@ -143,6 +143,12 @@ class SlackNotionSourceOnboardingHttpApp:
         except SourceCredentialProjectionPendingError:
             return self._text(409, "credential projection pending; return to setup and retry\n")
         except (TrialOAuthError, TrialOnboardingError, UnicodeDecodeError, ValueError):
+            if self._provider == "slack":
+                return self._text(
+                    400,
+                    "Slack authorization failed safely. Check the app manifest user scopes, "
+                    "including files:read, and start a new authorization from setup.\n",
+                )
             return self._text(400, "source callback failed safely\n")
         return self._redirect(f"/sources/{self._provider}/setup")
 

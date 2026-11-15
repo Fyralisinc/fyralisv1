@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -24,7 +25,7 @@ from fyralis.app.source_poll_runtime_environment import (
     compose_environment_source_poll_role_process,
 )
 from fyralis.app.worker import ProbeKind
-from fyralis.connectors.http import SourceRuntimeCredentialV1
+from fyralis.connectors.http import SourceHttpLimitsV1, SourceRuntimeCredentialV1
 from fyralis.foundation import SystemClock
 from tests.app.test_source_activation_ashby import _authority as _ashby_artifact
 from tests.app.test_source_activation_aws import _authority as _aws_artifact
@@ -186,13 +187,15 @@ def test_enabled_artifact_loader_requires_private_regular_exact_contract(
     tmp_path: Path,
 ) -> None:
     path = tmp_path / "jira-installation.json"
+    approved_path = tmp_path / "approved-jira-installation.json"
     write_private_contract(path, _artifact())
+    write_private_contract(approved_path, _artifact(enabled=False))
 
-    assert _load_enabled_jira(path) == _artifact()
+    assert _load_enabled_jira(path, approved_path=approved_path) == _artifact()
     path.chmod(0o644)
     with pytest.raises(ValueError, match="not protected"):
-        _load_enabled_jira(path)
-    assert _load_enabled_jira(tmp_path / "not-created.json") is None
+        _load_enabled_jira(path, approved_path=approved_path)
+    assert _load_enabled_jira(tmp_path / "not-created.json", approved_path=approved_path) is None
 
     slack_path = tmp_path / "slack-installation.json"
     write_private_contract(slack_path, _slack_artifact())
@@ -272,12 +275,50 @@ def test_enabled_artifact_loader_requires_private_regular_exact_contract(
         _load_enabled_telegram(telegram_path)
 
 
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"cloud_id": "cloud-substituted"},
+        {"site_url": "https://other.atlassian.net"},
+        {"expected_account_id": "account-substituted"},
+        {"allowed_project_ids": frozenset({"10001"})},
+        {"http_limits": SourceHttpLimitsV1(request_timeout_seconds=9)},
+    ],
+)
+def test_jira_activation_configuration_mutation_rejects_then_explicit_restore_succeeds(
+    tmp_path: Path, change: dict[str, object]
+) -> None:
+    active_path = tmp_path / "active-jira.json"
+    approved_path = tmp_path / "approved-jira.json"
+    approved = _artifact(enabled=False)
+    write_private_contract(approved_path, approved)
+    write_private_contract(active_path, _artifact().model_copy(update=change))
+    with pytest.raises(ValueError, match="approved configuration"):
+        _load_enabled_jira(active_path, approved_path=approved_path)
+    active_path.unlink()
+    write_private_contract(active_path, approved.model_copy(update={"enabled": True}))
+    assert _load_enabled_jira(active_path, approved_path=approved_path) == _artifact()
+
+
+def test_jira_approved_configuration_is_required_and_private(tmp_path: Path) -> None:
+    active_path = tmp_path / "active-jira.json"
+    approved_path = tmp_path / "approved-jira.json"
+    write_private_contract(active_path, _artifact())
+    with pytest.raises(ValueError, match="unavailable"):
+        _load_enabled_jira(active_path, approved_path=approved_path)
+    write_private_contract(approved_path, _artifact(enabled=False))
+    approved_path.chmod(0o644)
+    with pytest.raises(ValueError, match="not protected"):
+        _load_enabled_jira(active_path, approved_path=approved_path)
+
+
 def test_enabled_role_composes_jira_provider_with_durable_dependencies(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     import json
 
     from fyralis.app import source_poll_runtime_environment as runtime
+    from fyralis.app.source_activation_jira import jira_activation_authority_v1
     from tests.app.test_source_activation_jira import _lifecycle
 
     values = _config(tmp_path)
@@ -327,6 +368,13 @@ def test_enabled_role_composes_jira_provider_with_durable_dependencies(
         def __call__(self) -> tuple[object, ...]:
             return ()
 
+    class AuthorityStore:
+        def __init__(self, connect: object) -> None:
+            observed["authority_connect"] = connect
+
+        def record(self, authority: object, *, recorded_at: object) -> None:
+            observed["recorded_authority"] = (authority, recorded_at)
+
     class Supervisor:
         def __init__(self, provider: object, **kwargs: object) -> None:
             observed["provider"] = provider
@@ -347,6 +395,7 @@ def test_enabled_role_composes_jira_provider_with_durable_dependencies(
         "S3RawObjectStore": Closeable,
         "KafkaConfirmedPublisher": Closeable,
         "JiraActivationBindingProviderV1": Provider,
+        "PostgresJiraInstallationAuthorityStore": AuthorityStore,
         "SourceActivationSupervisorV1": Supervisor,
     }.items():
         monkeypatch.setattr(runtime, name, value)
@@ -373,6 +422,13 @@ def test_enabled_role_composes_jira_provider_with_durable_dependencies(
 
     assert process.probe(ProbeKind.READY).status == "ready"
     assert observed["owner_id"] == "poll-a"
+    authority = jira_activation_authority_v1(_artifact())
+    observed["record_authority"](authority, datetime(2026, 11, 8, tzinfo=UTC))
+    assert observed["recorded_authority"] == (
+        authority,
+        datetime(2026, 11, 8, tzinfo=UTC),
+    )
+    assert callable(observed["authority_connect"])
     assert observed["state"] == "state"
     process.close()
     assert closed == ["Closeable", "Closeable"]

@@ -1,5 +1,31 @@
 # Engineering learnings
 
+## 2026-11-15 — Reuse shared proof, but exercise actual source and role boundaries
+
+Shared transport/replay tests need not be repeated for every provider. A smaller native source gate
+still found real gaps: Jira's acquisition artifact did not supply the typed authority its downstream
+consumer loads; Slack's file endpoint and OAuth permission differed from message history. Reuse
+raw/canonical seed helpers and test each affected source's authority, lifecycle and current-use
+contract. Do not call a test as a fixture: added deletion checks can correctly leave its final state
+ineligible and invalidate another test's positive assumptions.
+
+Issue revision order is not project revision order. Two issues in the same Jira project can arrive
+in reverse update order. Initialize shared project truth independently, retain explicit project
+controls, and use per-item atomic snapshot projection. A canonical write followed by a rejected
+observer can leave its broker offset unacked; test projection replay as well as canonical dedup.
+
+Factory composition under the database owner conceals authority/descriptor privileges. Keep source
+projections on the intended role and prove the actual split canonical/authority path, including
+indirect SQL/trigger reads, RLS and denial controls. Do not infer permissions from nearby roles or
+silently overgrant the canonical writer. Existing mounted credentials may outlive environment
+variables: verify them narrowly before requesting new consent. An expired access token with a saved
+refresh token is not evidence that an App was revoked.
+
+Full raw capture is not representative indexing proof. Preserve custody and failed jobs when real
+indexing exceeds its existing memory budget; do not label an OOM as external approval or keep
+restarting an unchanged failing workload. New index publication remains unqualified until the
+resource-bounded run actually completes.
+
 ## 2026-11-14 — Check current authority at every read/admission surface and under the real role
 
 A paused source was correctly denied by single-item reads but still visible through `get_many`'s

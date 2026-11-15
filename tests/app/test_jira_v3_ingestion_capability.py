@@ -111,9 +111,8 @@ def _descriptor() -> SourceDescriptor:
     )
 
 
-def test_jira_v3_capability_uses_captured_time_and_durable_authority(
-    connection_factory,
-) -> None:
+def seed_jira_v3_capability(connection_factory) -> None:
+    """Persist and replay the fixture through the complete V3 canonical pipeline."""
     authority = _authority()
     trusted = authority.installation
     PostgresAcquisitionState(connection_factory).register_installation(
@@ -223,6 +222,45 @@ def test_jira_v3_capability_uses_captured_time_and_durable_authority(
     assert len(evidence_consumer.commits) == 1
     assert evidence_consumer.commits[0].outcome == "EVIDENCE_STORED_PENDING_GROUNDING"
 
+    def heads():
+        with connection_factory() as connection:
+            installation = connection.execute(
+                "SELECT connector_installation_id,installation_generation,active "
+                "FROM ingestion.installation_authorization_heads"
+            ).fetchall()
+            scopes = connection.execute(
+                "SELECT scope_kind,reference_namespace,reference_value,access_state,"
+                "required_compartments FROM ingestion.scope_authorization_heads "
+                "ORDER BY scope_kind,reference_value"
+            ).fetchall()
+            items = connection.execute(
+                "SELECT source_item_key,lifecycle_state FROM ingestion.item_lifecycle_heads"
+            ).fetchall()
+            projects = connection.execute(
+                "SELECT reference_namespace,reference_value,lifecycle_state "
+                "FROM ingestion.primary_lifecycle_heads"
+            ).fetchall()
+        return installation, scopes, items, projects
+
+    installed_heads = heads()
+    item_key = envelope.root.payload.source_item_key
+    assert installed_heads == (
+        [(trusted.connector_installation_id, trusted.installation_generation, True)],
+        [
+            (
+                "installation",
+                "connector.installation.id",
+                trusted.connector_installation_id,
+                "allowed",
+                [],
+            ),
+            ("item", "source.item.key", item_key, "allowed", ["jira.project:10001"]),
+            ("primary", "jira.project.id", "10001", "allowed", ["jira.project:10001"]),
+        ],
+        [(item_key, "active")],
+        [("jira.project.id", "10001", "active")],
+    )
+
     restarted_consumer = _EvidenceConsumer(normalized_delivery)
     restarted = EvidenceCoordinatorWorker(
         consumer=restarted_consumer,
@@ -234,3 +272,8 @@ def test_jira_v3_capability_uses_captured_time_and_durable_authority(
     )
     assert restarted.process_one() == outcome
     assert restarted_consumer.commits == evidence_consumer.commits
+    assert heads() == installed_heads
+
+
+def test_jira_v3_capability_uses_captured_time_and_durable_authority(connection_factory) -> None:
+    seed_jira_v3_capability(connection_factory)

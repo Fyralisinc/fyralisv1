@@ -534,8 +534,10 @@ class AuthorizationCoordinator:
                    ORDER BY installation_generation DESC LIMIT 1
                ) lifecycle ON true
                WHERE runtime.tenant_id=%s AND runtime.source_instance_id=%s
-                 AND runtime.connector_installation_id=%s AND runtime.source_type='github'""",
-            (tenant, source, work["connector_installation_id"]),
+                 AND runtime.connector_installation_id=%s
+                 AND runtime.source_type IN ('github','jira','slack')
+                 AND runtime.source_type=%s""",
+            (tenant, source, work["connector_installation_id"], work["source_type"]),
         ).fetchone()
         if native is not None:
             snapshot["managed_source"] = {
@@ -549,7 +551,7 @@ class AuthorizationCoordinator:
                 or native["generation"] != installation["installation_generation"]
                 or native["installation_generation"] != installation["installation_generation"]
                 or witness is None
-                or witness["validated_authority"].get("source_type") != "github"
+                or witness["validated_authority"].get("source_type") != work["source_type"]
             ):
                 return snapshot, frozenset(), "managed_source_inactive_or_unverified"
         if primary is None or primary["lifecycle_state"] != "active":

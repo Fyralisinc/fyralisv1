@@ -4,6 +4,7 @@ import hashlib
 import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from urllib.request import Request
 
 import pytest
 from pydantic import SecretStr
@@ -11,7 +12,7 @@ from pydantic import SecretStr
 from fyralis.app.authorization import AuthorizationCoordinator
 from fyralis.app.grounding import ExactGroundingWorker
 from fyralis.app.slack_authority import SlackAuthorizationProjector
-from fyralis.connectors.http import SourceHttpLimitsV1, SourceRuntimeCredentialV1
+from fyralis.connectors.http import SourceHttpClient, SourceHttpLimitsV1, SourceRuntimeCredentialV1
 from fyralis.connectors.runtime import (
     InMemoryRawBroker,
     InMemoryRawObjectStore,
@@ -631,6 +632,105 @@ def test_file_download_rejects_an_untrusted_origin_before_content_read() -> None
         "/api/auth.test",
         "/api/files.info",
     ]
+
+
+@pytest.mark.parametrize("download_status", [200, 302])
+@pytest.mark.parametrize(
+    "rejected_url",
+    [
+        "https://attacker.invalid/private",
+        "https://files.slack.com.attacker.invalid/private",
+        "http://files.slack.com/private",
+        "https://files.slack.com:444/private",
+        "https://user@files.slack.com/private",
+        "https://files.slack.com/private?token=unsafe",
+    ],
+)
+def test_production_file_origin_rejection_then_corrected_native_download(
+    rejected_url: str, download_status: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    body = b"bounded selected-channel file\n"
+
+    def metadata(url: str) -> bytes:
+        return json.dumps(
+            {
+                "ok": True,
+                "file": {"id": "F-SYNTHETIC", "size": len(body), "url_private_download": url},
+            }
+        ).encode()
+
+    configuration = _config("https://slack.com")
+    installation = slack_acquisition_installation_v1(
+        configuration.authority,
+        authority_digest="e" * 64,
+        credential_reference="secret://synthetic/slack/bot-token",
+    )
+    resource = slack_incremental_public_resources_v1(
+        installation,
+        authority=configuration.authority,
+        range_start=NOW - timedelta(minutes=10),
+        range_end=NOW,
+    )[0].model_copy(
+        update={
+            "resource_id": (
+                "file/C-ALLOWED/1790869700.000000/F-SYNTHETIC/"
+                "window/1790869800000000/1790870400000000"
+            )
+        }
+    )
+    official_url = "https://files.slack.com/files-pri/T-SYNTHETIC-F-SYNTHETIC/download/file.txt"
+    with mock_source(
+        [
+            (200, {}, _fixture("auth.json")),
+            (200, {}, metadata(rejected_url)),
+            (200, {}, metadata(official_url)),
+            (download_status, {"Location": "https://attacker.invalid/private"}, body),
+        ]
+    ) as (base_url, requests):
+        client = SlackResourceClientV1(
+            configuration,
+            _credential(),
+            current_authority=lambda: configuration.authority,
+        )
+        requested_urls: list[str] = []
+
+        def redirect_transport(http_client: SourceHttpClient) -> None:
+            opener = http_client._opener
+            original_open = opener.open
+
+            def open_local(request: Request, *, timeout: float) -> object:
+                requested_urls.append(request.full_url)
+                origin = (
+                    "https://files.slack.com"
+                    if "/files-pri/" in request.full_url
+                    else "https://slack.com"
+                )
+                local = Request(
+                    base_url + request.full_url.removeprefix(origin),
+                    headers=dict(request.header_items()),
+                    method=request.get_method(),
+                )
+                return original_open(local, timeout=timeout)
+
+            monkeypatch.setattr(opener, "open", open_local)
+
+        redirect_transport(client._http)
+        redirect_transport(client._file_http)
+        with pytest.raises(SlackAcquisitionError, match="origin is not trusted"):
+            client.fetch(resource, cursor=None)
+        assert len(requests) == 2
+        if download_status == 302:
+            with pytest.raises(SlackAcquisitionError, match="HTTP 302"):
+                client.fetch(resource, cursor=None)
+        else:
+            page = client.fetch(resource, cursor=None)
+            assert page.raw_response == body
+            assert page.raw_digest == hashlib.sha256(body).hexdigest()
+            assert page.complete
+
+    assert requested_urls[-1] == official_url
+    assert all(token == "Bearer synthetic-slack-token" for _, token in requests)
+    assert len(requests) == 4
 
 
 def test_binary_file_is_preserved_as_a_control_not_guessed_text() -> None:

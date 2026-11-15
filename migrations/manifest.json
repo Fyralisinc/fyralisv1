@@ -85,7 +85,8 @@
         "connector_runtime/029_google_drive_initial_hydration.sql",
         "connector_runtime/030_native_current_authority.sql",
         "connector_runtime/031_native_authority_unknown_state.sql",
-        "connector_runtime/032_native_unrouted_authority.sql"
+        "connector_runtime/032_native_unrouted_authority.sql",
+        "connector_runtime/033_shared_native_current_authority.sql"
       ]
     },
     {

@@ -133,6 +133,22 @@ class SlackResourceClientV1:
             sleep=sleep,
             credential_refresh=credential_refresh,
         )
+        self._file_origin = (
+            "https://files.slack.com"
+            if configuration.base_url == "https://slack.com"
+            else configuration.base_url
+        )
+        self._file_http = (
+            SourceHttpClient(
+                base_url=self._file_origin,
+                credential=SourceRuntimeCredentialV1(secret=credential.secret),
+                limits=configuration.http_limits,
+                sleep=sleep,
+                credential_refresh=credential_refresh,
+            )
+            if self._file_origin != configuration.base_url
+            else self._http
+        )
 
     @property
     def max_pages(self) -> int:
@@ -264,7 +280,7 @@ class SlackResourceClientV1:
         ):
             raise SlackAcquisitionError("Slack returned malformed or oversized file metadata")
         parsed = urlsplit(url)
-        base = urlsplit(self._configuration.base_url)
+        base = urlsplit(self._file_origin)
         if (
             (parsed.scheme, parsed.hostname, parsed.port) != (base.scheme, base.hostname, base.port)
             or parsed.username is not None
@@ -275,7 +291,7 @@ class SlackResourceClientV1:
         ):
             raise SlackAcquisitionError("Slack file download origin is not trusted")
         try:
-            downloaded = self._http.get_bytes(parsed.path)
+            downloaded = self._file_http.get_bytes(parsed.path)
         except SourceAccessOrExistenceUnknown as error:
             raise SlackAcquisitionError("Slack file access or existence is unknown") from error
         except SourceAuthenticationError as error:

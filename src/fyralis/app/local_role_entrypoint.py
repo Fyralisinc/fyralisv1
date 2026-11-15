@@ -8,7 +8,6 @@ from threading import Event
 
 from fyralis.app.commands import RuntimeRole
 from fyralis.app.github_code_runtime import compose_github_code_role_process
-from fyralis.app.github_prethink import compose_github_prethink_role_process
 from fyralis.app.ingestion_process_selection import (
     compose_configured_evidence_coordinator_process,
 )
@@ -18,9 +17,13 @@ from fyralis.app.notion_aggregate_runtime_environment import (
 from fyralis.app.source_document_projection_runtime_environment import (
     compose_environment_source_document_projection_role_process,
 )
+from fyralis.app.source_evidence_runtime_environment import (
+    compose_environment_native_evidence_role_process,
+)
 from fyralis.app.source_poll_runtime_environment import (
     compose_environment_source_poll_role_process,
 )
+from fyralis.app.source_prethink import compose_managed_prethink_role_process
 from fyralis.app.source_raw_normalizer_runtime_environment import (
     compose_environment_source_raw_normalizer_role_process,
 )
@@ -80,11 +83,14 @@ def compose_local_role_process(
 
     if role is RuntimeRole.CODE_INDEX:
         return compose_github_code_role_process(
-            environment, clock=SystemClock(), shutdown_requested=lifecycle.shutdown_requested,
-            idle_wait=lifecycle.idle_wait, readiness=lambda: True,
+            environment,
+            clock=SystemClock(),
+            shutdown_requested=lifecycle.shutdown_requested,
+            idle_wait=lifecycle.idle_wait,
+            readiness=lambda: True,
         )
     if role is RuntimeRole.IDENTITY_REPAIR_REDRIVE:
-        return compose_github_prethink_role_process(
+        return compose_managed_prethink_role_process(
             environment,
             clock=SystemClock(),
             shutdown_requested=lifecycle.shutdown_requested,
@@ -120,7 +126,13 @@ def compose_local_role_process(
         return compose_role_process(role, environment)
     return compose_configured_evidence_coordinator_process(
         environment,
-        normalized_delivery=lambda selected: compose_role_process(role, selected),
+        normalized_delivery=lambda selected: compose_environment_native_evidence_role_process(
+            selected,
+            clock=SystemClock(),
+            shutdown_requested=lifecycle.shutdown_requested,
+            idle_wait=lifecycle.idle_wait,
+            readiness=lambda: True,
+        ),
         notion_aggregate=lambda selected: compose_environment_notion_aggregate_role_process(
             selected,
             clock=SystemClock(),

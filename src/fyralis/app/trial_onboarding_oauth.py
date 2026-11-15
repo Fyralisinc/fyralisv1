@@ -33,6 +33,7 @@ JIRA_TOKEN_VARIABLE = "FYRALIS_COMPANY_JIRA_API_TOKEN"
 SLACK_REQUIRED_USER_SCOPES = (
     "channels:history",
     "channels:read",
+    "files:read",
     "groups:history",
     "groups:read",
     "im:history",
@@ -456,8 +457,13 @@ class TrialOAuthCoordinator:
             for item in self._string(user.get("scope"), "Slack scopes").split(",")
             if item.strip()
         )
-        if not frozenset(SLACK_REQUIRED_USER_SCOPES) <= granted:
-            raise TrialOAuthError("Slack did not grant all required user scopes")
+        missing_scopes = frozenset(SLACK_REQUIRED_USER_SCOPES) - granted
+        if missing_scopes:
+            raise TrialOAuthError(
+                "Slack did not grant all required user scopes: "
+                + ", ".join(sorted(missing_scopes))
+                + ". Update the app's user scopes and start a new authorization."
+            )
         self._secrets.bind_installation("slack", workspace_id)
         self._secrets.put(
             SLACK_TOKEN_VARIABLE,

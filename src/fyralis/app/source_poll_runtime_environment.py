@@ -15,6 +15,7 @@ from fyralis.app.github_installation_authority import (
     PostgresGitHubInstallationAuthorityStore,
     github_authority_digest_v1,
 )
+from fyralis.app.jira_installation_authority import PostgresJiraInstallationAuthorityStore
 from fyralis.app.notion_installation_authority import (
     PostgresNotionInstallationAuthorityStore,
 )
@@ -215,9 +216,23 @@ def _object_configuration(environment: Mapping[str, str]) -> S3RawObjectStoreCon
     )
 
 
-def _load_enabled_jira(path: Path) -> JiraCloudTrialInstallationConfigV1 | None:
+def _load_enabled_jira(
+    path: Path, *, approved_path: Path
+) -> JiraCloudTrialInstallationConfigV1 | None:
     if not path.exists():
         return None
+    artifact = _read_jira_configuration(path)
+    approved = _read_jira_configuration(approved_path)
+    if (
+        not artifact.enabled
+        or approved.enabled
+        or artifact != approved.model_copy(update={"enabled": True})
+    ):
+        raise ValueError("Jira activation artifact does not match approved configuration")
+    return artifact
+
+
+def _read_jira_configuration(path: Path) -> JiraCloudTrialInstallationConfigV1:
     if not path.is_absolute() or path.is_symlink() or not path.is_file():
         raise ValueError("Jira activation artifact is unavailable")
     stat = path.stat()
@@ -648,12 +663,19 @@ def compose_environment_source_poll_role_process(
             providers.append(
                 JiraActivationBindingProviderV1(
                     state=state,
-                    load_enabled=lambda: _load_enabled_jira(active_path),
+                    load_enabled=lambda: _load_enabled_jira(
+                        active_path, approved_path=jira.disabled_configuration_path
+                    ),
                     load_lifecycle=lambda artifact: store.load(
                         connector_installation_id=artifact.connector_installation_id,
                         installation_generation=artifact.installation_generation,
                     ),
                     resolve_credential=manager.credential,
+                    record_authority=lambda authority, observed: (
+                        PostgresJiraInstallationAuthorityStore(connect).record(
+                            authority, recorded_at=observed
+                        )
+                    ),
                     credential_reference=JiraSecretReferenceV1(
                         secret_name=target.secret_name, secret_key=target.secret_key
                     ),

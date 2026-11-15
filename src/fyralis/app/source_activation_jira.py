@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-import hashlib
 from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 
+from fyralis.app.jira_installation_authority import jira_authority_digest_v1
 from fyralis.app.source_activation_supervisor import SourceAcquisitionBindingV1
 from fyralis.app.source_connection_lifecycle import (
     SourceConnectionLifecycleV1,
@@ -35,12 +35,19 @@ from fyralis.connectors.runtime import (
     PostgresAcquisitionState,
     RawBroker,
 )
+from fyralis.foundation import AccessLabel
+from fyralis.ingestion import (
+    TrustedJiraAuthorityV1,
+    TrustedJiraProjectAccessV1,
+    TrustedSourceAuthorityV1,
+)
 
 LoadJiraConfigurationV1 = Callable[[], JiraCloudTrialInstallationConfigV1 | None]
 LoadJiraLifecycleV1 = Callable[
     [JiraCloudTrialInstallationConfigV1], SourceConnectionLifecycleV1 | None
 ]
 ResolveJiraCredentialV1 = Callable[[], SourceRuntimeCredentialV1]
+RecordJiraAuthorityV1 = Callable[[TrustedJiraAuthorityV1, datetime], None]
 
 
 class JiraActivationBindingProviderV1:
@@ -53,6 +60,7 @@ class JiraActivationBindingProviderV1:
         load_enabled: LoadJiraConfigurationV1,
         load_lifecycle: LoadJiraLifecycleV1,
         resolve_credential: ResolveJiraCredentialV1,
+        record_authority: RecordJiraAuthorityV1,
         credential_reference: JiraSecretReferenceV1,
         objects: JiraRawCustody,
         broker: RawBroker,
@@ -77,6 +85,7 @@ class JiraActivationBindingProviderV1:
         self._load_enabled = load_enabled
         self._load_lifecycle = load_lifecycle
         self._resolve_credential = resolve_credential
+        self._record_authority = record_authority
         self._credential_reference = credential_reference
         self._objects = objects
         self._broker = broker
@@ -99,13 +108,16 @@ class JiraActivationBindingProviderV1:
         if lifecycle is None:
             return ()
         snapshot = lifecycle.snapshot
+        if snapshot.state not in {
+            SourceConnectionStateV1.ACTIVE,
+            SourceConnectionStateV1.HEALTHY,
+        }:
+            return ()
         if (
             snapshot.connector_installation_id != artifact.connector_installation_id
             or snapshot.installation_generation != artifact.installation_generation
             or snapshot.authority_reference != artifact.expected_account_id
             or frozenset(snapshot.selected_scope_ids) != artifact.allowed_project_ids
-            or snapshot.state
-            not in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}
         ):
             raise JiraAcquisitionError(
                 "Jira activation artifact does not match reviewed lifecycle authority"
@@ -125,6 +137,7 @@ class JiraActivationBindingProviderV1:
             raise ValueError("Jira activation clock must be timezone-aware")
         if self._backfill_end > observed_at:
             raise ValueError("Jira activation backfill cannot end in the future")
+        authority = jira_activation_authority_v1(artifact)
         configuration = JiraInstallationConfigV1(
             tenant_id=artifact.tenant_id,
             source_instance_id=artifact.source_instance_id,
@@ -139,15 +152,11 @@ class JiraActivationBindingProviderV1:
             limits=self._limits,
         )
         configuration.validate_backfill_start(self._backfill_start, now=self._backfill_end)
-        authority_digest = hashlib.sha256(
-            artifact.model_dump_json(
-                exclude={"enabled"}, by_alias=True
-            ).encode("utf-8")
-        ).hexdigest()
         installation = jira_acquisition_installation_v1(
-            configuration, authority_digest=authority_digest
+            configuration, authority_digest=jira_authority_digest_v1(authority)
         )
         self._state.register_installation(installation, now=observed_at)
+        self._record_authority(authority, observed_at)
         backfills = []
         for project_id in sorted(configuration.allowed_project_ids):
             for proposed in (
@@ -180,9 +189,7 @@ class JiraActivationBindingProviderV1:
         def current_configuration() -> JiraInstallationConfigV1:
             current = self._load_enabled()
             if current != artifact:
-                raise JiraAcquisitionError(
-                    "Jira activation generation changed during acquisition"
-                )
+                raise JiraAcquisitionError("Jira activation generation changed during acquisition")
             return configuration
 
         initial = self._resolve_credential()
@@ -209,4 +216,38 @@ class JiraActivationBindingProviderV1:
         )
 
 
-__all__ = ["JiraActivationBindingProviderV1"]
+def jira_activation_authority_v1(
+    artifact: JiraCloudTrialInstallationConfigV1,
+) -> TrustedJiraAuthorityV1:
+    """Derive ingestion-service scope from the explicitly approved project selection.
+
+    These project compartments are not employee ACL discovery or company-wide access proof.
+    Explicit component/trial authority APIs retain their caller-supplied access labels.
+    """
+    if not artifact.enabled:
+        raise JiraAcquisitionError("Jira typed authority requires an enabled activation artifact")
+    return TrustedJiraAuthorityV1(
+        installation=TrustedSourceAuthorityV1(
+            tenant_id=artifact.tenant_id,
+            source_instance_id=artifact.source_instance_id,
+            connector_installation_id=artifact.connector_installation_id,
+            installation_generation=artifact.installation_generation,
+            source_type="jira",
+            active=True,
+        ),
+        allowed_project_ids=artifact.allowed_project_ids,
+        accepted_project_access=tuple(
+            TrustedJiraProjectAccessV1(
+                project_id=project,
+                access=AccessLabel(
+                    tenant_id=artifact.tenant_id,
+                    required_compartments=frozenset({f"jira.project:{project}"}),
+                ),
+            )
+            for project in sorted(artifact.allowed_project_ids)
+        ),
+        native_signal_type=None,
+    )
+
+
+__all__ = ["JiraActivationBindingProviderV1", "jira_activation_authority_v1"]

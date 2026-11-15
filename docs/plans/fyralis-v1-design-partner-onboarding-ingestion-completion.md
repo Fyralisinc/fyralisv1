@@ -1,5 +1,15 @@
 # Fyralis V1 design-partner onboarding and ingestion completion
 
+2026-11-15 Jira/Slack continuation: shared managed pre-Think core, typed Jira authority, Slack file
+scope/origin and native canonical composition now have focused provider-free/nonowner gates.
+Fresh connected deployment remains open; the old local UI scaffold is not adopted automatically.
+Existing Slack grant authenticates but lacks files:read; Jira access token401 requires native refresh
+investigation before asking for new consent. GitHub full eligible capture and S3 manifest/archive
+verify; full index OOM at unchanged 2 GiB is an internal blocker, with code role scaled to zero and
+failed/queued state preserved. See [report](../reports/jira-slack-shared-prethink-20261115.md) and
+[v7 matrix](../reports/artifacts/design-partner-source-readiness-20261115-prethink-v7.json).
+Phase 4 remains active. Think/route release off; domain/Cloudflare remains deferred.
+
 2026-11-14 verified recovery/coverage continuation: generation 2 is healthy after fresh App/scope
 verification, fresh canary and explicit approval through authenticated native HTTP. Full metadata
 inventory/exclusion policy and actual metadata/body checkpoint restart pass; raw blob media avoids
