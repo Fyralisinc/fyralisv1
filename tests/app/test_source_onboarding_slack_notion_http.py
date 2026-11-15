@@ -1,8 +1,9 @@
 import json
 from pathlib import Path
 from typing import cast
-from urllib.parse import urlencode
+from urllib.parse import parse_qs, urlencode, urlsplit
 
+import pytest
 from pydantic import SecretStr
 
 from fyralis.app.source_connection_lifecycle import (
@@ -160,12 +161,13 @@ def _login(app: SourceOnboardingAdminHttpApp) -> str:
     return response.headers["Set-Cookie"].split(";", 1)[0]
 
 
-def test_slack_callback_reports_scope_correction_without_provider_details() -> None:
+@pytest.mark.parametrize("failure", [TrialOAuthError, RuntimeError])
+def test_unknown_slack_callback_failure_never_invents_scope_diagnosis_or_renders_details(failure):
     class MissingScopeService(StubService):
         def complete_authorization(
             self, provider: TrialOAuthProvider, *, state: str, code: str
         ) -> TrialOAuthConnectionV1:
-            raise TrialOAuthError("synthetic-private-provider-response")
+            raise failure("synthetic-private-provider-response xoxp-private refresh-secret")
 
     mounted = SlackNotionSourceOnboardingHttpApp(
         _bridge(MissingScopeService()), provider="slack", installation_generation=7
@@ -178,9 +180,37 @@ def test_slack_callback_reports_scope_correction_without_provider_details() -> N
         csrf_token="csrf",
     )
     assert response.status == 400
-    assert b"files:read" in response.body
-    assert b"start a new authorization from setup" in response.body
+    assert b"exchange_failed" in response.body
+    assert b"files:read" not in response.body
+    assert b"start a new authorization" in response.body
     assert b"synthetic-private-provider-response" not in response.body
+    assert b"xoxp-private" not in response.body
+    assert b"refresh-secret" not in response.body
+
+
+@pytest.mark.parametrize("provider", ["slack", "notion"])
+def test_callback_projection_pending_links_back_without_an_unauthenticated_retry_form(provider):
+    from fyralis.app.source_onboarding_credential_custody import (
+        SourceCredentialProjectionPendingError,
+    )
+
+    class PendingService(StubService):
+        def complete_authorization(self, provider, *, state, code):
+            raise SourceCredentialProjectionPendingError("private-credential-bytes")
+
+    mounted = SlackNotionSourceOnboardingHttpApp(
+        _bridge(PendingService()), provider=provider, installation_generation=7
+    )
+    response = mounted.handle(
+        "GET", "/oauth/callback?state=state&code=code", {}, b"", csrf_token=""
+    )
+    assert response.status == 409
+    assert response.headers["Content-Type"].startswith("text/html")
+    assert f'href="/sources/{provider}/setup"'.encode() in response.body
+    assert b"retry verification" in response.body
+    assert b"do not authorize again" in response.body
+    assert b"<form" not in response.body and b"csrf_token" not in response.body
+    assert b"private-credential-bytes" not in response.body
 
 
 def test_slack_oauth_callback_and_selection_run_through_sources_hub() -> None:
@@ -299,6 +329,10 @@ def test_byoc_app_setup_is_complete_in_product_and_slack_manifest_is_generated()
     page = slack.handle("GET", "/", {}, b"", csrf_token="csrf").body.decode()
     assert "Create the customer-owned Slack app" in page
     assert "Download the generated Fyralis manifest" in page
+    assert page.count("/sources/slack/setup/oauth/start") == 1
+    assert page.index("/sources/slack/setup/oauth/start") < page.index(
+        "Download the generated Fyralis manifest"
+    )
     assert "https://fyralis.example/oauth/slack/callback" in page
     assert "https://fyralis.example/webhooks/slack" in page
     assert "Signing Secret" in page
@@ -516,3 +550,126 @@ def test_selection_rejects_wrong_origin_csrf_and_generation_before_provider_save
         == 400
     )
     assert not any(call[0] == "save" for call in service.calls)
+
+
+@pytest.mark.parametrize(
+    "change, expected_code, expected_hint",
+    [
+        ({"refresh_token": None}, "rotation_required", "Enable token rotation"),
+        ({"expires_in": None}, "rotation_required", "positive token lifetime"),
+        ({"expires_in": 0}, "rotation_required", "OAuth &amp; Permissions"),
+        ({"scope": "channels:read"}, "user_scopes_missing", "files:read"),
+        ({"error": "invalid_client_id"}, "client_id_invalid", "client ID"),
+        ({"error": "bad_client_secret"}, "client_secret_invalid", "client secret"),
+        (
+            {"error": "bad_redirect_uri"},
+            "redirect_mismatch",
+            "https://fyralis.example/oauth/slack/callback",
+        ),
+        ({"error": "invalid_code"}, "code_invalid", "already used authorization code"),
+        ({"error": "ratelimited"}, "exchange_unavailable", "temporarily unavailable"),
+        (
+            {"error": "private-provider-error token-secret"},
+            "exchange_failed",
+            "recognized safe diagnosis",
+        ),
+    ],
+)
+def test_native_slack_callback_correction_requires_fresh_state_and_saves_rotating_grant(
+    tmp_path, monkeypatch, change, expected_code, expected_hint
+):
+    from fyralis.app.trial_onboarding_oauth import (
+        SLACK_REQUIRED_USER_SCOPES,
+        SLACK_TOKEN_VARIABLE,
+        TrialOAuthCoordinator,
+        TrialOAuthStateStore,
+    )
+    from tests.app.test_trial_onboarding_oauth import secret_store, settings
+    from tests.connectors.test_source_http import mock_source
+
+    good = {
+        "ok": True,
+        "team": {"id": "T-ACME"},
+        "authed_user": {
+            "id": "U-ADMIN",
+            "scope": ",".join(SLACK_REQUIRED_USER_SCOPES),
+            "access_token": "xoxp-private-access",
+            "refresh_token": "private-refresh-token",
+            "expires_in": 43200,
+        },
+    }
+    bad = json.loads(json.dumps(good))
+    if "error" in change:
+        bad.update(ok=False, error=change["error"], private_body="private-provider-body")
+    else:
+        bad["authed_user"].update(change)
+    monkeypatch.setenv("FYRALIS_SLACK_CLIENT_SECRET", "private-client-secret")
+    vault_path = tmp_path / "vault.gpg"
+    with mock_source([(200, {}, json.dumps(value).encode()) for value in (bad, good)]) as (
+        base,
+        requests,
+    ):
+        sequence = iter(["state-first", "state-corrected"])
+        oauth = TrialOAuthCoordinator(
+            settings(base),
+            TrialOAuthStateStore(token_factory=lambda: next(sequence)),
+            secret_store(vault_path),
+        )
+
+        class Service(StubService):
+            def begin(self, provider):
+                return oauth.begin(provider)
+
+            def complete_authorization(self, provider, *, state, code):
+                return oauth.complete(provider, state=state, code=code)
+
+        bridge = _bridge(Service())
+        mounted = SlackNotionSourceOnboardingHttpApp(
+            bridge, provider="slack", installation_generation=7, origin="https://fyralis.example"
+        )
+
+        def start():
+            response = mounted.handle("GET", "/oauth/start", {}, b"", csrf_token="csrf")
+            assert response.status == 303
+            return parse_qs(urlsplit(response.headers["Location"]).query)["state"][0]
+
+        def callback(state):
+            return mounted.handle(
+                "GET",
+                "/oauth/callback?" + urlencode({"state": state, "code": "temporary-code"}),
+                {},
+                b"",
+                csrf_token="csrf",
+            )
+
+        state = start()
+        failed = callback(state)
+        assert failed.status == 400
+        assert expected_code.encode() in failed.body
+        assert expected_hint.encode() in failed.body
+        assert b"fresh one-use state" in failed.body
+        assert b"/sources/slack/setup" in failed.body
+        for protected in (
+            "xoxp-private-access",
+            "private-refresh-token",
+            "private-client-secret",
+            "private-provider-error",
+            "private-provider-body",
+            "token-secret",
+        ):
+            assert protected.encode() not in failed.body
+        assert not vault_path.exists()
+        replay = callback(state)
+        assert replay.status == 400 and b"state_invalid" in replay.body
+        assert len(requests) == 1
+        corrected_state = start()
+        assert corrected_state != state
+        corrected = callback(corrected_state)
+        assert corrected.status == 303
+        assert corrected.headers["Location"] == "/sources/slack/setup"
+        assert len(requests) == 2
+        assert (
+            bridge.lifecycle("slack").snapshot.state is SourceConnectionStateV1.AUTHORIZATION_READY
+        )
+        bundle = secret_store(vault_path).resolve(SLACK_TOKEN_VARIABLE)
+        assert json.loads(bundle.get_secret_value())["refresh_token"] == "private-refresh-token"

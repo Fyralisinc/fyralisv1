@@ -3,6 +3,9 @@ from __future__ import annotations
 from pathlib import Path
 from urllib.parse import urlencode
 
+import pytest
+
+from fyralis.app.source_connection_lifecycle import SourceConnectionStateV1
 from fyralis.app.source_onboarding_jira_http import JiraSourceOnboardingHttpApp
 from tests.app.test_source_onboarding_jira import FIXTURES, _bridge, _discovery_responses
 from tests.connectors.test_source_http import mock_source
@@ -112,6 +115,59 @@ def test_jira_http_runs_callback_site_scope_canary_review_and_activation(
     assert (tmp_path / "active" / "jira-installation.json").is_file()
 
 
+@pytest.mark.parametrize(
+    "permission_response",
+    [
+        b'{"permissions":{"ADMINISTER":{"havePermission":false}}}',
+        b'{"permissions":{"ADMINISTER":{"havePermission":"true"}}}',
+        b'{"permissions":{}}',
+    ],
+)
+def test_jira_http_requires_administrator_then_explicit_reauthorization_completes(
+    tmp_path: Path,
+    permission_response: bytes,
+) -> None:
+    responses = [
+        (200, {}, permission_response),
+        *_discovery_responses(),
+        (200, {}, (FIXTURES / "myself.json").read_bytes()),
+        (200, {}, (FIXTURES / "issues_page_1.json").read_bytes()),
+    ]
+    with mock_source(responses) as (base_url, requests):
+        bridge = _bridge(tmp_path, base_url)
+        app = JiraSourceOnboardingHttpApp(
+            bridge, installation_generation=3, origin="https://fyralis.example"
+        )
+        site = [("csrf_token", "csrf-token"), ("generation", "3"), ("cloud_id", "cloud-123")]
+        assert _callback(app).status == 303
+        denied = _post(app, "/site", site)
+        assert denied.status == 400
+        assert b"Reconnect Jira" in denied.body and b"Administer Jira" in denied.body
+        assert bridge.lifecycle.snapshot.state is SourceConnectionStateV1.AUTHORIZATION_READY
+        assert bridge.inventory is None
+        assert len(requests) == 1
+        assert not (tmp_path / "active" / "jira-installation.json").exists()
+        # The administrator explicitly retries OAuth after correcting the authorizing account.
+        assert app.handle("GET", "/oauth/start", {}, b"", csrf_token="csrf-token").status == 303
+        assert _callback(app).status == 303
+        assert _post(app, "/site", site).status == 303
+        assert (
+            _post(
+                app,
+                "/selection",
+                [("csrf_token", "csrf-token"), ("generation", "3"), ("resource_id", "10001")],
+            ).status
+            == 303
+        )
+        for step in ("canary", "ready", "activate"):
+            assert (
+                _post(app, f"/{step}", [("csrf_token", "csrf-token"), ("generation", "3")]).status
+                == 303
+            )
+        assert bridge.lifecycle.snapshot.state is SourceConnectionStateV1.ACTIVE
+        assert len(requests) == 6
+
+
 def test_jira_http_rejects_bad_callback_origin_csrf_generation_and_fields(
     tmp_path: Path,
 ) -> None:
@@ -173,3 +229,52 @@ def test_jira_http_rejects_bad_callback_origin_csrf_generation_and_fields(
             ).status
             == 400
         )
+
+
+def test_jira_native_canary_retries_corrected_work_in_same_authorized_scope(tmp_path: Path) -> None:
+    from fyralis.connectors.runtime import TrialFileCustody
+
+    responses = [
+        *_discovery_responses(),
+        (200, {}, (FIXTURES / "myself.json").read_bytes()),
+        (200, {}, b'{"isLast":true,"issues":[{"id":"20001"}]}'),
+        (200, {}, (FIXTURES / "myself.json").read_bytes()),
+        (200, {}, (FIXTURES / "issues_page_1.json").read_bytes()),
+    ]
+    with mock_source(responses) as (base_url, requests):
+        bridge = _bridge(tmp_path, base_url)
+        app = JiraSourceOnboardingHttpApp(
+            bridge, installation_generation=3, origin="https://fyralis.example"
+        )
+        common = [("csrf_token", "csrf-token"), ("generation", "3")]
+        assert _callback(app).status == 303
+        assert _post(app, "/site", [*common, ("cloud_id", "cloud-123")]).status == 303
+        assert _post(app, "/selection", [*common, ("resource_id", "10001")]).status == 303
+        selected = bridge.lifecycle.snapshot
+        rejected = _post(app, "/canary", common)
+        assert rejected.status == 400
+        assert b"Run bounded canary" in rejected.body
+        assert b"failed" in rejected.body
+        assert bridge.lifecycle.snapshot == selected
+        assert selected.state is SourceConnectionStateV1.SCOPE_SELECTED
+        assert not (tmp_path / "active" / "jira-installation.json").exists()
+        attempts = list((tmp_path / "disabled").glob("jira-canary-g3-*"))
+        assert len(attempts) == 1
+        failed = TrialFileCustody(attempts[0])
+        assert not failed.is_sealed()
+        assert len(failed.read_resource_pages("jira", "canary:issues:10001")) == 1
+        # Correct the provider response and explicitly retry the same native canary action.
+        assert _post(app, "/canary", common).status == 303
+        assert bridge.lifecycle.snapshot.state is SourceConnectionStateV1.CANARY_PASSED
+        assert bridge.lifecycle.snapshot.selected_scope_ids == selected.selected_scope_ids
+        assert bridge.lifecycle.snapshot.authority_reference == selected.authority_reference
+        assert len(requests) == 7
+        attempts = list((tmp_path / "disabled").glob("jira-canary-g3-*"))
+        assert len(attempts) == 2
+        assert sum(TrialFileCustody(path).is_sealed() for path in attempts) == 1
+        assert not (tmp_path / "active" / "jira-installation.json").exists()
+        assert _post(app, "/ready", common).status == 303
+        assert _post(app, "/activate", common).status == 303
+        assert bridge.lifecycle.snapshot.state is SourceConnectionStateV1.ACTIVE
+        assert len(requests) == 7
+    assert failed.read_resource_pages("jira", "canary:issues:10001")

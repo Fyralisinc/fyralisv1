@@ -1,0 +1,552 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: collaboration-onboarding
+  namespace: local-qualification
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: collaboration-onboarding
+  template:
+    metadata:
+      labels:
+        app: collaboration-onboarding
+    spec:
+      automountServiceAccountToken: true
+      terminationGracePeriodSeconds: 60
+      containers:
+      - name: role
+        image: fyralis-collaboration-qualification:v9
+        imagePullPolicy: Never
+        command:
+        - python
+        - -c
+        - from fyralis.app.cli import main; raise SystemExit(main())
+        args:
+        - source-onboarding
+        - --config
+        - /config/onboarding.json
+        - --host
+        - 0.0.0.0
+        - --port
+        - '8443'
+        - --tls-certificate
+        - /tls/tls.crt
+        - --tls-private-key
+        - /tls/tls.key
+        env:
+        - name: FYRALIS_SOURCE_ONBOARDING_CONFIG
+          value: /config/onboarding.json
+        - name: FYRALIS_THINK_ENABLED
+          value: 'false'
+        - name: FYRALIS_ROUTE_RELEASE_ENABLED
+          value: 'false'
+        - name: FYRALIS_DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: onboarding-runtime
+              key: FYRALIS_DATABASE_URL
+        volumeMounts:
+        - name: config
+          mountPath: /config
+          readOnly: true
+        - name: state
+          mountPath: /state
+          readOnly: false
+        - name: jira-token
+          mountPath: /var/run/secrets/fyralis/jira
+          readOnly: true
+        - name: slack-token
+          mountPath: /var/run/secrets/fyralis/slack
+          readOnly: true
+        - name: slack-signing-secret
+          mountPath: /var/run/secrets/fyralis/slack-signing
+          readOnly: true
+        - name: notion-token
+          mountPath: /var/run/secrets/fyralis/notion
+          readOnly: true
+        - name: tls
+          mountPath: /tls
+          readOnly: true
+        startupProbe:
+          httpGet: &id001
+            scheme: HTTPS
+            path: /healthz
+            port: 8443
+          periodSeconds: 5
+          failureThreshold: 24
+        readinessProbe:
+          httpGet: *id001
+          periodSeconds: 5
+          failureThreshold: 24
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: '2'
+            memory: 1Gi
+        envFrom:
+        - secretRef:
+            name: provider-apps
+        - secretRef:
+            name: operator-bootstrap
+      volumes:
+      - name: config
+        configMap:
+          name: onboarding-config
+      - name: state
+        persistentVolumeClaim:
+          claimName: onboarding-state
+      - name: jira-token
+        secret:
+          secretName: jira-token
+          defaultMode: 256
+      - name: slack-token
+        secret:
+          secretName: slack-token
+          defaultMode: 256
+      - name: slack-signing-secret
+        secret:
+          secretName: slack-signing-secret
+          defaultMode: 256
+      - name: notion-token
+        secret:
+          secretName: notion-token
+          defaultMode: 256
+      - name: tls
+        secret:
+          secretName: local-tls
+          defaultMode: 256
+      serviceAccountName: onboarding
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: collaboration-poll
+  namespace: local-qualification
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: collaboration-poll
+  template:
+    metadata:
+      labels:
+        app: collaboration-poll
+    spec:
+      automountServiceAccountToken: true
+      terminationGracePeriodSeconds: 60
+      containers:
+      - name: role
+        image: fyralis-collaboration-qualification:v9
+        imagePullPolicy: Never
+        command:
+        - python
+        - /app/scripts/run_local_collaboration_role.py
+        args:
+        - poll
+        env:
+        - name: FYRALIS_SOURCE_ONBOARDING_CONFIG
+          value: /config/onboarding.json
+        - name: FYRALIS_THINK_ENABLED
+          value: 'false'
+        - name: FYRALIS_ROUTE_RELEASE_ENABLED
+          value: 'false'
+        - name: FYRALIS_DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: poll-runtime
+              key: FYRALIS_DATABASE_URL
+        - name: FYRALIS_ACQUISITION_OWNER_ID
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.uid
+        volumeMounts:
+        - name: config
+          mountPath: /config
+          readOnly: true
+        - name: state
+          mountPath: /state
+          readOnly: true
+        - name: jira-token
+          mountPath: /var/run/secrets/fyralis/jira
+          readOnly: true
+        - name: slack-token
+          mountPath: /var/run/secrets/fyralis/slack
+          readOnly: true
+        - name: slack-signing-secret
+          mountPath: /var/run/secrets/fyralis/slack-signing
+          readOnly: true
+        - name: notion-token
+          mountPath: /var/run/secrets/fyralis/notion
+          readOnly: true
+        startupProbe:
+          httpGet: &id001
+            path: /ready
+            port: 8799
+          periodSeconds: 5
+          failureThreshold: 24
+        readinessProbe:
+          httpGet: *id001
+          periodSeconds: 5
+          failureThreshold: 24
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: '2'
+            memory: 1Gi
+        envFrom:
+        - secretRef:
+            name: provider-apps
+        - secretRef:
+            name: transport-runtime
+      volumes:
+      - name: config
+        configMap:
+          name: onboarding-config
+      - name: state
+        persistentVolumeClaim:
+          claimName: onboarding-state
+      - name: jira-token
+        secret:
+          secretName: jira-token
+          defaultMode: 256
+      - name: slack-token
+        secret:
+          secretName: slack-token
+          defaultMode: 256
+      - name: slack-signing-secret
+        secret:
+          secretName: slack-signing-secret
+          defaultMode: 256
+      - name: notion-token
+        secret:
+          secretName: notion-token
+          defaultMode: 256
+      serviceAccountName: source-runtime
+      initContainers:
+      - name: kafka-proxy
+        restartPolicy: Always
+        image: fyralis-collaboration-qualification:v9
+        imagePullPolicy: Never
+        command:
+        - python
+        - /app/scripts/run_local_github_role.py
+        - kafka-proxy
+        env:
+        - name: LOCAL_KAFKA_IP
+          valueFrom:
+            secretKeyRef:
+              name: transport-runtime
+              key: LOCAL_KAFKA_IP
+        startupProbe:
+          exec:
+            command:
+            - python
+            - -c
+            - import socket; socket.create_connection(('127.0.0.1', 19092), 2).close()
+          periodSeconds: 2
+          failureThreshold: 30
+        resources:
+          requests:
+            cpu: 10m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: collaboration-raw
+  namespace: local-qualification
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: collaboration-raw
+  template:
+    metadata:
+      labels:
+        app: collaboration-raw
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      containers:
+      - name: role
+        image: fyralis-collaboration-qualification:v9
+        imagePullPolicy: Never
+        command:
+        - python
+        - /app/scripts/run_local_collaboration_role.py
+        args:
+        - raw
+        env:
+        - name: FYRALIS_SOURCE_ONBOARDING_CONFIG
+          value: /config/onboarding.json
+        - name: FYRALIS_THINK_ENABLED
+          value: 'false'
+        - name: FYRALIS_ROUTE_RELEASE_ENABLED
+          value: 'false'
+        - name: FYRALIS_DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: raw-runtime
+              key: FYRALIS_DATABASE_URL
+        volumeMounts:
+        - name: config
+          mountPath: /config
+          readOnly: true
+        startupProbe:
+          httpGet: &id001
+            path: /ready
+            port: 8799
+          periodSeconds: 5
+          failureThreshold: 24
+        readinessProbe:
+          httpGet: *id001
+          periodSeconds: 5
+          failureThreshold: 24
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: '2'
+            memory: 1Gi
+        envFrom:
+        - secretRef:
+            name: transport-runtime
+      volumes:
+      - name: config
+        configMap:
+          name: onboarding-config
+      initContainers:
+      - name: kafka-proxy
+        restartPolicy: Always
+        image: fyralis-collaboration-qualification:v9
+        imagePullPolicy: Never
+        command:
+        - python
+        - /app/scripts/run_local_github_role.py
+        - kafka-proxy
+        env:
+        - name: LOCAL_KAFKA_IP
+          valueFrom:
+            secretKeyRef:
+              name: transport-runtime
+              key: LOCAL_KAFKA_IP
+        startupProbe:
+          exec:
+            command:
+            - python
+            - -c
+            - import socket; socket.create_connection(('127.0.0.1', 19092), 2).close()
+          periodSeconds: 2
+          failureThreshold: 30
+        resources:
+          requests:
+            cpu: 10m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: collaboration-evidence
+  namespace: local-qualification
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: collaboration-evidence
+  template:
+    metadata:
+      labels:
+        app: collaboration-evidence
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      containers:
+      - name: role
+        image: fyralis-collaboration-qualification:v9
+        imagePullPolicy: Never
+        command:
+        - python
+        - /app/scripts/run_local_collaboration_role.py
+        args:
+        - evidence
+        env:
+        - name: FYRALIS_SOURCE_ONBOARDING_CONFIG
+          value: /config/onboarding.json
+        - name: FYRALIS_THINK_ENABLED
+          value: 'false'
+        - name: FYRALIS_ROUTE_RELEASE_ENABLED
+          value: 'false'
+        - name: FYRALIS_DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: evidence-runtime
+              key: FYRALIS_DATABASE_URL
+        - name: FYRALIS_AUTHORITY_DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: prethink-runtime
+              key: FYRALIS_DATABASE_URL
+        volumeMounts:
+        - name: config
+          mountPath: /config
+          readOnly: true
+        startupProbe:
+          httpGet: &id001
+            path: /ready
+            port: 8799
+          periodSeconds: 5
+          failureThreshold: 24
+        readinessProbe:
+          httpGet: *id001
+          periodSeconds: 5
+          failureThreshold: 24
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: '2'
+            memory: 1Gi
+        envFrom:
+        - secretRef:
+            name: transport-runtime
+      volumes:
+      - name: config
+        configMap:
+          name: onboarding-config
+      initContainers:
+      - name: kafka-proxy
+        restartPolicy: Always
+        image: fyralis-collaboration-qualification:v9
+        imagePullPolicy: Never
+        command:
+        - python
+        - /app/scripts/run_local_github_role.py
+        - kafka-proxy
+        env:
+        - name: LOCAL_KAFKA_IP
+          valueFrom:
+            secretKeyRef:
+              name: transport-runtime
+              key: LOCAL_KAFKA_IP
+        startupProbe:
+          exec:
+            command:
+            - python
+            - -c
+            - import socket; socket.create_connection(('127.0.0.1', 19092), 2).close()
+          periodSeconds: 2
+          failureThreshold: 30
+        resources:
+          requests:
+            cpu: 10m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: collaboration-prethink
+  namespace: local-qualification
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: collaboration-prethink
+  template:
+    metadata:
+      labels:
+        app: collaboration-prethink
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      containers:
+      - name: role
+        image: fyralis-collaboration-qualification:v9
+        imagePullPolicy: Never
+        command:
+        - python
+        - /app/scripts/run_local_collaboration_role.py
+        args:
+        - prethink
+        env:
+        - name: FYRALIS_SOURCE_ONBOARDING_CONFIG
+          value: /config/onboarding.json
+        - name: FYRALIS_THINK_ENABLED
+          value: 'false'
+        - name: FYRALIS_ROUTE_RELEASE_ENABLED
+          value: 'false'
+        - name: FYRALIS_DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: prethink-runtime
+              key: FYRALIS_DATABASE_URL
+        volumeMounts:
+        - name: config
+          mountPath: /config
+          readOnly: true
+        - name: state
+          mountPath: /state
+          readOnly: true
+        startupProbe:
+          httpGet: &id001
+            path: /ready
+            port: 8799
+          periodSeconds: 5
+          failureThreshold: 24
+        readinessProbe:
+          httpGet: *id001
+          periodSeconds: 5
+          failureThreshold: 24
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: '2'
+            memory: 1Gi
+      volumes:
+      - name: config
+        configMap:
+          name: onboarding-config
+      - name: state
+        persistentVolumeClaim:
+          claimName: onboarding-state
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: onboarding
+  namespace: local-qualification
+spec:
+  selector:
+    app: collaboration-onboarding
+  ports:
+  - name: https
+    port: 8443
+    targetPort: 8443

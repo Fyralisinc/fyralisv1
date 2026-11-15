@@ -1,0 +1,88 @@
+{
+  "audited_on": "2026-11-15",
+  "jira_recovery": {
+    "generation": 2,
+    "original_dlq_preserved": true,
+    "output_count": 2,
+    "provider_api_calls": 0,
+    "raw_and_wire_sha256_verified": true,
+    "raw_offsets_recommitted": false,
+    "recovered_pages": 2
+  },
+  "local_image": "fyralis-collaboration-qualification:v9",
+  "local_image_id": "sha256:ee06ffd5be0ef650f7d5e098b26e3539c5bb345e6810e76b93f534c6e143a85d",
+  "qualification": "bounded real provider data through local managed roles under ingestion service principal; employee ACL/cloud/public webhooks unqualified",
+  "remaining": [
+    "Slack earlier-message edits/deletes: actual public Events API challenge/signature/retry path unqualified while owned-domain ingress is deferred.",
+    "Native signed synthetic webhook and successor/rotation nonowner tests are component/provider-free proof, not live provider operation.",
+    "Private/DM/file, employee issue-security/current-access and provider revoke/access-narrowing scenarios remain unqualified.",
+    "Production SSO/cloud Secret/IAM/KMS/transport/backup/retention/restore/load/release remain open; other sources and GitHub code-index OOM remain internal work."
+  ],
+  "restart": {
+    "all_prior_resources_present": true,
+    "checkpoint_rows_after": 13,
+    "checkpoint_rows_before": 13,
+    "completed_backfill_checkpoints_preserved": true,
+    "cursor_versions_monotonic": true,
+    "jira_predecessor_raw_receipts_unchanged": 386,
+    "route_release_enabled": false,
+    "think_enabled": false
+  },
+  "route_release_enabled": false,
+  "schema_version": "jira-slack-connected-local-proof-v1",
+  "slack_initial_head_hash_unchanged_after_restart": true,
+  "sources": {
+    "jira": {
+      "additional_marker_present_in_current_ready_head": true,
+      "current_ready_head_count": 4,
+      "denied_count": 4,
+      "generation": 2,
+      "historical_heads_without_current_witness": 3,
+      "historical_work_count": 8,
+      "lifecycle_state": "healthy",
+      "marker_present_in_current_ready_head": true,
+      "native_current_ready_reads_and_routes_valid": true,
+      "native_denied_reads_and_routes_fenced": true,
+      "native_single_bulk_visible_ids_agree": true,
+      "observed_think_and_route_release_controls_off": true,
+      "raw_sha256_valid": true,
+      "route_status_counts": {
+        "pending": 8
+      },
+      "stale_stored_ready_denied_count": 0,
+      "superseded_count": 1,
+      "verified_current_ready_raw_objects": 4,
+      "violations": [],
+      "work_state_counts": {
+        "ACCESS_PARKED": 4,
+        "READY_FOR_THINK": 4
+      }
+    },
+    "slack": {
+      "additional_marker_present_in_current_ready_head": true,
+      "current_ready_head_count": 2,
+      "denied_count": 0,
+      "generation": 4,
+      "historical_heads_without_current_witness": 0,
+      "historical_work_count": 2,
+      "lifecycle_state": "healthy",
+      "marker_present_in_current_ready_head": true,
+      "native_current_ready_reads_and_routes_valid": true,
+      "native_denied_reads_and_routes_fenced": true,
+      "native_single_bulk_visible_ids_agree": true,
+      "observed_think_and_route_release_controls_off": true,
+      "raw_sha256_valid": true,
+      "route_status_counts": {
+        "pending": 2
+      },
+      "stale_stored_ready_denied_count": 0,
+      "superseded_count": 0,
+      "verified_current_ready_raw_objects": 2,
+      "violations": [],
+      "work_state_counts": {
+        "READY_FOR_THINK": 2
+      }
+    }
+  },
+  "think_enabled": false
+}

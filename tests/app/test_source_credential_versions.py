@@ -146,6 +146,31 @@ def test_refresh_lease_is_exclusive_restart_safe_and_expiry_reclaimable(
 
 
 @pytest.mark.postgres
+def test_credential_retirement_can_require_an_unexpired_exact_refresh_owner(
+    connection_factory,
+) -> None:
+    store = _store(connection_factory)
+    secret = SecretStr("credential-v1")
+    pending = store.stage_projection(secret, now=NOW, provider_expires_at=NOW + timedelta(hours=1))
+    store.confirm_projection(pending.credential_version, secret, now=NOW)
+    assert store.claim_refresh(
+        1, owner="handoff", now=NOW, lease_expires_at=NOW + timedelta(minutes=2)
+    )
+    for owner, now in [("another-owner", NOW), ("handoff", NOW + timedelta(minutes=2))]:
+        with pytest.raises(SourceCredentialVersionError):
+            store.require_reconnect(1, now=now, expected_refresh_owner=owner)
+        assert store.active() is not None
+    store.require_reconnect(1, now=NOW + timedelta(minutes=1), expected_refresh_owner="handoff")
+    assert store.active() is None
+    assert not store.claim_refresh(
+        1,
+        owner="old-queued-worker",
+        now=NOW + timedelta(minutes=1),
+        lease_expires_at=NOW + timedelta(minutes=3),
+    )
+
+
+@pytest.mark.postgres
 def test_lost_rotated_secret_fails_closed_to_explicit_reconnect(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
 ) -> None:
@@ -396,3 +421,153 @@ def test_oauth_refresh_rejection_requires_administrator_reconnect(
     with pytest.raises(SourceOAuthCredentialRefreshError, match="reconnect is required"):
         manager.credential(force_refresh=True)
     assert versions.active() is None
+
+
+@pytest.mark.postgres
+def test_slack_top_level_refresh_stages_successor_pair_before_mount_and_reuses_new_refresh_only(
+    connection_factory, tmp_path
+):
+    from io import BytesIO
+    from urllib.parse import parse_qs
+
+    from fyralis.app.trial_onboarding_oauth import (
+        TrialOAuthCoordinator,
+        TrialOAuthStateStore,
+        _slack_token_bundle,
+        slack_access_token_from_bundle,
+        slack_token_bundle_expiration,
+    )
+    from tests.app.test_trial_onboarding_oauth import secret_store, settings
+
+    versions = PostgresSourceCredentialVersionStoreV1(
+        connection_factory,
+        tenant_id="tenant-acme",
+        source_key="slack",
+        connector_installation_id="slack-acme",
+        installation_generation=4,
+    )
+    prior = _slack_token_bundle(
+        "slack-private-access-0",
+        "slack-private-refresh-0",
+        expires_in=3660,
+        issued_at=NOW - timedelta(hours=1),
+    )
+    versions.stage_projection(
+        prior, now=NOW - timedelta(hours=1), provider_expires_at=NOW + timedelta(minutes=1)
+    )
+    versions.confirm_projection(1, prior, now=NOW)
+    mounted = prior
+    reference = SourceSecretReferenceV1(secret_id="secret://kubernetes/fyralis/slack/credential")
+    external_secret = tmp_path / "external-secret"
+    stored = []
+
+    class Custody:
+        def put(self, **kwargs):
+            value = kwargs["credential"]
+            # Native intent must commit before the external Secret receives a one-use successor.
+            with connection_factory() as connection:
+                row = connection.execute(
+                    "SELECT credential_digest, state "
+                    "FROM connector_runtime.source_credential_versions "
+                    "WHERE source_key = 'slack' ORDER BY credential_version DESC LIMIT 1"
+                ).fetchone()
+            assert row == (
+                hashlib.sha256(value.get_secret_value().encode()).hexdigest(),
+                "pending_projection",
+            )
+            external_secret.write_text(value.get_secret_value())
+            external_secret.chmod(0o600)
+            stored.append(value)
+            return reference
+
+    custody = VersionedSourceCredentialStoreV1(
+        Custody(),
+        versions,
+        source_key="slack",
+        connector_installation_id="slack-acme",
+        installation_generation=4,
+        credential_expiration=slack_token_bundle_expiration,
+        clock=FrozenClock(NOW),
+    )
+    requests = []
+
+    class Opener:
+        def open(self, request, *, timeout):
+            requests.append(parse_qs(request.data.decode()))
+            index = len(requests)
+            return BytesIO(
+                json.dumps(
+                    {
+                        "ok": True,
+                        "token_type": "user",
+                        "expires_in": 43200,
+                        "access_token": f"slack-private-access-{index}",
+                        "refresh_token": f"slack-private-refresh-{index}",
+                    }
+                ).encode()
+            )
+
+    oauth = TrialOAuthCoordinator(
+        settings("https://slack.com"),
+        TrialOAuthStateStore(),
+        secret_store(tmp_path / "unused-vault"),
+        resolve_client_secret=lambda _: "synthetic-client-secret",
+        clock=FrozenClock(NOW),
+    )
+    oauth._opener = Opener()
+
+    def manager():
+        resolver = VersionedSourceCredentialResolverV1(
+            lambda _ref: mounted, versions, clock=FrozenClock(NOW)
+        )
+        return SourceOAuthCredentialManagerV1(
+            provider_name="Slack",
+            oauth=oauth,
+            access_token=slack_access_token_from_bundle,
+            token_expiration=slack_token_bundle_expiration,
+            versions=versions,
+            custody=custody,
+            resolve_bundle=resolver.resolve,
+            secret_reference=reference,
+            source_key="slack",
+            connector_installation_id="slack-acme",
+            installation_generation=4,
+            worker_id="slack-worker",
+            clock=FrozenClock(NOW),
+        )
+
+    assert (
+        manager().credential(force_refresh=True).secret.get_secret_value()
+        == "slack-private-access-1"
+    )
+    assert len(stored) == len(requests) == 1
+    with pytest.raises(SourceCredentialProjectionPendingError):
+        manager().credential(force_refresh=True)
+    assert len(requests) == 1
+    mounted = SecretStr(external_secret.read_text())
+    assert manager().credential().secret.get_secret_value() == "slack-private-access-1"
+    assert versions.active().credential_version == 2
+    assert (
+        manager().credential(force_refresh=True).secret.get_secret_value()
+        == "slack-private-access-2"
+    )
+    assert len(stored) == len(requests) == 2
+    assert [request["refresh_token"] for request in requests] == [
+        ["slack-private-refresh-0"],
+        ["slack-private-refresh-1"],
+    ]
+    mounted = SecretStr(external_secret.read_text())
+    assert manager().credential().secret.get_secret_value() == "slack-private-access-2"
+    assert versions.active().credential_version == 3
+    with connection_factory() as connection:
+        rows = connection.execute(
+            "SELECT credential_version, state, credential_digest "
+            "FROM connector_runtime.source_credential_versions WHERE source_key = 'slack' "
+            "ORDER BY credential_version"
+        ).fetchall()
+    assert [(version, state) for version, state, _ in rows] == [
+        (1, "superseded"),
+        (2, "superseded"),
+        (3, "active"),
+    ]
+    assert "slack-private" not in str(rows)

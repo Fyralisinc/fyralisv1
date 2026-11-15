@@ -23,8 +23,9 @@ DATABASE_ROLE_NAMES = (
     "assimilation",
     "reconciliation",
     "code-index",
+    "source-runtime",
 )
-_EXPECTED_POLICY_DIGEST = "bfab1547285ec759f21bb7b51300436d30cbbd7c0b1a2d86db205b5abe23202f"
+_EXPECTED_POLICY_DIGEST = "7120f2e48b1d73d83027e3f79e2c08c725f39c8ba6e331c6ae4c1007d6186285"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -35,7 +36,7 @@ _PRINCIPAL_FIELDS = {
     "search_path",
 }
 _DATABASE_PRIVILEGES = {"CONNECT", "CREATE"}
-_TABLE_PRIVILEGES = {"SELECT", "INSERT", "UPDATE"}
+_TABLE_PRIVILEGES = {"SELECT", "INSERT", "UPDATE", "DELETE"}
 _SEQUENCE_PRIVILEGES = {"SELECT", "USAGE"}
 _FUNCTION_PRIVILEGES = {"EXECUTE"}
 _ALL_TABLE_PRIVILEGES = (
@@ -489,6 +490,29 @@ def _specified_principal_policy() -> dict[str, object]:
         },
         "sequences": {},
         "functions": {"evidence.current_native_source_authority_valid": ["EXECUTE"]},
+        "search_path": ["pg_catalog"],
+    }
+    policies["source-runtime"] = {
+        "database": ["CONNECT"],
+        "tables": {},
+        "table_overrides": {
+            "connector_runtime.ingestion_installations": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.ingestion_operator_events": ["SELECT", "INSERT"],
+            "connector_runtime.ingestion_resources": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.jira_installation_authorities": ["SELECT", "INSERT"],
+            "connector_runtime.jira_source_onboarding_contexts": [
+                "SELECT", "INSERT", "UPDATE", "DELETE"
+            ],
+            "connector_runtime.raw_capture_attempts": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.slack_installation_authorities": ["SELECT", "INSERT"],
+            "connector_runtime.source_connection_snapshots": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.source_connection_transition_receipts": ["SELECT", "INSERT"],
+            "connector_runtime.source_credential_versions": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.source_oauth_authorization_states": ["SELECT", "INSERT", "UPDATE"],
+        },
+        # The pinned inventory has one sequence in this schema: operator event identity.
+        "sequences": {"connector_runtime": ["USAGE"]},
+        "functions": {},
         "search_path": ["pg_catalog"],
     }
     return policies

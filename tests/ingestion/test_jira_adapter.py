@@ -29,6 +29,7 @@ from fyralis.ingestion import (
     TrustedJiraAuthorityV1,
     adapt_jira_snapshot_v1,
     classify_evidence_command_replay_v1,
+    derive_evidence_append_command_assertion_v1,
     derive_evidence_append_command_v1,
     deserialize_normalized_envelope,
     serialize_normalized_envelope_v1,
@@ -314,6 +315,117 @@ def test_jira_snapshot_adapter_rejects_non_ticket_evidence() -> None:
     changed = _replace_snapshot_payload(_envelope(), kind=EvidenceKind.EVENT)
 
     assert _rejection(changed) == AdapterRejectionReasonV1.UNSUPPORTED_EVIDENCE_KIND
+
+
+def _comment_envelope() -> NormalizedEnvelopeV1:
+    envelope = _replace_snapshot_payload(
+        _envelope(),
+        kind=EvidenceKind.MESSAGE,
+        source_item_key="comment:30001",
+        source_locator="jira:issue:10042:comment:30001",
+        attributes=(("jira_issue_id", "10042"),),
+    )
+    assertion = derive_evidence_append_command_assertion_v1(
+        _authority().installation,
+        source_item_key="comment:30001",
+        revision_key=envelope.root.payload.revision_key,
+    )
+    return _replace_root(envelope, command_id_assertion=str(assertion.command_id))
+
+
+@pytest.mark.parametrize("signal", [None, "jira.comment.body"])
+def test_jira_comment_message_maps_without_issuing_an_issue_description_signal(signal) -> None:
+    result = _success(
+        _comment_envelope(),
+        authority=_authority().model_copy(update={"native_signal_type": signal}),
+    )
+    assert result.candidate.kind is EvidenceKind.MESSAGE
+    assert result.candidate.source_item_key == "comment:30001"
+    assert result.candidate.source_locator == "jira:issue:10042:comment:30001"
+    assert dict(result.candidate.attributes).get("native_signal_type") == signal
+    assert result.candidate.access == _authority().accepted_project_access[0].access
+
+
+@pytest.mark.parametrize(
+    "signal", ["issue_tracker.issue.fields.description", "jira.issue.snapshot"]
+)
+def test_jira_issue_only_signal_policy_rejects_comment_messages(signal) -> None:
+    assert (
+        _rejection(
+            _comment_envelope(),
+            authority=_authority().model_copy(update={"native_signal_type": signal}),
+        )
+        is AdapterRejectionReasonV1.NATIVE_SIGNAL_SEMANTICS_MISMATCH
+    )
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"source_item_key": "30001"},
+        {"source_item_key": "comment:other"},
+        {"source_locator": "jira:issue:10042:comment:30002"},
+        {"attributes": ()},
+        {"attributes": (("jira_issue_id", "not-an-issue-id"),)},
+        {"kind": EvidenceKind.TICKET},
+    ],
+)
+def test_jira_comment_kind_and_identity_must_match(changes) -> None:
+    changed = _replace_snapshot_payload(_comment_envelope(), **changes)
+    assert (
+        _rejection(changed, authority=_authority().model_copy(update={"native_signal_type": None}))
+        is AdapterRejectionReasonV1.NATIVE_SIGNAL_SEMANTICS_MISMATCH
+    )
+
+
+def test_jira_comment_policy_cannot_label_ticket_evidence() -> None:
+    assert (
+        _rejection(
+            _envelope(),
+            authority=_authority().model_copy(update={"native_signal_type": "jira.comment.body"}),
+        )
+        is AdapterRejectionReasonV1.NATIVE_SIGNAL_SEMANTICS_MISMATCH
+    )
+
+
+def test_jira_comment_preserves_project_access_and_command_rejection_controls() -> None:
+    authority = _authority().model_copy(update={"native_signal_type": None})
+    envelope = _comment_envelope()
+    outside = _replace_snapshot_payload(
+        envelope,
+        primary_object_claim=envelope.root.payload.primary_object_claim.model_copy(
+            update={"reference_value": "99999"}
+        ),
+    )
+    assert (
+        _rejection(outside, authority=authority)
+        is AdapterRejectionReasonV1.PRIMARY_PROJECT_NOT_ALLOWLISTED
+    )
+    wrong_access = _replace_snapshot_payload(
+        envelope,
+        access_assertion=envelope.root.payload.access_assertion.model_copy(
+            update={"required_compartments": frozenset({"unapproved"})}
+        ),
+    )
+    assert (
+        _rejection(wrong_access, authority=authority)
+        is AdapterRejectionReasonV1.ACCESS_ASSERTION_MISMATCH
+    )
+    stale = _replace_root(
+        envelope,
+        authority_assertion=envelope.authority_assertion.model_copy(
+            update={"installation_generation": 2}
+        ),
+    )
+    assert (
+        _rejection(stale, authority=authority)
+        is AdapterRejectionReasonV1.STALE_INSTALLATION_GENERATION
+    )
+    forged = _replace_root(envelope, command_id_assertion="evappend_v1_" + "0" * 64)
+    assert (
+        _rejection(forged, authority=authority)
+        is AdapterRejectionReasonV1.COMMAND_ASSERTION_MISMATCH
+    )
 
 
 def test_original_wire_fixture_and_wrong_domain_cannot_select_a_command() -> None:

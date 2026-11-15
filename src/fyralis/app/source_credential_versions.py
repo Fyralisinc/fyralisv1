@@ -277,8 +277,16 @@ class PostgresSourceCredentialVersionStoreV1:
         credential_version: int,
         *,
         now: datetime,
+        expected_refresh_owner: str | None = None,
     ) -> None:
         _validate_time(now, "credential reconnect time")
+        if expected_refresh_owner is not None:
+            _validate_owner(expected_refresh_owner)
+        lease_guard = (
+            " AND refresh_lease_owner = %s AND refresh_lease_expires_at > %s"
+            if expected_refresh_owner is not None
+            else ""
+        )
         with self._connection_factory() as connection:
             changed = connection.execute(
                 f"""
@@ -288,8 +296,14 @@ class PostgresSourceCredentialVersionStoreV1:
                 WHERE {self._authority_where}
                   AND credential_version = %s
                   AND state IN ('pending_projection', 'active')
+                  {lease_guard}
                 """,
-                (now, *self._authority_values, credential_version),
+                (
+                    now,
+                    *self._authority_values,
+                    credential_version,
+                    *((expected_refresh_owner, now) if expected_refresh_owner is not None else ()),
+                ),
             )
         if changed.rowcount != 1:
             raise SourceCredentialVersionError("credential version cannot require reconnect")

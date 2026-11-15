@@ -1,5 +1,29 @@
 # Decision record
 
+## DEC-20261115-SOURCE-RUNTIME — Native source custody and reviewed successor authority
+
+Status: accepted; local Jira/Slack qualification does not certify cloud or employee access.
+
+Provision a dedicated exact `source-runtime` principal for native lifecycle, credential-version,
+OAuth-state and acquisition persistence. Bind the configured tenant on every fresh source factory
+connection before RLS-protected store reads; close failures. Canonical and authority writers keep
+separate existing credentials; source-runtime cannot write Evidence or READY. Grant only evidenced
+source tables, ephemeral context deletion and the named operator sequence; no owner fallback.
+
+Jira reconnect reuses a freshly verified current grant only inside a pinned version handoff and
+exact previous site/account/project boundary. Retire predecessor claims before successor review,
+use generation-specific artifacts and require fresh scope/canary/approval. Pending mounts recover
+through the same native verification step; do not ask for new consent to fix Secret projection lag.
+Managed polling persists bounded updated watermarks; explicit legacy full-inventory clients remain
+preserved for supported callers. Slack managers bind exact connector/generation and approved
+artifacts for both initial access and forced refresh. Slack top-level user refresh responses are
+not the nested initial OAuth response; every single-use successor is durably staged before use.
+
+Managed UI canaries capture and parse bounded real work into sealed review custody without
+publication. Empty results validate configuration only. Historical rejected pages recover through
+bounded audited redrive, preserving original raw/DLQ/quarantine and offsets. Slack new-message
+polling is not older-message edit/delete coverage; qualify signed Events API delivery separately.
+
 ## DEC-20261115-SHARED-PRETHINK — Reuse native owners and separate source authority credentials
 
 Status: accepted for GitHub/Jira/Slack core; live Jira/Slack/deployment closure remains open.

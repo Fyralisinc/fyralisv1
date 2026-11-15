@@ -3,9 +3,9 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any, Literal, Protocol
 
 from pydantic import Field, SecretStr
@@ -69,9 +69,20 @@ class JiraResourceClientV1:
         *,
         credential_refresh: Callable[[], SourceRuntimeCredentialV1] | None = None,
         current_configuration: Callable[[], JiraInstallationConfigV1] | None = None,
+        live_updated_since: Mapping[str, datetime] | None = None,
     ) -> None:
         self._configuration = configuration
         self._current_configuration = current_configuration
+        self._live_updated_since = (
+            {project: _epoch_millis(value) for project, value in live_updated_since.items()}
+            if live_updated_since is not None
+            else None
+        )
+        if (
+            self._live_updated_since is not None
+            and set(self._live_updated_since) != configuration.allowed_project_ids
+        ):
+            raise ValueError("Jira live cutoff must cover exactly the selected Projects")
         runtime_credential = SourceRuntimeCredentialV1(secret=credential.secret)
         authorization_scheme: Literal["Bearer", "Basic"] = "Bearer"
         if configuration.auth_mode is JiraAuthModeV1.BASIC_API_TOKEN:
@@ -161,15 +172,24 @@ class JiraResourceClientV1:
                 "reporter,status,summary,updated"
             ),
         }
+        live_since: int | None = None
+        live_maximum: int | None = None
+        provider_cursor = cursor
         if resource.lane is AcquisitionLaneV1.BACKFILL:
             assert resource.range_start is not None and resource.range_end is not None
             query["jql"] = (
-                f'project = "{project_id}" AND updated >= "{resource.range_start:%Y-%m-%d %H:%M}" '
-                f'AND updated < "{resource.range_end:%Y-%m-%d %H:%M}" '
+                f'project = "{project_id}" AND updated >= {_epoch_millis(resource.range_start)} '
+                f"AND updated < {_epoch_millis(resource.range_end)} "
                 "ORDER BY updated ASC, id ASC"
             )
-        if cursor is not None:
-            query["nextPageToken"] = cursor
+        elif self._live_updated_since is not None:
+            initial = self._live_updated_since[project_id]
+            live_since, provider_cursor, live_maximum = _decode_live_cursor(cursor, initial)
+            query["jql"] = (
+                f'project = "{project_id}" AND updated >= {live_since} ORDER BY updated ASC, id ASC'
+            )
+        if provider_cursor is not None:
+            query["nextPageToken"] = provider_cursor
         response = self._http.get(
             self._configuration.provider_path("/rest/api/3/search/jql"), query=query
         )
@@ -191,12 +211,26 @@ class JiraResourceClientV1:
             comment = _object(fields.get("comment"), "comment summary")
             if type(comment.get("total")) is not int or int(comment["total"]) < 0:
                 raise JiraMalformedResponse("Jira returned malformed comment summary")
+            if live_since is not None:
+                updated = _updated_millis(fields.get("updated"))
+                if updated < live_since:
+                    raise JiraMalformedResponse("Jira issue escaped the live updated cutoff")
+                assert live_maximum is not None
+                live_maximum = max(live_maximum, updated)
+        successor = None if bool(is_last) else str(next_cursor)
+        if live_since is not None:
+            assert live_maximum is not None
+            successor = _encode_live_cursor(
+                live_maximum if bool(is_last) else live_since,
+                None if bool(is_last) else str(next_cursor),
+                live_maximum,
+            )
         return _page(
             self._configuration.installation_generation,
             "jira_project_issues",
             resource.resource_id,
             cursor,
-            None if bool(is_last) else str(next_cursor),
+            successor,
             bool(is_last),
             response.raw,
         )
@@ -476,6 +510,59 @@ def _capture_id(
         separators=(",", ":"),
     ).encode()
     return hashlib.sha256(basis).hexdigest()[:32]
+
+
+def _epoch_millis(value: datetime) -> int:
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise ValueError("Jira updated cutoff must be timezone-aware")
+    elapsed = value - datetime(1970, 1, 1, tzinfo=UTC)
+    micros = (elapsed.days * 86400 + elapsed.seconds) * 1_000_000 + elapsed.microseconds
+    # JQL numeric date operands are epoch milliseconds, independent of member timezone.
+    return (micros + 999) // 1000
+
+
+def _updated_millis(value: object) -> int:
+    if not isinstance(value, str):
+        raise JiraMalformedResponse("Jira returned malformed issue updated time")
+    try:
+        return _epoch_millis(datetime.fromisoformat(value))
+    except ValueError as error:
+        raise JiraMalformedResponse("Jira returned malformed issue updated time") from error
+
+
+def _decode_live_cursor(cursor: str | None, initial: int) -> tuple[int, str | None, int]:
+    if cursor is None:
+        return initial, None, initial
+    try:
+        value = json.loads(cursor)
+    except (ValueError, TypeError) as error:
+        raise JiraAcquisitionError(
+            "Jira live cursor predates bounded polling; pause and explicitly reset the "
+            "reviewed live resource cursor before retrying"
+        ) from error
+    if (
+        type(value) is not dict
+        or set(value) != {"schema", "since", "page", "maximum"}
+        or value["schema"] != "jira-live-updated-v1"
+        or type(value["since"]) is not int
+        or type(value["maximum"]) is not int
+        or value["since"] < initial
+        or value["maximum"] < value["since"]
+        or (value["page"] is not None and (type(value["page"]) is not str or not value["page"]))
+    ):
+        raise JiraAcquisitionError("Jira bounded live cursor is invalid")
+    return value["since"], value["page"], value["maximum"]
+
+
+def _encode_live_cursor(since: int, page: str | None, maximum: int) -> str:
+    value = json.dumps(
+        {"schema": "jira-live-updated-v1", "since": since, "page": page, "maximum": maximum},
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    if len(value) > 4096:
+        raise JiraMalformedResponse("Jira bounded live cursor exceeds the durable cursor limit")
+    return value
 
 
 def _project_resource_id(value: str) -> str:

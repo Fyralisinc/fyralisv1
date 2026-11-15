@@ -414,8 +414,6 @@ class SlackNotionSourceOnboardingRuntimeV1:
                 raise TrialOAuthError("OAuth app secret reference is not available")
             return value
 
-        resolve_app_secret(settings.slack_client_secret_reference)
-        resolve_app_secret(settings.notion_client_secret_reference)
         for target in (configuration.slack_token, configuration.notion_token):
             if not target.secret_mount_root.is_dir():
                 raise ValueError("OAuth token mount directory is unavailable")
@@ -424,14 +422,21 @@ class SlackNotionSourceOnboardingRuntimeV1:
             targets={"slack_signing": configuration.slack_signing_secret.target()},
             patch_secret=secret_patch,
         )
-        signing_secret_store.put(
-            source_key="slack_signing",
-            connector_installation_id=f"slack-app-{configuration.slack_client_id}",
-            installation_generation=configuration.installation_generation,
-            credential=SecretStr(
-                resolve_app_secret(configuration.slack_signing_secret_reference)
-            ),
-        )
+
+        def ensure_slack_signing_secret() -> None:
+            # Setup must remain reachable before the administrator supplies the distinct
+            # signing secret. Content review and activation still require its real custody.
+            signing_secret_store.put(
+                source_key="slack_signing",
+                connector_installation_id=f"slack-app-{configuration.slack_client_id}",
+                installation_generation=configuration.installation_generation,
+                credential=SecretStr(
+                    resolve_app_secret(configuration.slack_signing_secret_reference)
+                ),
+            )
+
+        if environment.get(configuration.slack_signing_secret_reference.variable_name):
+            ensure_slack_signing_secret()
         tokens = KubernetesSlackNotionTokenStoreV1(
             configuration=configuration,
             patch_secret=secret_patch,
@@ -503,6 +508,26 @@ class SlackNotionSourceOnboardingRuntimeV1:
             activation_directory=configuration.activation_directory,
             credential_refresh=refresh,
         )
+
+        def run_bounded_canary(provider: TrialOAuthProvider, path: Path, limit: int) -> int:
+            if provider == "slack":
+                ensure_slack_signing_secret()
+            return operations.run_bounded_canary(provider, path, limit)
+
+        def activate_installation(
+            provider: TrialOAuthProvider, path: Path, generation: int, authority: str
+        ) -> None:
+            if provider == "slack":
+                ensure_slack_signing_secret()
+            operations.activate_installation(provider, path, generation, authority)
+
+        def validate_active_installation(
+            provider: TrialOAuthProvider, path: Path, generation: int, authority: str
+        ) -> None:
+            if provider == "slack":
+                ensure_slack_signing_secret()
+            operations.validate_active_installation(provider, path, generation, authority)
+
         service = TrialOnboardingService(
             configuration.trial_configuration(tenant_id, origin),
             oauth,
@@ -591,9 +616,9 @@ class SlackNotionSourceOnboardingRuntimeV1:
             canary_item_limit=configuration.canary_item_limit,
             slack_secret_reference=tokens.references["slack"],
             notion_secret_reference=tokens.references["notion"],
-            run_bounded_canary=operations.run_bounded_canary,
-            activate_installation=operations.activate_installation,
-            validate_active_installation=operations.validate_active_installation,
+            run_bounded_canary=run_bounded_canary,
+            activate_installation=activate_installation,
+            validate_active_installation=validate_active_installation,
             create_lifecycle=create_lifecycle,
             disconnect_installation=lambda provider: (
                 oauth.uninstall_slack(manager("slack").credential().secret)
@@ -619,6 +644,14 @@ class SlackNotionSourceOnboardingRuntimeV1:
                 provider=provider,
                 installation_generation=configuration.installation_generation,
                 origin=origin,
+                slack_signing_secret_location=(
+                    f"{configuration.slack_signing_secret_reference.variable_name}; "
+                    f"Kubernetes Secret {configuration.slack_signing_secret.secret_namespace}/"
+                    f"{configuration.slack_signing_secret.secret_name}, "
+                    f"key {configuration.slack_signing_secret.secret_key}"
+                    if provider == "slack"
+                    else None
+                ),
             )
             for provider in self._slots
         }

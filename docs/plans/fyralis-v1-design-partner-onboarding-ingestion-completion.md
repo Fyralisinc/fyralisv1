@@ -1,5 +1,15 @@
 # Fyralis V1 design-partner onboarding and ingestion completion
 
+2026-11-15 connected continuation: native Jira rotating refresh/reviewed successor2 and Slack
+rotating-user generation4 are activated under managed local Kubernetes roles. Slack initial and
+post-activation new-message markers reach verified custody/current-authorized pre-Think readiness;
+four-role restart preserves checkpoints. Jira description revisions exposed standard ADF code
+formatting after successful raw custody; scoped correction and bounded audited recovery now deliver both revisions through current READY.
+See [connected report](../reports/jira-slack-connected-qualification-20261115.md) and
+[v8 matrix](../reports/artifacts/design-partner-source-readiness-20261115-prethink-v8.json).
+Phase4 remains open; employee ACL/cloud/other-source/index gates remain. Think/routes off,
+domain/Cloudflare human-deferred; public Slack edits/deletes are not polling-qualified.
+
 2026-11-15 Jira/Slack continuation: shared managed pre-Think core, typed Jira authority, Slack file
 scope/origin and native canonical composition now have focused provider-free/nonowner gates.
 Fresh connected deployment remains open; the old local UI scaffold is not adopted automatically.

@@ -718,6 +718,28 @@ def test_composes_slack_signed_event_route_with_mounted_app_secret(
     assert observed["objects"].__class__ is Objects
     assert observed["broker"].__class__ is Broker
     assert callable(observed["load_lifecycle"])
+    connection = SimpleNamespace(closed=False)
+
+    def close_connection() -> None:
+        connection.closed = True
+
+    connection.close = close_connection
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment.psycopg.connect",
+        lambda *args, **kwargs: connection,
+    )
+
+    def reject_binding(*args, **kwargs):
+        raise RuntimeError("synthetic tenant binding failure")
+
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment.bind_tenant_session", reject_binding
+    )
+    with pytest.raises(RuntimeError, match="tenant binding failure"):
+        observed["load_lifecycle"](
+            SimpleNamespace(connector_installation_id="slack-synthetic", installation_generation=3)
+        )
+    assert connection.closed
     process.close()
     assert events == [
         "objects-open",

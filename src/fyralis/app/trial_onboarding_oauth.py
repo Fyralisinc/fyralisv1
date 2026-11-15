@@ -73,6 +73,67 @@ class TrialOAuthError(Exception):
     """Safe onboarding failure; messages never contain credentials or provider bodies."""
 
 
+_SLACK_EXCHANGE_FAILURES = {
+    "invalid_client_id": "client_id_invalid",
+    "bad_client_secret": "client_secret_invalid",
+    "bad_redirect_uri": "redirect_mismatch",
+    "invalid_code": "code_invalid",
+    "access_denied": "authorization_denied",
+    "missing_scope": "user_scopes_missing",
+    "no_scopes": "user_scopes_missing",
+    "ratelimited": "exchange_unavailable",
+    "service_unavailable": "exchange_unavailable",
+    "internal_error": "exchange_unavailable",
+}
+_SLACK_AUTHORIZATION_MESSAGES = {
+    "state_invalid": (
+        "OAuth state is invalid or already used, or has expired. Do not reload the callback."
+    ),
+    "code_invalid": "Slack rejected an invalid or already used authorization code.",
+    "client_id_invalid": "Slack rejected the client ID. Check Basic Information → App Credentials.",
+    "client_secret_invalid": (
+        "Slack rejected the client secret. Check Basic Information → App Credentials and update "
+        "the deployment's protected OAuth client-secret reference, then restart the deployment."
+    ),
+    "client_secret_unavailable": (
+        "The deployment's OAuth client-secret reference is unavailable. Configure the app's "
+        "Client Secret from Basic Information → App Credentials and restart the deployment."
+    ),
+    "redirect_mismatch": (
+        "Slack rejected the redirect URI. In OAuth & Permissions → Redirect URLs, register "
+        "the exact callback URL displayed in setup, including its hostname and port."
+    ),
+    "authorization_denied": "Slack denied authorization. Check workspace app approval and access.",
+    "rotation_required": (
+        "Slack did not return a rotating user-token grant with a refresh token and positive "
+        "token lifetime. Enable token rotation in the Slack app's OAuth & Permissions settings."
+    ),
+    "user_scopes_missing": (
+        "Slack did not grant all required user scopes. "
+        "Check OAuth & Permissions → User Token Scopes."
+    ),
+    "workspace_mismatch": (
+        "Slack authorized an unexpected workspace. Select the reviewed workspace."
+    ),
+    "exchange_unavailable": "Slack's authorization exchange is temporarily unavailable.",
+    "exchange_failed": "Slack's authorization exchange failed without a recognized safe diagnosis.",
+}
+
+
+class SlackOAuthAuthorizationError(TrialOAuthError):
+    """Finite callback diagnosis; untrusted provider text is never retained for display."""
+
+    def __init__(self, code: str, *, missing_scopes: frozenset[str] = frozenset()) -> None:
+        self.code = code if code in _SLACK_AUTHORIZATION_MESSAGES else "exchange_failed"
+        self.missing_scopes = tuple(sorted(set(SLACK_REQUIRED_USER_SCOPES) & missing_scopes))
+        message = _SLACK_AUTHORIZATION_MESSAGES[self.code]
+        if self.missing_scopes:
+            message += " Missing user scopes: " + ", ".join(self.missing_scopes) + "."
+        message += " Return to setup and start a new authorization."
+        self.safe_message = message
+        super().__init__(message)
+
+
 class TrialOAuthSettingsV1(Contract):
     public_base_url: str
     slack_authorize_origin: str = "https://slack.com"
@@ -410,20 +471,35 @@ class TrialOAuthCoordinator:
         state: str,
         code: str,
     ) -> TrialOAuthConnectionV1:
-        self._states.consume(provider, state)
+        self._consume_state(provider, state)
         if not code or len(code) > 4096:
+            if provider == "slack":
+                raise SlackOAuthAuthorizationError("code_invalid")
             raise TrialOAuthError("provider returned an empty authorization code")
         if provider == "slack":
             return self._complete_slack(code)
         return self._complete_notion(code)
 
     def deny(self, provider: TrialOAuthProvider, *, state: str, error: str) -> None:
-        self._states.consume(provider, state)
+        self._consume_state(provider, state)
         del error
+        if provider == "slack":
+            raise SlackOAuthAuthorizationError("authorization_denied")
         raise TrialOAuthError("provider authorization was denied")
 
+    def _consume_state(self, provider: TrialOAuthProvider, state: str) -> None:
+        try:
+            self._states.consume(provider, state)
+        except TrialOAuthError as error:
+            if provider == "slack":
+                raise SlackOAuthAuthorizationError("state_invalid") from error
+            raise
+
     def _complete_slack(self, code: str) -> TrialOAuthConnectionV1:
-        secret = self._resolve_client_secret(self._settings.slack_client_secret_reference)
+        try:
+            secret = self._resolve_client_secret(self._settings.slack_client_secret_reference)
+        except TrialOAuthError as error:
+            raise SlackOAuthAuthorizationError("client_secret_unavailable") from error
         payload = self._post(
             f"{self._settings.slack_api_origin}/api/oauth.v2.access",
             urlencode(
@@ -437,7 +513,13 @@ class TrialOAuthCoordinator:
             {"Content-Type": "application/x-www-form-urlencoded"},
         )
         if payload.get("ok") is not True:
-            raise TrialOAuthError("Slack rejected the authorization exchange")
+            provider_error = payload.get("error")
+            safe_code = (
+                _SLACK_EXCHANGE_FAILURES.get(provider_error, "exchange_failed")
+                if isinstance(provider_error, str)
+                else "exchange_failed"
+            )
+            raise SlackOAuthAuthorizationError(safe_code)
         team = self._object(payload.get("team"), "Slack team")
         user = self._object(payload.get("authed_user"), "Slack authorizing user")
         workspace_id = self._string(team.get("id"), "Slack workspace ID")
@@ -445,13 +527,19 @@ class TrialOAuthCoordinator:
             self._settings.expected_slack_workspace_id is not None
             and workspace_id != self._settings.expected_slack_workspace_id
         ):
-            raise TrialOAuthError("Slack authorized an unexpected workspace")
+            raise SlackOAuthAuthorizationError("workspace_mismatch")
         user_id = self._string(user.get("id"), "Slack authorizing user ID")
         user_token = self._string(user.get("access_token"), "Slack user token")
-        refresh_token = self._string(user.get("refresh_token"), "Slack refresh token")
+        refresh_value = user.get("refresh_token")
         expires_in = user.get("expires_in")
-        if type(expires_in) is not int or expires_in <= 0:
-            raise TrialOAuthError("Slack returned a malformed token lifetime")
+        if (
+            not isinstance(refresh_value, str)
+            or not refresh_value
+            or type(expires_in) is not int
+            or expires_in <= 0
+        ):
+            raise SlackOAuthAuthorizationError("rotation_required")
+        refresh_token = self._string(refresh_value, "Slack refresh token")
         granted = frozenset(
             item.strip()
             for item in self._string(user.get("scope"), "Slack scopes").split(",")
@@ -459,11 +547,7 @@ class TrialOAuthCoordinator:
         )
         missing_scopes = frozenset(SLACK_REQUIRED_USER_SCOPES) - granted
         if missing_scopes:
-            raise TrialOAuthError(
-                "Slack did not grant all required user scopes: "
-                + ", ".join(sorted(missing_scopes))
-                + ". Update the app's user scopes and start a new authorization."
-            )
+            raise SlackOAuthAuthorizationError("user_scopes_missing", missing_scopes=missing_scopes)
         self._secrets.bind_installation("slack", workspace_id)
         self._secrets.put(
             SLACK_TOKEN_VARIABLE,
@@ -574,7 +658,21 @@ class TrialOAuthCoordinator:
         )
         if payload.get("ok") is not True:
             raise TrialOAuthError("Slack rejected the token refresh")
-        user = self._object(payload.get("authed_user"), "Slack authorizing user")
+        if payload.get("token_type") == "user":
+            if payload.get("authed_user") is not None:
+                raise TrialOAuthError("Slack returned an ambiguous user-token refresh")
+            user = payload
+        elif "authed_user" in payload:
+            if any(
+                key in payload
+                for key in ("token_type", "access_token", "refresh_token", "expires_in")
+            ):
+                raise TrialOAuthError("Slack returned an ambiguous user-token refresh")
+            user = self._object(payload["authed_user"], "Slack refresh user")
+            if user.get("token_type", "user") != "user":
+                raise TrialOAuthError("Slack returned an unsupported refresh token type")
+        else:
+            raise TrialOAuthError("Slack returned an unsupported refresh token type")
         expires_in = user.get("expires_in")
         if type(expires_in) is not int or expires_in <= 0:
             raise TrialOAuthError("Slack returned a malformed token lifetime")
@@ -770,6 +868,7 @@ __all__ = [
     "NOTION_TOKEN_VARIABLE",
     "SLACK_REQUIRED_USER_SCOPES",
     "SLACK_TOKEN_VARIABLE",
+    "SlackOAuthAuthorizationError",
     "TrialOAuthConnectionV1",
     "TrialOAuthCoordinator",
     "TrialOAuthError",

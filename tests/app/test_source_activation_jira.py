@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import cast
 
 import pytest
@@ -123,6 +123,10 @@ def _provider(
     *,
     lifecycle: SourceConnectionLifecycleV1 | None = None,
     record_authority=lambda _authority, _now: None,
+    refresh_credential=None,
+    backfill_start=datetime(2026, 10, 9, tzinfo=UTC),
+    backfill_end=NOW,
+    now=lambda: NOW,
 ) -> JiraActivationBindingProviderV1:
     return JiraActivationBindingProviderV1(
         state=cast(PostgresAcquisitionState, state),
@@ -130,16 +134,17 @@ def _provider(
         load_lifecycle=lambda _artifact: lifecycle,
         resolve_credential=lambda: SourceRuntimeCredentialV1(secret=SecretStr("jira-access-token")),
         record_authority=record_authority,
+        refresh_credential=refresh_credential,
         credential_reference=JiraSecretReferenceV1(
             secret_name="jira-oauth", secret_key="credential"
         ),
         objects=InMemoryRawObjectStore(),
         broker=InMemoryRawBroker(),
-        backfill_start=datetime(2026, 10, 9, tzinfo=UTC),
-        backfill_end=NOW,
+        backfill_start=backfill_start,
+        backfill_end=backfill_end,
         owner_id="jira-worker-a",
         provider_free_base_url="http://127.0.0.1:43123",
-        now=lambda: NOW,
+        now=now,
     )
 
 
@@ -171,17 +176,35 @@ def test_provider_registers_bounded_backfill_and_live_per_selected_project() -> 
     )
 
 
-def test_provider_reuses_persisted_backfill_bounds_on_restart() -> None:
+def test_provider_reuses_persisted_backfill_bounds_on_restart(monkeypatch) -> None:
+    from fyralis.app import source_activation_jira as activation
+
+    original_client = activation.JiraResourceClientV1
+    cutoffs = []
+
+    def client(*args, **kwargs):
+        cutoffs.append(kwargs["live_updated_since"])
+        return original_client(*args, **kwargs)
+
+    monkeypatch.setattr(activation, "JiraResourceClientV1", client)
     state = State()
     artifact = _artifact()
     lifecycle = _lifecycle()
     _provider(state, lambda: artifact, lifecycle=lifecycle)()
     original = tuple(state.resources)
 
-    restarted = _provider(state, lambda: artifact, lifecycle=lifecycle)
+    restarted = _provider(
+        state,
+        lambda: artifact,
+        lifecycle=lifecycle,
+        backfill_start=datetime(2026, 10, 10, tzinfo=UTC),
+        backfill_end=NOW + timedelta(days=1),
+        now=lambda: NOW + timedelta(days=1),
+    )
     restarted()
 
     assert tuple(state.resources) == original
+    assert cutoffs == [{"10001": NOW, "10002": NOW}] * 2
 
 
 def test_provider_waits_for_artifact_and_lifecycle_and_rejects_disabled() -> None:
@@ -275,3 +298,28 @@ def test_activation_persists_exact_typed_authority_and_restarts(connection_facto
         assert connection.execute(
             "SELECT count(*) FROM connector_runtime.jira_installation_authorities"
         ).fetchone() == (1,)
+
+
+def test_binding_supplies_distinct_forced_refresh_callback(monkeypatch) -> None:
+    from fyralis.app import source_activation_jira as activation
+
+    original = activation.JiraResourceClientV1
+    callbacks = []
+    refreshed = []
+
+    def client(*args, **kwargs):
+        callbacks.append(kwargs["credential_refresh"])
+        return original(*args, **kwargs)
+
+    def force_refresh():
+        refreshed.append(True)
+        return SourceRuntimeCredentialV1(secret=SecretStr("synthetic-rotated-token"))
+
+    monkeypatch.setattr(activation, "JiraResourceClientV1", client)
+    provider = _provider(
+        State(), _artifact, lifecycle=_lifecycle(), refresh_credential=force_refresh
+    )
+    assert len(provider()) == 1
+    assert refreshed == []
+    assert callbacks[0]().secret.get_secret_value() == "synthetic-rotated-token"
+    assert refreshed == [True]

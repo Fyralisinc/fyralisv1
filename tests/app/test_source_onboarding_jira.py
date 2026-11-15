@@ -150,6 +150,7 @@ def _discovery_responses() -> list[tuple[int, dict[str, str], bytes]]:
         separators=(",", ":"),
     ).encode()
     return [
+        (200, {}, b'{"permissions":{"ADMINISTER":{"havePermission":true}}}'),
         (200, {}, (FIXTURES / "myself.json").read_bytes()),
         (200, {}, projects),
     ]
@@ -173,6 +174,7 @@ def test_jira_oauth_reaches_disabled_canary_and_activation(tmp_path: Path) -> No
 
     assert bridge.lifecycle.snapshot.state is SourceConnectionStateV1.ACTIVE
     assert [path for path, _authorization in requests] == [
+        "/rest/api/3/mypermissions?permissions=ADMINISTER",
         "/rest/api/3/myself",
         "/rest/api/3/project/search?startAt=0&maxResults=50",
         "/rest/api/3/myself",
@@ -226,7 +228,7 @@ def test_jira_restart_at_authority_verified_rediscovers_from_non_secret_context(
     assert restarted.lifecycle.snapshot.state is SourceConnectionStateV1.AUTHORITY_VERIFIED
     assert restarted.inventory is not None
     assert tuple(item.project_id for item in restarted.inventory.projects) == ("10001", "10002")
-    assert len(requests) == 4
+    assert len(requests) == 6
     assert store.load_jira_setup_context("jira-acme", 3) == (SITE.site_url, SITE.cloud_id)
     with connection_factory() as connection:
         stored = connection.execute("""
@@ -264,7 +266,7 @@ def test_jira_restart_at_scope_selected_uses_exact_disabled_configuration(
         assert restarted.run_canary(installation_generation=3) == 1
 
     assert restarted.lifecycle.snapshot.state is SourceConnectionStateV1.CANARY_PASSED
-    assert len(requests) == 4
+    assert len(requests) == 5
     assert store.load_jira_setup_context("jira-acme", 3) is None
 
 

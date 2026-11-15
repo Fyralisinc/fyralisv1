@@ -1,5 +1,29 @@
 # Explicitly deferred work
 
+## 2026-11-15 — Jira/Slack connected deployment progressed; closure gates remain explicit
+
+Owner: ingestion/root. Completed local managed Deployments, exact source-runtime policy/native
+factory tenant binding, Jira rotating refresh and reviewed successor activation, Slack rotating user
+consent/signing projection, actual-work canaries, Slack initial/new-message pre-Think proof and
+checkpoint-preserving four-role replacement. Jira provider-backed description ADF correction and
+audited two-page recovery now verify initial/update markers through current canonical READY.
+Native Slack webhook tenant/foreign-artifact and successor credential-fence proofs pass locally, not as provider
+webhook operation. Preserve original database backup, rejected pages, DLQ/quarantine and receipts.
+
+Remain open: real Slack event challenge/edit/delete/retry delivery after the user's owned-domain/
+Cloudflare deferral is lifted; representative restricted/DM/files and employee ACL/issue-security,
+continuous access narrowing/deletion and live provider revoke/rotation coverage; cloud SSO/Secret/
+KMS/IAM/transport/backup/retention/restore/load/release qualification. Legacy Slack predecessor
+artifacts/tokens are preserved for evidence; do not revoke/uninstall the shared app as speculative
+cleanup. Assess exact safe retirement under provider installation/token semantics before removal.
+Other source canonical/pre-Think flows and GitHub memory-bounded indexing remain internal work.
+
+Compatibility cleanup owner: ingestion/root. Explicit legacy Jira/Slack probe exports remain for
+supported callers; remove only after locating/migrating every caller and equivalent source parity
+proof. Jira managed polling alone supplies durable bounded watermarks; preserve explicit legacy
+full-inventory clients until named consumers migrate. No dual automatic writer or new feature flag.
+Overall readiness PR cannot merge as complete while these internal gates remain. Think stays off.
+
 ## 2026-11-15 — Jira/Slack priority resumed; shared core progressed, connected closure open
 
 Owner: ingestion/root. User explicitly prioritizes Jira/Slack after the current GitHub capture/index

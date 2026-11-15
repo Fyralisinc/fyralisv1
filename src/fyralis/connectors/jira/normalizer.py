@@ -269,9 +269,14 @@ def _normalize_rich_issues(
     page = _decode_page(raw_page)
     outputs: list[NormalizationOutputV1] = []
     for raw_issue in cast(list[object], page["issues"]):
-        issue = _exact_object(raw_issue, {"id", "key", "fields"}, "issue")
+        issue = _provider_object(raw_issue, {"id", "key", "fields"}, {"expand", "self"}, "issue")
         fields = _exact_object(issue["fields"], _RICH_ISSUE_FIELDS, "fields")
-        project = _exact_object(fields["project"], {"id", "key", "name"}, "project")
+        project = _provider_object(
+            fields["project"],
+            {"id", "key", "name"},
+            {"avatarUrls", "projectTypeKey", "self", "simplified"},
+            "project",
+        )
         project_id = _nonblank(project["id"], "project ID")
         if project_id != _issue_resource(message.resource_id):
             raise ValueError("Jira issue escaped its resource context")
@@ -324,15 +329,20 @@ def _normalize_comments(
     page = _decode_comment_page(raw_page)
     outputs: list[NormalizationOutputV1] = []
     for raw_comment in cast(list[object], page["comments"]):
-        comment = _exact_object(
+        comment = _provider_object(
             raw_comment,
-            {"author", "body", "created", "id", "updated", "visibility"},
+            {"body", "created", "id", "updated"},
+            {"author", "visibility", "self", "jsdPublic", "updateAuthor"},
             "comment",
         )
         comment_id = _nonblank(comment["id"], "comment ID")
         updated_at = _timestamp(comment["updated"], "comment updated timestamp")
         revision_key = updated_at.astimezone(UTC).isoformat(timespec="microseconds")
-        if comment["visibility"] is not None:
+        if "jsdPublic" in comment and type(comment["jsdPublic"]) is not bool:
+            raise ValueError("malformed Jira comment portal visibility")
+        # jsdPublic describes Service Desk portal visibility, not a company access grant.
+        # Retain the existing role/group restriction boundary independently of that flag.
+        if comment.get("visibility") is not None:
             outputs.append(
                 _resource_control(message, f"comment:{comment_id}", revision_key, "restricted")
             )
@@ -343,10 +353,15 @@ def _normalize_comments(
                 _resource_control(message, f"comment:{comment_id}", revision_key, "empty")
             )
             continue
-        author = comment["author"]
+        author = comment.get("author")
         author_locator = None
         if author is not None:
-            author_object = _exact_object(author, {"accountId", "displayName"}, "comment author")
+            author_object = _provider_object(
+                author,
+                {"accountId", "displayName"},
+                {"accountType", "active", "avatarUrls", "emailAddress", "self", "timeZone"},
+                "comment author",
+            )
             author_locator = f"jira:user:{_nonblank(author_object['accountId'], 'account ID')}"
         outputs.append(
             _snapshot_output(
@@ -473,9 +488,7 @@ def _comment_resource(value: str) -> tuple[str, str]:
     parts = value.split("/")
     if len(parts) != 4 or parts[0] != "project" or parts[2] != "issue":
         raise ValueError("malformed Jira comment resource context")
-    return _nonblank(parts[1], "resource project ID"), _nonblank(
-        parts[3], "resource issue ID"
-    )
+    return _nonblank(parts[1], "resource project ID"), _nonblank(parts[3], "resource issue ID")
 
 
 def _issue_resource(value: str) -> str:
@@ -590,6 +603,15 @@ def _exact_object(value: object, fields: set[str], label: str) -> dict[str, obje
     return value
 
 
+def _provider_object(
+    value: object, required: set[str], optional: set[str], label: str
+) -> dict[str, object]:
+    """Accept only named provider metadata while retaining required semantic fields."""
+    if type(value) is not dict or not required <= set(value) or set(value) - required - optional:
+        raise ValueError(f"malformed Jira {label}")
+    return value
+
+
 def _nonblank(value: object, label: str) -> str:
     if type(value) is not str or not value.strip():
         raise ValueError(f"malformed Jira {label}")
@@ -618,19 +640,43 @@ def _adf_text(value: object) -> str:
         raise ValueError("unsupported Jira ADF document")
     if type(document["content"]) is not list:
         raise ValueError("malformed Jira ADF content")
-    paragraphs: list[str] = []
-    for raw_paragraph in document["content"]:
-        paragraph = _exact_object(raw_paragraph, {"type", "content"}, "ADF paragraph")
-        if paragraph["type"] != "paragraph" or type(paragraph["content"]) is not list:
-            raise ValueError("unsupported Jira ADF block")
-        text: list[str] = []
-        for raw_node in paragraph["content"]:
-            node = _exact_object(raw_node, {"type", "text"}, "ADF text")
-            if node["type"] != "text":
-                raise ValueError("unsupported Jira ADF inline node")
-            text.append(_nonblank(node["text"], "ADF text"))
-        paragraphs.append("".join(text))
-    return "\n".join(paragraphs)
+    return "\n".join(_adf_node(node) for node in document["content"])
+
+
+def _adf_node(value: object) -> str:
+    if type(value) is not dict:
+        raise ValueError("malformed Jira ADF node")
+    kind = value.get("type")
+    if kind == "hardBreak":
+        _exact_object(value, {"type"}, "ADF hard break")
+        return "\n"
+    if kind == "text":
+        node = _provider_object(value, {"type", "text"}, {"marks"}, "ADF text")
+        marks = node.get("marks", [])
+        if type(marks) is not list:
+            raise ValueError("malformed Jira ADF marks")
+        mark_types = [_exact_object(mark, {"type"}, "ADF mark")["type"] for mark in marks]
+        for mark_type in mark_types:
+            if mark_type not in ("strong", "code"):
+                raise ValueError("unsupported Jira ADF mark")
+        if "code" in mark_types and len(mark_types) != 1:
+            raise ValueError("unsupported Jira ADF mark combination")
+        return _nonblank(node["text"], "ADF text")
+    if kind not in {"paragraph", "bulletList", "listItem"}:
+        raise ValueError("unsupported Jira ADF block")
+    node = _provider_object(
+        value, {"type", "content"}, {"attrs"} if kind == "paragraph" else set(), "ADF block"
+    )
+    if "attrs" in node:
+        attrs = _exact_object(node["attrs"], {"localId"}, "ADF paragraph attributes")
+        _nonblank(attrs["localId"], "ADF paragraph local ID")
+    if type(node["content"]) is not list:
+        raise ValueError("malformed Jira ADF content")
+    rendered = [_adf_node(child) for child in node["content"]]
+    if kind == "paragraph":
+        return "".join(rendered)
+    text = "\n".join(rendered)
+    return f"- {text}" if kind == "listItem" and text else text
 
 
 def _empty_description_control(

@@ -167,9 +167,11 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         "evidence.document_catalog_versions": ["SELECT"],
         "evidence.document_entitlement_versions": ["SELECT"],
         "connector_runtime.github_installation_authorities": ["SELECT"],
+        "connector_runtime.jira_installation_authorities": ["SELECT"],
+        "connector_runtime.slack_installation_authorities": ["SELECT"],
         "connector_runtime.ingestion_installations": ["SELECT"],
         "connector_runtime.source_connection_snapshots": ["SELECT"],
-        "evidence.source_descriptors": ["SELECT"],
+        "evidence.source_descriptors": ["SELECT", "INSERT"],
         "ingestion.normalized_delivery_receipts": ["SELECT"],
         "evidence.evidence_authorization_heads": ["SELECT", "UPDATE"],
         "evidence.items": ["SELECT"],
@@ -211,6 +213,28 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
     }
     assert policy["principals"]["backup"]["tables"] == {"*": ["SELECT"]}
     assert policy["principals"]["backup"]["sequences"] == {"*": ["SELECT"]}
+    assert policy["principals"]["source-runtime"] == {
+        "database": ["CONNECT"],
+        "tables": {},
+        "table_overrides": {
+            "connector_runtime.ingestion_installations": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.ingestion_operator_events": ["SELECT", "INSERT"],
+            "connector_runtime.ingestion_resources": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.jira_installation_authorities": ["SELECT", "INSERT"],
+            "connector_runtime.jira_source_onboarding_contexts": [
+                "SELECT", "INSERT", "UPDATE", "DELETE"
+            ],
+            "connector_runtime.raw_capture_attempts": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.slack_installation_authorities": ["SELECT", "INSERT"],
+            "connector_runtime.source_connection_snapshots": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.source_connection_transition_receipts": ["SELECT", "INSERT"],
+            "connector_runtime.source_credential_versions": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.source_oauth_authorization_states": ["SELECT", "INSERT", "UPDATE"],
+        },
+        "sequences": {"connector_runtime": ["USAGE"]},
+        "functions": {},
+        "search_path": ["pg_catalog"],
+    }
     assert policy["principals"]["assimilation"] == policy["principals"]["reconciliation"]
     assert policy["principals"]["assimilation"]["tables"]["evidence"] == ["SELECT"]
     assert policy["principals"]["assimilation"]["table_overrides"] == {

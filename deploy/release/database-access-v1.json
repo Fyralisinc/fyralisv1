@@ -740,6 +740,75 @@
       "search_path": [
         "pg_catalog"
       ]
+    },
+    "source-runtime": {
+      "database": [
+        "CONNECT"
+      ],
+      "tables": {},
+      "table_overrides": {
+        "connector_runtime.ingestion_installations": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.ingestion_operator_events": [
+          "SELECT",
+          "INSERT"
+        ],
+        "connector_runtime.ingestion_resources": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.jira_installation_authorities": [
+          "SELECT",
+          "INSERT"
+        ],
+        "connector_runtime.jira_source_onboarding_contexts": [
+          "SELECT",
+          "INSERT",
+          "UPDATE",
+          "DELETE"
+        ],
+        "connector_runtime.raw_capture_attempts": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.slack_installation_authorities": [
+          "SELECT",
+          "INSERT"
+        ],
+        "connector_runtime.source_connection_snapshots": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.source_connection_transition_receipts": [
+          "SELECT",
+          "INSERT"
+        ],
+        "connector_runtime.source_credential_versions": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.source_oauth_authorization_states": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ]
+      },
+      "sequences": {
+        "connector_runtime": [
+          "USAGE"
+        ]
+      },
+      "functions": {},
+      "search_path": [
+        "pg_catalog"
+      ]
     }
   }
 }

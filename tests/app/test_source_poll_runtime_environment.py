@@ -334,6 +334,9 @@ def test_enabled_role_composes_jira_provider_with_durable_dependencies(
         def load(self, **kwargs: object):
             return _lifecycle()
 
+        def latest_generation(self, **kwargs: object) -> int:
+            return 3
+
         def credential_version_store(self, **kwargs: object) -> object:
             return object()
 

@@ -121,10 +121,14 @@ class JiraOAuthCoordinatorV1:
             refresh_token=refresh_token,
             expires_in=expires_in,
         )
+        return JiraOAuthGrantV1(token_bundle=token_bundle, sites=self.discover_sites(token_bundle))
+
+    def discover_sites(self, token_bundle: SecretStr) -> tuple[JiraOAuthSiteV1, ...]:
+        """Revalidate an existing grant without exchanging or replacing its token pair."""
         sites_payload = self._json_request(
             f"{self._api_origin}/oauth/token/accessible-resources",
             method="GET",
-            bearer=access_token,
+            bearer=jira_access_token_from_bundle(token_bundle).get_secret_value(),
         )
         raw_sites = sites_payload.get("resources")
         if type(raw_sites) is not list:
@@ -145,10 +149,7 @@ class JiraOAuthCoordinatorV1:
             )
         if not sites:
             raise JiraOAuthError("Jira authorization did not expose an eligible site")
-        return JiraOAuthGrantV1(
-            token_bundle=token_bundle,
-            sites=tuple(sorted(sites, key=lambda item: (item.name, item.cloud_id))),
-        )
+        return tuple(sorted(sites, key=lambda item: (item.name, item.cloud_id)))
 
     def refresh(self, token_bundle: SecretStr) -> SecretStr:
         """Exchange one rotating refresh token for its atomic successor pair."""

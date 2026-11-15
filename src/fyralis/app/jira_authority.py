@@ -12,6 +12,7 @@ from fyralis.app.authorization import (
     PrimaryLifecycleAuthorizationV1,
     ScopeAuthorizationV1,
 )
+from fyralis.app.jira_installation_authority import jira_authority_digest_v1
 from fyralis.ingestion import (
     AccessScopeKindV1,
     AccessStateV1,
@@ -96,16 +97,52 @@ class JiraAuthorizationProjector:
         }
         with self._connect() as connection:
             current = connection.execute(
-                "SELECT connector_installation_id,installation_generation "
+                "SELECT connector_installation_id,installation_generation,authority_version "
                 "FROM ingestion.installation_authorization_heads "
                 "WHERE tenant_id=%s AND source_instance_id=%s",
                 tuple(tenant_key.values()),
             ).fetchone()
-        if current is not None and current != (
-            installation.connector_installation_id,
-            installation.installation_generation,
+        if current is not None and (
+            current[0] != installation.connector_installation_id
+            or current[1] > installation.installation_generation
         ):
             raise PermissionError("Jira snapshot installation does not match current authority")
+        if current is not None and current[1] < installation.installation_generation:
+            with self._connect() as connection:
+                verified = connection.execute(
+                    """SELECT 1 FROM connector_runtime.ingestion_installations runtime
+                       JOIN LATERAL (
+                         SELECT installation_generation,snapshot
+                         FROM connector_runtime.source_connection_snapshots
+                         WHERE tenant_id=runtime.tenant_id
+                           AND connector_installation_id=runtime.connector_installation_id
+                         ORDER BY installation_generation DESC LIMIT 1
+                       ) lifecycle ON true
+                       WHERE runtime.tenant_id=%s AND runtime.source_instance_id=%s
+                         AND runtime.connector_installation_id=%s AND runtime.source_type='jira'
+                         AND runtime.installation_generation=%s AND runtime.enabled
+                         AND NOT runtime.paused AND runtime.authority_digest=%s
+                         AND lifecycle.installation_generation=runtime.installation_generation
+                         AND lifecycle.snapshot->>'state' IN ('active','healthy')""",
+                    (
+                        installation.tenant_id,
+                        installation.source_instance_id,
+                        installation.connector_installation_id,
+                        installation.installation_generation,
+                        jira_authority_digest_v1(authority),
+                    ),
+                ).fetchone()
+            if verified is None:
+                raise PermissionError("Jira successor has no current verified native approval")
+            self._authorization.record_installation(
+                InstallationAuthorizationV1(
+                    **tenant_key,
+                    connector_installation_id=installation.connector_installation_id,
+                    installation_generation=installation.installation_generation,
+                    authority_version=int(current[2]) + 1,
+                    active=True,
+                )
+            )
         if current is None:
             self._authorization.record_installation(
                 InstallationAuthorizationV1(

@@ -7,7 +7,7 @@ from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
 from typing import cast
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 
 import pytest
 from psycopg import Connection
@@ -41,9 +41,7 @@ def configuration(
                 "slack_client_id": "slack-client",
                 "notion_client_id": "notion-client",
                 "slack_client_secret_reference": {"variable_name": "SLACK_CLIENT_SECRET"},
-                "slack_signing_secret_reference": {
-                    "variable_name": "SLACK_SIGNING_SECRET"
-                },
+                "slack_signing_secret_reference": {"variable_name": "SLACK_SIGNING_SECRET"},
                 "notion_client_secret_reference": {"variable_name": "NOTION_CLIENT_SECRET"},
                 "slack_token": {
                     "secret_namespace": "fyralis",
@@ -210,7 +208,7 @@ def test_strict_config_rejects_widening_and_coercion(tmp_path, change):
         )
 
 
-def test_config_rejects_overlapping_files_and_missing_client_secrets(tmp_path):
+def test_config_rejects_overlapping_files_and_setup_opens_without_app_secrets(tmp_path):
     config = configuration(tmp_path)
     values = config.model_dump(mode="json")
     for change in (
@@ -223,14 +221,24 @@ def test_config_rejects_overlapping_files_and_missing_client_secrets(tmp_path):
                 json.dumps({**values, **change}),
                 strict=True,
             )
-    with pytest.raises(TrialOAuthError, match="reference"):
-        runtime.SlackNotionSourceOnboardingRuntimeV1(
-            config,
-            tenant_id="tenant-acme",
-            origin="https://fyralis.example",
-            environment={},
-            store=cast(PostgresSourceConnectionStoreV1, MemoryStore()),
-        )
+    for name in ("slack", "notion"):
+        (tmp_path / name).mkdir()
+    patches = []
+    composed = runtime.SlackNotionSourceOnboardingRuntimeV1(
+        config,
+        tenant_id="tenant-acme",
+        origin="https://localhost:8790",
+        environment={},
+        store=cast(PostgresSourceConnectionStoreV1, MemoryStore()),
+        patch_secret=lambda **values: patches.append(values),
+    )
+    page = composed.mounted_apps["slack"].handle("GET", "/", {}, b"", csrf_token="csrf")
+    assert page.status == 200
+    assert b"SLACK_SIGNING_SECRET" in page.body
+    assert b"fyralis/slack-signing-secret" in page.body
+    assert b"https://localhost:8790/oauth/slack/callback" in page.body
+    assert b"loopback" in page.body
+    assert patches == []
 
 
 def provider_responses(provider):
@@ -291,11 +299,14 @@ def provider_responses(provider):
     return exchange, discovery, probe, resource
 
 
-@pytest.mark.parametrize("provider", ["slack", "notion"])
+@pytest.mark.parametrize(
+    ("provider", "malformed_canary"), [("slack", False), ("slack", True), ("notion", False)]
+)
 def test_concrete_oauth_custody_canary_activation_and_exact_restart(
     tmp_path,
     monkeypatch,
     provider,
+    malformed_canary,
 ):
     config = configuration(tmp_path)
     if provider == "slack":
@@ -305,14 +316,42 @@ def test_concrete_oauth_custody_canary_activation_and_exact_restart(
     for name in ("slack", "notion"):
         (tmp_path / name).mkdir()
     exchange, discovery, probe, resource = provider_responses(provider)
+    mistaken_probe = []
+    if malformed_canary:
+        mistaken_probe = [
+            *probe[:-1],
+            {
+                "ok": True,
+                "messages": [{"ts": "1900000000.0", "text": "Mistaken work", "edited": "invalid"}],
+                "has_more": False,
+            },
+        ]
+        probe[-1] = {
+            "ok": True,
+            "messages": [
+                {"ts": "1900000000.0", "user": "U-ADMIN", "text": "Corrected work sample"}
+            ],
+            "has_more": False,
+        }
     responses = [
         (200, {}, json.dumps(value).encode())
-        for value in [exchange, *discovery, *probe, *discovery, *discovery]
+        for value in [
+            exchange,
+            *discovery,
+            *(discovery if provider == "slack" else []),
+            *mistaken_probe,
+            *probe,
+            *discovery,
+            *discovery,
+        ]
     ]
     if provider == "slack":
         responses.append((200, {}, b'{"ok":true}'))
     saved = MemoryStore()
     patches = []
+    environment = {"SLACK_CLIENT_SECRET": "client-secret"}
+    if provider == "notion":
+        environment["NOTION_CLIENT_SECRET"] = "client-secret"
 
     def patch(*, target, merge_patch):
         if target.secret_name == "slack-signing-secret":
@@ -341,11 +380,7 @@ def test_concrete_oauth_custody_canary_activation_and_exact_restart(
                 config,
                 tenant_id="tenant-acme",
                 origin="https://fyralis.example",
-                environment={
-                    "SLACK_CLIENT_SECRET": "client-secret",
-                    "SLACK_SIGNING_SECRET": "signing-secret",
-                    "NOTION_CLIENT_SECRET": "client-secret",
-                },
+                environment=environment,
                 store=cast(PostgresSourceConnectionStoreV1, saved),
                 patch_secret=patch,
             )
@@ -381,9 +416,61 @@ def test_concrete_oauth_custody_canary_activation_and_exact_restart(
                 page_ids=frozenset({resource}),
                 page_compartments={resource: frozenset()},
             )
-        assert composed.bridge.run_canary(provider, installation_generation=3) == 0
+
+        def post(path):
+            return composed.mounted_apps[provider].handle(
+                "POST",
+                path,
+                {
+                    "origin": "https://fyralis.example",
+                    "content-type": "application/x-www-form-urlencoded",
+                },
+                urlencode({"csrf_token": "csrf", "generation": "3"}).encode(),
+                csrf_token="csrf",
+            )
+
+        if provider == "slack":
+            denied = post("/canary")
+            assert denied.status == 400
+            assert b"Signing Secret" in denied.body
+            assert b"SLACK_SIGNING_SECRET" in denied.body
+            assert b"restart" in denied.body
+            assert lifecycle.snapshot.state is SourceConnectionStateV1.SCOPE_SELECTED
+            assert not (tmp_path / "active" / "slack-installation.json").exists()
+            # Explicit operator correction and runtime restart retain the reviewed scope.
+            environment["SLACK_SIGNING_SECRET"] = "signing-secret"
+            composed = compose()
+            lifecycle = composed.bindings[provider].lifecycle
+        if malformed_canary:
+            from fyralis.connectors.runtime import TrialFileCustody
+
+            selected = lifecycle.snapshot
+            denied = post("/canary")
+            assert denied.status == 400
+            assert b"Run bounded canary" in denied.body
+            assert lifecycle.snapshot == selected
+            assert selected.state is SourceConnectionStateV1.SCOPE_SELECTED
+            assert not (tmp_path / "active" / "slack-installation.json").exists()
+            attempts = list(config.disabled_configuration_directory.glob("slack-canary-g3-*"))
+            assert len(attempts) == 1
+            assert not TrialFileCustody(attempts[0]).is_sealed()
+        assert post("/canary").status == 303
+        assert lifecycle.snapshot.state is SourceConnectionStateV1.CANARY_PASSED
+        if malformed_canary:
+            assert lifecycle.snapshot.canary_item_count == 1
+            attempts = list(config.disabled_configuration_directory.glob("slack-canary-g3-*"))
+            assert len(attempts) == 2
+            assert sum(TrialFileCustody(path).is_sealed() for path in attempts) == 1
         composed.bridge.mark_ready(provider, installation_generation=3)
-        composed.bridge.activate(provider, installation_generation=3)
+        if provider == "slack":
+            del environment["SLACK_SIGNING_SECRET"]
+            denied = post("/activate")
+            assert denied.status == 400
+            assert b"Signing Secret" in denied.body
+            assert lifecycle.snapshot.state is SourceConnectionStateV1.READY
+            assert not (tmp_path / "active" / "slack-installation.json").exists()
+            environment["SLACK_SIGNING_SECRET"] = "signing-secret"
+        assert post("/activate").status == 303
         assert lifecycle.snapshot.state is SourceConnectionStateV1.ACTIVE
         assert compose().bindings[provider].lifecycle.snapshot == lifecycle.snapshot
         active = tmp_path / "active" / f"{provider}-installation.json"
@@ -394,9 +481,7 @@ def test_concrete_oauth_custody_canary_activation_and_exact_restart(
             compose()
         composed.bridge.disconnect(provider, installation_generation=3)
         assert lifecycle.snapshot.state is SourceConnectionStateV1.DISCONNECTED
-        retired = json.loads(
-            (tmp_path / provider / "credential").read_text()
-        )
+        retired = json.loads((tmp_path / provider / "credential").read_text())
         assert retired["access_token"].startswith("revoked-")
         assert retired["refresh_token"].startswith("revoked-")
         assert (
@@ -404,7 +489,7 @@ def test_concrete_oauth_custody_canary_activation_and_exact_restart(
             is SourceConnectionStateV1.DISCONNECTED
         )
     assert len(patches) == 2
-    assert len(requests) == (11 if provider == "slack" else 10)
+    assert len(requests) == (13 if provider == "slack" else 10) + (3 if malformed_canary else 0)
     assert "synthetic-token" not in repr(saved.rows)
     assert "client-secret" not in repr(saved.rows)
 
@@ -529,7 +614,7 @@ def test_postgres_callback_restart_confirms_projection_without_storing_slack_tok
     exchange, discovery, _, _ = provider_responses("slack")
     with mock_source(
         [(200, {}, json.dumps(value).encode()) for value in (exchange, *discovery)]
-    ) as (base_url, _):
+    ) as (base_url, requests):
         original = runtime.SlackNotionSourceOnboardingRuntimeConfigV1.oauth_settings
         monkeypatch.setattr(
             runtime.SlackNotionSourceOnboardingRuntimeConfigV1,
@@ -542,13 +627,13 @@ def test_postgres_callback_restart_confirms_projection_without_storing_slack_tok
             connection_factory, tenant_id="tenant-slack-postgres"
         )
 
+        staged_credentials = []
+
         def patch(*, target, merge_patch):
             if target.secret_name == "slack-signing-secret":
                 return
             credential = base64.b64decode(json.loads(merge_patch)["data"]["credential"])
-            (tmp_path / target.secret_name.removesuffix("-token") / "credential").write_bytes(
-                credential
-            )
+            staged_credentials.append(credential)
 
         def compose() -> runtime.SlackNotionSourceOnboardingRuntimeV1:
             return runtime.SlackNotionSourceOnboardingRuntimeV1(
@@ -567,14 +652,48 @@ def test_postgres_callback_restart_confirms_projection_without_storing_slack_tok
         first = compose()
         authorization = first.bridge.begin_oauth("slack", installation_generation=3)
         state = parse_qs(urlsplit(authorization).query)["state"][0]
-        first.bridge.complete_oauth("slack", installation_generation=3, state=state, code="code")
+        callback = first.mounted_apps["slack"].handle(
+            "GET", f"/oauth/callback?state={state}&code=code", {}, b"", csrf_token=""
+        )
+        assert callback.status == 303
         assert (
             first.bindings["slack"].lifecycle.snapshot.state
             is SourceConnectionStateV1.AUTHORIZATION_READY
         )
 
         restarted = compose()
-        restarted.bridge.verify_authority("slack", installation_generation=3)
+        mounted = restarted.mounted_apps["slack"]
+
+        def verify():
+            return mounted.handle(
+                "POST",
+                "/verify",
+                {
+                    "origin": "https://fyralis.example",
+                    "content-type": "application/x-www-form-urlencoded",
+                },
+                b"csrf_token=csrf&generation=3",
+                csrf_token="csrf",
+            )
+
+        pending = verify()
+        assert pending.status == 409
+        assert b"do not authorize again" in pending.body
+        assert b'action="/sources/slack/setup/verify"' in pending.body
+        assert b'name="csrf_token" value="csrf"' in pending.body
+        assert b"/setup/oauth/start" not in pending.body
+        assert len(requests) == 1 and len(staged_credentials) == 1
+        with connection_factory() as connection:
+            assert connection.execute(
+                "SELECT credential_version, state "
+                "FROM connector_runtime.source_credential_versions "
+                "WHERE tenant_id = 'tenant-slack-postgres'"
+            ).fetchall() == [(1, "pending_projection")]
+        # Kubelet eventually projects the already-staged bytes; retry the exact form.
+        (tmp_path / "slack" / "credential").write_bytes(staged_credentials[0])
+        assert verify().status == 303
+        assert len(requests) == 3 and len(staged_credentials) == 1
+        assert sum(path == "/api/oauth.v2.access" for path, _ in requests) == 1
         assert (
             restarted.bindings["slack"].lifecycle.snapshot.state
             is SourceConnectionStateV1.AUTHORITY_VERIFIED

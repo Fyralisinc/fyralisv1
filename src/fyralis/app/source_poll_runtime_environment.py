@@ -11,6 +11,7 @@ import psycopg
 from pydantic import SecretStr, ValidationError
 
 from fyralis.app.commands import RuntimeRole
+from fyralis.app.database_access import bind_tenant_session
 from fyralis.app.github_installation_authority import (
     PostgresGitHubInstallationAuthorityStore,
     github_authority_digest_v1,
@@ -40,7 +41,10 @@ from fyralis.app.source_activation_supervisor import (
     SourceActivationSupervisorV1,
 )
 from fyralis.app.source_activation_telegram import TelegramActivationBindingProviderV1
-from fyralis.app.source_connection_lifecycle import SourceSecretReferenceV1
+from fyralis.app.source_connection_lifecycle import (
+    SourceConnectionStateV1,
+    SourceSecretReferenceV1,
+)
 from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
 from fyralis.app.source_credential_projection import (
     VersionedSourceCredentialResolverV1,
@@ -73,7 +77,10 @@ from fyralis.app.source_onboarding_miro_oauth import (
     miro_access_token_from_bundle,
     miro_token_bundle_expiration,
 )
-from fyralis.app.source_onboarding_runtime import load_source_onboarding_runtime_config_v1
+from fyralis.app.source_onboarding_runtime import (
+    jira_runtime_generation_v1,
+    load_source_onboarding_runtime_config_v1,
+)
 from fyralis.app.source_onboarding_telegram_runtime import (
     TelegramActiveTransportRuntimeV1,
     compose_telegram_active_transport_v1,
@@ -515,7 +522,13 @@ def compose_environment_source_poll_role_process(
         maximum=120,
     )
     def connect() -> psycopg.Connection[Any]:
-        return psycopg.connect(database_url, connect_timeout=connect_timeout)
+        connection = psycopg.connect(database_url, connect_timeout=connect_timeout)
+        try:
+            bind_tenant_session(connection, runtime_config.tenant_id)
+        except BaseException:
+            connection.close()
+            raise
+        return connection
 
     store = PostgresSourceConnectionStoreV1(connect, tenant_id=runtime_config.tenant_id)
     state = PostgresAcquisitionState(connect)
@@ -608,69 +621,110 @@ def compose_environment_source_poll_role_process(
             backfill_days = _positive_integer(
                 environment, "FYRALIS_JIRA_BACKFILL_DAYS", default=90, maximum=365
             )
-            target = KubernetesSecretTargetV1(
-                namespace=jira.secret_namespace,
-                secret_name=jira.secret_name,
-                secret_key=jira.secret_key,
-            )
-            versions = store.credential_version_store(
-                source_key="jira",
-                connector_installation_id=jira.connector_installation_id,
-                installation_generation=jira.installation_generation,
-            )
-            mounted = MountedKubernetesSourceCredentialResolverV1(
-                targets={"jira": target}, mount_roots={"jira": jira.secret_mount_root}
-            )
-            resolver = VersionedSourceCredentialResolverV1(mounted.resolve, versions)
-            custody = VersionedSourceCredentialStoreV1(
-                KubernetesSourceCredentialStoreV1(
-                    targets={"jira": target}, patch_secret=InClusterKubernetesSecretPatchV1()
-                ),
-                versions,
-                source_key="jira",
-                connector_installation_id=jira.connector_installation_id,
-                installation_generation=jira.installation_generation,
-                credential_expiration=jira_token_bundle_expiration,
-            )
-            oauth = JiraOAuthCoordinatorV1(
-                public_base_url=runtime_config.origin,
-                client_id=jira.oauth_client_id,
-                resolve_client_secret=lambda: client_secret,
-                states=store.oauth_state_store(
-                    source_key="jira",
-                    connector_installation_id=jira.connector_installation_id,
-                    installation_generation=jira.installation_generation,
-                ),
-            )
-            lifecycle = store.load(
-                connector_installation_id=jira.connector_installation_id,
-                installation_generation=jira.installation_generation,
-            )
-            if lifecycle is None or lifecycle.snapshot.secret_reference is None:
-                raise ValueError("Jira polling credential authority is unavailable")
-            manager = JiraOAuthCredentialManagerV1(
-                oauth=oauth,
-                versions=versions,
-                custody=custody,
-                resolve_bundle=resolver.resolve,
-                secret_reference=lifecycle.snapshot.secret_reference,
-                source_key="jira",
-                connector_installation_id=jira.connector_installation_id,
-                installation_generation=jira.installation_generation,
-            )
-            observed_at = clock.now()
-            active_path = jira.activation_directory / "jira-installation.json"
-            providers.append(
-                JiraActivationBindingProviderV1(
-                    state=state,
-                    load_enabled=lambda: _load_enabled_jira(
-                        active_path, approved_path=jira.disabled_configuration_path
+            jira_provider: JiraActivationBindingProviderV1 | None = None
+            jira_provider_generation: int | None = None
+
+            def current_jira_provider() -> JiraActivationBindingProviderV1 | None:
+                nonlocal jira_provider, jira_provider_generation
+                selected = jira_runtime_generation_v1(
+                    jira,
+                    store.latest_generation(
+                        connector_installation_id=jira.connector_installation_id,
+                        minimum_generation=jira.installation_generation,
                     ),
+                )
+                if jira_provider_generation == selected.installation_generation:
+                    return jira_provider
+                target = KubernetesSecretTargetV1(
+                    namespace=selected.secret_namespace,
+                    secret_name=selected.secret_name,
+                    secret_key=selected.secret_key,
+                )
+                versions = store.credential_version_store(
+                    source_key="jira",
+                    connector_installation_id=selected.connector_installation_id,
+                    installation_generation=selected.installation_generation,
+                )
+                mounted = MountedKubernetesSourceCredentialResolverV1(
+                    targets={"jira": target}, mount_roots={"jira": selected.secret_mount_root}
+                )
+                resolver = VersionedSourceCredentialResolverV1(mounted.resolve, versions)
+                custody = VersionedSourceCredentialStoreV1(
+                    KubernetesSourceCredentialStoreV1(
+                        targets={"jira": target}, patch_secret=InClusterKubernetesSecretPatchV1()
+                    ),
+                    versions,
+                    source_key="jira",
+                    connector_installation_id=selected.connector_installation_id,
+                    installation_generation=selected.installation_generation,
+                    credential_expiration=jira_token_bundle_expiration,
+                )
+                oauth = JiraOAuthCoordinatorV1(
+                    public_base_url=runtime_config.origin,
+                    client_id=selected.oauth_client_id,
+                    resolve_client_secret=lambda: client_secret,
+                    states=store.oauth_state_store(
+                        source_key="jira",
+                        connector_installation_id=selected.connector_installation_id,
+                        installation_generation=selected.installation_generation,
+                    ),
+                )
+                lifecycle = store.load(
+                    connector_installation_id=selected.connector_installation_id,
+                    installation_generation=selected.installation_generation,
+                )
+                if lifecycle is None or lifecycle.snapshot.secret_reference is None:
+                    return None
+                manager = JiraOAuthCredentialManagerV1(
+                    oauth=oauth,
+                    versions=versions,
+                    custody=custody,
+                    resolve_bundle=resolver.resolve,
+                    secret_reference=lifecycle.snapshot.secret_reference,
+                    source_key="jira",
+                    connector_installation_id=selected.connector_installation_id,
+                    installation_generation=selected.installation_generation,
+                )
+
+                def current_credential(*, force_refresh: bool = False) -> SourceRuntimeCredentialV1:
+                    latest = store.latest_generation(
+                        connector_installation_id=selected.connector_installation_id,
+                        minimum_generation=jira.installation_generation,
+                    )
+                    current = store.load(
+                        connector_installation_id=selected.connector_installation_id,
+                        installation_generation=selected.installation_generation,
+                    )
+                    if (
+                        latest != selected.installation_generation
+                        or current is None
+                        or current.snapshot.state
+                        not in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}
+                    ):
+                        raise PermissionError("Jira credential generation is not currently active")
+                    return manager.credential(force_refresh=force_refresh)
+                observed_at = clock.now()
+                active_path = selected.activation_directory / "jira-installation.json"
+
+                def load_enabled() -> JiraCloudTrialInstallationConfigV1 | None:
+                    if store.latest_generation(
+                        connector_installation_id=jira.connector_installation_id,
+                        minimum_generation=jira.installation_generation,
+                    ) != selected.installation_generation:
+                        return None
+                    return _load_enabled_jira(
+                        active_path, approved_path=selected.disabled_configuration_path
+                    )
+
+                jira_provider = JiraActivationBindingProviderV1(
+                    state=state,
+                    load_enabled=load_enabled,
                     load_lifecycle=lambda artifact: store.load(
                         connector_installation_id=artifact.connector_installation_id,
                         installation_generation=artifact.installation_generation,
                     ),
-                    resolve_credential=manager.credential,
+                    resolve_credential=current_credential,
+                    refresh_credential=lambda: current_credential(force_refresh=True),
                     record_authority=lambda authority, observed: (
                         PostgresJiraInstallationAuthorityStore(connect).record(
                             authority, recorded_at=observed
@@ -686,7 +740,18 @@ def compose_environment_source_poll_role_process(
                     owner_id=owner_id,
                     now=clock.now,
                 )
-            )
+                jira_provider_generation = selected.installation_generation
+                return jira_provider
+
+            # Validate an existing grant at startup while allowing a newly allocated
+            # successor to wait for its explicit credential submission and review.
+            current_jira_provider()
+
+            def jira_bindings() -> Sequence[SourceAcquisitionBindingV1]:
+                provider = current_jira_provider()
+                return () if provider is None else provider()
+
+            providers.append(jira_bindings)
         if github is not None:
             github_provider: GitHubActivationBindingProviderV1 | None = None
             github_provider_generation: int | None = None
@@ -775,13 +840,23 @@ def compose_environment_source_poll_role_process(
         if slack_notion is not None:
             slack_path = slack_notion.activation_directory / "slack-installation.json"
             slack_provider: SlackActivationBindingProviderV1 | None = None
+            slack_provider_key: tuple[str, int] | None = None
 
             def slack_bindings() -> Sequence[SourceAcquisitionBindingV1]:
-                nonlocal slack_provider
+                nonlocal slack_provider, slack_provider_key
                 artifact = _load_enabled_slack(slack_path)
                 if artifact is None:
                     return ()
-                if slack_provider is None:
+                key = (artifact.connector_installation_id, artifact.installation_generation)
+                if (
+                    store.latest_generation(
+                        connector_installation_id=artifact.connector_installation_id,
+                        minimum_generation=slack_notion.installation_generation,
+                    )
+                    != artifact.installation_generation
+                ):
+                    return ()
+                if slack_provider is None or slack_provider_key != key:
                     target = slack_notion.slack_token.target()
                     versions = store.credential_version_store(
                         source_key="slack",
@@ -792,9 +867,7 @@ def compose_environment_source_poll_role_process(
                         targets={"slack": target},
                         mount_roots={"slack": slack_notion.slack_token.secret_mount_root},
                     )
-                    resolver = VersionedSourceCredentialResolverV1(
-                        mounted.resolve, versions
-                    )
+                    resolver = VersionedSourceCredentialResolverV1(mounted.resolve, versions)
                     custody = VersionedSourceCredentialStoreV1(
                         KubernetesSourceCredentialStoreV1(
                             targets={"slack": target},
@@ -826,10 +899,7 @@ def compose_environment_source_poll_role_process(
                             f"{target.secret_name}/{target.secret_key}"
                         )
                     )
-                    if (
-                        lifecycle is None
-                        or lifecycle.snapshot.secret_reference != secret_reference
-                    ):
+                    if lifecycle is None or lifecycle.snapshot.secret_reference != secret_reference:
                         raise ValueError("Slack polling credential authority is unavailable")
                     manager = SourceOAuthCredentialManagerV1(
                         provider_name="Slack",
@@ -845,18 +915,66 @@ def compose_environment_source_poll_role_process(
                         installation_generation=artifact.installation_generation,
                         clock=clock,
                     )
+
+                    def load_enabled() -> SlackInstallationConfigV1 | None:
+                        if (
+                            store.latest_generation(
+                                connector_installation_id=artifact.connector_installation_id,
+                                minimum_generation=slack_notion.installation_generation,
+                            )
+                            != artifact.installation_generation
+                        ):
+                            return None
+                        enabled = _load_enabled_slack(slack_path)
+                        approved = _load_enabled_slack(
+                            slack_notion.disabled_configuration_directory
+                            / "slack-installation.json"
+                        )
+                        if (
+                            enabled != artifact
+                            or not artifact.enabled
+                            or approved is None
+                            or approved.enabled
+                            or approved.model_copy(update={"enabled": True}) != artifact
+                        ):
+                            raise PermissionError(
+                                "Slack polling artifact differs from approved authority"
+                            )
+                        return enabled
+
+                    def current_credential(
+                        *, force_refresh: bool = False
+                    ) -> SourceRuntimeCredentialV1:
+                        current = store.load(
+                            connector_installation_id=artifact.connector_installation_id,
+                            installation_generation=artifact.installation_generation,
+                        )
+                        if (
+                            load_enabled() is None
+                            or current is None
+                            or current.snapshot.state
+                            not in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}
+                            or current.snapshot.authority_reference
+                            != artifact.expected_workspace_id
+                            or frozenset(current.snapshot.selected_scope_ids)
+                            != artifact.allowed_channel_ids
+                            or current.snapshot.secret_reference != secret_reference
+                        ):
+                            raise PermissionError(
+                                "Slack credential generation is not currently active"
+                            )
+                        return manager.credential(force_refresh=force_refresh)
+
                     slack_provider = SlackActivationBindingProviderV1(
                         state=state,
                         authorities=PostgresSlackInstallationAuthorityStore(connect),
-                        load_enabled=lambda: _load_enabled_slack(slack_path),
+                        load_enabled=load_enabled,
                         load_lifecycle=lambda value: store.load(
                             connector_installation_id=value.connector_installation_id,
                             installation_generation=value.installation_generation,
                         ),
-                        resolve_credential=manager.credential,
-                        refresh_credential=lambda: manager.credential(
-                            force_refresh=True
-                        ),
+                        resolve_credential=current_credential,
+                        refresh_credential=lambda: current_credential(force_refresh=True),
                         credential_reference=(
                             f"secret://kubernetes/{target.namespace}/"
                             f"{target.secret_name}/{target.secret_key}"
@@ -866,6 +984,7 @@ def compose_environment_source_poll_role_process(
                         owner_id=owner_id,
                         now=clock.now,
                     )
+                    slack_provider_key = key
                 return slack_provider()
 
             providers.append(slack_bindings)

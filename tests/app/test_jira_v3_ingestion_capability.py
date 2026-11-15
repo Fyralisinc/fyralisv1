@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -29,7 +30,7 @@ from fyralis.connectors.runtime import (
     deserialize_raw_capture_message,
     ingestion_topic_v1,
 )
-from fyralis.evidence import EvidenceLedger, SourceDescriptor
+from fyralis.evidence import EvidenceKind, EvidenceLedger, SourceDescriptor
 from fyralis.foundation import AccessLabel, FrozenClock, SourceInstanceId, TenantId
 from fyralis.ingestion import (
     IngestionCoordinator,
@@ -73,7 +74,7 @@ class _EvidenceConsumer:
         self.commits.append(receipt)
 
 
-def _authority() -> TrustedJiraAuthorityV1:
+def _authority(*, generation: int = 3) -> TrustedJiraAuthorityV1:
     tenant = TenantId("tenant-jira-v3")
     return TrustedJiraAuthorityV1(
         installation=TrustedSourceAuthorityV1(
@@ -81,7 +82,7 @@ def _authority() -> TrustedJiraAuthorityV1:
             tenant_id=tenant,
             source_instance_id=SourceInstanceId("jira:synthetic-v3"),
             connector_installation_id="jira-v3-installation",
-            installation_generation=3,
+            installation_generation=generation,
             source_type="jira",
         ),
         allowed_project_ids=frozenset({"10001"}),
@@ -111,9 +112,16 @@ def _descriptor() -> SourceDescriptor:
     )
 
 
-def seed_jira_v3_capability(connection_factory) -> None:
+def seed_jira_v3_capability(
+    connection_factory,
+    *,
+    raw_fixture: bytes = FIXTURE,
+    resource_kind: str = "jira_project_issues",
+    resource_id: str = "project/10001",
+    installation_generation: int = 3,
+) -> None:
     """Persist and replay the fixture through the complete V3 canonical pipeline."""
-    authority = _authority()
+    authority = _authority(generation=installation_generation)
     trusted = authority.installation
     PostgresAcquisitionState(connection_factory).register_installation(
         AcquisitionInstallationV1(
@@ -158,18 +166,18 @@ def seed_jira_v3_capability(connection_factory) -> None:
         capture_id="0123456789abcdef0123456789abcdef",
         captured_at=CAPTURED_AT,
         ingress_kind="jira_poll",
-        resource_kind="jira_project_issues",
-        resource_id="project/10001",
+        resource_kind=resource_kind,
+        resource_id=resource_id,
         stream_name=ingestion_topic_v1("raw", "jira"),
     )
     receipt = capture_raw_page_v3(
         command,
         SimpleNamespace(
-            installation_generation=3,
-            resource_kind="jira_project_issues",
-            resource_id="project/10001",
-            raw_response=FIXTURE,
-            raw_digest=hashlib.sha256(FIXTURE).hexdigest(),
+            installation_generation=trusted.installation_generation,
+            resource_kind=resource_kind,
+            resource_id=resource_id,
+            raw_response=raw_fixture,
+            raw_digest=hashlib.sha256(raw_fixture).hexdigest(),
         ),
         objects=objects,
         broker=raw_broker,
@@ -197,12 +205,15 @@ def seed_jira_v3_capability(connection_factory) -> None:
     envelope = deserialize_normalized_envelope(normalized_broker.messages[0].payload)
     assert envelope.normalized_at == CAPTURED_AT
     assert envelope.raw_lineage.raw_object_key.startswith("raw/v3/")
+    if resource_kind == "jira_issue_comments":
+        assert envelope.root.payload.kind is EvidenceKind.MESSAGE
+        assert envelope.root.payload.source_item_key == "comment:30001"
     assert deserialize_raw_capture_message(delivery.message).captured_at == CAPTURED_AT
 
     normalized_delivery = RawDeliveryV1(
         stream_name=normalized_broker.messages[0].stream_name,
         partition=0,
-        offset=11,
+        offset=11 + installation_generation - 3,
         message=normalized_broker.messages[0].payload,
     )
     evidence_consumer = _EvidenceConsumer(normalized_delivery)
@@ -277,3 +288,56 @@ def seed_jira_v3_capability(connection_factory) -> None:
 
 def test_jira_v3_capability_uses_captured_time_and_durable_authority(connection_factory) -> None:
     seed_jira_v3_capability(connection_factory)
+
+
+def test_jira_v3_comment_reaches_canonical_owner_and_replays_without_duplicate_heads(
+    connection_factory,
+) -> None:
+    page = json.loads(
+        (ROOT / "tests/connectors/fixtures/jira/trial_v2/comments_20001_page_1.json").read_bytes()
+    )
+    page["comments"] = [page["comments"][0]]
+    page["total"] = 1
+    page["comments"][0].pop("author")
+    page["comments"][0].pop("visibility")
+    page["comments"][0].update(
+        {"self": "https://synthetic.atlassian.net/comment/30001", "jsdPublic": False}
+    )
+    seed_jira_v3_capability(
+        connection_factory,
+        raw_fixture=json.dumps(page).encode(),
+        resource_kind="jira_issue_comments",
+        resource_id="project/10001/issue/20001",
+    )
+    with connection_factory() as connection:
+        stored = connection.execute(
+            "SELECT evidence_kind,source_item_key,source_locator,"
+            "access_compartments,author_locator "
+            "FROM evidence.items"
+        ).fetchall()
+        assert stored == [
+            (
+                "message",
+                "comment:30001",
+                "jira:issue:20001:comment:30001",
+                ["jira.project:10001"],
+                None,
+            )
+        ]
+
+
+def test_jira_v3_inline_code_issue_reaches_canonical_and_replays(connection_factory):
+    page = json.loads(FIXTURE)
+    page["issues"][0]["fields"]["description"] = {
+        "type": "doc", "version": 1, "content": [{
+            "type": "paragraph", "content": [{
+                "type": "text", "text": "SYNTHETIC-INLINE-CODE-MARKER",
+                "marks": [{"type": "code"}],
+            }],
+        }],
+    }
+    seed_jira_v3_capability(connection_factory, raw_fixture=json.dumps(page).encode())
+    with connection_factory() as connection:
+        rows = connection.execute("SELECT content FROM evidence.items").fetchall()
+        assert len(rows) == 1
+        assert "SYNTHETIC-INLINE-CODE-MARKER" in rows[0][0]

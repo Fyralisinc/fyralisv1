@@ -1,5 +1,33 @@
 # Implementation journey
 
+## 2026-11-15 — Connected Jira successor and Slack rotating authorization under managed roles
+
+Current position: all-source Phase 4 remains open. The real administrator completed Jira successor
+2 and Slack rotating-user generation 4 scope/canary/approval/activation. Exact nonowner policies
+and native tenant-bound composition now run under five local Kubernetes Deployments. Jira refresh,
+actual Secret projection and Administer Jira verification pass; predecessor generation 1 remains
+disconnected with its 386 raw receipts/checkpoints preserved. A fresh nine-work-item Jira canary
+replaces inventory-only approval. Slack's empty canary is configuration-only proof; actual initial
+and post-activation new-message markers independently traverse verified S3 custody, normalization,
+canonical persistence and current-authorized READY reads. Four-role replacement preserves all 13
+initial checkpoints, completed backfills and the old raw receipts. Think/route release remain off.
+
+Live Jira description qualification found a real parsing failure after successful provider custody:
+standard ADF inline-code formatting rejected the two user revisions while comments reached READY.
+The smallest shared issue/comment/legacy renderer correction and native raw-to-canonical/replay
+proof pass; two preserved rejected pages recovered through audited bounded redrive and both
+description markers reach current READY. Slack native webhook composition now binds the
+source-runtime tenant and rejects foreign artifacts before custody. Signed synthetic
+nonowner correction/duplicate/pause proof is separate from public provider delivery. Slack polling
+successors now rebuild credential managers and fence both initial and forced old-generation reads.
+
+See [connected report](../reports/jira-slack-connected-qualification-20261115.md),
+[v8 matrix](../reports/artifacts/design-partner-source-readiness-20261115-prethink-v8.json) and
+[local runbook](../../deploy/local/collaboration/README.md). Public Slack edits/deletes need Events
+API delivery; owned ingress remains human-deferred. Employee ACL/cloud security/SSO, representative
+load/restore, remaining source flows and GitHub memory-bounded indexing still prevent all-source
+readiness. No readiness merge, model calls, policy-budget increases or SQL lifecycle resets.
+
 ## 2026-11-15 — Reuse GitHub backbone for Jira/Slack; full GitHub capture sealed
 
 Current position: all-source Phase 4 remains open. The user selected Jira/Slack next and explicitly

@@ -312,3 +312,65 @@ def test_managed_source_projector_uses_exact_nonowner_role_and_typed_authority_r
                 f"SELECT count(*) FROM {table} WHERE source_instance_id=%s",
                 (installation.source_instance_id,),
             ).fetchone() == (0,)
+
+
+def test_jira_native_successor_canonical_witness_promotes_head_and_reaches_ready(
+    connection_factory,
+):
+    jira_pipeline.seed_jira_v3_capability(connection_factory)
+    authority = jira_pipeline._authority()
+    native = authority.installation
+    lifecycle = _healthy_lifecycle(
+        connection_factory,
+        tenant=native.tenant_id,
+        connector=native.connector_installation_id,
+        scope="10001",
+    )
+
+    def worker():
+        return ManagedSourcePreThinkWorker(
+            connection_factory,
+            tenant_id=native.tenant_id,
+            source_instance_id=native.source_instance_id,
+            connector_installation_id=native.connector_installation_id,
+            source_type="jira",
+            clock=FrozenClock(jira_pipeline.CAPTURED_AT),
+        )
+
+    assert worker().process_one()["ready"] == 1
+    lifecycle.disconnect(installation_generation=3)
+    store = PostgresSourceConnectionStoreV1(connection_factory, tenant_id=native.tenant_id)
+    successor = store.start_successor(
+        connector_installation_id=native.connector_installation_id,
+        predecessor_generation=3,
+    )
+    successor.record_authorization_ready(
+        installation_generation=4,
+        secret_reference=SourceSecretReferenceV1(secret_id="secret://synthetic/jira-successor"),
+    )
+    successor.record_authority_verified(
+        installation_generation=4, authority_reference="same-approved-account"
+    )
+    successor.record_scope_selected(installation_generation=4, scope_ids=("10001",))
+    successor.record_bounded_canary_passed(installation_generation=4, item_count=1)
+    successor.record_ready(installation_generation=4)
+    successor.activate(installation_generation=4)
+    # The real V3 normalizer/coordinator observer must acknowledge a fresh successor delivery,
+    # preserving the original Evidence/work identity while attesting the new verified generation.
+    jira_pipeline.seed_jira_v3_capability(connection_factory, installation_generation=4)
+    assert worker().process_one()["ready"] == 1
+    assert worker().process_one()["ready"] == 1
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT installation_generation FROM ingestion.installation_authorization_heads"
+        ).fetchone() == (4,)
+        assert connection.execute("SELECT count(*) FROM evidence.items").fetchone() == (1,)
+        assert connection.execute(
+            "SELECT installation_generation,current_state FROM ingestion.grounding_readiness_work"
+        ).fetchall() == [(3, "READY_FOR_THINK")]
+        witness = connection.execute(
+            "SELECT count(*) FROM ingestion.normalized_delivery_receipts "
+            "WHERE validated_authority->>'installation_generation'='4' "
+            "AND outcome='EVIDENCE_STORED_PENDING_GROUNDING'"
+        ).fetchone()[0]
+        assert witness == 1

@@ -1,5 +1,26 @@
 # Engineering learnings
 
+## 2026-11-15 — Qualify the actual factory, response shape and sealed user revision
+
+A passing exact-role privilege inspection does not prove an unbound native connection can see its
+RLS lifecycle. Exercise the real composition factory as nonowner, including initial reads, forced
+refresh and signed webhook paths. A foreign artifact can borrow a same-named own-tenant connector
+snapshot unless configuration tenant identity is checked before custody; RLS alone does not validate
+that in-memory artifact. Verify explicit correction through the same native boundary, not only denial.
+
+Provider initial authorization and refresh response shapes can differ. Slack rotates user tokens in
+top-level user responses even though initial OAuth places them under authed_user. Prove two
+successive rotations and durable staging-before-Secret-write; a one-exchange test can hide reuse of
+the old single-use refresh token. Projection delay is a resumable mount state, not new consent.
+
+A fresh Jira user revision exposed a formatting mark missing from fixtures even after hundreds of
+old sealed pages parsed. Follow marker booleans through original raw/wire SHA, registered parser,
+canonical witness and current-authorized read. Standard ADF code formatting must preserve literal
+text for issues, comments and retained legacy consumers while unknown/malformed input remains
+rejected. Preserve failed original pages and prove audited bounded recovery. Work counts or comment
+success alone do not prove description delivery. Slack history ranges use message creation time;
+new-message polling cannot establish edit/delete coverage for older messages.
+
 ## 2026-11-15 — Reuse shared proof, but exercise actual source and role boundaries
 
 Shared transport/replay tests need not be repeated for every provider. A smaller native source gate

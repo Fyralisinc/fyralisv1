@@ -190,6 +190,16 @@ class SourceOnboardingAdminHttpApp:
                 return self._redirect("/sources")
             return self._html(200, self._login_page())
         if session is None:
+            if method == "GET":
+                return self._html(
+                    401,
+                    self._page(
+                        "Sign in to source setup",
+                        "<h1>Operator authentication required</h1>"
+                        '<p><a href="/">Sign in to Fyralis source setup</a> with the '
+                        "operator bootstrap token supplied by your deployment administrator.</p>",
+                    ),
+                )
             return self._response(401, b"operator authentication required\n")
 
         if parsed.path == "/sources":

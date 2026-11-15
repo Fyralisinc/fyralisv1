@@ -61,6 +61,7 @@ class JiraActivationBindingProviderV1:
         load_lifecycle: LoadJiraLifecycleV1,
         resolve_credential: ResolveJiraCredentialV1,
         record_authority: RecordJiraAuthorityV1,
+        refresh_credential: ResolveJiraCredentialV1 | None = None,
         credential_reference: JiraSecretReferenceV1,
         objects: JiraRawCustody,
         broker: RawBroker,
@@ -85,6 +86,7 @@ class JiraActivationBindingProviderV1:
         self._load_enabled = load_enabled
         self._load_lifecycle = load_lifecycle
         self._resolve_credential = resolve_credential
+        self._refresh_credential = refresh_credential or resolve_credential
         self._record_authority = record_authority
         self._credential_reference = credential_reference
         self._objects = objects
@@ -199,8 +201,13 @@ class JiraActivationBindingProviderV1:
             client=JiraResourceClientV1(
                 configuration,
                 JiraRuntimeCredentialV1(secret=initial.secret),
-                credential_refresh=self._resolve_credential,
+                credential_refresh=self._refresh_credential,
                 current_configuration=current_configuration,
+                live_updated_since={
+                    resource.resource_id.removeprefix("project/"): resource.range_end
+                    for resource in backfills
+                    if resource.range_end is not None
+                },
             ),
             objects=self._objects,
             broker=self._broker,

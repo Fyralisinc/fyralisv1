@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import tempfile
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import TypeVar
@@ -9,16 +10,17 @@ from typing import TypeVar
 from pydantic import SecretStr, ValidationError
 
 from fyralis.app.source_onboarding import TrialOnboardingError, write_private_contract
+from fyralis.app.source_onboarding_slack_canary import capture_slack_onboarding_canary_v1
 from fyralis.app.trial_onboarding_oauth import TrialOAuthProvider
 from fyralis.connectors import (
     NotionAcquisitionError,
     NotionClientV1,
     NotionInstallationConfigV1,
     SlackAcquisitionError,
-    SlackClientV1,
     SlackInstallationConfigV1,
     SourceRuntimeCredentialV1,
 )
+from fyralis.connectors.runtime import TrialCustodyError
 from fyralis.foundation import Contract
 
 ResolveOnboardingSecret = Callable[[str], SecretStr]
@@ -61,11 +63,24 @@ class SlackNotionNativeOnboardingOperationsV1:
         try:
             if provider == "slack":
                 slack_configuration = self._read(configuration_path, SlackInstallationConfigV1)
-                return SlackClientV1(
-                    slack_configuration,
-                    self._credential(slack_configuration.credential_reference.variable_name),
+                root = Path(
+                    tempfile.mkdtemp(
+                        prefix=f"slack-canary-g{slack_configuration.installation_generation}-",
+                        dir=configuration_path.parent,
+                    )
+                )
+                return capture_slack_onboarding_canary_v1(
+                    configuration=slack_configuration,
+                    credential=self._credential(
+                        slack_configuration.credential_reference.variable_name
+                    ),
+                    root=root,
+                    current_configuration=lambda: self._read(
+                        configuration_path, SlackInstallationConfigV1
+                    ),
+                    item_limit=item_limit,
                     credential_refresh=self._credential_refresh.get("slack"),
-                ).probe_disabled_selection(item_limit=item_limit)
+                )
             if provider == "notion":
                 notion_configuration = self._read(configuration_path, NotionInstallationConfigV1)
                 return NotionClientV1(
@@ -77,6 +92,7 @@ class SlackNotionNativeOnboardingOperationsV1:
             NotionAcquisitionError,
             OSError,
             SlackAcquisitionError,
+            TrialCustodyError,
             ValidationError,
             ValueError,
         ) as error:

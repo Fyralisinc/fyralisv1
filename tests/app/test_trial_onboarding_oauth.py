@@ -431,3 +431,103 @@ def test_oauth_client_ids_reject_credential_delimiters() -> None:
     payload["notion_client_id"] = "client:injected-secret"
     with pytest.raises(ValidationError):
         TrialOAuthSettingsV1.model_validate(payload)
+
+
+def test_slack_top_level_user_refresh_persists_successor_pair_for_next_rotation(tmp_path):
+    responses = iter([
+        {"ok": True, "token_type": "user", "access_token": "user-access-1",
+         "refresh_token": "user-refresh-1", "expires_in": 43200},
+        {"ok": True, "token_type": "user", "access_token": "user-access-2",
+         "refresh_token": "user-refresh-2", "expires_in": 43200},
+    ])
+    requests = []
+
+    class Opener:
+        def open(self, request, *, timeout):
+            requests.append(parse_qs(request.data.decode()))
+            return BytesIO(json.dumps(next(responses)).encode())
+
+    coordinator = TrialOAuthCoordinator(
+        settings("https://slack.com"),
+        TrialOAuthStateStore(),
+        secret_store(tmp_path / "vault.gpg"),
+        resolve_client_secret=lambda _: "synthetic-client-secret",
+    )
+    coordinator._opener = Opener()
+    prior = SecretStr(
+        json.dumps(
+            {
+                "schema_version": "slack-oauth-user-token-bundle-v1",
+                "refresh_token": "user-refresh-0",
+            }
+        )
+    )
+    first = coordinator.refresh(prior)
+    second = coordinator.refresh(first)
+    assert slack_access_token_from_bundle(first).get_secret_value() == "user-access-1"
+    assert slack_access_token_from_bundle(second).get_secret_value() == "user-access-2"
+    assert json.loads(second.get_secret_value())["refresh_token"] == "user-refresh-2"
+    assert [request["refresh_token"] for request in requests] == [
+        ["user-refresh-0"],
+        ["user-refresh-1"],
+    ]
+    assert all(request["grant_type"] == ["refresh_token"] for request in requests)
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        {"ok": True, "token_type": "bot"},
+        {"ok": True, "token_type": "app_level"},
+        {"ok": True},
+        {"ok": True, "token_type": "user", "authed_user": {}},
+        {"ok": True, "token_type": "bot", "authed_user": {"token_type": "user"}},
+        {"ok": True, "authed_user": {"token_type": "bot"}},
+        {"ok": True, "token_type": "user", "expires_in": False},
+        {"ok": True, "token_type": "user", "expires_in": 0},
+        {"ok": True, "token_type": "user", "refresh_token": ""},
+        {"ok": False, "error": "private-provider-error"},
+    ],
+)
+def test_slack_refresh_rejects_nonuser_malformed_or_ambiguous_pair_without_leaking(
+    tmp_path, response
+):
+    value = {
+        "access_token": "private-access-token",
+        "refresh_token": "private-refresh-token",
+        "expires_in": 43200,
+        "private_body": "private-response-body",
+        **response,
+    }
+    if "authed_user" in value:
+        value["authed_user"] = {
+            "access_token": "private-nested-access",
+            "refresh_token": "private-nested-refresh",
+            "expires_in": 43200,
+            **value["authed_user"],
+        }
+
+    class Opener:
+        def open(self, request, *, timeout):
+            return BytesIO(json.dumps(value).encode())
+
+    coordinator = TrialOAuthCoordinator(
+        settings("https://slack.com"),
+        TrialOAuthStateStore(),
+        secret_store(tmp_path / "vault.gpg"),
+        resolve_client_secret=lambda _: "synthetic-client-secret",
+    )
+    coordinator._opener = Opener()
+    with pytest.raises(TrialOAuthError) as caught:
+        coordinator.refresh(
+            SecretStr(
+                json.dumps(
+                    {
+                        "schema_version": "slack-oauth-user-token-bundle-v1",
+                        "refresh_token": "prior-refresh",
+                    }
+                )
+            )
+        )
+    assert "private" not in str(caught.value)
+    assert "prior-refresh" not in str(caught.value)

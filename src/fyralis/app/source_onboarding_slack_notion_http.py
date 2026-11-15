@@ -15,6 +15,7 @@ from fyralis.app.source_onboarding_admin_http import SourceOnboardingAdminHttpRe
 from fyralis.app.source_onboarding_credential_custody import SourceCredentialProjectionPendingError
 from fyralis.app.source_onboarding_slack_notion import SlackNotionSourceOnboardingBridgeV1
 from fyralis.app.trial_onboarding_oauth import (
+    SlackOAuthAuthorizationError,
     TrialOAuthError,
     TrialOAuthProvider,
     slack_trial_manifest_v1,
@@ -35,6 +36,7 @@ class SlackNotionSourceOnboardingHttpApp:
         provider: TrialOAuthProvider,
         installation_generation: int,
         origin: str | None = None,
+        slack_signing_secret_location: str | None = None,
     ) -> None:
         if provider not in {"slack", "notion"}:
             raise ValueError("source OAuth provider is unsupported")
@@ -44,6 +46,7 @@ class SlackNotionSourceOnboardingHttpApp:
         self._provider = provider
         self._generation = installation_generation
         self._origin = origin.rstrip("/") if origin is not None else None
+        self._slack_signing_secret_location = slack_signing_secret_location
 
     @staticmethod
     def allows_unauthenticated(method: str, path: str) -> bool:
@@ -141,16 +144,51 @@ class SlackNotionSourceOnboardingHttpApp:
                 code=self._one(values, "code"),
             )
         except SourceCredentialProjectionPendingError:
-            return self._text(409, "credential projection pending; return to setup and retry\n")
+            return self._html(
+                409,
+                self._document(
+                    "<h1>Credential projection pending</h1>"
+                    "<p>The deployment has not mounted the saved credential yet. Wait briefly, "
+                    "then return to setup and retry verification. Keep the existing authorization; "
+                    "do not authorize again or reload this callback.</p>"
+                    f'<p><a class="button" href="/sources/{self._provider}/setup">'
+                    "Return to setup</a></p>"
+                ),
+            )
+        except SlackOAuthAuthorizationError as error:
+            return self._callback_failure(error)
         except (TrialOAuthError, TrialOnboardingError, UnicodeDecodeError, ValueError):
-            if self._provider == "slack":
-                return self._text(
-                    400,
-                    "Slack authorization failed safely. Check the app manifest user scopes, "
-                    "including files:read, and start a new authorization from setup.\n",
-                )
-            return self._text(400, "source callback failed safely\n")
+            return self._callback_failure()
+        except Exception:
+            # Provider/custody extensions must not render exception text or response bodies.
+            if self._provider != "slack":
+                raise
+            return self._callback_failure()
         return self._redirect(f"/sources/{self._provider}/setup")
+
+    def _callback_failure(
+        self, error: SlackOAuthAuthorizationError | None = None
+    ) -> SourceOnboardingAdminHttpResponse:
+        if self._provider != "slack":
+            return self._text(400, "source callback failed safely\n")
+        safe = error or SlackOAuthAuthorizationError("exchange_failed")
+        callback = (
+            f"<p>Exact callback: <code>{html.escape(self._origin)}/oauth/slack/callback</code>.</p>"
+            if safe.code == "redirect_mismatch" and self._origin is not None
+            else ""
+        )
+        return self._html(
+            400,
+            self._document(
+                "<h1>Slack authorization needs correction</h1>"
+                f"<p>Failure code: <code>{html.escape(safe.code)}</code>.</p>"
+                f"<p>{html.escape(safe.safe_message)}</p>{callback}"
+                "<p>Return to setup and start a new authorization with Connect Slack. "
+                "This callback cannot be reused; a new authorization creates "
+                "fresh one-use state.</p>"
+                '<p><a class="button" href="/sources/slack/setup">Return to Slack setup</a></p>'
+            ),
+        )
 
     def _action(
         self,
@@ -193,11 +231,33 @@ class SlackNotionSourceOnboardingHttpApp:
                 raise ValueError("Notion connection removal is not confirmed")
             self._apply(path, form)
         except SourceCredentialProjectionPendingError:
-            return self._text(409, "credential projection pending; retry verification\n")
+            return self._html(
+                409,
+                self._page(
+                    csrf_token,
+                    failure=(
+                        "Credential projection is pending. The deployment has not mounted "
+                        "the saved credential yet. Wait briefly, then retry verification below. "
+                        "Your existing "
+                        "authorization is retained; do not authorize again."
+                    ),
+                ),
+            )
         except (TrialOAuthError, TrialOnboardingError, UnicodeDecodeError, ValueError):
+            failure = "Resource selection failed safely."
+            if self._provider == "slack" and path in {"/canary", "/activate"}:
+                failure = (
+                    "Slack review failed safely. Check the configured distinct Signing Secret "
+                    "and credential projection, then retry. If the Signing Secret is missing, "
+                    "copy it from Basic Information → App Credentials into this deployment's "
+                    "configured secret reference and restart the onboarding deployment. "
+                    "Do not use the OAuth client secret as the Signing Secret."
+                )
+                if self._slack_signing_secret_location is not None:
+                    failure += f" Protected target: {self._slack_signing_secret_location}."
             return self._html(
                 400,
-                self._page(csrf_token, failure="Resource selection failed safely."),
+                self._page(csrf_token, failure=failure),
             )
         return self._redirect(f"/sources/{self._provider}/setup")
 
@@ -281,21 +341,56 @@ class SlackNotionSourceOnboardingHttpApp:
                 else f"/oauth/{self._provider}/callback"
             )
             if self._provider == "slack":
+                local_origin = urlsplit(self._origin or "").hostname in {
+                    "localhost",
+                    "127.0.0.1",
+                    "::1",
+                }
+                event_setup = (
+                    "<li>This local deployment supports browser OAuth and selected-conversation "
+                    "polling. Slack cannot deliver Events API requests to this computer's "
+                    "loopback address. Leave event URL verification pending until a reachable "
+                    "public HTTPS endpoint is configured; the generated manifest's event URL "
+                    "is not a verified live webhook.</li>"
+                    if local_origin
+                    else (
+                        f"<li>In <b>Event Subscriptions</b>, verify the generated request URL "
+                        f"<code>{html.escape(self._origin or '')}/webhooks/slack</code>.</li>"
+                    )
+                )
                 provider_setup = (
                     '<ol><li><a href="https://api.slack.com/apps?new_app=1" target="_blank" '
                     'rel="noopener noreferrer">Create the customer-owned Slack app</a> from '
-                    "a manifest.</li>"
+                    "a manifest, or update your existing customer-owned internal app after "
+                    "confirming its ownership and installation workspace.</li>"
                     '<li><a href="/sources/slack/setup/app-manifest">Download the generated '
                     "Fyralis manifest</a> and paste it into Slack. It enables rotating user tokens "
                     "and only the displayed read scopes.</li>"
                     f"<li>Confirm the redirect URL is <code>{html.escape(callback)}</code>, then "
-                    "copy the client ID, client secret, and the distinct Signing Secret from "
-                    "<b>Basic Information → App Credentials</b> into this deployment's configured "
-                    "secret references.</li>"
-                    f"<li>In <b>Event Subscriptions</b>, verify the generated request URL "
-                    f"<code>{html.escape(self._origin or '')}/webhooks/slack</code>. The manifest "
-                    "subscribes only to <code>message.channels</code>; restricted conversations "
-                    "continue through the selected member-authorized poll path.</li></ol>"
+                    "use that exact hostname and port throughout setup. "
+                    "Copy the client ID, client secret, and the distinct Signing Secret from "
+                    '<a href="https://api.slack.com/apps" target="_blank" '
+                    'rel="noopener noreferrer">Basic Information → App Credentials</a> '
+                    "into this deployment's configured "
+                    "secret references and restart the onboarding deployment after updating "
+                    "them. Setup can open before the Signing Secret is supplied; the bounded "
+                    "canary and activation require it.</li>"
+                    + (
+                        "<li>Protected Signing Secret target: "
+                        f"<code>{html.escape(self._slack_signing_secret_location)}</code>. "
+                        "An operator must update the deployment secret store and roll out the "
+                        "deployment; this page does not collect app secrets.</li>"
+                        if self._slack_signing_secret_location is not None
+                        else ""
+                    )
+                    + f"{event_setup}</ol>"
+                    "<p>The manifest subscribes only to <code>message.channels</code>; restricted "
+                    "conversations continue through the selected member-authorized poll path.</p>"
+                    "<p>If this app already has an older grant, add <code>files:read</code> to "
+                    "its user scopes and authorize again using Connect Slack above. Existing "
+                    "tokens do not gain the new scope automatically. Review the discovered "
+                    "conversations and explicitly assign access compartments for private "
+                    "channels and direct messages before the bounded canary and approval.</p>"
                     '<p><a href="https://api.slack.com/authentication/rotation" target="_blank" '
                     'rel="noopener noreferrer">Open Slack token rotation documentation</a>.</p>'
                     '<p><a href="https://docs.slack.dev/authentication/'
@@ -320,14 +415,18 @@ class SlackNotionSourceOnboardingHttpApp:
                     "data source Fyralis may discover.</li></ol>"
                 )
                 instructions = "https://developers.notion.com/guides/authorization/overview"
+            connect = (
+                f'<p><a class="button" href="/sources/{self._provider}/setup/oauth/start">'
+                f"Connect {html.escape(self._provider.title())}</a></p>"
+            )
             content = (
                 f"<h1>Connect {html.escape(self._provider.title())}</h1>"
                 "<p>Configure the customer-owned provider app, authorize it, then review the "
                 "exact resources Fyralis discovered.</p>"
                 f"<p>{html.escape(coverage)}</p>"
+                f"{connect if self._provider == 'slack' else ''}"
                 f"{provider_setup}"
-                f'<p><a class="button" href="/sources/{self._provider}/setup/oauth/start">'
-                f"Connect {html.escape(self._provider.title())}</a></p>"
+                f"{connect if self._provider != 'slack' else ''}"
                 f'<p><a href="{instructions}" target="_blank" rel="noopener noreferrer">'
                 f"Open official {html.escape(self._provider.title())} authorization "
                 "instructions</a>.</p>"
@@ -466,14 +565,14 @@ class SlackNotionSourceOnboardingHttpApp:
             )
             if self._provider == "slack" and kind != "public_channel":
                 resources += (
-                    '<label>Access compartments (comma-separated employee/team IDs) '
+                    "<label>Access compartments (comma-separated employee/team IDs) "
                     f'<input name="access.{html.escape(resource_id, quote=True)}" '
                     'placeholder="team:engineering,employee:U123"></label>'
                 )
             elif self._provider == "notion":
                 resources += (
-                    '<label>Access classification (<code>company-wide</code> or comma-separated '
-                    'employee/team IDs) '
+                    "<label>Access classification (<code>company-wide</code> or comma-separated "
+                    "employee/team IDs) "
                     f'<input name="access.{html.escape(resource_id, quote=True)}" '
                     'placeholder="company-wide"></label>'
                 )

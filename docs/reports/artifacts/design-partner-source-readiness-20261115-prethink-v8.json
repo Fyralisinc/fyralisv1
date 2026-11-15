@@ -1,0 +1,533 @@
+{
+  "all_source_pre_think_closed": false,
+  "audited_on": "2026-11-15",
+  "domain_cloudflare": "human_deferred",
+  "evidence_rule": "Module existence is implementation evidence only. Retained receipts prove only their stated local scope. Provider prerequisites are current catalog contracts, not fresh provider-policy verification.",
+  "historical_baseline": "docs/reports/artifacts/design-partner-source-readiness-baseline-20261108.json",
+  "onboarding_family_count": 15,
+  "previous_matrix": "docs/reports/artifacts/design-partner-source-readiness-20261115-prethink-v7.json",
+  "reference_gate": "GitHub backbone reused. Jira2 and Slack4 bounded real provider initial/update/new-message data through local Kubernetes custody/canonical/current-authorized pre-Think; restart and bounded audited Jira correction verified.",
+  "route_release_enabled": false,
+  "schema_version": "design-partner-source-readiness-v3",
+  "shared_internal_remaining": [
+    "Production company-admin authentication/session recovery beyond local bootstrap token.",
+    "Target-cloud secret manager/KMS/workload identity, least-privilege roles, encrypted transport/storage/backups, credential rotation/redaction, restore and retention qualification.",
+    "Source-generation and employee ACL changes must fence authorized reads and pre-model/final batch admission, not only acquisition.",
+    "Shared managed pre-Think core covers GitHub/Jira/Slack. Jira/Slack local managed connected qualification progressed; other offered sources still need canonical-owner bindings and final connected proof.",
+    "Release-pinned database qualification (local pgvector 0.8.7 differs from required 0.8.6), monitoring, representative load/SLO and final review/merge."
+  ],
+  "source_count": 17,
+  "sources": {
+    "ashby": {
+      "activation_binding": "src/fyralis/app/source_activation_ashby.py",
+      "authority_boundary_and_prerequisites": [
+        "An Ashby administrator who can issue a jobs-read API key.",
+        "The jobs surface and access compartments approved for ingestion."
+      ],
+      "authorization_ownership": "customer_owned_credential",
+      "canonical_component": "src/fyralis/app/bounded_source_ingestion_capability.py",
+      "canonical_owner": "evidence",
+      "company_admin_required_by_current_catalog": true,
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "authorized Ashby administrator account"
+      ],
+      "internal_remaining": [
+        "Implement and qualify deterministic grounding for this source primary claim; default is now explicitly unconfigured rather than Jira.",
+        "Compose approved catalog/current-authority projection and supervised bounded grounding/authorization through durable route eligibility, including pause/removal/revocation.",
+        "Fresh final-composition proof of UI-to-live/backfill, pagination, restart/replay, credential expiry/revoke/reconnect, deletion/access narrowing and tenant/employee isolation."
+      ],
+      "live_qualification_scope": "no_current_full_flow_live_qualification",
+      "onboarding": "implemented_source_owned_surface_not_full_readiness",
+      "onboarding_family": "ashby",
+      "pre_think": "not_closed",
+      "provider_documentation": "https://developers.ashbyhq.com/docs/authentication",
+      "retained_live_receipts": []
+    },
+    "aws": {
+      "activation_binding": "src/fyralis/app/source_activation_aws.py",
+      "authority_boundary_and_prerequisites": [
+        "An AWS administrator who can configure least-privilege STS role access.",
+        "Accounts, regions, resource types, and tag filters approved for ingestion."
+      ],
+      "authorization_ownership": "customer_owned_credential",
+      "canonical_component": "src/fyralis/app/bounded_source_ingestion_capability.py",
+      "canonical_owner": "evidence",
+      "company_admin_required_by_current_catalog": true,
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "authorized AWS account or organization administrator"
+      ],
+      "internal_remaining": [
+        "Implement and qualify deterministic grounding for this source primary claim; default is now explicitly unconfigured rather than Jira.",
+        "Compose approved catalog/current-authority projection and supervised bounded grounding/authorization through durable route eligibility, including pause/removal/revocation.",
+        "Fresh final-composition proof of UI-to-live/backfill, pagination, restart/replay, credential expiry/revoke/reconnect, deletion/access narrowing and tenant/employee isolation."
+      ],
+      "live_qualification_scope": "no_current_full_flow_live_qualification",
+      "onboarding": "implemented_source_owned_surface_not_full_readiness",
+      "onboarding_family": "aws",
+      "pre_think": "not_closed",
+      "provider_documentation": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_third-party.html",
+      "retained_live_receipts": []
+    },
+    "discord": {
+      "activation_binding": null,
+      "authority_boundary_and_prerequisites": [
+        "A Discord guild administrator who can create the guided customer-owned app and install its least-privilege bot.",
+        "Guilds and channels approved for ingestion."
+      ],
+      "authorization_ownership": "customer_owned_app",
+      "canonical_component": "src/fyralis/app/native_chat_ingestion_capability.py",
+      "canonical_owner": "evidence",
+      "company_admin_required_by_current_catalog": true,
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "guild administrator and any applicable privileged-intent approval"
+      ],
+      "internal_remaining": [
+        "Implement durable activation/acquisition and raw-to-canonical operational composition; setup UI/native components are insufficient.",
+        "Implement and qualify deterministic grounding for this source primary claim; default is now explicitly unconfigured rather than Jira.",
+        "Compose approved catalog/current-authority projection and supervised bounded grounding/authorization through durable route eligibility, including pause/removal/revocation.",
+        "Fresh final-composition proof of UI-to-live/backfill, pagination, restart/replay, credential expiry/revoke/reconnect, deletion/access narrowing and tenant/employee isolation."
+      ],
+      "live_qualification_scope": "no_current_full_flow_live_qualification",
+      "onboarding": "implemented_source_owned_surface_not_full_readiness",
+      "onboarding_family": "discord",
+      "pre_think": "not_closed",
+      "provider_documentation": "https://discord.com/developers/docs/quick-start/getting-started",
+      "retained_live_receipts": []
+    },
+    "figma": {
+      "activation_binding": "src/fyralis/app/source_activation_figma.py",
+      "authority_boundary_and_prerequisites": [
+        "A read-only Figma plan access token; personal tokens are qualification-only.",
+        "Files or projects approved as configured roots."
+      ],
+      "authorization_ownership": "customer_owned_credential",
+      "canonical_component": "src/fyralis/app/bounded_source_ingestion_capability.py",
+      "canonical_owner": "evidence",
+      "company_admin_required_by_current_catalog": false,
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "Organization or Enterprise plan administrator and plan token"
+      ],
+      "internal_remaining": [
+        "Implement and qualify deterministic grounding for this source primary claim; default is now explicitly unconfigured rather than Jira.",
+        "Compose approved catalog/current-authority projection and supervised bounded grounding/authorization through durable route eligibility, including pause/removal/revocation.",
+        "Fresh final-composition proof of UI-to-live/backfill, pagination, restart/replay, credential expiry/revoke/reconnect, deletion/access narrowing and tenant/employee isolation."
+      ],
+      "live_qualification_scope": "no_current_full_flow_live_qualification",
+      "onboarding": "implemented_source_owned_surface_not_full_readiness",
+      "onboarding_family": "figma",
+      "pre_think": "not_closed",
+      "provider_documentation": "https://developers.figma.com/docs/rest-api/authentication/",
+      "retained_live_receipts": []
+    },
+    "fireflies": {
+      "activation_binding": "src/fyralis/app/source_activation_fireflies.py",
+      "authority_boundary_and_prerequisites": [
+        "A Fireflies API credential for an account with transcript access.",
+        "An approved meeting window and participant scope."
+      ],
+      "authorization_ownership": "customer_owned_credential",
+      "canonical_component": "src/fyralis/app/fireflies_ingestion_capability.py",
+      "canonical_owner": "document_projection",
+      "company_admin_required_by_current_catalog": false,
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "authorized Fireflies account with representative team visibility"
+      ],
+      "internal_remaining": [
+        "Qualify document/aggregate structural identities, current entitlement/lifecycle and durable pre-Think admission in the final deployment; Evidence grounding policy is a different path.",
+        "Fresh final-composition proof of UI-to-live/backfill, pagination, restart/replay, credential expiry/revoke/reconnect, deletion/access narrowing and tenant/employee isolation."
+      ],
+      "live_qualification_scope": "earlier_local_live_canonical_not_current_deployment",
+      "onboarding": "implemented_source_owned_surface_not_full_readiness",
+      "onboarding_family": "fireflies",
+      "pre_think": "not_closed",
+      "provider_documentation": "https://docs.fireflies.ai/",
+      "retained_live_receipts": []
+    },
+    "github": {
+      "activation_binding": "src/fyralis/app/source_activation_github.py",
+      "authority_boundary_and_prerequisites": [
+        "A GitHub organization owner who can install the Fyralis GitHub App.",
+        "Repositories and read-only permissions approved for the installation."
+      ],
+      "authorization_ownership": "customer_owned_app",
+      "bounded_grounding_receipt": "docs/reports/artifacts/github-bounded-grounding-20261114.json",
+      "canonical_component": "src/fyralis/app/github_ingestion_capability.py",
+      "canonical_owner": "evidence",
+      "code_pre_think": {
+        "core": "bounded_coverage_raw_and_JSON_decode_custody_checkpoint_restart_provider_free_qualified",
+        "live": "all_eligible_bodies_and_sealed_manifest_archive_verified_index_OOM_unqualified",
+        "managed": "dedicated_local_nonowner_Kubernetes_role",
+        "pinned_embeddings": "not_qualified",
+        "receipt": "docs/reports/artifacts/github-capture-index-check-20261115.json",
+        "report": "docs/reports/github-verified-code-recovery-20261114.md"
+      },
+      "company_admin_required_by_current_catalog": true,
+      "completed_this_run": [
+        "Verified current-generation canonical delivery attestations and successor reauthorization without rewriting original generations.",
+        "Managed catalog/grounding/current-authority worker and native CLI binding with Think and route release off.",
+        "Fresh user issue edit verified through S3/raw Kafka/normalized Kafka to exact grounding and READY; live pause/resume with worker absent; replacement pod preserves eligibility.",
+        "Durable native queue eligibility, minimum-count/exact batch claims, lease recovery and old-owner fencing in an isolated restored copy; no live claims or semantic batches.",
+        "Native exact Git-object code capture and custody-to-durable CocoIndex/minimal-tree/vector job core pass PostgreSQL proof; live App metadata reads succeed but full code capture is bounded out.",
+        "Durable per-request custody/checkpoints across 1,018 requests under ten-request ticks; managed default/PR core and nonowner/RLS pass; actual dedicated Kubernetes role replacement preserves four live checkpoints and failure/source fences.",
+        "Verified same-generation recovery via authenticated HTTP App/scope verification, fresh canary and approval; explicit oversized-file coverage with immutable manifest core; real-provider metadata and raw-body pod restart progress; 47 Evidence items preserved."
+      ],
+      "current_source_state": "healthy",
+      "derived_capabilities_not_closed": [
+        "code_index",
+        "code_embeddings",
+        "minimal_structural_graph"
+      ],
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "No new GitHub App consent established; target cloud and approved pinned model artifact remain deployment inputs."
+      ],
+      "grounding_qualification_scope": "managed scoped worker with fresh provider revision, restart and current-source fences",
+      "internal_remaining": [
+        "Repair representative full indexing at existing 2Gi memory budget; code role scaled to zero with durable queued job and zero visible heads. Then qualify lexical/minimal-tree/index replay.",
+        "Avoid full reacquisition on unchanged-head refresh and qualify branch-revert/current-head behavior; current schedule repeats bounded acquisition after its five-minute interval.",
+        "Target-cloud release/Helm configuration, workload identity/admin sessions and employee-to-provider ACL integration remain unqualified; the local proof uses the ingestion service principal.",
+        "Resolve retained DLQ/version findings without discarding failed evidence.",
+        "Fresh final-composition proof of UI-to-live/backfill, pagination, restart/replay, credential expiry/revoke/reconnect, deletion/access narrowing and tenant/employee isolation.",
+        "PR overlay identity/rebinding for shared head across PRs, same-head base changes and reopen: inherited head-generation key does not qualify these cases.",
+        "Pinned Jina artifact plus locked ONNX/tokenizer runtime and representative resource/restart qualification.",
+        "Complete target-cloud Helm code configuration/mounts/egress, workload identity/IAM/KMS, source/employee ACL and code bucket/database-role/Secret restore qualification."
+      ],
+      "live_qualification_scope": "real_provider_collaboration_reference_preserved_full_eligible_code_capture_verified_index_unqualified",
+      "onboarding": "implemented_source_owned_surface_not_full_readiness",
+      "onboarding_family": "github",
+      "pre_think": "prior_local_managed_qualification_preserved_current_source_reverified",
+      "provider_documentation": "https://docs.github.com/en/apps/using-github-apps/installing-your-own-github-app",
+      "retained_live_receipts": [
+        "docs/reports/artifacts/github-live-delivery-20261114.json",
+        "docs/reports/artifacts/github-live-successor-webhook-20261114.json",
+        "docs/reports/artifacts/github-managed-role-recovery-20261114.json",
+        "docs/reports/artifacts/github-managed-ingress-20261114.json",
+        "docs/reports/artifacts/github-managed-prethink-20261114.json",
+        "docs/reports/artifacts/github-code-prethink-20261114.json",
+        "docs/reports/artifacts/github-durable-code-20261114.json",
+        "docs/reports/artifacts/github-verified-code-recovery-20261114.json",
+        "docs/reports/artifacts/github-capture-index-check-20261115.json"
+      ]
+    },
+    "gmail": {
+      "activation_binding": "src/fyralis/app/source_activation_google_workspace.py",
+      "authority_boundary_and_prerequisites": [
+        "A Workspace super administrator who can grant domain-wide delegation.",
+        "A service account, approved read-only Gmail, Calendar and Drive scopes, and explicit impersonated subjects."
+      ],
+      "authorization_ownership": "customer_owned_app",
+      "canonical_component": "src/fyralis/app/google_workspace_ingestion_capability.py",
+      "canonical_owner": "document_projection",
+      "company_admin_required_by_current_catalog": true,
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "Workspace super administrator and restricted-scope approval"
+      ],
+      "internal_remaining": [
+        "Qualify document/aggregate structural identities, current entitlement/lifecycle and durable pre-Think admission in the final deployment; Evidence grounding policy is a different path.",
+        "Fresh final-composition proof of UI-to-live/backfill, pagination, restart/replay, credential expiry/revoke/reconnect, deletion/access narrowing and tenant/employee isolation."
+      ],
+      "live_qualification_scope": "no_current_full_flow_live_qualification",
+      "onboarding": "implemented_source_owned_surface_not_full_readiness",
+      "onboarding_family": "google_workspace",
+      "pre_think": "not_closed",
+      "provider_documentation": "https://support.google.com/a/answer/162106",
+      "retained_live_receipts": []
+    },
+    "google_calendar": {
+      "activation_binding": "src/fyralis/app/source_activation_google_workspace.py",
+      "authority_boundary_and_prerequisites": [
+        "A Workspace super administrator who can grant domain-wide delegation.",
+        "A service account, approved read-only Gmail, Calendar and Drive scopes, and explicit impersonated subjects."
+      ],
+      "authorization_ownership": "customer_owned_app",
+      "canonical_component": "src/fyralis/app/google_workspace_ingestion_capability.py",
+      "canonical_owner": "document_projection",
+      "company_admin_required_by_current_catalog": true,
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "Workspace super administrator and representative subjects"
+      ],
+      "internal_remaining": [
+        "Qualify document/aggregate structural identities, current entitlement/lifecycle and durable pre-Think admission in the final deployment; Evidence grounding policy is a different path.",
+        "Fresh final-composition proof of UI-to-live/backfill, pagination, restart/replay, credential expiry/revoke/reconnect, deletion/access narrowing and tenant/employee isolation."
+      ],
+      "live_qualification_scope": "no_current_full_flow_live_qualification",
+      "onboarding": "implemented_source_owned_surface_not_full_readiness",
+      "onboarding_family": "google_workspace",
+      "pre_think": "not_closed",
+      "provider_documentation": "https://support.google.com/a/answer/162106",
+      "retained_live_receipts": []
+    },
+    "google_drive": {
+      "activation_binding": "src/fyralis/app/source_activation_google_workspace.py",
+      "authority_boundary_and_prerequisites": [
+        "A Workspace super administrator who can grant domain-wide delegation.",
+        "A service account, approved read-only Gmail, Calendar and Drive scopes, and explicit impersonated subjects."
+      ],
+      "authorization_ownership": "customer_owned_app",
+      "canonical_component": "src/fyralis/app/google_workspace_ingestion_capability.py",
+      "canonical_owner": "aggregate_and_document_projection",
+      "company_admin_required_by_current_catalog": true,
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "Workspace super administrator and representative shared drives"
+      ],
+      "internal_remaining": [
+        "Qualify document/aggregate structural identities, current entitlement/lifecycle and durable pre-Think admission in the final deployment; Evidence grounding policy is a different path.",
+        "Fresh final-composition proof of UI-to-live/backfill, pagination, restart/replay, credential expiry/revoke/reconnect, deletion/access narrowing and tenant/employee isolation."
+      ],
+      "live_qualification_scope": "no_current_full_flow_live_qualification",
+      "onboarding": "implemented_source_owned_surface_not_full_readiness",
+      "onboarding_family": "google_workspace",
+      "pre_think": "not_closed",
+      "provider_documentation": "https://support.google.com/a/answer/162106",
+      "retained_live_receipts": []
+    },
+    "grafana": {
+      "activation_binding": "src/fyralis/app/source_activation_grafana.py",
+      "authority_boundary_and_prerequisites": [
+        "A Grafana organization administrator who can issue a read-only service account token.",
+        "Dashboard, alert-rule, and annotation scopes approved for ingestion."
+      ],
+      "authorization_ownership": "customer_owned_credential",
+      "canonical_component": "src/fyralis/ingestion/grafana.py",
+      "canonical_owner": "evidence",
+      "company_admin_required_by_current_catalog": true,
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "representative Grafana organization administrator"
+      ],
+      "internal_remaining": [
+        "Compose approved catalog/current-authority projection and supervised bounded grounding/authorization through durable route eligibility, including pause/removal/revocation.",
+        "Fresh final-composition proof of UI-to-live/backfill, pagination, restart/replay, credential expiry/revoke/reconnect, deletion/access narrowing and tenant/employee isolation."
+      ],
+      "live_qualification_scope": "no_current_full_flow_live_qualification",
+      "onboarding": "implemented_source_owned_surface_not_full_readiness",
+      "onboarding_family": "grafana",
+      "pre_think": "not_closed",
+      "provider_documentation": "https://grafana.com/docs/grafana/latest/administration/service-accounts/",
+      "retained_live_receipts": []
+    },
+    "hibob": {
+      "activation_binding": "src/fyralis/app/source_activation_hibob.py",
+      "authority_boundary_and_prerequisites": [
+        "A HiBob administrator who can create a read-only service user.",
+        "Employee profile fields and people scope approved for ingestion."
+      ],
+      "authorization_ownership": "customer_owned_credential",
+      "canonical_component": "src/fyralis/app/bounded_source_ingestion_capability.py",
+      "canonical_owner": "evidence",
+      "company_admin_required_by_current_catalog": true,
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "HiBob administrator account; partner approval only for distributed OAuth"
+      ],
+      "internal_remaining": [
+        "Implement and qualify deterministic grounding for this source primary claim; default is now explicitly unconfigured rather than Jira.",
+        "Compose approved catalog/current-authority projection and supervised bounded grounding/authorization through durable route eligibility, including pause/removal/revocation.",
+        "Fresh final-composition proof of UI-to-live/backfill, pagination, restart/replay, credential expiry/revoke/reconnect, deletion/access narrowing and tenant/employee isolation."
+      ],
+      "live_qualification_scope": "no_current_full_flow_live_qualification",
+      "onboarding": "implemented_source_owned_surface_not_full_readiness",
+      "onboarding_family": "hibob",
+      "pre_think": "not_closed",
+      "provider_documentation": "https://apidocs.hibob.com/docs/api-service-users",
+      "retained_live_receipts": []
+    },
+    "jira": {
+      "activation_binding": "src/fyralis/app/source_activation_jira.py",
+      "authority_boundary_and_prerequisites": [
+        "A Jira Cloud administrator who can authorize the Fyralis 3LO app.",
+        "The grant remains limited to projects and issues visible to that Atlassian user, including issue-security restrictions; choose the exact site and projects."
+      ],
+      "authorization_ownership": "customer_owned_app",
+      "canonical_component": "src/fyralis/app/jira_ingestion_capability.py",
+      "canonical_owner": "evidence",
+      "company_admin_required_by_current_catalog": true,
+      "completed_this_run": [
+        "Reuse sole canonical owner, exact grounding, governed authorization and native queue APIs; no Think execution.",
+        "Source-owned default authority projections and source-scoped managed catalog/grounding; exact-role tenant isolation and immediate current-use pause/read/claim fencing.",
+        "Persist typed authority before acquisition and bind enabled artifact to exact protected approved configuration.",
+        "Initialize absent shared project authority independently from issue revision ordering; retain explicit project/scope controls and atomic per-item snapshot projection.",
+        "Preserved original database, migrated213to228, native rotating refresh with staged/mounted successor and actual Administer Jira verification.",
+        "Native successor2 under pinned credential handoff retires predecessor; same3projects, fresh9-item rich-work canary, explicit approval and activation.",
+        "Managed generation-bound updated-watermark acquisition; preserved predecessor raw/checkpoints; provider metadata/ADF and canonical comment correction with audited bounded redrive.",
+        "Exact source-runtime database policy and native tenant-bound UI/poll factories; independently verified installation-generation head promotion.",
+        "Observed ADF code formatting corrected across issue/comment/legacy consumers; two original rejected description pages recovered through audited bounded redrive with original raw/DLQ/offsets preserved.",
+        "Actual initial A1 and post-activation A2 description markers reach current canonical READY;3predecessor and1superseded rows denied under native single/bulk/visible-ID/route reads."
+      ],
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "App distribution/approval and representative partner account/access remain unverified; existing test grant refreshed successfully without new consent."
+      ],
+      "internal_remaining": [
+        "Company-admin production sessions/SSO and target-cloud Secret/IAM/KMS/transport/backup/restore qualification remain shared gates.",
+        "Employee-current-access/issue-security or restricted-conversation coverage, deletion/access narrowing and representative load remain unqualified; no company-wide visibility claim."
+      ],
+      "live_qualification_scope": "generation2_real_provider_raw_SHA_normalization_canonical_current_authorized_READY_restart",
+      "onboarding": "locally_connected_native_scope_canary_approval_activation",
+      "onboarding_family": "jira",
+      "pre_think": "bounded_real_provider_local_managed_current_service_principal_qualified_not_cloud_or_employee_acl",
+      "provider_documentation": "https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/",
+      "retained_live_receipts": [
+        "docs/reports/jira-slack-connected-qualification-20261115.md",
+        "docs/reports/artifacts/jira-slack-connected-local-proof-20261115.json"
+      ]
+    },
+    "miro": {
+      "activation_binding": "src/fyralis/app/source_activation_miro.py",
+      "authority_boundary_and_prerequisites": [
+        "A Miro team administrator who can install and authorize the Fyralis OAuth app.",
+        "The grant exposes only boards visible to the authorizing user in that team; choose the exact boards approved for ingestion."
+      ],
+      "authorization_ownership": "customer_owned_app",
+      "canonical_component": "src/fyralis/app/miro_ingestion_capability.py",
+      "canonical_owner": "evidence",
+      "company_admin_required_by_current_catalog": true,
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "Miro app distribution approval for general customer installation"
+      ],
+      "internal_remaining": [
+        "Complete in-product app client/signing credential bootstrap and validate callbacks/configuration; deployment secret bootstrap still needs operator steps.",
+        "Implement and qualify deterministic grounding for this source primary claim; default is now explicitly unconfigured rather than Jira.",
+        "Compose approved catalog/current-authority projection and supervised bounded grounding/authorization through durable route eligibility, including pause/removal/revocation.",
+        "Fresh final-composition proof of UI-to-live/backfill, pagination, restart/replay, credential expiry/revoke/reconnect, deletion/access narrowing and tenant/employee isolation."
+      ],
+      "live_qualification_scope": "no_current_full_flow_live_qualification",
+      "onboarding": "implemented_source_owned_surface_not_full_readiness",
+      "onboarding_family": "miro",
+      "pre_think": "not_closed",
+      "provider_documentation": "https://developers.miro.com/docs/getting-started-with-oauth",
+      "retained_live_receipts": []
+    },
+    "notion": {
+      "activation_binding": "src/fyralis/app/source_activation_notion.py",
+      "authority_boundary_and_prerequisites": [
+        "A Notion workspace owner who can approve the Fyralis public integration.",
+        "Notion does not grant an integration the whole workspace: select and share each approved page or data source during authorization."
+      ],
+      "authorization_ownership": "customer_owned_app",
+      "canonical_component": "src/fyralis/app/notion_ingestion_capability.py",
+      "canonical_owner": "aggregate_and_document_projection",
+      "company_admin_required_by_current_catalog": true,
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "workspace member or owner able to select representative pages"
+      ],
+      "internal_remaining": [
+        "Complete in-product app client/signing credential bootstrap and validate callbacks/configuration; deployment secret bootstrap still needs operator steps.",
+        "Qualify document/aggregate structural identities, current entitlement/lifecycle and durable pre-Think admission in the final deployment; Evidence grounding policy is a different path.",
+        "Fresh final-composition proof of UI-to-live/backfill, pagination, restart/replay, credential expiry/revoke/reconnect, deletion/access narrowing and tenant/employee isolation."
+      ],
+      "live_qualification_scope": "no_current_full_flow_live_qualification",
+      "onboarding": "implemented_source_owned_surface_not_full_readiness",
+      "onboarding_family": "notion",
+      "pre_think": "not_closed",
+      "provider_documentation": "https://developers.notion.com/guides/authorization/overview",
+      "retained_live_receipts": []
+    },
+    "signal": {
+      "activation_binding": null,
+      "authority_boundary_and_prerequisites": [
+        "A Signal account that can approve a dedicated signal-cli linked device.",
+        "Conversations approved for the bounded unofficial-client deployment."
+      ],
+      "authorization_ownership": "externally_unsupported",
+      "canonical_component": "src/fyralis/app/native_chat_ingestion_capability.py",
+      "canonical_owner": "evidence",
+      "company_admin_required_by_current_catalog": false,
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "no official enterprise or bot ingestion API"
+      ],
+      "internal_remaining": [
+        "Implement durable activation/acquisition and raw-to-canonical operational composition; setup UI/native components are insufficient.",
+        "Implement and qualify deterministic grounding for this source primary claim; default is now explicitly unconfigured rather than Jira.",
+        "Compose approved catalog/current-authority projection and supervised bounded grounding/authorization through durable route eligibility, including pause/removal/revocation.",
+        "Fresh final-composition proof of UI-to-live/backfill, pagination, restart/replay, credential expiry/revoke/reconnect, deletion/access narrowing and tenant/employee isolation."
+      ],
+      "live_qualification_scope": "no_current_full_flow_live_qualification",
+      "onboarding": "unavailable_unsupported",
+      "onboarding_family": "signal",
+      "pre_think": "not_closed",
+      "provider_documentation": "https://support.signal.org/hc/en-us/articles/360007320551-Linked-Devices",
+      "retained_live_receipts": []
+    },
+    "slack": {
+      "activation_binding": "src/fyralis/app/source_activation_slack.py",
+      "authority_boundary_and_prerequisites": [
+        "A Slack administrator who can approve the Fyralis app, followed by authorization from the member whose visible conversations will be discovered.",
+        "This user-token flow is not an Enterprise Discovery API grant: it cannot expose private channels or direct messages the authorizing member cannot access."
+      ],
+      "authorization_ownership": "customer_owned_app",
+      "canonical_component": "src/fyralis/app/slack_ingestion_capability.py",
+      "canonical_owner": "evidence",
+      "company_admin_required_by_current_catalog": true,
+      "completed_this_run": [
+        "Reuse sole canonical owner, exact grounding, governed authorization and native queue APIs; no Think execution.",
+        "Source-owned default authority projections and source-scoped managed catalog/grounding; exact-role tenant isolation and immediate current-use pause/read/claim fencing.",
+        "Required files:read with actionable fresh-authorization feedback; exact official file-download origin under unchanged byte/request and authority controls.",
+        "Customer completed rotating user authorization including files:read; real distinct Signing Secret projected and version1 mounted/active.",
+        "Native selection of6publicchannels, empty7day canary, approval/activation generation4; empty canary is configuration-only proof.",
+        "Actual fresh initial message traversed S3 custody, normalization, canonical persistence, managed grounding and current-authorized pre-Think reads.",
+        "Guided callback/rotation/signing configuration, actionable OAuth/projection errors and reachable Connect Slack; top-level user refresh parsing and one-use successor custody proof.",
+        "Actual post-activation new-message A3 reaches canonical READY after managed-role restart; initial A1 head hash unchanged.",
+        "Exact nonowner signed synthetic webhook composition covers HMAC/duplicate/pause/resume and foreign-artifact rejection+correction; public provider webhook remains unqualified.",
+        "Managed poll successor uptake and initial/forced-refresh old-generation fences pass actual nonowner store composition."
+      ],
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "Owned public endpoint/domain deferred by user; real Slack Events API challenge/edit/delete/retry delivery not qualified.",
+        "App distribution/enterprise discovery coverage not qualified; this run selects6publicchannels only."
+      ],
+      "internal_remaining": [
+        "Company-admin production sessions/SSO and target-cloud Secret/IAM/KMS/transport/backup/restore qualification remain shared gates.",
+        "Employee-current-access/issue-security or restricted-conversation coverage, deletion/access narrowing and representative load remain unqualified; no company-wide visibility claim.",
+        "Live rotating grant exchange, provider uninstall/revoke/reconnect and private/DM/file qualification remain open; earlier-message edits/deletes need public Events API delivery, not incremental history alone."
+      ],
+      "live_qualification_scope": "generation4_real_provider_raw_SHA_normalization_canonical_current_authorized_READY_restart",
+      "onboarding": "locally_connected_native_scope_canary_approval_activation",
+      "onboarding_family": "slack",
+      "pre_think": "bounded_real_provider_local_managed_current_service_principal_qualified_not_cloud_or_employee_acl",
+      "provider_documentation": "https://api.slack.com/authentication/oauth-v2",
+      "retained_live_receipts": [
+        "docs/reports/jira-slack-connected-qualification-20261115.md",
+        "docs/reports/artifacts/jira-slack-connected-local-proof-20261115.json"
+      ]
+    },
+    "telegram": {
+      "activation_binding": "src/fyralis/app/source_activation_telegram.py",
+      "authority_boundary_and_prerequisites": [
+        "A human Telegram account available for QR or phone verification.",
+        "Chats selected with the required audience and direct-message consent."
+      ],
+      "authorization_ownership": "customer_account_session",
+      "canonical_component": "src/fyralis/app/native_chat_ingestion_capability.py",
+      "canonical_owner": "evidence",
+      "company_admin_required_by_current_catalog": false,
+      "design_partner_ready": false,
+      "external_requirements_not_verified_this_run": [
+        "explicit authorization by each account whose chats are selected"
+      ],
+      "internal_remaining": [
+        "Implement and qualify deterministic grounding for this source primary claim; default is now explicitly unconfigured rather than Jira.",
+        "Compose approved catalog/current-authority projection and supervised bounded grounding/authorization through durable route eligibility, including pause/removal/revocation.",
+        "Fresh final-composition proof of UI-to-live/backfill, pagination, restart/replay, credential expiry/revoke/reconnect, deletion/access narrowing and tenant/employee isolation."
+      ],
+      "live_qualification_scope": "earlier_local_live_canonical_not_current_deployment",
+      "onboarding": "implemented_source_owned_surface_not_full_readiness",
+      "onboarding_family": "telegram",
+      "pre_think": "not_closed",
+      "provider_documentation": "https://core.telegram.org/tdlib/getting-started",
+      "retained_live_receipts": []
+    }
+  },
+  "think_enabled": false
+}

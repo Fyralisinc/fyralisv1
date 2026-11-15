@@ -12,6 +12,7 @@ import psycopg
 from pydantic import SecretStr
 
 from fyralis.app.commands import RuntimeRole
+from fyralis.app.database_access import bind_tenant_session
 from fyralis.app.settings import load_role_settings
 from fyralis.app.source_ashby_webhook import AshbyWebhookWakeHandlerV1
 from fyralis.app.source_connection_lifecycle import SourceSecretReferenceV1
@@ -505,7 +506,13 @@ def compose_environment_source_webhook_role_process(
         )
 
         def connect_slack() -> psycopg.Connection[Any]:
-            return psycopg.connect(database_url, connect_timeout=connect_timeout)
+            connection = psycopg.connect(database_url, connect_timeout=connect_timeout)
+            try:
+                bind_tenant_session(connection, runtime.tenant_id)
+            except BaseException:
+                connection.close()
+                raise
+            return connection
 
         slack_lifecycles = PostgresSourceConnectionStoreV1(
             connect_slack, tenant_id=runtime.tenant_id
@@ -513,7 +520,7 @@ def compose_environment_source_webhook_role_process(
 
         def load_slack():  # type: ignore[no-untyped-def]
             configuration = _load_enabled_slack(slack_path)
-            if configuration is None:
+            if configuration is None or configuration.tenant_id != runtime.tenant_id:
                 raise ValueError("Slack webhook authority is unavailable")
             return configuration
 

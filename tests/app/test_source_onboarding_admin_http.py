@@ -460,3 +460,21 @@ def test_mounted_source_mutation_serializes_callbacks_actions_and_reads(
             release.set()
         assert first.result(timeout=5).status == 200
         assert second.result(timeout=5).status in {200, 303}
+
+
+@pytest.mark.parametrize("target", ["/sources", "/sources/slack/setup"])
+def test_unauthenticated_get_guides_native_login_without_weakening_mutations(target: str) -> None:
+    controller = FakeController()
+    app = _app(controller)
+    denied = app.handle("GET", target, {}, b"")
+    assert denied.status == 401
+    assert b'<a href="/">Sign in' in denied.body
+    assert b"bootstrap-secret" not in denied.body
+    mutation = app.handle("POST", "/sources/action", {}, b"")
+    assert mutation.status == 401
+    assert controller.actions == []
+    login = app.handle("GET", "/", {}, b"")
+    assert login.status == 200 and b'form method="post" action="/session"' in login.body
+    cookie, _csrf = _login(app)
+    corrected = app.handle("GET", "/sources", {"Cookie": cookie}, b"")
+    assert corrected.status == 200 and b"Slack" in corrected.body

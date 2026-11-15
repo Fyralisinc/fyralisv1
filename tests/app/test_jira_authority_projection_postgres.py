@@ -1,11 +1,23 @@
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
 
-from fyralis.app.authorization import AuthorizationCoordinator, InstallationAuthorizationV1
+from fyralis.app.authorization import (
+    AuthorizationCoordinator,
+    InstallationAuthorizationV1,
+    ScopeAuthorizationV1,
+)
 from fyralis.app.jira_authority import JiraAuthorizationProjector
+from fyralis.app.jira_installation_authority import jira_authority_digest_v1
+from fyralis.app.source_connection_lifecycle import (
+    SourceConnectionLifecycleV1,
+    SourceSecretReferenceV1,
+)
+from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
+from fyralis.connectors.runtime import AcquisitionInstallationV1, PostgresAcquisitionState
 from fyralis.foundation import AccessLabel
 from fyralis.ingestion import (
     AccessScopeKindV1,
@@ -425,3 +437,165 @@ def test_snapshot_rejects_durable_installation_identity_mismatch(connection_fact
     )
     with pytest.raises(PermissionError, match="installation"):
         projector.observe(SNAPSHOT, authority=_authority())
+
+
+def _native_successor(connect, authority, *, fault=None):
+    install = authority.installation
+    store = PostgresSourceConnectionStoreV1(connect, tenant_id=install.tenant_id)
+    lifecycle = SourceConnectionLifecycleV1(
+        connector_installation_id=install.connector_installation_id,
+        installation_generation=install.installation_generation,
+        canary_item_limit=2,
+        commit_transition=store.commit_transition,
+    )
+    generation = install.installation_generation
+    lifecycle.record_authorization_ready(
+        installation_generation=generation,
+        secret_reference=SourceSecretReferenceV1(secret_id="secret://synthetic/jira-successor"),
+    )
+    if fault != "unapproved":
+        lifecycle.record_authority_verified(
+            installation_generation=generation, authority_reference="synthetic-approved"
+        )
+        lifecycle.record_scope_selected(installation_generation=generation, scope_ids=("10001",))
+        lifecycle.record_bounded_canary_passed(installation_generation=generation, item_count=1)
+        lifecycle.record_ready(installation_generation=generation)
+        lifecycle.activate(installation_generation=generation)
+    if fault == "lifecycle_paused":
+        lifecycle.pause(installation_generation=generation)
+    if fault == "newer_lifecycle":
+        lifecycle.disconnect(installation_generation=generation)
+        store.start_successor(
+            connector_installation_id=install.connector_installation_id,
+            predecessor_generation=generation,
+        )
+    configuration = AcquisitionInstallationV1(
+        tenant_id=install.tenant_id,
+        source_instance_id=install.source_instance_id,
+        connector_installation_id=install.connector_installation_id,
+        installation_generation=generation,
+        source_type="jira",
+        authority_digest="0" * 64 if fault == "digest" else jira_authority_digest_v1(authority),
+        credential_reference="secret://synthetic/jira-successor",
+        enabled=fault != "disabled",
+    )
+    state = PostgresAcquisitionState(connect)
+    state.register_installation(configuration, now=datetime.now(UTC))
+    if fault == "runtime_paused":
+        state.set_paused(
+            configuration,
+            paused=True,
+            operator_id="test",
+            reason="pause-proof",
+            now=datetime.now(UTC),
+        )
+
+
+def _successor_snapshot():
+    authority = _authority(generation=8)
+    envelope = SNAPSHOT.model_copy(
+        update={
+            "root": SNAPSHOT.root.model_copy(
+                update={
+                    "authority_assertion": SNAPSHOT.authority_assertion.model_copy(
+                        update={"installation_generation": 8}
+                    )
+                }
+            )
+        }
+    )
+    return authority, envelope
+
+
+@pytest.mark.parametrize("denied", [False, True])
+def test_verified_native_successor_advances_only_installation_head_on_its_own_clock(
+    connection_factory, denied
+):
+    projector = JiraAuthorizationProjector(connection_factory)
+    projector.observe(SNAPSHOT, authority=_authority())
+    if denied:
+        for control in (
+            _access(state=AccessStateV1.REVOKED),
+            _item_lifecycle(ItemLifecycleTransitionKindV1.DELETED),
+            _project_removed(),
+        ):
+            projector.observe(control, authority=_authority())
+        install = _authority().installation
+        AuthorizationCoordinator(connection_factory).record_scope_access(
+            ScopeAuthorizationV1(
+                tenant_id=install.tenant_id,
+                source_instance_id=install.source_instance_id,
+                scope_kind="installation",
+                reference_namespace="connector.installation.id",
+                reference_value=install.connector_installation_id,
+                authority_version=2_000_000_000_000_000,
+                access_state="revoked",
+                required_compartments=frozenset(),
+            )
+        )
+    install = _authority().installation
+    AuthorizationCoordinator(connection_factory).record_installation(
+        InstallationAuthorizationV1(
+            tenant_id=install.tenant_id,
+            source_instance_id=install.source_instance_id,
+            connector_installation_id=install.connector_installation_id,
+            installation_generation=7,
+            authority_version=9000,
+            active=True,
+        )
+    )
+    with connection_factory() as connection:
+        before = [
+            connection.execute(f"SELECT * FROM ingestion.{table} ORDER BY 1,2,3").fetchall()
+            for table in (
+                "scope_authorization_heads",
+                "primary_lifecycle_heads",
+                "item_lifecycle_heads",
+            )
+        ]
+    successor, envelope = _successor_snapshot()
+    _native_successor(connection_factory, successor)
+    projector.observe(envelope, authority=successor)
+    projector.observe(envelope, authority=successor)
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT installation_generation,authority_version,active "
+            "FROM ingestion.installation_authorization_heads"
+        ).fetchone() == (8, 9001, True)
+        after = [
+            connection.execute(f"SELECT * FROM ingestion.{table} ORDER BY 1,2,3").fetchall()
+            for table in (
+                "scope_authorization_heads",
+                "primary_lifecycle_heads",
+                "item_lifecycle_heads",
+            )
+        ]
+    assert before == after
+    with pytest.raises(PermissionError, match="installation"):
+        projector.observe(SNAPSHOT, authority=_authority())
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "absent",
+        "unapproved",
+        "lifecycle_paused",
+        "runtime_paused",
+        "disabled",
+        "digest",
+        "newer_lifecycle",
+    ],
+)
+def test_unverified_successor_cannot_advance_installation_head(connection_factory, fault):
+    projector = JiraAuthorizationProjector(connection_factory)
+    projector.observe(SNAPSHOT, authority=_authority())
+    successor, envelope = _successor_snapshot()
+    if fault != "absent":
+        _native_successor(connection_factory, successor, fault=fault)
+    with pytest.raises(PermissionError, match="successor"):
+        projector.observe(envelope, authority=successor)
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT installation_generation FROM ingestion.installation_authorization_heads"
+        ).fetchone() == (7,)
