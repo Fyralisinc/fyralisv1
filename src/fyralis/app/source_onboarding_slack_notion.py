@@ -50,11 +50,13 @@ class SlackNotionSourceOnboardingBridgeV1:
         create_lifecycle: Callable[[str], SourceConnectionLifecycleV1] | None = None,
         disconnect_installation: DisconnectSlackNotionInstallation | None = None,
         retire_credential: RetireSlackNotionCredential | None = None,
+        validate_generation: Callable[[TrialOAuthProvider, int], None] | None = None,
     ) -> None:
         if type(installation_generation) is not int or installation_generation < 1:
             raise ValueError("source onboarding installation generation is invalid")
         if type(canary_item_limit) is not int or canary_item_limit < 1:
             raise ValueError("source onboarding canary limit is invalid")
+        self._validate_generation = validate_generation
         self._service = service
         self._generation = installation_generation
         self._canary_item_limit = canary_item_limit
@@ -77,7 +79,7 @@ class SlackNotionSourceOnboardingBridgeV1:
 
     def begin_oauth(self, provider: TrialOAuthProvider, *, installation_generation: int) -> str:
         self._require_provider(provider)
-        self._require_generation(installation_generation)
+        self._require_generation(installation_generation, provider)
         if provider in self._lifecycles:
             raise TrialOnboardingError("source OAuth installation already exists")
         return self._service.begin(provider)
@@ -91,7 +93,7 @@ class SlackNotionSourceOnboardingBridgeV1:
         code: str,
     ) -> TrialOnboardingSnapshotV1:
         self._require_provider(provider)
-        self._require_generation(installation_generation)
+        self._require_generation(installation_generation, provider)
         if provider in self._lifecycles:
             raise TrialOnboardingError("source OAuth installation already exists")
         connection = self._service.complete_authorization(provider, state=state, code=code)
@@ -139,7 +141,7 @@ class SlackNotionSourceOnboardingBridgeV1:
         """Verify the mounted grant without replaying the one-use provider authorization."""
 
         self._require_provider(provider)
-        self._require_generation(installation_generation)
+        self._require_generation(installation_generation, provider)
         lifecycle = self.lifecycle(provider)
         current = lifecycle.snapshot
         if current.state is not SourceConnectionStateV1.AUTHORIZATION_READY:
@@ -169,7 +171,7 @@ class SlackNotionSourceOnboardingBridgeV1:
 
         self._require_provider(provider)
         snapshot = lifecycle.snapshot
-        self._require_generation(snapshot.installation_generation)
+        self._require_generation(snapshot.installation_generation, provider)
         if (
             snapshot.state is not SourceConnectionStateV1.AUTHORIZATION_READY
             or snapshot.secret_reference != self._secret_references[provider]
@@ -192,7 +194,7 @@ class SlackNotionSourceOnboardingBridgeV1:
         """Consume a denied callback through the same provider-owned one-use state."""
 
         self._require_provider(provider)
-        self._require_generation(installation_generation)
+        self._require_generation(installation_generation, provider)
         if provider in self._lifecycles:
             raise TrialOnboardingError("source OAuth installation already exists")
         self._service.deny(provider, state=state, error=error)
@@ -216,7 +218,7 @@ class SlackNotionSourceOnboardingBridgeV1:
         if provider in self._lifecycles:
             raise TrialOnboardingError("source OAuth installation already exists")
         snapshot = lifecycle.snapshot
-        self._require_generation(snapshot.installation_generation)
+        self._require_generation(snapshot.installation_generation, provider)
         self._validate_recomposition_authority(provider, snapshot)
         if snapshot.state in {
             SourceConnectionStateV1.ACTION_REQUIRED,
@@ -323,7 +325,7 @@ class SlackNotionSourceOnboardingBridgeV1:
         installation_generation: int,
     ) -> int:
         self._require_provider(provider)
-        self._require_generation(installation_generation)
+        self._require_generation(installation_generation, provider)
         callback = self._run_bounded_canary
         if callback is None:
             raise TrialOnboardingError("source bounded canary is not installed")
@@ -345,7 +347,7 @@ class SlackNotionSourceOnboardingBridgeV1:
         installation_generation: int,
     ) -> None:
         self._require_provider(provider)
-        self._require_generation(installation_generation)
+        self._require_generation(installation_generation, provider)
         if not self.lifecycle_callbacks_bound:
             raise TrialOnboardingError("source activation callback is not installed")
         self.lifecycle(provider).record_ready(installation_generation=installation_generation)
@@ -357,7 +359,7 @@ class SlackNotionSourceOnboardingBridgeV1:
         installation_generation: int,
     ) -> None:
         self._require_provider(provider)
-        self._require_generation(installation_generation)
+        self._require_generation(installation_generation, provider)
         callback = self._activate_installation
         if callback is None:
             raise TrialOnboardingError("source activation callback is not installed")
@@ -387,7 +389,7 @@ class SlackNotionSourceOnboardingBridgeV1:
         installation_generation: int,
     ) -> None:
         self._require_provider(provider)
-        self._require_generation(installation_generation)
+        self._require_generation(installation_generation, provider)
         lifecycle = self.lifecycle(provider)
         snapshot = lifecycle.snapshot
         if snapshot.state is SourceConnectionStateV1.DISCONNECTED:
@@ -430,7 +432,7 @@ class SlackNotionSourceOnboardingBridgeV1:
     def _selection_lifecycle(
         self, provider: TrialOAuthProvider, installation_generation: int
     ) -> SourceConnectionLifecycleV1:
-        self._require_generation(installation_generation)
+        self._require_generation(installation_generation, provider)
         lifecycle = self.lifecycle(provider)
         if lifecycle.snapshot.state is not SourceConnectionStateV1.AUTHORITY_VERIFIED:
             raise TrialOnboardingError(
@@ -448,11 +450,16 @@ class SlackNotionSourceOnboardingBridgeV1:
             )
         return lifecycle
 
-    def _require_generation(self, installation_generation: int) -> None:
+    def _require_generation(
+        self, installation_generation: int, provider: TrialOAuthProvider
+    ) -> None:
         if type(installation_generation) is not int or installation_generation != self._generation:
             raise SourceConnectionGenerationError(
                 "source connection installation generation does not match"
             )
+
+        if self._validate_generation is not None:
+            self._validate_generation(provider, installation_generation)
 
     def _validate_recomposition_authority(
         self,

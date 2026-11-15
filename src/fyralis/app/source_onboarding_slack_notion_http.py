@@ -6,7 +6,7 @@ import html
 import json
 import re
 import secrets
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from urllib.parse import parse_qs, urlsplit
 
 from fyralis.app.source_connection_lifecycle import SourceConnectionStateV1
@@ -37,6 +37,7 @@ class SlackNotionSourceOnboardingHttpApp:
         installation_generation: int,
         origin: str | None = None,
         slack_signing_secret_location: str | None = None,
+        reconnect: Callable[[], None] | None = None,
     ) -> None:
         if provider not in {"slack", "notion"}:
             raise ValueError("source OAuth provider is unsupported")
@@ -47,6 +48,7 @@ class SlackNotionSourceOnboardingHttpApp:
         self._generation = installation_generation
         self._origin = origin.rstrip("/") if origin is not None else None
         self._slack_signing_secret_location = slack_signing_secret_location
+        self._reconnect = reconnect
 
     @staticmethod
     def allows_unauthenticated(method: str, path: str) -> bool:
@@ -110,6 +112,7 @@ class SlackNotionSourceOnboardingHttpApp:
                 "/ready",
                 "/activate",
                 "/disconnect",
+                "/reconnect",
             }
             and not parsed.query
         ):
@@ -245,6 +248,13 @@ class SlackNotionSourceOnboardingHttpApp:
             )
         except (TrialOAuthError, TrialOnboardingError, UnicodeDecodeError, ValueError):
             failure = "Resource selection failed safely."
+            if self._provider == "slack" and path == "/reconnect":
+                failure = (
+                    "Reconnect could not complete safely. If an existing credential refresh is "
+                    "in flight, wait briefly and retry Start reviewed reconnect. "
+                    "A stopped generation will remain fenced; no successor is enabled "
+                    "automatically."
+                )
             if self._provider == "slack" and path in {"/canary", "/activate"}:
                 failure = (
                     "Slack review failed safely. Check the configured distinct Signing Secret "
@@ -262,6 +272,11 @@ class SlackNotionSourceOnboardingHttpApp:
         return self._redirect(f"/sources/{self._provider}/setup")
 
     def _apply(self, path: str, form: Mapping[str, list[str]]) -> None:
+        if path == "/reconnect":
+            if self._provider != "slack" or self._reconnect is None:
+                raise ValueError("source reconnect is unavailable")
+            self._reconnect()
+            return
         if path == "/verify":
             self._bridge.verify_authority(
                 self._provider,
@@ -384,8 +399,12 @@ class SlackNotionSourceOnboardingHttpApp:
                         else ""
                     )
                     + f"{event_setup}</ol>"
-                    "<p>The manifest subscribes only to <code>message.channels</code>; restricted "
-                    "conversations continue through the selected member-authorized poll path.</p>"
+                    "<p>The manifest subscribes to <code>message.channels</code>, "
+                    "<code>app_uninstalled</code> and <code>tokens_revoked</code>. "
+                    "Public message edits/deletes require a verified Events API endpoint. "
+                    "Private channels and direct messages use member-authorized polling; "
+                    "edits/deletes to earlier private messages and file lifecycle events "
+                    "are not covered by this event handler.</p>"
                     "<p>If this app already has an older grant, add <code>files:read</code> to "
                     "its user scopes and authorize again using Connect Slack above. Existing "
                     "tokens do not gain the new scope automatically. Review the discovered "
@@ -525,8 +544,15 @@ class SlackNotionSourceOnboardingHttpApp:
             )
         elif lifecycle.state is SourceConnectionStateV1.ACTION_REQUIRED:
             content = self._step(
-                f"{self._provider.title()} cleanup needs attention",
-                "Acquisition is fenced. Retry provider cleanup before completing disconnect.",
+                f"{self._provider.title()} needs attention",
+                (
+                    "Acquisition is fenced. Use Start reviewed reconnect below to authorize "
+                    "a fresh Slack grant and repeat scope/canary approval. To remove the app "
+                    "instead, retry provider cleanup."
+                    if self._provider == "slack" and self._reconnect is not None
+                    else "Acquisition is fenced. Retry provider cleanup before completing "
+                    "disconnect."
+                ),
                 "/disconnect",
                 "Retry provider cleanup",
                 csrf_token,
@@ -535,6 +561,17 @@ class SlackNotionSourceOnboardingHttpApp:
             content = (
                 f"<h1>{html.escape(self._provider.title())} needs attention</h1>"
                 "<p>Review this source from the Sources hub.</p>"
+            )
+        if self._provider == "slack" and self._reconnect is not None and lifecycle is not None:
+            content += self._step(
+                "Reconnect Slack",
+                "Stop this generation without uninstalling the Slack app. Authorize a fresh "
+                "grant for the same workspace, explicitly select resources and approve a new "
+                "bounded canary. Previous selection and receipts remain preserved; no successor "
+                "is enabled automatically.",
+                "/reconnect",
+                "Start reviewed reconnect",
+                csrf_token,
             )
         return self._document(f"{failure_html}{content}")
 

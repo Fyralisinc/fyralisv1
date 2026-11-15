@@ -72,7 +72,11 @@ class State:
 
     def register_resource(self, resource: AcquisitionResourceV1, *, now: datetime) -> None:
         assert now.tzinfo is not None
-        self.resources.append(resource)
+        if resource not in self.resources:
+            self.resources.append(resource)
+
+    def registered_resources(self, _installation):
+        return tuple(self.resources)
 
     def completed_cycle_attempts(
         self,

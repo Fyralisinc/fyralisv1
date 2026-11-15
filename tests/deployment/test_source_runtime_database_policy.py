@@ -421,10 +421,15 @@ def test_slack_poll_successor_rebinds_and_fences_credentials_as_nonowner(tmp_pat
     approved_path = settings.disabled_configuration_directory / "slack-installation.json"
 
     def write_pair(value):
-        active_path.unlink(missing_ok=True)
-        approved_path.unlink(missing_ok=True)
-        write_private_contract(active_path, value)
-        write_private_contract(approved_path, value.model_copy(update={"enabled": False}))
+        from fyralis.app.source_onboarding_slack_notion_runtime import slack_runtime_generation_v1
+
+        current = slack_runtime_generation_v1(settings, value.installation_generation)
+        current_active = current.activation_directory / "slack-installation.json"
+        current_approved = current.disabled_configuration_directory / "slack-installation.json"
+        current_active.unlink(missing_ok=True)
+        current_approved.unlink(missing_ok=True)
+        write_private_contract(current_active, value)
+        write_private_contract(current_approved, value.model_copy(update={"enabled": False}))
 
     write_pair(artifact)
     config_path = tmp_path / "source-onboarding.json"
@@ -529,7 +534,7 @@ def test_slack_poll_successor_rebinds_and_fences_credentials_as_nonowner(tmp_pat
             artifact.model_copy(update={"enabled": False, "authorized_user_id": "U-OTHER"}),
         )
         for operation in ("resolve_credential", "refresh_credential"):
-            with pytest.raises(PermissionError, match="approved"):
+            with pytest.raises(PermissionError, match="reviewed"):
                 old[operation]()
         assert calls == [(3, False), (3, True)]
         write_pair(artifact)
@@ -545,14 +550,13 @@ def test_slack_poll_successor_rebinds_and_fences_credentials_as_nonowner(tmp_pat
         assert process.runtime.process_one() is None
         assert len(observed) == 1
         successor_artifact = artifact.model_copy(update={"installation_generation": 4})
+        floor_bytes = active_path.read_bytes(), approved_path.read_bytes()
         write_pair(successor_artifact)
+        assert (active_path.read_bytes(), approved_path.read_bytes()) == floor_bytes
         # A new artifact alone does not authorize the new credential manager.
         successor.record_authorization_ready(installation_generation=4, secret_reference=reference)
         assert process.runtime.process_one() is None
-        new = observed[1]
-        for operation in ("resolve_credential", "refresh_credential"):
-            with pytest.raises(PermissionError, match="active"):
-                new[operation]()
+        assert len(observed) == 1
         assert calls == [(3, False), (3, True)]
         successor.record_authority_verified(
             installation_generation=4, authority_reference=artifact.expected_workspace_id
@@ -565,6 +569,7 @@ def test_slack_poll_successor_rebinds_and_fences_credentials_as_nonowner(tmp_pat
         successor.activate(installation_generation=4)
         assert process.runtime.process_one() is None
         assert len(observed) == 2
+        new = observed[1]
         assert new["load_enabled"]() == successor_artifact
         new["resolve_credential"]()
         new["refresh_credential"]()

@@ -44,9 +44,9 @@ from fyralis.app.source_poll_runtime_environment import (
     _load_enabled_github,
     _load_enabled_grafana,
     _load_enabled_hibob,
-    _load_enabled_slack,
     _object_configuration,
     _positive_integer,
+    load_current_slack_configuration_v1,
 )
 from fyralis.app.source_slack_webhook import SlackWebhookCustodyHandlerV1
 from fyralis.app.webhook_ingress import (
@@ -483,13 +483,10 @@ def compose_environment_source_webhook_role_process(
         )
 
     if slack_notion is not None:
-        slack_path = slack_notion.activation_directory / "slack-installation.json"
         target = slack_notion.slack_signing_secret.target()
         resolver = MountedKubernetesSourceCredentialResolverV1(
             targets={"slack_signing": target},
-            mount_roots={
-                "slack_signing": slack_notion.slack_signing_secret.secret_mount_root
-            },
+            mount_roots={"slack_signing": slack_notion.slack_signing_secret.secret_mount_root},
         )
         secret_reference = SourceSecretReferenceV1(
             secret_id=(
@@ -519,8 +516,12 @@ def compose_environment_source_webhook_role_process(
         )
 
         def load_slack():  # type: ignore[no-untyped-def]
-            configuration = _load_enabled_slack(slack_path)
-            if configuration is None or configuration.tenant_id != runtime.tenant_id:
+            configuration = load_current_slack_configuration_v1(
+                slack_notion,
+                store=slack_lifecycles,
+                tenant_id=runtime.tenant_id,
+            )
+            if configuration is None:
                 raise ValueError("Slack webhook authority is unavailable")
             return configuration
 

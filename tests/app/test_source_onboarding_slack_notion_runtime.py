@@ -83,6 +83,16 @@ class MemoryStore:
         key = tuple(sorted(identity.items()))
         return self.credential_versions.setdefault(key, MemoryCredentialVersions())
 
+    def latest_generation(self, *, connector_installation_id, minimum_generation):
+        return max(
+            (
+                generation
+                for connector, generation in self.rows
+                if connector == connector_installation_id
+            ),
+            default=minimum_generation,
+        )
+
     def load(self, *, connector_installation_id, installation_generation):
         row = self.rows.get((connector_installation_id, installation_generation))
         if row is None:
@@ -122,8 +132,17 @@ class MemoryCredentialVersions:
         self.pending_digest = None
         self.version = 0
 
-    def stage_projection(self, credential, *, now, provider_expires_at):
+    def stage_projection(
+        self,
+        credential,
+        *,
+        now,
+        provider_expires_at,
+        expected_active_version=None,
+        expected_refresh_owner=None,
+    ):
         del now, provider_expires_at
+        assert expected_active_version is None and expected_refresh_owner is None
         self.version += 1
         self.pending_digest = hashlib.sha256(credential.get_secret_value().encode()).hexdigest()
         return SimpleNamespace(credential_version=self.version)
@@ -715,3 +734,242 @@ def test_postgres_callback_restart_confirms_projection_without_storing_slack_tok
     serialized = json.dumps(persisted[0]) + str(persisted[1])
     assert "synthetic-token" not in serialized
     assert "synthetic-refresh-token" not in serialized
+
+
+@pytest.mark.postgres
+@pytest.mark.parametrize("credential_denial", [None, "invalid_auth", "token_revoked"])
+def test_slack_native_successor_fences_old_grant_and_completes_after_workspace_correction(
+    tmp_path, monkeypatch, credential_denial
+):
+    """Exact nonowner HTTP custody survives restart; reconnect never uninstalls the app."""
+    from datetime import UTC, datetime, timedelta
+
+    import psycopg
+
+    from fyralis.app.database_access import bind_tenant_session
+    from tests.deployment.test_database_access_postgres import _disposable_database
+
+    config = configuration(tmp_path, expected_slack_workspace_id=None)
+    for name in ("slack", "notion"):
+        (tmp_path / name).mkdir()
+    exchange, discovery, probe, resource = provider_responses("slack")
+    queue = []
+
+    def enqueue(*values):
+        queue.extend((200, {}, json.dumps(value).encode()) for value in values)
+
+    with _disposable_database() as (dsn, roles, passwords), mock_source(queue) as (url, requests):
+
+        def connect():
+            connection = psycopg.connect(
+                dsn, user=roles["source-runtime"], password=passwords["source-runtime"]
+            )
+            bind_tenant_session(connection, "tenant-slack-successor")
+            return connection
+
+        with connect() as connection:
+            assert connection.execute("SELECT current_user").fetchone() == (
+                roles["source-runtime"],
+            )
+        store = PostgresSourceConnectionStoreV1(connect, tenant_id="tenant-slack-successor")
+        original = runtime.SlackNotionSourceOnboardingRuntimeConfigV1.oauth_settings
+        monkeypatch.setattr(
+            runtime.SlackNotionSourceOnboardingRuntimeConfigV1,
+            "oauth_settings",
+            lambda self, origin: original(self, origin).model_copy(
+                update={"slack_api_origin": url}
+            ),
+        )
+        patches = []
+
+        def patch(*, target, merge_patch):
+            if target.secret_name == "slack-token":
+                patches.append(merge_patch)
+                (tmp_path / "slack" / "credential").write_bytes(
+                    base64.b64decode(json.loads(merge_patch)["data"]["credential"])
+                )
+
+        def compose():
+            return runtime.SlackNotionSourceOnboardingRuntimeV1(
+                config,
+                tenant_id="tenant-slack-successor",
+                origin="https://fyralis.example",
+                environment={
+                    "SLACK_CLIENT_SECRET": "client-secret",
+                    "SLACK_SIGNING_SECRET": "signing",
+                },
+                store=store,
+                patch_secret=patch,
+            )
+
+        composed = compose()
+
+        def post(path, generation, **extra):
+            return composed.mounted_apps["slack"].handle(
+                "POST",
+                path,
+                {
+                    "origin": "https://fyralis.example",
+                    "content-type": "application/x-www-form-urlencoded",
+                },
+                urlencode({"csrf_token": "csrf", "generation": str(generation), **extra}).encode(),
+                csrf_token="csrf",
+            )
+
+        def begin():
+            response = composed.mounted_apps["slack"].handle(
+                "GET", "/oauth/start", {}, b"", csrf_token="csrf"
+            )
+            assert response.status == 303
+            return parse_qs(urlsplit(response.headers["Location"]).query)["state"][0]
+
+        def callback(state):
+            return composed.mounted_apps["slack"].handle(
+                "GET", f"/oauth/callback?state={state}&code=code", {}, b"", csrf_token=""
+            )
+
+        def approve(generation):
+            enqueue(*discovery)
+            assert post("/verify", generation).status == 303
+            assert post("/selection", generation, resource_id=resource).status == 303
+            enqueue(*probe)
+            assert post("/canary", generation).status == 303
+            assert post("/ready", generation).status == 303
+            assert post("/activate", generation).status == 303
+
+        enqueue(exchange)
+        assert callback(begin()).status == 303
+        approve(3)
+        old_bridge = composed.bridge
+        if credential_denial is not None:
+            enqueue(
+                {"ok": False, "error": credential_denial, "detail": "never-render-private-body"}
+            )
+            composed = compose()
+            assert (
+                composed.bindings["slack"].current_lifecycle().snapshot.state
+                is SourceConnectionStateV1.ACTION_REQUIRED
+            )
+            seen = len(requests)
+            for _ in range(2):
+                page = composed.mounted_apps["slack"].handle("GET", "/", {}, b"", csrf_token="csrf")
+                assert page.status == 200 and b"Start reviewed reconnect" in page.body
+                assert b"never-render-private-body" not in page.body
+            composed = compose()
+            assert len(requests) == seen
+        old_active = (config.activation_directory / "slack-installation.json").read_bytes()
+        old_approved = (
+            config.disabled_configuration_directory / "slack-installation.json"
+        ).read_bytes()
+        old_receipts = store.load(
+            connector_installation_id="trial-slack-T-ACME", installation_generation=3
+        ).receipts
+        before = len(requests), len(patches)
+        versions = store.credential_version_store(
+            source_key="slack",
+            connector_installation_id="trial-slack-T-ACME",
+            installation_generation=3,
+        )
+        if credential_denial is None:
+            active = versions.active()
+            now = datetime.now(UTC)
+            assert versions.claim_refresh(
+                active.credential_version,
+                owner="source-runtime-test-worker",
+                now=now,
+                lease_expires_at=now + timedelta(minutes=1),
+            )
+            blocked = post("/reconnect", 3)
+            assert blocked.status == 400 and b"in flight" in blocked.body
+            assert (len(requests), len(patches)) == before
+            versions.release_refresh(active.credential_version, owner="source-runtime-test-worker")
+            versions.stage_projection(
+                SecretStr(
+                    (tmp_path / "slack" / "credential")
+                    .read_text()
+                    .replace("synthetic-token", "pending-unprojected")
+                ),
+                now=now,
+                provider_expires_at=now + timedelta(hours=1),
+            )
+        else:
+            assert versions.active() is None and versions.pending() is None
+        assert post("/reconnect", 3).status == 303
+        assert (len(requests), len(patches)) == before
+        prior = store.load(
+            connector_installation_id="trial-slack-T-ACME", installation_generation=3
+        )
+        assert prior.snapshot.state is SourceConnectionStateV1.DISCONNECTED
+        assert prior.receipts[:-1] == old_receipts
+        assert (
+            store.credential_version_store(
+                source_key="slack",
+                connector_installation_id="trial-slack-T-ACME",
+                installation_generation=3,
+            ).active()
+            is None
+        )
+        assert versions.pending() is None
+        assert composed.bindings["slack"].current_lifecycle().snapshot.installation_generation == 4
+        assert (
+            composed.bindings["slack"].current_lifecycle().snapshot.state
+            is SourceConnectionStateV1.SETUP
+        )
+        assert post("/activate", 3).status == 400
+        with pytest.raises(TrialOnboardingError, match="stale"):
+            old_bridge.begin_oauth("slack", installation_generation=3)
+        with pytest.raises(TrialOnboardingError, match="stale"):
+            old_bridge.verify_authority("slack", installation_generation=3)
+        for action in (
+            old_bridge.run_canary,
+            old_bridge.mark_ready,
+            old_bridge.activate,
+            old_bridge.disconnect,
+        ):
+            with pytest.raises(TrialOnboardingError, match="stale"):
+                action("slack", installation_generation=3)
+        with pytest.raises(TrialOnboardingError, match="stale"):
+            old_bridge.complete_oauth(
+                "slack", installation_generation=3, state="stale", code="stale"
+            )
+        with pytest.raises(TrialOnboardingError, match="stale"):
+            old_bridge.save_slack_selection(
+                installation_generation=3, conversation_ids=frozenset({resource})
+            )
+        with pytest.raises(TrialOnboardingError, match="stale"):
+            old_bridge._service._secrets.resolve("FYRALIS_COMPANY_SLACK_USER_TOKEN")
+        with pytest.raises(TrialOnboardingError, match="stale"):
+            old_bridge._service._credential_refresh["slack"]()
+        assert (len(requests), len(patches)) == before
+        # Floor configured no workspace, but successor still pins the original discovered realm.
+        wrong = dict(exchange, team={"id": "T-OTHER"})
+        enqueue(wrong)
+        mistaken = begin()
+        assert callback(mistaken).status == 400
+        assert len(patches) == 1
+        assert callback(mistaken).status == 400
+        assert len(patches) == 1
+        enqueue(exchange)
+        corrected = begin()
+        composed = compose()  # Fresh one-use state is durable across a native runtime restart.
+        assert callback(corrected).status == 303
+        assert post("/activate", 4).status == 400
+        assert len(patches) == 2
+        approve(4)
+        effective = runtime.slack_runtime_generation_v1(config, 4)
+        assert effective.activation_directory == config.activation_directory / "generation-4"
+        assert (effective.activation_directory / "slack-installation.json").exists()
+        assert (config.activation_directory / "slack-installation.json").read_bytes() == old_active
+        assert (
+            config.disabled_configuration_directory / "slack-installation.json"
+        ).read_bytes() == old_approved
+        enqueue(*discovery)
+        composed = compose()
+        assert (
+            composed.bindings["slack"].current_lifecycle().snapshot.state
+            is SourceConnectionStateV1.ACTIVE
+        )
+        assert composed.bindings["slack"].current_lifecycle().snapshot.installation_generation == 4
+        assert composed.bindings["notion"].current_lifecycle().snapshot.installation_generation == 3
+        assert not queue
+        assert all("apps.uninstall" not in path for path, _ in requests)

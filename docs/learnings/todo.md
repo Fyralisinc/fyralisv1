@@ -1,5 +1,35 @@
 # Explicitly deferred work
 
+## 2026-11-15 — Approved Jira/Slack local reference closed; next source is Notion
+
+Owner: ingestion/root. Completed the approved Jira2/Slack5 administrator-ingestion reference through
+managed pre-Think, including real rotating refresh, actual Slack reconnect/canary/approval,
+raw/canonical current-authority proof and six-role restart. See the current journey,
+[closure report](../reports/jira-slack-admin-ingestion-closure-20261115.md) and
+[v10 matrix](../reports/artifacts/design-partner-source-readiness-20261115-prethink-v10.json).
+Do not carry prior open Slack rotation/reconnect statements forward as current facts.
+
+Next active work: Notion-specific onboarding/acquisition and native document/aggregate structural
+identity/current-entitlement/durable admission. Reuse shared transport/recovery qualification;
+do not replace its canonical owner with Jira/Slack Evidence grounding. Remaining offered sources
+and GitHub memory-bounded indexing stay open. No all-source/readiness merge is claimed.
+
+Broader scope remains unqualified: private/DM earlier-message edit/delete and file lifecycle Events
+are unsupported by the current Slack public-message handler; private/DM/files and enterprise-wide
+visibility are not live qualified. Before offering that coverage, implement/qualify its missing
+source-specific behavior. Actual provider removal/regrant/uninstall and representative partner
+security need authorized accounts; no disposable second accounts are available. Public Slack push
+awaits the separately human-deferred domain setup. Cloud company-admin identity, Secrets/IAM/KMS,
+release-pinned database, encrypted transports/backups, retention/restore and representative load
+remain shared production gates. These are not erased by bounded local proof.
+
+Preserve employee work on its paused WIP branch, frozen migrations, old raw/DLQ/queues/provenance and
+failed attempts. Ingestion/root owns eventual explicit legacy probe/reader cleanup: inventory all
+remaining supported callers, migrate them and prove native correction/recovery parity before
+removing callable compatibility; immutable old decoding/evidence stays. The live Jira legacy
+coverage audit found zero never-registered known issues, so no silent adoption/reset was needed.
+Think/routes false; employee access and domain/Cloudflare remain human-deferred, with no new deferral.
+
 ## 2026-11-15 — Human deferral: employee login/access control after initial partner deployment
 
 User explicitly deferred employee sign-in, account linking, managed per-employee credentials and

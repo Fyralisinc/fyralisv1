@@ -60,7 +60,7 @@ def slack_trial_manifest_v1(public_base_url: str) -> dict[str, object]:
         "settings": {
             "event_subscriptions": {
                 "request_url": f"{base_url}/webhooks/slack",
-                "user_events": ["message.channels"],
+                "user_events": ["message.channels", "app_uninstalled", "tokens_revoked"],
             },
             "org_deploy_enabled": False,
             "socket_mode_enabled": False,

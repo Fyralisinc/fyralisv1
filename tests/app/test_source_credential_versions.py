@@ -571,3 +571,248 @@ def test_slack_top_level_refresh_stages_successor_pair_before_mount_and_reuses_n
         (3, "active"),
     ]
     assert "slack-private" not in str(rows)
+
+
+@pytest.mark.postgres
+@pytest.mark.parametrize("failure", ["retired", "expired"])
+def test_guarded_rotation_rejects_stale_stage_before_external_write_and_corrects(
+    connection_factory,
+    failure,
+):
+    reference = SourceSecretReferenceV1(secret_id="vault://synthetic/guarded-rotation")
+    versions = _store(connection_factory)
+    prior, rotated = SecretStr("prior-native-grant"), SecretStr("rotated-native-grant")
+    versions.stage_projection(prior, now=NOW, provider_expires_at=NOW + timedelta(hours=1))
+    versions.confirm_projection(1, prior, now=NOW)
+    assert versions.claim_refresh(
+        1, owner="old-refresh", now=NOW, lease_expires_at=NOW + timedelta(seconds=1)
+    )
+    clock = FrozenClock(NOW + timedelta(seconds=2))
+    writes = []
+
+    class ExternalSecret:
+        def put(self, **kwargs):
+            writes.append(kwargs)
+            return reference
+
+    def custody(store, generation):
+        return VersionedSourceCredentialStoreV1(
+            ExternalSecret(),
+            store,
+            source_key="jira",
+            connector_installation_id="jira-acme",
+            installation_generation=generation,
+            credential_expiration=lambda _value, now: now + timedelta(hours=1),
+            clock=clock,
+        )
+
+    if failure == "retired":
+        versions.require_reconnect(1, now=NOW)
+    with pytest.raises(SourceCredentialVersionError, match="ownership"):
+        custody(versions, 4).put(
+            source_key="jira",
+            connector_installation_id="jira-acme",
+            installation_generation=4,
+            credential=rotated,
+            expected_active_version=1,
+            expected_refresh_owner="old-refresh",
+        )
+    assert writes == [] and versions.pending() is None
+    if failure == "retired":
+        corrected = PostgresSourceCredentialVersionStoreV1(
+            connection_factory,
+            tenant_id="tenant-acme",
+            source_key="jira",
+            connector_installation_id="jira-acme",
+            installation_generation=5,
+        )
+        # Explicit successor OAuth custody retains the existing unguarded initial-put contract.
+        custody(corrected, 5).put(
+            source_key="jira",
+            connector_installation_id="jira-acme",
+            installation_generation=5,
+            credential=SecretStr("approved-new-grant"),
+        )
+        corrected.confirm_projection(1, SecretStr("approved-new-grant"), now=clock.now())
+        generation = 5
+    else:
+        corrected, generation = versions, 4
+    assert corrected.claim_refresh(
+        1,
+        owner="current-refresh",
+        now=clock.now(),
+        lease_expires_at=clock.now() + timedelta(minutes=1),
+    )
+    custody(corrected, generation).put(
+        source_key="jira",
+        connector_installation_id="jira-acme",
+        installation_generation=generation,
+        credential=rotated,
+        expected_active_version=1,
+        expected_refresh_owner="current-refresh",
+    )
+    assert writes[-1]["installation_generation"] == generation
+    assert corrected.pending().credential_version == 2
+    VersionedSourceCredentialResolverV1(
+        lambda _reference: rotated, corrected, clock=clock
+    ).confirm_pending(reference)
+    assert corrected.active().credential_version == 2 and corrected.pending() is None
+    before = len(writes)
+    with pytest.raises(SourceCredentialVersionError, match="ownership"):
+        custody(versions, 4).put(
+            source_key="jira",
+            connector_installation_id="jira-acme",
+            installation_generation=4,
+            credential=SecretStr("late-old-grant"),
+            expected_active_version=1,
+            expected_refresh_owner="old-refresh",
+        )
+    assert len(writes) == before
+
+
+@pytest.mark.postgres
+@pytest.mark.parametrize("provider", ["jira", "slack"])
+def test_native_manager_producers_forward_rotation_fence_before_external_secret_write(
+    connection_factory,
+    tmp_path,
+    provider,
+):
+    from io import BytesIO
+
+    from fyralis.app.trial_onboarding_oauth import (
+        TrialOAuthCoordinator,
+        TrialOAuthStateStore,
+        _slack_token_bundle,
+        slack_access_token_from_bundle,
+        slack_token_bundle_expiration,
+    )
+    from tests.app.test_trial_onboarding_oauth import secret_store, settings
+
+    versions = PostgresSourceCredentialVersionStoreV1(
+        connection_factory,
+        tenant_id="tenant-acme",
+        source_key=provider,
+        connector_installation_id=provider + "-acme",
+        installation_generation=4,
+    )
+    clock = FrozenClock(NOW)
+    reference = SourceSecretReferenceV1(secret_id="vault://synthetic/producer-fence")
+    writes, exchanges = [], []
+
+    def jira_bundle(access):
+        return SecretStr(
+            json.dumps(
+                {
+                    "schema_version": "jira-oauth-token-pair-v1",
+                    "token_type": "Bearer",
+                    "access_token": access,
+                    "refresh_token": "fixture-refresh",
+                    "expires_at": (NOW + timedelta(hours=1)).isoformat(),
+                }
+            )
+        )
+
+    prior = (
+        jira_bundle("prior-access")
+        if provider == "jira"
+        else _slack_token_bundle(
+            "prior-access",
+            "prior-refresh",
+            expires_in=3600,
+            issued_at=NOW,
+        )
+    )
+    expiration = (
+        jira_token_bundle_expiration if provider == "jira" else slack_token_bundle_expiration
+    )
+    versions.stage_projection(prior, now=NOW, provider_expires_at=expiration(prior, NOW))
+    versions.confirm_projection(1, prior, now=NOW)
+
+    class ExternalSecret:
+        def put(self, **kwargs):
+            writes.append(kwargs)
+            return reference
+
+    custody = VersionedSourceCredentialStoreV1(
+        ExternalSecret(),
+        versions,
+        source_key=provider,
+        connector_installation_id=provider + "-acme",
+        installation_generation=4,
+        credential_expiration=expiration,
+        clock=clock,
+    )
+    resolver = VersionedSourceCredentialResolverV1(lambda _reference: prior, versions, clock=clock)
+    if provider == "jira":
+
+        class OAuth:
+            def refresh(self, bundle):
+                exchanges.append(True)
+                versions.require_reconnect(1, now=NOW)
+                return jira_bundle("retired-worker-successor")
+
+        manager = JiraOAuthCredentialManagerV1(
+            oauth=OAuth(),
+            versions=versions,
+            custody=custody,
+            resolve_bundle=resolver.resolve,
+            secret_reference=reference,
+            source_key="jira",
+            connector_installation_id="jira-acme",
+            installation_generation=4,
+            worker_id="late-worker",
+            clock=clock,
+        )
+    else:
+
+        class Opener:
+            def open(self, request, *, timeout):
+                exchanges.append(True)
+                clock._instant = NOW + timedelta(
+                    minutes=3
+                )  # The original lease expired during I/O.
+                return BytesIO(
+                    json.dumps(
+                        {
+                            "ok": True,
+                            "token_type": "user",
+                            "expires_in": 43200,
+                            "access_token": "late-slack-access",
+                            "refresh_token": "late-slack-refresh",
+                        }
+                    ).encode()
+                )
+
+        oauth = TrialOAuthCoordinator(
+            settings("https://slack.com"),
+            TrialOAuthStateStore(),
+            secret_store(tmp_path / "vault"),
+            resolve_client_secret=lambda _: "fixture-client-secret",
+            clock=clock,
+        )
+        oauth._opener = Opener()
+        manager = SourceOAuthCredentialManagerV1(
+            provider_name="Slack",
+            oauth=oauth,
+            access_token=slack_access_token_from_bundle,
+            token_expiration=slack_token_bundle_expiration,
+            versions=versions,
+            custody=custody,
+            resolve_bundle=resolver.resolve,
+            secret_reference=reference,
+            source_key="slack",
+            connector_installation_id="slack-acme",
+            installation_generation=4,
+            worker_id="late-worker",
+            clock=clock,
+        )
+    with pytest.raises(SourceOAuthCredentialRefreshError):
+        manager.credential(force_refresh=True)
+    assert exchanges == [True] and writes == []
+    assert versions.pending() is None
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT state FROM connector_runtime.source_credential_versions "
+            "WHERE tenant_id=%s AND source_key=%s AND credential_version=1",
+            ("tenant-acme", provider),
+        ).fetchone() == ("reconnect_required",)

@@ -49,9 +49,7 @@ def test_oauth_resource_client_rotates_once_after_unauthorized() -> None:
             auth_mode=JiraAuthModeV1.OAUTH_BEARER,
             cloud_id="cloud-a",
         )
-        installation = jira_acquisition_installation_v1(
-            configuration, authority_digest="0" * 64
-        )
+        installation = jira_acquisition_installation_v1(configuration, authority_digest="0" * 64)
         refreshes = 0
 
         def refresh() -> SourceRuntimeCredentialV1:
@@ -77,18 +75,15 @@ def test_issue_custody_registers_comments_before_cursor_and_resumes(connection_f
     with mock_jira(
         [
             (200, {}, _fixture("issues_page_1.json")),
+            (200, {}, b'{"id":"20001","fields":{"project":{"id":"10001"}}}'),
             (200, {}, _fixture("comments_20001_page_1.json")),
         ]
     ) as (base_url, _server):
         configuration = config(base_url)
-        installation = jira_acquisition_installation_v1(
-            configuration, authority_digest="a" * 64
-        )
+        installation = jira_acquisition_installation_v1(configuration, authority_digest="a" * 64)
         state = PostgresAcquisitionState(connection_factory)
         state.register_installation(installation, now=NOW)
-        state.register_resource(
-            jira_project_resource_v1(installation, project_id="10001"), now=NOW
-        )
+        state.register_resource(jira_project_resource_v1(installation, project_id="10001"), now=NOW)
         objects = InMemoryRawObjectStore()
         broker = InMemoryRawBroker()
         worker = JiraGovernedAcquisitionWorker(
@@ -124,9 +119,7 @@ def test_issue_custody_registers_comments_before_cursor_and_resumes(connection_f
 def test_ambiguous_404_never_advances_or_emits_deletion(connection_factory) -> None:
     with mock_jira([(404, {}, b'{"errorMessages":["hidden"]}')]) as (base_url, _server):
         configuration = config(base_url)
-        installation = jira_acquisition_installation_v1(
-            configuration, authority_digest="b" * 64
-        )
+        installation = jira_acquisition_installation_v1(configuration, authority_digest="b" * 64)
         state = PostgresAcquisitionState(connection_factory)
         project = jira_project_resource_v1(installation, project_id="10001")
         state.register_installation(installation, now=NOW)
@@ -153,9 +146,7 @@ def test_ambiguous_404_never_advances_or_emits_deletion(connection_factory) -> N
 def test_restart_after_custody_discovers_comments_without_refetch(connection_factory) -> None:
     with mock_jira([(200, {}, _fixture("issues_page_1.json"))]) as (base_url, _server):
         configuration = config(base_url)
-        installation = jira_acquisition_installation_v1(
-            configuration, authority_digest="c" * 64
-        )
+        installation = jira_acquisition_installation_v1(configuration, authority_digest="c" * 64)
         state = PostgresAcquisitionState(connection_factory)
         project = jira_project_resource_v1(installation, project_id="10001")
         state.register_installation(installation, now=NOW)
@@ -203,9 +194,7 @@ def test_restart_after_prepare_reuses_the_original_capture_time(connection_facto
     page = _fixture("issues_page_1.json")
     with mock_jira([(200, {}, page), (200, {}, page)]) as (base_url, _server):
         configuration = config(base_url)
-        installation = jira_acquisition_installation_v1(
-            configuration, authority_digest="e" * 64
-        )
+        installation = jira_acquisition_installation_v1(configuration, authority_digest="e" * 64)
         state = PostgresAcquisitionState(connection_factory)
         project = jira_project_resource_v1(installation, project_id="10001")
         state.register_installation(installation, now=NOW)
@@ -259,14 +248,10 @@ def test_nonfinal_pagination_stops_at_configured_cycle_bound(connection_factory)
         configuration = config(base_url).model_copy(
             update={"limits": config(base_url).limits.model_copy(update={"max_pages": 1})}
         )
-        installation = jira_acquisition_installation_v1(
-            configuration, authority_digest="d" * 64
-        )
+        installation = jira_acquisition_installation_v1(configuration, authority_digest="d" * 64)
         state = PostgresAcquisitionState(connection_factory)
         state.register_installation(installation, now=NOW)
-        state.register_resource(
-            jira_project_resource_v1(installation, project_id="10001"), now=NOW
-        )
+        state.register_resource(jira_project_resource_v1(installation, project_id="10001"), now=NOW)
         worker = JiraGovernedAcquisitionWorker(
             state=state,
             installation=installation,
@@ -294,7 +279,9 @@ def _bounded_issue_page(updated: datetime, *, issue_id="20001", token=None):
     return json.dumps(value).encode()
 
 
-def test_bounded_live_cursor_survives_custody_restart_and_keeps_equal_time_ties(connection_factory):
+def test_bounded_live_cursor_survives_custody_restart_and_keeps_equal_time_ties(
+    connection_factory, monkeypatch
+):
     from urllib.parse import parse_qs, urlsplit
 
     cutoff = NOW - timedelta(hours=1)
@@ -328,6 +315,16 @@ def test_bounded_live_cursor_survives_custody_restart_and_keeps_equal_time_ties(
                 owner_id="bounded-jira",
             )
 
+        # This cursor gate deliberately leases the project; zero-comment child polling is
+        # exercised independently by the known-issue acquisition gates.
+        acquire = PostgresAcquisitionState.acquire_next_lease
+        monkeypatch.setattr(
+            PostgresAcquisitionState,
+            "acquire_next_lease",
+            lambda self, installation, **kwargs: acquire(
+                self, installation, resource_id=resource.resource_id, **kwargs
+            ),
+        )
         initial = worker()
 
         def crash(stage):
@@ -497,3 +494,96 @@ def test_live_cutoff_rejects_older_response_then_explicit_corrected_page_complet
         assert worker.process_one(now=NOW + timedelta(seconds=1)).cursor.cycle_complete
         assert objects.write_count == broker.publish_count == 1
         assert len(server.requests) == 2
+
+
+@pytest.mark.parametrize(
+    "parent",
+    [
+        {"id": "20001", "fields": {"project": {"id": "99999"}}},
+        {"id": "99999", "fields": {"project": {"id": "10001"}}},
+        {"id": "20001", "fields": {}},
+    ],
+)
+def test_comment_child_checks_current_project_before_body_then_corrects(parent):
+    from fyralis.connectors.runtime import AcquisitionLaneV1, AcquisitionResourceV1
+
+    with mock_jira(
+        [
+            (200, {}, json.dumps(parent).encode()),
+            (200, {}, b'{"id":"20001","fields":{"project":{"id":"10001"}}}'),
+            (200, {}, _fixture("comments_20001_page_1.json")),
+        ]
+    ) as (origin, server):
+        configuration = config(origin)
+        resource = AcquisitionResourceV1(
+            tenant_id=configuration.tenant_id,
+            source_instance_id=configuration.source_instance_id,
+            connector_installation_id=configuration.connector_installation_id,
+            installation_generation=configuration.installation_generation,
+            resource_id="project/10001/issue/20001",
+            lane=AcquisitionLaneV1.LIVE,
+        )
+        client = JiraResourceClientV1(
+            configuration, JiraRuntimeCredentialV1(secret=SecretStr("synthetic"))
+        )
+        with pytest.raises(JiraAcquisitionError):
+            client.fetch(resource, cursor=None)
+        assert len(server.requests) == 1
+        assert "/comment" not in server.requests[0]["path"]
+        assert client.fetch(resource, cursor=None).complete
+        assert len(server.requests) == 3  # Exactly one metadata + one body request on correction.
+        assert "/issue/20001?fields=project" in server.requests[1]["path"]
+        assert "/issue/20001/comment?" in server.requests[2]["path"]
+
+
+def test_moved_comment_parent_fences_actual_source_lifecycle_before_custody(connection_factory):
+    from fyralis.app.source_activation_supervisor import (
+        SourceAcquisitionBindingV1,
+        SourceActivationSupervisorV1,
+    )
+    from fyralis.app.source_native_runner import GovernedNativeAcquisitionRunnerV1
+    from fyralis.connectors.runtime import AcquisitionLaneV1, AcquisitionResourceV1
+    from tests.app.test_managed_source_prethink_postgres import _healthy_lifecycle
+
+    with mock_jira([(200, {}, b'{"id":"20001","fields":{"project":{"id":"99999"}}}')]) as (
+        origin,
+        server,
+    ):
+        configuration = config(origin, installation_generation=3)
+        lifecycle = _healthy_lifecycle(
+            connection_factory,
+            tenant=configuration.tenant_id,
+            connector=configuration.connector_installation_id,
+            scope="10001",
+        )
+        installation = jira_acquisition_installation_v1(configuration, authority_digest="1" * 64)
+        state = PostgresAcquisitionState(connection_factory)
+        state.register_installation(installation, now=NOW)
+        resource = AcquisitionResourceV1(
+            tenant_id=configuration.tenant_id,
+            source_instance_id=configuration.source_instance_id,
+            connector_installation_id=configuration.connector_installation_id,
+            installation_generation=3,
+            resource_id="project/10001/issue/20001",
+            lane=AcquisitionLaneV1.LIVE,
+        )
+        state.register_resource(resource, now=NOW)
+        objects, broker = InMemoryRawObjectStore(), InMemoryRawBroker()
+        worker = JiraGovernedAcquisitionWorker(
+            state=state,
+            installation=installation,
+            client=JiraResourceClientV1(
+                configuration, JiraRuntimeCredentialV1(secret=SecretStr("synthetic"))
+            ),
+            objects=objects,
+            broker=broker,
+            owner_id="parent-project-fence",
+        )
+        runner = GovernedNativeAcquisitionRunnerV1(worker, (lambda: False,), now=lambda: NOW)
+        supervisor = SourceActivationSupervisorV1((SourceAcquisitionBindingV1(lifecycle, runner),))
+        assert supervisor.process_once() == 1
+        assert lifecycle.snapshot.state.value == "action_required"
+        assert supervisor.process_once() == 0
+        assert state.cursor(installation, resource).cursor_version == 0
+        assert objects.write_count == broker.publish_count == 0
+        assert len(server.requests) == 1 and "/comment" not in server.requests[0]["path"]

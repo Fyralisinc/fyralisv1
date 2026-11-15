@@ -23,6 +23,7 @@ from fyralis.app.authorization import (
     ScopeAuthorizationV1,
 )
 from fyralis.app.commands import RuntimeRole
+from fyralis.app.database_access import bind_tenant_session
 from fyralis.app.github_installation_authority import PostgresGitHubInstallationAuthorityStore
 from fyralis.app.grounding import ExactGroundingWorker
 from fyralis.app.jira_installation_authority import PostgresJiraInstallationAuthorityStore
@@ -31,8 +32,9 @@ from fyralis.app.slack_installation_authority import (
     PostgresSlackInstallationAuthorityStore,
     trusted_slack_authority_v1,
 )
+from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
 from fyralis.app.source_onboarding_runtime import load_source_onboarding_runtime_config_v1
-from fyralis.app.source_poll_runtime_environment import _load_enabled_slack
+from fyralis.app.source_poll_runtime_environment import load_current_slack_configuration_v1
 from fyralis.app.worker import PollingRoleRuntime, RoleProcess
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import Clock, PrincipalContext, PrincipalId, SourceInstanceId, TenantId
@@ -416,6 +418,19 @@ def compose_managed_prethink_role_process(
     if runtime.github is None and runtime.jira is None and runtime.slack_notion is None:
         raise ValueError("managed pre-Think requires a configured GitHub, Jira or Slack source")
 
+    def source_connection() -> Connection[Any]:
+        connection = psycopg.connect(environment["FYRALIS_DATABASE_URL"], connect_timeout=10)
+        try:
+            bind_tenant_session(connection, runtime.tenant_id)
+        except BaseException:
+            connection.close()
+            raise
+        return connection
+
+    slack_lifecycles = PostgresSourceConnectionStoreV1(
+        source_connection, tenant_id=runtime.tenant_id
+    )
+
     def workers() -> list[ManagedSourcePreThinkWorker]:
         # Resolve learned Slack identity from the protected activated artifact each tick.
         # No manual workspace ID and no restart required after OAuth/activation.
@@ -440,8 +455,10 @@ def compose_managed_prethink_role_process(
                 )
             )
         if runtime.slack_notion is not None:
-            artifact = _load_enabled_slack(
-                runtime.slack_notion.activation_directory / "slack-installation.json"
+            artifact = load_current_slack_configuration_v1(
+                runtime.slack_notion,
+                store=slack_lifecycles,
+                tenant_id=runtime.tenant_id,
             )
             if artifact is not None and artifact.enabled:
                 if artifact.tenant_id != runtime.tenant_id:

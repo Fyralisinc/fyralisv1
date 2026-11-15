@@ -418,6 +418,11 @@ def test_slack_customer_owned_manifest_has_only_required_user_scopes() -> None:
     assert "files:read" in oauth["scopes"]["user"]
     assert manifest["settings"]["socket_mode_enabled"] is False
     assert manifest["settings"]["token_rotation_enabled"] is True
+    assert manifest["settings"]["event_subscriptions"]["user_events"] == [
+        "message.channels",
+        "app_uninstalled",
+        "tokens_revoked",
+    ]
 
     direct = json.loads((ROOT / "docs/examples/slack-company-trial-app-manifest.json").read_text())
     assert direct["oauth_config"]["scopes"] == {"user": list(SLACK_REQUIRED_USER_SCOPES)}

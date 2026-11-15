@@ -1,5 +1,15 @@
 # Fyralis V1 design-partner onboarding and ingestion completion
 
+2026-11-15 approved-scope closure: Jira2/Slack5 now pass the local administrator UI → reviewed
+scope/canary/activation → bounded backfill/live → raw SHA → canonical/current-authorized pre-Think
+reference, including actual rotating refresh, Slack successor consent and six-role replacement.
+See [executed report](../reports/jira-slack-admin-ingestion-closure-20261115.md) and
+[v10 matrix](../reports/artifacts/design-partner-source-readiness-20261115-prethink-v10.json).
+Phase4/all-source closure remains open; next is Notion's native document/aggregate path. Broader
+private/DM/file Events and provider/account/cloud qualifications remain explicit. Employee serving
+and domain/Cloudflare remain human-deferred; Think/route release remain false. No full readiness
+merge or company-wide visibility claim follows from this local checkpoint.
+
 2026-11-15 user scope update: employee login/account linking, managed per-user credentials and
 employee-serving access-control integration are explicitly deferred until after the initial
 design-partner deployment. Google Workspace domain/client setup is not a current prerequisite.

@@ -18,6 +18,7 @@ def main() -> None:
         "raw": RuntimeRole.RAW_NORMALIZER,
         "evidence": RuntimeRole.EVIDENCE_COORDINATOR,
         "prethink": RuntimeRole.IDENTITY_REPAIR_REDRIVE,
+        "webhook": RuntimeRole.WEBHOOK_API,
     }[sys.argv[1]]
     environment = dict(os.environ)
     environment.update(

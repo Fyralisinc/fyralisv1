@@ -12,6 +12,10 @@ from fyralis.app.source_connection_lifecycle import (
     SourceConnectionLifecycleV1,
     SourceConnectionStateV1,
 )
+from fyralis.app.source_slack_control_event import (
+    custody_slack_source_control_v1,
+    slack_source_control_kind_v1,
+)
 from fyralis.app.webhook_ingress import (
     WebhookIngressRequestV1,
     WebhookIngressResponseV1,
@@ -33,9 +37,7 @@ class SlackWebhookCustodyHandlerV1:
         self,
         *,
         load_configuration: Callable[[], SlackInstallationConfigV1],
-        load_lifecycle: Callable[
-            [SlackInstallationConfigV1], SourceConnectionLifecycleV1 | None
-        ],
+        load_lifecycle: Callable[[SlackInstallationConfigV1], SourceConnectionLifecycleV1 | None],
         resolve_signing_secret: Callable[[], SecretStr],
         objects: RawObjectStore,
         broker: RawBroker,
@@ -48,9 +50,7 @@ class SlackWebhookCustodyHandlerV1:
         self._broker = broker
         self._now = now
 
-    def __call__(
-        self, request: WebhookIngressRequestV1
-    ) -> WebhookIngressResponseV1:
+    def __call__(self, request: WebhookIngressRequestV1) -> WebhookIngressResponseV1:
         signing_secret = self._resolve_signing_secret()
         now = self._now()
         if slack_request_type_v1(request.body) == "url_verification":
@@ -73,6 +73,20 @@ class SlackWebhookCustodyHandlerV1:
             SourceConnectionStateV1.HEALTHY,
         }:
             raise ValueError("Slack webhook lifecycle authority is unavailable")
+        if slack_source_control_kind_v1(request.body) is not None:
+            custody_slack_source_control_v1(
+                configuration,
+                headers=request.headers,
+                body=request.body,
+                signing_secret=signing_secret,
+                now=now,
+                current_configuration=self._load_configuration,
+                objects=self._objects,
+            )
+            current_lifecycle = self._load_lifecycle(configuration)
+            if current_lifecycle is None or current_lifecycle.snapshot != lifecycle.snapshot:
+                raise ValueError("Slack webhook lifecycle changed after control custody")
+            return WebhookIngressResponseV1(status=200, headers={}, body=b"")
         authority = slack_installation_authority_v1(configuration)
 
         def current_authority():  # type: ignore[no-untyped-def]

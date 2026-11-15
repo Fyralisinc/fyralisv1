@@ -16,6 +16,7 @@ from scripts import run_local_collaboration_role as launcher
         ("raw", RuntimeRole.RAW_NORMALIZER),
         ("evidence", RuntimeRole.EVIDENCE_COORDINATOR),
         ("prethink", RuntimeRole.IDENTITY_REPAIR_REDRIVE),
+        ("webhook", RuntimeRole.WEBHOOK_API),
     ],
 )
 def test_native_role_health_shutdown_and_think_fence(monkeypatch, mode, role):

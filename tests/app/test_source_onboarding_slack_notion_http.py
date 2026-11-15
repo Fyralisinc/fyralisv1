@@ -329,6 +329,8 @@ def test_byoc_app_setup_is_complete_in_product_and_slack_manifest_is_generated()
     page = slack.handle("GET", "/", {}, b"", csrf_token="csrf").body.decode()
     assert "Create the customer-owned Slack app" in page
     assert "Download the generated Fyralis manifest" in page
+    assert "Public message edits/deletes require a verified Events API endpoint" in page
+    assert "are not covered by this event handler" in page
     assert page.count("/sources/slack/setup/oauth/start") == 1
     assert page.index("/sources/slack/setup/oauth/start") < page.index(
         "Download the generated Fyralis manifest"
@@ -347,7 +349,7 @@ def test_byoc_app_setup_is_complete_in_product_and_slack_manifest_is_generated()
     assert manifest["settings"]["token_rotation_enabled"] is True
     assert manifest["settings"]["event_subscriptions"] == {
         "request_url": "https://fyralis.example/webhooks/slack",
-        "user_events": ["message.channels"],
+        "user_events": ["message.channels", "app_uninstalled", "tokens_revoked"],
     }
     assert "bot" not in manifest["oauth_config"]["scopes"]
 

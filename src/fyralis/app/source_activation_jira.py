@@ -29,7 +29,7 @@ from fyralis.connectors.jira import (
     jira_acquisition_installation_v1,
     jira_project_resource_v1,
 )
-from fyralis.connectors.jira.governed import JiraRawCustody
+from fyralis.connectors.jira.governed import JiraRawCustody, _comment_resource_ids
 from fyralis.connectors.runtime import (
     AcquisitionLaneV1,
     PostgresAcquisitionState,
@@ -188,6 +188,36 @@ class JiraActivationBindingProviderV1:
                 if resource.lane is AcquisitionLaneV1.BACKFILL:
                     backfills.append(resource)
 
+        # Existing backfill children are already governed known issue identities. Restore their
+        # live counterpart natively without a history scan or altering any backfill cursor/range.
+        windows = {
+            resource.resource_id: (resource.range_start, resource.range_end)
+            for resource in backfills
+        }
+        for child in self._state.registered_resources(installation):
+            if child.lane is not AcquisitionLaneV1.BACKFILL or "/issue/" not in child.resource_id:
+                continue
+            project, _issue = _comment_resource_ids(child.resource_id)
+            if project not in configuration.allowed_project_ids or windows.get(
+                f"project/{project}"
+            ) != (child.range_start, child.range_end):
+                raise JiraAcquisitionError(
+                    "Jira known child does not match its persisted reviewed backfill range"
+                )
+            self._state.register_resource(
+                child.model_copy(
+                    update={"lane": AcquisitionLaneV1.LIVE, "range_start": None, "range_end": None}
+                ),
+                now=observed_at,
+            )
+
+        def initial_backfill_complete() -> bool:
+            return all(
+                durable_cycle_complete_probe_v1(self._state, installation, resource)()
+                for resource in self._state.registered_resources(installation)
+                if resource.lane is AcquisitionLaneV1.BACKFILL
+            )
+
         def current_configuration() -> JiraInstallationConfigV1:
             current = self._load_enabled()
             if current != artifact:
@@ -215,10 +245,7 @@ class JiraActivationBindingProviderV1:
         )
         return GovernedNativeAcquisitionRunnerV1(
             worker,
-            tuple(
-                durable_cycle_complete_probe_v1(self._state, installation, resource)
-                for resource in backfills
-            ),
+            (initial_backfill_complete,),
             now=self._now,
         )
 

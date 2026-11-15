@@ -12,6 +12,7 @@ from fyralis.app.source_connection_lifecycle import (
     SourceConnectionLifecycleV1,
     SourceConnectionStateV1,
 )
+from fyralis.app.source_onboarding_credential_custody import SourceCredentialProjectionPendingError
 from fyralis.app.source_transport_recovery import retryable_source_transport_failure
 from fyralis.connectors.github.errors import GitHubAcquisitionUnavailable
 
@@ -26,6 +27,7 @@ class NativeAcquisitionRunnerV1(Protocol):
 class SourceAcquisitionBindingV1:
     lifecycle: SourceConnectionLifecycleV1
     runner: NativeAcquisitionRunnerV1
+    confirm_credential_projection: Callable[[], None] | None = None
 
 
 SourceAcquisitionBindingsV1 = Callable[[], Sequence[SourceAcquisitionBindingV1]]
@@ -68,7 +70,9 @@ class SourceActivationSupervisorV1:
         try:
             bindings = self._bindings()
         except Exception as error:
-            if not self._retryable_failure(error):
+            if not isinstance(error, SourceCredentialProjectionPendingError) and not (
+                self._retryable_failure(error)
+            ):
                 raise
             self._discovery_retry = self._next_retry(self._discovery_retry[0], error)
             return 0
@@ -98,11 +102,15 @@ class SourceActivationSupervisorV1:
             on_initial_backfill_complete = _initial_backfill_callback(binding.lifecycle, generation)
 
             try:
+                if binding.confirm_credential_projection is not None:
+                    binding.confirm_credential_projection()
                 binding.runner.process_once(
                     on_initial_backfill_complete=on_initial_backfill_complete
                 )
             except Exception as error:
-                if self._retryable_failure(error):
+                if isinstance(error, SourceCredentialProjectionPendingError) or (
+                    self._retryable_failure(error)
+                ):
                     self._retries[key] = self._next_retry(failures, error)
                     continue
                 self._retries.pop(key, None)

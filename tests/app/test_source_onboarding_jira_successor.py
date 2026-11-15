@@ -32,15 +32,26 @@ def _canary_responses():
     ]
 
 
-def _finish(app, generation: int) -> None:
+def _finish(app, generation: int, scope_ids=("10001",)) -> None:
     common = [("csrf_token", "csrf-token"), ("generation", str(generation))]
-    assert _post(app, "/selection", [*common, ("resource_id", "10001")]).status == 303
+    assert (
+        _post(app, "/selection", [*common, *(("resource_id", value) for value in scope_ids)]).status
+        == 303
+    )
     for step in ("canary", "ready", "activate"):
         response = _post(app, f"/{step}", common)
         assert response.status == 303, response.body
 
 
-def _harness(tmp_path, connection_factory, monkeypatch, base_url, *, patch_hook=None):
+def _harness(
+    tmp_path,
+    connection_factory,
+    monkeypatch,
+    base_url,
+    *,
+    patch_hook=None,
+    initial_scope_ids=("10001",),
+):
     config = _parse(_config(tmp_path))
     config.jira.secret_mount_root.mkdir()
     sites = [SITE]
@@ -93,7 +104,7 @@ def _harness(tmp_path, connection_factory, monkeypatch, base_url, *, patch_hook=
         ).status
         == 303
     )
-    _finish(app, 3)
+    _finish(app, 3, initial_scope_ids)
     return config, store, compose, binding, app, sites, observations, patches
 
 

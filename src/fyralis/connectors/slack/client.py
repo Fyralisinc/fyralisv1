@@ -17,6 +17,7 @@ from fyralis.connectors.runtime import (
     TrialCustodyConflict,
     TrialFileCustody,
 )
+from fyralis.connectors.slack.http import get_with_slack_auth_refresh_v1
 from fyralis.connectors.slack.types import (
     PUBLIC_SLACK_CONVERSATION_KINDS,
     SlackCaptureSummaryV1,
@@ -127,7 +128,7 @@ class SlackClientV1:
 
     def _get(self, path: str, query: Mapping[str, str | int] | None = None) -> SourceJsonResponseV1:
         try:
-            return self._http.get(path, query=query)
+            return get_with_slack_auth_refresh_v1(self._http, path, query=query)
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise SlackAcquisitionError(str(error)) from error
 

@@ -1,5 +1,6 @@
 import re
 from collections.abc import Callable
+from contextlib import nullcontext
 from typing import Any
 
 from psycopg import Connection
@@ -11,7 +12,12 @@ from fyralis.app.authorization import (
     PrimaryLifecycleAuthorizationV1,
     ScopeAuthorizationV1,
 )
+from fyralis.app.slack_installation_authority import (
+    PostgresSlackInstallationAuthorityStore,
+    trusted_slack_authority_v1,
+)
 from fyralis.ingestion import (
+    AuthorityAssertionV1,
     EvidenceSnapshotEnvelopeV1,
     ItemLifecycleTransitionEnvelopeV1,
     ItemLifecycleTransitionKindV1,
@@ -103,6 +109,158 @@ class SlackAuthorizationProjector:
                     ),
                 )
             )
+        self._reconciled_authority = trusted
+
+    def prepare_current_authority(self, authority: TrustedSlackAuthorityV1) -> None:
+        """Initialize current ingestion heads or atomically promote an approved successor.
+
+        A process restart is not permission to restore the same grant's explicit denials. A fresh
+        generation may replace predecessor controls only after exact native approval is verified.
+        The explicit component reconciliation API remains caller-versioned.
+        """
+        trusted = TrustedSlackAuthorityV1.model_validate(
+            authority.model_dump(mode="python"), strict=True
+        )
+        installation = trusted.installation
+        if not installation.active or installation.source_type != "slack":
+            raise PermissionError("Slack ingestion authority is inactive")
+        key = (installation.tenant_id, installation.source_instance_id)
+        with self._connect() as connection, connection.transaction():
+            connection.execute(
+                "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
+                (
+                    f"authorization-head:ingestion.installation_authorization_heads:{key[0]}:{key[1]}",
+                ),
+            )
+            current = connection.execute(
+                "SELECT connector_installation_id,installation_generation,authority_version "
+                "FROM ingestion.installation_authorization_heads "
+                "WHERE tenant_id=%s AND source_instance_id=%s",
+                key,
+            ).fetchone()
+            if current is not None and (
+                current[0] != installation.connector_installation_id
+                or current[1] > installation.installation_generation
+            ):
+                raise PermissionError(
+                    "Slack snapshot installation does not match current authority"
+                )
+            successor = current is not None and current[1] < installation.installation_generation
+            version = installation.installation_generation
+            if successor:
+                assert current is not None
+                native = PostgresSlackInstallationAuthorityStore(self._connect).load(
+                    AuthorityAssertionV1(
+                        tenant_id=installation.tenant_id,
+                        source_instance_id=installation.source_instance_id,
+                        connector_installation_id=installation.connector_installation_id,
+                        installation_generation=installation.installation_generation,
+                        source_type="slack",
+                    )
+                )
+                verified = connection.execute(
+                    "SELECT installation_generation,snapshot->>'state' "
+                    "FROM connector_runtime.source_connection_snapshots "
+                    "WHERE tenant_id=%s AND connector_installation_id=%s "
+                    "ORDER BY installation_generation DESC LIMIT 1",
+                    (installation.tenant_id, installation.connector_installation_id),
+                ).fetchone()
+                if (
+                    trusted_slack_authority_v1(native) != trusted
+                    or verified is None
+                    or verified[0] != installation.installation_generation
+                    or verified[1] not in {"active", "healthy"}
+                ):
+                    raise PermissionError("Slack successor has no current verified native approval")
+                versions = connection.execute(
+                    "SELECT authority_version FROM ingestion.scope_authorization_heads "
+                    "WHERE tenant_id=%s AND source_instance_id=%s "
+                    "AND scope_kind IN ('installation','primary') UNION ALL "
+                    "SELECT authority_version FROM ingestion.primary_lifecycle_heads "
+                    "WHERE tenant_id=%s AND source_instance_id=%s",
+                    (*key, *key),
+                ).fetchall()
+                version = max(version - 1, current[2], *(row[0] for row in versions)) + 1
+            authorization = AuthorizationCoordinator(lambda: nullcontext(connection))
+            rows = connection.execute(
+                "SELECT reference_value FROM ingestion.primary_lifecycle_heads "
+                "WHERE tenant_id=%s AND source_instance_id=%s "
+                "AND reference_namespace='slack.channel.id'",
+                key,
+            ).fetchall()
+            known = {row[0] for row in rows}
+            accepted = {
+                item.channel_id: item.access.required_compartments
+                for item in trusted.accepted_channel_access
+            }
+            for channel in sorted(known | set(trusted.allowed_channel_ids)):
+                allowed = channel in trusted.allowed_channel_ids
+                if successor or channel not in known:
+                    authorization.record_primary_lifecycle(
+                        PrimaryLifecycleAuthorizationV1(
+                            tenant_id=installation.tenant_id,
+                            source_instance_id=installation.source_instance_id,
+                            reference_namespace="slack.channel.id",
+                            reference_value=channel,
+                            authority_version=version,
+                            lifecycle_state="active" if allowed else "removed",
+                        )
+                    )
+                existing = connection.execute(
+                    "SELECT 1 FROM ingestion.scope_authorization_heads "
+                    "WHERE tenant_id=%s AND source_instance_id=%s AND scope_kind='primary' "
+                    "AND reference_namespace='slack.channel.id' AND reference_value=%s",
+                    (*key, channel),
+                ).fetchone()
+                if successor or existing is None:
+                    authorization.record_scope_access(
+                        ScopeAuthorizationV1(
+                            tenant_id=installation.tenant_id,
+                            source_instance_id=installation.source_instance_id,
+                            scope_kind="primary",
+                            reference_namespace="slack.channel.id",
+                            reference_value=channel,
+                            authority_version=version,
+                            access_state="allowed"
+                            if allowed and channel in accepted
+                            else "revoked",
+                            required_compartments=accepted[channel]
+                            if allowed and channel in accepted
+                            else frozenset(),
+                            installation_generation=installation.installation_generation,
+                        )
+                    )
+            existing = connection.execute(
+                "SELECT 1 FROM ingestion.scope_authorization_heads "
+                "WHERE tenant_id=%s AND source_instance_id=%s AND scope_kind='installation' "
+                "AND reference_namespace='connector.installation.id' AND reference_value=%s",
+                (*key, installation.connector_installation_id),
+            ).fetchone()
+            if successor or existing is None:
+                authorization.record_scope_access(
+                    ScopeAuthorizationV1(
+                        tenant_id=installation.tenant_id,
+                        source_instance_id=installation.source_instance_id,
+                        scope_kind="installation",
+                        reference_namespace="connector.installation.id",
+                        reference_value=installation.connector_installation_id,
+                        authority_version=version,
+                        access_state="allowed",
+                        required_compartments=frozenset(),
+                        installation_generation=installation.installation_generation,
+                    )
+                )
+            if successor or current is None:
+                authorization.record_installation(
+                    InstallationAuthorizationV1(
+                        tenant_id=installation.tenant_id,
+                        source_instance_id=installation.source_instance_id,
+                        connector_installation_id=installation.connector_installation_id,
+                        installation_generation=installation.installation_generation,
+                        authority_version=version,
+                        active=True,
+                    )
+                )
         self._reconciled_authority = trusted
 
     def observe(self, envelope: NormalizedEnvelopeV1, authority: TrustedSlackAuthorityV1) -> None:

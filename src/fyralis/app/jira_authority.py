@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from datetime import UTC
 from typing import Any, Literal
 
 from psycopg import Connection
@@ -90,6 +91,14 @@ class JiraAuthorizationProjector:
             raise PermissionError("Jira snapshot primary authority is invalid")
         project_access = self._project_access(authority, claim.reference_value)
         version = payload.revision_order + 1
+        if payload.source_item_key.startswith(
+            "comment:"
+        ) and root.raw_lineage.raw_object_key.startswith("raw/v3/"):
+            # Native V3 normalized_at is the immutable custody acquisition time. Visibility
+            # observations can change without changing Jira's comment body revision timestamp.
+            observed = root.normalized_at.astimezone(UTC)
+            version = int(observed.timestamp()) * 1_000_000 + observed.microsecond + 1
+
         installation = authority.installation
         tenant_key: dict[str, Any] = {
             "tenant_id": installation.tenant_id,

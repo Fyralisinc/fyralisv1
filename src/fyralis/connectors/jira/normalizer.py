@@ -17,6 +17,10 @@ from fyralis.ingestion import (
     MESSAGE_EVIDENCE_KIND_V1,
     TICKET_EVIDENCE_KIND_V1,
     AccessAssertionV1,
+    AccessScopeKindV1,
+    AccessStateV1,
+    AccessTransitionEnvelopeV1,
+    AccessTransitionPayloadV1,
     AuthorityAssertionV1,
     EvidenceSnapshotEnvelopeV1,
     EvidenceSnapshotPayloadV1,
@@ -30,6 +34,7 @@ from fyralis.ingestion import (
     serialize_normalized_envelope_v1,
 )
 
+from .observation import deserialize_jira_known_issue_observation_v1
 from .reconciliation import (
     deserialize_jira_reconciliation_request_v1,
     plan_jira_reconciliation_v1,
@@ -194,6 +199,15 @@ def normalize_jira_resource_page_v1(
             producer_versions=producer_versions,
             normalized_at=normalized_at,
         )
+    if message.resource_kind == "jira_known_issue_observation":
+        if not isinstance(message, RawCaptureMessageV3):
+            raise ValueError("Jira current observations require immutable V3 custody")
+        project_id, issue_id = _comment_resource(message.resource_id)
+        if project_id not in authority.allowed_project_ids:
+            raise ValueError("Jira observation context is outside trusted authority")
+        return _normalize_known_issue(
+            message, raw_page, delivery, authority, producer_versions, project_id, issue_id
+        )
     if message.resource_kind == "jira_issue_comments":
         project_id, issue_id = _comment_resource(message.resource_id)
         if project_id not in authority.allowed_project_ids:
@@ -343,12 +357,42 @@ def _normalize_comments(
         # jsdPublic describes Service Desk portal visibility, not a company access grant.
         # Retain the existing role/group restriction boundary independently of that flag.
         if comment.get("visibility") is not None:
+            visibility = _provider_object(
+                comment["visibility"], {"type", "value"}, {"identifier"}, "comment visibility"
+            )
+            if visibility["type"] not in {"group", "role"}:
+                raise ValueError("malformed Jira comment visibility type")
+            _nonblank(visibility["value"], "comment visibility value")
+            if "identifier" in visibility:
+                _nonblank(visibility["identifier"], "comment visibility identifier")
+            if isinstance(message, RawCaptureMessageV3):
+                outputs.append(
+                    _item_access_observation(
+                        message,
+                        delivery,
+                        authority,
+                        producer_versions,
+                        f"comment:{comment_id}",
+                        AccessStateV1.REVOKED,
+                    )
+                )
             outputs.append(
                 _resource_control(message, f"comment:{comment_id}", revision_key, "restricted")
             )
             continue
         content = _adf_text(comment["body"])
         if not content.strip():
+            if isinstance(message, RawCaptureMessageV3):
+                outputs.append(
+                    _item_access_observation(
+                        message,
+                        delivery,
+                        authority,
+                        producer_versions,
+                        f"comment:{comment_id}",
+                        AccessStateV1.UNKNOWN,
+                    )
+                )
             outputs.append(
                 _resource_control(message, f"comment:{comment_id}", revision_key, "empty")
             )
@@ -389,6 +433,137 @@ def _normalize_comments(
             )
         )
     return tuple(outputs)
+
+
+def _normalize_known_issue(
+    message: RawCaptureMessageV3,
+    raw: bytes,
+    delivery: RawDeliveryV1,
+    authority: TrustedJiraAuthorityV1,
+    versions: ProducerVersionsV1,
+    project_id: str,
+    issue_id: str,
+) -> tuple[NormalizationOutputV1, ...]:
+    observation = deserialize_jira_known_issue_observation_v1(raw)
+    if (observation.issue_id, observation.project_id) != (issue_id, project_id):
+        raise ValueError("Jira observation resource identity mismatch")
+    outputs = []
+    if observation.metadata_status == 200:
+        metadata = json.loads(cast(str, observation.metadata_body))
+        if not isinstance(metadata, dict) or metadata.get("id") != issue_id:
+            raise ValueError("Jira observation issue metadata mismatch")
+        fields = metadata.get("fields")
+        project = fields.get("project") if isinstance(fields, dict) else None
+        if not isinstance(project, dict) or project.get("id") != project_id:
+            raise ValueError("Jira observation Project metadata mismatch")
+        if observation.restore_issue_access:
+            outputs.append(
+                _item_access_observation(
+                    message, delivery, authority, versions, issue_id, AccessStateV1.TENANT_VISIBLE
+                )
+            )
+    else:
+        outputs.append(
+            _item_access_observation(
+                message, delivery, authority, versions, issue_id, AccessStateV1.UNKNOWN
+            )
+        )
+    if observation.comments_status == 200:
+        comment_raw = cast(str, observation.comments_body).encode("utf-8")
+        page = _decode_comment_page(comment_raw)
+        comments = cast(list[dict[str, object]], page["comments"])
+        ids = {_nonblank(comment.get("id"), "comment ID") for comment in comments}
+        if not ids <= set(observation.observed_comment_ids) or len(ids) != len(comments):
+            raise ValueError("Jira observation does not attest its current comment IDs")
+        if observation.complete != (cast(int, page["startAt"]) + len(comments) == page["total"]):
+            raise ValueError("Jira observation completion disagrees with provider page")
+        outputs.extend(
+            _normalize_comments(
+                message,
+                comment_raw,
+                delivery,
+                authority=authority,
+                producer_versions=versions,
+                normalized_at=message.captured_at,
+                project_id=project_id,
+                issue_id=issue_id,
+            )
+        )
+    missing = set()
+    if observation.complete:
+        missing = set(observation.prior_comment_ids) - set(observation.observed_comment_ids)
+        if observation.comments_status != 200:
+            missing.update(observation.observed_comment_ids)
+    for comment_id in sorted(missing):
+        outputs.append(
+            _item_access_observation(
+                message,
+                delivery,
+                authority,
+                versions,
+                f"comment:{comment_id}",
+                AccessStateV1.UNKNOWN,
+            )
+        )
+    return tuple(outputs)
+
+
+def _item_access_observation(
+    message: RawCaptureMessageV3,
+    delivery: RawDeliveryV1,
+    authority: TrustedJiraAuthorityV1,
+    versions: ProducerVersionsV1,
+    item_key: str,
+    state: AccessStateV1,
+) -> NormalizationOutputV1:
+    # Visibility is observed current truth, independently of an unchanged provider body revision.
+    # Historical V2 has no immutable acquisition time and never fabricates this authority clock.
+    payload = AccessTransitionPayloadV1(
+        scope_kind=AccessScopeKindV1.ITEM,
+        scope_reference_namespace="source.item.key",
+        scope_reference_value=item_key,
+        authority_version=_unix_microseconds(message.captured_at) + 1,
+        access_state=state,
+        access_digest=message.object_content_digest,
+    )
+    encoded = json.dumps(payload.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
+    installation = authority.installation
+    envelope = NormalizedEnvelopeV1(
+        AccessTransitionEnvelopeV1(
+            schema_version=1,
+            record_kind=NormalizedRecordKindV1.ACCESS_TRANSITION,
+            authority_assertion=AuthorityAssertionV1(
+                tenant_id=installation.tenant_id,
+                source_instance_id=installation.source_instance_id,
+                connector_installation_id=installation.connector_installation_id,
+                installation_generation=installation.installation_generation,
+                source_type="jira",
+            ),
+            raw_lineage=RawLineageV1(
+                raw_object_key=message.object_key,
+                raw_content_digest_algorithm="sha256",
+                raw_content_digest=message.object_content_digest,
+                raw_topic=delivery.stream_name,
+                partition=delivery.partition,
+                offset=delivery.offset,
+                ingress_kind=message.ingress_kind,
+                delivery_id=f"{delivery.stream_name}:{delivery.partition}:{delivery.offset}",
+            ),
+            producer_versions=versions,
+            normalized_at=message.captured_at,
+            command_domain="fyralis.evidence.authorization.v1",
+            command_id_assertion="jira_comment_visibility_v1_"
+            + hashlib.sha256(encoded.encode()).hexdigest(),
+            payload=payload,
+        )
+    )
+    wire = serialize_normalized_envelope_v1(envelope)
+    return NormalizationOutputV1(
+        stream_name="fyralis.v1.normalized.jira",
+        kind=NormalizationOutputKindV1.NORMALIZED_ENVELOPE,
+        message_key=hashlib.sha256(wire).hexdigest(),
+        payload=wire,
+    )
 
 
 def _snapshot_output(

@@ -288,13 +288,27 @@ class JiraSourceOnboardingHttpApp:
         elif snapshot.state in {
             SourceConnectionStateV1.ACTIVE,
             SourceConnectionStateV1.HEALTHY,
+            SourceConnectionStateV1.ACTION_REQUIRED,
         }:
-            content = "<h1>Jira connected</h1><p>Initial native acquisition may now run.</p>"
+            needs_review = snapshot.state is SourceConnectionStateV1.ACTION_REQUIRED
+            content = (
+                "<h1>Jira ingestion needs review</h1>"
+                "<p>Acquisition has stopped for this generation.</p>"
+                if needs_review
+                else "<h1>Jira connected</h1><p>Initial native acquisition may now run.</p>"
+            )
+            guidance = (
+                " If capture reached its configured ceiling, select fewer projects or ask the "
+                "deployment operator to narrow the backfill window. Existing limits stay in place."
+                if needs_review
+                else ""
+            )
             if self._reconnect is not None:
                 content += self._step(
                     "Reconnect and review Jira",
                     "Fence this generation and review the current grant in a disabled successor. "
-                    "A fresh canary and approval are required before ingestion restarts.",
+                    "A fresh canary and approval are required before ingestion restarts."
+                    + guidance,
                     "/reconnect",
                     "Reconnect and review current grant",
                     csrf_token,

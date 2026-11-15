@@ -103,6 +103,8 @@ class SourceOAuthCredentialManagerV1:
                 connector_installation_id=self._connector_installation_id,
                 installation_generation=self._installation_generation,
                 credential=successor,
+                expected_active_version=active.credential_version,
+                expected_refresh_owner=self._worker_id,
             )
             return SourceRuntimeCredentialV1(secret=self._access_token(successor))
         except Exception as error:

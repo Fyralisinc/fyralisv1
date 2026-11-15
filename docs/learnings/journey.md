@@ -1,5 +1,49 @@
 # Implementation journey
 
+## 2026-11-15 — Approved Jira/Slack administrator scopes qualified under managed pre-Think
+
+Current position: the approved local Jira2 (three projects) and Slack5 (six public channels)
+reference scopes are complete through pre-Think. All-source Phase 4 remains open; next is Notion's
+source-owned document/aggregate path. Employee login/account linking/serving remains human-paused,
+domain/Cloudflare remains deferred, and Think/route release remain false. This is neither all-Slack
+coverage nor cloud/design-partner deployment certification.
+
+Jira now enforces durable cycle ceilings across restart, checks current issue containment before
+comments, seals known-item UNKNOWN/complete comment absence with verified historical custody,
+and restores permitted same-revision observations without reopening explicit unrelated denials.
+Initial BACKFILL issues register LIVE metadata/comment owners even with zero comments; HEALTHY
+waits for discovered BACKFILL children. Native ACTION_REQUIRED correction is reachable by GET,
+then explicit narrower scope/canary/approval. The actual audit found one known issue across 99
+SHA-verified pages and no missing LIVE owner. A natural Jira2 expiry rotated version3 to4 and
+mounted/confirmed it automatically while the source remained healthy.
+
+Slack's human completed native successor5 authorization, six-channel selection, two-item canary,
+approval and activation. Three predecessor rows were denied during SETUP; fresh provider recapture
+now admits two current heads with A2/A3 markers, one superseded row fenced. Earlier real Slack4
+rotation1→2 passed native lease/custody and poll-owned mount confirmation. Typed finite HTTP200
+credential errors now share one refresh allowance with HTTP401. Expired pending mounts fence only
+the affected source, and explicit native successor correction passes for Jira and Slack. Poll,
+webhook and pre-Think use the latest protected generation; approved successors atomically promote
+Slack authority while same-generation explicit denials remain intact.
+
+All six Kubernetes roles run v11, with all 942 source/script hashes matching the built image.
+Replacement preserves every one of 706 prior resources/bounds and nondecreasing cursors (712 after
+normal live scheduling), Jira1's 386 and Slack4's 186 capture attempts unchanged, current canonical
+hashes/counts unchanged. Jira has four current READY heads; Slack has two. Native single/bulk/
+visible-ID/route reads and current raw SHA proofs pass. Managed signed A2 replay/challenge/retry
+passes with no canonical duplicate; it is locally signed provider-derived content, not real
+public Slack delivery. Source-scoped HTTP/native/PostgreSQL gates plus Ruff/mypy pass.
+
+An automated UI check consumed the human's one-use bootstrap. Restarting only onboarding restored
+login; a private driver ownership gate now rejects automation before any token read/POST during
+human handoff. Existing auth/CSRF controls were preserved. Historical migrations, failed/native
+receipts, old raw/DLQ/queues and original provenance remain; no new schema/model/queue/allowance.
+See [closure report](../reports/jira-slack-admin-ingestion-closure-20261115.md),
+[executed proof](../reports/artifacts/jira-slack-admin-ingestion-proof-20261115.json) and
+[v10 matrix](../reports/artifacts/design-partner-source-readiness-20261115-prethink-v10.json).
+Broader private/DM/file Events, live permission removal/regrant, cloud/operator identity/security/
+restore/load, other-source and GitHub bounded-index gates remain explicit. No readiness merge.
+
 ## 2026-11-15 — Employee access work paused by user; initial partner scope is administrator ingestion
 
 Current position: user explicitly deferred employee login/account linking, per-employee credential

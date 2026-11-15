@@ -5,7 +5,7 @@ import ipaddress
 import json
 import re
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Protocol
@@ -19,6 +19,7 @@ from fyralis.connectors.http import (
     SourceHttpClient,
     SourceHttpError,
     SourceHttpLimitsV1,
+    SourceJsonResponseV1,
     SourceMalformedResponse,
     SourceRuntimeCredentialV1,
 )
@@ -37,6 +38,7 @@ from fyralis.connectors.runtime import (
 from fyralis.foundation import Contract
 
 from .client import SlackAcquisitionError
+from .http import get_with_slack_auth_refresh_v1
 from .types import (
     SlackInstallationAuthorityV1,
     SlackRuntimeCredentialV1,
@@ -158,6 +160,13 @@ class SlackResourceClientV1:
         if self._current_authority() != self._configuration.authority:
             raise SlackAcquisitionError("Slack installation authority changed during acquisition")
 
+    def _get(
+        self, path: str, *, query: Mapping[str, str | int] | None = None
+    ) -> SourceJsonResponseV1:
+        return get_with_slack_auth_refresh_v1(
+            self._http, path, query=query, assert_current_authority=self.assert_current_authority
+        )
+
     def fetch(self, resource: AcquisitionResourceV1, *, cursor: str | None) -> SlackResourcePageV1:
         authority = self._configuration.authority
         if not authority.enabled:
@@ -211,7 +220,7 @@ class SlackResourceClientV1:
         if cursor is not None:
             query["cursor"] = cursor
         try:
-            response = self._http.get(path, query=query)
+            response = self._get(path, query=query)
         except SourceAccessOrExistenceUnknown as error:
             raise SlackAcquisitionError("Slack channel access or existence is unknown") from error
         except SourceAuthenticationError as error:
@@ -259,7 +268,7 @@ class SlackResourceClientV1:
 
     def _fetch_file(self, resource: AcquisitionResourceV1, *, file_id: str) -> SlackResourcePageV1:
         try:
-            response = self._http.get("/api/files.info", query={"file": file_id})
+            response = self._get("/api/files.info", query={"file": file_id})
         except SourceAccessOrExistenceUnknown as error:
             raise SlackAcquisitionError("Slack file access or existence is unknown") from error
         except SourceAuthenticationError as error:
@@ -316,7 +325,7 @@ class SlackResourceClientV1:
         if self._workspace_verified:
             return
         try:
-            response = self._http.get("/api/auth.test")
+            response = self._get("/api/auth.test")
         except SourceAuthenticationError as error:
             raise SlackAcquisitionError("Slack authentication failed") from error
         except (SourceHttpError, SourceMalformedResponse) as error:
@@ -347,7 +356,7 @@ class SlackResourceClientV1:
         if expected is None or channel_id in self._verified_restricted_conversations:
             return
         try:
-            response = self._http.get("/api/conversations.info", query={"channel": channel_id})
+            response = self._get("/api/conversations.info", query={"channel": channel_id})
         except SourceAccessOrExistenceUnknown as error:
             raise SlackAcquisitionError(
                 "Slack restricted conversation access or existence is unknown"

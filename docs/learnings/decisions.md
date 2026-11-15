@@ -1,5 +1,46 @@
 # Decision record
 
+## DEC-20261115-SOURCE-CLOSURE — Bounded observations, one refresh owner and reviewed successors
+
+Status: accepted and locally qualified for the reviewed Jira/Slack administrator scopes only.
+
+Keep one active source writer and the sole existing canonical owner. Jira known-issue observations
+seal exact successful metadata/comment response bytes, typed inaccessible status facts, verified
+prior/current inventory and receipt references under the unchanged response/page/cardinality caps.
+A403/404 or complete missing-comment inventory is UNKNOWN, not fabricated deletion. Only verified
+complete inventories authorize absence. Capture time orders current comment access independently
+from provider content revision; same-revision permitted recapture may restore its own denial.
+Keep historical bare V2/V3 readers and immutable custody. Explicit audited project cursor restarts
+retain their native receipt boundary; comment inventory gaps cannot silently erase known IDs.
+Every discovered initial issue gets BACKFILL and LIVE ownership; initial completion includes its
+BACKFILL children. Existing backfill-child metadata can register the corresponding LIVE owner on
+startup without provider/history scans. Another legacy dataset with never-registered zero-comment
+issues requires a coverage audit/reviewed successor before a completeness claim; this dataset has
+zero such holes. No unbounded adoption or direct cursor reset is introduced.
+
+Slack successors use generation-specific protected approval/activation paths. All current poll,
+webhook and pre-Think consumers resolve the durable latest generation with tenant/identity pairing;
+missing successor artifacts never fall back to the predecessor. Reconnect retires local versions
+and requires fresh user consent/review; provider uninstall remains explicit disconnect semantics.
+Current-authority promotion is atomic and requires native activation of the exact typed successor;
+same-generation preparation preserves independent explicit denials. Existing explicit component
+reconciliation APIs remain caller-versioned, not a second automatic runtime.
+
+Keep the native rotating manager as the sole refresh owner. Source-owned Slack GET handling counts
+HTTP401 and finite HTTP200 token_expired/invalid_auth/token_revoked together for at most one callback,
+under unchanged request limits; malformed, unknown, permission and inactive-account errors do not
+invent refresh authority. Stage only under the current unexpired version/owner lease. Managed ticks
+confirm mounted pending bytes before cached acquisition; cold expired projection fences only its
+source and permits explicit reviewed correction. Signed Slack app_uninstalled/tokens_revoked are
+raw-custodied ambiguous signals, not proof that the current successor grant is revoked: user IDs
+and delayed events cannot identify its token generation. Ordinary guarded reads/refresh determine
+current grant usability. No forced refresh, lifecycle mutation or scheduler wake from those signals.
+
+Owner: ingestion/root. Retain frozen migrations/receipts and documented explicit legacy readers/
+probes until all supported callers are inventoried and migrated with native correction/replay parity.
+No new schema, flag, queue, model, employee serving or public ingress was added. Expanded private/
+DM/file Events coverage and target-cloud readiness are not established by this bounded closure.
+
 ## DEC-20261115-PARTNER-SCOPE — Defer employee serving; prioritize administrator ingestion
 
 Status: user-directed scope agreement for the initial design-partner deployment.

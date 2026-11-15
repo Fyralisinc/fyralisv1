@@ -17,6 +17,7 @@ from fyralis.app.source_onboarding_credential_custody import (
     SourceCredentialProjectionPendingError,
     SourceCredentialStore,
 )
+from fyralis.connectors.http import SourceAuthenticationError
 from fyralis.foundation import Clock, SystemClock
 
 CredentialExpiration = Callable[[SecretStr, datetime], datetime | None]
@@ -52,6 +53,8 @@ class VersionedSourceCredentialStoreV1:
         connector_installation_id: str,
         installation_generation: int,
         credential: SecretStr,
+        expected_active_version: int | None = None,
+        expected_refresh_owner: str | None = None,
     ) -> SourceSecretReferenceV1:
         if (
             source_key != self._source_key
@@ -66,6 +69,8 @@ class VersionedSourceCredentialStoreV1:
             credential,
             now=now,
             provider_expires_at=self._credential_expiration(credential, now),
+            expected_active_version=expected_active_version,
+            expected_refresh_owner=expected_refresh_owner,
         )
         try:
             return self._store.put(
@@ -102,6 +107,17 @@ class VersionedSourceCredentialResolverV1:
                 "source credential projection has not reached the mounted boundary"
             ) from error
         return credential
+
+    def confirm_pending(self, reference: SourceSecretReferenceV1) -> None:
+        """Finish mounted rotation on a managed tick, without another provider exchange."""
+        pending = self._versions.pending()
+        if pending is None:
+            return
+        now = self._clock.now()
+        if pending.provider_expires_at is not None and pending.provider_expires_at <= now:
+            self._versions.require_reconnect(pending.credential_version, now=now)
+            raise SourceAuthenticationError("pending source credential expired before confirmation")
+        self.resolve(reference)
 
 
 __all__ = [

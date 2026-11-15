@@ -112,7 +112,13 @@ def _descriptor() -> SourceDescriptor:
     )
 
 
-def seed_slack_v3_capability(connection_factory, *, file_capture: bool = False):
+def seed_slack_v3_capability(
+    connection_factory,
+    *,
+    file_capture: bool = False,
+    installation_generation: int = 3,
+    authority_connect=None,
+):
     """Persist a V3 snapshot and replay, before any lifecycle-control mutation."""
     fixture = b"Synthetic selected-channel document." if file_capture else FIXTURE
     resource_kind = "slack_message_file" if file_capture else "slack_channel_history"
@@ -122,7 +128,7 @@ def seed_slack_v3_capability(connection_factory, *, file_capture: bool = False):
         else "channel/C-ALLOWED/history"
     )
     ingress_kind = "slack_file" if file_capture else "slack_poll"
-    authority = _authority()
+    authority = _authority().model_copy(update={"installation_generation": installation_generation})
     installation = AcquisitionInstallationV1(
         tenant_id=authority.tenant_id,
         source_instance_id=authority.source_instance_id,
@@ -142,6 +148,7 @@ def seed_slack_v3_capability(connection_factory, *, file_capture: bool = False):
     descriptor = _descriptor()
     ledger.register_source(descriptor)
     capability = slack_v3_ingestion_capability(
+        authority_connect=authority_connect,
         authority_store=authority_store,
         descriptor_loader=lambda _authority: descriptor,
         coordinator=IngestionCoordinator(
@@ -198,7 +205,7 @@ def seed_slack_v3_capability(connection_factory, *, file_capture: bool = False):
     receipt = capture_raw_page_v3(
         command,
         SimpleNamespace(
-            installation_generation=3,
+            installation_generation=installation_generation,
             resource_kind=resource_kind,
             resource_id=resource_id,
             raw_response=fixture,
@@ -234,7 +241,7 @@ def seed_slack_v3_capability(connection_factory, *, file_capture: bool = False):
     normalized_delivery = RawDeliveryV1(
         stream_name=normalized_broker.messages[0].stream_name,
         partition=0,
-        offset=12,
+        offset=12 + installation_generation - 3,
         message=normalized_broker.messages[0].payload,
     )
     evidence_consumer = _EvidenceConsumer(normalized_delivery)

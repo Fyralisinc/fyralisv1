@@ -82,9 +82,7 @@ def slack_v3_ingestion_capability(
         if not isinstance(authority, TrustedSlackAuthorityV1):
             raise TypeError("Slack capability requires Slack authority")
         if reconciled != authority:
-            projector.reconcile_authority(
-                authority, authority_version=authority.installation.installation_generation
-            )
+            projector.prepare_current_authority(authority)
             reconciled = authority
         projector.observe(envelope, authority)
 

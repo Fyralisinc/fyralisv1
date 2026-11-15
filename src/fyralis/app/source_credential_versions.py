@@ -61,10 +61,16 @@ class PostgresSourceCredentialVersionStoreV1:
         *,
         now: datetime,
         provider_expires_at: datetime | None,
+        expected_active_version: int | None = None,
+        expected_refresh_owner: str | None = None,
     ) -> SourceCredentialVersionV1:
         """Record intent before an external secret write; identical retries are idempotent."""
 
         digest = _credential_digest(credential)
+        if (expected_active_version is None) != (expected_refresh_owner is None):
+            raise ValueError("refresh staging requires both version and owner")
+        if expected_refresh_owner is not None:
+            _validate_owner(expected_refresh_owner)
         _validate_time(now, "credential version time")
         if provider_expires_at is not None:
             _validate_time(provider_expires_at, "provider expiration")
@@ -83,6 +89,18 @@ class PostgresSourceCredentialVersionStoreV1:
                 """,
                 self._authority_values,
             ).fetchall()
+            if expected_active_version is not None:
+                active = next((_version(row) for row in rows if row[2] == "active"), None)
+                if (
+                    active is None
+                    or active.credential_version != expected_active_version
+                    or active.refresh_lease_owner != expected_refresh_owner
+                    or active.refresh_lease_expires_at is None
+                    or active.refresh_lease_expires_at <= now
+                ):
+                    raise SourceCredentialVersionError(
+                        "refresh staging ownership is no longer valid"
+                    )
             for row in rows:
                 current = _version(row)
                 if current.state in {"pending_projection", "active"}:
@@ -177,6 +195,18 @@ class PostgresSourceCredentialVersionStoreV1:
                 FROM connector_runtime.source_credential_versions
                 WHERE {self._authority_where} AND state = 'active'
                 """,
+                self._authority_values,
+            ).fetchone()
+        return None if row is None else _version(row)
+
+    def pending(self) -> SourceCredentialVersionV1 | None:
+        """Read the existing unique projection intent without touching credential bytes."""
+        with self._connection_factory() as connection:
+            row = connection.execute(
+                f"""SELECT credential_version, credential_digest, state,
+                           provider_expires_at, refresh_lease_owner, refresh_lease_expires_at
+                    FROM connector_runtime.source_credential_versions
+                    WHERE {self._authority_where} AND state = 'pending_projection'""",
                 self._authority_values,
             ).fetchone()
         return None if row is None else _version(row)

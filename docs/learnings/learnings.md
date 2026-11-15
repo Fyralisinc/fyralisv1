@@ -1,5 +1,36 @@
 # Engineering learnings
 
+## 2026-11-15 — Prove the whole source correction and its durable ownership
+
+An unchanged content timestamp is not the clock for permission observations. Jira comments can
+become restricted/empty and visible again without a new provider content revision. Order access
+from immutable capture time, preserve content revision identity and prove stale replay cannot
+reopen denial. Missing items require complete verified inventories;403/404 proves uncertainty,
+not deletion. Bound issue count from sealed current-cycle receipts across restart, not page size.
+An explicit paused cursor reset consumes a native cursor version without a capture: verify its
+audited boundary instead of silently treating every gap as another page or dropping known comments.
+
+Registering an issue child only under its parent's BACKFILL lane leaves no live owner when the
+issue.updated watermark never moves. Register its LIVE counterpart, include discovered BACKFILL
+children in the initial-completion predicate and prove restart adoption through native registration.
+A successful direct recovery POST does not establish usable correction: GET must render its CSRF
+form and scope guidance, then the original bounded failure must pass explicit review/activation.
+
+Cached acquisition clients can leave a correctly mounted successor version pending forever if
+credential resolution runs only at construction. Confirm projection before each managed tick,
+including cold construction; expired pending state must fence just that source. Slack returns
+credential errors in HTTP200 JSON, so HTTP401-only refresh is insufficient. One source-owned retry
+owner must count both forms together to avoid spending two rotating grants. Retain request ceilings,
+source authority checks and only final successful provider bytes in custody.
+
+Slack revocation events carry user IDs rather than token-generation IDs and can arrive out of order.
+A valid signature establishes origin, not permission to retire a freshly consented successor.
+Custody such signals honestly and let guarded current provider reads/refresh establish usability.
+Local signatures around actual provider-derived content test managed ingress; they remain distinct
+from real Slack push delivery. A one-use operator bootstrap also has an owner: automated native UI
+checks must stop before reading/consuming it during human handoff. A GET-only login probe is enough
+for readiness. Preserve bootstrap/CSRF security rather than weakening it to accommodate two clients.
+
 ## 2026-11-15 — Pending first links need cancellation ownership even before a row exists
 
 During subsequently human-paused employee integration, native tests found that unlinking only

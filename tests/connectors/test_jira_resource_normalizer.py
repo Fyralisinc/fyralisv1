@@ -415,3 +415,34 @@ def test_inline_code_support_keeps_unknown_malformed_and_unsupported_mark_combin
             producer_versions=VERSIONS,
             normalized_at=NOW,
         )
+
+
+@pytest.mark.parametrize(
+    "visibility",
+    [
+        False,
+        "restricted",
+        {},
+        {"type": "unsupported", "value": "group"},
+        {"type": "role", "value": ""},
+        {"type": "role", "value": "admin", "unexpected": "field"},
+    ],
+)
+def test_comment_visibility_must_be_explicit_valid_role_or_group(visibility):
+    page = json.loads((FIXTURES / "comments_20001_page_1.json").read_bytes())
+    page["comments"][0]["visibility"] = visibility
+    message, raw, delivery = _raw_delivery(
+        json.dumps(page).encode(),
+        seed="bad-visibility",
+        resource_kind="jira_issue_comments",
+        resource_id="project/10001/issue/20001",
+    )
+    with pytest.raises((ValueError, TypeError)):
+        normalize_jira_resource_page_v1(
+            message,
+            raw,
+            delivery,
+            authority=_authority(),
+            producer_versions=VERSIONS,
+            normalized_at=NOW,
+        )

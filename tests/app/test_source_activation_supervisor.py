@@ -357,3 +357,112 @@ def test_github_provider_deadline_recovers_then_credential_failure_stays_fenced(
     )
     clock[0] = 1000
     assert supervisor.process_once() == 0
+
+
+@pytest.mark.postgres
+@pytest.mark.parametrize("expired", [False, True])
+def test_pending_projection_tick_recovers_cached_runner_after_restart_or_fences_expiry(
+    connection_factory,
+    expired,
+):
+    from datetime import UTC, datetime, timedelta
+
+    from pydantic import SecretStr
+
+    from fyralis.app.source_credential_projection import VersionedSourceCredentialResolverV1
+    from fyralis.app.source_credential_versions import PostgresSourceCredentialVersionStoreV1
+    from fyralis.foundation import FrozenClock
+
+    now = datetime(2026, 11, 15, 10, tzinfo=UTC)
+    current = lifecycle(state=SourceConnectionStateV1.ACTIVE, generation=4)
+    other = lifecycle(state=SourceConnectionStateV1.HEALTHY)
+    versions = PostgresSourceCredentialVersionStoreV1(
+        connection_factory,
+        tenant_id="tenant-projection-tick",
+        source_key="jira",
+        connector_installation_id=current.snapshot.connector_installation_id,
+        installation_generation=4,
+    )
+    old, successor = SecretStr("cached-prior-bundle"), SecretStr("already-issued-successor-bundle")
+    versions.stage_projection(old, now=now, provider_expires_at=now + timedelta(hours=1))
+    versions.confirm_projection(1, old, now=now)
+    versions.stage_projection(
+        successor, now=now, provider_expires_at=now + timedelta(seconds=5 if expired else 3600)
+    )
+    mounted = [old]
+    reads = []
+    reference = SourceSecretReferenceV1(secret_id="vault://acme/projection-tick")
+
+    def mounted_bundle(actual_reference):
+        assert actual_reference == reference
+        reads.append(True)
+        return mounted[0]
+
+    clock = FrozenClock(now)
+
+    def resolver():
+        return VersionedSourceCredentialResolverV1(mounted_bundle, versions, clock=clock)
+
+    class CachedRunner(Runner):
+        def process_once(self, *, on_initial_backfill_complete):
+            # No credential-manager resolve or OAuth exchange occurs inside this cached worker.
+            assert versions.pending() is None
+            assert versions.active().credential_version == 2
+            super().process_once(on_initial_backfill_complete=on_initial_backfill_complete)
+
+    cached, independent = CachedRunner(), Runner()
+    monotonic = [0.0]
+    supervisor = SourceActivationSupervisorV1(
+        [
+            SourceAcquisitionBindingV1(
+                current,
+                cached,
+                confirm_credential_projection=lambda: resolver().confirm_pending(reference),
+            ),
+            SourceAcquisitionBindingV1(other, independent),
+        ],
+        monotonic=lambda: monotonic[0],
+    )
+    receipts = current.receipts
+    assert supervisor.process_once() == 2
+    assert cached.calls == 0 and independent.calls == 1
+    assert current.snapshot.state is SourceConnectionStateV1.ACTIVE and current.receipts == receipts
+    assert supervisor.process_once() == 1  # Projection backoff does not block another source.
+    assert cached.calls == 0 and independent.calls == 2 and len(reads) == 1
+    current = SourceConnectionLifecycleV1.restore(
+        snapshot=current.snapshot, receipts=current.receipts
+    )
+    if expired:
+        clock._instant = now + timedelta(seconds=6)
+    else:
+        mounted[0] = successor
+    # Fresh supervisor/resolver reconstruct the pending intent from durable state.
+    restarted = SourceActivationSupervisorV1(
+        [
+            SourceAcquisitionBindingV1(
+                current,
+                cached,
+                confirm_credential_projection=lambda: resolver().confirm_pending(reference),
+            ),
+            SourceAcquisitionBindingV1(other, independent),
+        ],
+        monotonic=lambda: monotonic[0],
+    )
+    assert restarted.process_once() == 2
+    assert independent.calls == 3
+    if expired:
+        assert cached.calls == 0
+        assert current.snapshot.state is SourceConnectionStateV1.ACTION_REQUIRED
+        assert versions.pending() is None
+        with connection_factory() as connection:
+            assert connection.execute(
+                "SELECT state FROM connector_runtime.source_credential_versions "
+                "WHERE tenant_id=%s AND connector_installation_id=%s AND credential_version=2",
+                ("tenant-projection-tick", current.snapshot.connector_installation_id),
+            ).fetchone() == ("reconnect_required",)
+    else:
+        assert current.snapshot.state is SourceConnectionStateV1.ACTIVE
+        assert versions.active().credential_version == 2 and versions.pending() is None
+        assert cached.calls == 1 and len(reads) == 2
+        assert restarted.process_once() == 2
+        assert cached.calls == 2 and len(reads) == 2  # No pending intent means no mount I/O.

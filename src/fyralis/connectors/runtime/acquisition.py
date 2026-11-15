@@ -807,6 +807,107 @@ class PostgresAcquisitionState:
         assert completed is not None
         return int(row["cursor_version"]) - int(completed["completed_version"])
 
+    def cycle_attempt_history(
+        self,
+        installation: AcquisitionInstallationV1,
+        resource: AcquisitionResourceV1,
+        *,
+        allow_audited_restart: bool = False,
+    ) -> tuple[tuple[AcquisitionCaptureAttemptV1, ...], tuple[AcquisitionCaptureAttemptV1, ...]]:
+        """Read the latest complete cycle and completed pages of the in-progress cycle.
+
+        This does not reset a cursor or treat a partial cycle as a complete inventory. Consumers
+        must verify referenced raw bytes and apply their source's existing cardinality ceilings.
+        """
+        _validate_authority(installation, resource)
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            self._current_installation(cursor, installation)
+            current = self._resource_row(cursor, resource, for_update=True)
+            version = int(current["cursor_version"])
+            cursor.execute(
+                "SELECT cursor_version_before FROM connector_runtime.raw_capture_attempts "
+                "WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s "
+                "AND installation_generation=%s AND resource_id=%s AND lane=%s "
+                "AND status='complete' AND cycle_complete=true AND cursor_version_before<%s "
+                "ORDER BY cursor_version_before DESC LIMIT 2",
+                (*_resource_key(resource), version),
+            )
+            terminals = tuple(int(row["cursor_version_before"]) for row in cursor.fetchall())
+            terminal = terminals[0] if terminals else -1
+            before = terminals[1] if len(terminals) > 1 else -1
+            cursor.execute(
+                "SELECT * FROM connector_runtime.raw_capture_attempts "
+                "WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s "
+                "AND installation_generation=%s AND resource_id=%s AND lane=%s "
+                "AND status='complete' AND cursor_version_before>%s AND cursor_version_before<%s "
+                "ORDER BY cursor_version_before",
+                (*_resource_key(resource), before, version),
+            )
+            attempts = tuple(_attempt_from_row(row) for row in cursor.fetchall())
+            expected = tuple(range(before + 1, version))
+            actual = tuple(item.cursor_version_before for item in attempts)
+            if actual != expected:
+                # Native paused resets consume a cursor version without a capture. Account
+                # for every gap using durable operator receipts; never excuse an unexplained gap.
+                cursor.execute(
+                    "SELECT count(DISTINCT cursor_version_before) AS captures "
+                    "FROM connector_runtime.raw_capture_attempts WHERE tenant_id=%s "
+                    "AND source_instance_id=%s AND connector_installation_id=%s "
+                    "AND installation_generation=%s AND resource_id=%s AND lane=%s "
+                    "AND status='complete' AND cursor_version_before<%s",
+                    (*_resource_key(resource), version),
+                )
+                captured_row = cursor.fetchone()
+                assert captured_row is not None
+                captured = captured_row["captures"]
+                cursor.execute(
+                    "SELECT count(*) AS resets FROM connector_runtime.ingestion_operator_events "
+                    "WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s "
+                    "AND installation_generation=%s AND resource_id=%s AND lane=%s "
+                    "AND event_kind='cursor_reset'",
+                    _resource_key(resource),
+                )
+                reset_row = cursor.fetchone()
+                assert reset_row is not None
+                resets = reset_row["resets"]
+                # Project enumeration has an existing explicitly paused restart contract.
+                # A comment inventory cannot drop previously seen partial IDs at such a gap.
+                if allow_audited_restart and resets > 0 and int(captured) + int(resets) == version:
+                    suffix = []
+                    next_version = version - 1
+                    for item in reversed(attempts):
+                        if item.cursor_version_before != next_version:
+                            break
+                        suffix.append(item)
+                        next_version -= 1
+                    attempts = tuple(reversed(suffix))
+                    # Only this audited new enumeration suffix participates in its cycle budget.
+                    before = next_version
+                    terminal = max(
+                        (item.cursor_version_before for item in attempts if item.cycle_complete),
+                        default=-1,
+                    )
+                    expected = tuple(range(before + 1, version))
+        if tuple(item.cursor_version_before for item in attempts) != expected or any(
+            item.receipt is None for item in attempts
+        ):
+            raise AcquisitionStateConflict(
+                "acquisition cycle history is not contiguous and durable"
+            )
+        previous = tuple(item for item in attempts if item.cursor_version_before <= terminal)
+        active = tuple(item for item in attempts if item.cursor_version_before > terminal)
+        if (previous and not previous[-1].cycle_complete) or any(
+            item.cycle_complete for item in active
+        ):
+            raise AcquisitionStateConflict(
+                "acquisition cycle history has inconsistent terminal fences"
+            )
+        return previous, active
+
     def completed_cycle_attempts(
         self,
         installation: AcquisitionInstallationV1,

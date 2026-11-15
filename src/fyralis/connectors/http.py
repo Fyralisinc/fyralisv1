@@ -166,13 +166,26 @@ class SourceHttpClient:
     def __repr__(self) -> str:
         return f"SourceHttpClient(base_url={self._base_url!r}, credential=**********)"
 
+    def refresh_credential(self) -> bool:
+        """Invoke the existing guarded refresh callback; report when none is configured."""
+        if self._credential_refresh is None:
+            return False
+        self._credential = self._credential_refresh()
+        return True
+
     def get(
         self,
         path: str,
         *,
         query: Mapping[str, str | int | Sequence[str | int]] | None = None,
+        refresh_on_authentication_failure: bool = True,
     ) -> SourceJsonResponseV1:
-        return self._request("GET", path, query=query)
+        return self._request(
+            "GET",
+            path,
+            query=query,
+            refresh_on_authentication_failure=refresh_on_authentication_failure,
+        )
 
     def get_bytes(
         self,
@@ -230,6 +243,7 @@ class SourceHttpClient:
         query: Mapping[str, str | int | Sequence[str | int]] | None = None,
         body: bytes | None = None,
         extra_headers: Mapping[str, str] | None = None,
+        refresh_on_authentication_failure: bool = True,
     ) -> SourceJsonResponseV1:
         response = self._request_raw(
             method,
@@ -238,6 +252,7 @@ class SourceHttpClient:
             body=body,
             extra_headers=extra_headers,
             accept="application/json",
+            refresh_on_authentication_failure=refresh_on_authentication_failure,
         )
         return SourceJsonResponseV1(raw=response.raw, payload=_closed_json_object(response.raw))
 
@@ -250,6 +265,7 @@ class SourceHttpClient:
         body: bytes | None = None,
         extra_headers: Mapping[str, str] | None = None,
         accept: str,
+        refresh_on_authentication_failure: bool = True,
     ) -> SourceBinaryResponseV1:
         if not path.startswith("/") or "?" in path or "#" in path:
             raise ValueError("source path must be absolute and query-free")
@@ -296,8 +312,11 @@ class SourceHttpClient:
                     )
             except HTTPError as error:
                 if error.code == 401:
-                    if self._credential_refresh is not None and not authentication_refreshed:
-                        self._credential = self._credential_refresh()
+                    if (
+                        refresh_on_authentication_failure
+                        and not authentication_refreshed
+                        and self.refresh_credential()
+                    ):
                         authentication_refreshed = True
                         continue
                     raise SourceAuthenticationError("source authentication failed") from error
