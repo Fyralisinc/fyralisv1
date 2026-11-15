@@ -1,5 +1,18 @@
 # Decision record
 
+## DEC-20261115-PARTNER-SCOPE — Defer employee serving; prioritize administrator ingestion
+
+Status: user-directed scope agreement for the initial design-partner deployment.
+
+Employee Google Workspace sign-in, provider-account linking, managed per-user credentials and
+employee-serving permission integration are deferred. They are not prerequisites for a deployment
+whose authorized use is company-administrator onboarding and source ingestion through pre-Think.
+Keep unfinished changes isolated on the employee-access WIP branch; do not activate its migrations,
+roles or serving process in the source deployment. Preserve the existing unwired read core/proofs.
+Resume only on a new user instruction. Existing tenant isolation, source authority/revocation,
+credential protection and Think/route-release fences remain required. This scope agreement does
+not certify employee-facing access or remove its eventual production requirements.
+
 ## DEC-20261115-EMPLOYEE-READ — Prove per-use provider access before adding IAM persistence
 
 Status: accepted for the first unwired employee-read core; deployment/live qualification remains open.

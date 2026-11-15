@@ -1,5 +1,24 @@
 # Implementation journey
 
+## 2026-11-15 — Employee access work paused by user; initial partner scope is administrator ingestion
+
+Current position: user explicitly deferred employee login/account linking, per-employee credential
+custody and employee-serving access integration until after the initial design-partner deployment.
+Google Workspace was selected, but no Workspace domain or Google client is needed for the current
+administrator-onboarding → pre-Think ingestion scope. Stop employee work; preserve its unfinished
+branch separately as `codex/employee-access-wip-20261115`, with resume owned by ingestion/root only
+on a new user instruction. The existing committed read core and historical proofs remain unwired.
+Unshipped employee migrations/roles/runtime must not enter the active source deployment.
+
+Local component progress is preserved on that WIP branch: signed OIDC, encrypted per-user custody,
+provider linking/rotation, HTTPS serving and tests, including an in-flight first-link cancellation
+race corrected by an account epoch. It is unfinished and is not a live employee qualification.
+No employee source grants, production IdP or employee-serving role were activated. Current Jira/
+Slack source Deployments/credentials remain as previously qualified. Think/route release stay off;
+domain/Cloudflare remains separately human-deferred. Tenant isolation, protected credentials and
+source revocation/generation fences remain in scope. All-source ingestion/cloud/code-index gates
+remain open; employee-facing data access requires revisiting the deferred controls.
+
 ## 2026-11-15 — Employee current-access core qualified; serving and live removal still open
 
 Current position: Phase 4 remains open. Existing Jira2/Slack4 connected ingestion-service proof is

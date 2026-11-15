@@ -1,5 +1,26 @@
 # Explicitly deferred work
 
+## 2026-11-15 — Human deferral: employee login/access control after initial partner deployment
+
+User explicitly deferred employee sign-in, account linking, managed per-employee credentials and
+employee-serving access-control integration to prioritize the initial design-partner ingestion
+deployment. Stop this work and do not resume it without a new instruction. Google Workspace was
+selected, but the Workspace domain/client registration is not required for administrator onboarding
+or source ingestion through pre-Think and is no longer a current qualification request.
+
+Owner: ingestion/root. Preserve unfinished employee login/store/OAuth/HTTP/runtime changes on
+`codex/employee-access-wip-20261115`; keep its two unshipped migrations, extra database roles and
+serving runtime out of the active ingestion branch. Existing committed employee-read core/proof
+remains preserved and unwired. No employee-serving deployment or live employee identity/provider
+grant was activated. Preserve failed test receipts and the earlier credential-rotation record.
+
+Current scope is company-administrator onboarding and authorized source ingestion through
+pre-Think. Existing tenant isolation, credential custody and source revocation/current-generation
+fences remain required. Think/route release stay disabled; domain/Cloudflare remains separately
+human-deferred. Employee isolation must be revisited before offering employee-facing data access;
+its deferral does not close or erase that production gate. Resume the all-source ingestion/cloud
+qualification work independently of employee SSO.
+
 ## 2026-11-15 — Employee qualification resumed; core complete, integration and live tests open
 
 Owner: ingestion/root. Completed the first employee-read core with per-use exact provider identity/

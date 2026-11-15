@@ -1,5 +1,15 @@
 # Engineering learnings
 
+## 2026-11-15 — Pending first links need cancellation ownership even before a row exists
+
+During subsequently human-paused employee integration, native tests found that unlinking only
+existing grant rows cannot cancel an already-consumed first-link callback: there may be no row to
+advance. The isolated WIP correction atomically advances an account epoch on disconnect and checks
+that captured epoch when committing any link, including the first one. It also clears provider
+credentials/refresh ownership while preserving other provider grants. Four scoped store cases
+passed, including explicit fresh-flow correction. This is retained WIP evidence, not active-runtime
+or live-provider qualification; do not resume the paused subsystem merely to extend its proof.
+
 ## 2026-11-15 — Source authority, employee permission and provider realm are distinct
 
 A source worker's union of approved compartments establishes service processing authority, not a

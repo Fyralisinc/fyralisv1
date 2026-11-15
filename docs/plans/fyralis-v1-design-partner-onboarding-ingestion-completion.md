@@ -1,5 +1,13 @@
 # Fyralis V1 design-partner onboarding and ingestion completion
 
+2026-11-15 user scope update: employee login/account linking, managed per-user credentials and
+employee-serving access-control integration are explicitly deferred until after the initial
+design-partner deployment. Google Workspace domain/client setup is not a current prerequisite.
+Preserve unfinished changes on `codex/employee-access-wip-20261115`; no employee migrations/roles/
+serving runtime are activated in the current ingestion deployment. Existing tenant/source/credential
+security stays required; current scope is administrator onboarding through pre-Think ingestion.
+Think/routes off, domain/Cloudflare separately deferred. See current journey and TODO entries.
+
 2026-11-15 employee continuation: per-use exact employee provider-object checks and native read
 revalidation pass 59 scripted HTTP plus three exact-nonowner PostgreSQL gates. No employee-serving
 endpoint/session/account-link/credential-lifecycle composition is present; no production employee
