@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import html
 import secrets
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from urllib.parse import parse_qs, urlsplit
 
 from fyralis.app.source_connection_lifecycle import SourceConnectionStateV1
@@ -28,14 +28,37 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
         self,
         *,
         gmail_app: GoogleGmailSourceOnboardingHttpApp,
-        calendar_bridge: GoogleCalendarSourceOnboardingBridgeV1,
-        drive_bridge: GoogleDriveSourceOnboardingBridgeV1,
+        calendar_bridge: GoogleCalendarSourceOnboardingBridgeV1 | None,
+        drive_bridge: GoogleDriveSourceOnboardingBridgeV1 | None,
         origin: str | None = None,
+        calendar_bridge_provider: Callable[[], GoogleCalendarSourceOnboardingBridgeV1]
+        | None = None,
+        drive_bridge_provider: Callable[[], GoogleDriveSourceOnboardingBridgeV1] | None = None,
+        reconnect: Callable[[str, int], None] | None = None,
     ) -> None:
         self._gmail = gmail_app
-        self._calendar = calendar_bridge
-        self._drive = drive_bridge
+        self._calendar_bridge = calendar_bridge
+        self._drive_bridge = drive_bridge
+        self._calendar_provider = calendar_bridge_provider
+        self._drive_provider = drive_bridge_provider
+        self._reconnect = reconnect
         self._origin = origin.rstrip("/") if origin is not None else None
+
+    @property
+    def _calendar(self) -> GoogleCalendarSourceOnboardingBridgeV1:
+        if self._calendar_provider is not None:
+            return self._calendar_provider()
+        if self._calendar_bridge is None:
+            raise ValueError("Calendar setup binding is unavailable")
+        return self._calendar_bridge
+
+    @property
+    def _drive(self) -> GoogleDriveSourceOnboardingBridgeV1:
+        if self._drive_provider is not None:
+            return self._drive_provider()
+        if self._drive_bridge is None:
+            raise ValueError("Drive setup binding is unavailable")
+        return self._drive_bridge
 
     @staticmethod
     def allows_unauthenticated(_method: str, _path: str) -> bool:
@@ -65,6 +88,7 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
         if method == "GET" and subpath == "/":
             return self._html(200, self._service_page(service, csrf_token))
         if method == "POST" and subpath in {
+            "/reconnect",
             "/connect",
             "/selection",
             "/canary",
@@ -103,7 +127,11 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
             generation = int(self._one(form, "generation"))
             if generation != bridge.lifecycle.snapshot.installation_generation:
                 raise ValueError("Google Workspace source generation is stale")
-            if action == "/connect":
+            if action == "/reconnect":
+                if self._reconnect is None:
+                    raise ValueError("Reviewed service reconnect is unavailable")
+                self._reconnect(service, generation)
+            elif action == "/connect":
                 bridge.connect(installation_generation=generation)
             elif action == "/selection":
                 selected = tuple(sorted(set(form.get(scope_field, ()))))
@@ -131,7 +159,17 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
                 self._service_page(
                     service,
                     csrf_token,
-                    failure=f"Google Workspace {service.title()} setup failed safely.",
+                    failure=(
+                        "Drive body canary did not qualify a sample. Check Docs/Sheets API "
+                        "access in the reviewed service account's Google Cloud project and "
+                        "supply a small supported document or sheet in the approved root. "
+                        "Retry the same scope; scope changes require reviewed reconnect."
+                        if service == "drive" and action == "/canary"
+                        else f"Google Workspace {service.title()} setup failed safely. "
+                        "Check the deployment DWD key, read-only scopes and active "
+                        "administrator/Directory mapping, then retry verification. "
+                        "Scope changes require reviewed reconnect and a fresh canary."
+                    ),
                 ),
             )
         return self._redirect(f"{_PREFIX}/{service}")
@@ -169,7 +207,7 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
             "<h1>Google Workspace</h1>"
             "<p>Gmail, Calendar and Drive share one deployment DWD authority but activate "
             "independently. Activating one service never activates another.</p>"
-            '<p>A Workspace super administrator must configure domain-wide delegation once. '
+            "<p>A Workspace super administrator must configure domain-wide delegation once. "
             '<a href="https://support.google.com/a/answer/162106" target="_blank" '
             'rel="noopener noreferrer">Open Google\'s official instructions</a>.</p>'
             f'<div class="grid">{cards}</div>'
@@ -179,6 +217,14 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
         bridge = self._calendar if service == "calendar" else self._drive
         state = bridge.lifecycle.snapshot.state
         failure_html = f'<p class="error">{html.escape(failure)}</p>' if failure else ""
+        if service == "drive" and failure and failure.startswith("Drive body canary"):
+            failure_html += (
+                "<p>In the reviewed service account Google Cloud project, enable "
+                '<a href="https://console.cloud.google.com/apis/library/docs.googleapis.com" '
+                'target="_blank" rel="noopener noreferrer">Google Docs API</a> and '
+                '<a href="https://console.cloud.google.com/apis/library/sheets.googleapis.com" '
+                'target="_blank" rel="noopener noreferrer">Google Sheets API</a>.</p>'
+            )
         name = service.title()
         if state in {SourceConnectionStateV1.SETUP, SourceConnectionStateV1.AUTHORIZATION_READY}:
             content = self._step(
@@ -236,9 +282,10 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
                 "identity mapping or provider permission authority could not be revalidated. "
                 "No further content is acquired in this generation.</p>"
                 "<p>Confirm the administrator and service-account delegation in Google Admin, "
-                "update the deployment-owned <code>directory_bindings</code> if company users or "
-                "groups changed, increment <code>installation_generation</code>, redeploy, and "
-                "complete discovery, canary and approval for the successor generation. Do not "
+                "start reviewed reconnect to stop this generation. If company users or groups "
+                "changed, update the deployment-owned <code>directory_bindings</code> before "
+                "fresh verification. Complete discovery, canary and approval for the disabled "
+                "successor. Do not "
                 "edit the active installation or permission-policy files.</p>"
                 '<p><a href="https://support.google.com/a/answer/162106" target="_blank" '
                 'rel="noopener noreferrer">Review domain-wide delegation</a> and '
@@ -248,6 +295,24 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
             )
         else:
             content = f"<h1>Google Workspace {name} needs attention</h1>"
+        if self._reconnect is not None and state is not SourceConnectionStateV1.SETUP:
+            content += self._step(
+                service,
+                f"Review {name} reconnect",
+                f"Stop only {name} and start its disabled successor using the same mounted "
+                "DWD key. Freshly verify authority, select scope, run a canary and approve "
+                "activation. Other Workspace services and the shared key are unchanged.",
+                "/reconnect",
+                f"Start reviewed {name} reconnect",
+                csrf_token,
+            )
+            content += (
+                "<p>Global deauthorization is a Google administrator action in "
+                '<a href="https://admin.google.com/ac/owl/domainwidedelegation" '
+                'target="_blank" rel="noopener noreferrer">domain-wide delegation</a>; '
+                "remove the service-account client authorization only when all shared consumers "
+                "should lose access. This reconnect does not revoke the shared key.</p>"
+            )
         return self._document(f"{failure_html}{content}")
 
     def _selection(self, service: str, csrf_token: str) -> str:
@@ -268,6 +333,8 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
                 f"Reads impersonate {self._drive.impersonation_subject}. Each root keeps its "
                 "deployment-owned access ceiling."
             )
+            if not rows:
+                return self._reverify(service, csrf_token)
             mappings = self._drive.access_mapping
             detail += (
                 f" {len(mappings)} active Directory user/group binding(s) have verified Google "
@@ -289,13 +356,20 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
             for value, label in rows
         )
         if not options:
-            raise TrialOnboardingError("no approved Google Workspace scope is available")
+            return self._reverify(service, csrf_token)
         identity_help = (
             '<p><a href="https://developers.google.com/workspace/admin/directory/v1/guides/'
             'authorizing" target="_blank" rel="noopener noreferrer">Review Google Directory '
             'read-only scopes</a> and <a href="https://developers.google.com/workspace/drive/'
             'api/reference/rest/v2/permissions/getIdForEmail" target="_blank" '
             'rel="noopener noreferrer">Drive permission-ID resolution</a>.</p>'
+            "<p>In the reviewed service account Google Cloud project, enable "
+            '<a href="https://console.cloud.google.com/apis/library/docs.googleapis.com" '
+            'target="_blank" rel="noopener noreferrer">Google Docs API</a> and '
+            '<a href="https://console.cloud.google.com/apis/library/sheets.googleapis.com" '
+            'target="_blank" rel="noopener noreferrer">Google Sheets API</a>. '
+            "The existing drive.readonly scope covers these read-only probes; no extra "
+            "OAuth scope is requested.</p>"
             if service == "drive"
             else ""
         )
@@ -307,6 +381,17 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
             f'<form method="post" action="{_PREFIX}/{service}/selection">'
             f"{self._hidden(csrf_token, self._generation(service))}{options}"
             f'<button type="submit">Save {html.escape(service.title())} scope</button></form>'
+        )
+
+    def _reverify(self, service: str, csrf_token: str) -> str:
+        return self._step(
+            service,
+            "Refresh verified discovery",
+            "The deployment key and native authority are retained. Reverify provider scope "
+            "before selection; this does not enable ingestion or request a new key.",
+            "/connect",
+            "Reverify and refresh discovery",
+            csrf_token,
         )
 
     def _step(
@@ -368,6 +453,12 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
             ".service,.resource{display:block;border:1px solid #cbd5e1;padding:16px;margin:8px 0}"
             ".status{font-weight:700}.error{color:#9f1239}</style></head><body><main>"
             f'<p><a href="/sources/google_workspace">Back to Google Workspace</a></p>{content}'
+            "<details><summary>Rotate the shared Google key</summary><p>"
+            "Your deployment administrator replaces the service-account key in its secret store "
+            "and restarts onboarding and polling. Reverify provider authority before retiring "
+            'the old key. <a href="https://console.cloud.google.com/iam-admin/serviceaccounts" '
+            'target="_blank" rel="noopener noreferrer">Manage Google service-account keys</a>.'
+            "</p></details>"
             "</main></body></html>"
         )
 

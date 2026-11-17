@@ -4,16 +4,21 @@ from __future__ import annotations
 
 import html
 import secrets
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from urllib.parse import parse_qs, urlencode
 
 from pydantic import SecretStr
 
-from fyralis.app.source_connection_lifecycle import SourceConnectionStateV1
+from fyralis.app.source_connection_lifecycle import (
+    SourceConnectionGenerationError,
+    SourceConnectionStateV1,
+)
+from fyralis.app.source_credential_versions import SourceCredentialVersionError
 from fyralis.app.source_onboarding import TrialOnboardingError
 from fyralis.app.source_onboarding_admin_http import SourceOnboardingAdminHttpResponse
 from fyralis.app.source_onboarding_credential_custody import (
     SourceCredentialCustodyError,
+    SourceCredentialProjectionPendingError,
     SourceOnboardingCredentialEntryV1,
 )
 from fyralis.app.source_onboarding_discord import DiscordSourceOnboardingBridgeV1
@@ -54,16 +59,18 @@ class DiscordSourceOnboardingHttpApp:
         credential_entry: SourceOnboardingCredentialEntryV1 | None = None,
         application_id: str | None = None,
         guild_id: str | None = None,
+        validate_current: Callable[[], None] | None = None,
+        reconnect: Callable[[], None] | None = None,
     ) -> None:
         self._bridge = bridge
+        self._validate_current = validate_current
+        self._reconnect = reconnect
         self._generation = installation_generation
         self._origin = origin.rstrip("/") if origin is not None else None
         self._credential_entry = credential_entry
-        self._install_url = (
-            discord_bot_install_url_v1(application_id=application_id, guild_id=guild_id)
-            if application_id is not None and guild_id is not None
-            else None
-        )
+        # Deployment placeholders are not provider-derived installation authority.
+        # Keep constructor inputs for callers; links are rendered only after verification.
+        del application_id, guild_id
 
     @staticmethod
     def allows_unauthenticated(method: str, path: str) -> bool:
@@ -73,6 +80,11 @@ class DiscordSourceOnboardingHttpApp:
     def handle(
         self, method: str, path: str, headers: Mapping[str, str], body: bytes, *, csrf_token: str
     ) -> SourceOnboardingAdminHttpResponse:
+        if self._validate_current is not None:
+            try:
+                self._validate_current()
+            except (ValueError, TrialOnboardingError, SourceConnectionGenerationError):
+                return self._text(400, "Discord generation is stale; return to current setup.\n")
         if method.upper() == "GET" and path == "/":
             return self._html(200, self._page(csrf_token))
         if method.upper() != "POST":
@@ -88,18 +100,60 @@ class DiscordSourceOnboardingHttpApp:
             if int(self._one(form, "generation")) != self._generation:
                 raise ValueError("stale generation")
             self._apply(path, form)
+        except (SourceCredentialProjectionPendingError, SourceCredentialVersionError):
+            return self._html(
+                400,
+                self._page(
+                    csrf_token,
+                    failure=(
+                        "The saved bot token is waiting for its mounted projection. Wait for it to "
+                        "reach this deployment, then resubmit the same token to verify. "
+                        "No provider "
+                        "read or source activation has started."
+                    ),
+                ),
+            )
         except (
             SourceCredentialCustodyError,
+            SourceConnectionGenerationError,
             TrialOnboardingError,
             TypeError,
             ValueError,
             PermissionError,
         ):
-            return self._html(400, self._page(csrf_token, failure="Discord setup failed safely."))
+            return self._html(
+                400,
+                self._page(
+                    csrf_token,
+                    failure=(
+                        "Canary could not verify a readable selected-channel message. Check View "
+                        "Channel, Read Message History and Message Content access for this bot; "
+                        "confirm an existing text message is readable in the selected channel, "
+                        "then retry the canary."
+                        if path == "/canary"
+                        else (
+                            "Use the bot token for the reviewed Discord application and confirm "
+                            "the same bot remains installed in the reviewed server, "
+                            "then verify again."
+                            if path == "/connect"
+                            else (
+                                "Choose the reviewed server for this Discord connection."
+                                if path == "/guild"
+                                else "Discord setup failed safely."
+                            )
+                        )
+                    ),
+                ),
+            )
         return self._redirect("/sources/discord/setup")
 
     def _apply(self, path: str, form: Mapping[str, list[str]]) -> None:
-        if path == "/connect":
+        if path == "/reconnect":
+            self._fields(form, {"csrf_token", "generation"})
+            if self._reconnect is None:
+                raise ValueError("Discord reconnect is unavailable")
+            self._reconnect()
+        elif path == "/connect":
             expected = {"csrf_token", "generation"}
             if self._credential_entry is not None:
                 expected.add("bot_token")
@@ -136,6 +190,14 @@ class DiscordSourceOnboardingHttpApp:
 
     def _page(self, csrf: str, *, failure: str | None = None) -> str:
         snapshot = self._bridge.lifecycle.snapshot
+        inventory = self._bridge.inventory
+        install_url = (
+            discord_bot_install_url_v1(
+                application_id=inventory.application_id, guild_id=inventory.guild_id
+            )
+            if inventory is not None
+            else None
+        )
         error = f'<p class="error">{html.escape(failure)}</p>' if failure else ""
         if snapshot.state is SourceConnectionStateV1.SETUP:
             if self._credential_entry is None:
@@ -150,10 +212,10 @@ class DiscordSourceOnboardingHttpApp:
             else:
                 install = (
                     '<p><a class="button" href="'
-                    + html.escape(self._install_url, quote=True)
+                    + html.escape(install_url, quote=True)
                     + '" target="_blank" rel="noopener noreferrer">Install the read-only bot '
                     "in the approved server</a></p>"
-                    if self._install_url is not None
+                    if install_url is not None
                     else ""
                 )
                 content = (
@@ -161,16 +223,21 @@ class DiscordSourceOnboardingHttpApp:
                     "<p>Fyralis uses a customer-owned Discord application so its bot token stays "
                     "inside this deployment. Complete these steps, then provide only the bot "
                     "token for encrypted customer-deployment custody.</p>"
-                    '<ol><li>Create or open the application in the '
+                    "<ol><li>Create or open the application in the "
                     '<a href="https://discord.com/developers/applications" target="_blank" '
                     'rel="noopener noreferrer">Discord Developer Portal</a>.</li>'
                     "<li>On Bot, create the bot and enable only Message Content under Privileged "
-                    "Gateway Intents. Do not enable Administrator.</li>"
-                    "<li>Use the generated install link below. It is pinned to the configured "
-                    "server and requests only View Channels and Read Message History.</li>"
+                    "Gateway Intents. Verified apps need approval; Discord may also require "
+                    "Privileged Intent access review above 10,000 unique users.</li>"
+                    "<li>In the same application's Installation page, use Guild Install with the "
+                    "bot scope and only View Channels and Read Message History. A server member "
+                    "with Manage Server authorizes installation. Do not grant the bot "
+                    "Administrator. Private channels require explicit bot access; this does not "
+                    "grant Fyralis employees access.</li>"
                     "<li>Reset and copy the bot token, then submit it once below. Fyralis "
                     "validates "
-                    "the application, bot, server, intents and readable channel inventory before "
+                    "the application, bot and server, then tests Message Content and a selected "
+                    "channel body before "
                     "activation.</li></ol>"
                     f"{install}"
                     '<form method="post" action="/sources/discord/setup/connect">'
@@ -185,7 +252,14 @@ class DiscordSourceOnboardingHttpApp:
         elif snapshot.state is SourceConnectionStateV1.AUTHORIZATION_READY:
             identity = self._bridge.identity
             if identity is None:
-                raise ValueError("Discord bot inventory unavailable")
+                return self._document(
+                    error + "<h1>Verify Discord bot</h1><p>Provide the reviewed "
+                    "bot token to refresh installed-server discovery.</p>"
+                    '<form method="post" action="/sources/discord/setup/connect">'
+                    f'{self._hidden(csrf)}<label>Bot token<input name="bot_token" type="password" '
+                    'autocomplete="new-password" required></label>'
+                    '<button>Verify bot</button></form>'
+                )
             choices = "".join(
                 '<label class="resource"><input type="radio" name="guild_id" '
                 f'value="{html.escape(item.guild_id, quote=True)}" required> '
@@ -211,6 +285,12 @@ class DiscordSourceOnboardingHttpApp:
             )
             content = (
                 f"<h1>Select channels in {html.escape(inventory.guild_name)}</h1>"
+                '<p><a href="'
+                + html.escape(install_url or "", quote=True)
+                + '" target="_blank" rel="noopener noreferrer">Review this verified bot '
+                "installation</a>. Select only channels approved for ingestion. Selecting a "
+                "forum or media channel also permits the disabled canary to read a bounded "
+                "sample from its accessible threads.</p>"
                 '<form method="post" action="/sources/discord/setup/selection">'
                 f"{self._hidden(csrf)}{choices}<button>Save disabled channel scope</button></form>"
             )
@@ -242,6 +322,20 @@ class DiscordSourceOnboardingHttpApp:
             content = "<h1>Discord connected</h1><p>Initial native acquisition may now run.</p>"
         else:
             content = "<h1>Discord needs attention</h1><p>Review it from the Sources hub.</p>"
+        if self._reconnect is not None and snapshot.state in {
+            SourceConnectionStateV1.ACTIVE,
+            SourceConnectionStateV1.HEALTHY,
+            SourceConnectionStateV1.ACTION_REQUIRED,
+            SourceConnectionStateV1.DISCONNECTED,
+        }:
+            content += self._step(
+                "Review a replacement connection",
+                "Retire this generation locally and review the same bot application and server "
+                "again. Its existing bot installation stays in Discord.",
+                "/reconnect",
+                "Reconnect and review",
+                csrf,
+            )
         return self._document(error + content)
 
     def _step(self, title: str, copy: str, action: str, label: str, csrf: str) -> str:
@@ -309,6 +403,3 @@ class DiscordSourceOnboardingHttpApp:
 
 
 __all__ = ["DiscordSourceOnboardingHttpApp", "discord_bot_install_url_v1"]
-
-
-__all__ = ["DiscordSourceOnboardingHttpApp"]

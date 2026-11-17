@@ -16,6 +16,12 @@ from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_ope
 
 from pydantic import AwareDatetime, Field, SecretStr, TypeAdapter, model_validator
 
+from fyralis.connectors.http import (
+    SourceHttpError,
+    SourceHttpLimitsV1,
+    SourceHttpUnavailable,
+    validated_retry_after_seconds,
+)
 from fyralis.connectors.runtime.acquisition import (
     AcquisitionCaptureResultV1,
     AcquisitionInstallationV1,
@@ -65,8 +71,55 @@ class FigmaError(Exception):
     """Credential-free rejection, with no provider body or token in the message."""
 
 
-class FigmaRetryLater(FigmaError):
+class FigmaRetryLater(SourceHttpUnavailable, FigmaError):
     """Retry the unchanged resource/cycle using external bounded scheduling."""
+
+
+class FigmaQuotaBlocked(FigmaError):
+    """A valid long quota deadline requires explicit review, never an automatic retry."""
+
+    def __init__(
+        self,
+        retry_after_seconds: int,
+        *,
+        plan_tier: str | None = None,
+        rate_limit_type: str | None = None,
+    ) -> None:
+        # This bounds diagnostic metadata, not the unchanged 60-second retry policy.
+        if type(retry_after_seconds) is not int or not 60 < retry_after_seconds <= 31 * 86400:
+            raise ValueError("Figma quota deadline is outside its feedback bound")
+        self.retry_after_seconds = retry_after_seconds
+        self.plan_tier = (
+            plan_tier if plan_tier in {"enterprise", "org", "pro", "starter", "student"} else None
+        )
+        self.rate_limit_type = rate_limit_type if rate_limit_type in {"low", "high"} else None
+        super().__init__(
+            "Figma provider quota blocked this read (HTTP 429). Wait at least "
+            f"{retry_after_seconds} seconds from the response before explicit verification "
+            "and review. This does not indicate an expired credential; re-pasting the same "
+            "token does not restore quota. No automatic retry is scheduled."
+        )
+
+
+def _figma_retry_after(
+    status: int,
+    value: str | None,
+    *,
+    plan_tier: str | None = None,
+    rate_limit_type: str | None = None,
+) -> float:
+    if status != 429 and value is None:
+        return 0
+    try:
+        seconds = validated_retry_after_seconds(
+            value,
+            maximum=31 * 86400 if status == 429 else SourceHttpLimitsV1().max_retry_after_seconds,
+        )
+    except SourceHttpError:
+        raise FigmaError("Figma Retry-After is invalid or exceeds the fixed bound") from None
+    if seconds > SourceHttpLimitsV1().max_retry_after_seconds:
+        raise FigmaQuotaBlocked(int(seconds), plan_tier=plan_tier, rate_limit_type=rate_limit_type)
+    return seconds
 
 
 class FigmaNormalizationRejected(FigmaError, ValueError):
@@ -396,9 +449,7 @@ class FigmaWebhookClientV1:
             f"Fyralis {authority.connector_installation_id} generation "
             f"{authority.installation_generation}"
         )
-        for webhook_id, (context, context_id) in zip(
-            authority.webhook_ids, contexts, strict=True
-        ):
+        for webhook_id, (context, context_id) in zip(authority.webhook_ids, contexts, strict=True):
             payload = self._request(
                 f"/v2/webhooks/{webhook_id}", method="PUT", body={"status": "ACTIVE"}
             )
@@ -427,9 +478,7 @@ class FigmaWebhookClientV1:
             f"Fyralis {authority.connector_installation_id} generation "
             f"{authority.installation_generation}"
         )
-        for webhook_id, (context, context_id) in zip(
-            authority.webhook_ids, contexts, strict=True
-        ):
+        for webhook_id, (context, context_id) in zip(authority.webhook_ids, contexts, strict=True):
             payload = self._request(
                 f"/v2/webhooks/{webhook_id}",
                 method="DELETE",
@@ -532,13 +581,25 @@ class FigmaWebhookClientV1:
                 return _json(response.read(1_048_577), 1_048_576)
         except HTTPError as error:
             status = error.code
+            retry_after = error.headers.get("Retry-After") if error.headers is not None else None
+            plan_tier = (
+                error.headers.get("X-Figma-Plan-Tier") if error.headers is not None else None
+            )
+            rate_limit_type = (
+                error.headers.get("X-Figma-Rate-Limit-Type") if error.headers is not None else None
+            )
             error.close()
             if status in {401, 403}:
                 raise FigmaError(
                     "Figma token lacks webhooks:read/webhooks:write or context authority"
                 ) from None
             if status == 429 or status >= 500:
-                raise FigmaRetryLater("Figma webhook API must retry later") from None
+                raise FigmaRetryLater(
+                    "Figma webhook API must retry later",
+                    retry_after_seconds=_figma_retry_after(
+                        status, retry_after, plan_tier=plan_tier, rate_limit_type=rate_limit_type
+                    ),
+                ) from None
             if status == 404 and missing_ok:
                 return {}
             raise FigmaError("Figma webhook API rejected the reviewed configuration") from None
@@ -603,13 +664,25 @@ def discover_figma_folders_v1(
                 return _json(response.read(max_response_bytes + 1), max_response_bytes)
         except HTTPError as error:
             status = error.code
+            retry_after = error.headers.get("Retry-After") if error.headers is not None else None
+            plan_tier = (
+                error.headers.get("X-Figma-Plan-Tier") if error.headers is not None else None
+            )
+            rate_limit_type = (
+                error.headers.get("X-Figma-Rate-Limit-Type") if error.headers is not None else None
+            )
             error.close()
             if status in {401, 403}:
                 raise FigmaError(
                     "Figma token expired, lacks folders:read, or cannot access this root"
                 ) from None
             if status == 429 or status >= 500:
-                raise FigmaRetryLater("Figma folder discovery must retry later") from None
+                raise FigmaRetryLater(
+                    "Figma folder discovery must retry later",
+                    retry_after_seconds=_figma_retry_after(
+                        status, retry_after, plan_tier=plan_tier, rate_limit_type=rate_limit_type
+                    ),
+                ) from None
             raise FigmaError("Figma folder root is unavailable") from None
         except (URLError, OSError, TimeoutError):
             raise FigmaRetryLater("Figma folder discovery transport failed") from None
@@ -746,13 +819,25 @@ class FigmaClientV1:
                 raw = response.read(self.authority.max_response_bytes + 1)
         except HTTPError as error:
             status = error.code
+            retry_after = error.headers.get("Retry-After") if error.headers is not None else None
+            plan_tier = (
+                error.headers.get("X-Figma-Plan-Tier") if error.headers is not None else None
+            )
+            rate_limit_type = (
+                error.headers.get("X-Figma-Rate-Limit-Type") if error.headers is not None else None
+            )
             error.close()
             if status in {401, 403}:
                 raise FigmaError(
                     "Figma token expired or access denied; replace token or narrow scope"
                 ) from None
             if status == 429 or status >= 500:
-                raise FigmaRetryLater("Figma retry required; keep checkpoint unchanged") from None
+                raise FigmaRetryLater(
+                    "Figma retry required; keep checkpoint unchanged",
+                    retry_after_seconds=_figma_retry_after(
+                        status, retry_after, plan_tier=plan_tier, rate_limit_type=rate_limit_type
+                    ),
+                ) from None
             raise FigmaError(
                 "Figma read failed; absence proves neither deletion nor revocation"
             ) from None

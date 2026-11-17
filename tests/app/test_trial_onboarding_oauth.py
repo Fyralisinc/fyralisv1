@@ -165,7 +165,8 @@ def test_notion_oauth_exchanges_code_and_private_store_is_collision_safe(
         store.resolve(NOTION_REFRESH_TOKEN_VARIABLE).get_secret_value()
         == "nrt_synthetic_refresh_token"
     )
-    store.put(NOTION_TOKEN_VARIABLE, SecretStr("ntn_synthetic_access_token"))
+    store.put_notion_tokens(SecretStr("ntn_synthetic_access_token"),
+        SecretStr("nrt_synthetic_refresh_token"), workspace_id="workspace-1", bot_id="bot-1")
     with pytest.raises(TrialOAuthError, match="different token"):
         store.put(NOTION_TOKEN_VARIABLE, SecretStr("different"))
     assert b"ntn_synthetic_access_token" not in path.read_bytes()

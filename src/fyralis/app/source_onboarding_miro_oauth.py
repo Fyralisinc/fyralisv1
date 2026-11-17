@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import secrets
 from collections.abc import Callable, Mapping
@@ -13,6 +14,7 @@ from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_ope
 
 from pydantic import SecretStr
 
+from fyralis.app.miro_app_credentials import MiroAppCredentialsV1
 from fyralis.app.source_oauth_state import (
     MemorySourceOAuthStateStoreV1,
     SourceOAuthStateError,
@@ -44,17 +46,26 @@ class MiroOAuthCoordinatorV1:
         self,
         *,
         public_base_url: str,
-        client_id: str,
-        resolve_client_secret: Callable[[], str],
+        client_id: str | None = None,
+        resolve_client_secret: Callable[[], str] | None = None,
         clock: Clock | None = None,
         token_factory: Callable[[], str] | None = None,
         authorize_origin: str = "https://miro.com",
         api_origin: str = "https://api.miro.com",
         state_ttl: timedelta = timedelta(minutes=10),
         states: SourceOAuthStateStoreV1 | None = None,
+        validate_current: Callable[[], None] = lambda: None,
+        expected_team_id: str | None = None,
+        app_credentials: Callable[[], MiroAppCredentialsV1] | None = None,
     ) -> None:
-        if not public_base_url.startswith("https://") or not client_id.strip():
+        if not public_base_url.startswith("https://") or (
+            app_credentials is None
+            and (client_id is None or not client_id.strip() or resolve_client_secret is None)
+        ):
             raise ValueError("Miro OAuth settings are invalid")
+        self._validate_current = validate_current
+        self._app_credentials = app_credentials
+        self._expected_team_id = expected_team_id
         self._public_base_url = public_base_url.rstrip("/")
         self._client_id = client_id
         self._resolve_client_secret = resolve_client_secret
@@ -71,14 +82,19 @@ class MiroOAuthCoordinatorV1:
         return f"{self._public_base_url}/oauth/miro/callback"
 
     def begin(self) -> str:
+        self._validate_current()
+        app = self._load_app()
+        client_id, _secret = self._client(app)
         state = self._token_factory()
         try:
-            self._states.issue(state, expires_at=self._clock.now() + self._state_ttl)
+            self._states.issue(
+                self._bound_state(state, app), expires_at=self._clock.now() + self._state_ttl
+            )
         except SourceOAuthStateError as error:
             raise MiroOAuthError("could not issue unique Miro OAuth state") from error
         query = urlencode(
             {
-                "client_id": self._client_id,
+                "client_id": client_id,
                 "redirect_uri": self.redirect_uri,
                 "response_type": "code",
                 "state": state,
@@ -87,7 +103,7 @@ class MiroOAuthCoordinatorV1:
         return f"{self._authorize_origin}/oauth/authorize?{query}"
 
     def deny(self, *, state: str) -> None:
-        self._consume_state(state)
+        self._consume_state(state, app=self._load_app())
         raise MiroOAuthError("Miro authorization was denied")
 
     def complete(
@@ -99,8 +115,11 @@ class MiroOAuthCoordinatorV1:
         callback_team_id: str | None,
         callback_user_id: str | None,
     ) -> MiroOAuthGrantV1:
-        self._consume_state(state)
-        if not secrets.compare_digest(callback_client_id, self._client_id):
+        self._validate_current()
+        app = self._load_app()
+        client_id, client_secret = self._client(app)
+        self._consume_state(state, app=app)
+        if not secrets.compare_digest(callback_client_id, client_id):
             raise MiroOAuthError("Miro OAuth client identity changed")
         if callback_team_id is not None and (
             not callback_team_id or len(callback_team_id) > 16_384
@@ -115,27 +134,42 @@ class MiroOAuthCoordinatorV1:
         payload = self._token_request(
             f"{self._api_origin}/v1/oauth/token",
             {
-                "client_id": self._client_id,
-                "client_secret": self._resolve_client_secret(),
+                "client_id": client_id,
+                "client_secret": client_secret,
                 "code": code,
                 "grant_type": "authorization_code",
                 "redirect_uri": self.redirect_uri,
             },
         )
+        self._validate_current()
+        app = self._assert_app(app)
         access_token = self._string(payload.get("access_token"), "access token")
         token_type = self._string(payload.get("token_type"), "token type")
         team_id = self._string(payload.get("team_id"), "team ID")
         user_id = self._string(payload.get("user_id"), "user ID")
+        expected_team = self._expected_team_id or (None if app is None else app.expected_team_id)
+        if expected_team is not None and not secrets.compare_digest(expected_team, team_id):
+            raise MiroOAuthError(
+                "Authorize the previously reviewed Miro team; "
+                "another team cannot replace this source"
+            )
         if callback_team_id is not None and not secrets.compare_digest(callback_team_id, team_id):
             raise MiroOAuthError("Miro OAuth team identity changed")
         if callback_user_id is not None and not secrets.compare_digest(callback_user_id, user_id):
             raise MiroOAuthError("Miro OAuth user identity changed")
         if token_type.casefold() != "bearer":
             raise MiroOAuthError("Miro returned an unsupported token response")
-        refresh_token = self._string(payload.get("refresh_token"), "refresh token")
         expires_in = payload.get("expires_in")
+        if payload.get("refresh_token") in (None, "") or expires_in == 0:
+            raise MiroOAuthError(
+                "Miro rotation is required. Create an app with Expire user authorization token "
+                "selected at creation; this setting cannot be changed afterward. Save the new "
+                "Client ID and Client secret, then start fresh Miro authorization."
+            )
+        refresh_token = self._string(payload.get("refresh_token"), "refresh token")
         if type(expires_in) is not int or expires_in <= 0:
             raise MiroOAuthError("Miro returned a malformed token lifetime")
+        self._expected_team_id = team_id
         return MiroOAuthGrantV1(
             token_bundle=self._token_bundle(
                 access_token=access_token,
@@ -149,16 +183,29 @@ class MiroOAuthCoordinatorV1:
     def refresh(self, token_bundle: SecretStr) -> SecretStr:
         """Exchange Miro's one-use rotating refresh token for its successor pair."""
 
+        self._validate_current()
+        app = self._load_app()
+        client_id, client_secret = self._client(app)
         payload = _bundle_payload(token_bundle)
         response = self._token_request(
             f"{self._api_origin}/v1/oauth/token",
             {
-                "client_id": self._client_id,
-                "client_secret": self._resolve_client_secret(),
+                "client_id": client_id,
+                "client_secret": client_secret,
                 "grant_type": "refresh_token",
                 "refresh_token": str(payload["refresh_token"]),
             },
+            form_body=True,
         )
+        self._validate_current()
+        app = self._assert_app(app)
+        expected_team = self._expected_team_id or (None if app is None else app.expected_team_id)
+        if (
+            expected_team is not None
+            and "team_id" in response
+            and response["team_id"] != expected_team
+        ):
+            raise MiroOAuthError("Miro refresh changed the reviewed team")
         access_token = self._string(response.get("access_token"), "access token")
         refresh_token = self._string(response.get("refresh_token"), "refresh token")
         token_type = self._string(response.get("token_type"), "token type")
@@ -174,14 +221,16 @@ class MiroOAuthCoordinatorV1:
     def revoke(self, token_bundle: SecretStr) -> None:
         """Revoke Miro's current access/refresh pair without putting secrets in the URL."""
 
+        app = self._load_app()
+        client_id, client_secret = self._client(app)
         payload = _bundle_payload(token_bundle)
         request = Request(
             f"{self._api_origin}/v2/oauth/revoke",
             data=json.dumps(
                 {
                     "accessToken": payload["access_token"],
-                    "clientId": self._client_id,
-                    "clientSecret": self._resolve_client_secret(),
+                    "clientId": client_id,
+                    "clientSecret": client_secret,
                 },
                 sort_keys=True,
                 separators=(",", ":"),
@@ -198,17 +247,59 @@ class MiroOAuthCoordinatorV1:
             # Miro returns 404 when the exact token is already absent. This makes a successful
             # provider revoke safely retryable if the later durable lifecycle write failed.
             if error.code != 404:
-                raise MiroOAuthError(
-                    f"Miro OAuth revocation failed (HTTP {error.code})"
-                ) from error
-        except (TimeoutError, URLError) as error:
-            raise MiroOAuthError("Miro OAuth revocation transport failed") from error
+                raise MiroOAuthError(f"Miro OAuth revocation failed (HTTP {error.code})") from None
+        except (TimeoutError, URLError):
+            raise MiroOAuthError("Miro OAuth revocation transport failed") from None
 
-    def _consume_state(self, state: str) -> None:
+        self._assert_app(app)
+
+    def _consume_state(self, state: str, *, app: MiroAppCredentialsV1 | None) -> None:
         try:
-            self._states.consume(state, now=self._clock.now())
+            self._states.consume(self._bound_state(state, app), now=self._clock.now())
         except SourceOAuthStateError as error:
             raise MiroOAuthError("Miro OAuth state is invalid or already used") from error
+
+    def _load_app(self) -> MiroAppCredentialsV1 | None:
+        if self._app_credentials is None:
+            return None
+        app = self._app_credentials()
+        if app.redirect_uri != self.redirect_uri:
+            raise MiroOAuthError(
+                "Miro app callback differs from this deployment; correct app setup."
+            )
+        if (
+            self._expected_team_id is not None
+            and app.expected_team_id is not None
+            and self._expected_team_id != app.expected_team_id
+        ):
+            raise MiroOAuthError("Miro app differs from the reviewed native team.")
+        return app
+
+    def _assert_app(self, app: MiroAppCredentialsV1 | None) -> MiroAppCredentialsV1 | None:
+        if app is not None:
+            current = self._load_app()
+            if current is None or current.binding != app.binding:
+                raise MiroOAuthError(
+                    "Miro app changed during authorization. Start fresh authorization."
+                )
+            return current
+        return None
+
+    def _client(self, app: MiroAppCredentialsV1 | None) -> tuple[str, str]:
+        if app is not None:
+            self._assert_app(app)
+            return app.client_id, app.client_secret.get_secret_value()
+        if self._client_id is None or self._resolve_client_secret is None:
+            raise MiroOAuthError("Miro legacy app credential reference is unavailable")
+        return self._client_id, self._resolve_client_secret()
+
+    @staticmethod
+    def _bound_state(state: str, app: MiroAppCredentialsV1 | None) -> str:
+        return (
+            state
+            if app is None
+            else hashlib.sha256((state + ":" + app.binding).encode()).hexdigest()
+        )
 
     def _token_bundle(
         self,
@@ -235,19 +326,31 @@ class MiroOAuthCoordinatorV1:
             )
         )
 
-    def _token_request(self, url: str, parameters: Mapping[str, str]) -> dict[str, object]:
+    def _token_request(
+        self, url: str, parameters: Mapping[str, str], *, form_body: bool = False
+    ) -> dict[str, object]:
+        encoded = urlencode(parameters)
+        headers = {"Accept": "application/json"}
+        if form_body:
+            headers["Content-Type"] = "application/x-www-form-urlencoded"
         request = Request(
-            f"{url}?{urlencode(parameters)}",
+            url if form_body else f"{url}?{encoded}",
+            data=encoded.encode() if form_body else None,
             method="POST",
-            headers={"Accept": "application/json"},
+            headers=headers,
         )
         try:
             with self._opener.open(request, timeout=30) as response:
                 raw = response.read(1_048_577)
         except HTTPError as error:
-            raise MiroOAuthError(f"Miro OAuth request failed (HTTP {error.code})") from error
-        except (TimeoutError, URLError) as error:
-            raise MiroOAuthError("Miro OAuth transport failed") from error
+            if error.code in {400, 401}:
+                raise MiroOAuthError(
+                    "Miro rejected app authorization. Check the Client ID, Client secret and exact "
+                    "callback; correct app setup and start fresh authorization."
+                ) from None
+            raise MiroOAuthError(f"Miro OAuth request failed (HTTP {error.code})") from None
+        except (TimeoutError, URLError):
+            raise MiroOAuthError("Miro OAuth transport failed") from None
         if len(raw) > 1_048_576:
             raise MiroOAuthError("Miro OAuth response exceeded byte bound")
         try:

@@ -1,0 +1,65 @@
+{
+  "schema_version": "miro-live-update-prethink-v1",
+  "scope": "Real local Kubernetes generation1; selected My First Board; human M1 change after activation; immutable v21",
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "marker": "FYRALIS-MIRO-LIVE-20261116-M1",
+  "status": "verified_raw_and_current_canonical",
+  "snapshot": {
+    "observed_at": "20261116T102046Z",
+    "installation_generation": 1,
+    "lifecycle_state": "healthy",
+    "selected_board_count": 1,
+    "capture_checkpoint_count": 12,
+    "evidence_count": 7,
+    "normalization_outcomes": {
+      "EVIDENCE_STORED_PENDING_GROUNDING": 10
+    },
+    "current_head_count": 4,
+    "native_visible_current_heads": 4,
+    "native_get_current_heads": 4,
+    "native_bulk_current_heads": 4,
+    "grounding_states": {
+      "ACCESS_PARKED": 3,
+      "READY_FOR_THINK": 4
+    },
+    "native_authority_valid_grounding_count": 4,
+    "currently_authorized_routes": 4,
+    "route_states": [
+      [
+        "pending",
+        0,
+        7
+      ]
+    ],
+    "sampled_raw_count": 12,
+    "raw_sha_and_native_parser_valid_count": 12,
+    "raw_sha_matches_normalized_count": 6,
+    "resolved_current_primary_grounding_count": 4
+  },
+  "marker_verification": {
+    "M1_native_current_match_count": 1,
+    "M1_raw_match_count": 1
+  },
+  "baseline_proof": "docs/reports/artifacts/miro-live-baseline-prethink-proof-20261116.json",
+  "private_receipt_sha256": {
+    "miro-live-current-20261116T102046Z.json": "95f005949b7f69529f7917e6dec6852ac2291f1f3789bdc9ecc3ffdc3c41beeb",
+    "miro-live-M1-targeted-20261116T102205Z.json": "38175d1291e7dbc09803c360c1ff0b12cbc92f0b66a135953cc47a36991c44c6"
+  },
+  "remaining": [
+    "live native token refresh and reviewed successor",
+    "unexpected remote revocation/natural expiry not claimed",
+    "external distribution/enterprise visibility",
+    "shared target-cloud readiness"
+  ],
+  "targeted_current_proof": {
+    "M1_provider_updated_at": "2026-11-16 10:17:23+00:00",
+    "M1_capture_at": "2026-11-16T10:18:38.953130+00:00",
+    "M1_canonical_recorded_at": "2026-11-16 10:20:14.172266+00:00",
+    "provider_update_before_capture_before_canonical": true,
+    "M1_raw_native_normalized_sha_match": true,
+    "M1_native_current_authority": true,
+    "M1_route_currently_authorized": true,
+    "M1_route_attempts": 0
+  }
+}

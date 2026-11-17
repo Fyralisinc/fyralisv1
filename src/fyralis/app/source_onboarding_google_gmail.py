@@ -127,6 +127,7 @@ class GoogleGmailSourceOnboardingBridgeV1:
         disabled_configuration_path: Path,
         activation_directory: Path,
         directory_max_pages: int = 10,
+        validate_current: Callable[[], None] = lambda: None,
     ) -> None:
         snapshot = lifecycle.snapshot
         if (
@@ -145,6 +146,7 @@ class GoogleGmailSourceOnboardingBridgeV1:
         if not disabled_configuration_path.is_absolute() or not activation_directory.is_absolute():
             raise ValueError("Gmail setup paths must be absolute")
         self.lifecycle = lifecycle
+        self._validate_current = validate_current
         self._authority = authority
         self._current_authority = current_authority
         self._configuration = configuration
@@ -171,22 +173,20 @@ class GoogleGmailSourceOnboardingBridgeV1:
             select_scope=self._select,
             run_bounded_canary=self._canary,
         )
-        if snapshot.state not in {
-            SourceConnectionStateV1.SETUP,
-            SourceConnectionStateV1.AUTHORIZATION_READY,
+        if snapshot.selected_scope_ids and snapshot.state not in {
+            SourceConnectionStateV1.DISCONNECTED,
+            SourceConnectionStateV1.ACTION_REQUIRED,
         }:
             self._assert_current()
-            self._verify(self._reference)
-            if snapshot.state is SourceConnectionStateV1.AUTHORITY_VERIFIED:
-                self._bridge.discover(installation_generation=snapshot.installation_generation)
-            else:
-                self._validate_selected()
-                self._read_exact(self._disabled_path, enabled=False)
-                if snapshot.state in {
-                    SourceConnectionStateV1.ACTIVE,
-                    SourceConnectionStateV1.HEALTHY,
-                }:
-                    self._read_exact(self._enabled_path, enabled=True)
+            # Restore only the reviewed subset; GET never adopts fresh Directory scope.
+            self._available = snapshot.selected_scope_ids
+            mapped = {mailbox.email_address for mailbox in configuration.selected_mailboxes}
+            if not set(self._available) <= mapped:
+                raise TrialOnboardingError("Gmail reviewed mailbox mapping changed")
+            self._bridge.restore_discovered_scope(self._available)
+            self._read_exact(self._disabled_path, enabled=False)
+            if snapshot.state in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}:
+                self._read_exact(self._enabled_path, enabled=True)
 
     @property
     def available_mailboxes(self) -> tuple[str, ...]:
@@ -199,18 +199,23 @@ class GoogleGmailSourceOnboardingBridgeV1:
             self._bridge.accept_secret_reference(
                 installation_generation=installation_generation, secret_reference=self._reference
             )
-        self._bridge.verify_authority(installation_generation=installation_generation)
+        if self.lifecycle.snapshot.state is SourceConnectionStateV1.AUTHORITY_VERIFIED:
+            self._verify(self._reference)
+        else:
+            self._bridge.verify_authority(installation_generation=installation_generation)
         return self._bridge.discover(installation_generation=installation_generation)
 
     def select_mailboxes(
         self, *, installation_generation: int, mailbox_addresses: tuple[str, ...]
     ) -> tuple[str, ...]:
+        self._check_generation(installation_generation)
         return self._bridge.select(
             installation_generation=installation_generation, scope_ids=mailbox_addresses
         )
 
     def run_canary(self, *, installation_generation: int) -> int:
         """Probe the first selected mailbox; this is not whole-scope qualification."""
+        self._check_generation(installation_generation)
         return self._bridge.run_canary(installation_generation=installation_generation)
 
     def mark_ready(self, *, installation_generation: int) -> None:
@@ -233,6 +238,7 @@ class GoogleGmailSourceOnboardingBridgeV1:
         self.lifecycle.activate(installation_generation=installation_generation)
 
     def _check_generation(self, generation: int) -> None:
+        self._validate_current()
         if (
             type(generation) is not int
             or generation != self.lifecycle.snapshot.installation_generation
@@ -246,6 +252,7 @@ class GoogleGmailSourceOnboardingBridgeV1:
         return "google-dwd-gmail:" + hashlib.sha256(raw.encode()).hexdigest()
 
     def _assert_current(self) -> None:
+        self._validate_current()
         snapshot = self.lifecycle.snapshot
         if (
             self._current_authority() != self._authority

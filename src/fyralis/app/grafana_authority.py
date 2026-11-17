@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from typing import Any, Literal
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Literal
 
 from fyralis.app.authorization import (
     AuthorizationCoordinator,
@@ -17,6 +18,10 @@ from fyralis.connectors import (
 )
 from fyralis.foundation import Clock
 from fyralis.ingestion import AdaptedEvidenceCommandV1
+
+if TYPE_CHECKING:
+    from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
+    from fyralis.app.source_onboarding_machine_runtime import GrafanaSourceOnboardingRuntimeConfigV1
 
 
 class GrafanaAuthorizationProjectorV1:
@@ -215,3 +220,98 @@ class GrafanaAuthorizationProjectorV1:
             None,
         )
         return ("unknown", frozenset()) if audience is None else ("allowed", audience)
+
+
+def load_current_grafana_configuration_v1(
+    configuration: GrafanaSourceOnboardingRuntimeConfigV1,
+    *,
+    store: PostgresSourceConnectionStoreV1,
+    tenant_id: str,
+) -> GrafanaInstallationConfigV1 | None:
+    """Load the current protected reviewed pair, never a predecessor floor artifact."""
+    from fyralis.app.source_connection_lifecycle import (
+        SourceConnectionStateV1,
+        SourceSecretReferenceV1,
+    )
+    from fyralis.connectors import EnvironmentSecretReferenceV1
+
+    generation = store.latest_generation(
+        connector_installation_id=configuration.connector_installation_id,
+        minimum_generation=configuration.installation_generation,
+    )
+    lifecycle = store.load(
+        connector_installation_id=configuration.connector_installation_id,
+        installation_generation=generation,
+    )
+    if lifecycle is None or lifecycle.snapshot.state not in {
+        SourceConnectionStateV1.ACTIVE,
+        SourceConnectionStateV1.HEALTHY,
+    }:
+        return None
+    selected = (
+        configuration
+        if generation == configuration.installation_generation
+        else (
+            configuration.model_copy(
+                update={
+                    "installation_generation": generation,
+                    "artifact_directory": configuration.artifact_directory
+                    / f"generation-{generation}",
+                }
+            )
+        )
+    )
+    _, approved_path, enabled_path, _ = selected.artifact_paths()
+
+    def read(path: Path) -> GrafanaInstallationConfigV1 | None:
+        if not path.exists():
+            return None
+        if (
+            not path.is_absolute()
+            or path.is_symlink()
+            or not path.is_file()
+            or path.stat().st_mode & 0o077
+            or path.stat().st_size > 1_048_576
+        ):
+            raise PermissionError("Grafana reviewed artifact is not protected")
+        try:
+            return GrafanaInstallationConfigV1.model_validate_json(path.read_bytes(), strict=True)
+        except (OSError, ValueError) as error:
+            raise PermissionError("Grafana reviewed artifact is malformed") from error
+
+    artifact, approved = read(enabled_path), read(approved_path)
+    target = configuration.target()
+    secret = SourceSecretReferenceV1(
+        secret_id=(
+            f"secret://kubernetes/{target.namespace}/{target.secret_name}/{target.secret_key}"
+        )
+    )
+    if (
+        artifact is None
+        or approved is None
+        or approved.enabled
+        or not artifact.enabled
+        or approved.model_copy(update={"enabled": True}) != artifact
+        or artifact.tenant_id != tenant_id
+        or artifact.source_instance_id != configuration.source_instance_id
+        or artifact.connector_installation_id != configuration.connector_installation_id
+        or artifact.installation_generation != generation
+        or artifact.credential_reference
+        != EnvironmentSecretReferenceV1(variable_name=configuration.credential_variable_name)
+        or artifact.webhook.signing_secret_reference
+        != EnvironmentSecretReferenceV1(
+            variable_name=configuration.webhook_signing_secret_variable_name
+        )
+        or lifecycle.snapshot.secret_reference != secret
+        or lifecycle.snapshot.authority_reference != f"org:{artifact.expected_organization_id}"
+        or set(lifecycle.snapshot.selected_scope_ids)
+        != {
+            *(f"folder:{v}" for v in artifact.selected_folder_uids),
+            *(f"dashboard:{v}" for v in artifact.selected_dashboard_uids),
+            *(f"alert:{v}" for v in artifact.selected_alert_rule_uids),
+        }
+    ):
+        raise PermissionError(
+            "Grafana activation differs from current reviewed authority; reconnect and review"
+        )
+    return artifact

@@ -84,7 +84,14 @@ class AshbySchemaError(AshbyError):
 
 
 class AshbyRetryLater(AshbyError):
-    pass
+    def __init__(
+        self, message: str, *, retry_after_seconds: float = 0, retryable: bool = True
+    ) -> None:
+        if not 0 <= retry_after_seconds <= 60 or type(retryable) is not bool:
+            raise ValueError("Ashby retry disposition is outside the fixed source bound")
+        super().__init__(message)
+        self.retry_after_seconds = retry_after_seconds
+        self.retryable = retryable
 
 
 class AshbyFullSyncRequired(AshbyError):
@@ -464,17 +471,21 @@ class AshbyClientV1:
                     ) from None
                 if status not in {429, 500, 502, 503, 504}:
                     raise AshbyError("Ashby read failed; access or existence is unknown") from None
-                if attempt == 2:
-                    raise AshbyRetryLater("Ashby retry bound exhausted") from None
                 delay = float(2**attempt)
                 if retry_after is not None:
                     if not retry_after.isascii() or not retry_after.isdecimal():
-                        raise AshbyRetryLater("Ashby requires external retry scheduling") from None
+                        raise AshbyRetryLater(
+                            "Ashby requires external retry scheduling", retryable=False
+                        ) from None
                     delay = max(delay, float(retry_after))
                     if delay > 60:
                         raise AshbyRetryLater(
-                            "Ashby rate limit requires later scheduling"
+                            "Ashby rate limit requires later scheduling", retryable=False
                         ) from None
+                if attempt == 2:
+                    raise AshbyRetryLater(
+                        "Ashby retry bound exhausted", retry_after_seconds=delay
+                    ) from None
                 self._sleep(delay)
             except (URLError, TimeoutError, OSError):
                 raise AshbyRetryLater(
@@ -894,11 +905,7 @@ def _ashby_webhook_event(
     if action == "ping":
         if data != {"webhookActionType": "ping"}:
             raise AshbySchemaError("Ashby webhook ping is invalid")
-    elif (
-        not isinstance(data, dict)
-        or set(data) != {"job"}
-        or not isinstance(data["job"], dict)
-    ):
+    elif not isinstance(data, dict) or set(data) != {"job"} or not isinstance(data["job"], dict):
         raise AshbySchemaError("Ashby webhook job is missing")
     return action, action_id
 
@@ -915,9 +922,7 @@ def replay_ashby_webhook_wakeup_v1(
         raw_digest=digest,
         webhook_action_id=action_id,
         action=action,
-        disposition=(
-            "endpoint_validation" if action == "ping" else "jobs_reconciliation_wakeup"
-        ),
+        disposition=("endpoint_validation" if action == "ping" else "jobs_reconciliation_wakeup"),
     )
 
 

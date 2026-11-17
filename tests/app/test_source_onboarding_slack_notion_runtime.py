@@ -160,6 +160,9 @@ class MemoryCredentialVersions:
     def active(self):
         return SimpleNamespace(credential_version=self.version)
 
+    def pending(self):
+        return None
+
 
 def test_token_store_accepts_custody_before_projection_and_keeps_closed_reference(tmp_path):
     config = configuration(tmp_path)
@@ -293,16 +296,24 @@ def provider_responses(provider):
             "refresh_token": "synthetic-refresh-token",
             "token_type": "bearer",
             "workspace_id": "workspace-1",
+            "bot_id": "bot-authorized-notion",
         }
         resource = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
         discovery = [
-            {"bot": {"workspace_id": "workspace-1"}},
             {
+                "object": "user",
+                "type": "bot",
+                "id": "bot-authorized-notion",
+                "bot": {"owner": {"type": "user"}, "workspace_name": "Acme"},
+            },
+            {
+                "object": "list",
                 "results": [
                     {
                         "object": "page",
                         "id": resource,
                         "url": "https://example.invalid/page",
+                        "parent": {"type": "workspace", "workspace": True},
                         "properties": {"title": {"type": "title", "title": []}},
                     }
                 ],
@@ -312,7 +323,12 @@ def provider_responses(provider):
         ]
         probe = [
             discovery[0],
-            {"id": resource},
+            {
+                "id": resource,
+                "created_time": "2026-01-01T00:00:00Z",
+                "last_edited_time": "2026-01-02T00:00:00Z",
+                "properties": {},
+            },
             {"results": [], "has_more": False, "next_cursor": None},
         ]
     return exchange, discovery, probe, resource
@@ -364,8 +380,13 @@ def test_concrete_oauth_custody_canary_activation_and_exact_restart(
             *discovery,
         ]
     ]
-    if provider == "slack":
-        responses.append((200, {}, b'{"ok":true}'))
+    responses.append(
+        (
+            200,
+            {},
+            b'{"ok":true}' if provider == "slack" else b'{"request_id":"synthetic-revoke-receipt"}',
+        )
+    )
     saved = MemoryStore()
     patches = []
     environment = {"SLACK_CLIENT_SECRET": "client-secret"}
@@ -508,7 +529,7 @@ def test_concrete_oauth_custody_canary_activation_and_exact_restart(
             is SourceConnectionStateV1.DISCONNECTED
         )
     assert len(patches) == 2
-    assert len(requests) == (13 if provider == "slack" else 10) + (3 if malformed_canary else 0)
+    assert len(requests) == (13 if provider == "slack" else 11) + (3 if malformed_canary else 0)
     assert "synthetic-token" not in repr(saved.rows)
     assert "client-secret" not in repr(saved.rows)
 
@@ -845,6 +866,7 @@ def test_slack_native_successor_fences_old_grant_and_completes_after_workspace_c
             enqueue(
                 {"ok": False, "error": credential_denial, "detail": "never-render-private-body"}
             )
+            queue.append((400, {}, b'{"error":"invalid_grant"}'))
             composed = compose()
             assert (
                 composed.bindings["slack"].current_lifecycle().snapshot.state

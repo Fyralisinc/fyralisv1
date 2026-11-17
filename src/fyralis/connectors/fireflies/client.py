@@ -12,6 +12,7 @@ from pydantic import ValidationError
 from fyralis.connectors.fireflies.errors import (
     FirefliesAccessOrExistenceUnknown,
     FirefliesAcquisitionError,
+    FirefliesAcquisitionUnavailable,
     FirefliesAuthenticationError,
     FirefliesGraphQLError,
     FirefliesMalformedResponse,
@@ -29,6 +30,7 @@ from fyralis.connectors.http import (
     SourceAuthenticationError,
     SourceHttpClient,
     SourceHttpError,
+    SourceHttpUnavailable,
     SourceJsonResponseV1,
     SourceMalformedResponse,
     SourceRuntimeCredentialV1,
@@ -609,6 +611,11 @@ class FirefliesGraphQLClientV1:
             ) from error
         except SourceMalformedResponse as error:
             raise FirefliesMalformedResponse("Fireflies returned malformed JSON") from error
+        except SourceHttpUnavailable as error:
+            raise FirefliesAcquisitionUnavailable(
+                "Fireflies provider transport unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except SourceHttpError as error:
             raise FirefliesAcquisitionError(str(error).replace("source", "Fireflies", 1)) from error
         return response

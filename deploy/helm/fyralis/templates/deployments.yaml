@@ -1,3 +1,6 @@
+{{- include "fyralis.notionWebhookAssertions" . -}}
+{{- include "fyralis.notionAppAssertions" . -}}
+{{- include "fyralis.miroAppAssertions" . -}}
 {{- $roles := list
   (dict "key" "webhookApi" "name" "webhook-api" "commandRole" "webhook-api" "gate" "sourceIntake" "think" false "secrets" (list
     (dict "env" "FYRALIS_DATABASE_URL" "suffix" "database" "key" "database-url")
@@ -23,6 +26,8 @@
   (dict "key" "documentProjection" "name" "document-projection" "commandRole" "evidence-coordinator" "gate" "none" "think" false "secrets" (list
     (dict "env" "FYRALIS_DATABASE_URL" "suffix" "database" "key" "database-url")
     (dict "env" "FYRALIS_NORMALIZED_TRANSPORT_CREDENTIAL" "suffix" "normalized-transport" "key" "credential")))
+  (dict "key" "documentRoutes" "name" "document-routes" "commandRole" "evidence-coordinator" "gate" "none" "think" false "secrets" (list
+    (dict "env" "FYRALIS_DATABASE_URL" "role" "document-projection" "suffix" "database" "key" "database-url")))
   (dict "key" "identityRepairRedrive" "name" "identity-repair-redrive" "commandRole" "identity-repair-redrive" "gate" "none" "think" false "secrets" (list
     (dict "env" "FYRALIS_DATABASE_URL" "suffix" "database" "key" "database-url")))
   (dict "key" "codeIndex" "name" "code-index" "commandRole" "code-index" "gate" "sourceIntake" "think" false "secrets" (list
@@ -54,6 +59,9 @@ metadata:
     {{- include "fyralis.labels" $ | nindent 4 }}
     fyralis.io/role: {{ $role.name | quote }}
     fyralis.io/think-bearing: {{ $role.think | quote }}
+    {{- if and (eq $role.name "webhook-api") $.Values.notionWebhookSetup.enabled }}
+    fyralis.io/notion-webhook-setup: "true"
+    {{- end }}
 spec:
   replicas: {{ ternary $config.replicas 0 $active }}
   selector:
@@ -78,6 +86,23 @@ spec:
         fsGroup: 65532
         seccompProfile:
           type: RuntimeDefault
+      {{- if and (eq $role.name "webhook-api") $active $.Values.notionWebhookSetup.enabled }}
+      initContainers:
+        - name: notion-webhook-state
+          image: {{ printf "%s@%s" $.Values.image.repository $.Values.image.digest | quote }}
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-c", "from pathlib import Path; p=Path('/state/notion-webhook-state'); p.mkdir(mode=0o700, exist_ok=True); p.chmod(0o700)"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          resources:
+            requests: {cpu: "10m", memory: "32Mi"}
+            limits: {cpu: "100m", memory: "64Mi"}
+          volumeMounts:
+            - name: source-onboarding-state
+              mountPath: /state
+      {{- end }}
       containers:
         - name: {{ $role.name }}
           image: {{ printf "%s@%s" $.Values.image.repository $.Values.image.digest | quote }}
@@ -91,13 +116,17 @@ spec:
             - name: FYRALIS_ROLE_ENABLED
               value: {{ $config.enabled | quote }}
             - name: FYRALIS_SOURCE_INTAKE_ENABLED
-              value: {{ ternary false $.Values.gates.sourceIntake (eq $role.name "notion-aggregate") | quote }}
+              value: {{ ternary false $.Values.gates.sourceIntake (or (eq $role.name "notion-aggregate") (eq $role.name "document-routes")) | quote }}
             - name: FYRALIS_ROUTE_RELEASE_ENABLED
-              value: {{ ternary false $.Values.gates.routeRelease (eq $role.name "notion-aggregate") | quote }}
+              value: {{ ternary false $.Values.gates.routeRelease (or (eq $role.name "notion-aggregate") (eq $role.name "document-routes")) | quote }}
             - name: FYRALIS_THINK_ENABLED
-              value: {{ ternary false $.Values.gates.think (eq $role.name "notion-aggregate") | quote }}
+              value: {{ ternary false $.Values.gates.think (or (eq $role.name "notion-aggregate") (eq $role.name "document-routes")) | quote }}
             - name: FYRALIS_DATABASE_CONNECTIONS_PER_POD
               value: {{ $config.databaseConnectionsPerPod | quote }}
+            {{- if and (eq $role.name "evidence-coordinator") $active $.Values.sourceOnboarding.enabled }}
+            - name: FYRALIS_SOURCE_ONBOARDING_CONFIG
+              value: {{ printf "/etc/fyralis/source-onboarding/%s" $.Values.sourceOnboarding.configMapKey | quote }}
+            {{- end }}
             {{- if eq $role.name "webhook-api" }}
             - name: FYRALIS_SOURCE_ONBOARDING_CONFIG
               value: {{ printf "/etc/fyralis/source-onboarding/%s" $config.runtime.sourceOnboardingConfigMapKey | quote }}
@@ -224,6 +253,10 @@ spec:
               value: {{ $config.runtime.databaseConnectTimeoutSeconds | quote }}
             {{- end }}
             {{- if eq $role.name "document-projection" }}
+            {{- if $config.runtime.normalizedKafkaClusterId }}
+            - name: FYRALIS_KAFKA_CLUSTER_ID
+              value: {{ $config.runtime.normalizedKafkaClusterId | quote }}
+            {{- end }}
             - name: FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD
               value: "document-projection"
             - name: FYRALIS_SOURCE_ONBOARDING_CONFIG
@@ -243,7 +276,25 @@ spec:
             - name: FYRALIS_DATABASE_CONNECT_TIMEOUT_SECONDS
               value: {{ $config.runtime.databaseConnectTimeoutSeconds | quote }}
             {{- end }}
+            {{- if eq $role.name "document-routes" }}
+            - name: FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD
+              value: "document-routes"
+            - name: FYRALIS_SOURCE_ONBOARDING_CONFIG
+              value: {{ printf "/etc/fyralis/source-onboarding/%s" $config.runtime.sourceOnboardingConfigMapKey | quote }}
+            - name: FYRALIS_DOCUMENT_ROUTES_OWNER_ID
+              {{- if $active }}
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.uid
+              {{- else }}
+              value: ""
+              {{- end }}
+            - name: FYRALIS_DATABASE_CONNECT_TIMEOUT_SECONDS
+              value: {{ $config.runtime.databaseConnectTimeoutSeconds | quote }}
+            {{- end }}
             {{- if eq $role.name "notion-aggregate" }}
+            - name: FYRALIS_SOURCE_ONBOARDING_CONFIG
+              value: {{ printf "/etc/fyralis/source-onboarding/%s" $config.runtime.sourceOnboardingConfigMapKey | quote }}
             - name: FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD
               value: "notion-aggregate"
             - name: FYRALIS_RAW_KAFKA_BOOTSTRAP_SERVERS
@@ -286,7 +337,7 @@ spec:
             - name: {{ $secret.env }}
               valueFrom:
                 secretKeyRef:
-                  name: {{ include "fyralis.resourceName" (dict "root" $ "suffix" (printf "%s-%s" $role.name $secret.suffix)) }}
+                  name: {{ include "fyralis.resourceName" (dict "root" $ "suffix" (printf "%s-%s" (default $role.name $secret.role) $secret.suffix)) }}
                   key: {{ $secret.key }}
             {{- end }}
             {{- if and (eq $role.name "notion-aggregate") (eq $config.runtime.rawKafkaSecurityProtocol "SASL_SSL") }}
@@ -325,38 +376,132 @@ spec:
             periodSeconds: {{ $config.probes.periodSeconds }}
             timeoutSeconds: {{ $config.probes.timeoutSeconds }}
             failureThreshold: {{ $config.probes.failureThreshold }}
-          {{- if and (or (eq $role.name "webhook-api") (eq $role.name "poll-backfill") (eq $role.name "raw-normalizer") (eq $role.name "document-projection")) $active }}
+          {{- if and (eq $role.name "evidence-coordinator") $active $.Values.sourceOnboarding.enabled }}
           volumeMounts:
             - name: source-onboarding-configuration
               mountPath: /etc/fyralis/source-onboarding
               readOnly: true
             - name: source-onboarding-state
               mountPath: /var/lib/fyralis/source-onboarding
-              {{- if or (eq $role.name "webhook-api") (eq $role.name "raw-normalizer") (eq $role.name "document-projection") }}
+              readOnly: true
+          {{- end }}
+          {{- if and (eq $role.name "evidence-coordinator") $active $.Values.sourceOnboarding.enabled }}
+      volumes:
+        - name: source-onboarding-configuration
+          configMap:
+            name: {{ $.Values.sourceOnboarding.configMapName }}
+        - name: source-onboarding-state
+          persistentVolumeClaim:
+            claimName: {{ $.Values.sourceOnboarding.stateClaimName }}
+            readOnly: true
+      {{- end }}
+      {{- if and (or (eq $role.name "webhook-api") (eq $role.name "poll-backfill") (eq $role.name "raw-normalizer") (eq $role.name "document-projection") (eq $role.name "document-routes") (eq $role.name "notion-aggregate")) $active }}
+          volumeMounts:
+            - name: source-onboarding-configuration
+              mountPath: /etc/fyralis/source-onboarding
+              readOnly: true
+            {{- if ne $role.name "notion-aggregate" }}
+            - name: source-onboarding-state
+              mountPath: /var/lib/fyralis/source-onboarding
+              {{- if or (eq $role.name "webhook-api") (eq $role.name "raw-normalizer") (eq $role.name "document-projection") (eq $role.name "document-routes") (and (eq $role.name "poll-backfill") (or $config.runtime.stateReadOnly $.Values.notionAppSetup.enabled $.Values.miroAppSetup.enabled)) }}
               readOnly: true
               {{- end }}
+            {{- end }}
+            {{- if and (eq $role.name "poll-backfill") $.Values.notionAppSetup.enabled }}
+            - name: notion-app
+              mountPath: /var/run/secrets/fyralis/notion-app
+              readOnly: true
+            {{- end }}
+            {{- if and (eq $role.name "poll-backfill") $.Values.miroAppSetup.enabled }}
+            - name: miro-app
+              mountPath: /var/run/secrets/fyralis/miro-app
+              readOnly: true
+            {{- end }}
+            {{- if and (eq $role.name "webhook-api") $.Values.notionWebhookSetup.enabled }}
+            - name: source-onboarding-state
+              mountPath: /var/lib/fyralis/source-onboarding/notion-webhook-state
+              subPath: notion-webhook-state
+              readOnly: false
+            - name: notion-webhook-signing
+              mountPath: /var/run/secrets/fyralis/notion-webhook-signing
+              readOnly: true
+            - name: notion-webhook-api-access
+              mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+              readOnly: true
+            {{- end }}
             {{- if or (eq $role.name "webhook-api") (eq $role.name "poll-backfill") }}
             {{- range $index, $credential := $config.runtime.credentialSecrets }}
             - name: {{ printf "source-credential-%d" $index }}
+              {{- if and $.Values.miroAppSetup.enabled (eq $credential.name $.Values.miroAppSetup.tokenSecretName) }}
+              mountPath: /var/run/secrets/fyralis/sources/miro
+              {{- else }}
               mountPath: {{ $credential.mountPath }}
               subPath: {{ $credential.key }}
+              {{- end }}
               readOnly: true
             {{- end }}
             {{- end }}
           {{- end }}
-      {{- if and (or (eq $role.name "webhook-api") (eq $role.name "poll-backfill") (eq $role.name "raw-normalizer") (eq $role.name "document-projection")) $active }}
+      {{- if and (or (eq $role.name "webhook-api") (eq $role.name "poll-backfill") (eq $role.name "raw-normalizer") (eq $role.name "document-projection") (eq $role.name "document-routes") (eq $role.name "notion-aggregate")) $active }}
       volumes:
         - name: source-onboarding-configuration
           configMap:
             name: {{ $config.runtime.sourceOnboardingConfigMapName }}
+        {{- if ne $role.name "notion-aggregate" }}
         - name: source-onboarding-state
           persistentVolumeClaim:
             claimName: {{ $config.runtime.stateClaimName }}
+        {{- end }}
+        {{- if and (eq $role.name "poll-backfill") $.Values.notionAppSetup.enabled }}
+        - name: notion-app
+          secret:
+            secretName: {{ $.Values.notionAppSetup.secretName }}
+            optional: true
+            defaultMode: 0440
+            items:
+              - key: {{ $.Values.notionAppSetup.secretKey }}
+                path: {{ $.Values.notionAppSetup.secretKey }}
+        {{- end }}
+        {{- if and (eq $role.name "poll-backfill") $.Values.miroAppSetup.enabled }}
+        - name: miro-app
+          secret:
+            secretName: {{ $.Values.miroAppSetup.secretName }}
+            optional: true
+            defaultMode: 0440
+            items:
+              - key: {{ $.Values.miroAppSetup.secretKey }}
+                path: {{ $.Values.miroAppSetup.secretKey }}
+        {{- end }}
+        {{- if and (eq $role.name "webhook-api") $.Values.notionWebhookSetup.enabled }}
+        - name: notion-webhook-signing
+          secret:
+            secretName: {{ $.Values.notionWebhookSetup.signingSecretName }}
+            defaultMode: 0440
+            items:
+              - key: {{ $.Values.notionWebhookSetup.signingSecretKey }}
+                path: {{ $.Values.notionWebhookSetup.signingSecretKey }}
+        - name: notion-webhook-api-access
+          projected:
+            defaultMode: 0440
+            sources:
+              - serviceAccountToken:
+                  path: token
+                  expirationSeconds: 600
+              - configMap:
+                  name: kube-root-ca.crt
+                  items:
+                    - key: ca.crt
+                      path: ca.crt
+        {{- end }}
         {{- if or (eq $role.name "webhook-api") (eq $role.name "poll-backfill") }}
         {{- range $index, $credential := $config.runtime.credentialSecrets }}
         - name: {{ printf "source-credential-%d" $index }}
           secret:
             secretName: {{ $credential.name }}
+            {{- if and $.Values.miroAppSetup.enabled (eq $credential.name $.Values.miroAppSetup.tokenSecretName) }}
+            optional: true
+            defaultMode: 0440
+            {{- end }}
             items:
               - key: {{ $credential.key }}
                 path: {{ $credential.key }}

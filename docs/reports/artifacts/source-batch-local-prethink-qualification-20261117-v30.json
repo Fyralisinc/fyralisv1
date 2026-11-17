@@ -1,0 +1,108 @@
+{
+  "audited_on": "2026-11-17",
+  "bootstrap_token_read_by_agent": false,
+  "checkpoints": {
+    "cursor_versions_not_decreased": true,
+    "offset_reset": false,
+    "original_resources_retained": 7,
+    "range_bounds_preserved": true,
+    "source_lifecycle_reset": false
+  },
+  "image": "fyralis-collaboration-qualification:v30",
+  "image_digest": "sha256:f35b48e1017f01d6b7652b67c493bfe63351a81f699cc2a71cb050c4247a1bf5",
+  "image_file_count": 1238,
+  "managed_roles_ready": 9,
+  "migrations": 244,
+  "model_calls": 0,
+  "private_receipt_hashes": {
+    "figma-cold-verified-selection-freeze-20261116T182347414201Z.json": "32272eed3e555a20779600743f3644d6bfa9a7df94345b63682b55a24e9ed4cf",
+    "figma-fenced-ui-v30-20261117T044734385006Z.log": "ac713cb1276bc46ff50fe0bddc602dc78757f1077b3116abef7431c4a43e6aed",
+    "figma-quota-feedback-freeze-20261117T043837130564Z.json": "836d0e990c95451aea49efc158c683399c233f8c5f27d51e6df787e61802a1c9",
+    "figma-status-only-diagnostic-v29-20261117T042935690183Z.json": "d04faa0c21a9fb22e3d32737f005967886b6e18ce5552444e8b7da9e055e3367",
+    "grafana-cold-verified-selection-freeze-20261117T041338453134Z/receipt.json": "8f983750c09d97ccf2acf4d0b457d75f855f026672a01f1a4b95e661d23f2023",
+    "grafana-empty-annotation-control-freeze-20261117T043235346566Z/receipt.json": "d3f0610aa4d48b49ba9f79f61016a2a63601bdfa6776ae19a7b55b3863453c68",
+    "grafana-single-empty-recovery-live-proof-20261117T044600148597Z.json": "1b604a3c919c9bd352986edaab05cf49b79633829d3cc3bac80553ff4f520ca6",
+    "next-sources-prethink-v30-post-v30-ordinary-tick-20261117T044655067477Z/receipt.json": "8ec2fe73830bed5e944c27629ba1493001b99a6e58090faae2afb61f222ec9cb",
+    "next-sources-v30-bounded-live-restart-proof-20261117T044824107832Z.json": "b268cbae2f15c6276ef9678f526d824291e6fd66009e77027b3512c15d7c3d8f",
+    "source-checkpoint-comparison-v30.json": "58fa84eb282a0ec27a5a6a518e8bace70ebb0ae3fad5d7ec5db613efc5c03e52",
+    "sources-v30-rollout-20261117T044158240166Z/receipt.json": "cd2f1123a014df39559416fb01ae547271bdf9758ef646d4604f401165d537e7",
+    "v30-image-source-snapshot.json": "4bac2ad1f837035bb4e01bb4d4aa19014b0680b618d2497534fa917b6f307bb9"
+  },
+  "proof_boundaries": [
+    "Source-specific native PostgreSQL/SDK/HTTP fault tests are not real provider/production proof.",
+    "Maintenance-handler proof executes actual deployed handlers and custody; it is not an external operator browser session.",
+    "Private canary bodies were not promoted into production raw custody.",
+    "Identity/current/route metadata uses actual nonowner tenant-bound reader roles; no grant expansion for observers.",
+    "Representative load, target-cloud security/restore/SLO and the original all-source PR/merge milestone remain open."
+  ],
+  "provider_content_writes_by_agent": 0,
+  "route_release_enabled": false,
+  "schema_version": "source-batch-local-prethink-qualification-v1",
+  "scope": "local native Fireflies/Grafana/Figma; no all-source, cloud, employee-serving or public-webhook completeness claim",
+  "sources": {
+    "figma": {
+      "external_blocker": {
+        "action": "wait for provider reset or explicitly authorize an eligible account/file; no automatic retry, plan purchase or token-based quota evasion",
+        "http_status": 429,
+        "rate_limit_type": "low",
+        "resource_plan_tier": "starter",
+        "retry_after_seconds_observed": 353149,
+        "retry_not_before_utc": "2026-11-21T06:35:24Z"
+      },
+      "fenced_resource_unchanged_through_restart": true,
+      "implemented": "personal/plan scope and authority handling, managed credential projection, cold selection recovery, sealed private canary, native current file/folder pipeline and safe quota feedback",
+      "live_qualified": "approved personal file read/private canary and deployed activation only; no production raw capture or canonical/pre-Think delivery",
+      "production_raw_captures": 0,
+      "remaining": [
+        "actual production raw custody through canonical/READY path blocked by provider quota",
+        "real company plan/admin authorization and folder qualification unverified",
+        "public webhook delivery deferred"
+      ],
+      "resource_cursor_version": 0,
+      "state": "ACTION_REQUIRED"
+    },
+    "fireflies": {
+      "coverage": "principal_accessible; initial bounded 30 days",
+      "currently_authorized_sections": 34,
+      "documents": 7,
+      "implemented": "managed verified credential custody, current generation authority, private body canary, transcript custody, document normalization, canonical/current reads and pre-Think admission",
+      "live_qualified": "managed maintenance handlers through actual provider backfill, native custody/current canonical documents and published document routes; shutdown and v30 restart checkpoint recovery",
+      "published_document_routes": 7,
+      "remaining": [
+        "fresh postactivation transcript/provider webhook delivery not demonstrated",
+        "enterprise Super Admin/company-wide visibility and representative load not qualified",
+        "external operator-browser session was not exercised by maintenance-handler proof"
+      ],
+      "saved_identity_and_semantic_digests_unchanged": 4,
+      "sections": 34
+    },
+    "grafana": {
+      "authorized_ready_routes": 1,
+      "current_canonical_heads": 1,
+      "duplicate_recapture_preserved_canonical_identity": true,
+      "implemented": "managed credential projection, cold selection recovery, exact scope, native annotations/canonical/grounding/current admission and versioned valid-empty completion",
+      "initial_backfill_days": 1,
+      "live_qualified": "human-created annotation through actual scheduled provider poll, raw custody, normalization, canonical native reads, primary grounding and READY route; ordinary postrestart recapture preserved canonical identity",
+      "raw_digest_initial_live_marker": "f155b258b35358b378d381e9de04eb82e600d4626bcb251a359bffbb26bc58e1",
+      "raw_digest_ordinary_postrestart": "7ecaea96d2f4fbcf7625a6fbf6f9ad3b43d668090a02de72847f6939b2f4c3de",
+      "ready_for_think": 1,
+      "remaining": [
+        "actual alert occurrences require public signed webhook configuration; domain/ingress deferred",
+        "saved G1 was absent from the approved one-day window; G2 is independently qualified",
+        "live provider revocation/expiry and representative load remain unqualified"
+      ],
+      "think_route_status": "durable pending; attempts0 while Think disabled",
+      "valid_empty_recovery": {
+        "control_terminal_outcome": "CONTROL_COMPLETE",
+        "new_raw_offset": 6,
+        "new_raw_partition": 2,
+        "original_dlq_history_preserved": true,
+        "original_provider_page_preserved": true,
+        "original_wire_republished_once": true,
+        "qualification": "targeted recovery of an original provider-custodied empty page over actual Kafka; not a new empty provider observation",
+        "raw_group_committed_offset": 7
+      }
+    }
+  },
+  "think_enabled": false
+}

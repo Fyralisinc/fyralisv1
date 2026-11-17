@@ -1,5 +1,11 @@
 {{- if and .Values.roles.pollBackfill.enabled .Values.gates.sourceIntake }}
 {{- $name := include "fyralis.resourceName" (dict "root" . "suffix" "poll-backfill") }}
+{{- $patchNames := list }}
+{{- range .Values.roles.pollBackfill.runtime.credentialSecrets }}
+{{- if or (not (hasKey . "writable")) .writable }}
+{{- $patchNames = append $patchNames .name }}
+{{- end }}
+{{- end }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
@@ -8,14 +14,18 @@ metadata:
   labels:
     {{- include "fyralis.labels" . | nindent 4 }}
     fyralis.io/role: "poll-backfill"
+{{- if $patchNames }}
 rules:
   - apiGroups: [""]
     resources: ["secrets"]
     resourceNames:
-      {{- range .Values.roles.pollBackfill.runtime.credentialSecrets }}
-      - {{ .name | quote }}
+      {{- range $patchNames }}
+      - {{ . | quote }}
       {{- end }}
     verbs: ["patch"]
+{{- else }}
+rules: []
+{{- end }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding

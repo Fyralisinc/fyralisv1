@@ -8,6 +8,9 @@
     "routeRelease": false,
     "think": false
   },
+  "miroAppSetup": {"enabled": false, "secretName": "", "secretKey": "credential", "tokenSecretName": "", "tokenSecretKey": "credential", "apiServerCidr": "", "apiServerPort": 443},
+  "notionAppSetup": {"enabled": false, "secretName": "", "secretKey": "credential", "apiServerCidr": "", "apiServerPort": 443},
+  "notionWebhookSetup": {"enabled": false, "signingSecretName": "", "signingSecretKey": "verification_token", "apiServerCidr": "", "apiServerPort": 443},
   "roles": {
     "webhookApi": {
       "enabled": false,
@@ -55,6 +58,7 @@
         "sourceOnboardingConfigMapName": "",
         "sourceOnboardingConfigMapKey": "source-onboarding.json",
         "stateClaimName": "",
+        "stateReadOnly": false,
         "credentialSecrets": [],
         "environmentSecrets": [],
         "rawKafkaBootstrapServers": "",
@@ -125,6 +129,11 @@
       "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
       "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1},
       "runtime": {
+        "sourceOnboardingConfigMapName": "",
+        "sourceOnboardingConfigMapKey": "source-onboarding.json",
+        "databaseNetwork": {"namespace": "", "podLabel": ""},
+        "rawTransportNetwork": {"namespace": "", "podLabel": ""},
+        "rawCustodyNetwork": {"namespace": "", "podLabel": ""},
         "rawKafkaBootstrapServers": "",
         "rawKafkaSecurityProtocol": "SSL",
         "rawKafkaSaslMechanism": "PLAIN",
@@ -152,6 +161,7 @@
         "sourceOnboardingConfigMapName": "",
         "sourceOnboardingConfigMapKey": "source-onboarding.json",
         "stateClaimName": "",
+        "normalizedKafkaClusterId": "",
         "normalizedKafkaBootstrapServers": "",
         "normalizedKafkaSecurityProtocol": "SSL",
         "normalizedKafkaSaslMechanism": "PLAIN",
@@ -160,6 +170,22 @@
         "databaseConnectTimeoutSeconds": 10,
         "databaseNetwork": {"namespace": "", "podLabel": ""},
         "normalizedTransportNetwork": {"namespace": "", "podLabel": ""}
+      }
+    },
+    "documentRoutes": {
+      "enabled": false,
+      "replicas": 0,
+      "databaseConnectionsPerPod": 1,
+      "resources": {"requests": {"cpu": "100m", "memory": "128Mi"}, "limits": {"cpu": "500m", "memory": "512Mi"}},
+      "probes": {"initialDelaySeconds": 2, "periodSeconds": 10, "timeoutSeconds": 2, "failureThreshold": 3},
+      "autoscaling": {"enabled": false, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": false, "maxUnavailable": 1},
+      "runtime": {
+        "sourceOnboardingConfigMapName": "",
+        "sourceOnboardingConfigMapKey": "source-onboarding.json",
+        "stateClaimName": "",
+        "databaseConnectTimeoutSeconds": 10,
+        "databaseNetwork": {"namespace": "", "podLabel": ""}
       }
     },
     "identityRepairRedrive": {

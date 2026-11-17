@@ -9,24 +9,38 @@ from typing import TypeVar
 
 from pydantic import SecretStr, ValidationError
 
+from fyralis.app.notion_configuration import read_notion_configuration_v1
 from fyralis.app.source_onboarding import TrialOnboardingError, write_private_contract
+from fyralis.app.source_onboarding_notion_canary import (
+    NotionCanaryReviewV2,
+    capture_notion_onboarding_canary_v1,
+    capture_notion_onboarding_canary_v2,
+    publish_notion_canary_review_v2,
+    validate_notion_canary_review_v2,
+)
 from fyralis.app.source_onboarding_slack_canary import capture_slack_onboarding_canary_v1
 from fyralis.app.trial_onboarding_oauth import TrialOAuthProvider
 from fyralis.connectors import (
     NotionAcquisitionError,
-    NotionClientV1,
     NotionInstallationConfigV1,
     SlackAcquisitionError,
     SlackInstallationConfigV1,
     SourceRuntimeCredentialV1,
 )
+from fyralis.connectors.notion.managed_types import ManagedNotionInstallationConfigV2
 from fyralis.connectors.runtime import TrialCustodyError
 from fyralis.foundation import Contract
 
 ResolveOnboardingSecret = Callable[[str], SecretStr]
 _MAX_CONFIGURATION_BYTES = 1_048_576
 _Configuration = TypeVar("_Configuration", bound=Contract)
-_InstallationConfiguration = SlackInstallationConfigV1 | NotionInstallationConfigV1
+_InstallationConfiguration = (
+    SlackInstallationConfigV1 | NotionInstallationConfigV1 | ManagedNotionInstallationConfigV2
+)
+
+
+class NotionCanaryReviewValidationError(TrialOnboardingError):
+    """A protected managed sample cannot authorize approval; reconnect remains available."""
 
 
 class SlackNotionNativeOnboardingOperationsV1:
@@ -43,6 +57,7 @@ class SlackNotionNativeOnboardingOperationsV1:
         activation_directory: Path,
         credential_refresh: Mapping[TrialOAuthProvider, Callable[[], SourceRuntimeCredentialV1]]
         | None = None,
+        validate_provider: Callable[[TrialOAuthProvider], None] = lambda provider: None,
     ) -> None:
         if not activation_directory.is_absolute():
             raise ValueError("source activation directory must be absolute")
@@ -51,6 +66,7 @@ class SlackNotionNativeOnboardingOperationsV1:
         ):
             raise ValueError("source activation directory is invalid")
         self._resolve_secret = resolve_secret
+        self._validate_provider = validate_provider
         self._activation_directory = activation_directory
         self._credential_refresh = dict(credential_refresh or {})
 
@@ -82,12 +98,44 @@ class SlackNotionNativeOnboardingOperationsV1:
                     credential_refresh=self._credential_refresh.get("slack"),
                 )
             if provider == "notion":
-                notion_configuration = self._read(configuration_path, NotionInstallationConfigV1)
-                return NotionClientV1(
-                    notion_configuration,
-                    self._credential(notion_configuration.credential_reference.variable_name),
+                notion_configuration = read_notion_configuration_v1(configuration_path)
+                root = Path(
+                    tempfile.mkdtemp(
+                        prefix=f"notion-canary-g{notion_configuration.installation_generation}-",
+                        dir=configuration_path.parent,
+                    )
+                )
+                if isinstance(notion_configuration, ManagedNotionInstallationConfigV2):
+
+                    def current_managed() -> ManagedNotionInstallationConfigV2:
+                        self._validate_provider("notion")
+                        current = read_notion_configuration_v1(configuration_path)
+                        if not isinstance(current, ManagedNotionInstallationConfigV2):
+                            raise NotionAcquisitionError("Notion canary configuration kind changed")
+                        return current
+
+                    review = capture_notion_onboarding_canary_v2(
+                        configuration=notion_configuration,
+                        credential=self._credential(
+                            notion_configuration.credential_reference.variable_name
+                        ),
+                        root=root,
+                        current_configuration=current_managed,
+                        item_limit=item_limit,
+                        credential_refresh=self._credential_refresh.get("notion"),
+                    )
+                    publish_notion_canary_review_v2(configuration_path, review)
+                    return review.sampled_work_count
+                return capture_notion_onboarding_canary_v1(
+                    configuration=notion_configuration,
+                    credential=self._credential(
+                        notion_configuration.credential_reference.variable_name
+                    ),
+                    root=root,
+                    current_configuration=lambda: self._legacy_notion(configuration_path),
+                    item_limit=item_limit,
                     credential_refresh=self._credential_refresh.get("notion"),
-                ).probe_disabled_selection(item_limit=item_limit)
+                )
         except (
             NotionAcquisitionError,
             OSError,
@@ -120,7 +168,7 @@ class SlackNotionNativeOnboardingOperationsV1:
                 filename = "slack-installation.json"
                 activated = slack_configuration.model_copy(update={"enabled": True})
             elif provider == "notion":
-                notion_configuration = self._read(configuration_path, NotionInstallationConfigV1)
+                notion_configuration = read_notion_configuration_v1(configuration_path)
                 self._validate_activation(
                     enabled=notion_configuration.enabled,
                     actual_generation=notion_configuration.installation_generation,
@@ -128,6 +176,8 @@ class SlackNotionNativeOnboardingOperationsV1:
                     actual_authority=notion_configuration.expected_workspace_identity,
                     expected_authority=authority_reference,
                 )
+                if isinstance(notion_configuration, ManagedNotionInstallationConfigV2):
+                    validate_notion_canary_review_v2(configuration_path, notion_configuration)
                 filename = "notion-installation.json"
                 activated = notion_configuration.model_copy(update={"enabled": True})
             else:
@@ -138,7 +188,13 @@ class SlackNotionNativeOnboardingOperationsV1:
             )
         except PermissionError:
             raise
-        except (OSError, ValidationError, ValueError) as error:
+        except (
+            OSError,
+            ValidationError,
+            ValueError,
+            NotionAcquisitionError,
+            TrialCustodyError,
+        ) as error:
             raise TrialOnboardingError("source activation failed safely") from error
 
     def validate_active_installation(
@@ -165,11 +221,12 @@ class SlackNotionNativeOnboardingOperationsV1:
                     authority_reference=authority_reference,
                 )
             elif provider == "notion":
-                disabled_notion = self._read(configuration_path, NotionInstallationConfigV1)
-                enabled_notion = self._read(
-                    self._activation_directory / "notion-installation.json",
-                    NotionInstallationConfigV1,
+                disabled_notion = read_notion_configuration_v1(configuration_path)
+                enabled_notion = read_notion_configuration_v1(
+                    self._activation_directory / "notion-installation.json"
                 )
+                if isinstance(disabled_notion, ManagedNotionInstallationConfigV2):
+                    validate_notion_canary_review_v2(configuration_path, disabled_notion)
                 self._validate_active_pair(
                     disabled=disabled_notion,
                     enabled=enabled_notion,
@@ -181,10 +238,58 @@ class SlackNotionNativeOnboardingOperationsV1:
                 raise PermissionError("source onboarding provider does not match native operations")
         except PermissionError:
             raise
-        except (OSError, ValidationError, ValueError) as error:
+        except (
+            OSError,
+            ValidationError,
+            ValueError,
+            NotionAcquisitionError,
+            TrialCustodyError,
+        ) as error:
             raise TrialOnboardingError(
                 "source active installation validation failed safely"
             ) from error
+
+    def validate_canary_review(
+        self,
+        provider: TrialOAuthProvider,
+        configuration_path: Path,
+        generation: int,
+        authority: str,
+        item_count: int,
+    ) -> None:
+        try:
+            if provider != "notion":
+                return
+            configuration = read_notion_configuration_v1(configuration_path)
+            self._validate_activation(
+                enabled=configuration.enabled,
+                actual_generation=configuration.installation_generation,
+                expected_generation=generation,
+                actual_authority=configuration.expected_workspace_identity,
+                expected_authority=authority,
+            )
+            if isinstance(configuration, ManagedNotionInstallationConfigV2):
+                validate_notion_canary_review_v2(
+                    configuration_path, configuration, expected_count=item_count
+                )
+
+        except (NotionAcquisitionError, TrialCustodyError, OSError, ValueError) as error:
+            raise NotionCanaryReviewValidationError(
+                "Notion sample review is unavailable or changed; capture a fresh reviewed sample"
+            ) from error
+
+    def notion_canary_review(self, configuration_path: Path) -> NotionCanaryReviewV2 | None:
+        configuration = read_notion_configuration_v1(configuration_path)
+        if not isinstance(configuration, ManagedNotionInstallationConfigV2):
+            return None
+        return validate_notion_canary_review_v2(configuration_path, configuration)
+
+    @staticmethod
+    def _legacy_notion(path: Path) -> NotionInstallationConfigV1:
+        configuration = read_notion_configuration_v1(path)
+        if not isinstance(configuration, NotionInstallationConfigV1):
+            raise NotionAcquisitionError("Legacy Notion canary cannot decode managed configuration")
+        return configuration
 
     @classmethod
     def _validate_active_pair(

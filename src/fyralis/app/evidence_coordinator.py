@@ -75,6 +75,7 @@ class EvidenceCapabilityRegistrationV1:
     descriptor_loader: DescriptorLoader
     coordinator: EvidenceCoordinatorCall
     authority_observer: AuthorityObserver | None = None
+    retire_delivery: Callable[[RawDeliveryV1, NormalizedEnvelopeV1], bool] | None = None
 
     def __post_init__(self) -> None:
         ingestion_topic_v1("normalized", self.source)
@@ -318,6 +319,14 @@ class EvidenceCoordinatorWorker:
             )
             self._commit(delivery, outcome.outcome)
             return outcome
+        if registration.retire_delivery is not None and registration.retire_delivery(
+            delivery, envelope
+        ):
+            outcome = self.non_evidence_store.quarantine(
+                delivery, cluster_id=self.cluster_id, reason="retired_native_evidence_generation"
+            )
+            self._commit(delivery, outcome.outcome)
+            return outcome
         authority = registration.authority_loader(envelope.authority_assertion)
         if envelope.record_kind is not NormalizedRecordKindV1.EVIDENCE_SNAPSHOT:
             if registration.authority_observer is None:
@@ -441,7 +450,12 @@ def _validate_control(payload: bytes, *, source: str) -> str:
         from fyralis.connectors.discord.normalization import DiscordNativeControlV1
 
         try:
-            DiscordNativeControlV1.model_validate(value, strict=True)
+            if schema == "discord-managed-gateway-control-v2":
+                from fyralis.app.discord_gateway_ingestion import DiscordGatewayControlV2
+
+                DiscordGatewayControlV2.model_validate_json(payload, strict=True)
+            else:
+                DiscordNativeControlV1.model_validate(value, strict=True)
         except ValidationError as error:
             raise ValueError("invalid Discord native control") from error
         return schema
@@ -454,10 +468,14 @@ def _validate_control(payload: bytes, *, source: str) -> str:
             raise ValueError("invalid Signal native control") from error
         return schema
     if source == "telegram":
+        from fyralis.connectors.telegram.managed import TelegramManagedControlV2
         from fyralis.connectors.telegram.transport import TelegramNativeControlV1
 
         try:
-            TelegramNativeControlV1.model_validate_json(payload, strict=True)
+            if schema == "telegram-managed-native-control-v2":
+                TelegramManagedControlV2.model_validate_json(payload, strict=True)
+            else:
+                TelegramNativeControlV1.model_validate_json(payload, strict=True)
         except ValidationError as error:
             raise ValueError("invalid Telegram native control") from error
         return schema
@@ -482,7 +500,8 @@ def _validate_control(payload: bytes, *, source: str) -> str:
         }
         if (
             source == "grafana"
-            and schema == "grafana-configuration-custodied-v1"
+            and schema
+            in {"grafana-configuration-custodied-v1", "grafana-empty-annotation-custodied-v1"}
             and set(value) == grafana_expected
             and all(
                 type(value.get(field)) is str and str(value[field]).strip()
@@ -495,8 +514,17 @@ def _validate_control(payload: bytes, *, source: str) -> str:
             and str(value["raw_object_key"]).startswith("raw/v2/")
             and len(str(value["raw_object_key"])) == len("raw/v2/") + 64
             and set(str(value["raw_object_key"])[len("raw/v2/") :]) <= set("0123456789abcdef")
-            and value["resource_kind"]
-            in {"grafana_folder_page", "grafana_dashboard_page", "grafana_alert_rule_page"}
+            and (
+                (
+                    schema == "grafana-configuration-custodied-v1"
+                    and value["resource_kind"]
+                    in {"grafana_folder_page", "grafana_dashboard_page", "grafana_alert_rule_page"}
+                )
+                or (
+                    schema == "grafana-empty-annotation-custodied-v1"
+                    and value["resource_kind"] == "grafana_annotation_page"
+                )
+            )
         ):
             return schema
         resource_expected = expected | {"resource_id"}

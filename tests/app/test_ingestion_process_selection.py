@@ -35,6 +35,7 @@ def test_default_selection_constructs_only_normalized_delivery() -> None:
     result = compose_selected_evidence_coordinator_process(
         environment,
         selection=EvidenceCoordinatorProcessSelectionV1(),
+        document_routes=_forbidden_factory("unselected document route resources"),
         normalized_delivery=normalized,
         notion_aggregate=_forbidden_factory(
             "default selection constructed Notion aggregate resources"
@@ -62,6 +63,7 @@ def test_explicit_notion_selection_constructs_only_the_independent_aggregate_pro
         selection=EvidenceCoordinatorProcessSelectionV1(
             workload=EvidenceCoordinatorWorkloadV1.NOTION_AGGREGATE
         ),
+        document_routes=_forbidden_factory("unselected document route resources"),
         normalized_delivery=_forbidden_factory(
             "Notion selection constructed normalized-delivery resources"
         ),
@@ -92,6 +94,7 @@ def test_selected_factory_failure_escapes_without_fallback_to_another_workload()
             selection=EvidenceCoordinatorProcessSelectionV1(
                 workload=EvidenceCoordinatorWorkloadV1.NOTION_AGGREGATE
             ),
+            document_routes=_forbidden_factory("unselected document route resources"),
             normalized_delivery=normalized,
             notion_aggregate=fail,
             document_projection=_forbidden_factory(
@@ -148,6 +151,7 @@ def test_configured_selection_defaults_without_reading_transport_or_database_sec
 
     result = compose_configured_evidence_coordinator_process(
         environment,
+        document_routes=_forbidden_factory("unselected document route resources"),
         normalized_delivery=normalized,
         notion_aggregate=_forbidden_factory(
             "default selection constructed Notion aggregate resources"
@@ -173,6 +177,7 @@ def test_configured_selection_maps_exact_notion_value_to_only_aggregate_factory(
 
     result = compose_configured_evidence_coordinator_process(
         environment,
+        document_routes=_forbidden_factory("unselected document route resources"),
         normalized_delivery=_forbidden_factory(
             "explicit Notion selection constructed normalized resources"
         ),
@@ -198,13 +203,36 @@ def test_explicit_document_projection_constructs_only_projection_resources() -> 
 
     result = compose_configured_evidence_coordinator_process(
         environment,
+        document_routes=_forbidden_factory("unselected document route resources"),
         normalized_delivery=_forbidden_factory(
             "document projection constructed normalized delivery resources"
         ),
-        notion_aggregate=_forbidden_factory(
-            "document projection constructed Notion resources"
-        ),
+        notion_aggregate=_forbidden_factory("document projection constructed Notion resources"),
         document_projection=projection,
     )
 
     assert result is selected
+
+
+def test_document_routes_constructs_only_its_database_workload():
+    environment = {
+        "FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD": "document-routes",
+    }
+    selected = cast(RoleProcess, object())
+    seen = []
+
+    def routes(received):
+        seen.append(received)
+        return selected
+
+    assert (
+        compose_configured_evidence_coordinator_process(
+            environment,
+            normalized_delivery=_forbidden_factory("normalized resources"),
+            notion_aggregate=_forbidden_factory("aggregate resources"),
+            document_projection=_forbidden_factory("projection resources"),
+            document_routes=routes,
+        )
+        is selected
+    )
+    assert seen == [environment]

@@ -24,6 +24,7 @@ from fyralis.connectors.fireflies import (
     fireflies_poll_resource_v1,
 )
 from fyralis.connectors.fireflies.governed import FirefliesRawCustody
+from fyralis.connectors.fireflies.postgres import FirefliesTranscriptCustodyStoreV1
 from fyralis.connectors.http import SourceRuntimeCredentialV1
 from fyralis.connectors.runtime import (
     AcquisitionLaneV1,
@@ -35,9 +36,7 @@ LoadFirefliesConfigurationV1 = Callable[[], FirefliesInstallationConfigV1 | None
 LoadFirefliesLifecycleV1 = Callable[
     [FirefliesInstallationConfigV1], SourceConnectionLifecycleV1 | None
 ]
-ResolveFirefliesCredentialV1 = Callable[
-    [FirefliesInstallationConfigV1], SourceRuntimeCredentialV1
-]
+ResolveFirefliesCredentialV1 = Callable[[FirefliesInstallationConfigV1], SourceRuntimeCredentialV1]
 
 
 class FirefliesActivationBindingProviderV1:
@@ -57,6 +56,7 @@ class FirefliesActivationBindingProviderV1:
         backfill_end: datetime,
         owner_id: str,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
+        transcript_custody: FirefliesTranscriptCustodyStoreV1 | None = None,
     ) -> None:
         if (
             backfill_start.tzinfo is None
@@ -81,6 +81,7 @@ class FirefliesActivationBindingProviderV1:
         self._backfill_end = backfill_end
         self._owner_id = owner_id
         self._now = now
+        self._transcript_custody = transcript_custody
         self._generation_key: tuple[str, int] | None = None
         self._runner: GovernedNativeAcquisitionRunnerV1 | None = None
 
@@ -96,10 +97,8 @@ class FirefliesActivationBindingProviderV1:
         snapshot = lifecycle.snapshot
         expected_scopes = (f"coverage:{configuration.coverage_mode.value}",)
         if (
-            snapshot.connector_installation_id
-            != configuration.connector_installation_id
-            or snapshot.installation_generation
-            != configuration.installation_generation
+            snapshot.connector_installation_id != configuration.connector_installation_id
+            or snapshot.installation_generation != configuration.installation_generation
             or snapshot.secret_reference is None
             or snapshot.secret_reference.secret_id != self._credential_reference
             or snapshot.authority_reference != configuration.expected_user_id
@@ -161,20 +160,24 @@ class FirefliesActivationBindingProviderV1:
                 )
             return configuration
 
-        provider_client = FirefliesGraphQLClientV1(
-            configuration,
-            self._resolve_credential(configuration),
-        )
+        def new_client() -> FirefliesResourceClientV1:
+            current_configuration()
+            credential = self._resolve_credential(configuration)
+            current_configuration()
+            return FirefliesResourceClientV1(
+                FirefliesGraphQLClientV1(configuration, credential),
+                current_configuration=current_configuration,
+            )
+
         worker = FirefliesGovernedAcquisitionWorker(
             state=self._state,
             installation=installation,
-            client=FirefliesResourceClientV1(
-                provider_client,
-                current_configuration=current_configuration,
-            ),
+            client=new_client(),
+            new_cycle_client=new_client,
             objects=self._objects,
             broker=self._broker,
             owner_id=self._owner_id,
+            transcript_custody=self._transcript_custody,
         )
         return GovernedNativeAcquisitionRunnerV1(
             worker,

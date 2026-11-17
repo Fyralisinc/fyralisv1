@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from psycopg import Connection, errors
 from psycopg.types.json import Jsonb
@@ -17,6 +17,9 @@ from fyralis.app.source_connection_lifecycle import (
 )
 from fyralis.app.source_credential_versions import PostgresSourceCredentialVersionStoreV1
 from fyralis.app.source_oauth_state import PostgresSourceOAuthStateStoreV1
+
+if TYPE_CHECKING:
+    from fyralis.app.notion_coverage_state import PostgresNotionCoverageStoreV1
 
 ConnectionFactory = Callable[[], Connection[tuple[Any, ...]]]
 
@@ -37,6 +40,15 @@ class PostgresSourceConnectionStoreV1:
             raise ValueError("source connection store requires a tenant")
         self._connection_factory = connection_factory
         self._tenant_id = tenant_id
+
+    def notion_coverage_store(self) -> PostgresNotionCoverageStoreV1:
+        """Reuse this exact tenant-bound source reader without exposing its connection factory."""
+        from fyralis.app.notion_coverage_state import PostgresNotionCoverageStoreV1
+        from fyralis.foundation import TenantId
+
+        return PostgresNotionCoverageStoreV1(
+            self._connection_factory, tenant_id=TenantId(self._tenant_id)
+        )
 
     def load(
         self,

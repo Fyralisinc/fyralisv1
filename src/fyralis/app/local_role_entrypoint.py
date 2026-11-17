@@ -7,6 +7,9 @@ from dataclasses import dataclass, field
 from threading import Event
 
 from fyralis.app.commands import RuntimeRole
+from fyralis.app.document_route_runtime_environment import (
+    compose_environment_document_routes_role_process,
+)
 from fyralis.app.github_code_runtime import compose_github_code_role_process
 from fyralis.app.ingestion_process_selection import (
     compose_configured_evidence_coordinator_process,
@@ -134,6 +137,13 @@ def compose_local_role_process(
             readiness=lambda: True,
         ),
         notion_aggregate=lambda selected: compose_environment_notion_aggregate_role_process(
+            selected,
+            clock=SystemClock(),
+            shutdown_requested=lifecycle.shutdown_requested,
+            idle_wait=lifecycle.idle_wait,
+            readiness=lambda: True,
+        ),
+        document_routes=lambda selected: compose_environment_document_routes_role_process(
             selected,
             clock=SystemClock(),
             shutdown_requested=lifecycle.shutdown_requested,

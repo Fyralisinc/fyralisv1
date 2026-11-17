@@ -93,6 +93,9 @@ def _capture_composition(
         github=object() if "github" in selected else None,
         jira=object() if "jira" in selected else None,
         slack_notion=object() if "slack" in selected else None,
+        machine_sources=(),
+        discord=None,
+        telegram=None,
     )
     monkeypatch.setattr(
         runtime, "load_source_onboarding_runtime_config_v1", lambda _path: configured
@@ -239,6 +242,9 @@ def test_native_composer_requires_explicit_authority_database(
             github=object() if source == "github" else None,
             jira=object() if source == "jira" else None,
             slack_notion=object() if source == "slack" else None,
+            machine_sources=(),
+            discord=None,
+            telegram=None,
         ),
     )
     with pytest.raises(ValueError, match="FYRALIS_AUTHORITY_DATABASE_URL"):

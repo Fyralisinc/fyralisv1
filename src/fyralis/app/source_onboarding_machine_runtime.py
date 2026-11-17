@@ -5,13 +5,20 @@ from __future__ import annotations
 import json
 import secrets
 from collections.abc import Callable, Mapping
+from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Any, Literal, Protocol, Self
+from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 
+from fyralis.app.miro_app_credentials import (
+    MiroAppConfigurationError,
+    MiroAppCredentialConfigV1,
+    MiroAppCredentialStoreV1,
+)
 from fyralis.app.source_connection_lifecycle import (
     SourceConnectionLifecycleV1,
     SourceConnectionSnapshotV1,
@@ -19,12 +26,9 @@ from fyralis.app.source_connection_lifecycle import (
     SourceSecretReferenceV1,
 )
 from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
-from fyralis.app.source_credential_projection import (
-    VersionedSourceCredentialResolverV1,
-    VersionedSourceCredentialStoreV1,
-)
 from fyralis.app.source_oauth_credential_manager import SourceOAuthCredentialManagerV1
 from fyralis.app.source_onboarding_admin import SourceOnboardingBinding
+from fyralis.app.source_onboarding_admin_http import SourceOnboardingMountedApp
 from fyralis.app.source_onboarding_ashby import (
     ASHBY_ONBOARDING_FIELDS_V1,
     AshbyMachineCredentialOperationsV1,
@@ -40,6 +44,7 @@ from fyralis.app.source_onboarding_credential_custody import (
     KubernetesSecretTargetV1,
     KubernetesSourceCredentialStoreV1,
     MountedKubernetesSourceCredentialResolverV1,
+    SourceCredentialProjectionPendingError,
     SourceCredentialStore,
     SourceOnboardingCredentialEntryV1,
 )
@@ -47,19 +52,26 @@ from fyralis.app.source_onboarding_figma import (
     FIGMA_ONBOARDING_FIELDS_V1,
     FigmaMachineCredentialOperationsV1,
 )
+from fyralis.app.source_onboarding_figma_canary import FigmaPreviewCanaryReceiptV1
 from fyralis.app.source_onboarding_fireflies import (
     FIREFLIES_ONBOARDING_FIELDS_V1,
     FirefliesMachineCredentialOperationsV1,
 )
+from fyralis.app.source_onboarding_fireflies_canary import FirefliesPreviewCanaryReceiptV1
 from fyralis.app.source_onboarding_grafana import (
     GRAFANA_ONBOARDING_FIELDS_V1,
     GrafanaMachineCredentialOperationsV1,
 )
+from fyralis.app.source_onboarding_grafana_canary import GrafanaPreviewCanaryReceiptV1
 from fyralis.app.source_onboarding_hibob import (
     HIBOB_ONBOARDING_FIELDS_V1,
     HiBobMachineCredentialOperationsV1,
 )
-from fyralis.app.source_onboarding_machine import MachineCredentialSourceOnboardingBridgeV1
+from fyralis.app.source_onboarding_hr_canary import HRPreviewCanaryReceiptV1
+from fyralis.app.source_onboarding_machine import (
+    MachineCredentialProviderResultV1,
+    MachineCredentialSourceOnboardingBridgeV1,
+)
 from fyralis.app.source_onboarding_machine_http import MachineCredentialSourceOnboardingHttpApp
 from fyralis.app.source_onboarding_machine_recovery import (
     MachineCredentialRecoveryStoreV1,
@@ -69,6 +81,7 @@ from fyralis.app.source_onboarding_miro import (
     MIRO_ONBOARDING_FIELDS_V1,
     MiroMachineCredentialOperationsV1,
 )
+from fyralis.app.source_onboarding_miro_canary import MiroPreviewCanaryReceiptV1
 from fyralis.app.source_onboarding_miro_http import MiroSourceOnboardingHttpApp
 from fyralis.app.source_onboarding_miro_oauth import (
     MiroOAuthCoordinatorV1,
@@ -77,7 +90,6 @@ from fyralis.app.source_onboarding_miro_oauth import (
 )
 from fyralis.connectors import (
     AshbyAuthorityV1,
-    AshbyCanaryReceiptV1,
     AwsBootstrapCredentialsV1,
     AwsInstallationV1,
     AwsSdkPort,
@@ -85,13 +97,11 @@ from fyralis.connectors import (
     Boto3AwsSdkV1,
     EnvironmentSecretReferenceV1,
     FigmaAuthorityV1,
-    FigmaCanaryV1,
     FirefliesInstallationConfigV1,
     GrafanaInstallationConfigV1,
     HiBobInstallationV1,
     KafkaConfirmedPublisher,
     KafkaRuntimeConfig,
-    MiroCanaryReceiptV1,
     MiroInstallationV1,
     RawBroker,
     RawObjectReader,
@@ -319,11 +329,46 @@ class HiBobSourceOnboardingRuntimeConfigV1(_GovernedMachineRuntimeConfigV1):
 
 
 class MiroSourceOnboardingRuntimeConfigV1(_GovernedMachineRuntimeConfigV1):
+    canary_item_limit: int = Field(ge=10, le=100)
     source_key: Literal["miro"] = "miro"
     native_credential_reference: _NativeSecretReference
     run_id: Annotated[str, Field(pattern=r"^[a-z0-9_-]{1,80}$")]
-    oauth_client_id: str = Field(min_length=1, max_length=512)
-    oauth_client_secret_reference: EnvironmentSecretReferenceV1
+    oauth_client_id: str | None = Field(default=None, min_length=1, max_length=512)
+    oauth_client_secret_reference: EnvironmentSecretReferenceV1 | None = None
+    oauth_app: MiroAppCredentialConfigV1 | None = None
+
+    @model_validator(mode="after")
+    def app_target_is_dedicated(self) -> Self:
+        if self.oauth_app is None and (
+            self.oauth_client_id is None or self.oauth_client_secret_reference is None
+        ):
+            raise ValueError("Miro legacy app requires Client ID and protected secret reference")
+        if self.oauth_app is not None:
+            app = self.oauth_app
+            if (
+                app.secret_target.namespace != self.secret_namespace
+                or app.secret_target.secret_name == self.secret_name
+            ):
+                raise ValueError("Miro app requires a dedicated Secret in the approved namespace")
+            if app.secret_mount_root.resolve() == self.secret_mount_root.resolve():
+                raise ValueError("Miro app requires a separate projected mount")
+        return self
+
+
+def miro_runtime_generation_v1(
+    configuration: MiroSourceOnboardingRuntimeConfigV1, generation: int
+) -> MiroSourceOnboardingRuntimeConfigV1:
+    """Preserve the floor and place each reviewed successor in its own artifact directory."""
+    if type(generation) is not int or generation < configuration.installation_generation:
+        raise ValueError("Miro runtime generation is below its configured floor")
+    if generation == configuration.installation_generation:
+        return configuration
+    return configuration.model_copy(
+        update={
+            "installation_generation": generation,
+            "artifact_directory": configuration.artifact_directory / f"generation-{generation}",
+        }
+    )
 
 
 class AwsSourceOnboardingRuntimeConfigV1(_GovernedMachineRuntimeConfigV1):
@@ -338,9 +383,7 @@ class AwsSourceOnboardingRuntimeConfigV1(_GovernedMachineRuntimeConfigV1):
     external_id: Annotated[
         str, Field(min_length=16, max_length=128, pattern=r"^[A-Za-z0-9+=,.@:/_-]+$")
     ]
-    role_name: Annotated[
-        str, Field(pattern=r"^[A-Za-z0-9_+=,.@-]{1,64}$")
-    ] = "FyralisReadOnly"
+    role_name: Annotated[str, Field(pattern=r"^[A-Za-z0-9_+=,.@-]{1,64}$")] = "FyralisReadOnly"
 
     @model_validator(mode="after")
     def successor_generation(self) -> Self:
@@ -414,7 +457,7 @@ def compose_machine_onboarding_raw_custody_v1(
 @dataclass(frozen=True, slots=True)
 class MachineSourceOnboardingRuntimeV1:
     binding: SourceOnboardingBinding
-    mounted_app: MachineCredentialSourceOnboardingHttpApp
+    mounted_app: SourceOnboardingMountedApp
 
 
 _SOURCE_PRESENTATION = {
@@ -435,7 +478,10 @@ _SOURCE_PRESENTATION = {
     "ashby": (
         "Ashby",
         "API key",
-        "Create an Ashby API key with only the read permissions Fyralis needs.",
+        "An Organization Admin creates an API key in Admin > Integrations > API Credentials. "
+        "Use API version 2026-01-01 and Jobs Read (jobsRead) only. Confidential jobs require "
+        "separate access; this connection covers only jobs visible to the key, not recruiting "
+        "records or history.",
         "https://developers.ashbyhq.com/reference/authentication",
         ASHBY_ONBOARDING_FIELDS_V1,
     ),
@@ -444,8 +490,11 @@ _SOURCE_PRESENTATION = {
         "Service-user token",
         "Create a dedicated API service user and permission group. Grant View only on the "
         "employee fields Fyralis may ingest, and set Access data for to the intended active and "
-        "inactive company audience. Fyralis derives employee IDs and selectable scalar fields "
-        "through Bob; provide only the company ID, service-user ID and token.",
+        "inactive company audience. Including inactive employees also requires removing the "
+        "Employed-only audience restriction. Sensitive fields requiring Edit permission are "
+        "not promised by this read-only setup. Fyralis derives employee IDs and selectable "
+        "scalar fields through Bob; provide only the company ID, service-user ID and token. "
+        "This connection reads selected current profiles, not employee history.",
         "https://apidocs.hibob.com/docs/api-service-users",
         HIBOB_ONBOARDING_FIELDS_V1,
     ),
@@ -456,7 +505,10 @@ _SOURCE_PRESENTATION = {
             "For production, create a read-only plan access token with file_content:read "
             "and folders:read plus webhooks:read and webhooks:write. Fyralis creates and "
             "operates the selected Webhooks V2 subscriptions. Use a personal token only for "
-            "qualification."
+            "qualification. A personal token reads only the authorizing user's visible "
+            "selected resources; it does not establish organization coverage. Provider HTTP 429 "
+            "quota requires waiting for Retry-After before explicit verification and review; "
+            "re-pasting the same token does not restore quota."
         ),
         "https://developers.figma.com/docs/rest-api/plan-access-tokens/",
         FIGMA_ONBOARDING_FIELDS_V1,
@@ -493,8 +545,48 @@ def compose_machine_source_onboarding_runtime_v1(
     patch_secret: KubernetesSecretPatch | None = None,
     aws_sdk: AwsSdkPort | None = None,
     environment: Mapping[str, str] | None = None,
+    _dynamic_miro: bool = True,
+    _dynamic_machine: bool = True,
+    _expected_miro_team_id: str | None = None,
 ) -> MachineSourceOnboardingRuntimeV1:
     """Compose one exact native machine-credential source and its durable lifecycle."""
+
+    if isinstance(config, MiroSourceOnboardingRuntimeConfigV1) and _dynamic_miro:
+        from fyralis.app.source_onboarding_miro_runtime import compose_current_miro_runtime
+
+        return compose_current_miro_runtime(
+            config,
+            tenant_id=tenant_id,
+            origin=origin,
+            store=store,
+            raw_custody=raw_custody,
+            patch_secret=patch_secret,
+            aws_sdk=aws_sdk,
+            environment=environment,
+        )
+
+    if _dynamic_machine and isinstance(
+        config,
+        (
+            FirefliesSourceOnboardingRuntimeConfigV1,
+            GrafanaSourceOnboardingRuntimeConfigV1,
+            FigmaSourceOnboardingRuntimeConfigV1,
+            AshbySourceOnboardingRuntimeConfigV1,
+            HiBobSourceOnboardingRuntimeConfigV1,
+        ),
+    ):
+        from fyralis.app.source_onboarding_machine_successor import compose_current_machine_runtime
+
+        return compose_current_machine_runtime(
+            config,
+            tenant_id=tenant_id,
+            origin=origin,
+            store=store,
+            raw_custody=raw_custody,
+            patch_secret=patch_secret,
+            aws_sdk=aws_sdk,
+            environment=environment,
+        )
 
     if not config.secret_mount_root.is_dir() or (
         isinstance(
@@ -543,7 +635,16 @@ def compose_machine_source_onboarding_runtime_v1(
         raise ValueError("machine onboarding canary bound changed for saved generation")
     fixed_auxiliary_credential = (
         SecretStr(secrets.token_urlsafe(48))
-        if isinstance(config, FigmaSourceOnboardingRuntimeConfigV1)
+        if (
+            isinstance(config, FigmaSourceOnboardingRuntimeConfigV1)
+            or (
+                isinstance(
+                    config,
+                    (AshbySourceOnboardingRuntimeConfigV1, HiBobSourceOnboardingRuntimeConfigV1),
+                )
+                and urlsplit(origin).hostname in {"localhost", "127.0.0.1", "::1"}
+            )
+        )
         and lifecycle.snapshot.state
         in {SourceConnectionStateV1.SETUP, SourceConnectionStateV1.AUTHORIZATION_READY}
         else None
@@ -599,7 +700,7 @@ def compose_machine_source_onboarding_runtime_v1(
                 installation_generation=config.installation_generation,
                 credential=SecretStr("revoked-" + secrets.token_urlsafe(48)),
             )
-            credential_store.put(
+            unversioned_credential_store.put(
                 source_key="fireflies",
                 connector_installation_id=config.connector_installation_id,
                 installation_generation=config.installation_generation,
@@ -630,7 +731,7 @@ def compose_machine_source_onboarding_runtime_v1(
                 installation_generation=config.installation_generation,
                 credential=SecretStr("revoked-" + secrets.token_urlsafe(48)),
             )
-            credential_store.put(
+            unversioned_credential_store.put(
                 source_key="grafana",
                 connector_installation_id=config.connector_installation_id,
                 installation_generation=config.installation_generation,
@@ -661,7 +762,7 @@ def compose_machine_source_onboarding_runtime_v1(
                 installation_generation=config.installation_generation,
                 credential=SecretStr("revoked-" + secrets.token_urlsafe(48)),
             )
-            credential_store.put(
+            unversioned_credential_store.put(
                 source_key="ashby",
                 connector_installation_id=config.connector_installation_id,
                 installation_generation=config.installation_generation,
@@ -692,7 +793,7 @@ def compose_machine_source_onboarding_runtime_v1(
                 installation_generation=config.installation_generation,
                 credential=SecretStr("revoked-" + secrets.token_urlsafe(48)),
             )
-            credential_store.put(
+            unversioned_credential_store.put(
                 source_key="hibob",
                 connector_installation_id=config.connector_installation_id,
                 installation_generation=config.installation_generation,
@@ -733,7 +834,7 @@ def compose_machine_source_onboarding_runtime_v1(
                 installation_generation=config.installation_generation,
                 credential=SecretStr("revoked-" + secrets.token_urlsafe(48)),
             )
-            credential_store.put(
+            unversioned_credential_store.put(
                 source_key="figma",
                 connector_installation_id=config.connector_installation_id,
                 installation_generation=config.installation_generation,
@@ -741,34 +842,122 @@ def compose_machine_source_onboarding_runtime_v1(
             )
 
         retire_credentials = retire_figma_credentials
+
+    def miro_validate_current() -> None:
+        return None
+
     miro_oauth: MiroOAuthCoordinatorV1 | None = None
+    miro_app: MiroAppCredentialStoreV1 | None = None
     credential_manager: SourceOAuthCredentialManagerV1 | None = None
+    miro_recovery_scope: ContextVar[SourceConnectionSnapshotV1 | None] = ContextVar(
+        "miro_same_scope_recovery", default=None
+    )
     if isinstance(config, MiroSourceOnboardingRuntimeConfigV1):
         values = environment or {}
-        variable = config.oauth_client_secret_reference.variable_name
-        if not values.get(variable, "").strip():
-            raise ValueError("Miro OAuth client secret reference is unavailable")
+        variable = (
+            None
+            if config.oauth_client_secret_reference is None
+            else config.oauth_client_secret_reference.variable_name
+        )
+        if config.oauth_app is not None:
+            miro_app = MiroAppCredentialStoreV1(
+                config.oauth_app,
+                tenant_id=tenant_id,
+                source_instance_id=config.source_instance_id,
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation,
+                origin=origin,
+                store=store,
+                patch_secret=patch,
+            )
+        from fyralis.app.source_onboarding_miro_oauth import MiroOAuthError
+        from fyralis.app.source_onboarding_miro_runtime import (
+            MiroCredentialResolver,
+            MiroVersionedCredentialStore,
+        )
+
+        def validate_miro_generation() -> None:
+            if (
+                store.latest_generation(
+                    connector_installation_id=config.connector_installation_id,
+                    minimum_generation=config.installation_generation,
+                )
+                != config.installation_generation
+            ):
+                raise MiroOAuthError("Miro generation is stale; return to current setup")
+
+        def validate_miro_lifecycle() -> None:
+            latest = store.latest_generation(
+                connector_installation_id=config.connector_installation_id,
+                minimum_generation=config.installation_generation,
+            )
+            saved = store.load(
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=latest,
+            )
+            recovery_snapshot = miro_recovery_scope.get()
+            if recovery_snapshot is not None and (
+                saved is None or saved.snapshot != recovery_snapshot
+            ):
+                raise MiroOAuthError("Miro recovery state changed; return to current setup")
+            if (
+                latest != config.installation_generation
+                or (
+                    saved is not None
+                    and saved.snapshot.state
+                    in {
+                        SourceConnectionStateV1.DISCONNECTED,
+                        SourceConnectionStateV1.PAUSED,
+                    }
+                )
+                or (
+                    saved is not None
+                    and saved.snapshot.state is SourceConnectionStateV1.ACTION_REQUIRED
+                    and recovery_snapshot is None
+                )
+            ):
+                raise MiroOAuthError("Miro generation is fenced; return to setup and reconnect")
+
+        def validate_miro() -> None:
+            validate_miro_lifecycle()
+            if miro_app is not None:
+                miro_app.load()
+
+        miro_validate_current = validate_miro
+
+        def client_secret() -> str:
+            if variable is None or not values.get(variable, "").strip():
+                raise MiroOAuthError(
+                    "Miro Client secret is missing from the protected deployment reference"
+                )
+            return values[variable]
+
         versions = store.credential_version_store(
             source_key="miro",
             connector_installation_id=config.connector_installation_id,
             installation_generation=config.installation_generation,
         )
-        credential_store = VersionedSourceCredentialStoreV1(
+        credential_store = MiroVersionedCredentialStore(
             credential_store,
             versions,
+            validate_current=validate_miro,
             source_key="miro",
             connector_installation_id=config.connector_installation_id,
             installation_generation=config.installation_generation,
             credential_expiration=miro_token_bundle_expiration,
         )
-        resolver = VersionedSourceCredentialResolverV1(
+        resolver = MiroCredentialResolver(
             mounted_resolver.resolve,
             versions,
+            validate_current=validate_miro,
         )
         miro_oauth = MiroOAuthCoordinatorV1(
             public_base_url=origin,
             client_id=config.oauth_client_id,
-            resolve_client_secret=lambda: values.get(variable, ""),
+            resolve_client_secret=client_secret if miro_app is None else None,
+            app_credentials=None if miro_app is None else miro_app.load,
+            validate_current=validate_miro,
+            expected_team_id=_expected_miro_team_id,
             states=store.oauth_state_store(
                 source_key="miro",
                 connector_installation_id=config.connector_installation_id,
@@ -796,6 +985,9 @@ def compose_machine_source_onboarding_runtime_v1(
 
         def retire_miro_credentials() -> None:
             now = datetime.now(UTC)
+            for version in (versions.pending(), versions.active()):
+                if version is not None:
+                    versions.require_reconnect(version.credential_version, now=now)
             unusable = "revoked-" + secrets.token_urlsafe(48)
             unversioned_credential_store.put(
                 source_key="miro",
@@ -805,9 +997,9 @@ def compose_machine_source_onboarding_runtime_v1(
                     json.dumps(
                         {
                             "access_token": unusable,
-                            "expires_at": (now + timedelta(days=1)).isoformat().replace(
-                                "+00:00", "Z"
-                            ),
+                            "expires_at": (now + timedelta(days=1))
+                            .isoformat()
+                            .replace("+00:00", "Z"),
                             "expires_in": 86400,
                             "issued_at": now.isoformat().replace("+00:00", "Z"),
                             "refresh_token": "revoked-" + secrets.token_urlsafe(48),
@@ -821,12 +1013,132 @@ def compose_machine_source_onboarding_runtime_v1(
             )
 
         retire_credentials = retire_miro_credentials
+
+    def fail_miro_credential(error: Exception) -> None:
+        from fyralis.app.source_oauth_credential_manager import SourceOAuthCredentialRefreshError
+        from fyralis.connectors.http import SourceAuthenticationError
+
+        if not isinstance(config, MiroSourceOnboardingRuntimeConfigV1):
+            raise TypeError("Miro credential failure handler requires Miro")
+        terminal = isinstance(error, (SourceAuthenticationError, MiroAppConfigurationError)) or (
+            isinstance(error, SourceOAuthCredentialRefreshError)
+            and versions.active() is None
+            and versions.pending() is None
+        )
+        if terminal and lifecycle.snapshot.state not in {
+            SourceConnectionStateV1.SETUP,
+            SourceConnectionStateV1.DISCONNECTED,
+            SourceConnectionStateV1.ACTION_REQUIRED,
+        }:
+            lifecycle.require_action(installation_generation=config.installation_generation)
+
     recovery_path, disabled_path, enabled_path, canary_path = config.artifact_paths()
     artifacts = MachineProviderArtifactStoreV1(
         disabled_path=disabled_path,
         enabled_path=enabled_path,
         canary_path=canary_path,
     )
+    machine_guard = None
+    if isinstance(
+        config,
+        (
+            FirefliesSourceOnboardingRuntimeConfigV1,
+            GrafanaSourceOnboardingRuntimeConfigV1,
+            FigmaSourceOnboardingRuntimeConfigV1,
+            AshbySourceOnboardingRuntimeConfigV1,
+            HiBobSourceOnboardingRuntimeConfigV1,
+        ),
+    ):
+        import hashlib
+        import hmac
+
+        from fyralis.app.source_credential_projection import (
+            VersionedSourceCredentialResolverV1,
+            VersionedSourceCredentialStoreV1,
+        )
+        from fyralis.app.source_onboarding_machine_successor import (
+            CurrentMachineGuard,
+            GuardedMachineCredentialStore,
+            GuardedMachineResolver,
+        )
+
+        machine_guard = CurrentMachineGuard(config, store, lifecycle)
+        api_versions = store.credential_version_store(
+            source_key=config.source_key,
+            connector_installation_id=config.connector_installation_id,
+            installation_generation=config.installation_generation,
+        )
+        api_resolver = VersionedSourceCredentialResolverV1(mounted_resolver.resolve, api_versions)
+
+        def prepare_retained_api(reference: SourceSecretReferenceV1) -> None:
+            # This path runs only from explicit saved verification, never on app construction.
+            if (
+                lifecycle.snapshot.state is not SourceConnectionStateV1.AUTHORIZATION_READY
+                or api_versions.active() is not None
+                or api_versions.pending() is not None
+                or config.installation_generation <= 1
+            ):
+                return
+            previous = store.load(
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation - 1,
+            )
+            if (
+                previous is None
+                or previous.snapshot.state is not SourceConnectionStateV1.DISCONNECTED
+                or previous.snapshot.secret_reference != reference
+            ):
+                return
+            prior = store.credential_version_store(
+                source_key=config.source_key,
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation - 1,
+            ).active()
+            if prior is None:
+                return
+            mounted = mounted_resolver.resolve(reference)
+            digest = hashlib.sha256(mounted.get_secret_value().encode()).hexdigest()
+            if not hmac.compare_digest(digest, prior.credential_digest):
+                raise SourceCredentialProjectionPendingError(
+                    "Saved credential does not match the prior verified projection; "
+                    "wait for its mount or explicitly replace the saved credential"
+                )
+            api_versions.stage_projection(
+                mounted, now=datetime.now(UTC), provider_expires_at=prior.provider_expires_at
+            )
+
+        resolver = GuardedMachineResolver(
+            resolver,
+            machine_guard,
+            main_credential_resolver=api_resolver,
+            prepare_retained=prepare_retained_api,
+        )
+        credential_store = GuardedMachineCredentialStore(
+            VersionedSourceCredentialStoreV1(
+                credential_store,
+                api_versions,
+                source_key=config.source_key,
+                connector_installation_id=config.connector_installation_id,
+                installation_generation=config.installation_generation,
+                credential_expiration=lambda _credential, _now: None,
+            ),
+            machine_guard,
+        )
+
+        if store_auxiliary_credential is not None:
+            store_auxiliary_credential = machine_guard.operation(
+                store_auxiliary_credential,
+                states={SourceConnectionStateV1.SETUP, SourceConnectionStateV1.AUTHORIZATION_READY},
+            )
+        if store_cleanup_credential is not None:
+            store_cleanup_credential = machine_guard.operation(
+                store_cleanup_credential, states={SourceConnectionStateV1.ACTION_REQUIRED}
+            )
+        if retire_credentials is not None:
+            retire_credentials = machine_guard.operation(
+                retire_credentials, states={SourceConnectionStateV1.DISCONNECTED}
+            )
+
     operations, disabled_model = _operations(
         config,
         tenant_id=tenant_id,
@@ -836,8 +1148,13 @@ def compose_machine_source_onboarding_runtime_v1(
         aws_sdk=aws_sdk,
         credential_manager=credential_manager,
         origin=origin,
-        provisional_figma_webhook_passcode=fixed_auxiliary_credential,
+        provisional_figma_webhook_passcode=(
+            None
+            if lifecycle.snapshot.state is SourceConnectionStateV1.AUTHORIZATION_READY
+            else fixed_auxiliary_credential
+        ),
         revoke_miro_token=(miro_oauth.revoke if miro_oauth is not None else None),
+        validate_miro_current=miro_validate_current,
     )
 
     def recover(
@@ -863,6 +1180,33 @@ def compose_machine_source_onboarding_runtime_v1(
             if enabled != disabled.model_copy(update=updates):
                 raise ValueError("machine onboarding enabled artifact differs from review")
 
+    def verify_miro_recovery(
+        reference: SourceSecretReferenceV1,
+        values: Mapping[str, str],
+        authority_reference: str,
+        scope_ids: tuple[str, ...],
+    ) -> MachineCredentialProviderResultV1:
+        if not isinstance(config, MiroSourceOnboardingRuntimeConfigV1):
+            raise TypeError("Miro recovery requires Miro configuration")
+        if not isinstance(operations, MiroMachineCredentialOperationsV1):
+            raise TypeError("Miro recovery requires Miro operations")
+        validate_miro_generation()
+        saved = store.load(
+            connector_installation_id=config.connector_installation_id,
+            installation_generation=config.installation_generation,
+        )
+        if (
+            saved is None
+            or saved.snapshot != lifecycle.snapshot
+            or saved.snapshot.state is not SourceConnectionStateV1.ACTION_REQUIRED
+        ):
+            raise MiroOAuthError("Miro recovery requires its exact current fenced generation")
+        token = miro_recovery_scope.set(saved.snapshot)
+        try:
+            return operations.verify_same_scope(reference, values, authority_reference, scope_ids)
+        finally:
+            miro_recovery_scope.reset(token)
+
     bridge = MachineCredentialSourceOnboardingBridgeV1(
         source_key=config.source_key,
         lifecycle=lifecycle,
@@ -870,18 +1214,41 @@ def compose_machine_source_onboarding_runtime_v1(
             source_key=config.source_key,
             lifecycle=lifecycle,
             store=credential_store,
+            validate_current=None if machine_guard is None else machine_guard.validate,
             resolve_credential=(
                 None
-                if isinstance(config, MiroSourceOnboardingRuntimeConfigV1)
+                if isinstance(
+                    config,
+                    (
+                        MiroSourceOnboardingRuntimeConfigV1,
+                        FirefliesSourceOnboardingRuntimeConfigV1,
+                        GrafanaSourceOnboardingRuntimeConfigV1,
+                        FigmaSourceOnboardingRuntimeConfigV1,
+                        AshbySourceOnboardingRuntimeConfigV1,
+                        HiBobSourceOnboardingRuntimeConfigV1,
+                    ),
+                )
                 else resolver.resolve
             ),
         ),
-        verify=operations.verify,
-        bind_scope=operations.bind_scope,
-        run_canary=operations.run_canary,
-        activate=operations.activate,
+        verify=operations.verify
+        if machine_guard is None
+        else machine_guard.verify(operations.verify),
+        bind_scope=operations.bind_scope
+        if machine_guard is None
+        else machine_guard.operation(operations.bind_scope),
+        run_canary=operations.run_canary
+        if machine_guard is None
+        else machine_guard.operation(operations.run_canary),
+        activate=operations.activate
+        if machine_guard is None
+        else machine_guard.operation(operations.activate),
         disconnect=(
-            operations.disconnect
+            (
+                operations.disconnect
+                if machine_guard is None
+                else machine_guard.operation(operations.disconnect)
+            )
             if isinstance(
                 config,
                 (
@@ -901,6 +1268,9 @@ def compose_machine_source_onboarding_runtime_v1(
         store_auxiliary_credential=store_auxiliary_credential,
         store_cleanup_credential=store_cleanup_credential,
         retire_credentials=retire_credentials,
+        verify_recovery=verify_miro_recovery
+        if isinstance(config, MiroSourceOnboardingRuntimeConfigV1)
+        else None,
     )
     source_name, credential_label, help_text, help_url, fields = _SOURCE_PRESENTATION[
         config.source_key
@@ -915,6 +1285,52 @@ def compose_machine_source_onboarding_runtime_v1(
         fields=fields,
         installation_generation=config.installation_generation,
         origin=origin,
+        defer_credential_projection=isinstance(
+            config,
+            (
+                FirefliesSourceOnboardingRuntimeConfigV1,
+                GrafanaSourceOnboardingRuntimeConfigV1,
+                FigmaSourceOnboardingRuntimeConfigV1,
+                AshbySourceOnboardingRuntimeConfigV1,
+                HiBobSourceOnboardingRuntimeConfigV1,
+            ),
+        ),
+        canary_summary=operations.preview_summary
+        if isinstance(
+            config,
+            (
+                FirefliesSourceOnboardingRuntimeConfigV1,
+                GrafanaSourceOnboardingRuntimeConfigV1,
+                FigmaSourceOnboardingRuntimeConfigV1,
+                AshbySourceOnboardingRuntimeConfigV1,
+                HiBobSourceOnboardingRuntimeConfigV1,
+            ),
+        )
+        else None,
+        validate_canary=operations.validate_canary
+        if isinstance(
+            config,
+            (
+                FirefliesSourceOnboardingRuntimeConfigV1,
+                GrafanaSourceOnboardingRuntimeConfigV1,
+                FigmaSourceOnboardingRuntimeConfigV1,
+                AshbySourceOnboardingRuntimeConfigV1,
+                HiBobSourceOnboardingRuntimeConfigV1,
+            ),
+        )
+        else None,
+        canary_failure=operations.preview_failure
+        if isinstance(
+            config,
+            (
+                FirefliesSourceOnboardingRuntimeConfigV1,
+                GrafanaSourceOnboardingRuntimeConfigV1,
+                FigmaSourceOnboardingRuntimeConfigV1,
+                AshbySourceOnboardingRuntimeConfigV1,
+                HiBobSourceOnboardingRuntimeConfigV1,
+            ),
+        )
+        else None,
         scope_access_notice=(
             "Every selected Miro board is restricted to these Fyralis access compartments: "
             f"{', '.join(sorted(config.required_compartments))}. Use a separate Miro source "
@@ -964,10 +1380,10 @@ def compose_machine_source_onboarding_runtime_v1(
                 "X-Grafana-Alerting-Signature-Timestamp, then send Grafana's test notification."
                 if isinstance(config, GrafanaSourceOnboardingRuntimeConfigV1)
                 else (
-                    "Generate a unique token. In Ashby Admin > Integrations > Webhooks, create "
-                    "jobCreate and jobUpdate webhooks with callback "
-                    f"{origin.rstrip('/')}/webhooks/ashby and the same token. Confirm each signed "
-                    "ping succeeds. Fyralis uses events only to wake bounded jobs reconciliation."
+                    "Generate a unique webhook token and save it here before verification. "
+                    "Complete the canary, review and activate bounded polling first. "
+                    "After activation, follow the connected page to create provider webhooks "
+                    "using this same token; preactivation signed pings are rejected."
                     if isinstance(config, AshbySourceOnboardingRuntimeConfigV1)
                     else (
                         "Fyralis creates paused Webhooks V2 subscriptions for each selected file "
@@ -976,13 +1392,17 @@ def compose_machine_source_onboarding_runtime_v1(
                         "never become canonical content directly."
                         if isinstance(config, FigmaSourceOnboardingRuntimeConfigV1)
                         else (
-                        "In Bob, open Settings > Integrations > Webhooks, add a v2 webhook for "
-                        f"{origin.rstrip('/')}/webhooks/hibob, validate the Ping test, and select "
-                        "Employee created and Employee updated. Copy Bob's generated secret here. "
-                        "Fyralis verifies Bob-Signature before custody and uses events only to "
-                        "wake a bounded selected-profile API reconciliation."
-                        if isinstance(config, HiBobSourceOnboardingRuntimeConfigV1)
-                        else None
+                            "In Bob, open Settings > Integrations > Webhooks, add a v2 webhook for "
+                            f"{origin.rstrip('/')}/webhooks/hibob, validate the Ping test, "
+                            "and select "
+                            "Employee created and Employee updated. "
+                            "Then copy Bob's generated secret here before verification. "
+                            "The initial Ping test is accepted before activation; signed events "
+                            "are processed only after approval and activation. "
+                            "Fyralis verifies Bob-Signature before custody and uses events only to "
+                            "wake a bounded selected-profile API reconciliation."
+                            if isinstance(config, HiBobSourceOnboardingRuntimeConfigV1)
+                            else None
                         )
                     )
                 )
@@ -1002,24 +1422,54 @@ def compose_machine_source_onboarding_runtime_v1(
                         "https://developers.figma.com/docs/rest-api/webhooks/"
                         if isinstance(config, FigmaSourceOnboardingRuntimeConfigV1)
                         else (
-                        "https://apidocs.hibob.com/reference/getting-started-webhooks"
-                        if isinstance(config, HiBobSourceOnboardingRuntimeConfigV1)
-                        else None
+                            "https://apidocs.hibob.com/reference/getting-started-webhooks"
+                            if isinstance(config, HiBobSourceOnboardingRuntimeConfigV1)
+                            else None
                         )
                     )
                 )
             )
+        ),
+        connected_help_text=(
+            (
+                "Public provider setup is deferred; bounded polling is active. Configure an "
+                "approved public callback origin before creating provider subscriptions. "
+                "A later public setup requires reviewed configuration with the matching "
+                "provider signing secret."
+                if urlsplit(origin).hostname in {"localhost", "127.0.0.1", "::1"}
+                else (
+                    "Polling is active. Now open Ashby Admin > Integrations > Webhooks and "
+                    "create jobCreate and jobUpdate hooks with callback "
+                    f"{origin.rstrip('/')}/webhooks/ashby and the token saved before verification. "
+                    "Confirm each signed Ping succeeds. If a hook was created disabled before "
+                    "activation, enable it and Update to repeat Ping. Events only wake bounded "
+                    "jobs reconciliation."
+                    if isinstance(config, AshbySourceOnboardingRuntimeConfigV1)
+                    else "Polling is active. In Bob Settings > Integrations > Webhooks, confirm "
+                    f"the v2 callback {origin.rstrip('/')}/webhooks/hibob passes Ping and uses "
+                    "the saved Bob-generated secret. Enable Employee created and Employee "
+                    "updated events. Events only wake reconciliation of the selected employee "
+                    "IDs and fields; they do not enroll new employees automatically."
+                )
+            )
+            if isinstance(
+                config, (AshbySourceOnboardingRuntimeConfigV1, HiBobSourceOnboardingRuntimeConfigV1)
+            )
+            else None
+        ),
+        connected_help_url=(
+            "https://developers.ashbyhq.com/docs/setting-up-webhooks"
+            if isinstance(config, AshbySourceOnboardingRuntimeConfigV1)
+            else "https://apidocs.hibob.com/reference/getting-started-webhooks"
+            if isinstance(config, HiBobSourceOnboardingRuntimeConfigV1)
+            else None
         ),
         fixed_credential=(
             SecretStr(json.dumps({"external_id": config.external_id}))
             if isinstance(config, AwsSourceOnboardingRuntimeConfigV1)
             else None
         ),
-        fixed_auxiliary_credential=(
-            fixed_auxiliary_credential
-            if isinstance(config, FigmaSourceOnboardingRuntimeConfigV1)
-            else None
-        ),
+        fixed_auxiliary_credential=fixed_auxiliary_credential,
         setup_artifact_url=(
             f"/sources/{config.source_key}/setup/cloudformation-template.json"
             if isinstance(config, AwsSourceOnboardingRuntimeConfigV1)
@@ -1107,9 +1557,67 @@ def compose_machine_source_onboarding_runtime_v1(
             )
         ),
     )
+    if isinstance(
+        config,
+        (
+            FirefliesSourceOnboardingRuntimeConfigV1,
+            GrafanaSourceOnboardingRuntimeConfigV1,
+            FigmaSourceOnboardingRuntimeConfigV1,
+            AshbySourceOnboardingRuntimeConfigV1,
+            HiBobSourceOnboardingRuntimeConfigV1,
+        ),
+    ) and (urlsplit(origin).hostname in {"localhost", "127.0.0.1", "::1"}):
+        common_app._scope_access_notice = (
+            "This local deployment uses bounded polling. Public provider webhooks remain "
+            "deferred until an approved public callback origin is configured. "
+            + (common_app._scope_access_notice or "")
+        )
+        common_app._auxiliary_credential_help_text = (
+            "Fyralis generates a private local verifier; no provider signing secret is needed. "
+            "Public provider setup is deferred; current ingestion uses bounded polling. "
+            "A later public setup requires reviewed configuration with the matching provider "
+            "signing secret."
+            if isinstance(
+                config, (AshbySourceOnboardingRuntimeConfigV1, HiBobSourceOnboardingRuntimeConfigV1)
+            )
+            else "Keep this local webhook verifier. "
+            "Public provider setup is deferred; current ingestion uses bounded polling."
+        )
+        if isinstance(config, FigmaSourceOnboardingRuntimeConfigV1):
+            common_app._credential_help_text = (
+                "Use a read-only Figma plan access token with file_content:read and folders:read. "
+                "A personal token reads only the authorizing user's visible selected resources; "
+                "it does not establish organization coverage. If API quota is exhausted "
+                "(HTTP 429), "
+                "wait for Retry-After before explicit verification and review; re-pasting the "
+                "same token does not restore quota. This local profile "
+                "does not create or enable provider webhook subscriptions."
+            )
     mounted_app: Any = common_app
     if isinstance(config, MiroSourceOnboardingRuntimeConfigV1):
         assert miro_oauth is not None
+        assert isinstance(operations, MiroMachineCredentialOperationsV1)
+
+        def miro_app_preflight() -> str | None:
+            if miro_app is None:
+                return None
+            try:
+                miro_app.load()
+            except (MiroAppConfigurationError, SourceCredentialProjectionPendingError) as error:
+                return str(error)
+            return None
+
+        def reuse_miro_app() -> None:
+            if miro_app is None:
+                raise MiroAppConfigurationError("Guided Miro app setup is not configured.")
+            miro_app.reuse_previous(
+                predecessor_generation=config.installation_generation - 1,
+                legacy_client_id=config.oauth_client_id,
+                legacy_client_secret=(
+                    None if variable is None else SecretStr((environment or {}).get(variable, ""))
+                ),
+            )
+
         mounted_app = MiroSourceOnboardingHttpApp(
             bridge,
             common_app,
@@ -1117,6 +1625,21 @@ def compose_machine_source_onboarding_runtime_v1(
             installation_generation=config.installation_generation,
             origin=origin,
             client_id=config.oauth_client_id,
+            validate_current=validate_miro,
+            validate_generation=validate_miro_generation,
+            client_secret_reference=variable,
+            app_preflight=miro_app_preflight,
+            app_configure=None if miro_app is None else miro_app.configure,
+            app_reuse=None if miro_app is None else reuse_miro_app,
+            credential_failure=fail_miro_credential,
+            validate_canary=operations.validate_canary,
+            preview_receipt=operations.preview_receipt,
+            preview_failure=operations.preview_failure,
+            reviewed_page_bound=lambda: (
+                None
+                if not disabled_path.exists()
+                else artifacts.load_disabled(MiroInstallationV1).maximum_pages
+            ),
         )
     elif isinstance(config, AwsSourceOnboardingRuntimeConfigV1):
         mounted_app = AwsSourceOnboardingHttpApp(
@@ -1143,6 +1666,7 @@ def _operations(
     origin: str,
     provisional_figma_webhook_passcode: SecretStr | None,
     revoke_miro_token: Callable[[SecretStr], None] | None,
+    validate_miro_current: Callable[[], None],
 ) -> tuple[Any, type[Contract]]:
     if isinstance(config, FirefliesSourceOnboardingRuntimeConfigV1):
         return (
@@ -1152,15 +1676,16 @@ def _operations(
                 connector_installation_id=config.connector_installation_id,
                 installation_generation=config.installation_generation,
                 credential_variable_name=config.credential_variable_name,
-                webhook_signing_secret_variable_name=(
-                    config.webhook_signing_secret_variable_name
-                ),
+                webhook_signing_secret_variable_name=(config.webhook_signing_secret_variable_name),
                 webhook_resend_on_change=config.webhook_resend_on_change,
                 api_url=config.api_url,
                 resolve_secret=resolver.resolve,
                 write_disabled=artifacts.write_disabled,
                 write_enabled=artifacts.write_enabled,
                 load_disabled=lambda: artifacts.load_disabled(FirefliesInstallationConfigV1),
+                canary_directory=config.artifact_directory / "canary-preview",
+                load_canary=lambda: artifacts.load_canary(FirefliesPreviewCanaryReceiptV1),
+                persist_canary=artifacts.write_canary,
             ),
             FirefliesInstallationConfigV1,
         )
@@ -1172,18 +1697,18 @@ def _operations(
                 connector_installation_id=config.connector_installation_id,
                 installation_generation=config.installation_generation,
                 credential_variable_name=config.credential_variable_name,
-                webhook_signing_secret_variable_name=(
-                    config.webhook_signing_secret_variable_name
-                ),
+                webhook_signing_secret_variable_name=(config.webhook_signing_secret_variable_name),
                 resolve_secret=resolver.resolve,
                 write_disabled=artifacts.write_disabled,
                 write_enabled=artifacts.write_enabled,
                 load_disabled=lambda: artifacts.load_disabled(GrafanaInstallationConfigV1),
+                canary_directory=config.artifact_directory / "canary-preview",
+                load_canary=lambda: artifacts.load_canary(GrafanaPreviewCanaryReceiptV1),
+                persist_canary=artifacts.write_canary,
             ),
             GrafanaInstallationConfigV1,
         )
     if isinstance(config, AshbySourceOnboardingRuntimeConfigV1):
-        raw = _required_raw_custody(raw_custody)
         return (
             AshbyMachineCredentialOperationsV1(
                 tenant_id=tenant_id,
@@ -1194,18 +1719,16 @@ def _operations(
                 resolve_secret=resolver.resolve,
                 write_disabled=artifacts.write_disabled,
                 write_enabled=artifacts.write_enabled,
-                objects=raw.objects,
-                broker=raw.broker,
                 operator_id=config.operator_id,
                 cycle_id=config.cycle_id,
                 load_disabled=lambda: artifacts.load_disabled(AshbyAuthorityV1),
-                load_canary=lambda: artifacts.load_canary(AshbyCanaryReceiptV1),
+                load_canary=lambda: artifacts.load_canary(HRPreviewCanaryReceiptV1),
                 persist_canary=artifacts.write_canary,
+                canary_directory=config.artifact_directory / "canary-preview",
             ),
             AshbyAuthorityV1,
         )
     if isinstance(config, FigmaSourceOnboardingRuntimeConfigV1):
-        raw = _required_raw_custody(raw_custody)
         return (
             FigmaMachineCredentialOperationsV1(
                 tenant_id=tenant_id,
@@ -1216,28 +1739,30 @@ def _operations(
                 resolve_secret=resolver.resolve,
                 write_disabled=artifacts.write_disabled,
                 write_enabled=artifacts.write_enabled,
-                objects=raw.objects,
-                broker=raw.broker,
                 operator_id=config.operator_id,
                 cycle_id=config.cycle_id,
                 load_disabled=lambda: artifacts.load_disabled(FigmaAuthorityV1),
-                load_canary=lambda: artifacts.load_canary(FigmaCanaryV1),
+                load_canary=lambda: artifacts.load_canary(FigmaPreviewCanaryReceiptV1),
                 persist_canary=artifacts.write_canary,
+                canary_directory=config.artifact_directory / "canary-preview",
+                webhooks_enabled=urlsplit(origin).hostname not in {"localhost", "127.0.0.1", "::1"},
                 webhook_endpoint=f"{origin.rstrip('/')}/webhooks/figma",
                 webhook_passcode_reference=(
                     f"secret://kubernetes/{config.webhook_secret_namespace}/"
                     f"{config.webhook_secret_name}/{config.webhook_secret_key}"
                 ),
-                resolve_webhook_passcode=lambda: resolver.resolve(
-                    SourceSecretReferenceV1(
-                        secret_id=(
-                            f"secret://kubernetes/{config.webhook_secret_namespace}/"
-                            f"{config.webhook_secret_name}/{config.webhook_secret_key}"
+                resolve_webhook_passcode=lambda: (
+                    resolver.resolve(
+                        SourceSecretReferenceV1(
+                            secret_id=(
+                                f"secret://kubernetes/{config.webhook_secret_namespace}/"
+                                f"{config.webhook_secret_name}/{config.webhook_secret_key}"
+                            )
                         )
                     )
-                )
-                if provisional_figma_webhook_passcode is None
-                else provisional_figma_webhook_passcode,
+                    if provisional_figma_webhook_passcode is None
+                    else provisional_figma_webhook_passcode
+                ),
                 resolve_projected_webhook_passcode=lambda: resolver.resolve(
                     SourceSecretReferenceV1(
                         secret_id=(
@@ -1250,7 +1775,6 @@ def _operations(
             FigmaAuthorityV1,
         )
     if isinstance(config, HiBobSourceOnboardingRuntimeConfigV1):
-        raw = _required_raw_custody(raw_custody)
         return (
             HiBobMachineCredentialOperationsV1(
                 tenant_id=tenant_id,
@@ -1262,17 +1786,16 @@ def _operations(
                 resolve_secret=resolver.resolve,
                 write_disabled=artifacts.write_disabled,
                 write_enabled=artifacts.write_enabled,
-                objects=raw.objects,
-                reader=raw.reader,
-                broker=raw.broker,
                 run_id=config.run_id,
                 operator_id=config.operator_id,
                 load_disabled=lambda: artifacts.load_disabled(HiBobInstallationV1),
+                load_canary=lambda: artifacts.load_canary(HRPreviewCanaryReceiptV1),
+                persist_canary=artifacts.write_canary,
+                canary_directory=config.artifact_directory / "canary-preview",
             ),
             HiBobInstallationV1,
         )
     if isinstance(config, MiroSourceOnboardingRuntimeConfigV1):
-        raw = _required_raw_custody(raw_custody)
         return (
             MiroMachineCredentialOperationsV1(
                 tenant_id=tenant_id,
@@ -1284,15 +1807,14 @@ def _operations(
                 resolve_secret=resolver.resolve,
                 write_disabled=artifacts.write_disabled,
                 write_enabled=artifacts.write_enabled,
-                objects=raw.objects,
-                reader=raw.reader,
-                broker=raw.broker,
+                canary_directory=config.artifact_directory / "canary-previews",
                 run_id=config.run_id,
                 load_disabled=lambda: artifacts.load_disabled(MiroInstallationV1),
-                load_canary=lambda: artifacts.load_canary(MiroCanaryReceiptV1),
+                load_canary=lambda: artifacts.load_canary(MiroPreviewCanaryReceiptV1),
                 persist_canary=artifacts.write_canary,
                 credential_manager=credential_manager,
                 revoke_credential=revoke_miro_token,
+                validate_current=validate_miro_current,
             ),
             MiroInstallationV1,
         )

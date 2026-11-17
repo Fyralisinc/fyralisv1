@@ -393,6 +393,23 @@ class PostgresAcquisitionState:
             )
             return tuple(_resource_from_row(row) for row in cursor.fetchall())
 
+    def registered_resource_cursors(
+        self, installation: AcquisitionInstallationV1
+    ) -> tuple[AcquisitionCursorV1, ...]:
+        """Read current resource cursor versions in one exact-generation metadata query."""
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            self._current_installation(cursor, installation)
+            cursor.execute(
+                """
+                SELECT * FROM connector_runtime.ingestion_resources
+                WHERE tenant_id = %s AND source_instance_id = %s
+                  AND connector_installation_id = %s AND installation_generation = %s
+                ORDER BY resource_id, lane
+                """,
+                (*_installation_key(installation), installation.installation_generation),
+            )
+            return tuple(_cursor_from_row(row) for row in cursor.fetchall())
+
     def acquire_next_lease(
         self,
         installation: AcquisitionInstallationV1,
@@ -918,36 +935,45 @@ class PostgresAcquisitionState:
         _validate_authority(installation, resource)
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             self._current_installation(cursor, installation)
-            current = self._resource_row(cursor, resource, for_update=False)
-            if not bool(current["cycle_complete"]) or int(current["cursor_version"]) < 1:
-                raise AcquisitionStateConflict("resource has no complete cycle")
-            terminal = int(current["cursor_version"]) - 1
-            cursor.execute(
-                """
-                SELECT COALESCE(MAX(cursor_version_before), -1) AS previous_terminal
-                FROM connector_runtime.raw_capture_attempts
-                WHERE tenant_id = %s AND source_instance_id = %s
-                  AND connector_installation_id = %s AND installation_generation = %s
-                  AND resource_id = %s AND lane = %s AND status = 'complete'
-                  AND cycle_complete = true AND cursor_version_before < %s
-                """,
-                (*_resource_key(resource), terminal),
-            )
-            previous_row = cursor.fetchone()
-            assert previous_row is not None
-            previous_terminal = int(previous_row["previous_terminal"])
-            cursor.execute(
-                """
-                SELECT * FROM connector_runtime.raw_capture_attempts
-                WHERE tenant_id = %s AND source_instance_id = %s
-                  AND connector_installation_id = %s AND installation_generation = %s
-                  AND resource_id = %s AND lane = %s AND status = 'complete'
-                  AND cursor_version_before > %s AND cursor_version_before <= %s
-                ORDER BY cursor_version_before
-                """,
-                (*_resource_key(resource), previous_terminal, terminal),
-            )
-            attempts = tuple(_attempt_from_row(row) for row in cursor.fetchall())
+            return self._completed_cycle_attempts(cursor, resource)
+
+    def _completed_cycle_attempts(
+        self, cursor: Any, resource: AcquisitionResourceV1
+    ) -> tuple[AcquisitionCaptureAttemptV1, ...]:
+        current = self._resource_row(cursor, resource, for_update=False)
+        if not bool(current["cycle_complete"]) or int(current["cursor_version"]) < 1:
+            raise AcquisitionStateConflict("resource has no complete cycle")
+        return self._read_completed_cycle(cursor, resource, int(current["cursor_version"]) - 1)
+
+    def _read_completed_cycle(
+        self, cursor: Any, resource: AcquisitionResourceV1, terminal: int
+    ) -> tuple[AcquisitionCaptureAttemptV1, ...]:
+        cursor.execute(
+            """
+            SELECT COALESCE(MAX(cursor_version_before), -1) AS previous_terminal
+            FROM connector_runtime.raw_capture_attempts
+            WHERE tenant_id = %s AND source_instance_id = %s
+              AND connector_installation_id = %s AND installation_generation = %s
+              AND resource_id = %s AND lane = %s AND status = 'complete'
+              AND cycle_complete = true AND cursor_version_before < %s
+            """,
+            (*_resource_key(resource), terminal),
+        )
+        previous_row = cursor.fetchone()
+        assert previous_row is not None
+        previous_terminal = int(previous_row["previous_terminal"])
+        cursor.execute(
+            """
+            SELECT * FROM connector_runtime.raw_capture_attempts
+            WHERE tenant_id = %s AND source_instance_id = %s
+              AND connector_installation_id = %s AND installation_generation = %s
+              AND resource_id = %s AND lane = %s AND status = 'complete'
+              AND cursor_version_before > %s AND cursor_version_before <= %s
+            ORDER BY cursor_version_before
+            """,
+            (*_resource_key(resource), previous_terminal, terminal),
+        )
+        attempts = tuple(_attempt_from_row(row) for row in cursor.fetchall())
         expected_versions = tuple(range(previous_terminal + 1, terminal + 1))
         if (
             tuple(item.cursor_version_before for item in attempts) != expected_versions
@@ -957,6 +983,121 @@ class PostgresAcquisitionState:
         ):
             raise AcquisitionStateConflict("resource complete cycle is not contiguous and durable")
         return attempts
+
+    def completed_current_member_attempts(
+        self,
+        installation: AcquisitionInstallationV1,
+        *,
+        cycle_resource_id: str,
+        schema_resource_id: str,
+        member_resource_prefix: str,
+        closing_resource_id: str,
+        closing_capture_id: str,
+        lane: AcquisitionLaneV1 = AcquisitionLaneV1.LIVE,
+    ) -> tuple[AcquisitionCaptureAttemptV1, ...]:
+        """Read a current complete membership cycle and one closed member, not its peers.
+
+        This never treats an unfinished latest cycle as complete, falls back to a previous
+        member cycle, or supplies rows outside the exact member prefix. Source verification
+        still owns schema, membership, graph closure, byte/page limits and provider revision.
+        """
+        if (
+            type(lane) is not AcquisitionLaneV1
+            or not cycle_resource_id.strip()
+            or not schema_resource_id.strip()
+            or not member_resource_prefix.endswith("/")
+            or not closing_resource_id.startswith(member_resource_prefix)
+        ):
+            raise ValueError("acquisition member observation identity is malformed")
+        key = (*_installation_key(installation), installation.installation_generation)
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            self._current_installation(cursor, installation, lock=False)
+            closing = _attempt_from_row(self._attempt_row(
+                cursor, installation, closing_capture_id, for_update=False
+            ))
+            if (
+                closing.resource_id != closing_resource_id
+                or closing.lane is not lane
+                or closing.status != "complete"
+                or not isinstance(closing.receipt, RawCustodyReceiptV3)
+                or not closing.cycle_complete
+            ):
+                raise AcquisitionWindowUnavailable("acquisition member closing is not complete")
+
+            def read_cycle(resource_id: str) -> tuple[AcquisitionCaptureAttemptV1, ...]:
+                resource = AcquisitionResourceV1(
+                    tenant_id=installation.tenant_id,
+                    source_instance_id=installation.source_instance_id,
+                    connector_installation_id=installation.connector_installation_id,
+                    installation_generation=installation.installation_generation,
+                    resource_id=resource_id, lane=lane,
+                )
+                cursor.execute(
+                    "SELECT * FROM connector_runtime.raw_capture_attempts "
+                    "WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s "
+                    "AND installation_generation=%s AND resource_id=%s AND lane=%s "
+                    "ORDER BY cursor_version_before DESC LIMIT 1", _resource_key(resource),
+                )
+                latest = cursor.fetchone()
+                if (latest is None or latest["status"] != "complete"
+                        or not latest["cycle_complete"]):
+                    raise AcquisitionWindowUnavailable("acquisition member cycle is unfinished")
+                attempts = self._read_completed_cycle(
+                    cursor, resource, int(latest["cursor_version_before"])
+                )
+                if any(not isinstance(a.receipt, RawCustodyReceiptV3) for a in attempts):
+                    raise AcquisitionStateConflict("acquisition member requires exact V3 receipts")
+                return attempts
+
+            query = read_cycle(cycle_resource_id)
+            schema = read_cycle(schema_resource_id)
+            opening = cast(RawCustodyReceiptV3, query[0].receipt)
+            finish = closing.receipt
+            partition = finish.broker_receipt.partition
+            low, high = opening.broker_receipt.offset, finish.broker_receipt.offset
+            if low >= high or any(
+                cast(RawCustodyReceiptV3, a.receipt).broker_receipt.partition != partition
+                or cast(RawCustodyReceiptV3, a.receipt).broker_receipt.offset > high
+                for a in (*query, *schema)
+            ):
+                raise AcquisitionWindowUnavailable(
+                    "acquisition member precedes its current inventory"
+                )
+            if any(
+                cast(RawCustodyReceiptV3, a.receipt).broker_receipt.offset < low
+                for a in schema
+            ):
+                raise AcquisitionWindowUnavailable("acquisition member lacks its current schema")
+            cursor.execute(
+                "SELECT DISTINCT resource_id FROM connector_runtime.raw_capture_attempts "
+                "WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s "
+                "AND installation_generation=%s AND lane=%s AND status='complete' "
+                "AND LEFT(resource_id,LENGTH(%s))=%s "
+                "AND (receipt_payload->'broker_receipt'->>'partition')::integer=%s "
+                "AND (receipt_payload->'broker_receipt'->>'offset')::bigint BETWEEN %s AND %s "
+                "ORDER BY resource_id",
+                (*key, lane.value, member_resource_prefix, member_resource_prefix,
+                 partition, low, high),
+            )
+            resource_ids = tuple(row["resource_id"] for row in cursor.fetchall())
+            selected = [*query, *schema]
+            for resource_id in resource_ids:
+                attempts = read_cycle(resource_id)
+                if any(
+                    cast(RawCustodyReceiptV3, a.receipt).broker_receipt.partition != partition
+                    or not low < cast(RawCustodyReceiptV3, a.receipt).broker_receipt.offset <= high
+                    for a in attempts
+                ):
+                    raise AcquisitionWindowUnavailable(
+                        "acquisition member has no current closed chain"
+                    )
+                selected.extend(attempts)
+            if closing.capture_id not in {a.capture_id for a in selected}:
+                raise AcquisitionWindowUnavailable("acquisition member closing was superseded")
+            self._current_installation(cursor, installation, lock=False)
+        return tuple(sorted(selected, key=lambda a: cast(
+            RawCustodyReceiptV3, a.receipt
+        ).broker_receipt.offset))
 
     def completed_attempts_between_latest_fences(
         self,
@@ -977,7 +1118,7 @@ class PostgresAcquisitionState:
             raise ValueError("acquisition family fence must be inside its resource prefix")
         key = (*_installation_key(installation), installation.installation_generation)
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
-            self._current_installation(cursor, installation)
+            self._current_installation(cursor, installation, lock=False)
             cursor.execute(
                 """
                 SELECT * FROM connector_runtime.raw_capture_attempts
@@ -1060,7 +1201,7 @@ class PostgresAcquisitionState:
             raise ValueError("acquisition family cycle must be inside its resource prefix")
         key = (*_installation_key(installation), installation.installation_generation)
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
-            self._current_installation(cursor, installation)
+            self._current_installation(cursor, installation, lock=False)
             cursor.execute(
                 """
                 SELECT * FROM connector_runtime.raw_capture_attempts
@@ -1138,7 +1279,18 @@ class PostgresAcquisitionState:
         cycle_complete: bool,
         next_eligible_at: datetime,
         now: datetime,
+        staged_response: bytes | None = None,
     ) -> AcquisitionCaptureAttemptV1:
+        if staged_response is not None and (
+            installation.source_type != "notion"
+            or not isinstance(command, RawCaptureCommandV3)
+            or not isinstance(staged_response, bytes)
+            or len(staged_response) > 67_108_864
+            or hashlib.sha256(staged_response).hexdigest() != page_digest
+        ):
+            raise AcquisitionStateConflict(
+                "Notion staged response failed bounded digest validation"
+            )
         _require_aware(now, "capture clock")
         _require_aware(next_eligible_at, "next eligibility")
         _validate_command(installation, lease, resource, command)
@@ -1227,6 +1379,20 @@ class PostgresAcquisitionState:
             )
             created = cursor.fetchone()
             assert created is not None
+            if staged_response is not None:
+                cursor.execute(
+                    "INSERT INTO connector_runtime.notion_capture_staging "
+                    "(tenant_id,source_instance_id,connector_installation_id,"
+                    "installation_generation,capture_id,page_digest,response_body) "
+                    "VALUES (%s,%s,%s,%s,%s,%s,%s)",
+                    (
+                        *_installation_key(installation),
+                        installation.installation_generation,
+                        command.capture_id,
+                        page_digest,
+                        staged_response,
+                    ),
+                )
             return _attempt_from_row(created)
 
     def record_custody(
@@ -1259,6 +1425,26 @@ class PostgresAcquisitionState:
                 return _attempt_from_row(attempt)
             if str(attempt["page_digest"]) != receipt.page_digest:
                 raise AcquisitionStateConflict("capture receipt page digest does not match attempt")
+            if installation.source_type == "notion":
+                cursor.execute(
+                    "SELECT page_digest,octet_length(response_body) AS content_length "
+                    "FROM connector_runtime.notion_capture_staging "
+                    "WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s "
+                    "AND installation_generation=%s AND capture_id=%s",
+                    (
+                        *_installation_key(installation),
+                        installation.installation_generation,
+                        command.capture_id,
+                    ),
+                )
+                staged = cursor.fetchone()
+                if staged is not None and (
+                    staged["page_digest"] != receipt.page_digest
+                    or staged["content_length"] != receipt.object_receipt.content_length
+                ):
+                    raise AcquisitionStateConflict(
+                        "Notion custody receipt differs from staged original"
+                    )
             cursor.execute(
                 """
                 UPDATE connector_runtime.raw_capture_attempts
@@ -1280,6 +1466,17 @@ class PostgresAcquisitionState:
             )
             updated = cursor.fetchone()
             assert updated is not None
+            if installation.source_type == "notion":
+                cursor.execute(
+                    "DELETE FROM connector_runtime.notion_capture_staging "
+                    "WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s "
+                    "AND installation_generation=%s AND capture_id=%s",
+                    (
+                        *_installation_key(installation),
+                        installation.installation_generation,
+                        command.capture_id,
+                    ),
+                )
             return _attempt_from_row(updated)
 
     def advance_cursor(
@@ -1374,6 +1571,36 @@ class PostgresAcquisitionState:
                 self._attempt_row(cursor, installation, capture_id, for_update=False)
             )
 
+    def notion_staged_response(
+        self, installation: AcquisitionInstallationV1, capture_id: str
+    ) -> bytes | None:
+        """Load accepted original bytes, never a replacement provider observation."""
+        if installation.source_type != "notion":
+            raise AcquisitionStateConflict("Notion staging requires a Notion installation")
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            self._current_installation(cursor, installation)
+            attempt = self._attempt_row(cursor, installation, capture_id, for_update=False)
+            cursor.execute(
+                "SELECT page_digest,response_body FROM connector_runtime.notion_capture_staging "
+                "WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s "
+                "AND installation_generation=%s AND capture_id=%s",
+                (
+                    *_installation_key(installation),
+                    installation.installation_generation,
+                    capture_id,
+                ),
+            )
+            row = cursor.fetchone()
+        if row is None:
+            return None
+        raw = bytes(row["response_body"])
+        if (
+            row["page_digest"] != attempt["page_digest"]
+            or hashlib.sha256(raw).hexdigest() != attempt["page_digest"]
+        ):
+            raise AcquisitionStateConflict("Notion staged response failed integrity verification")
+        return raw
+
     def capture_command(
         self, installation: AcquisitionInstallationV1, capture_id: str
     ) -> RawCaptureCommandV1 | RawCaptureCommandV2 | RawCaptureCommandV3:
@@ -1456,14 +1683,15 @@ class PostgresAcquisitionState:
         *,
         now: datetime | None = None,
         require_ready: bool = False,
+        lock: bool = True,
     ) -> dict[str, Any]:
         cursor.execute(
             """
             SELECT * FROM connector_runtime.ingestion_installations
             WHERE tenant_id = %s AND source_instance_id = %s
               AND connector_installation_id = %s
-            FOR SHARE
-            """,
+            """
+            + (" FOR SHARE" if lock else ""),
             _installation_key(value),
         )
         row = cursor.fetchone()

@@ -24,9 +24,31 @@ from fyralis.app.authorization import (
 )
 from fyralis.app.commands import RuntimeRole
 from fyralis.app.database_access import bind_tenant_session
+from fyralis.app.discord_sourceauthority import load_current_discord_selection_v1
+from fyralis.app.figma_authority import (
+    CurrentApprovedFigmaAuthorityV1,
+    FigmaAuthorizationProjector,
+    current_figma_authority_v1,
+    load_current_figma_configuration_v1,
+)
 from fyralis.app.github_installation_authority import PostgresGitHubInstallationAuthorityStore
+from fyralis.app.grafana_authority import load_current_grafana_configuration_v1
+from fyralis.app.grafana_ingestion_capability import (
+    CurrentApprovedGrafanaConfigurationV1,
+    current_grafana_authority_v1,
+)
 from fyralis.app.grounding import ExactGroundingWorker
+from fyralis.app.hr_source_authority import (
+    HRConfigurationV1,
+    current_hr_authority_v1,
+    load_current_hr_configuration_v1,
+)
 from fyralis.app.jira_installation_authority import PostgresJiraInstallationAuthorityStore
+from fyralis.app.managed_native_chat_authority import (
+    CurrentManagedChatAuthorityV2,
+    current_managed_chat_authority_v2,
+)
+from fyralis.app.miro_authority import CurrentApprovedMiroInstallationV1, current_miro_authority_v1
 from fyralis.app.settings import load_role_settings
 from fyralis.app.slack_installation_authority import (
     PostgresSlackInstallationAuthorityStore,
@@ -34,7 +56,11 @@ from fyralis.app.slack_installation_authority import (
 )
 from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
 from fyralis.app.source_onboarding_runtime import load_source_onboarding_runtime_config_v1
-from fyralis.app.source_poll_runtime_environment import load_current_slack_configuration_v1
+from fyralis.app.source_poll_runtime_environment import (
+    load_current_miro_configuration_v1,
+    load_current_slack_configuration_v1,
+)
+from fyralis.app.telegram_current import load_current_telegram_native_chat_authority_v2
 from fyralis.app.worker import PollingRoleRuntime, RoleProcess
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import Clock, PrincipalContext, PrincipalId, SourceInstanceId, TenantId
@@ -53,6 +79,11 @@ class ManagedSourcePreThinkWorker:
         clock: Clock,
         batch_size: int = 10,
         source_type: str = "github",
+        load_miro_authority: CurrentApprovedMiroInstallationV1 | None = None,
+        load_figma_authority: CurrentApprovedFigmaAuthorityV1 | None = None,
+        load_grafana_authority: CurrentApprovedGrafanaConfigurationV1 | None = None,
+        load_hr_authority: Callable[[], HRConfigurationV1 | None] | None = None,
+        load_chat_authority: CurrentManagedChatAuthorityV2 | None = None,
     ) -> None:
         if not 1 <= batch_size <= 100:
             raise ValueError("pre-Think batch size must be between one and 100")
@@ -72,13 +103,46 @@ class ManagedSourcePreThinkWorker:
                 raise
             return connection
 
-        if source_type not in {"github", "jira", "slack"}:
+        if source_type not in {
+            "github",
+            "jira",
+            "slack",
+            "miro",
+            "figma",
+            "grafana",
+            "ashby",
+            "hibob",
+            "discord",
+            "telegram",
+        }:
             raise ValueError("managed pre-Think source is not supported")
+        if source_type == "miro" and load_miro_authority is None:
+            raise ValueError("Miro pre-Think requires the current approved installation loader")
+        if source_type == "figma" and load_figma_authority is None:
+            raise ValueError("Figma pre-Think requires current approved authority")
+        if source_type == "grafana" and load_grafana_authority is None:
+            raise ValueError("Grafana pre-Think requires current approved authority")
+        if source_type in {"ashby", "hibob"} and load_hr_authority is None:
+            raise ValueError("HR pre-Think requires current approved authority")
+        if source_type in {"discord", "telegram"} and load_chat_authority is None:
+            raise ValueError("Managed chat pre-Think requires current approved authority")
+        self._chat_authority = load_chat_authority
+        self._hr_authority = load_hr_authority
+        self._miro_authority = load_miro_authority
+        self._figma_authority = load_figma_authority
+        self._grafana_authority = load_grafana_authority
         self._type = source_type
         self._namespace, self._kind = {
+            "discord": ("discord.channel.identity.v1", ObjectKind.OTHER),
+            "telegram": ("telegram.dialog.identity.v2", ObjectKind.OTHER),
+            "ashby": ("ashby.job.id", ObjectKind.DOCUMENT),
+            "hibob": ("hibob.employee.id", ObjectKind.DOCUMENT),
             "github": ("github.repository.id", ObjectKind.REPOSITORY),
             "jira": ("jira.project.id", ObjectKind.PROJECT),
             "slack": ("slack.channel.id", ObjectKind.OTHER),
+            "miro": ("miro.board.id", ObjectKind.OTHER),
+            "figma": ("figma.file.key", ObjectKind.DOCUMENT),
+            "grafana": ("grafana.alert.occurrence.identity.v1", ObjectKind.OTHER),
         }[source_type]
         self._connect = tenant_connection
         self._tenant = tenant_id
@@ -225,6 +289,101 @@ class ManagedSourcePreThinkWorker:
                 str(repo): frozenset({f"github.repository:{repo}"})
                 for repo in github.allowed_repository_ids
             }
+        elif self._type == "miro":
+            assert self._miro_authority is not None
+            miro = self._miro_authority()
+            if miro is None:
+                return None
+            current_miro_authority_v1(self._connect, miro)
+            if (
+                miro.tenant_id != self._tenant
+                or miro.source_instance_id != self._source
+                or miro.connector_installation_id != self._connector
+                or miro.installation_generation != native["installation_generation"]
+            ):
+                raise PermissionError("Miro pre-Think loader differs from bound native source")
+            access = {board: miro.required_compartments for board in miro.selected_board_ids}
+        elif self._type == "figma":
+            assert self._figma_authority is not None
+            figma = self._figma_authority()
+            if figma is None:
+                return None
+            if (
+                figma.tenant_id,
+                figma.source_instance_id,
+                figma.connector_installation_id,
+                figma.installation_generation,
+            ) != (self._tenant, self._source, self._connector, native["installation_generation"]):
+                raise PermissionError("Figma pre-Think loader differs from bound native source")
+            trusted_figma = current_figma_authority_v1(self._connect, figma)
+            FigmaAuthorizationProjector(
+                self._connect, self._figma_authority
+            ).prepare_current_authority(figma)
+            access = {
+                key: trusted_figma.required_compartments
+                for key in trusted_figma.allowed_primary_references
+            }
+        elif self._type == "grafana":
+            assert self._grafana_authority is not None
+            grafana = self._grafana_authority()
+            if grafana is None:
+                return None
+            if (
+                grafana.tenant_id,
+                grafana.source_instance_id,
+                grafana.connector_installation_id,
+                grafana.installation_generation,
+            ) != (self._tenant, self._source, self._connector, native["installation_generation"]):
+                raise PermissionError("Grafana pre-Think loader differs from bound native source")
+            current_grafana_authority_v1(self._connect, grafana)
+            access = {
+                f"{item.resource_kind}:{item.resource_uid}": item.required_compartments
+                for item in grafana.resource_audiences
+            }
+        elif self._type in {"discord", "telegram"}:
+            assert self._chat_authority is not None
+            chat = current_managed_chat_authority_v2(self._connect, self._chat_authority)
+            if chat is None:
+                return None
+            if chat.installation.model_dump(exclude={"active"}) != assertion.model_dump():
+                raise PermissionError("Chat pre-Think loader differs from bound native source")
+            access = {
+                item.reference_value: item.access.required_compartments
+                for item in chat.accepted_references
+                if item.reference_namespace == self._namespace
+            }
+        elif self._type in {"ashby", "hibob"}:
+            assert self._hr_authority is not None
+            hr = self._hr_authority()
+            if hr is None:
+                return None
+            trusted_hr = current_hr_authority_v1(self._connect, hr)
+            if (
+                hr.tenant_id,
+                hr.source_instance_id,
+                hr.connector_installation_id,
+                hr.installation_generation,
+                trusted_hr.installation.source_type,
+            ) != (
+                self._tenant,
+                self._source,
+                self._connector,
+                native["installation_generation"],
+                self._type,
+            ):
+                raise PermissionError("HR pre-Think loader differs from bound native source")
+            # Only accepted source snapshots project primary access. Listing an organization
+            # or omitting a record is never authority to admit/remove all provider records.
+            with self._connect() as c:
+                hr_heads = c.execute(
+                    """SELECT reference_value,required_compartments
+                       FROM ingestion.scope_authorization_heads
+                       WHERE tenant_id=%s AND source_instance_id=%s AND scope_kind='primary'
+                         AND reference_namespace=%s AND access_state='allowed'
+                         AND installation_generation=%s""",
+                    (self._tenant, self._source, self._namespace, hr.installation_generation),
+                ).fetchall()
+            access = {row[0]: frozenset(row[1]) for row in hr_heads}
         elif self._type == "jira":
             jira = PostgresJiraInstallationAuthorityStore(self._connect).load(assertion)
             if not jira.installation.active:
@@ -253,7 +412,11 @@ class ManagedSourcePreThinkWorker:
                      AND reference_namespace=%s""",
                 (self._tenant, self._source, self._namespace),
             ).fetchall()
-        for repository in sorted(approved | {row[0] for row in known}):
+        for repository in (
+            []
+            if self._type in {"grafana", "ashby", "hibob", "discord", "telegram"}
+            else sorted(approved | {row[0] for row in known})
+        ):
             allowed = repository in approved
             if self._type == "github":
                 primary_key: dict[str, Any] = {
@@ -400,6 +563,7 @@ def compose_managed_prethink_role_process(
     shutdown_requested: Callable[[], bool],
     idle_wait: Callable[[], None],
     readiness: Callable[[], bool],
+    load_miro_authority: CurrentApprovedMiroInstallationV1 | None = None,
 ) -> RoleProcess:
     settings = load_role_settings(RuntimeRole.IDENTITY_REPAIR_REDRIVE, environment)
     if not settings.execution_enabled:
@@ -415,8 +579,27 @@ def compose_managed_prethink_role_process(
     runtime = load_source_onboarding_runtime_config_v1(
         Path(environment["FYRALIS_SOURCE_ONBOARDING_CONFIG"])
     )
-    if runtime.github is None and runtime.jira is None and runtime.slack_notion is None:
-        raise ValueError("managed pre-Think requires a configured GitHub, Jira or Slack source")
+    miro_configurations = tuple(
+        item for item in getattr(runtime, "machine_sources", ()) if item.source_key == "miro"
+    )
+    if len(miro_configurations) > 1:
+        raise ValueError("managed pre-Think supports one configured Miro source")
+    if (
+        not miro_configurations
+        and runtime.github is None
+        and runtime.jira is None
+        and runtime.slack_notion is None
+        and runtime.discord is None
+        and runtime.telegram is None
+        and not any(
+            item.source_key in {"figma", "grafana", "ashby", "hibob"}
+            for item in runtime.machine_sources
+        )
+        and load_miro_authority is None
+    ):
+        raise ValueError(
+            "managed pre-Think requires a configured GitHub, Jira, Slack or Miro source"
+        )
 
     def source_connection() -> Connection[Any]:
         connection = psycopg.connect(environment["FYRALIS_DATABASE_URL"], connect_timeout=10)
@@ -430,6 +613,15 @@ def compose_managed_prethink_role_process(
     slack_lifecycles = PostgresSourceConnectionStoreV1(
         source_connection, tenant_id=runtime.tenant_id
     )
+
+    if load_miro_authority is None and miro_configurations:
+
+        def current_miro() -> Any:
+            return load_current_miro_configuration_v1(
+                miro_configurations[0], store=slack_lifecycles, tenant_id=runtime.tenant_id
+            )
+
+        load_miro_authority = current_miro
 
     def workers() -> list[ManagedSourcePreThinkWorker]:
         # Resolve learned Slack identity from the protected activated artifact each tick.
@@ -455,11 +647,12 @@ def compose_managed_prethink_role_process(
                 )
             )
         if runtime.slack_notion is not None:
-            artifact = load_current_slack_configuration_v1(
-                runtime.slack_notion,
-                store=slack_lifecycles,
-                tenant_id=runtime.tenant_id,
-            )
+            try:
+                artifact = load_current_slack_configuration_v1(
+                    runtime.slack_notion, store=slack_lifecycles, tenant_id=runtime.tenant_id
+                )
+            except PermissionError:
+                artifact = None
             if artifact is not None and artifact.enabled:
                 if artifact.tenant_id != runtime.tenant_id:
                     raise PermissionError("Slack activation belongs to another tenant")
@@ -471,6 +664,90 @@ def compose_managed_prethink_role_process(
                         artifact.connector_installation_id,
                     )
                 )
+        if load_miro_authority is not None:
+            try:
+                miro = load_miro_authority()
+            except PermissionError:
+                miro = None
+            if miro is not None:
+                if miro.tenant_id != runtime.tenant_id:
+                    raise PermissionError("Miro approved loader belongs to another tenant")
+                bindings.append(
+                    (
+                        "miro",
+                        miro.tenant_id,
+                        miro.source_instance_id,
+                        miro.connector_installation_id,
+                    )
+                )
+        chat_loaders: dict[str, CurrentManagedChatAuthorityV2] = {}
+        if runtime.discord is not None:
+            discord_configuration = runtime.discord
+
+            def current_discord() -> Any:
+                selected = load_current_discord_selection_v1(
+                    discord_configuration, store=slack_lifecycles, tenant_id=runtime.tenant_id
+                )
+                return None if selected is None else selected.trusted_authority()
+
+            chat_loaders["discord"] = current_discord
+        if runtime.telegram is not None:
+            telegram_configuration = runtime.telegram
+
+            def current_telegram() -> Any:
+                return load_current_telegram_native_chat_authority_v2(
+                    telegram_configuration, store=slack_lifecycles, tenant_id=runtime.tenant_id
+                )
+
+            chat_loaders["telegram"] = current_telegram
+        for kind, loader in chat_loaders.items():
+            try:
+                trusted = current_managed_chat_authority_v2(source_connection, loader)
+            except PermissionError:
+                trusted = None
+            if trusted is not None:
+                installation = trusted.installation
+                bindings.append(
+                    (
+                        kind,
+                        installation.tenant_id,
+                        installation.source_instance_id,
+                        installation.connector_installation_id,
+                    )
+                )
+        for machine in runtime.machine_sources:
+            if machine.source_key in {"figma", "grafana", "ashby", "hibob"}:
+                bindings.append(
+                    (
+                        machine.source_key,
+                        runtime.tenant_id,
+                        machine.source_instance_id,
+                        machine.connector_installation_id,
+                    )
+                )
+        machine_configs: dict[tuple[str, str], Any] = {
+            (item.source_key, item.connector_installation_id): item
+            for item in runtime.machine_sources
+        }
+
+        def machine_loader(kind: str, connector: str) -> Callable[[], Any]:
+            configuration = machine_configs[(kind, connector)]
+
+            def load() -> Any:
+                if kind == "figma":
+                    return load_current_figma_configuration_v1(
+                        configuration, store=slack_lifecycles, tenant_id=runtime.tenant_id
+                    )
+                if kind in {"ashby", "hibob"}:
+                    return load_current_hr_configuration_v1(
+                        configuration, store=slack_lifecycles, tenant_id=runtime.tenant_id
+                    )
+                return load_current_grafana_configuration_v1(
+                    configuration, store=slack_lifecycles, tenant_id=runtime.tenant_id
+                )
+
+            return load
+
         return [
             ManagedSourcePreThinkWorker(
                 lambda: psycopg.connect(environment["FYRALIS_DATABASE_URL"], connect_timeout=10),
@@ -478,6 +755,15 @@ def compose_managed_prethink_role_process(
                 source_instance_id=SourceInstanceId(source),
                 connector_installation_id=connector,
                 source_type=kind,
+                load_miro_authority=load_miro_authority if kind == "miro" else None,
+                load_figma_authority=machine_loader(kind, connector) if kind == "figma" else None,
+                load_grafana_authority=machine_loader(kind, connector)
+                if kind == "grafana"
+                else None,
+                load_hr_authority=machine_loader(kind, connector)
+                if kind in {"ashby", "hibob"}
+                else None,
+                load_chat_authority=chat_loaders.get(kind),
                 clock=clock,
             )
             for kind, tenant, source, connector in bindings
@@ -485,7 +771,12 @@ def compose_managed_prethink_role_process(
 
     def tick() -> bool:
         for worker in workers():
-            worker.process_one()
+            try:
+                worker.process_one()
+            except PermissionError:
+                # Missing current discovery or changed authority cannot grant readiness;
+                # independent source workers must continue while its control delivery catches up.
+                continue
         idle_wait()
         return True
 

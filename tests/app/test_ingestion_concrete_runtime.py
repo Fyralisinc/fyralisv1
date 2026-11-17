@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -109,6 +110,7 @@ def _evidence_configuration() -> EvidenceCoordinatorRuntimeConfigV1:
 
 def _notion_aggregate_configuration() -> NotionAggregateRuntimeConfigV1:
     return NotionAggregateRuntimeConfigV1(
+        tenant_id="tenant-notion-runtime",
         raw_consumer_kafka=_kafka("notion-aggregate-consumer"),
         raw_objects=S3RawObjectStoreConfig(
             bucket="fyralis-v1-raw",
@@ -136,9 +138,7 @@ def _document_capabilities() -> StaticDocumentIngestionCapabilitiesV1:
                 document_projection=DocumentProjectionRegistrationV1(
                     source="fireflies",
                     accepted_normalizer_version="fireflies-document-v1",
-                    projection_contracts=frozenset(
-                        {"fireflies.transcript.document.v1"}
-                    ),
+                    projection_contracts=frozenset({"fireflies.transcript.document.v1"}),
                     authority_check=unreachable,
                     projector=unreachable,
                 ),
@@ -296,7 +296,7 @@ def test_notion_aggregate_runtime_constructs_exact_raw_topic_and_closes(
             events.append(
                 ("capability", connect.__class__.__name__, objects.__class__.__name__, clock)
             )
-            or object()
+            or SimpleNamespace(visibility_observer=None)
         ),
     )
 
@@ -662,6 +662,28 @@ def test_postgres_factory_reads_secret_at_connection_time_and_applies_timeout(
     ]
 
 
+def test_postgres_factory_closes_connection_when_tenant_binding_fails(monkeypatch):
+    closed = []
+
+    class Connection:
+        def close(self):
+            closed.append(True)
+
+    connection = Connection()
+    monkeypatch.setattr(
+        "fyralis.app.ingestion_runtime.psycopg.connect", lambda *a, **kw: connection
+    )
+
+    def reject(*args):
+        raise RuntimeError("tenant binding failed")
+
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.bind_tenant_session", reject)
+    factory = PostgresConnectionFactoryV1(lambda: "synthetic", 7, tenant_id="tenant-one")
+    with pytest.raises(RuntimeError, match="tenant binding failed"):
+        factory()
+    assert closed == [True]
+
+
 def test_postgres_readiness_executes_bounded_query_and_closes_connection(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -914,6 +936,7 @@ def test_runtime_identity_fields_are_strict(value: str) -> None:
         )
     with pytest.raises(ValueError):
         NotionAggregateRuntimeConfigV1(
+            tenant_id="tenant-notion-runtime",
             raw_consumer_kafka=_kafka("notion-aggregate-consumer"),
             consumer_group_id=value,
         )

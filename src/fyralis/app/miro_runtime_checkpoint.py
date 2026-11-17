@@ -186,8 +186,7 @@ class PostgresMiroCheckpointStore:
             if (
                 capture is None
                 or capture["authority_digest"] != self._digest
-                or _canonical(capture["checkpoint_payload"])
-                != _canonical(_payload(previous))
+                or _canonical(capture["checkpoint_payload"]) != _canonical(_payload(previous))
             ):
                 raise MiroCheckpointConflict("Miro capture checkpoint already differs")
             cursor.execute(
@@ -269,26 +268,75 @@ class PostgresMiroCheckpointStore:
             or message.capture_id != message.resource_id[:32]
         ):
             raise MiroCheckpointConflict("Miro raw message authority is invalid")
-        key = (*self._key_for_authority()[:4], message.resource_id)
+        identity = self._key_for_authority()[:4]
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
-            cursor.execute("SELECT set_config('fyralis.tenant_id', %s, true)", (key[0],))
+            cursor.execute("SELECT set_config('fyralis.tenant_id', %s, true)", (identity[0],))
             cursor.execute(
                 """
-                SELECT authority_digest, checkpoint_payload
-                FROM connector_runtime.miro_capture_checkpoints
-                WHERE tenant_id = %s AND source_instance_id = %s
-                  AND connector_installation_id = %s AND installation_generation = %s
-                  AND resource_id = %s
+                WITH captured AS (
+                    SELECT authority_digest, checkpoint_payload
+                    FROM connector_runtime.miro_capture_checkpoints
+                    WHERE tenant_id=%s AND source_instance_id=%s
+                      AND connector_installation_id=%s AND installation_generation=%s
+                      AND resource_id=%s
+                )
+                SELECT 'capture' AS context_kind, authority_digest, checkpoint_payload,
+                       NULL::text AS runtime_run_id FROM captured
+                UNION ALL
+                SELECT 'runtime', runtime.authority_digest, runtime.checkpoint_payload,
+                       runtime.run_id
+                FROM connector_runtime.miro_runtime_checkpoints runtime
+                JOIN connector_runtime.ingestion_installations native USING (
+                    tenant_id,source_instance_id,connector_installation_id,installation_generation
+                )
+                JOIN LATERAL (
+                    SELECT installation_generation,snapshot
+                    FROM connector_runtime.source_connection_snapshots latest
+                    WHERE latest.tenant_id=runtime.tenant_id
+                      AND latest.connector_installation_id=runtime.connector_installation_id
+                    ORDER BY installation_generation DESC LIMIT 1
+                ) managed ON managed.installation_generation=runtime.installation_generation
+                WHERE runtime.tenant_id=%s AND runtime.source_instance_id=%s
+                  AND runtime.connector_installation_id=%s AND runtime.installation_generation=%s
+                  AND NOT EXISTS (SELECT 1 FROM captured)
+                  AND native.source_type='miro' AND native.enabled AND NOT native.paused
+                  AND native.authority_digest=%s
+                  AND managed.snapshot->>'state' IN ('active','healthy')
+                  AND managed.snapshot->>'authority_reference'=%s
+                  AND managed.snapshot->'secret_reference'->>'secret_id' IS NOT NULL
+                  AND managed.snapshot->'selected_scope_ids' ?& %s
+                  AND jsonb_array_length(managed.snapshot->'selected_scope_ids')=%s
+                  AND runtime.checkpoint_payload->>'captured_at'=%s
+                  AND runtime.checkpoint_payload->>'kind'=%s
                 """,
-                key,
+                (
+                    *identity,
+                    message.resource_id,
+                    *identity,
+                    self._digest,
+                    f"team:{authority.team_id}:user:{authority.user_id}",
+                    [f"board:{board}" for board in authority.selected_board_ids],
+                    len(authority.selected_board_ids),
+                    message.model_dump(mode="json")["captured_at"],
+                    message.resource_kind.removeprefix("miro_"),
+                ),
             )
-            row = cursor.fetchone()
-        if row is None or row["authority_digest"] != self._digest:
-            raise MiroCheckpointConflict("Miro capture checkpoint is unavailable")
-        checkpoint = self._decode(row["checkpoint_payload"])
-        if miro_checkpoint_resource_id_v1(checkpoint) != message.resource_id:
-            raise MiroCheckpointConflict("Miro capture checkpoint identity is invalid")
-        return checkpoint
+            rows = cursor.fetchall()
+        matches = []
+        for row in rows:
+            if row["authority_digest"] != self._digest:
+                raise MiroCheckpointConflict("Miro capture checkpoint authority differs")
+            checkpoint = self._decode(row["checkpoint_payload"])
+            if miro_checkpoint_resource_id_v1(checkpoint) != message.resource_id:
+                if row["context_kind"] == "capture":
+                    raise MiroCheckpointConflict("Miro capture checkpoint identity is invalid")
+                continue
+            if row["context_kind"] == "runtime" and row["runtime_run_id"] != checkpoint.run_id:
+                raise MiroCheckpointConflict("Miro runtime checkpoint identity is invalid")
+            matches.append(checkpoint)
+        if len(matches) != 1:
+            raise MiroCheckpointConflict("Miro capture checkpoint is unavailable or ambiguous")
+        return matches[0]
 
     def _validate(self, checkpoint: MiroCheckpointV1) -> None:
         if checkpoint.authority_digest != self._digest:
@@ -296,9 +344,7 @@ class PostgresMiroCheckpointStore:
 
     def _decode(self, value: object) -> MiroCheckpointV1:
         try:
-            checkpoint = MiroCheckpointV1.model_validate_json(
-                _canonical(value), strict=True
-            )
+            checkpoint = MiroCheckpointV1.model_validate_json(_canonical(value), strict=True)
         except ValueError as error:
             raise MiroCheckpointConflict("Miro checkpoint payload is malformed") from error
         self._validate(checkpoint)

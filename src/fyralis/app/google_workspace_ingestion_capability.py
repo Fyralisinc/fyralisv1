@@ -16,10 +16,12 @@ from fyralis.connectors.google_calendar.replay import (
 )
 from fyralis.connectors.google_drive import (
     GoogleDriveDocumentAdaptationV1,
+    GoogleDriveMixedContentAdaptationV1,
     GoogleDriveProviderFreeConfigV1,
 )
 from fyralis.connectors.google_drive.transport import replay_google_drive_adaptation_v1
 from fyralis.connectors.runtime import RawCaptureMessage, RawCaptureMessageV2, RawDeliveryV1
+from fyralis.evidence import EntitlementCapability
 from fyralis.foundation import Contract
 from fyralis.ingestion import ProducerVersionsV1
 
@@ -46,7 +48,7 @@ def gmail_raw_normalizer_registration_v1(
             message,
             raw_page,
             configuration=configuration,
-            revision_order=delivery.offset,
+            revision_order=None,
         )
 
     return RawNormalizerRegistrationV1(
@@ -82,7 +84,7 @@ def google_calendar_raw_normalizer_registration_v1(
             message,
             raw_page,
             configuration=configuration,
-            revision_order=delivery.offset,
+            revision_order=None,
         )
 
     return RawNormalizerRegistrationV1(
@@ -103,6 +105,10 @@ def google_drive_raw_normalizer_registration_v1(
     load_configuration: Callable[[], GoogleDriveProviderFreeConfigV1 | None],
     producer_versions: ProducerVersionsV1,
     legacy_normalized_at: Callable[[], datetime],
+    validate_current_selection: Callable[
+        [GoogleDriveDocumentAdaptationV1 | GoogleDriveMixedContentAdaptationV1], None
+    ]
+    | None = None,
 ) -> RawNormalizerRegistrationV1:
     def replay(
         message: RawCaptureMessage, raw_page: bytes, delivery: RawDeliveryV1
@@ -124,7 +130,14 @@ def google_drive_raw_normalizer_registration_v1(
             raise ValueError("Google Drive normalization custody authority mismatch")
         if message.resource_kind != "google_drive_document_adaptation":
             return ()
-        return (replay_google_drive_adaptation_v1(message, raw_page, authority=authority)[0],)
+        adaptation = replay_google_drive_adaptation_v1(message, raw_page, authority=authority)[0]
+        if validate_current_selection is not None:
+            validate_current_selection(adaptation)
+            if adaptation.occurrence.entitlement.capability is EntitlementCapability.UNAVAILABLE:
+                # The source's durable current-selection owner already fences old content.
+                # A verified negative is control metadata, never a readable document.
+                return ()
+        return (adaptation,)
 
     return RawNormalizerRegistrationV1(
         source="google_drive",

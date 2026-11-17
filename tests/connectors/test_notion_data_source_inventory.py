@@ -18,6 +18,7 @@ from fyralis.connectors.notion import (
     build_notion_data_source_row_capture_inventory_v1,
     prepare_notion_data_source_property_capture_v1,
 )
+from fyralis.connectors.notion.inventory import NotionCaptureWindowChanged
 from fyralis.connectors.runtime import RawCaptureMessageV2, RawCaptureMessageV3, RawDeliveryV1
 from fyralis.foundation import AccessLabel
 
@@ -592,7 +593,7 @@ def test_prepared_property_capture_materializes_only_stable_complete_values(
     assert prepared.property_value(property_id, property_type) == (expected,)
 
 
-def test_prepared_property_capture_rejects_unqualified_relation_semantics() -> None:
+def test_prepared_property_capture_returns_complete_relation_references() -> None:
     row = _row()
     row["properties"] = {"Dependency": {"id": "relation", "type": "relation", "relation": []}}
     query = (
@@ -652,17 +653,12 @@ def test_prepared_property_capture_rejects_unqualified_relation_semantics() -> N
         row_page_id="row-one",
     )
 
-    with pytest.raises(
-        ValueError, match="unsupported Notion paginated property semantics: relation"
-    ):
-        prepare_notion_data_source_property_capture_v1(
-            inventory,
-            data_source,
-            query,
-            property_pages,
-            closing,
-            authority=AUTHORITY,
-        )
+    prepared = prepare_notion_data_source_property_capture_v1(
+        inventory, data_source, query, property_pages, closing, authority=AUTHORITY
+    )
+    assert prepared.property_value("relation", "relation") == (
+        {"reference_namespace": "notion.page.id", "reference_value": "related-page"},
+    )
 
 
 def test_prepared_property_capture_rejects_bytes_outside_its_receipt() -> None:
@@ -705,3 +701,72 @@ def test_prepared_property_capture_rejects_bytes_outside_its_receipt() -> None:
             closing,
             authority=AUTHORITY,
         )
+
+
+@pytest.mark.parametrize("kind", ("row", "property"))
+def test_opening_closing_provider_revision_race_is_typed(kind):
+    query, blocks, closing = _capture()
+    inventory = build_notion_data_source_capture_inventory_v1(
+        query, authority=AUTHORITY, data_source_id="data-source-atlas"
+    )
+    raw = closing.raw_response.replace(b"2026-09-02T00:00:00.000Z", b"2026-09-03T00:00:00.000Z")
+    changed = closing.model_copy(
+        update={
+            "raw_response": raw,
+            "raw_digest": hashlib.sha256(raw).hexdigest(),
+        }
+    )
+
+    def build(value):
+        if kind == "row":
+            return build_notion_data_source_row_capture_inventory_v1(
+                inventory, query, blocks, value, authority=AUTHORITY, row_page_id="row-one"
+            )
+        return build_notion_data_source_property_capture_inventory_v1(
+            inventory, query, (), value, authority=AUTHORITY, row_page_id="row-one"
+        )
+
+    with pytest.raises(NotionCaptureWindowChanged):
+        build(changed)
+    conflicting_raw = closing.raw_response.replace(b"Ship Atlas", b"Conflicting title")
+    conflict = closing.model_copy(
+        update={
+            "raw_response": conflicting_raw,
+            "raw_digest": hashlib.sha256(conflicting_raw).hexdigest(),
+        }
+    )
+    with pytest.raises(ValueError, match="same-revision row conflict") as rejected:
+        build(conflict)
+    assert type(rejected.value) is ValueError
+
+
+@pytest.mark.parametrize("kind", ("row", "property"))
+def test_row_metadata_request_diagnostic_changes_keep_raw_custody(kind):
+    query, blocks, closing = _capture()
+    inventory = build_notion_data_source_capture_inventory_v1(
+        query, authority=AUTHORITY, data_source_id="data-source-atlas"
+    )
+    payload = json.loads(closing.raw_response)
+    payload["request_id"] = "request-for-closing-metadata"
+    raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+    changed = closing.model_copy(
+        update={"raw_response": raw, "raw_digest": hashlib.sha256(raw).hexdigest()}
+    )
+    if kind == "row":
+        built = build_notion_data_source_row_capture_inventory_v1(
+            inventory, query, blocks, changed, authority=AUTHORITY, row_page_id="row-one"
+        )
+    else:
+        properties = (
+            _bound(
+                "data_source/data-source-atlas/page/row-one/item/title/title",
+                "notion_data_source_property_items",
+                _property_list(text="Ship Atlas"),
+                order=3,
+            ),
+        )
+        built = build_notion_data_source_property_capture_inventory_v1(
+            inventory, query, properties, changed, authority=AUTHORITY, row_page_id="row-one"
+        )
+    assert built.closing_metadata_digest == changed.raw_digest
+    assert changed.raw_digest != closing.raw_digest

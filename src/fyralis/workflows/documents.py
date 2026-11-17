@@ -2,7 +2,7 @@ import uuid
 from datetime import timedelta
 
 from fyralis.evidence import DocumentOutbox, DocumentRouteEvent
-from fyralis.foundation import Clock, SystemClock, TenantId
+from fyralis.foundation import Clock, SourceInstanceId, SystemClock, TenantId
 
 
 class DocumentRouteCoordinator:
@@ -27,18 +27,20 @@ class DocumentRouteCoordinator:
         worker_id: str,
         *,
         limit: int = 10,
+        source_instance_id: SourceInstanceId | None = None,
     ) -> tuple[DocumentRouteEvent, ...]:
         if not worker_id.strip():
             raise ValueError("document route worker ID cannot be blank")
         if not 1 <= limit <= 100:
             raise ValueError("document route work limit must be between 1 and 100")
         claim_owner = f"{worker_id}:{uuid.uuid4().hex}"
-        events = self._outbox.claim_document_outbox(
-            tenant_id,
-            claim_owner,
-            limit,
-            self._clock.now() + self._lease_duration,
-        )
+        arguments = (tenant_id, claim_owner, limit, self._clock.now() + self._lease_duration)
+        if source_instance_id is None:
+            events = self._outbox.claim_document_outbox(*arguments)
+        else:
+            events = self._outbox.claim_document_outbox(
+                *arguments, source_instance_id=source_instance_id
+            )
         for event in events:
             self._outbox.acknowledge_document_outbox(
                 tenant_id,

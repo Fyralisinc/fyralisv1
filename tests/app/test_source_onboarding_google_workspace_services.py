@@ -292,13 +292,13 @@ def test_drive_binds_impersonation_roots_access_ceiling_and_independent_activati
     }
     responses: list[tuple] = []
     for index in range(4):
-        responses.extend(
-            (_directory(), _groups(), _about(), *_permission_ids(), *_drive_roots())
-        )
+        responses.extend((_directory(), _groups(), _about(), *_permission_ids(), *_drive_roots()))
         if index == 1:
             responses.append(_response(root))
         if index == 2:
-            responses.append(_response({"files": [{"id": "doc_1"}]}))
+            from tests.app.google_drive_canary_fixtures import probe_responses
+
+            responses.extend(probe_responses())
     with mock_source(responses) as (base_url, requests):
         lifecycle = SourceConnectionLifecycleV1(
             connector_installation_id="drive-atlas",
@@ -361,9 +361,10 @@ def test_drive_changed_impersonation_or_root_template_fails_closed(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _tokens(monkeypatch)
-    with mock_source(
-        [_directory(), _groups(), _about(), *_permission_ids(), *_drive_roots()]
-    ) as (base_url, _requests):
+    with mock_source([_directory(), _groups(), _about(), *_permission_ids(), *_drive_roots()]) as (
+        base_url,
+        _requests,
+    ):
         lifecycle = SourceConnectionLifecycleV1(
             connector_installation_id="drive-atlas",
             installation_generation=1,
@@ -434,6 +435,9 @@ def test_drive_rejects_absent_group_and_duplicate_permission_identity(
 
 
 class _EmptyStore:
+    def latest_generation(self, *, connector_installation_id: str, minimum_generation: int):
+        return minimum_generation
+
     def load(self, *, connector_installation_id: str, installation_generation: int):
         return None
 

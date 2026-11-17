@@ -111,12 +111,9 @@ def test_page_capability_reloads_authority_and_authorization_before_projection()
     receipt = cast(Any, SimpleNamespace(kind="page-receipt"))
 
     class Store:
-        def load_pages(self, assertion: AuthorityAssertionV1) -> NotionInstallationAuthorityV1:
+        def load(self, assertion: AuthorityAssertionV1) -> NotionInstallationAuthorityV1:
             events.append(("load-authority", assertion))
             return authority
-
-        def load_data_sources(self, assertion: AuthorityAssertionV1) -> NotionDataSourceAuthorityV1:
-            raise AssertionError(f"wrong authority family: {assertion}")
 
     class Pages:
         def project_latest(self, **values: object) -> object:
@@ -168,10 +165,7 @@ def test_data_source_capability_inherits_one_resource_entitlement_for_rows() -> 
     calls: list[dict[str, object]] = []
 
     class Store:
-        def load_pages(self, assertion: AuthorityAssertionV1) -> NotionInstallationAuthorityV1:
-            raise AssertionError(f"wrong authority family: {assertion}")
-
-        def load_data_sources(self, assertion: AuthorityAssertionV1) -> NotionDataSourceAuthorityV1:
+        def load(self, assertion: AuthorityAssertionV1) -> NotionDataSourceAuthorityV1:
             return authority
 
     class DataSources:
@@ -233,13 +227,8 @@ def test_capability_rejects_untrusted_identity_before_authority_or_access_lookup
 
 def test_capability_rejects_inactive_authority_before_access_lookup() -> None:
     class Store:
-        def load_pages(self, _assertion: AuthorityAssertionV1) -> NotionInstallationAuthorityV1:
+        def load(self, _assertion: AuthorityAssertionV1) -> NotionInstallationAuthorityV1:
             return _page_authority(enabled=False)
-
-        def load_data_sources(
-            self, _assertion: AuthorityAssertionV1
-        ) -> NotionDataSourceAuthorityV1:
-            raise AssertionError("wrong authority family")
 
     def forbidden(*_args: object) -> Any:
         raise AssertionError("inactive authority reached authorization or projection")
@@ -263,13 +252,8 @@ def test_capability_rejects_inactive_authority_before_access_lookup() -> None:
 
 def test_capability_rejects_mismatched_loaded_authority_before_access_lookup() -> None:
     class Store:
-        def load_pages(self, _assertion: AuthorityAssertionV1) -> NotionInstallationAuthorityV1:
+        def load(self, _assertion: AuthorityAssertionV1) -> NotionInstallationAuthorityV1:
             return _page_authority().model_copy(update={"source_instance_id": "notion:other"})
-
-        def load_data_sources(
-            self, _assertion: AuthorityAssertionV1
-        ) -> NotionDataSourceAuthorityV1:
-            raise AssertionError("wrong authority family")
 
     def forbidden(*_args: object) -> Any:
         raise AssertionError("mismatched authority reached authorization or projection")
@@ -296,14 +280,9 @@ def test_capability_requires_source_registration_after_authorization_before_proj
     events: list[str] = []
 
     class Store:
-        def load_pages(self, _assertion: AuthorityAssertionV1) -> NotionInstallationAuthorityV1:
+        def load(self, _assertion: AuthorityAssertionV1) -> NotionInstallationAuthorityV1:
             events.append("authority")
             return authority
-
-        def load_data_sources(
-            self, _assertion: AuthorityAssertionV1
-        ) -> NotionDataSourceAuthorityV1:
-            raise AssertionError("wrong authority family")
 
     class Pages:
         def project_latest(self, **_values: object) -> object:

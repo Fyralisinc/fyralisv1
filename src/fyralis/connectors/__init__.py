@@ -516,6 +516,9 @@ from fyralis.connectors.miro import (
 from fyralis.connectors.miro import (
     run_canary as run_miro_canary,
 )
+from fyralis.connectors.miro import (
+    run_canary_v2 as run_miro_canary_v2,
+)
 from fyralis.connectors.normalization import SyntheticRawEvent, normalize_synthetic
 from fyralis.connectors.notion import (
     NotionAcquisitionError,
@@ -1338,6 +1341,7 @@ __all__ = [
     "restrictive_notion_data_source_authority_delta_v1",
     "retrieve_grafana_context_v1",
     "run_miro_canary",
+    "run_miro_canary_v2",
     "select_telegram_dialogs_v1",
     "slack_acquisition_installation_v1",
     "slack_incremental_public_resources_v1",

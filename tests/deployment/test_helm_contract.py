@@ -77,6 +77,7 @@ def test_chart_defaults_are_strict_digest_pinned_and_fully_off() -> None:
         "evidenceCoordinator",
         "notionAggregate",
         "documentProjection",
+        "documentRoutes",
         "identityRepairRedrive",
         "codeIndex",
         "assimilation",
@@ -110,6 +111,11 @@ def test_chart_defaults_are_strict_digest_pinned_and_fully_off() -> None:
     assert notion["replicas"] == 0
     assert notion["databaseConnectionsPerPod"] == 1
     assert notion["runtime"] == {
+        "sourceOnboardingConfigMapName": "",
+        "sourceOnboardingConfigMapKey": "source-onboarding.json",
+        "databaseNetwork": {"namespace": "", "podLabel": ""},
+        "rawTransportNetwork": {"namespace": "", "podLabel": ""},
+        "rawCustodyNetwork": {"namespace": "", "podLabel": ""},
         "rawKafkaBootstrapServers": "",
         "rawKafkaSecurityProtocol": "SSL",
         "rawKafkaSaslMechanism": "PLAIN",
@@ -503,6 +509,7 @@ def test_pinned_helm_render_proves_role_and_secret_isolation() -> None:
     assert set(deployments) == {role.value for role in RuntimeRole} | {
         "notion-aggregate",
         "document-projection",
+        "document-routes",
     }
     assert all(doc["spec"]["replicas"] == 1 for doc in deployments.values())
     assert "think" not in deployments
@@ -537,6 +544,15 @@ def test_pinned_helm_render_proves_role_and_secret_isolation() -> None:
                 "AWS_ACCESS_KEY_ID",
                 "AWS_SECRET_ACCESS_KEY",
             }.issubset(by_name)
+            assert "FYRALIS_SOURCE_CREDENTIAL" not in by_name
+            assert "FYRALIS_MODEL_CREDENTIAL" not in by_name
+        elif role == "document-routes":
+            assert secret_classes == {"database"}
+            by_name = {item["name"]: item for item in container["env"]}
+            assert by_name["FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD"]["value"] == "document-routes"
+            assert by_name["FYRALIS_DATABASE_URL"]["valueFrom"]["secretKeyRef"]["name"].endswith(
+                "document-projection-database"
+            )
             assert "FYRALIS_SOURCE_CREDENTIAL" not in by_name
             assert "FYRALIS_MODEL_CREDENTIAL" not in by_name
         elif role == "document-projection":
@@ -615,7 +631,7 @@ def test_default_render_has_no_pods_secrets_jobs_or_autoscalers(tmp_path: Path) 
 
     assert validate_rendered_documents(documents) == []
     deployments = [document for document in documents if document["kind"] == "Deployment"]
-    assert len(deployments) == len(RuntimeRole) + 2
+    assert len(deployments) == len(RuntimeRole) + 3
     assert all(document["spec"]["replicas"] == 0 for document in deployments)
     assert not any(
         document["kind"] in {"Job", "HorizontalPodAutoscaler", "PodDisruptionBudget"}
@@ -644,12 +660,13 @@ def test_intake_and_think_switches_leave_drain_and_storage_placements_independen
         for document in documents
         if document["kind"] == "Deployment"
     }
-    stopped = {"webhook-api", "poll-backfill", "assimilation", "reconciliation"}
+    stopped = {"webhook-api", "poll-backfill", "code-index", "assimilation", "reconciliation"}
     draining = {
         "raw-normalizer",
         "evidence-coordinator",
         "notion-aggregate",
         "document-projection",
+        "document-routes",
         "identity-repair-redrive",
     }
     assert {role for role, item in deployments.items() if item["spec"]["replicas"] == 0} == stopped

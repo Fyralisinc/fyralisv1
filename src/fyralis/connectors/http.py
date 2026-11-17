@@ -17,6 +17,21 @@ class SourceHttpError(Exception):
     """Safe source failure; messages never contain credentials or response bodies."""
 
 
+class SourceHttpUnavailable(SourceHttpError):
+    """Existing bounded retries exhausted a provider/transport outage."""
+
+    def __init__(self, message: str, *, retry_after_seconds: float = 0) -> None:
+        super().__init__(message)
+        self.retry_after_seconds = retry_after_seconds
+
+
+def validated_retry_after_seconds(value: str | None, *, maximum: int) -> float:
+    """Parse the existing bounded integer Retry-After contract without trusting body text."""
+    if value is None or not value.isascii() or not value.isdigit() or int(value) > maximum:
+        raise SourceHttpError("source Retry-After is invalid or exceeds bound")
+    return float(int(value))
+
+
 class SourceAuthenticationError(SourceHttpError):
     pass
 
@@ -327,27 +342,27 @@ class SourceHttpClient:
                         "source resource or cursor is gone (HTTP 410)"
                     ) from error
                 if error.code == 429:
-                    retry_after = error.headers.get("Retry-After")
-                    if (
-                        retry_after is None
-                        or not retry_after.isascii()
-                        or not retry_after.isdigit()
-                        or int(retry_after) > self._limits.max_retry_after_seconds
-                    ):
-                        raise SourceHttpError(
-                            "source Retry-After is invalid or exceeds bound"
-                        ) from error
-                    delay = float(int(retry_after))
+                    delay = validated_retry_after_seconds(
+                        error.headers.get("Retry-After"),
+                        maximum=self._limits.max_retry_after_seconds,
+                    )
                 elif 500 <= error.code <= 599:
                     delay = float(min(2 ** (attempt - 1), self._limits.max_retry_after_seconds))
                 else:
                     raise SourceHttpError(f"source request failed (HTTP {error.code})") from error
             except (TimeoutError, URLError) as error:
                 if attempt == self._limits.max_attempts:
-                    raise SourceHttpError("source transport retry limit exhausted") from error
+                    raise SourceHttpUnavailable(
+                        "source transport retry limit exhausted",
+                        retry_after_seconds=float(
+                            min(2 ** (attempt - 1), self._limits.max_retry_after_seconds)
+                        ),
+                    ) from error
                 delay = float(min(2 ** (attempt - 1), self._limits.max_retry_after_seconds))
             if attempt == self._limits.max_attempts:
-                raise SourceHttpError("source HTTP retry limit exhausted")
+                raise SourceHttpUnavailable(
+                    "source HTTP retry limit exhausted", retry_after_seconds=delay
+                )
             self._sleep(delay)
             attempt += 1
 
@@ -410,17 +425,10 @@ class SourceUnauthenticatedDownloadClient:
                 if error.code in {401, 403, 404}:
                     raise SourceAccessOrExistenceUnknown(error.code) from error
                 if error.code == 429:
-                    retry_after = error.headers.get("Retry-After")
-                    if (
-                        retry_after is None
-                        or not retry_after.isascii()
-                        or not retry_after.isdigit()
-                        or int(retry_after) > self._limits.max_retry_after_seconds
-                    ):
-                        raise SourceHttpError(
-                            "source Retry-After is invalid or exceeds bound"
-                        ) from error
-                    delay = float(int(retry_after))
+                    delay = validated_retry_after_seconds(
+                        error.headers.get("Retry-After"),
+                        maximum=self._limits.max_retry_after_seconds,
+                    )
                 elif 500 <= error.code <= 599:
                     delay = float(
                         min(2 ** (attempt - 1), self._limits.max_retry_after_seconds)
@@ -431,13 +439,18 @@ class SourceUnauthenticatedDownloadClient:
                     ) from error
             except (TimeoutError, URLError) as error:
                 if attempt == self._limits.max_attempts:
-                    raise SourceHttpError(
-                        "source transport retry limit exhausted"
+                    raise SourceHttpUnavailable(
+                        "source transport retry limit exhausted",
+                        retry_after_seconds=float(
+                            min(2 ** (attempt - 1), self._limits.max_retry_after_seconds)
+                        ),
                     ) from error
                 delay = float(
                     min(2 ** (attempt - 1), self._limits.max_retry_after_seconds)
                 )
             if attempt == self._limits.max_attempts:
-                raise SourceHttpError("source HTTP retry limit exhausted")
+                raise SourceHttpUnavailable(
+                    "source HTTP retry limit exhausted", retry_after_seconds=delay
+                )
             self._sleep(delay)
             attempt += 1

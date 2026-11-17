@@ -10,6 +10,7 @@ from fyralis.connectors.http import (
     SourceAccessOrExistenceUnknown,
     SourceHttpClient,
     SourceHttpError,
+    SourceHttpUnavailable,
     SourceJsonResponseV1,
     SourceMalformedResponse,
     SourceRuntimeCredentialV1,
@@ -27,6 +28,14 @@ from fyralis.connectors.runtime import (
 
 class NotionAcquisitionError(Exception):
     """Safe Notion acquisition failure without credential or response content."""
+
+
+class NotionAcquisitionUnavailable(NotionAcquisitionError):
+    """A bounded Notion transport outage; current authority still controls retries."""
+
+    def __init__(self, message: str, *, retry_after_seconds: float = 0) -> None:
+        super().__init__(message)
+        self.retry_after_seconds = retry_after_seconds
 
 
 class _BoundedCounter:
@@ -101,6 +110,31 @@ def _pagination(payload: dict[str, object]) -> tuple[str | None, bool]:
     return cursor, not has_more
 
 
+def verify_notion_bot_identity_v1(
+    payload: dict[str, object],
+    *,
+    expected_workspace_id: str | None,
+    authorized_bot_id: str | None,
+) -> str:
+    """Bind a provider bot to OAuth realm metadata, never to a mutable workspace name."""
+    bot = _object(payload.get("bot"), "bot identity")
+    actual_workspace = bot.get("workspace_id")
+    if authorized_bot_id is not None:
+        if (
+            payload.get("object") != "user"
+            or payload.get("type") != "bot"
+            or payload.get("id") != authorized_bot_id
+            or expected_workspace_id is None
+            or (actual_workspace is not None and actual_workspace != expected_workspace_id)
+        ):
+            raise NotionAcquisitionError("Notion bot identity does not match its OAuth authority")
+        return expected_workspace_id
+    workspace = _string(actual_workspace, "workspace ID")
+    if expected_workspace_id is not None and workspace != expected_workspace_id:
+        raise NotionAcquisitionError("Notion workspace identity does not match authority")
+    return workspace
+
+
 class NotionClientV1:
     def __init__(
         self,
@@ -128,6 +162,11 @@ class NotionClientV1:
             raise NotionAcquisitionError(
                 f"Notion access or existence unknown (HTTP {error.status_code})"
             ) from error
+        except SourceHttpUnavailable as error:
+            raise NotionAcquisitionUnavailable(
+                "Notion provider is temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise NotionAcquisitionError(str(error)) from error
 
@@ -145,9 +184,11 @@ class NotionClientV1:
             raise NotionAcquisitionError("Notion onboarding probe item bound is invalid")
 
         identity = self._get("/v1/users/me").payload
-        bot = _object(identity.get("bot"), "bot identity")
-        workspace = bot.get("workspace_id", bot.get("workspace_name"))
-        workspace_identity = _string(workspace, "workspace identity")
+        workspace_identity = verify_notion_bot_identity_v1(
+            identity,
+            expected_workspace_id=self._configuration.expected_workspace_identity,
+            authorized_bot_id=self._configuration.authorized_bot_id,
+        )
         if workspace_identity != self._configuration.expected_workspace_identity:
             raise NotionAcquisitionError("Notion workspace identity does not match configuration")
 
@@ -221,9 +262,11 @@ class NotionClientV1:
             raise NotionAcquisitionError("Notion capture authority does not match") from error
         identity_response = self._get("/v1/users/me")
         identity = identity_response.payload
-        bot = _object(identity.get("bot"), "bot identity")
-        workspace = bot.get("workspace_id", bot.get("workspace_name"))
-        workspace_identity = _string(workspace, "workspace identity")
+        workspace_identity = verify_notion_bot_identity_v1(
+            identity,
+            expected_workspace_id=self._configuration.expected_workspace_identity,
+            authorized_bot_id=self._configuration.authorized_bot_id,
+        )
         if workspace_identity != self._configuration.expected_workspace_identity:
             raise NotionAcquisitionError("Notion workspace identity does not match configuration")
         custody.commit_page(
@@ -319,6 +362,8 @@ class NotionClientV1:
 
 def notion_configuration_digest_v1(configuration: NotionInstallationConfigV1) -> str:
     value = configuration.model_dump(mode="json", exclude={"enabled"})
+    if configuration.authorized_bot_id is None:
+        value.pop("authorized_bot_id")
     if configuration.limits.acquisition_workers == 1:
         value["limits"].pop("acquisition_workers")
     if configuration.http_limits.minimum_request_interval_milliseconds == 0:

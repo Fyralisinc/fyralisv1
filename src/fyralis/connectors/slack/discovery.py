@@ -4,11 +4,19 @@ from typing import Literal, cast
 from fyralis.connectors.http import (
     SourceHttpClient,
     SourceHttpError,
+    SourceHttpUnavailable,
     SourceMalformedResponse,
     SourceRuntimeCredentialV1,
 )
 
-from .client import SlackAcquisitionError, _list, _object, _string, _validate_slack
+from .client import (
+    SlackAcquisitionError,
+    SlackAcquisitionUnavailable,
+    _list,
+    _object,
+    _string,
+    _validate_slack,
+)
 from .http import get_with_slack_auth_refresh_v1
 from .types import (
     SlackDiscoveredConversationV1,
@@ -120,6 +128,11 @@ class SlackDiscoveryClientV1:
                 seen.add(cursor)
             else:
                 raise SlackAcquisitionError("Slack inventory page bound exceeded")
+        except SourceHttpUnavailable as error:
+            raise SlackAcquisitionUnavailable(
+                "Slack provider is temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise SlackAcquisitionError(str(error)) from error
         return SlackDiscoveryResultV1(

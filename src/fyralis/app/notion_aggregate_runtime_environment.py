@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
+from pathlib import Path
 
 from fyralis.app.commands import RuntimeRole
 from fyralis.app.ingestion_runtime import (
@@ -8,6 +9,7 @@ from fyralis.app.ingestion_runtime import (
     compose_concrete_notion_aggregate_role_process,
 )
 from fyralis.app.settings import load_role_settings
+from fyralis.app.source_onboarding_runtime import load_source_onboarding_runtime_config_v1
 from fyralis.app.worker import RoleProcess
 from fyralis.connectors import KafkaRuntimeConfig, S3RawObjectStoreConfig
 from fyralis.foundation import Clock
@@ -49,6 +51,20 @@ def _integer(environment: Mapping[str, str], name: str, *, default: int) -> int:
     return int(value)
 
 
+def _tenant_id(environment: Mapping[str, str]) -> str:
+    if "FYRALIS_SOURCE_ONBOARDING_CONFIG" not in environment:
+        return _required(environment, "FYRALIS_TENANT_ID")
+    configured = load_source_onboarding_runtime_config_v1(
+        Path(_required(environment, "FYRALIS_SOURCE_ONBOARDING_CONFIG"))
+    ).tenant_id
+    if (
+        "FYRALIS_TENANT_ID" in environment
+        and _required(environment, "FYRALIS_TENANT_ID") != configured
+    ):
+        raise ValueError("aggregate tenant differs from server onboarding configuration")
+    return configured
+
+
 def load_notion_aggregate_runtime_configuration(
     environment: Mapping[str, str],
 ) -> NotionAggregateRuntimeConfigV1:
@@ -86,6 +102,7 @@ def load_notion_aggregate_runtime_configuration(
         }
     )
     return NotionAggregateRuntimeConfigV1(
+        tenant_id=_tenant_id(environment),
         raw_consumer_kafka=kafka,
         raw_objects=objects,
         consumer_group_id=_required(environment, "FYRALIS_NOTION_AGGREGATE_CONSUMER_GROUP_ID"),

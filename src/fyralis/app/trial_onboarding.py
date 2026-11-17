@@ -6,8 +6,13 @@ from typing import Annotated, TypeVar
 
 from pydantic import Field, ValidationError, field_validator
 
+from fyralis.app.notion_configuration import (
+    notion_configuration_scope_ids_v1,
+    read_notion_configuration_v1,
+)
 from fyralis.app.source_onboarding import (
     TrialOnboardingError,
+    build_managed_notion_configuration_v2,
     build_notion_trial_configuration,
     build_slack_trial_configuration,
     write_private_contract,
@@ -26,7 +31,6 @@ from fyralis.connectors import (
     NotionDiscoveryClientV1,
     NotionDiscoveryConfigV1,
     NotionDiscoveryResultV1,
-    NotionInstallationConfigV1,
     SlackAcquisitionError,
     SlackDiscoveryClientV1,
     SlackDiscoveryConfigV1,
@@ -35,6 +39,7 @@ from fyralis.connectors import (
     SourceHttpLimitsV1,
     SourceRuntimeCredentialV1,
 )
+from fyralis.connectors.notion.managed_types import ManagedNotionInstallationConfigV2
 from fyralis.foundation import Contract, TenantId
 
 _MAX_CONFIGURATION_BYTES = 1_048_576
@@ -154,9 +159,9 @@ class TrialOnboardingService:
     ) -> TrialOnboardingSaveResultV1:
         """Rebuild process-local discovery from existing token/config authority.
 
-        OAuth state and discovery inventories deliberately remain process-local. A restart resolves
-        the already stored provider token, rediscovers the workspace and, when scope was selected,
-        exact-checks the existing disabled configuration without rewriting it.
+        Legacy source contracts rebuild their discovery cache. Managed Notion scope restores from
+        the exact protected configuration and native identity instead: indexed Search is a picker,
+        not an authority inventory. Neither path rewrites the approved configuration.
         """
 
         try:
@@ -169,9 +174,7 @@ class TrialOnboardingService:
                 slack_path = None
                 if selected_scope_ids:
                     slack_path = self._configuration.output_directory / "slack-installation.json"
-                    actual_slack = self._read_configuration(
-                        slack_path, SlackInstallationConfigV1
-                    )
+                    actual_slack = self._read_configuration(slack_path, SlackInstallationConfigV1)
                     restricted_compartments = {
                         item.channel_id: item.access.required_compartments
                         for item in actual_slack.selected_conversations
@@ -197,7 +200,41 @@ class TrialOnboardingService:
                     self._slack = slack_inventory
                 return TrialOnboardingSaveResultV1(slack_configuration_path=slack_path)
             if provider == "notion":
-                notion_inventory = self._discover_notion()
+                notion_path = (
+                    self._configuration.output_directory / "notion-installation.json"
+                    if selected_scope_ids
+                    else None
+                )
+                actual_notion = (
+                    None if notion_path is None else read_notion_configuration_v1(notion_path)
+                )
+                if isinstance(actual_notion, ManagedNotionInstallationConfigV2):
+                    if (
+                        actual_notion.enabled
+                        or actual_notion.tenant_id != self._configuration.tenant_id
+                        or actual_notion.expected_workspace_identity != expected_workspace_identity
+                        or actual_notion.source_instance_id
+                        != f"trial-notion-{expected_workspace_identity}"
+                        or actual_notion.connector_installation_id
+                        != f"trial-notion-{expected_workspace_identity}"
+                        or actual_notion.installation_generation
+                        != self._configuration.installation_generation
+                        or actual_notion.base_url != self._configuration.oauth.notion_api_origin
+                        or actual_notion.credential_reference.variable_name != NOTION_TOKEN_VARIABLE
+                        or frozenset(notion_configuration_scope_ids_v1(actual_notion))
+                        != selected_scope_ids
+                    ):
+                        raise TrialOnboardingError(
+                            "Notion saved managed scope does not match native authority"
+                        )
+                    return TrialOnboardingSaveResultV1(notion_configuration_path=notion_path)
+                if not selected_scope_ids and self._configuration.notion_version == "2025-09-03":
+                    # The retained grant can refresh its indexed picker explicitly. Search is
+                    # not authority inventory and must not block a Sources process restart.
+                    return TrialOnboardingSaveResultV1()
+                notion_inventory = self._discover_notion(
+                    notion_version=None if actual_notion is None else actual_notion.notion_version
+                )
                 if notion_inventory.workspace_identity != expected_workspace_identity:
                     raise TrialOnboardingError(
                         "Notion restart discovery returned a different workspace"
@@ -205,9 +242,14 @@ class TrialOnboardingService:
                 notion_path = None
                 if selected_scope_ids:
                     notion_path = self._configuration.output_directory / "notion-installation.json"
-                    actual_notion = self._read_configuration(
-                        notion_path, NotionInstallationConfigV1
-                    )
+                    assert actual_notion is not None
+                    if (
+                        frozenset(notion_configuration_scope_ids_v1(actual_notion))
+                        != selected_scope_ids
+                    ):
+                        raise TrialOnboardingError(
+                            "Notion saved scope does not match native authority"
+                        )
                     expected_notion = build_notion_trial_configuration(
                         notion_inventory,
                         selected_page_ids=selected_scope_ids,
@@ -219,7 +261,7 @@ class TrialOnboardingService:
                         installation_generation=self._configuration.installation_generation,
                         credential_variable_name=NOTION_TOKEN_VARIABLE,
                         base_url=self._configuration.oauth.notion_api_origin,
-                        notion_version=self._configuration.notion_version,
+                        notion_version=actual_notion.notion_version,
                         page_compartments={
                             item.page_id: item.access.required_compartments
                             for item in actual_notion.selected_pages
@@ -300,6 +342,30 @@ class TrialOnboardingService:
             notion_configuration_path=notion_path,
         )
 
+    def save_managed_notion_selection(
+        self,
+        *,
+        resource_ids: frozenset[str],
+        resource_compartments: Mapping[str, frozenset[str]],
+    ) -> TrialOnboardingSaveResultV1:
+        inventory = self.snapshot().notion
+        if inventory is None:
+            raise TrialOnboardingError("Notion must be verified before selecting resources")
+        configuration = build_managed_notion_configuration_v2(
+            inventory,
+            selected_resource_ids=resource_ids,
+            resource_compartments=resource_compartments,
+            tenant_id=self._configuration.tenant_id,
+            source_instance_id=f"trial-notion-{inventory.workspace_identity}",
+            connector_installation_id=f"trial-notion-{inventory.workspace_identity}",
+            installation_generation=self._configuration.installation_generation,
+            credential_variable_name=NOTION_TOKEN_VARIABLE,
+            base_url=self._configuration.oauth.notion_api_origin,
+        )
+        path = self._configuration.output_directory / "notion-installation.json"
+        write_private_contract(path, configuration)
+        return TrialOnboardingSaveResultV1(notion_configuration_path=path)
+
     def _discover_slack(self) -> SlackDiscoveryResultV1:
         return SlackDiscoveryClientV1(
             SlackDiscoveryConfigV1(
@@ -312,11 +378,14 @@ class TrialOnboardingService:
             credential_refresh=self._credential_refresh.get("slack"),
         ).discover()
 
-    def _discover_notion(self) -> NotionDiscoveryResultV1:
+    def _discover_notion(self, *, notion_version: str | None = None) -> NotionDiscoveryResultV1:
+        identity = self._secrets.notion_identity()
         return NotionDiscoveryClientV1(
             NotionDiscoveryConfigV1(
+                expected_workspace_id=None if identity is None else identity[0],
+                authorized_bot_id=None if identity is None else identity[1],
                 base_url=self._configuration.oauth.notion_api_origin,
-                notion_version=self._configuration.notion_version,
+                notion_version=notion_version or self._configuration.notion_version,
                 http_limits=SourceHttpLimitsV1(),
             ),
             SourceRuntimeCredentialV1(secret=self._secrets.resolve(NOTION_TOKEN_VARIABLE)),

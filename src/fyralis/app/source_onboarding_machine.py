@@ -9,6 +9,7 @@ from pydantic import SecretStr
 
 from fyralis.app.source_connection_catalog import SourceSetupMode
 from fyralis.app.source_connection_lifecycle import (
+    SourceConnectionGenerationError,
     SourceConnectionLifecycleV1,
     SourceConnectionStateV1,
     SourceSecretReferenceV1,
@@ -81,6 +82,10 @@ DisconnectMachineSource = Callable[[SourceSecretReferenceV1, str, tuple[str, ...
 RecoverMachineSource = Callable[
     [SourceSecretReferenceV1, Mapping[str, str], str, tuple[str, ...], int | None], None
 ]
+VerifyMachineRecovery = Callable[
+    [SourceSecretReferenceV1, Mapping[str, str], str, tuple[str, ...]],
+    MachineCredentialProviderResultV1,
+]
 StoreAuxiliaryCredential = Callable[[SecretStr], None]
 StoreCleanupCredential = Callable[[SecretStr], None]
 RetireMachineCredentials = Callable[[], None]
@@ -105,6 +110,7 @@ class MachineCredentialSourceOnboardingBridgeV1:
         store_auxiliary_credential: StoreAuxiliaryCredential | None = None,
         store_cleanup_credential: StoreCleanupCredential | None = None,
         retire_credentials: RetireMachineCredentials | None = None,
+        verify_recovery: VerifyMachineRecovery | None = None,
     ) -> None:
         if not source_key.strip():
             raise ValueError("machine-credential source key is required")
@@ -114,12 +120,14 @@ class MachineCredentialSourceOnboardingBridgeV1:
         self._verify = verify
         self._bind_scope = bind_scope
         self._activate = activate
+        self._run_private_canary = run_canary
         self._disconnect = disconnect
         self._recovery_store = recovery_store
         self._recover = recover
         self._store_auxiliary_credential = store_auxiliary_credential
         self._store_cleanup_credential = store_cleanup_credential
         self._retire_credentials = retire_credentials
+        self._verify_recovery = verify_recovery
         self._setup_values: dict[str, str] = {}
         self._result: MachineCredentialProviderResultV1 | None = None
         self._bridge = SourceOnboardingCredentialBridgeV1(
@@ -151,6 +159,44 @@ class MachineCredentialSourceOnboardingBridgeV1:
     @property
     def can_retire_credentials(self) -> bool:
         return self._retire_credentials is not None
+
+    @property
+    def can_recover(self) -> bool:
+        return bool(
+            self._verify_recovery is not None
+            and self._lifecycle.snapshot.state is SourceConnectionStateV1.ACTION_REQUIRED
+            and self._lifecycle.receipts
+            and self._lifecycle.receipts[-1].from_state
+            in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}
+        )
+
+    def reverify_selected_scope(self, *, installation_generation: int) -> None:
+        snapshot = self._lifecycle.snapshot
+        if installation_generation != snapshot.installation_generation or not self.can_recover:
+            raise ValueError("recovery requires the current previously active source scope")
+        if (
+            self._verify_recovery is None
+            or snapshot.secret_reference is None
+            or snapshot.authority_reference is None
+        ):
+            raise ValueError("source recovery verification is unavailable")
+        result = self._verify_recovery(
+            snapshot.secret_reference,
+            self._setup_values,
+            snapshot.authority_reference,
+            snapshot.selected_scope_ids,
+        )
+        if result.authority_reference != snapshot.authority_reference or not set(
+            snapshot.selected_scope_ids
+        ) <= {s.scope_id for s in result.scopes}:
+            raise ValueError("recovery did not preserve the reviewed authority and scope")
+        self._lifecycle.record_reverified_scope(
+            installation_generation=installation_generation,
+            authority_reference=result.authority_reference,
+        )
+        self._result = result
+        self._bridge.restore_discovered_scope(tuple(s.scope_id for s in result.scopes))
+        self._save_recovery()
 
     def submit(
         self,
@@ -187,14 +233,25 @@ class MachineCredentialSourceOnboardingBridgeV1:
         installation_generation: int,
         credential: SecretStr,
         setup_values: Mapping[str, str],
+        auxiliary_credential: SecretStr | None = None,
     ) -> None:
-        """Store an OAuth grant without reading a potentially stale projected mount."""
+        """Save credential custody intent without reading a potentially stale mount."""
 
+        self._credential_entry.validate_submission(installation_generation=installation_generation)
         values = dict(setup_values)
         if not values or any(not key.strip() for key in values):
             raise ValueError("machine-credential setup fields are incomplete")
         self._setup_values = values
         self._result = None
+        if self._source_key in {"fireflies", "grafana", "figma", "ashby", "hibob"}:
+            self._save_pending_recovery()
+            if self._store_auxiliary_credential is None:
+                if auxiliary_credential is not None:
+                    raise ValueError("machine source does not accept an auxiliary credential")
+            elif auxiliary_credential is None:
+                raise ValueError("machine source requires an auxiliary credential")
+            else:
+                self._store_auxiliary_credential(auxiliary_credential)
         self._credential_entry.submit(
             installation_generation=installation_generation,
             credential=credential,
@@ -222,6 +279,39 @@ class MachineCredentialSourceOnboardingBridgeV1:
         count = self._bridge.run_canary(installation_generation=installation_generation)
         self._save_recovery()
         return int(count)
+
+    def repeat_canary(self, *, installation_generation: int) -> int:
+        snapshot = self._lifecycle.snapshot
+        if (
+            self._source_key not in {"fireflies", "grafana", "figma", "ashby", "hibob"}
+            or installation_generation != snapshot.installation_generation
+            or snapshot.state
+            not in {SourceConnectionStateV1.CANARY_PASSED, SourceConnectionStateV1.READY}
+            or snapshot.secret_reference is None
+            or snapshot.authority_reference is None
+        ):
+            raise ValueError("fresh private preview requires the exact preactivation authority")
+        # Revoke the previous READY review durably before provider work or replacing
+        # its sealed proof; a crash after private publication must still require review.
+        if snapshot.canary_item_count is None:
+            raise ValueError("fresh private preview lacks a previous bounded result")
+        self._lifecycle.record_repeated_canary_passed(
+            installation_generation=installation_generation,
+            item_count=snapshot.canary_item_count,
+        )
+        self._save_recovery()
+        count = self._run_private_canary(
+            snapshot.secret_reference,
+            snapshot.authority_reference,
+            snapshot.selected_scope_ids,
+            snapshot.canary_item_limit,
+        )
+        self._lifecycle.record_repeated_canary_passed(
+            installation_generation=installation_generation,
+            item_count=count,
+        )
+        self._save_recovery()
+        return count
 
     def mark_ready(self, *, installation_generation: int) -> None:
         self._lifecycle.record_ready(installation_generation=installation_generation)
@@ -263,15 +353,48 @@ class MachineCredentialSourceOnboardingBridgeV1:
                 snapshot.authority_reference,
                 snapshot.selected_scope_ids,
             )
+        except SourceConnectionGenerationError:
+            raise
         except Exception:
             if snapshot.state is not SourceConnectionStateV1.ACTION_REQUIRED:
-                self._lifecycle.require_action(
-                    installation_generation=installation_generation
-                )
+                self._lifecycle.require_action(installation_generation=installation_generation)
             raise
         self._lifecycle.disconnect(installation_generation=installation_generation)
         if self._retire_credentials is not None:
             self._retire_credentials()
+
+    def prepare_reviewed_successor(self, *, installation_generation: int) -> None:
+        """Clean exact provider resources and fence the old grant without destroying its key."""
+        if self._source_key not in {"fireflies", "grafana", "figma", "ashby", "hibob"}:
+            raise ValueError("Reviewed API-key reconnect is unavailable for this source")
+        snapshot = self._lifecycle.snapshot
+        if snapshot.installation_generation != installation_generation:
+            raise ValueError("Reconnect generation is stale")
+        if snapshot.state is SourceConnectionStateV1.DISCONNECTED:
+            return
+        if snapshot.state not in {
+            SourceConnectionStateV1.ACTIVE,
+            SourceConnectionStateV1.HEALTHY,
+            SourceConnectionStateV1.ACTION_REQUIRED,
+        }:
+            raise ValueError("Reconnect requires an active or fenced reviewed source")
+        if (
+            self._disconnect is None
+            or snapshot.secret_reference is None
+            or snapshot.authority_reference is None
+        ):
+            raise ValueError("Reconnect requires exact reviewed provider cleanup authority")
+        try:
+            self._disconnect(
+                snapshot.secret_reference, snapshot.authority_reference, snapshot.selected_scope_ids
+            )
+        except SourceConnectionGenerationError:
+            raise
+        except Exception:
+            if snapshot.state is not SourceConnectionStateV1.ACTION_REQUIRED:
+                self._lifecycle.require_action(installation_generation=installation_generation)
+            raise
+        self._lifecycle.disconnect(installation_generation=installation_generation)
 
     def replace_cleanup_credential(
         self, *, installation_generation: int, credential: SecretStr
@@ -297,7 +420,12 @@ class MachineCredentialSourceOnboardingBridgeV1:
             or record.installation_generation != snapshot.installation_generation
         ):
             raise ValueError("machine onboarding recovery authority does not match lifecycle")
-        if snapshot.state is SourceConnectionStateV1.AUTHORIZATION_READY:
+        if snapshot.state is SourceConnectionStateV1.AUTHORIZATION_READY or (
+            self._source_key == "miro"
+            and record.authority_reference is None
+            and snapshot.state
+            in {SourceConnectionStateV1.ACTION_REQUIRED, SourceConnectionStateV1.DISCONNECTED}
+        ):
             if (
                 record.authority_reference is not None
                 or record.discovered_scopes

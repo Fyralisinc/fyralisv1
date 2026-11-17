@@ -54,6 +54,7 @@ from fyralis.app.source_onboarding_github_runtime import (
     compose_github_source_onboarding_runtime_v1,
 )
 from fyralis.app.source_onboarding_google_workspace_runtime import (
+    GoogleWorkspaceCurrentLifecyclesV1,
     GoogleWorkspaceSourceOnboardingRuntimeConfigV1,
     compose_google_workspace_source_onboarding_runtime_v1,
 )
@@ -83,9 +84,11 @@ from fyralis.app.source_onboarding_slack_notion_runtime import (
     SlackNotionSourceOnboardingRuntimeConfigV1,
     SlackNotionSourceOnboardingRuntimeV1,
 )
+from fyralis.app.source_onboarding_telegram_managed import (
+    compose_telegram_source_onboarding_runtime_v2,
+)
 from fyralis.app.source_onboarding_telegram_runtime import (
     TelegramSourceOnboardingRuntimeConfigV1,
-    compose_telegram_source_onboarding_runtime_v1,
 )
 from fyralis.connectors import (
     EnvironmentSecretReferenceV1,
@@ -210,6 +213,10 @@ class SourceOnboardingRuntimeConfigV1(Contract):
         governed_machine_sources = {item.source_key for item in self.machine_sources} - {
             "fireflies",
             "grafana",
+            "miro",
+            "figma",
+            "ashby",
+            "hibob",
         }
         if governed_machine_sources and self.machine_raw_custody is None:
             raise ValueError("governed machine sources require raw custody")
@@ -774,7 +781,8 @@ def compose_source_onboarding_runtime_v1(
             bindings["google_workspace"] = SourceOnboardingBinding(
                 lifecycle=google_services["gmail"].lifecycle,
                 adapter=google_services["gmail"].adapter,
-                components={name: binding.lifecycle for name, binding in google_services.items()},
+                components=GoogleWorkspaceCurrentLifecyclesV1(google_services),
+                lifecycle_provider=google_services["gmail"].current_lifecycle,
             )
             mounted_apps["google_workspace"] = google_workspace_runtime.mounted_app
         if config.github is not None:
@@ -807,15 +815,16 @@ def compose_source_onboarding_runtime_v1(
             )
             for provider, binding in oauth_runtime.bindings.items():
                 bindings[provider] = binding
-            for provider, mounted_app in oauth_runtime.mounted_apps.items():
-                mounted_apps[provider] = mounted_app
+            for mounted_provider, mounted_app in oauth_runtime.mounted_apps.items():
+                mounted_apps[mounted_provider] = mounted_app
         if config.telegram is not None:
-            telegram_runtime = compose_telegram_source_onboarding_runtime_v1(
+            telegram_runtime = compose_telegram_source_onboarding_runtime_v2(
                 config.telegram,
                 tenant_id=config.tenant_id,
                 origin=config.origin,
                 store=store,
                 environment=environment,
+                patch_secret=patch_secret,
             )
             bindings["telegram"] = telegram_runtime.binding
             mounted_apps["telegram"] = telegram_runtime.mounted_app
@@ -836,7 +845,10 @@ def compose_source_onboarding_runtime_v1(
             closeables.append(signal_runtime)
         if machine_raw_custody is not None:
             raw_custody = machine_raw_custody
-        elif config.machine_raw_custody is not None:
+        elif config.machine_raw_custody is not None and any(
+            machine.source_key not in {"miro", "fireflies", "grafana", "figma", "ashby", "hibob"}
+            for machine in config.machine_sources
+        ):
             password_name = config.machine_raw_custody.kafka_sasl_password_variable_name
             sasl_password = environment.get(password_name, "") if password_name else None
             if password_name and not sasl_password:

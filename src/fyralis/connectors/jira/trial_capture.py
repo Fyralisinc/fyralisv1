@@ -10,6 +10,7 @@ from pydantic import SecretStr
 from fyralis.connectors.http import (
     SourceHttpClient,
     SourceHttpError,
+    SourceHttpUnavailable,
     SourceJsonResponseV1,
     SourceMalformedResponse,
     SourceRuntimeCredentialV1,
@@ -20,7 +21,7 @@ from fyralis.connectors.runtime import (
     TrialFileCustody,
 )
 
-from .errors import JiraAcquisitionError
+from .errors import JiraAcquisitionError, JiraAcquisitionUnavailable
 from .types import (
     JiraAuthModeV1,
     JiraCloudCaptureLimitsV1,
@@ -141,12 +142,22 @@ class JiraCloudCaptureClientV1:
     def _get(self, path: str, query: Mapping[str, str | int] | None = None) -> SourceJsonResponseV1:
         try:
             return self._http.get(f"{self._path_prefix}{path}", query=query)
+        except SourceHttpUnavailable as error:
+            raise JiraAcquisitionUnavailable(
+                "Jira provider is temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise JiraAcquisitionError(str(error)) from error
 
     def _post(self, path: str, payload: Mapping[str, object]) -> SourceJsonResponseV1:
         try:
             return self._http.post_json(f"{self._path_prefix}{path}", payload)
+        except SourceHttpUnavailable as error:
+            raise JiraAcquisitionUnavailable(
+                "Jira provider is temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise JiraAcquisitionError(str(error)) from error
 

@@ -323,3 +323,32 @@ def test_cli_ready_probe_closes_constructed_runtime(monkeypatch: pytest.MonkeyPa
         == 0
     )
     assert events == ["close"]
+
+
+def test_document_routes_binds_its_current_process_and_lifecycle(monkeypatch):
+    environment = {
+        **_environment(RuntimeRole.EVIDENCE_COORDINATOR),
+        "FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD": "document-routes",
+    }
+    lifecycle = LocalRoleLifecycle()
+    selected = cast(RoleProcess, object())
+    seen = {}
+
+    def compose(received, **values):
+        assert received is environment
+        seen.update(values)
+        return selected
+
+    monkeypatch.setattr(
+        "fyralis.app.local_role_entrypoint.compose_environment_document_routes_role_process",
+        compose,
+    )
+    assert (
+        compose_local_role_process(
+            RuntimeRole.EVIDENCE_COORDINATOR, environment, lifecycle=lifecycle
+        )
+        is selected
+    )
+    assert seen["shutdown_requested"] == lifecycle.shutdown_requested
+    assert seen["idle_wait"] == lifecycle.idle_wait
+    assert seen["readiness"]()

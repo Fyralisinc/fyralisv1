@@ -16,6 +16,7 @@ from fyralis.connectors.http import (
     SourceHttpClient,
     SourceHttpError,
     SourceHttpLimitsV1,
+    SourceHttpUnavailable,
     SourceMalformedResponse,
     SourceRuntimeCredentialV1,
 )
@@ -38,6 +39,7 @@ from fyralis.foundation import Contract
 from .errors import (
     JiraAccessOrExistenceUnknown,
     JiraAcquisitionError,
+    JiraAcquisitionUnavailable,
     JiraAuthenticationError,
     JiraMalformedResponse,
 )
@@ -162,6 +164,11 @@ class JiraResourceClientV1:
             raise JiraAuthenticationError("Jira authentication failed") from error
         except SourceMalformedResponse as error:
             raise JiraMalformedResponse(str(error)) from error
+        except SourceHttpUnavailable as error:
+            raise JiraAcquisitionUnavailable(
+                "Jira provider is temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except SourceHttpError as error:
             raise JiraAcquisitionError(str(error)) from error
 

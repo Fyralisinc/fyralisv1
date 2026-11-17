@@ -11,6 +11,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from fyralis.connectors import NotionDataSourceAuthorityV1, NotionInstallationAuthorityV1
+from fyralis.connectors.notion.managed_types import ManagedNotionAuthorityV2
 from fyralis.ingestion import (
     AuthorityAssertionV1,
     TrustedNotionAuthorityV1,
@@ -20,7 +21,8 @@ from fyralis.ingestion import (
 
 ConnectionFactory = Callable[[], Connection[Any]]
 NotionAuthorityV1 = NotionInstallationAuthorityV1 | NotionDataSourceAuthorityV1
-NotionAuthorityKind = Literal["pages", "data_sources"]
+NotionAuthority = NotionAuthorityV1 | ManagedNotionAuthorityV2
+NotionAuthorityKind = Literal["pages", "data_sources", "resources"]
 
 
 class NotionAuthorityError(Exception):
@@ -35,7 +37,7 @@ class NotionAuthorityUnavailable(NotionAuthorityError):
     pass
 
 
-def notion_authority_digest_v1(authority: NotionAuthorityV1) -> str:
+def notion_authority_digest_v1(authority: NotionAuthority) -> str:
     kind, value = _validated(authority)
     encoded = _canonical_bytes({"authority": value, "authority_kind": kind})
     return hashlib.sha256(encoded).hexdigest()
@@ -44,7 +46,10 @@ def notion_authority_digest_v1(authority: NotionAuthorityV1) -> str:
 def trusted_notion_authority_v1(authority: NotionAuthorityV1) -> TrustedNotionAuthorityV1:
     """Derive the narrower section-adapter authority from the persisted source contract."""
 
-    kind, _payload = _validated(authority)
+    _validated(authority)
+    kind: Literal["pages", "data_sources"] = (
+        "pages" if isinstance(authority, NotionInstallationAuthorityV1) else "data_sources"
+    )
     if isinstance(authority, NotionInstallationAuthorityV1):
         resources = tuple(
             TrustedNotionResourceAccessV1(resource_id=item.page_id, access=item.access)
@@ -77,7 +82,7 @@ class PostgresNotionInstallationAuthorityStore:
     def __init__(self, connect: ConnectionFactory) -> None:
         self._connect = connect
 
-    def record(self, authority: NotionAuthorityV1, *, recorded_at: datetime) -> None:
+    def record(self, authority: NotionAuthority, *, recorded_at: datetime) -> None:
         kind, payload = _validated(authority)
         if recorded_at.tzinfo is None or recorded_at.utcoffset() is None:
             raise ValueError("Notion authority record clock must be timezone-aware")
@@ -113,8 +118,7 @@ class PostgresNotionInstallationAuthorityStore:
                 raise NotionAuthorityUnavailable("Notion installation is not registered")
             if (
                 installation["source_type"] != "notion"
-                or int(installation["installation_generation"])
-                != authority.installation_generation
+                or int(installation["installation_generation"]) != authority.installation_generation
                 or str(installation["authority_digest"]) != digest
                 or bool(installation["enabled"]) != authority.enabled
             ):
@@ -162,7 +166,7 @@ class PostgresNotionInstallationAuthorityStore:
                     "Notion authority generation already contains different authority"
                 )
 
-    def load(self, assertion: AuthorityAssertionV1) -> NotionAuthorityV1:
+    def load(self, assertion: AuthorityAssertionV1) -> NotionAuthority:
         asserted = AuthorityAssertionV1.model_validate(
             assertion.model_dump(mode="python"), strict=True
         )
@@ -205,14 +209,20 @@ class PostgresNotionInstallationAuthorityStore:
             raise NotionAuthorityUnavailable("Notion authority assertion is unavailable")
         kind = cast(NotionAuthorityKind, row["authority_kind"])
         payload = row["authority_payload"]
-        if kind not in {"pages", "data_sources"} or not isinstance(payload, dict):
+        if kind not in {"pages", "data_sources", "resources"} or not isinstance(payload, dict):
             raise NotionAuthorityConflict("Notion authority kind or payload is malformed")
         digest = hashlib.sha256(
             _canonical_bytes({"authority": payload, "authority_kind": kind})
         ).hexdigest()
         if digest != row["authority_digest"] or digest != row["installation_authority_digest"]:
             raise NotionAuthorityConflict("Notion authority digest does not match its payload")
-        model = NotionInstallationAuthorityV1 if kind == "pages" else NotionDataSourceAuthorityV1
+        model = (
+            NotionInstallationAuthorityV1
+            if kind == "pages"
+            else NotionDataSourceAuthorityV1
+            if kind == "data_sources"
+            else ManagedNotionAuthorityV2
+        )
         try:
             authority = model.model_validate_json(_canonical_bytes(payload), strict=True)
         except ValueError as error:
@@ -242,15 +252,20 @@ class PostgresNotionInstallationAuthorityStore:
         return authority
 
 
-def _validated(authority: NotionAuthorityV1) -> tuple[NotionAuthorityKind, dict[str, object]]:
+def _validated(authority: NotionAuthority) -> tuple[NotionAuthorityKind, dict[str, object]]:
     if isinstance(authority, NotionInstallationAuthorityV1):
         kind: NotionAuthorityKind = "pages"
-        value: NotionAuthorityV1 = NotionInstallationAuthorityV1.model_validate(
+        value: NotionAuthority = NotionInstallationAuthorityV1.model_validate(
             authority.model_dump(mode="python"), strict=True
         )
     elif isinstance(authority, NotionDataSourceAuthorityV1):
         kind = "data_sources"
         value = NotionDataSourceAuthorityV1.model_validate(
+            authority.model_dump(mode="python"), strict=True
+        )
+    elif isinstance(authority, ManagedNotionAuthorityV2):
+        kind = "resources"
+        value = ManagedNotionAuthorityV2.model_validate(
             authority.model_dump(mode="python"), strict=True
         )
     else:

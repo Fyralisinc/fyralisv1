@@ -1,0 +1,97 @@
+{
+  "schema_version": "notion-rich-source-closure-native-proof-v1",
+  "qualified_on": "2026-11-16",
+  "status": "provider-free-native-qualified-candidate-rollout-pending",
+  "gates": {
+    "rich_values_and_revision_identity": {
+      "private_receipt": "notion-rich-content-receipt-20261116T073944Z.json",
+      "passed": true,
+      "provider_calls": 0
+    },
+    "hosted_row_block_files": {
+      "private_receipt": "notion-row-attachment-receipt-20261116T071322Z.json",
+      "passed": true,
+      "provider_calls": 0
+    },
+    "file_column_and_delayed_handoff": {
+      "private_receipt": "notion-file-column-receipt-20261116T075016Z.json",
+      "passed": true,
+      "provider_calls": 0
+    },
+    "remaining_coverage_correction_controls": {
+      "private_receipt": "notion-content-coverage-receipt-20261116T073945Z.json",
+      "passed": true,
+      "provider_calls": 0
+    },
+    "legacy_document_outbox_lease_compatibility": {
+      "private_receipt": "document-outbox-compatibility-receipt-20261116T075240Z.json",
+      "passed": true,
+      "provider_calls": 0
+    }
+  },
+  "requirements_proved": [
+    "Complete bounded relation/rollup pagination precedes closing metadata; provider scalar formulas, literal equations and reference-only media reach current canonical/pre-Think.",
+    "OrdinaryV2 to observed-richV3 at unchanged provider stamp; unchanged-repeat identity, A\u2192B\u2192A, older-capture/provider fences, nonobserved-base conflict/correction and removal without old-key resurrection.",
+    "Hosted row BLOCK file original bytes use existing raw custody; allowlisted UTF8 text promoted, binary referenced; missing/wrong-row/SHA controls reject.",
+    "File COLUMN arrays including empty arrays retain validated names/types/observation references only; all source URLs withheld; no file bytes or extraction claimed.",
+    "Delayed multi-revision document events release unchanged current sections while positively superseded members are omitted; wrong lease owner/pause-before-ACK reject; resume/lease-expiry/restart routes all current IDs once without provider refetch."
+  ],
+  "guided_app": {
+    "private_proof": "notion-byoc-b0-final-proof-20261116.json",
+    "operations_proof": "notion-byoc-operations-proof-20261116.json",
+    "native_qualified": true,
+    "live_migration_qualified": false
+  },
+  "events": {
+    "installation_hints_distinct_from_row_grants": true,
+    "native_reconciliation_qualified": true,
+    "public_provider_delivery_qualified": false
+  },
+  "canary": {
+    "partial_inline_values_and_omitted_kinds_reported": true,
+    "hosted_block_files_metadata_only": true,
+    "file_column_preview_uses_same_sanitized_source_helper": true,
+    "malformed_to_corrected_native_operations_passed": true,
+    "new_file_cases": 2,
+    "existing_rich_cases": 8,
+    "http_feedback_cases": 9,
+    "no_budget_increase": true
+  },
+  "source_sha256": {
+    "src/fyralis/connectors/notion/governed.py": "d06222624ea43191d0dbb829a0f1f968c9ceda449ebc1b75c800a3d8fe2496cd",
+    "src/fyralis/connectors/notion/rich_values.py": "cbb95e72fd1ddf3423003f8da5e6fe76bd4c806fca6e268fb1d848159a40688a",
+    "src/fyralis/connectors/notion/row_attachments.py": "4964a4e8f24748b7a3a4141bdc4792f56108dadbfcdd4330c7373cf766510d78",
+    "src/fyralis/connectors/notion/replay.py": "668cc6b86fc00d56ebc158e6df153839ccedc5b22df75b9cf71bca4ca223e788",
+    "src/fyralis/connectors/notion/managed_documents.py": "745adb43792433ca5eace2da63974abff44ee7d6a45f8314c200490e7ff4cd44",
+    "src/fyralis/app/notion_rich_revision.py": "c24de7e6a67830ae76006464e8c8500a2f8eb276376987237ecfe29d79f8ce32",
+    "src/fyralis/evidence/document_store.py": "0a0b391b922116133d0ea2e94cc67646eb25649ba63ca84bf68399d8caabbe12",
+    "src/fyralis/app/source_onboarding_notion_canary.py": "17256f173adcf8ac0727bdf90c666dfee6896c5d3c2147cd38c8742d512b06cc",
+    "src/fyralis/app/source_onboarding_slack_notion_http.py": "e89d3bae1c6257888f8cc70ae08d68f9bc29143a9e94fac1e9e0b25860af1b7f",
+    "src/fyralis/app/source_poll_runtime_environment.py": "b88ff3a5df26075014ea5b49f79adc62917b984f85636255e9adfdeaec5ac1f4"
+  },
+  "unchanged": [
+    "rawV3 wire formats and historical readers",
+    "source-native/current read/publication guard SQL",
+    "schemas/migrations/grants and existing work bounds",
+    "sole canonical document owner",
+    "historical raw/failed receipt bundles"
+  ],
+  "retired_now": [
+    "Premature fresh closing metadata before required child chains complete.",
+    "Silent rich-canary property omissions.",
+    "Duplicate canary file-reference rendering.",
+    "Obsolete sibling blocking release of unchanged current evidence in queued document deltas."
+  ],
+  "remaining": [
+    "Aligned candidate deployment and fresh actual g7 observation.",
+    "Human-reviewed successor before optional dedicated app-profile enablement and fresh OAuth consent.",
+    "Live rich/file content qualification beyond the current real text-table scope.",
+    "Public provider event delivery remains deferred with domain/ingress.",
+    "Natural expiry and independent externally initiated revocation remain separate live qualifications.",
+    "Shared target-cloud admin identity, KMS/secrets, restore/load and release."
+  ],
+  "provider_calls": 0,
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "full_notion_or_all_source_ready": false
+}

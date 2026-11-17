@@ -13,11 +13,43 @@ from pydantic import SecretStr, ValidationError
 
 from fyralis.app.commands import RuntimeRole
 from fyralis.app.database_access import bind_tenant_session
+from fyralis.app.discord_sourceauthority import (
+    CurrentDiscordSelectionV1,
+    confirm_discord_selection_projection_v1,
+    load_current_discord_selection_v1,
+    resolve_discord_selection_credential_v1,
+)
+from fyralis.app.figma_authority import load_current_figma_configuration_v1
+from fyralis.app.fireflies_current_authority import load_current_fireflies_configuration_v1
 from fyralis.app.github_installation_authority import (
     PostgresGitHubInstallationAuthorityStore,
     github_authority_digest_v1,
 )
+from fyralis.app.google_calendar_current_authority import load_current_calendar_configuration_v1
+from fyralis.app.google_drive_native_current_authority import (
+    CurrentGoogleDriveApprovalV1,
+    load_current_drive_approval_v1,
+)
+from fyralis.app.google_gmail_current_authority import load_current_gmail_configuration_v1
+from fyralis.app.grafana_authority import load_current_grafana_configuration_v1
+from fyralis.app.hr_source_authority import load_current_hr_configuration_v1
 from fyralis.app.jira_installation_authority import PostgresJiraInstallationAuthorityStore
+from fyralis.app.miro_app_credentials import (
+    MiroAppConfigurationError,
+    MiroAppCredentialStoreV1,
+)
+from fyralis.app.notion_app_credentials import (
+    NotionAppConfigurationError,
+    NotionAppCredentialStoreV1,
+)
+from fyralis.app.notion_configuration import (
+    NotionInstallationConfiguration,
+    notion_configuration_scope_ids_v1,
+    read_notion_configuration_v1,
+)
+from fyralis.app.notion_ingestion_service_authorization import (
+    NotionIngestionServiceAuthorizationIssuerV1,
+)
 from fyralis.app.notion_installation_authority import (
     PostgresNotionInstallationAuthorityStore,
 )
@@ -25,6 +57,7 @@ from fyralis.app.settings import load_role_settings
 from fyralis.app.slack_installation_authority import PostgresSlackInstallationAuthorityStore
 from fyralis.app.source_activation_ashby import AshbyActivationBindingProviderV1
 from fyralis.app.source_activation_aws import AwsActivationBindingProviderV1
+from fyralis.app.source_activation_discord_gateway import DiscordManagedGatewayBindingProviderV1
 from fyralis.app.source_activation_figma import FigmaActivationBindingProviderV1
 from fyralis.app.source_activation_fireflies import FirefliesActivationBindingProviderV1
 from fyralis.app.source_activation_github import GitHubActivationBindingProviderV1
@@ -60,6 +93,7 @@ from fyralis.app.source_onboarding_credential_custody import (
     KubernetesSecretTargetV1,
     KubernetesSourceCredentialStoreV1,
     MountedKubernetesSourceCredentialResolverV1,
+    SourceCredentialProjectionPendingError,
 )
 from fyralis.app.source_onboarding_jira_oauth import (
     JiraOAuthCoordinatorV1,
@@ -75,6 +109,7 @@ from fyralis.app.source_onboarding_machine_runtime import (
     HiBobSourceOnboardingRuntimeConfigV1,
     MiroSourceOnboardingRuntimeConfigV1,
     _aws_bootstrap,
+    miro_runtime_generation_v1,
 )
 from fyralis.app.source_onboarding_miro_oauth import (
     MiroOAuthCoordinatorV1,
@@ -87,11 +122,11 @@ from fyralis.app.source_onboarding_runtime import (
 )
 from fyralis.app.source_onboarding_slack_notion_runtime import (
     SlackNotionSourceOnboardingRuntimeConfigV1,
+    notion_runtime_generation_v1,
     slack_runtime_generation_v1,
 )
 from fyralis.app.source_onboarding_telegram_runtime import (
-    TelegramActiveTransportRuntimeV1,
-    compose_telegram_active_transport_v1,
+    TelegramManagedActiveTransportV2,
 )
 from fyralis.app.trial_onboarding_oauth import (
     TrialOAuthCoordinator,
@@ -114,11 +149,11 @@ from fyralis.connectors import (
 )
 from fyralis.connectors.ashby import AshbyAuthorityV1
 from fyralis.connectors.aws import AwsBootstrapCredentialsV1, AwsInstallationV1
+from fyralis.connectors.discord import DiscordOnboardingRestClientV1
 from fyralis.connectors.figma import FigmaAuthorityV1
 from fyralis.connectors.fireflies import FirefliesInstallationConfigV1
+from fyralis.connectors.fireflies.postgres import FirefliesTranscriptCustodyStoreV1
 from fyralis.connectors.github import GitHubInstallationAuthorityV1
-from fyralis.connectors.gmail import GmailInstallationConfigV1
-from fyralis.connectors.google_calendar import GoogleCalendarInstallationConfigV1
 from fyralis.connectors.google_drive import (
     GoogleDrivePermissionPolicyV1,
     GoogleDriveProviderFreeConfigV1,
@@ -132,9 +167,7 @@ from fyralis.connectors.jira import (
     JiraSecretReferenceV1,
 )
 from fyralis.connectors.miro import MiroInstallationV1
-from fyralis.connectors.notion import NotionInstallationConfigV1
 from fyralis.connectors.slack import SlackInstallationConfigV1
-from fyralis.connectors.telegram import TelegramInstallationConfigV1
 from fyralis.foundation import Clock
 
 _MAX_ARTIFACT_BYTES = 1_048_576
@@ -163,6 +196,57 @@ def _boolean(environment: Mapping[str, str], name: str) -> bool:
     if value == "false":
         return False
     raise ValueError(f"{name} must be exactly 'true' or 'false'")
+
+
+def _load_current_or_fence_v1[CurrentConfiguration](
+    load: Callable[[], CurrentConfiguration | None],
+    *,
+    store: PostgresSourceConnectionStoreV1,
+    connector_installation_id: str,
+    minimum_generation: int,
+    fence_during_discovery: bool = True,
+) -> CurrentConfiguration | None:
+    """Attribute private approval faults using trusted native identity, never artifact fields."""
+    try:
+        return load()
+    except (PermissionError, ValidationError):
+        if not fence_during_discovery:
+            # A deferred runner already has an exact native binding. Its supervisor
+            # must own the single failure transition on that same lifecycle object.
+            raise
+        generation = store.latest_generation(
+            connector_installation_id=connector_installation_id,
+            minimum_generation=minimum_generation,
+        )
+        current = store.load(
+            connector_installation_id=connector_installation_id,
+            installation_generation=generation,
+        )
+        if current is not None and current.snapshot.state in {
+            SourceConnectionStateV1.ACTIVE,
+            SourceConnectionStateV1.HEALTHY,
+        }:
+            current.require_action(installation_generation=generation)
+        return None
+
+
+def _fenced_machine_provider_v1(
+    provider: Callable[[], Sequence[SourceAcquisitionBindingV1]],
+    *,
+    store: PostgresSourceConnectionStoreV1,
+    connector_installation_id: str,
+    minimum_generation: int,
+) -> Callable[[], Sequence[SourceAcquisitionBindingV1]]:
+    def discover() -> Sequence[SourceAcquisitionBindingV1]:
+        bindings = _load_current_or_fence_v1(
+            provider,
+            store=store,
+            connector_installation_id=connector_installation_id,
+            minimum_generation=minimum_generation,
+        )
+        return () if bindings is None else bindings
+
+    return discover
 
 
 def _positive_integer(
@@ -297,18 +381,54 @@ def load_current_slack_configuration_v1(
     return artifact
 
 
-def _load_enabled_notion(path: Path) -> NotionInstallationConfigV1 | None:
+def load_current_notion_configuration_v1(
+    configuration: SlackNotionSourceOnboardingRuntimeConfigV1,
+    *,
+    store: PostgresSourceConnectionStoreV1,
+    tenant_id: str,
+) -> NotionInstallationConfiguration | None:
+    """Resolve the single approved successor; predecessor artifacts are never fallback authority."""
+    floor = _load_enabled_notion(configuration.activation_directory / "notion-installation.json")
+    if floor is None:
+        return None
+    if (
+        floor.tenant_id != tenant_id
+        or floor.installation_generation != configuration.installation_generation
+    ):
+        raise PermissionError("Notion floor artifact differs from configured authority")
+    generation = store.latest_generation(
+        connector_installation_id=floor.connector_installation_id,
+        minimum_generation=configuration.installation_generation,
+    )
+    selected = notion_runtime_generation_v1(configuration, generation)
+    artifact = _load_enabled_notion(selected.activation_directory / "notion-installation.json")
+    if artifact is None:
+        return None
+    approved = _load_enabled_notion(
+        selected.disabled_configuration_directory / "notion-installation.json"
+    )
+    if (
+        artifact.tenant_id != tenant_id
+        or artifact.connector_installation_id != floor.connector_installation_id
+        or artifact.source_instance_id != floor.source_instance_id
+        or artifact.expected_workspace_identity != floor.expected_workspace_identity
+        or artifact.installation_generation != generation
+        or not artifact.enabled
+        or approved is None
+        or approved.enabled
+        or approved.model_copy(update={"enabled": True}) != artifact
+    ):
+        raise PermissionError("Notion activation differs from current reviewed authority")
+    return artifact
+
+
+def _load_enabled_notion(path: Path) -> NotionInstallationConfiguration | None:
     if not path.exists():
         return None
-    if not path.is_absolute() or path.is_symlink() or not path.is_file():
-        raise ValueError("Notion activation artifact is unavailable")
-    stat = path.stat()
-    if stat.st_mode & 0o077 or stat.st_size > _MAX_ARTIFACT_BYTES:
-        raise ValueError("Notion activation artifact is not protected")
     try:
-        return NotionInstallationConfigV1.model_validate_json(path.read_bytes(), strict=True)
-    except (OSError, ValidationError) as error:
-        raise ValueError("Notion activation artifact is malformed") from error
+        return read_notion_configuration_v1(path)
+    except (OSError, ValueError) as error:
+        raise ValueError("Notion activation artifact is malformed or not protected") from error
 
 
 def _load_enabled_miro(path: Path) -> MiroInstallationV1 | None:
@@ -325,50 +445,60 @@ def _load_enabled_miro(path: Path) -> MiroInstallationV1 | None:
         raise ValueError("Miro activation artifact is malformed") from error
 
 
-def _load_enabled_hibob(path: Path) -> HiBobInstallationV1 | None:
-    if not path.exists():
+def load_current_miro_configuration_v1(
+    configuration: MiroSourceOnboardingRuntimeConfigV1,
+    *,
+    store: PostgresSourceConnectionStoreV1,
+    tenant_id: str,
+) -> MiroInstallationV1 | None:
+    """Return only the exact active native grant and protected reviewed Miro artifact pair."""
+    generation = store.latest_generation(
+        connector_installation_id=configuration.connector_installation_id,
+        minimum_generation=configuration.installation_generation,
+    )
+    selected = miro_runtime_generation_v1(configuration, generation)
+    _recovery, approved_path, enabled_path, _canary = selected.artifact_paths()
+    artifact = _load_enabled_miro(enabled_path)
+    if artifact is None:
         return None
-    if not path.is_absolute() or path.is_symlink() or not path.is_file():
-        raise ValueError("HiBob activation artifact is unavailable")
-    stat = path.stat()
-    if stat.st_mode & 0o077 or stat.st_size > _MAX_ARTIFACT_BYTES:
-        raise ValueError("HiBob activation artifact is not protected")
-    try:
-        return HiBobInstallationV1.model_validate_json(path.read_bytes(), strict=True)
-    except (OSError, ValidationError) as error:
-        raise ValueError("HiBob activation artifact is malformed") from error
+    approved = _load_enabled_miro(approved_path)
+    if (
+        artifact.tenant_id != tenant_id
+        or artifact.source_instance_id != configuration.source_instance_id
+        or artifact.connector_installation_id != configuration.connector_installation_id
+        or artifact.installation_generation != generation
+        or artifact.credential_reference != configuration.native_credential_reference
+        or not artifact.enabled
+        or approved is None
+        or approved.enabled
+        or approved.model_copy(update={"enabled": True}) != artifact
+    ):
+        raise PermissionError("Miro activation differs from current reviewed authority")
+    lifecycle = store.load(
+        connector_installation_id=artifact.connector_installation_id,
+        installation_generation=generation,
+    )
+    if lifecycle is None or lifecycle.snapshot.state not in {
+        SourceConnectionStateV1.ACTIVE,
+        SourceConnectionStateV1.HEALTHY,
+    }:
+        return None
+    target = configuration.target()
+    reference = SourceSecretReferenceV1(
+        secret_id=f"secret://kubernetes/{target.namespace}/{target.secret_name}/{target.secret_key}"
+    )
+    if (
+        lifecycle.snapshot.authority_reference != f"team:{artifact.team_id}:user:{artifact.user_id}"
+        or frozenset(lifecycle.snapshot.selected_scope_ids)
+        != frozenset(f"board:{board_id}" for board_id in artifact.selected_board_ids)
+        or lifecycle.snapshot.secret_reference != reference
+    ):
+        raise PermissionError("Miro reviewed artifact differs from active native approval")
+    return artifact
 
 
 def _load_enabled_aws(path: Path) -> AwsInstallationV1 | None:
     return _load_private_artifact(path, AwsInstallationV1, "AWS")
-
-
-def _load_enabled_ashby(path: Path) -> AshbyAuthorityV1 | None:
-    if not path.exists():
-        return None
-    if not path.is_absolute() or path.is_symlink() or not path.is_file():
-        raise ValueError("Ashby activation artifact is unavailable")
-    stat = path.stat()
-    if stat.st_mode & 0o077 or stat.st_size > _MAX_ARTIFACT_BYTES:
-        raise ValueError("Ashby activation artifact is not protected")
-    try:
-        return AshbyAuthorityV1.model_validate_json(path.read_bytes(), strict=True)
-    except (OSError, ValidationError) as error:
-        raise ValueError("Ashby activation artifact is malformed") from error
-
-
-def _load_enabled_figma(path: Path) -> FigmaAuthorityV1 | None:
-    if not path.exists():
-        return None
-    if not path.is_absolute() or path.is_symlink() or not path.is_file():
-        raise ValueError("Figma activation artifact is unavailable")
-    stat = path.stat()
-    if stat.st_mode & 0o077 or stat.st_size > _MAX_ARTIFACT_BYTES:
-        raise ValueError("Figma activation artifact is not protected")
-    try:
-        return FigmaAuthorityV1.model_validate_json(path.read_bytes(), strict=True)
-    except (OSError, ValidationError) as error:
-        raise ValueError("Figma activation artifact is malformed") from error
 
 
 def _load_enabled_github(path: Path) -> GitHubInstallationAuthorityV1 | None:
@@ -385,52 +515,6 @@ def _load_enabled_github(path: Path) -> GitHubInstallationAuthorityV1 | None:
         raise ValueError("GitHub activation artifact is malformed") from error
 
 
-def _load_enabled_fireflies(path: Path) -> FirefliesInstallationConfigV1 | None:
-    if not path.exists():
-        return None
-    if not path.is_absolute() or path.is_symlink() or not path.is_file():
-        raise ValueError("Fireflies activation artifact is unavailable")
-    stat = path.stat()
-    if stat.st_mode & 0o077 or stat.st_size > _MAX_ARTIFACT_BYTES:
-        raise ValueError("Fireflies activation artifact is not protected")
-    try:
-        return FirefliesInstallationConfigV1.model_validate_json(path.read_bytes(), strict=True)
-    except (OSError, ValidationError) as error:
-        raise ValueError("Fireflies activation artifact is malformed") from error
-
-
-def _load_enabled_grafana(path: Path) -> GrafanaInstallationConfigV1 | None:
-    if not path.exists():
-        return None
-    if not path.is_absolute() or path.is_symlink() or not path.is_file():
-        raise ValueError("Grafana activation artifact is unavailable")
-    stat = path.stat()
-    if stat.st_mode & 0o077 or stat.st_size > _MAX_ARTIFACT_BYTES:
-        raise ValueError("Grafana activation artifact is not protected")
-    try:
-        return GrafanaInstallationConfigV1.model_validate_json(path.read_bytes(), strict=True)
-    except (OSError, ValidationError) as error:
-        raise ValueError("Grafana activation artifact is malformed") from error
-
-
-def _load_enabled_gmail(path: Path) -> GmailInstallationConfigV1 | None:
-    return _load_private_artifact(path, GmailInstallationConfigV1, "Gmail")
-
-
-def _load_enabled_google_calendar(path: Path) -> GoogleCalendarInstallationConfigV1 | None:
-    return _load_private_artifact(path, GoogleCalendarInstallationConfigV1, "Google Calendar")
-
-
-def _load_enabled_google_drive(path: Path) -> GoogleDriveProviderFreeConfigV1 | None:
-    return _load_private_artifact(path, GoogleDriveProviderFreeConfigV1, "Google Drive")
-
-
-def _load_google_drive_permission_policy(path: Path) -> GoogleDrivePermissionPolicyV1 | None:
-    return _load_private_artifact(
-        path, GoogleDrivePermissionPolicyV1, "Google Drive permission policy"
-    )
-
-
 def _load_private_artifact(path: Path, contract: Any, label: str) -> Any | None:
     if not path.exists():
         return None
@@ -443,20 +527,6 @@ def _load_private_artifact(path: Path, contract: Any, label: str) -> Any | None:
         return contract.model_validate_json(path.read_bytes(), strict=True)
     except (OSError, ValidationError) as error:
         raise ValueError(f"{label} activation artifact is malformed") from error
-
-
-def _load_enabled_telegram(path: Path) -> TelegramInstallationConfigV1 | None:
-    if not path.exists():
-        return None
-    if not path.is_absolute() or path.is_symlink() or not path.is_file():
-        raise ValueError("Telegram activation artifact is unavailable")
-    stat = path.stat()
-    if stat.st_mode & 0o077 or stat.st_size > _MAX_ARTIFACT_BYTES:
-        raise ValueError("Telegram activation artifact is not protected")
-    try:
-        return TelegramInstallationConfigV1.model_validate_json(path.read_bytes(), strict=True)
-    except (OSError, ValidationError) as error:
-        raise ValueError("Telegram activation artifact is malformed") from error
 
 
 def compose_environment_source_poll_role_process(
@@ -480,6 +550,7 @@ def compose_environment_source_poll_role_process(
     google_workspace = runtime_config.google_workspace
     github = runtime_config.github
     telegram = runtime_config.telegram
+    discord = runtime_config.discord
     slack_notion = runtime_config.slack_notion
     fireflies_configurations = tuple(
         value
@@ -521,6 +592,7 @@ def compose_environment_source_poll_role_process(
         and google_workspace is None
         and github is None
         and telegram is None
+        and discord is None
         and slack_notion is None
         and not fireflies_configurations
         and not grafana_configurations
@@ -565,7 +637,8 @@ def compose_environment_source_poll_role_process(
         objects.close()
         raise
     providers: list[Callable[[], Sequence[SourceAcquisitionBindingV1]]] = []
-    telegram_transport_runtime: TelegramActiveTransportRuntimeV1 | None = None
+    telegram_transport_runtime: TelegramManagedActiveTransportV2 | None = None
+    discord_gateway_provider: DiscordManagedGatewayBindingProviderV1 | None = None
     try:
         if google_workspace is not None:
             target = google_workspace.gmail.target()
@@ -587,47 +660,88 @@ def compose_environment_source_poll_role_process(
                 current_authority=lambda: google_workspace.gmail.authority,
                 clock=clock,
             )
-            gmail_path = google_workspace.gmail.activation_directory / "gmail-installation.json"
-            calendar_path = (
-                google_workspace.calendar_activation_directory / "google-calendar-installation.json"
-            )
-            drive_path = (
-                google_workspace.drive_activation_directory / "google-drive-installation.json"
-            )
-            drive_policy_path = (
-                google_workspace.drive_activation_directory / "google-drive-permission-policy.json"
-            )
-            providers.append(
-                GoogleWorkspaceActivationBindingProviderV1(
-                    state=state,
-                    connect=connect,
-                    authority=google_workspace.gmail.authority,
-                    issuer=issuer,
-                    load_gmail=lambda: _load_enabled_gmail(gmail_path),
-                    load_calendar=lambda: _load_enabled_google_calendar(calendar_path),
-                    load_drive=lambda: _load_enabled_google_drive(drive_path),
-                    load_drive_policy=lambda: _load_google_drive_permission_policy(
-                        drive_policy_path
+            # This supervisor discovers and executes bindings serially. Attribute
+            # discovery faults here; bound runner failures belong to its lifecycle.
+            google_discovery = False
+
+            def current_drive_approval() -> CurrentGoogleDriveApprovalV1 | None:
+                return _load_current_or_fence_v1(
+                    lambda: load_current_drive_approval_v1(
+                        google_workspace, store=store, tenant_id=runtime_config.tenant_id
                     ),
-                    load_lifecycle=lambda connector_id, generation: store.load(
-                        connector_installation_id=connector_id,
-                        installation_generation=generation,
-                    ),
-                    credential_reference=secret_reference.secret_id,
-                    drive_subject=google_workspace.drive_impersonation_subject,
-                    directory_base_url=google_workspace.gmail.directory_base_url,
-                    directory_customer_id=google_workspace.gmail.directory_customer_id,
-                    directory_administrator_subject=(google_workspace.gmail.administrator_subject),
-                    directory_max_pages=google_workspace.gmail.directory_max_pages,
-                    objects=objects,
-                    broker=broker,
-                    owner_id=owner_id,
-                    gmail_template=google_workspace.gmail.gmail,
-                    calendar_template=google_workspace.calendar,
-                    drive_template=google_workspace.drive,
-                    now=clock.now,
+                    store=store,
+                    connector_installation_id=google_workspace.drive.connector_installation_id,
+                    minimum_generation=google_workspace.drive.installation_generation,
+                    fence_during_discovery=google_discovery,
                 )
+
+            def current_drive_configuration() -> GoogleDriveProviderFreeConfigV1 | None:
+                approval = current_drive_approval()
+                return approval.configuration if approval is not None else None
+
+            def current_drive_policy() -> GoogleDrivePermissionPolicyV1 | None:
+                approval = current_drive_approval()
+                return approval.permission_policy if approval is not None else None
+
+            google_provider = GoogleWorkspaceActivationBindingProviderV1(
+                state=state,
+                connect=connect,
+                authority=google_workspace.gmail.authority,
+                issuer=issuer,
+                load_gmail=lambda: _load_current_or_fence_v1(
+                    lambda: load_current_gmail_configuration_v1(
+                        google_workspace.gmail,
+                        store=store,
+                        tenant_id=runtime_config.tenant_id,
+                    ),
+                    store=store,
+                    connector_installation_id=(
+                        google_workspace.gmail.gmail.connector_installation_id
+                    ),
+                    minimum_generation=google_workspace.gmail.gmail.installation_generation,
+                    fence_during_discovery=google_discovery,
+                ),
+                load_calendar=lambda: _load_current_or_fence_v1(
+                    lambda: load_current_calendar_configuration_v1(
+                        google_workspace,
+                        store=store,
+                        tenant_id=runtime_config.tenant_id,
+                    ),
+                    store=store,
+                    connector_installation_id=google_workspace.calendar.connector_installation_id,
+                    minimum_generation=google_workspace.calendar.installation_generation,
+                    fence_during_discovery=google_discovery,
+                ),
+                load_drive=current_drive_configuration,
+                load_drive_policy=current_drive_policy,
+                load_lifecycle=lambda connector_id, generation: store.load(
+                    connector_installation_id=connector_id,
+                    installation_generation=generation,
+                ),
+                credential_reference=secret_reference.secret_id,
+                drive_subject=google_workspace.drive_impersonation_subject,
+                directory_base_url=google_workspace.gmail.directory_base_url,
+                directory_customer_id=google_workspace.gmail.directory_customer_id,
+                directory_administrator_subject=(google_workspace.gmail.administrator_subject),
+                directory_max_pages=google_workspace.gmail.directory_max_pages,
+                objects=objects,
+                broker=broker,
+                owner_id=owner_id,
+                gmail_template=google_workspace.gmail.gmail,
+                calendar_template=google_workspace.calendar,
+                drive_template=google_workspace.drive,
+                now=clock.now,
             )
+
+            def google_bindings() -> Sequence[SourceAcquisitionBindingV1]:
+                nonlocal google_discovery
+                google_discovery = True
+                try:
+                    return google_provider()
+                finally:
+                    google_discovery = False
+
+            providers.append(google_bindings)
         if jira is not None:
             client_secret = environment.get(
                 jira.oauth_client_secret_reference.variable_name
@@ -863,19 +977,91 @@ def compose_environment_source_poll_role_process(
                 return github_provider()
 
             providers.append(github_bindings)
+        if discord is not None:
+            target = discord.target()
+            discord_reference = SourceSecretReferenceV1(
+                secret_id=(
+                    f"secret://kubernetes/{target.namespace}/{target.secret_name}/{target.secret_key}"
+                )
+            )
+
+            def current_discord() -> CurrentDiscordSelectionV1 | None:
+                return load_current_discord_selection_v1(
+                    discord, store=store, tenant_id=runtime_config.tenant_id
+                )
+
+            def discord_token(selection: CurrentDiscordSelectionV1) -> SecretStr:
+                if current_discord() != selection:
+                    raise PermissionError("Discord selection changed before credential use")
+                return resolve_discord_selection_credential_v1(
+                    discord, selection, store=store, tenant_id=runtime_config.tenant_id
+                )
+
+            def discord_client(
+                selection: CurrentDiscordSelectionV1,
+                budget: int,
+            ) -> DiscordOnboardingRestClientV1:
+                return DiscordOnboardingRestClientV1(
+                    discord_token(selection),
+                    base_url=discord.api_base_url,
+                    limits=discord.http_limits,
+                    request_budget=budget,
+                )
+
+            observed_at = clock.now()
+            backfill_days = _positive_integer(
+                environment,
+                "FYRALIS_DISCORD_BACKFILL_DAYS",
+                default=90,
+                maximum=365,
+            )
+            discord_gateway_provider = DiscordManagedGatewayBindingProviderV1(
+                state=state,
+                connect=connect,
+                load_current=current_discord,
+                load_lifecycle=lambda value: store.load(
+                    connector_installation_id=value.authority.connector_installation_id,
+                    installation_generation=value.authority.installation_generation,
+                ),
+                resolve_token=discord_token,
+                new_client=discord_client,
+                credential_reference=discord_reference.secret_id,
+                objects=objects,
+                reader=objects,
+                broker=broker,
+                backfill_start=observed_at - timedelta(days=backfill_days),
+                backfill_end=observed_at,
+                owner_id=f"{owner_id}:discord",
+                limits=discord.http_limits,
+                api_base_url=discord.api_base_url,
+                now=clock.now,
+                confirm_projection=lambda selection: (
+                    confirm_discord_selection_projection_v1(
+                        discord, selection, store=store, tenant_id=runtime_config.tenant_id
+                    )
+                ),
+            )
+            providers.append(
+                _fenced_machine_provider_v1(
+                    discord_gateway_provider,
+                    store=store,
+                    connector_installation_id=discord.authority.connector_installation_id,
+                    minimum_generation=discord.authority.installation_generation,
+                )
+            )
         if telegram is not None:
-            telegram_transport_runtime = compose_telegram_active_transport_v1(
-                telegram, environment=environment
+            telegram_transport_runtime = TelegramManagedActiveTransportV2(
+                telegram, store=store, tenant_id=runtime_config.tenant_id, environment=environment
             )
             providers.append(
                 TelegramActivationBindingProviderV1(
                     state=state,
-                    load_enabled=lambda: _load_enabled_telegram(telegram.active_installation_path),
+                    load_enabled=telegram_transport_runtime.current_configuration,
                     load_lifecycle=lambda value: store.load(
                         connector_installation_id=value.connector_installation_id,
                         installation_generation=value.installation_generation,
                     ),
-                    transport=telegram_transport_runtime.transport,
+                    transport=telegram_transport_runtime,
                     session_reference=telegram.session_secret_reference.secret_id,
                     objects=objects,
                     broker=broker,
@@ -1079,15 +1265,39 @@ def compose_environment_source_poll_role_process(
 
             providers.append(slack_bindings)
 
-            notion_path = slack_notion.activation_directory / "notion-installation.json"
             notion_provider: NotionActivationBindingProviderV1 | None = None
+            notion_provider_key: tuple[str, int] | None = None
+            notion_projection: Callable[[], None] | None = None
+
+            def load_current_notion() -> NotionInstallationConfiguration | None:
+                return load_current_notion_configuration_v1(
+                    slack_notion, store=store, tenant_id=runtime_config.tenant_id
+                )
 
             def notion_bindings() -> Sequence[SourceAcquisitionBindingV1]:
-                nonlocal notion_provider
-                artifact = _load_enabled_notion(notion_path)
+                nonlocal notion_provider, notion_provider_key, notion_projection
+                artifact = load_current_notion()
                 if artifact is None:
                     return ()
-                if notion_provider is None:
+                key = (artifact.connector_installation_id, artifact.installation_generation)
+                current_lifecycle = store.load(
+                    connector_installation_id=artifact.connector_installation_id,
+                    installation_generation=artifact.installation_generation,
+                )
+                if current_lifecycle is None or current_lifecycle.snapshot.state not in {
+                    SourceConnectionStateV1.ACTIVE,
+                    SourceConnectionStateV1.HEALTHY,
+                }:
+                    return ()
+                if (
+                    store.latest_generation(
+                        connector_installation_id=artifact.connector_installation_id,
+                        minimum_generation=slack_notion.installation_generation,
+                    )
+                    != artifact.installation_generation
+                ):
+                    return ()
+                if notion_provider is None or notion_provider_key != key:
                     target = slack_notion.notion_token.target()
                     versions = store.credential_version_store(
                         source_key="notion",
@@ -1098,7 +1308,9 @@ def compose_environment_source_poll_role_process(
                         targets={"notion": target},
                         mount_roots={"notion": slack_notion.notion_token.secret_mount_root},
                     )
-                    resolver = VersionedSourceCredentialResolverV1(mounted.resolve, versions)
+                    resolver = VersionedSourceCredentialResolverV1(
+                        mounted.resolve, versions, clock=clock
+                    )
                     custody = VersionedSourceCredentialStoreV1(
                         KubernetesSourceCredentialStoreV1(
                             targets={"notion": target},
@@ -1109,6 +1321,20 @@ def compose_environment_source_poll_role_process(
                         connector_installation_id=artifact.connector_installation_id,
                         installation_generation=artifact.installation_generation,
                         credential_expiration=notion_token_bundle_expiration,
+                        clock=clock,
+                    )
+                    app_credentials = (
+                        None
+                        if slack_notion.notion_app is None
+                        else NotionAppCredentialStoreV1(
+                            slack_notion.notion_app,
+                            tenant_id=runtime_config.tenant_id,
+                            connector_installation_id=artifact.connector_installation_id,
+                            installation_generation=artifact.installation_generation,
+                            origin=runtime_config.origin,
+                            store=store,
+                            patch_secret=InClusterKubernetesSecretPatchV1(),
+                        )
                     )
                     settings = slack_notion.oauth_settings(runtime_config.origin)
                     oauth = TrialOAuthCoordinator(
@@ -1119,6 +1345,7 @@ def compose_environment_source_poll_role_process(
                             environment, reference.variable_name
                         ),
                         clock=clock,
+                        notion_app=None if app_credentials is None else app_credentials.load,
                     )
                     lifecycle = store.load(
                         connector_installation_id=artifact.connector_installation_id,
@@ -1146,27 +1373,122 @@ def compose_environment_source_poll_role_process(
                         installation_generation=artifact.installation_generation,
                         clock=clock,
                     )
+
+                    def confirm_notion_projection() -> None:
+                        if app_credentials is not None:
+                            app_credentials.load()
+                        resolver.confirm_pending(secret_reference)
+
+                    notion_projection = confirm_notion_projection
+
+                    def load_enabled() -> NotionInstallationConfiguration | None:
+                        if (
+                            store.latest_generation(
+                                connector_installation_id=artifact.connector_installation_id,
+                                minimum_generation=slack_notion.installation_generation,
+                            )
+                            != artifact.installation_generation
+                        ):
+                            return None
+                        enabled = load_current_notion()
+                        selected = notion_runtime_generation_v1(
+                            slack_notion, artifact.installation_generation
+                        )
+                        approved = _load_enabled_notion(
+                            selected.disabled_configuration_directory / "notion-installation.json"
+                        )
+                        if (
+                            enabled != artifact
+                            or not artifact.enabled
+                            or approved is None
+                            or approved.enabled
+                            or approved.model_copy(update={"enabled": True}) != artifact
+                        ):
+                            raise PermissionError(
+                                "Notion polling artifact differs from approved authority"
+                            )
+                        return enabled
+
+                    def current_credential(
+                        *, force_refresh: bool = False
+                    ) -> SourceRuntimeCredentialV1:
+                        current = store.load(
+                            connector_installation_id=artifact.connector_installation_id,
+                            installation_generation=artifact.installation_generation,
+                        )
+                        if (
+                            load_enabled() is None
+                            or current is None
+                            or current.snapshot.state
+                            not in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}
+                            or current.snapshot.authority_reference
+                            != artifact.expected_workspace_identity
+                            or frozenset(current.snapshot.selected_scope_ids)
+                            != frozenset(notion_configuration_scope_ids_v1(artifact))
+                            or current.snapshot.secret_reference != secret_reference
+                        ):
+                            raise PermissionError(
+                                "Notion credential generation is not currently active"
+                            )
+                        if app_credentials is not None:
+                            app_credentials.load()
+                        return manager.credential(force_refresh=force_refresh)
+
                     notion_provider = NotionActivationBindingProviderV1(
                         state=state,
                         authorities=PostgresNotionInstallationAuthorityStore(connect),
-                        load_enabled=lambda: _load_enabled_notion(notion_path),
+                        record_ingestion_authorization=(
+                            NotionIngestionServiceAuthorizationIssuerV1(connect).issue
+                        ),
+                        load_enabled=load_enabled,
                         load_lifecycle=lambda value: store.load(
                             connector_installation_id=value.connector_installation_id,
                             installation_generation=value.installation_generation,
                         ),
-                        resolve_credential=manager.credential,
-                        refresh_credential=lambda: manager.credential(force_refresh=True),
-                        credential_reference=secret_reference.secret_id,
+                        resolve_credential=current_credential,
+                        refresh_credential=lambda: current_credential(force_refresh=True),
+                        credential_reference=(
+                            f"secret://kubernetes/{target.namespace}/"
+                            f"{target.secret_name}/{target.secret_key}"
+                        ),
                         objects=objects,
                         broker=broker,
                         owner_id=owner_id,
                         now=clock.now,
                     )
-                return notion_provider()
+                    notion_provider_key = key
+                try:
+                    if notion_projection is not None:
+                        notion_projection()
+                    bindings = notion_provider()
+                except SourceCredentialProjectionPendingError:
+                    # A mounted app/token projection can lag independently of other sources.
+                    return ()
+                except (
+                    SourceAuthenticationError,
+                    SourceOAuthCredentialRefreshError,
+                    NotionAppConfigurationError,
+                ):
+                    current = store.load(
+                        connector_installation_id=artifact.connector_installation_id,
+                        installation_generation=artifact.installation_generation,
+                    )
+                    if current is not None and current.snapshot.state in {
+                        SourceConnectionStateV1.ACTIVE,
+                        SourceConnectionStateV1.HEALTHY,
+                    }:
+                        current.require_action(
+                            installation_generation=artifact.installation_generation
+                        )
+                    return ()
+                return tuple(
+                    replace(binding, confirm_credential_projection=notion_projection)
+                    for binding in bindings
+                )
 
             providers.append(notion_bindings)
         for fireflies in fireflies_configurations:
-            _recovery, _disabled, fireflies_path, _canary = fireflies.artifact_paths()
+            _recovery, _disabled, _fireflies_path, _canary = fireflies.artifact_paths()
             target = fireflies.target()
             secret_reference = SourceSecretReferenceV1(
                 secret_id=(
@@ -1196,30 +1518,38 @@ def compose_environment_source_poll_role_process(
                 return SourceRuntimeCredentialV1(secret=credential_resolver.resolve(reference))
 
             def fireflies_enabled(
-                path: Path = fireflies_path,
+                configuration: FirefliesSourceOnboardingRuntimeConfigV1 = fireflies,
             ) -> FirefliesInstallationConfigV1 | None:
-                return _load_enabled_fireflies(path)
+                return load_current_fireflies_configuration_v1(
+                    configuration, store=store, tenant_id=runtime_config.tenant_id
+                )
 
             providers.append(
-                FirefliesActivationBindingProviderV1(
-                    state=state,
-                    load_enabled=fireflies_enabled,
-                    load_lifecycle=lambda value: store.load(
-                        connector_installation_id=value.connector_installation_id,
-                        installation_generation=value.installation_generation,
+                _fenced_machine_provider_v1(
+                    FirefliesActivationBindingProviderV1(
+                        state=state,
+                        load_enabled=fireflies_enabled,
+                        load_lifecycle=lambda value: store.load(
+                            connector_installation_id=value.connector_installation_id,
+                            installation_generation=value.installation_generation,
+                        ),
+                        resolve_credential=fireflies_credential,
+                        transcript_custody=FirefliesTranscriptCustodyStoreV1(connect),
+                        credential_reference=secret_reference.secret_id,
+                        objects=objects,
+                        broker=broker,
+                        backfill_start=observed_at - timedelta(days=backfill_days),
+                        backfill_end=observed_at,
+                        owner_id=owner_id,
+                        now=clock.now,
                     ),
-                    resolve_credential=fireflies_credential,
-                    credential_reference=secret_reference.secret_id,
-                    objects=objects,
-                    broker=broker,
-                    backfill_start=observed_at - timedelta(days=backfill_days),
-                    backfill_end=observed_at,
-                    owner_id=owner_id,
-                    now=clock.now,
+                    store=store,
+                    connector_installation_id=fireflies.connector_installation_id,
+                    minimum_generation=fireflies.installation_generation,
                 )
             )
         for grafana in grafana_configurations:
-            _recovery, _disabled, grafana_path, _canary = grafana.artifact_paths()
+            _recovery, _disabled, _grafana_path, _canary = grafana.artifact_paths()
             target = grafana.target()
             secret_reference = SourceSecretReferenceV1(
                 secret_id=(
@@ -1249,52 +1579,66 @@ def compose_environment_source_poll_role_process(
                 return SourceRuntimeCredentialV1(secret=credential_resolver.resolve(reference))
 
             def grafana_enabled(
-                path: Path = grafana_path,
+                configuration: GrafanaSourceOnboardingRuntimeConfigV1 = grafana,
             ) -> GrafanaInstallationConfigV1 | None:
-                return _load_enabled_grafana(path)
+                return load_current_grafana_configuration_v1(
+                    configuration, store=store, tenant_id=runtime_config.tenant_id
+                )
 
             providers.append(
-                GrafanaActivationBindingProviderV1(
-                    state=state,
-                    load_enabled=grafana_enabled,
-                    load_lifecycle=lambda value: store.load(
-                        connector_installation_id=value.connector_installation_id,
-                        installation_generation=value.installation_generation,
+                _fenced_machine_provider_v1(
+                    GrafanaActivationBindingProviderV1(
+                        state=state,
+                        load_enabled=grafana_enabled,
+                        load_lifecycle=lambda value: store.load(
+                            connector_installation_id=value.connector_installation_id,
+                            installation_generation=value.installation_generation,
+                        ),
+                        resolve_credential=grafana_credential,
+                        credential_reference=secret_reference.secret_id,
+                        objects=objects,
+                        broker=broker,
+                        backfill_start=observed_at - timedelta(days=backfill_days),
+                        backfill_end=observed_at,
+                        owner_id=owner_id,
+                        now=clock.now,
                     ),
-                    resolve_credential=grafana_credential,
-                    credential_reference=secret_reference.secret_id,
-                    objects=objects,
-                    broker=broker,
-                    backfill_start=observed_at - timedelta(days=backfill_days),
-                    backfill_end=observed_at,
-                    owner_id=owner_id,
-                    now=clock.now,
+                    store=store,
+                    connector_installation_id=grafana.connector_installation_id,
+                    minimum_generation=grafana.installation_generation,
                 )
             )
+        if len(miro_configurations) > 1:
+            raise ValueError("managed Miro polling supports exactly one configured team")
         for miro in miro_configurations:
-            _recovery, _disabled, miro_path, _canary = miro.artifact_paths()
             miro_provider: MiroActivationBindingProviderV1 | None = None
+            miro_provider_key: tuple[str, int] | None = None
+            miro_projection: Callable[[], None] | None = None
 
             def miro_bindings(
                 configuration: MiroSourceOnboardingRuntimeConfigV1 = miro,
-                activation_path: Path = miro_path,
             ) -> Sequence[SourceAcquisitionBindingV1]:
-                nonlocal miro_provider
-                artifact = _load_enabled_miro(activation_path)
+                nonlocal miro_provider, miro_provider_key, miro_projection
+                artifact = load_current_miro_configuration_v1(
+                    configuration, store=store, tenant_id=runtime_config.tenant_id
+                )
                 if artifact is None:
                     return ()
-                if miro_provider is None:
+                key = (artifact.connector_installation_id, artifact.installation_generation)
+                versions = store.credential_version_store(
+                    source_key="miro",
+                    connector_installation_id=artifact.connector_installation_id,
+                    installation_generation=artifact.installation_generation,
+                )
+                if miro_provider is None or miro_provider_key != key:
                     target = configuration.target()
-                    versions = store.credential_version_store(
-                        source_key="miro",
-                        connector_installation_id=artifact.connector_installation_id,
-                        installation_generation=artifact.installation_generation,
-                    )
                     mounted = MountedKubernetesSourceCredentialResolverV1(
                         targets={"miro": target},
                         mount_roots={"miro": configuration.secret_mount_root},
                     )
-                    resolver = VersionedSourceCredentialResolverV1(mounted.resolve, versions)
+                    resolver = VersionedSourceCredentialResolverV1(
+                        mounted.resolve, versions, clock=clock
+                    )
                     custody = VersionedSourceCredentialStoreV1(
                         KubernetesSourceCredentialStoreV1(
                             targets={"miro": target},
@@ -1305,10 +1649,7 @@ def compose_environment_source_poll_role_process(
                         connector_installation_id=artifact.connector_installation_id,
                         installation_generation=artifact.installation_generation,
                         credential_expiration=miro_token_bundle_expiration,
-                    )
-                    lifecycle = store.load(
-                        connector_installation_id=artifact.connector_installation_id,
-                        installation_generation=artifact.installation_generation,
+                        clock=clock,
                     )
                     secret_reference = SourceSecretReferenceV1(
                         secret_id=(
@@ -1316,20 +1657,69 @@ def compose_environment_source_poll_role_process(
                             f"{target.secret_name}/{target.secret_key}"
                         )
                     )
-                    if lifecycle is None or lifecycle.snapshot.secret_reference != secret_reference:
-                        raise ValueError("Miro polling credential authority is unavailable")
+
+                    def load_enabled() -> MiroInstallationV1 | None:
+                        if (
+                            store.latest_generation(
+                                connector_installation_id=artifact.connector_installation_id,
+                                minimum_generation=configuration.installation_generation,
+                            )
+                            != artifact.installation_generation
+                        ):
+                            return None
+                        enabled = load_current_miro_configuration_v1(
+                            configuration, store=store, tenant_id=runtime_config.tenant_id
+                        )
+                        if enabled is not None and enabled != artifact:
+                            raise PermissionError(
+                                "Miro polling artifact differs from approved authority"
+                            )
+                        return enabled
+
+                    def require_current() -> None:
+                        if load_enabled() is None:
+                            raise PermissionError(
+                                "Miro credential generation is not currently active"
+                            )
+
+                    app_credentials = (
+                        None
+                        if configuration.oauth_app is None
+                        else MiroAppCredentialStoreV1(
+                            configuration.oauth_app,
+                            tenant_id=runtime_config.tenant_id,
+                            source_instance_id=configuration.source_instance_id,
+                            connector_installation_id=artifact.connector_installation_id,
+                            installation_generation=artifact.installation_generation,
+                            origin=runtime_config.origin,
+                            store=store,
+                            patch_secret=InClusterKubernetesSecretPatchV1(),
+                        )
+                    )
+
+                    def legacy_miro_client_secret() -> str:
+                        reference = configuration.oauth_client_secret_reference
+                        if reference is None:
+                            raise MiroAppConfigurationError(
+                                "Miro app credentials are unavailable. Complete app setup."
+                            )
+                        return _required(environment, reference.variable_name)
+
                     oauth = MiroOAuthCoordinatorV1(
                         public_base_url=runtime_config.origin,
                         client_id=configuration.oauth_client_id,
-                        resolve_client_secret=lambda: _required(
-                            environment,
-                            configuration.oauth_client_secret_reference.variable_name,
-                        ),
+                        resolve_client_secret=None
+                        if app_credentials is not None
+                        else legacy_miro_client_secret,
+                        app_credentials=None if app_credentials is None else app_credentials.load,
                         states=store.oauth_state_store(
                             source_key="miro",
                             connector_installation_id=artifact.connector_installation_id,
                             installation_generation=artifact.installation_generation,
                         ),
+                        clock=clock,
+                        validate_current=require_current,
+                        expected_team_id=artifact.team_id,
                     )
                     manager = SourceOAuthCredentialManagerV1(
                         provider_name="Miro",
@@ -1345,34 +1735,89 @@ def compose_environment_source_poll_role_process(
                         installation_generation=artifact.installation_generation,
                         clock=clock,
                     )
+
+                    def current_credential(
+                        *, force_refresh: bool = False
+                    ) -> SourceRuntimeCredentialV1:
+                        require_current()
+                        if app_credentials is not None:
+                            app_credentials.load()
+                        credential = manager.credential(force_refresh=force_refresh)
+                        require_current()
+                        return credential
+
+                    def confirm_miro_projection() -> None:
+                        require_current()
+                        if app_credentials is not None:
+                            app_credentials.load()
+                        resolver.confirm_pending(secret_reference)
+
+                    miro_projection = confirm_miro_projection
                     miro_provider = MiroActivationBindingProviderV1(
                         connect=connect,
-                        load_enabled=lambda: _load_enabled_miro(activation_path),
+                        load_enabled=load_enabled,
                         load_lifecycle=lambda value: store.load(
                             connector_installation_id=value.connector_installation_id,
                             installation_generation=value.installation_generation,
                         ),
-                        resolve_credential=manager.credential,
-                        refresh_credential=lambda: manager.credential(force_refresh=True),
+                        resolve_credential=current_credential,
+                        refresh_credential=lambda: current_credential(force_refresh=True),
                         objects=objects,
                         reader=objects,
                         broker=broker,
                         run_id=configuration.run_id,
                         now=clock.now,
                     )
-                return miro_provider()
+                    miro_provider_key = key
+                try:
+                    if miro_projection is not None:
+                        miro_projection()
+                    bindings = miro_provider()
+                except SourceCredentialProjectionPendingError:
+                    return ()
+                except (
+                    SourceAuthenticationError,
+                    SourceOAuthCredentialRefreshError,
+                    MiroAppConfigurationError,
+                ) as error:
+                    if (
+                        isinstance(error, SourceOAuthCredentialRefreshError)
+                        and versions.active() is not None
+                    ):
+                        # A rival's live refresh lease is not a terminal source failure.
+                        return ()
+                    current = store.load(
+                        connector_installation_id=artifact.connector_installation_id,
+                        installation_generation=artifact.installation_generation,
+                    )
+                    if current is not None and current.snapshot.state in {
+                        SourceConnectionStateV1.ACTIVE,
+                        SourceConnectionStateV1.HEALTHY,
+                    }:
+                        current.require_action(
+                            installation_generation=artifact.installation_generation
+                        )
+                    return ()
+                return tuple(
+                    replace(binding, confirm_credential_projection=miro_projection)
+                    for binding in bindings
+                )
 
             providers.append(miro_bindings)
         for figma in figma_configurations:
-            _recovery, _disabled, figma_path, _canary = figma.artifact_paths()
+            _recovery, _disabled, _figma_path, _canary = figma.artifact_paths()
             target = figma.target()
             mounted = MountedKubernetesSourceCredentialResolverV1(
                 targets={"figma": target},
                 mount_roots={"figma": figma.secret_mount_root},
             )
 
-            def load_figma(path: Path = figma_path) -> FigmaAuthorityV1 | None:
-                return _load_enabled_figma(path)
+            def load_figma(
+                configuration: FigmaSourceOnboardingRuntimeConfigV1 = figma,
+            ) -> FigmaAuthorityV1 | None:
+                return load_current_figma_configuration_v1(
+                    configuration, store=store, tenant_id=runtime_config.tenant_id
+                )
 
             def resolve_figma(
                 reference: str,
@@ -1381,56 +1826,94 @@ def compose_environment_source_poll_role_process(
                 return resolver.resolve(SourceSecretReferenceV1(secret_id=reference))
 
             providers.append(
-                FigmaActivationBindingProviderV1(
-                    state=state,
-                    load_enabled=load_figma,
-                    load_lifecycle=lambda value: store.load(
-                        connector_installation_id=value.connector_installation_id,
-                        installation_generation=value.installation_generation,
+                _fenced_machine_provider_v1(
+                    FigmaActivationBindingProviderV1(
+                        state=state,
+                        load_enabled=load_figma,
+                        load_lifecycle=lambda value: store.load(
+                            connector_installation_id=value.connector_installation_id,
+                            installation_generation=value.installation_generation,
+                        ),
+                        resolve_credential=resolve_figma,
+                        objects=objects,
+                        reader=objects,
+                        broker=broker,
+                        owner_id=f"{owner_id}:figma",
+                        now=clock.now,
                     ),
-                    resolve_credential=resolve_figma,
-                    objects=objects,
-                    reader=objects,
-                    broker=broker,
-                    owner_id=f"{owner_id}:figma",
-                    now=clock.now,
+                    store=store,
+                    connector_installation_id=figma.connector_installation_id,
+                    minimum_generation=figma.installation_generation,
                 )
             )
         for ashby in ashby_configurations:
-            _recovery, _disabled, ashby_path, _canary = ashby.artifact_paths()
             target = ashby.target()
             mounted = MountedKubernetesSourceCredentialResolverV1(
                 targets={"ashby": target},
                 mount_roots={"ashby": ashby.secret_mount_root},
             )
 
-            def load_ashby(path: Path = ashby_path) -> AshbyAuthorityV1 | None:
-                return _load_enabled_ashby(path)
+            def load_ashby(
+                configuration: AshbySourceOnboardingRuntimeConfigV1 = ashby,
+            ) -> AshbyAuthorityV1 | None:
+                value = load_current_hr_configuration_v1(
+                    configuration, store=store, tenant_id=runtime_config.tenant_id
+                )
+                if value is not None and not isinstance(value, AshbyAuthorityV1):
+                    raise TypeError("Ashby loader returned another source")
+                return value
 
             def resolve_ashby(
                 reference: str,
                 resolver: MountedKubernetesSourceCredentialResolverV1 = mounted,
+                configuration: AshbySourceOnboardingRuntimeConfigV1 = ashby,
             ) -> SecretStr:
-                return resolver.resolve(SourceSecretReferenceV1(secret_id=reference))
+                current = load_current_hr_configuration_v1(
+                    configuration, store=store, tenant_id=runtime_config.tenant_id
+                )
+                if current is None:
+                    raise PermissionError("Ashby credential lacks current reviewed authority")
+                versions = store.credential_version_store(
+                    source_key="ashby",
+                    connector_installation_id=current.connector_installation_id,
+                    installation_generation=current.installation_generation,
+                )
+                credential = VersionedSourceCredentialResolverV1(
+                    resolver.resolve,
+                    versions,
+                    clock=clock,
+                ).resolve(SourceSecretReferenceV1(secret_id=reference))
+                if (
+                    load_current_hr_configuration_v1(
+                        configuration, store=store, tenant_id=runtime_config.tenant_id
+                    )
+                    != current
+                ):
+                    raise PermissionError("Ashby approval changed during credential confirmation")
+                return credential
 
             providers.append(
-                AshbyActivationBindingProviderV1(
-                    state=state,
-                    load_enabled=load_ashby,
-                    load_lifecycle=lambda value: store.load(
-                        connector_installation_id=value.connector_installation_id,
-                        installation_generation=value.installation_generation,
+                _fenced_machine_provider_v1(
+                    AshbyActivationBindingProviderV1(
+                        state=state,
+                        load_enabled=load_ashby,
+                        load_lifecycle=lambda value: store.load(
+                            connector_installation_id=value.connector_installation_id,
+                            installation_generation=value.installation_generation,
+                        ),
+                        resolve_credential=resolve_ashby,
+                        objects=objects,
+                        reader=objects,
+                        broker=broker,
+                        owner_id=f"{owner_id}:ashby",
+                        now=clock.now,
                     ),
-                    resolve_credential=resolve_ashby,
-                    objects=objects,
-                    reader=objects,
-                    broker=broker,
-                    owner_id=f"{owner_id}:ashby",
-                    now=clock.now,
+                    store=store,
+                    connector_installation_id=ashby.connector_installation_id,
+                    minimum_generation=ashby.installation_generation,
                 )
             )
         for hibob in hibob_configurations:
-            _recovery, _disabled, hibob_path, _canary = hibob.artifact_paths()
             target = hibob.target()
             mounted = MountedKubernetesSourceCredentialResolverV1(
                 targets={"hibob": target},
@@ -1440,31 +1923,66 @@ def compose_environment_source_poll_role_process(
                 f"secret://kubernetes/{target.namespace}/{target.secret_name}/{target.secret_key}"
             )
 
-            def load_hibob(path: Path = hibob_path) -> HiBobInstallationV1 | None:
-                return _load_enabled_hibob(path)
+            def load_hibob(
+                configuration: HiBobSourceOnboardingRuntimeConfigV1 = hibob,
+            ) -> HiBobInstallationV1 | None:
+                value = load_current_hr_configuration_v1(
+                    configuration, store=store, tenant_id=runtime_config.tenant_id
+                )
+                if value is not None and not isinstance(value, HiBobInstallationV1):
+                    raise TypeError("HiBob loader returned another source")
+                return value
 
             def resolve_hibob(
                 _reference: str,
                 resolver: MountedKubernetesSourceCredentialResolverV1 = mounted,
                 secret_reference: str = expected_reference,
+                configuration: HiBobSourceOnboardingRuntimeConfigV1 = hibob,
             ) -> SecretStr:
-                return resolver.resolve(SourceSecretReferenceV1(secret_id=secret_reference))
+                current = load_current_hr_configuration_v1(
+                    configuration, store=store, tenant_id=runtime_config.tenant_id
+                )
+                if current is None or current.credential_reference != _reference:
+                    raise PermissionError("HiBob credential lacks current reviewed authority")
+                versions = store.credential_version_store(
+                    source_key="hibob",
+                    connector_installation_id=current.connector_installation_id,
+                    installation_generation=current.installation_generation,
+                )
+                credential = VersionedSourceCredentialResolverV1(
+                    resolver.resolve,
+                    versions,
+                    clock=clock,
+                ).resolve(SourceSecretReferenceV1(secret_id=secret_reference))
+                if (
+                    load_current_hr_configuration_v1(
+                        configuration, store=store, tenant_id=runtime_config.tenant_id
+                    )
+                    != current
+                ):
+                    raise PermissionError("HiBob approval changed during credential confirmation")
+                return credential
 
             providers.append(
-                HiBobActivationBindingProviderV1(
-                    state=state,
-                    load_enabled=load_hibob,
-                    load_lifecycle=lambda value: store.load(
-                        connector_installation_id=value.connector_installation_id,
-                        installation_generation=value.installation_generation,
+                _fenced_machine_provider_v1(
+                    HiBobActivationBindingProviderV1(
+                        state=state,
+                        load_enabled=load_hibob,
+                        load_lifecycle=lambda value: store.load(
+                            connector_installation_id=value.connector_installation_id,
+                            installation_generation=value.installation_generation,
+                        ),
+                        expected_secret_reference=expected_reference,
+                        resolve_credential=resolve_hibob,
+                        objects=objects,
+                        reader=objects,
+                        broker=broker,
+                        owner_id=f"{owner_id}:hibob",
+                        now=clock.now,
                     ),
-                    expected_secret_reference=expected_reference,
-                    resolve_credential=resolve_hibob,
-                    objects=objects,
-                    reader=objects,
-                    broker=broker,
-                    owner_id=f"{owner_id}:hibob",
-                    now=clock.now,
+                    store=store,
+                    connector_installation_id=hibob.connector_installation_id,
+                    minimum_generation=hibob.installation_generation,
                 )
             )
         for aws in aws_configurations:
@@ -1508,6 +2026,8 @@ def compose_environment_source_poll_role_process(
                 )
             )
     except Exception:
+        if discord_gateway_provider is not None:
+            discord_gateway_provider.close()
         if telegram_transport_runtime is not None:
             telegram_transport_runtime.close()
         broker.close()
@@ -1531,6 +2051,8 @@ def compose_environment_source_poll_role_process(
         return supervisor.process_once() or None
 
     def close() -> None:
+        if discord_gateway_provider is not None:
+            discord_gateway_provider.close()
         if telegram_transport_runtime is not None:
             telegram_transport_runtime.close()
         broker.close()

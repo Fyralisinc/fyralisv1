@@ -181,5 +181,7 @@ def test_drive_action_required_explains_successor_generation_reconnect() -> None
     assert "Drive acquisition is fenced" in page
     assert "No further content is acquired" in page
     assert "directory_bindings" in page
-    assert "installation_generation" in page
-    assert "successor generation" in page
+    assert "installation_generation" not in page
+    assert "redeploy" not in page
+    assert "start reviewed reconnect" in page
+    assert "successor" in page

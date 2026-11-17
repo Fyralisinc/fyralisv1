@@ -29,6 +29,7 @@ from fyralis.connectors.figma import (
     figma_capture_id_v1,
     replay_figma_webhook_v1,
 )
+from fyralis.connectors.http import SourceHttpUnavailable
 from fyralis.connectors.runtime import (
     AcquisitionCaptureAttemptV1,
     AcquisitionCaptureResultV1,
@@ -166,6 +167,14 @@ class FigmaGovernedAcquisitionWorkerV1:
             read = FigmaReadV1(kind=kind, resource_id=provider_id, cycle_id=cycle_id)
             capture_id = figma_capture_id_v1(self.authority, read)
             attempt = self._attempt(capture_id)
+            if discovered and attempt is not None and attempt.status == "complete":
+                # A discovered file belongs to exactly one custodied folder cycle. The
+                # next folder capture wakes it; reusing this identity with a new file
+                # cursor would conflict with immutable custody and cannot observe edits.
+                self.state.defer_leased_resource(
+                    installation, lease, next_eligible_at=now + self.poll_interval, now=now
+                )
+                return None
             captured_at = now
             if attempt is not None:
                 context = _read_context(attempt.cursor_after)
@@ -234,11 +243,14 @@ class FigmaGovernedAcquisitionWorkerV1:
                 self._register_project_files(page, now=now)
             self._assert_current()
             return result
-        except FigmaError:
+        except FigmaError as error:
+            retry_interval = self.failure_retry_interval
+            if isinstance(error, SourceHttpUnavailable):
+                retry_interval = max(retry_interval, timedelta(seconds=error.retry_after_seconds))
             self.state.defer_leased_resource(
                 installation,
                 lease,
-                next_eligible_at=now + self.failure_retry_interval,
+                next_eligible_at=now + retry_interval,
                 now=now,
             )
             raise
@@ -298,15 +310,15 @@ class FigmaGovernedAcquisitionWorkerV1:
                 project_id=page.read.resource_id,
                 file_key=file_key,
             )
-            if (
-                self.state.registered_resource(
-                    self.installation,
-                    resource_id=resource.resource_id,
-                    lane=resource.lane,
-                )
-                is None
-            ):
+            existing = self.state.registered_resource(
+                self.installation,
+                resource_id=resource.resource_id,
+                lane=resource.lane,
+            )
+            if existing is None:
                 self.state.register_resource(resource, now=now)
+            else:
+                self.state.wake_resource(self.installation, existing, now=now)
 
     def _project_inventory_for_file(
         self, file_key: str

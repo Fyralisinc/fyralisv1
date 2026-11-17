@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 from collections.abc import Callable
 from io import BytesIO
@@ -13,6 +14,7 @@ from psycopg import Connection
 from fyralis.app import source_onboarding_fireflies, source_onboarding_miro
 from fyralis.app.source_connection_lifecycle import SourceConnectionLifecycleV1
 from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
+from fyralis.app.source_credential_versions import SourceCredentialVersionError
 from fyralis.app.source_oauth_state import MemorySourceOAuthStateStoreV1
 from fyralis.app.source_onboarding_machine_runtime import (
     AshbySourceOnboardingRuntimeConfigV1,
@@ -27,11 +29,54 @@ from fyralis.app.source_onboarding_machine_runtime import (
 )
 
 
+class MemoryCredentialVersions:
+    """Digest-only projection fixture retained across runtime reconstruction."""
+
+    def __init__(self):
+        self.row = None
+
+    def stage_projection(self, credential, *, now, provider_expires_at, **expected):
+        assert all(value is None for value in expected.values())
+        digest = hashlib.sha256(credential.get_secret_value().encode()).hexdigest()
+        if self.row is not None and self.row.state in {"pending_projection", "active"}:
+            if self.row.credential_digest == digest:
+                return self.row
+            if self.row.state == "pending_projection":
+                raise SourceCredentialVersionError("unresolved credential projection")
+        self.row = SimpleNamespace(
+            credential_version=1 if self.row is None else self.row.credential_version + 1,
+            credential_digest=digest,
+            state="pending_projection",
+            provider_expires_at=provider_expires_at,
+        )
+        return self.row
+
+    def confirm_mounted_projection(self, credential, *, now):
+        digest = hashlib.sha256(credential.get_secret_value().encode()).hexdigest()
+        if self.row is None or self.row.state not in {"pending_projection", "active"}:
+            raise SourceCredentialVersionError("projection unavailable")
+        if self.row.credential_digest != digest:
+            raise SourceCredentialVersionError("projection digest does not match")
+        self.row.state = "active"
+        return self.row
+
+    def active(self):
+        return self.row if self.row is not None and self.row.state == "active" else None
+
+    def pending(self):
+        return self.row if self.row is not None and self.row.state == "pending_projection" else None
+
+    def require_reconnect(self, credential_version, *, now):
+        assert self.row is not None and self.row.credential_version == credential_version
+        self.row.state = "reconnect_required"
+
+
 class LifecycleStore:
     def __init__(self) -> None:
         self.snapshot = None
         self.receipts = []
         self.oauth_states = MemorySourceOAuthStateStoreV1()
+        self.credential_versions = {}
 
     def load(self, **_identity):  # type: ignore[no-untyped-def]
         if self.snapshot is None:
@@ -48,11 +93,17 @@ class LifecycleStore:
         self.snapshot = successor
         self.receipts.append(receipt)
 
+    def latest_generation(self, *, minimum_generation, **_identity):
+        return (
+            minimum_generation if self.snapshot is None else self.snapshot.installation_generation
+        )
+
     def oauth_state_store(self, **_identity):  # type: ignore[no-untyped-def]
         return self.oauth_states
 
     def credential_version_store(self, **_identity):  # type: ignore[no-untyped-def]
-        return SimpleNamespace()
+        key = tuple(sorted(_identity.items()))
+        return self.credential_versions.setdefault(key, MemoryCredentialVersions())
 
 
 def _post(app, path: str, values):  # type: ignore[no-untyped-def]
@@ -71,15 +122,62 @@ def _post(app, path: str, values):  # type: ignore[no-untyped-def]
 def test_fireflies_runtime_composes_custody_artifacts_and_active_restart(
     monkeypatch, tmp_path
 ) -> None:  # type: ignore[no-untyped-def]
+    import hashlib
+
+    from fyralis.connectors.fireflies import (
+        FirefliesTranscriptHydrationV1,
+        FirefliesTranscriptPageV1,
+        FirefliesTranscriptReferenceV1,
+        fireflies_transcript_query_digest_v1,
+    )
+    from tests.connectors.test_fireflies_governed_acquisition import _fixture
+
     class Client:
-        def __init__(self, _configuration, credential):  # type: ignore[no-untyped-def]
+        def __init__(self, configuration, credential):
+            self.configuration = configuration
+            assert configuration.enabled
             assert credential.secret.get_secret_value() == "provider-token"
 
-        def discover_principal(self):  # type: ignore[no-untyped-def]
+        def discover_principal(self):
             return SimpleNamespace(user_id="user-1")
 
-        def fetch_transcript_page(self, **_values):  # type: ignore[no-untyped-def]
-            return SimpleNamespace(transcripts=("one",))
+        def fetch_transcript_page(self, **values):
+            raw = (
+                b'{"data":{"transcripts":[{"id":"a","date":1793214000000},'
+                b'{"id":"b","date":1793214000000}]}}'
+            )
+            return FirefliesTranscriptPageV1(
+                installation_generation=self.configuration.installation_generation,
+                from_date=values["from_date"],
+                to_date=values["to_date"],
+                request_skip=0,
+                next_skip=None,
+                complete=True,
+                transcripts=(
+                    FirefliesTranscriptReferenceV1(
+                        transcript_id="a", created_at_milliseconds=1793214000000
+                    ),
+                    FirefliesTranscriptReferenceV1(
+                        transcript_id="b", created_at_milliseconds=1793214000000
+                    ),
+                ),
+                raw_response=raw,
+                raw_digest=hashlib.sha256(raw).hexdigest(),
+            )
+
+        def hydrate_transcript(self, reference):
+            body = json.loads(_fixture("transcript_full.json"))
+            body["data"]["transcript"]["id"] = reference.transcript_id
+            raw = json.dumps(body).encode()
+            return FirefliesTranscriptHydrationV1(
+                installation_generation=self.configuration.installation_generation,
+                transcript_id=reference.transcript_id,
+                discovered_created_at_milliseconds=reference.created_at_milliseconds,
+                query_digest=fireflies_transcript_query_digest_v1(),
+                variables={"transcriptId": reference.transcript_id},
+                provider_response=raw,
+                provider_response_digest=hashlib.sha256(raw).hexdigest(),
+            )
 
     monkeypatch.setattr(source_onboarding_fireflies, "FirefliesGraphQLClientV1", Client)
     mount = (tmp_path / "mount").resolve()
@@ -108,9 +206,7 @@ def test_fireflies_runtime_composes_custody_artifacts_and_active_restart(
     def patch_secret(*, target, merge_patch):  # type: ignore[no-untyped-def]
         payload = json.loads(merge_patch)
         root = webhook_mount if target.secret_name == "fireflies-webhook" else mount
-        (root / target.secret_key).write_bytes(
-            base64.b64decode(payload["data"][target.secret_key])
-        )
+        (root / target.secret_key).write_bytes(base64.b64decode(payload["data"][target.secret_key]))
 
     custody = MachineOnboardingRawCustodyV1(
         objects=SimpleNamespace(), reader=SimpleNamespace(), broker=SimpleNamespace()
@@ -219,7 +315,7 @@ def test_miro_oauth_grant_survives_projection_lag_and_process_restart(
         source_instance_id="miro:test",
         connector_installation_id="miro-test",
         installation_generation=2,
-        canary_item_limit=4,
+        canary_item_limit=10,
         secret_namespace="fyralis",
         secret_name="miro-token",
         secret_mount_root=mount,
@@ -266,7 +362,8 @@ def test_miro_oauth_grant_survives_projection_lag_and_process_restart(
         def __exit__(self, *_args):  # type: ignore[no-untyped-def]
             self.close()
 
-    first.mounted_app._oauth._opener.open = lambda *_args, **_kwargs: Response(  # type: ignore[attr-defined,method-assign]
+    oauth = first.mounted_app._current().mounted_app._oauth  # type: ignore[attr-defined]
+    oauth._opener.open = lambda *_args, **_kwargs: Response(  # type: ignore[method-assign]
         b'{"access_token":"miro-access","expires_in":3600,'
         b'"refresh_token":"miro-refresh","team_id":"team-1",'
         b'"token_type":"bearer","user_id":"user-1"}'
@@ -281,7 +378,7 @@ def test_miro_oauth_grant_survives_projection_lag_and_process_restart(
     )
     assert callback.status == 303
     assert stored is not None
-    assert first.binding.lifecycle.snapshot.state.value == "authorization_ready"
+    assert first.binding.current_lifecycle().snapshot.state.value == "authorization_ready"
 
     restarted = compose_machine_source_onboarding_runtime_v1(
         config,
@@ -307,7 +404,13 @@ def test_miro_oauth_grant_survives_projection_lag_and_process_restart(
     monkeypatch.setattr(
         source_onboarding_miro,
         "MiroReadOnlyClientV1",
-        lambda *_args, **_kwargs: SimpleNamespace(read=lambda checkpoint: checkpoint.kind.encode()),
+        lambda *_args, **_kwargs: SimpleNamespace(
+            read=lambda checkpoint: (
+                json.dumps({"data": [{"id": "board-1", "name": "Validated board"}]}).encode()
+                if checkpoint.kind == "discovery"
+                else checkpoint.kind.encode()
+            )
+        ),
     )
 
     def replay(_authority, checkpoint, _raw, **_kwargs):  # type: ignore[no-untyped-def]
@@ -323,7 +426,7 @@ def test_miro_oauth_grant_survives_projection_lag_and_process_restart(
         [("csrf_token", "csrf"), ("generation", "2")],
     )
     assert verified.status == 303
-    assert restarted.binding.lifecycle.snapshot.state.value == "authority_verified"
+    assert restarted.binding.current_lifecycle().snapshot.state.value == "authority_verified"
     selection = restarted.mounted_app.handle("GET", "/", {}, b"", csrf_token="csrf")
     assert b"board:board-1" in selection.body
     assert b"restricted to these Fyralis access compartments: company" in selection.body
@@ -412,7 +515,7 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
             webhook_secret_mount_root=(tmp_path / "figma-webhook-mount").resolve(),
         ),
         MiroSourceOnboardingRuntimeConfigV1(
-            **common,
+            **{**common, "canary_item_limit": 10},
             source_instance_id="miro:test",
             connector_installation_id="miro-test",
             secret_name="miro-token",
@@ -442,6 +545,8 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
 
     def retire_and_decode(runtime: object, patches: list[dict[str, object]]) -> tuple[str, ...]:
         app = runtime.mounted_app  # type: ignore[attr-defined]
+        if hasattr(app, "_current"):
+            app = app._current().mounted_app
         common = app._common if hasattr(app, "_common") else app  # type: ignore[attr-defined]
         common._bridge._retire_credentials()  # type: ignore[attr-defined]
         return tuple(
@@ -488,9 +593,7 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
             config.connector_installation_id
         )
         if isinstance(config, AwsSourceOnboardingRuntimeConfigV1):
-            page = runtime.mounted_app.handle(
-                "GET", "/", {}, b"", csrf_token="csrf"
-            ).body
+            page = runtime.mounted_app.handle("GET", "/", {}, b"", csrf_token="csrf").body
             assert b"cloudformation-template.json" in page
             assert b"console.aws.amazon.com/cloudformation" in page
             assert b"never-tagged resources are not included" in page
@@ -504,46 +607,36 @@ def test_all_seven_machine_sources_have_a_concrete_runtime_composer(tmp_path) ->
             retired_bundle = json.loads(retired[-1])
             assert retired_bundle["external_id"].startswith("revoked-")
         if isinstance(config, MiroSourceOnboardingRuntimeConfigV1):
-            assert runtime.mounted_app._common._bridge.can_disconnect  # type: ignore[attr-defined]
-            assert runtime.mounted_app._common._bridge.can_retire_credentials  # type: ignore[attr-defined]
+            assert runtime.mounted_app._current().mounted_app._common._bridge.can_disconnect  # type: ignore[attr-defined]
+            assert runtime.mounted_app._current().mounted_app._common._bridge.can_retire_credentials  # type: ignore[attr-defined]
             assert "revoke the exact Miro access/refresh token" in (  # type: ignore[attr-defined]
-                runtime.mounted_app._common._disconnect_help_text  # type: ignore[attr-defined]
+                runtime.mounted_app._current().mounted_app._common._disconnect_help_text  # type: ignore[attr-defined]
             )
             retired = retire_and_decode(runtime, secret_patches)
             retired_bundle = json.loads(retired[-1])
             assert retired_bundle["access_token"].startswith("revoked-")
             assert retired_bundle["refresh_token"].startswith("revoked-")
         if isinstance(config, FirefliesSourceOnboardingRuntimeConfigV1):
-            assert runtime.mounted_app._bridge.can_disconnect  # type: ignore[attr-defined]
-            assert runtime.mounted_app._bridge.can_retire_credentials  # type: ignore[attr-defined]
+            assert runtime.mounted_app._current().mounted_app._bridge.can_disconnect  # type: ignore[attr-defined]
+            assert runtime.mounted_app._current().mounted_app._bridge.can_retire_credentials  # type: ignore[attr-defined]
             assert "Fireflies webhook settings" in (  # type: ignore[attr-defined]
-                runtime.mounted_app._disconnect_help_text  # type: ignore[attr-defined]
+                runtime.mounted_app._current().mounted_app._disconnect_help_text  # type: ignore[attr-defined]
             )
-            retired = retire_and_decode(runtime, secret_patches)
-            assert {
-                patch["target"].secret_name  # type: ignore[union-attr]
-                for patch in secret_patches
-            } == {"fireflies-token", "fireflies-webhook"}
-            assert len(set(retired)) == 2
-            assert all(value.startswith("revoked-") for value in retired)
+            with pytest.raises(ValueError, match="fenced"):
+                retire_and_decode(runtime, secret_patches)
+            assert secret_patches == []
         if isinstance(config, GrafanaSourceOnboardingRuntimeConfigV1):
-            assert runtime.mounted_app._bridge.can_disconnect  # type: ignore[attr-defined]
-            assert runtime.mounted_app._bridge.can_retire_credentials  # type: ignore[attr-defined]
+            assert runtime.mounted_app._current().mounted_app._bridge.can_disconnect  # type: ignore[attr-defined]
+            assert runtime.mounted_app._current().mounted_app._bridge.can_retire_credentials  # type: ignore[attr-defined]
             assert "Alerting > Contact points" in (  # type: ignore[attr-defined]
-                runtime.mounted_app._disconnect_help_text  # type: ignore[attr-defined]
+                runtime.mounted_app._current().mounted_app._disconnect_help_text  # type: ignore[attr-defined]
             )
-            retired = retire_and_decode(runtime, secret_patches)
-            assert {
-                patch["target"].secret_name  # type: ignore[union-attr]
-                for patch in secret_patches
-            } == {"grafana-token", "grafana-webhook"}
-            assert len(set(retired)) == 2
-            assert all(value.startswith("revoked-") for value in retired)
+            with pytest.raises(ValueError, match="fenced"):
+                retire_and_decode(runtime, secret_patches)
+            assert secret_patches == []
         if isinstance(config, FigmaSourceOnboardingRuntimeConfigV1):
-            assert runtime.mounted_app._bridge.can_replace_cleanup_credential  # type: ignore[attr-defined]
-            page = runtime.mounted_app.handle(
-                "GET", "/", {}, b"", csrf_token="csrf"
-            ).body
+            assert runtime.mounted_app._current().mounted_app._bridge.can_replace_cleanup_credential  # type: ignore[attr-defined]
+            page = runtime.mounted_app.handle("GET", "/", {}, b"", csrf_token="csrf").body
             assert b"webhooks:read and webhooks:write" in page
             assert b"Fyralis creates paused Webhooks V2" in page
             assert b"developers.figma.com/docs/rest-api/webhooks/" in page

@@ -23,10 +23,13 @@
         "think": {"type": "boolean"}
       }
     },
+    "miroAppSetup": {"type":"object","additionalProperties":false,"required":["enabled","secretName","secretKey","apiServerCidr","apiServerPort","tokenSecretName","tokenSecretKey"],"properties":{"enabled":{"type":"boolean"},"secretName":{"type":"string","maxLength":253,"pattern":"^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"},"secretKey":{"type":"string","pattern":"^[A-Za-z0-9._-]{1,253}$"},"apiServerCidr":{"type":"string","pattern":"^$|^([0-9]{1,3}\\.){3}[0-9]{1,3}/32$|^[0-9a-fA-F:]+/128$"},"apiServerPort":{"const":443},"tokenSecretName":{"type":"string","maxLength":253,"pattern":"^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"},"tokenSecretKey":{"type":"string","pattern":"^[A-Za-z0-9._-]{1,253}$"}},"allOf":[{"if":{"properties":{"enabled":{"const":true}}},"then":{"properties":{"secretName":{"minLength":1},"apiServerCidr":{"minLength":1},"tokenSecretName":{"minLength":1}}}}]},
+    "notionAppSetup": {"type":"object","additionalProperties":false,"required":["enabled","secretName","secretKey","apiServerCidr","apiServerPort"],"properties":{"enabled":{"type":"boolean"},"secretName":{"type":"string","maxLength":253,"pattern":"^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"},"secretKey":{"type":"string","pattern":"^[A-Za-z0-9._-]{1,253}$"},"apiServerCidr":{"type":"string","pattern":"^$|^([0-9]{1,3}\\.){3}[0-9]{1,3}/32$|^[0-9a-fA-F:]+/128$"},"apiServerPort":{"const":443}},"allOf":[{"if":{"properties":{"enabled":{"const":true}}},"then":{"properties":{"secretName":{"minLength":1},"apiServerCidr":{"minLength":1}}}}]},
+    "notionWebhookSetup": {"type":"object","additionalProperties":false,"required":["enabled","signingSecretName","signingSecretKey","apiServerCidr","apiServerPort"],"properties":{"enabled":{"type":"boolean"},"signingSecretName":{"type":"string","maxLength":253,"pattern":"^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$"},"signingSecretKey":{"type":"string","pattern":"^[A-Za-z0-9._-]{1,253}$"},"apiServerCidr":{"type":"string","pattern":"^$|^([0-9]{1,3}\\.){3}[0-9]{1,3}/32$|^[0-9a-fA-F:]+/128$"},"apiServerPort":{"const":443}},"allOf":[{"if":{"properties":{"enabled":{"const":true}}},"then":{"properties":{"signingSecretName":{"minLength":1},"apiServerCidr":{"minLength":1}}}}]},
     "roles": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["webhookApi", "pollBackfill", "rawNormalizer", "evidenceCoordinator", "notionAggregate", "documentProjection", "identityRepairRedrive", "assimilation", "reconciliation", "codeIndex"],
+      "required": ["webhookApi", "pollBackfill", "rawNormalizer", "evidenceCoordinator", "notionAggregate", "documentProjection", "documentRoutes", "identityRepairRedrive", "assimilation", "reconciliation", "codeIndex"],
       "properties": {
         "webhookApi": {"$ref": "#/$defs/sourceWebhookRole"},
         "pollBackfill": {"$ref": "#/$defs/sourcePollRole"},
@@ -34,6 +37,7 @@
         "evidenceCoordinator": {"$ref": "#/$defs/databaseRole"},
         "notionAggregate": {"$ref": "#/$defs/notionAggregateRole"},
         "documentProjection": {"$ref": "#/$defs/documentProjectionRole"},
+        "documentRoutes": {"$ref": "#/$defs/documentRoutesRole"},
         "identityRepairRedrive": {"$ref": "#/$defs/databaseRole"},
         "codeIndex": {"$ref": "#/$defs/codeIndexRole"},
         "assimilation": {"$ref": "#/$defs/databaseRole"},
@@ -232,6 +236,7 @@
         "sourceOnboardingConfigMapName": {"type": "string", "pattern": "^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$", "maxLength": 253},
         "sourceOnboardingConfigMapKey": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,253}$"},
         "stateClaimName": {"type": "string", "pattern": "^$|^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$", "maxLength": 253},
+        "stateReadOnly": {"type": "boolean", "default": false},
         "credentialSecrets": {"type": "array", "items": {"$ref": "#/$defs/sourceOnboardingCredentialSecret"}, "maxItems": 64},
         "environmentSecrets": {"type": "array", "items": {"$ref": "#/$defs/sourceOnboardingEnvironmentSecret"}, "maxItems": 64},
         "rawKafkaBootstrapServers": {"type": "string", "maxLength": 4096},
@@ -391,7 +396,7 @@
     "notionAggregateRuntime": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
+      "required": ["sourceOnboardingConfigMapName", "sourceOnboardingConfigMapKey", "databaseNetwork", "rawTransportNetwork", "rawCustodyNetwork",
         "rawKafkaBootstrapServers",
         "rawKafkaSecurityProtocol",
         "rawKafkaSaslMechanism",
@@ -407,6 +412,11 @@
         "databaseConnectTimeoutSeconds"
       ],
       "properties": {
+        "sourceOnboardingConfigMapName": {"type": "string", "maxLength": 253},
+        "sourceOnboardingConfigMapKey": {"type": "string", "pattern": "^[A-Za-z0-9._-]+$"},
+        "databaseNetwork": {"$ref": "#/$defs/sourceOnboardingNetwork"},
+        "rawTransportNetwork": {"$ref": "#/$defs/sourceOnboardingNetwork"},
+        "rawCustodyNetwork": {"$ref": "#/$defs/sourceOnboardingNetwork"},
         "rawKafkaBootstrapServers": {"type": "string", "maxLength": 4096},
         "rawKafkaSecurityProtocol": {"enum": ["SSL", "SASL_SSL"]},
         "rawKafkaSaslMechanism": {"enum": ["PLAIN", "SCRAM-SHA-256", "SCRAM-SHA-512"]},
@@ -454,6 +464,10 @@
             "properties": {
               "runtime": {
                 "properties": {
+                  "sourceOnboardingConfigMapName": {"minLength": 1},
+                  "databaseNetwork": {"properties": {"namespace": {"minLength": 1}, "podLabel": {"minLength": 1}}},
+                  "rawTransportNetwork": {"properties": {"namespace": {"minLength": 1}, "podLabel": {"minLength": 1}}},
+                  "rawCustodyNetwork": {"properties": {"namespace": {"minLength": 1}, "podLabel": {"minLength": 1}}},
                   "rawKafkaBootstrapServers": {"minLength": 1, "pattern": "^\\S(?:.*\\S)?$"},
                   "rawS3Bucket": {"pattern": "^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$"},
                   "rawS3Region": {"minLength": 1, "pattern": "^\\S+$"},
@@ -472,7 +486,8 @@
       "properties": {
         "name": {"type": "string", "pattern": "^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$", "maxLength": 253},
         "key": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,253}$"},
-        "mountPath": {"type": "string", "pattern": "^/var/run/secrets/fyralis/sources/[A-Za-z0-9._/-]+$", "maxLength": 4096}
+        "mountPath": {"type": "string", "pattern": "^/var/run/secrets/fyralis/sources/[A-Za-z0-9._/-]+$", "maxLength": 4096},
+        "writable": {"type": "boolean", "default": true}
       }
     },
     "documentProjectionRuntime": {
@@ -480,7 +495,7 @@
       "additionalProperties": false,
       "required": [
         "sourceOnboardingConfigMapName", "sourceOnboardingConfigMapKey", "stateClaimName",
-        "normalizedKafkaBootstrapServers", "normalizedKafkaSecurityProtocol",
+        "normalizedKafkaClusterId", "normalizedKafkaBootstrapServers", "normalizedKafkaSecurityProtocol",
         "normalizedKafkaSaslMechanism", "normalizedKafkaSaslUsername", "consumerGroupId",
         "databaseConnectTimeoutSeconds", "databaseNetwork", "normalizedTransportNetwork"
       ],
@@ -488,6 +503,7 @@
         "sourceOnboardingConfigMapName": {"type": "string", "maxLength": 253},
         "sourceOnboardingConfigMapKey": {"type": "string", "pattern": "^[A-Za-z0-9._-]+$"},
         "stateClaimName": {"type": "string", "maxLength": 253},
+        "normalizedKafkaClusterId": {"type": "string", "maxLength": 192},
         "normalizedKafkaBootstrapServers": {"type": "string", "maxLength": 4096},
         "normalizedKafkaSecurityProtocol": {"enum": ["SSL", "SASL_SSL"]},
         "normalizedKafkaSaslMechanism": {"enum": ["PLAIN", "SCRAM-SHA-256", "SCRAM-SHA-512"]},
@@ -524,10 +540,121 @@
           "then": {"properties": {"runtime": {"properties": {
             "sourceOnboardingConfigMapName": {"minLength": 1},
             "stateClaimName": {"minLength": 1},
+            "normalizedKafkaClusterId": {"minLength": 1, "pattern": "^\\S+$"},
             "normalizedKafkaBootstrapServers": {"minLength": 1, "pattern": "^\\S(?:.*\\S)?$"},
             "databaseNetwork": {"properties": {"namespace": {"minLength": 1}, "podLabel": {"minLength": 1}}},
             "normalizedTransportNetwork": {"properties": {"namespace": {"minLength": 1}, "podLabel": {"minLength": 1}}}
           }}}}
+        }
+      ]
+    },
+    "documentRoutesRuntime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceOnboardingConfigMapName",
+        "sourceOnboardingConfigMapKey",
+        "stateClaimName",
+        "databaseConnectTimeoutSeconds",
+        "databaseNetwork"
+      ],
+      "properties": {
+        "sourceOnboardingConfigMapName": {
+          "type": "string",
+          "maxLength": 253
+        },
+        "sourceOnboardingConfigMapKey": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+$"
+        },
+        "stateClaimName": {
+          "type": "string",
+          "maxLength": 253
+        },
+        "databaseConnectTimeoutSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        },
+        "databaseNetwork": {
+          "$ref": "#/$defs/sourceOnboardingNetwork"
+        }
+      }
+    },
+    "documentRoutesRole": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "replicas",
+        "databaseConnectionsPerPod",
+        "resources",
+        "probes",
+        "autoscaling",
+        "podDisruptionBudget",
+        "runtime"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "replicas": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "databaseConnectionsPerPod": {
+          "const": 1
+        },
+        "resources": {
+          "$ref": "#/$defs/resources"
+        },
+        "probes": {
+          "$ref": "#/$defs/probes"
+        },
+        "autoscaling": {
+          "$ref": "#/$defs/autoscaling"
+        },
+        "podDisruptionBudget": {
+          "$ref": "#/$defs/podDisruptionBudget"
+        },
+        "runtime": {
+          "$ref": "#/$defs/documentRoutesRuntime"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "enabled": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "runtime": {
+                "properties": {
+                  "sourceOnboardingConfigMapName": {
+                    "minLength": 1
+                  },
+                  "stateClaimName": {
+                    "minLength": 1
+                  },
+                  "databaseNetwork": {
+                    "properties": {
+                      "namespace": {
+                        "minLength": 1
+                      },
+                      "podLabel": {
+                        "minLength": 1
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       ]
     },

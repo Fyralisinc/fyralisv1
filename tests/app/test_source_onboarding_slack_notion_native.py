@@ -11,6 +11,7 @@ from fyralis.connectors import (
     EnvironmentSecretReferenceV1,
     NotionInstallationConfigV1,
     NotionTrialLimitsV1,
+    NotionTrustedPageV1,
     SlackInstallationConfigV1,
     SlackTrialLimitsV1,
     SlackTrustedChannelV1,
@@ -56,6 +57,13 @@ def _notion(base_url: str) -> NotionInstallationConfigV1:
         expected_workspace_identity="notion-workspace-synthetic",
         credential_reference=EnvironmentSecretReferenceV1(variable_name="FYRALIS_NOTION_TOKEN"),
         allowed_page_ids=frozenset({"page-root"}),
+        selected_pages=(
+            NotionTrustedPageV1(
+                page_id="page-root",
+                display_name="Root",
+                access=AccessLabel(tenant_id="tenant-synthetic"),
+            ),
+        ),
         notion_version="2022-06-28",
         http_limits=SourceHttpLimitsV1(),
         limits=NotionTrialLimitsV1(),
@@ -107,7 +115,12 @@ def test_notion_native_canary_and_activation_use_exact_disabled_generation(tmp_p
             {},
             b'{"bot":{"workspace_id":"notion-workspace-synthetic"}}',
         ),
-        (200, {}, b'{"id":"page-root"}'),
+        (
+            200,
+            {},
+            b'{"id":"page-root","created_time":"2026-01-01T00:00:00Z",'
+            b'"last_edited_time":"2026-01-02T00:00:00Z","properties":{}}',
+        ),
         (
             200,
             {},

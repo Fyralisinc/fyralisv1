@@ -1,0 +1,70 @@
+{
+  "schema_version": "notion-connected-table-prethink-proof-v1",
+  "qualified_on_local_date": "2026-11-16",
+  "status": "bounded_table_backfill_and_restart_qualified_post_backfill_revision_pending",
+  "design_partner_ready": false,
+  "all_source_prethink_closed": false,
+  "installation_generation": 6,
+  "selected_tables": 1,
+  "selected_standalone_pages": 0,
+  "lifecycle_state": "healthy",
+  "protected_approval_pair_exact": true,
+  "authority_unchanged": true,
+  "current_rows": 10,
+  "current_sections": 13,
+  "current_structural_binding_sections": 13,
+  "native_read_surfaces_agree": true,
+  "current_pending_prethink_routes": 13,
+  "historical_manifest_denied": 1,
+  "marker_current_before_restart": {
+    "N1": true,
+    "N2": true,
+    "N3": true
+  },
+  "marker_current_after_restart": {
+    "N1": true,
+    "N2": true,
+    "N3": true
+  },
+  "raw_complete_before_restart": 99,
+  "raw_sha_checks_before_restart": 99,
+  "raw_complete_after_restart": 150,
+  "raw_sha_checks_after_restart": 100,
+  "raw_sample_bound": 100,
+  "all_after_restart_raw_objects_checked": false,
+  "restart_identities_and_counts_unchanged": true,
+  "current_rows_unchanged": 10,
+  "historical_revisions_unchanged": 11,
+  "route_rows_unchanged": 14,
+  "kafka_observed_committed_offset": 219,
+  "kafka_observed_log_end_offset": 219,
+  "kafka_observed_lag": 0,
+  "provider_requests_by_observers": 0,
+  "database_writes_by_observers": 0,
+  "exact_canonical_raw_receipt_uri_lineage_claim": false,
+  "images": {
+    "poll": "fyralis-collaboration-qualification:v16",
+    "aggregate": "fyralis-collaboration-qualification:v17",
+    "remaining_six_roles": "fyralis-collaboration-qualification:v15"
+  },
+  "repairs": {
+    "production_data_source_origin": "47_scoped_origin_factory_checks_pass",
+    "custody_publish_race": "4_native_interleave_and_15_component_checks_pass"
+  },
+  "live_test_limits": [
+    "N2/N3 changed after activation/review but before the repaired initial backfill completed; they do not independently prove a post-backfill revision.",
+    "N4 requested after the canonical baseline; qualification pending.",
+    "Restart preserves observed identities and counts; this does not certify every crash window or general loss/duplicate incidence."
+  ],
+  "internal_remaining": [
+    "Known unsupported blocks/columns can block projection; typed resource-specific coverage/correction and row-attachment acquisition remain open.",
+    "Historical PREPARED without receipt remains pending; ordinary-body crash-before-receipt/outbox and duplicate logical captures at different Kafka offsets are not newly certified.",
+    "Webhook audit is not row-parent proof or event-triggered canonical reconciliation.",
+    "Customer-owned app credential bootstrap still uses protected deployment/operator configuration; this run did not prove customer self-service app creation/bootstrap.",
+    "Live remote revoke/reconnect and shared target-cloud/admin-auth/security/restore/load/release work remain."
+  ],
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "employee_access": "human_deferred",
+  "domain_cloudflare": "human_deferred"
+}

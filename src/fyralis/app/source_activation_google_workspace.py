@@ -90,6 +90,24 @@ class _RoundRobinWorker:
         return None
 
 
+@dataclass
+class _DeferredGoogleRunner:
+    """Keep native construction/mint failures inside the source's supervisor binding."""
+
+    validate_current: Callable[[], None]
+    build: Callable[[], GovernedNativeAcquisitionRunnerV1]
+    runner: GovernedNativeAcquisitionRunnerV1 | None = None
+
+    def process_once(self, *, on_initial_backfill_complete: Callable[[], None]) -> None:
+        self.validate_current()
+        if self.runner is None:
+            # A failed build is never cached; the supervisor owns its exact retry deadline.
+            candidate = self.build()
+            self.validate_current()
+            self.runner = candidate
+        self.runner.process_once(on_initial_backfill_complete=on_initial_backfill_complete)
+
+
 class GoogleWorkspaceActivationBindingProviderV1:
     """Activate independently reviewed Gmail, Calendar and Drive generations."""
 
@@ -150,11 +168,9 @@ class GoogleWorkspaceActivationBindingProviderV1:
         self._gmail_template = gmail_template
         self._calendar_template = calendar_template
         self._drive_template = drive_template
-        self._drive_reassessment_interval = timedelta(
-            seconds=drive_reassessment_interval_seconds
-        )
+        self._drive_reassessment_interval = timedelta(seconds=drive_reassessment_interval_seconds)
         self._now = now
-        self._runners: dict[tuple[str, int], GovernedNativeAcquisitionRunnerV1] = {}
+        self._runners: dict[tuple[str, int], _DeferredGoogleRunner] = {}
 
     def __call__(self) -> Sequence[SourceAcquisitionBindingV1]:
         bindings: list[SourceAcquisitionBindingV1] = []
@@ -167,16 +183,40 @@ class GoogleWorkspaceActivationBindingProviderV1:
                 continue
             identity = _identity(configuration)
             lifecycle = self._load_lifecycle(*identity)
-            if lifecycle is None:
+            if lifecycle is None or lifecycle.snapshot.state not in {
+                SourceConnectionStateV1.ACTIVE,
+                SourceConnectionStateV1.HEALTHY,
+            }:
                 continue
-            self._assert_reviewed(kind, configuration, lifecycle)
             key = identity
             runner = self._runners.get(key)
             if runner is None:
-                runner = self._build(kind, configuration)
+                runner = self._deferred_runner(kind, configuration)
                 self._runners[key] = runner
             bindings.append(SourceAcquisitionBindingV1(lifecycle, runner))
         return tuple(bindings)
+
+    def _deferred_runner(self, kind: str, configuration: object) -> _DeferredGoogleRunner:
+        def validate() -> None:
+            self._assert_current_build(kind, configuration)
+
+        def build() -> GovernedNativeAcquisitionRunnerV1:
+            return self._build(kind, configuration)
+
+        return _DeferredGoogleRunner(validate, build)
+
+    def _assert_current_build(self, kind: str, configuration: object) -> None:
+        current = {
+            "gmail": self._load_gmail,
+            "calendar": self._load_calendar,
+            "drive": self._load_drive,
+        }[kind]()
+        if current != configuration:
+            raise ValueError("Google Workspace configuration changed before native construction")
+        lifecycle = self._load_lifecycle(*_identity(configuration))
+        if lifecycle is None:
+            raise ValueError("Google Workspace lifecycle disappeared before native construction")
+        self._assert_reviewed(kind, configuration, lifecycle)
 
     def _assert_reviewed(
         self,
@@ -208,15 +248,24 @@ class GoogleWorkspaceActivationBindingProviderV1:
                 raise ValueError(
                     "filtered Gmail lifecycle is not qualified for governed activation"
                 )
-            raw = self._authority.model_dump_json() + "\n" + self._gmail_template.model_dump_json()
+            if configuration.installation_generation < self._gmail_template.installation_generation:
+                raise ValueError("Gmail activation generation precedes its configured floor")
+            gmail_template = self._gmail_template.model_copy(
+                update={"installation_generation": configuration.installation_generation}
+            )
+            raw = self._authority.model_dump_json() + "\n" + gmail_template.model_dump_json()
             scopes = tuple(item.email_address for item in configuration.selected_mailboxes)
         elif kind == "calendar":
             assert isinstance(configuration, GoogleCalendarInstallationConfigV1)
-            raw = (
-                self._authority.model_dump_json()
-                + "\n"
-                + self._calendar_template.model_dump_json()
+            if (
+                configuration.installation_generation
+                < self._calendar_template.installation_generation
+            ):
+                raise ValueError("Calendar activation generation precedes its configured floor")
+            calendar_template = self._calendar_template.model_copy(
+                update={"installation_generation": configuration.installation_generation}
             )
+            raw = self._authority.model_dump_json() + "\n" + calendar_template.model_dump_json()
             scopes = tuple(
                 sorted(
                     json.dumps(
@@ -234,6 +283,11 @@ class GoogleWorkspaceActivationBindingProviderV1:
             if policy is None or not policy.bindings:
                 raise ValueError("Google Drive reviewed permission policy is unavailable")
             authority = configuration.authority
+            if authority.installation_generation < self._drive_template.installation_generation:
+                raise ValueError("Drive activation generation precedes its configured floor")
+            drive_template = self._drive_template.model_copy(
+                update={"installation_generation": authority.installation_generation}
+            )
             expected_bindings = {
                 (binding.email_address, binding.grantee_type, binding.fyralis_subject_id)
                 for binding in self._drive_template.directory_bindings
@@ -266,7 +320,7 @@ class GoogleWorkspaceActivationBindingProviderV1:
             raw = (
                 self._authority.model_dump_json()
                 + "\n"
-                + self._drive_template.model_dump_json()
+                + drive_template.model_dump_json()
                 + "\n"
                 + self._drive_subject
             )
@@ -362,9 +416,7 @@ class GoogleWorkspaceActivationBindingProviderV1:
                 authority_digest=google_drive_authority_digest_v1(authority),
                 credential_reference=credential,
             )
-            resources = google_drive_selected_root_resources_v1(
-                installation, authority=authority
-            )
+            resources = google_drive_selected_root_resources_v1(installation, authority=authority)
             self._register(installation, resources, observed_at)
             roots = PostgresGoogleDriveRootCustody(self._connect)  # type: ignore[arg-type]
             documents = PostgresGoogleDriveDocumentState(self._connect)  # type: ignore[arg-type]
@@ -407,7 +459,9 @@ class GoogleWorkspaceActivationBindingProviderV1:
                     raise ValueError("Drive reviewed authority changed during reassessment")
                 verified = verify_google_drive_permission_authority_v1(
                     issuer=self._issuer,
-                    template=self._drive_template,
+                    template=self._drive_template.model_copy(
+                        update={"installation_generation": authority.installation_generation}
+                    ),
                     directory_base_url=self._directory_base_url,
                     directory_customer_id=self._directory_customer_id,
                     administrator_subject=self._directory_administrator,
@@ -416,9 +470,7 @@ class GoogleWorkspaceActivationBindingProviderV1:
                 )
                 if (
                     verified.provider_principal_id != authority.provider_principal_id
-                    or tuple(
-                        sorted(verified.bindings, key=lambda item: item.permission_id)
-                    )
+                    or tuple(sorted(verified.bindings, key=lambda item: item.permission_id))
                     != policy.bindings
                 ):
                     raise ValueError("Drive provider permission authority changed")
@@ -446,6 +498,7 @@ class GoogleWorkspaceActivationBindingProviderV1:
         if kind == "drive":
             authority = configuration.authority  # type: ignore[union-attr]
             root_state = PostgresGoogleDriveRootCustody(self._connect)  # type: ignore[arg-type]
+
             def root_probe(root_id: str) -> Callable[[], bool]:
                 return lambda: root_state.current(authority, root_id) is not None
 
@@ -458,16 +511,17 @@ class GoogleWorkspaceActivationBindingProviderV1:
                 verify_current=reassess_drive,
                 interval=self._drive_reassessment_interval,
             )
-        return GovernedNativeAcquisitionRunnerV1(
-            cast(_Worker, worker), probes, now=self._now
-        )
+        return GovernedNativeAcquisitionRunnerV1(cast(_Worker, worker), probes, now=self._now)
 
     def _register(self, installation, resources, now: datetime) -> None:  # type: ignore[no-untyped-def]
         self._state.register_installation(installation, now=now)
         for resource in resources:
-            if self._state.registered_resource(
-                installation, resource_id=resource.resource_id, lane=resource.lane
-            ) is None:
+            if (
+                self._state.registered_resource(
+                    installation, resource_id=resource.resource_id, lane=resource.lane
+                )
+                is None
+            ):
                 self._state.register_resource(resource, now=now)
 
 

@@ -1,5 +1,397 @@
 # Engineering learnings
 
+## LRN-20261117-TELEGRAM-TIMEOUT-BOUNDARY — Retry the native correlation contract too
+
+An adapter stub can raise a timeout and return the next scripted reply, while the real native
+client still has an outstanding command token. Its late reply then fails the next request/poll
+correlation checks. Test timeout → exact late reply → same original request through the actual
+JSON client, alongside strict foreign/future rejection, before calling retries reliable. Preserve
+the failing receipt separately from a green adapter/native-custody correction; neither substitutes
+for the other. Current client behavior remains an active engineering gap, not a provider blocker.
+
+An official line owner exits when an exception escapes. Retaining a volatile unit in the adapter
+is ineffective if the timeout still escapes; an explicitly incomplete source continuation can
+preserve it in that process. Retain successful exact enrichment replies as well as cached values,
+or retry can lose provenance or refetch changed content. Require the exact issued cursor even at
+offset 0, reject missing cold state before another poll, and preserve credential/authority fences.
+This source-core behavior does not make volatile pending state crash durable.
+
+## LRN-20261117-TELEGRAM-LIVE-PROOF — Source primaries, live methods and retained captures
+
+The first live observer falsely required a source primary to appear in literal mention bindings.
+ExactGroundingWorker resolves source primary references independently; a message need not literally
+mention its own chat identity. Follow current grounding work/attempt, persisted primary decision
+and the authorized ObjectRegistry source-reference API, then compare namespace/value/kind/
+relationship/object IDs and current route/read eligibility. Correct a mismatched observer contract;
+do not repair working application data or weaken its authorization check to obtain a green label.
+
+Both the managed historical refresh and update stream use acquisition lane live. Lane alone cannot
+prove near-live updates. Verify the sealed process method and fixed native operations: the real T2
+edit used update_batch with content/edit notifications and exact getMessage enrichment. Compare
+stable message identity, new revision and unchanged primary object through the full chain.
+
+A moving last100 raw sample ages out quiet-message proof while empty live ticks continue. Support
+exact validated capture lookup under the same tenant/source/generation and exact raw-key/digest
+normalized receipt, preserving bounded queries and prior observers. A poll restart at a sealed
+checkpoint plus preserved canonical/current T2 and later committed captures proves quiet checkpoint
+continuation; it does not prove lossless destructive native consumption before custody. Keep a
+fresh provider update after restart as a separate named gate.
+
+
+## LRN-20261117-TELEGRAM-CANARY-STARTUP — Keep closed diagnostics across every wrapper
+
+A safe owner diagnostic already existed, but the canary wrapped it in ValueError; the user saw
+only setup-failed. Test the real original action through child framing, parent transport, owner
+canary, bridge and HTTP exception order. A parser-only test misses this loss. Classify local
+configuration/account/page/normalization rejection with fixed phases, preserve closed native
+phase/code/counters, and offer the same canary retry only with current refreshed disabled scope.
+Keep generic exception/native body/credential text out, and preserve origin/CSRF/generation and
+ACTIVE/current-authority rejection. A cold restored scope must verify authority first.
+
+The diagnostic retry then confirmed finalized session_bootstrap/BUFFER_LIMIT, not a history or
+credential error. A bounded approved-SDK observer counted only pinned known Update type names,
+with arbitrary names mapped to OTHER; offline sentinels prove no body/phone/type injection into
+its output. It reproduced AUTH2 plus19 catalog/UI notifications at the unchanged20-entry queue.
+Pinned definitions and actual consumer inventory justify19 precise additions to the existing
+managed non-work set. Preserve entity/membership/access/message/read/unknown updates, original
+correlation/identity/byte/deadline bounds and standalone default. Test exact finalized startup
+through bounded history, not merely an unverified inventory client. The observer must use the
+existing exact versioned projection/session lock/disabled scope without reading the human operator
+token or persisting source/session contents; a narrow SDK probe is not UI approval or production
+custody. Live recovery still needs its own observed result.
+
+
+## LRN-20261117-TELEGRAM-INVENTORY — Startup proof must include actual discovery
+
+A bootstrap-only metadata fixture passed while the real preserved login next failed at loadChats
+with AUTH2/OTHER18/USER1. Success at one owner phase did not prove the next. Classifying more
+unknown frames as globally harmless would weaken finalized ingestion. Prove inventory-only
+notification handling separately from prepared-canary and active-client work retention, including
+mode selection before bootstrap, real CLI framing, auth delivery and configuration-path handoff.
+Explicit current account/chat replies drive discovery; authority refresh can occur after a saved
+scope, so do not equate an authority-shaped process with globally absent scope.
+
+TDLib loadChats404 is documented exhaustion, not an invalid credential. Preserve its exact response
+and continue cached inventory; test other operation404 and other loadChats errors rejecting, followed
+by intended retry correction. Qualify the immutable deployed base plus exact hotfix deltas as well
+as the working tree: unrelated qualified-but-unbuilt adapter/CLI changes must not hitchhike into a
+human-login repair. Provider-free native/CLI correction still needs a separate human live check.
+
+
+## LRN-20261117-TDLIB-BOOTSTRAP — Housekeeping must not exhaust the content buffer
+
+The first real Telegram UI attempt failed behind the safe generic owner error. Image imports,
+library checksum, dependencies and the stateless native version probe all passed. A fresh,
+network-disabled probe using the actual pinned v31 library reproduced20 `updateOption` messages
+exhausting the update buffer during bootstrap, before login. These are option housekeeping,
+not message or authorization updates. Raising the buffer would conceal the boundary error.
+
+Skip only uncorrelated option housekeeping while awaiting the exact command response. Preserve
+foreign-response rejection, original content/auth update bytes and order, content overflow and
+the original monotonic deadline even under an option-only stream. The same native probe then
+reached WaitPhoneNumber with124 option updates processed and buffer20 unchanged. This offline
+proof establishes that startup correction; a real connected account flow remains a separate gate.
+The producer-only image overlay avoids restarting unrelated canonical consumers.
+
+## LRN-20261117-SOURCE-CONSUMER-GATES — A stored guard is not an enforced runtime boundary
+
+Recording an approved credential digest during onboarding does not prove the poll worker uses it.
+The two-source environment gate must replace the active mounted key, prove zero SDK calls and
+unchanged cursors, restore the original key and complete through the same managed factory. Likewise,
+a count-only canary, semantic hash helper or control ACK does not establish substantive content,
+successor current reads or deletion. Keep the actual producer → raw worker → canonical owner →
+grounding/current read/pre-Think gate, and exercise correction through the native UI/lifecycle.
+
+The same failure family appeared across HR/chat: missing native guard membership permitted a read
+after pause, missing HiBob order completed without a route, and an acknowledged Telegram delete
+left the message readable. Source-specific executable gates establish these boundaries; rerunning
+unrelated shared suites or merely rejecting a bad request does not close them.
+
+## 2026-11-17 — Trace successful empty results and quota failures through the actual runtime
+
+An empty provider page can be correct while an empty normalizer output means missing completion.
+Grafana's actual empty annotation backfill was ACKed into DLQ rather than an explicit control.
+Prove the source outcome through raw publication and terminal consumer persistence, including
+lost ACK and persistence faults. A targeted original-wire recovery and a new provider observation
+are separate proof categories; retain their broker positions and historical DLQs.
+
+A real Figma private canary did not guarantee the next acquisition request could run: the API
+then returned a multi-day Starter/low-tier429. A generic terminal FigmaError concealed quota as
+an apparent setup/credential problem. Preserve bounded automatic retry policy, expose only safe
+typed quota feedback and stop requests at the fence. Actual headers establish the blocker;
+offline replay of a sealed body only qualifies SDK/worker behavior, not live production capture.
+
+Use original custody/current canonical/normalization receipts to distinguish actual postrestart
+scheduled capture from maintenance replay. Stable canonical IDs alone do not prove a new capture.
+The Grafana ordinary tick's timestamp/raw offset and the controlled empty recovery's distinct
+offset close different requirements. Fixture-default cluster IDs and generic identity-reader roles
+must not silently substitute for actual deployment metadata in qualification helpers.
+
+## 2026-11-17 — Preserve transport identity and restart every durable onboarding checkpoint
+
+Removing writer credentials from an envFrom profile also removed Evidence's existing Kafka group
+identity. Explicit transport allowlists must preserve the consumer group as well as bootstrap,
+security and cluster identity. The fallback consumed a different history and exposed an unrelated
+authority failure. Restore the original reference and gate it executably; do not weaken authority
+or reset offsets to make the new consumer proceed.
+
+Private-canary cold recovery after selection did not cover cold recovery immediately after provider
+verification. Actual managed Grafana/Figma selection then depended on ephemeral discovery state.
+Check durable boundaries independently: a verified scope must survive restart, reject unverified
+resources and complete explicit selection/canary/review. Source-owned reconstruction or bounded
+rediscovery belongs in the explicit action, without constructor provider I/O. Figma's correction
+is qualified; Grafana's paused correction gate remains unfinished.
+
+Read-only qualification helpers must use the actual owner's existing reader role. An identity
+reader's document-table denial was a harness-role error; the document-projection role ran the same
+query successfully. Preserve the failed receipt and fix the helper instead of expanding grants.
+
+## 2026-11-16 — Check producer authority separately from consumer readiness
+
+Miro raw lag zero and ready managed pods concealed ACTION_REQUIRED in the producer. The state was
+already present in the pre-upgrade backup. Current native lifecycle, durable capture timestamps
+and consumer receipts must all be checked before calling a connected flow healthy. Do not infer
+that a new migration caused a condition merely because it was discovered afterward.
+
+A per-request client may outlive the bounded capture it serves. Repeated native cycles reproduced
+budget exhaustion that a single happy-path capture missed. Renew contexts at the existing durable
+cycle boundary, then prove incomplete pagination/retries still consume one unchanged ceiling.
+A corrective path must freshly verify provider identity/scope and repeat canary/review; a bare
+lifecycle reset or rejection-only assertion does not establish recovery.
+
+Qualification connection factories must return IDLE after tenant binding and any role check.
+A diagnostic SELECT left a transaction open before the lifecycle store set its read-only isolation,
+causing ActiveSqlTransaction before provider reads. The corrected helper wraps its diagnostic in
+a completed transaction and asserts IDLE before returning. Retain the failed helper/receipt; do
+not change the production store or weaken role checks to repair a harness mistake.
+
+## 2026-11-16 — Trace shared scheduling before tuning provider budgets
+
+Notion's row-complete publication repair removed the wait for full-table sealing, yet a fresh edit
+still took about 31 minutes. Read-only raw-attempt start timestamps exposed Slack completion scans in
+the same serial loop: Notion-to-next-source gap about 1.8 seconds, Slack-to-Notion about 32 seconds.
+The 1,116-resource native gate reproduced 4,464 completion probes across two units. Exact current
+cursor-version caching reduced this to 1,116 without changing acquisition cadence or completeness.
+A cold restart and a steady-state edit are separate measurements; retain both and report actual
+restarts rather than asserting zero from a successful rollout command.
+
+A deletion receipt committed before a lost ACK can be redelivered after a reviewed successor.
+Permanently deleted and retired-generation Gmail dispositions need the same finite terminal
+receipt reason, or the durable journal itself conflicts and blocks the fresh peer. Prove this
+cross-classifier transition through the same consumer, not just each classifier in isolation.
+
+
+## 2026-11-16 — Successor authority is not a new canonical content identity
+
+Content-stable canonical IDs and original work IDs may legitimately survive reviewed reauthorization.
+A proof that filters only on original grounding-work generation invents a false runtime failure.
+Require exact fresh successor raw→normalized lineage, current item/installation authorization and
+native current read/route predicates; separately reject the frozen predecessor producer/checkpoint
+claim. Preserve the failed observer interpretation and avoid another S3/provider scan to fix metadata.
+
+Measure edit→raw→complete observation→canonical→durable handoff separately. A corrected Notion edit
+reached raw quickly but waited about 47 minutes for stable table-family publication under the current
+bounded schedule. Passing integrity/current-authority tests does not establish usable freshness or
+production load behavior. Keep that internal operational gate open rather than tune budgets during
+a qualification or present an early raw receipt as completed delivery.
+
+## 2026-11-16 — Canonical owners need metadata mounts as well as code
+
+A native canonical factory can correctly reject unavailable current authority while all provider
+acquisition checks pass. Inventory the actual issuer and every runtime artifact reader, not only
+OAuth/poll credentials: Evidence needs the same approved-generation metadata as Raw/pre-Think.
+Mount the existing issuer state read-only, with exact configuration identity and no provider secrets.
+Make the deployment gate reject missing, writable and foreign metadata, then prove retained broker
+delivery recovers without resetting progress or weakening current-use guards.
+
+Observer schemas also matter: literal mention bindings are not primary source grounding decisions.
+Use the actual source policy/reference decision representation and current-authority route predicate;
+retain the failed observer receipt. A missing marker in one representative document does not prove
+absence from the intended page; identify the exact earlier-marker target and verify original raw
+bytes/timestamps before requesting a correction.
+
+## 2026-11-16 — Delayed deltas and real setup navigation need successful correction gates
+
+A delta event with one obsolete member can strand a different unchanged current section. Routing
+each revision immediately in the fixture conceals the recovery bug. Retain the delayed fixture,
+positively prove supersession before omitting an old member, and preserve current-authority loss
+as a hard fence even after leasing. Prove wrong owner, pause-before-ACK, explicit resume, lease
+expiry/new coordinator, all current IDs routed and obsolete IDs absent. Do not replace the native
+guard with a permissive filter or invent replacement Evidence/events.
+
+An onboarding preview can stop publishing to production yet still demand production credentials
+through a leftover top-level validator/factory. Inventory configuration and composition consumers
+as well as the visible callback. A true Miro-only first install now completes the actual HTTP path
+with no raw config and production S3/Kafka constructors forbidden; existing other-source transport
+requirements remain unchanged.
+
+Users cannot find a button whose label/in-page position differs from instructions. The Notion
+Connect link was below a long guide and apparently empty required fields after reuse. Reuse the
+existing current-app preflight, show a fixed saved status and the same gated action prominently;
+label credential changes optional. Missing projection must still hide the action. Kubernetes may
+project into poll before onboarding: Secret-key existence or one mounted copy is not both consumers'
+readiness. Actual native reads in both pods establish the intended boundary without revealing values.
+
+## 2026-11-16 — Retry authority belongs to the safe provider operation
+
+A generic HTTP outage escaping Miro's GET client correctly failed the supervisor's source-specific
+allowlist, but unnecessarily fenced a healthy installation. Mark only exhausted safe Miro reads with
+a typed source error and retain the existing validated wait. Prove the actual read→capture→supervisor
+path and persisted native checkpoint restart, not only an injected exception. Authentication, access,
+cursor and malformed errors remain terminal. A nested read cause cannot make a one-use OAuth
+exchange or refresh safe to retry. Preserve generic catch compatibility for existing callers.
+
+Proof fixtures also have contracts: the byte-response opener must actually raise a network error;
+503 follows the shared bounded backoff while429 uses its validated Retry-After. A direct activation
+provider deliberately rejects ACTION_REQUIRED authority even when the outer role factory filters
+it earlier. Correct those fixture assumptions instead of changing runtime pacing or weakening the
+authority guard. Retain the failed receipts and keep provider-free/native claims separate from live.
+
+## 2026-11-16 — Provider timestamps, event hints and app projection are different evidence
+
+Provider computed values can change without the parent edit timestamp changing. Prove that exact
+case through the existing canonical boundary before adding operational machinery. Preserve real
+provider time and shared conflict controls; source-owned complete-observation chronology requires
+unchanged noncomputed content and current native authority. Include ordinary old-format→new-format
+introduction, A→B→A and unchanged-repeat controls; a single A→B fixture misses identity migration.
+
+Complete pagination is also a producer scheduling requirement. Metadata may repeatedly win the
+eligible queue before later property pages. Defer closing through the existing lease until exact
+current child chains finish; weakening the replay verifier would hide the acquisition bug.
+
+A signed event proves origin, not that its named row is in approved scope. Separate installation
+hints from row authorization, persist bounded metadata/digest, and durably wake approved resources
+before ACK. REST discovery remains admission truth. No arbitrary event content or linked-page
+grant should enter canonical delivery through a hint.
+
+App configuration has its own custody lifecycle. A receipt-bound projected pair can distinguish
+known mount lag from foreign bytes; an absent receipt cannot justify a retry forever. Prove actual
+nonroot mount modes and manifest reapply: an empty credential value can erase a UI-owned Secret,
+while a manifest owning no key preserves it. Reviewed generation transition must precede opting an
+active legacy deployment into the new profile. Native loopback exchange is not live provider consent.
+
+## 2026-11-16 — Original bytes, coverage and corrected publication need distinct durable gates
+
+A prepared command plus digest cannot recreate a lost ordinary response. Same-body restart fixtures
+hid the gap before S3; real providers include volatile response fields. Atomically accept original
+bytes with command/time/cursor, retain them through failure and clear only in verified custody's
+transaction. Preserve original S3 recovery and never refetch different bytes into an immutable
+historical attempt. Lost confirmation may create an earlier exact-wire Kafka copy; prove its actual
+chronology without accepting future offsets or weakening identity/partition checks.
+
+Known unsupported coverage is distinct from malformed input and provider visibility. A shared
+negative witness made replay of ordinary positive metadata look like contradictory provider truth.
+Use a finite coverage axis, retain raw evidence, withdraw affected current access and prove supported
+peers plus explicit later correction. Removing a column also leaves queued children: exact complete
+query declarations govern property acquisition; stale closing metadata must not veto introduction,
+while complete closing families remain mandatory for publication. Never fake a property response.
+
+An in-memory outcome is not operator feedback when the role loop discards it. Persist minimal typed
+current observations only after the native core justifies that boundary. Validate authority/custody,
+then decide older/equal replay before requiring a newer successful projection to clear a limitation;
+otherwise valid old replay poisons the pipeline after withdrawal. Prove first-ever rows, restart,
+correction and actual authenticated UI feedback, not rejection alone.
+
+New tenant tables need both fresh and incremental migration proof: an already-applied global RLS
+migration does not rerun. Preserve historical SQL and use the existing conditional forward pattern.
+Also inventory all table-level readers before adding sensitive columns; a narrow source table can
+preserve isolation more simply than rebuilding the privilege framework. Native fixtures must honor
+actual eligibility times: first idle is not proof all microsecond-future children completed, and
+simulated clock methods/semantic revisions must remain truthful. Keep failed fixtures as evidence
+without turning them into new runtime allowances or claiming lower production failure incidence.
+
+## 2026-11-16 — Production construction and asynchronous custody need separate gates
+
+All-loopback capture fixtures missed a table constructor that rejected the real Notion API origin
+while its page sibling accepted it. Keep a no-HTTP production-origin construction gate for page-only,
+table-only and mixed scopes through the actual activation factory, with the same negative URL
+controls. Do not widen to arbitrary remote origins or rename passing fixture counts as live proof.
+
+Kafka confirmation does not mean producer custody/cursor completion has committed. A managed
+consumer must distinguish verified pending, recorded and complete stages, retain its exact pending
+frame, and never poll/commit past it. Test a controlled producer/consumer interleave and successful
+correction through real nonowner canonical publication. Rejection alone and pod restart loops are
+not pending-state recovery. Keep malformed/unknown contexts hard and complete-family proof unchanged.
+
+The cold local environment also showed that a Docker IP is not a durable endpoint. Verify a named
+endpoint from a pod and preserve credentials/options when changing transport. Start existing
+containers/volumes rather than rerunning credential/bootstrap creation. A transient forwarding
+service and manual transport restoration are not unattended boot or target-cloud certification.
+
+## 2026-11-15 — Shared retry correctness must survive each source wrapper
+
+Passing a shared HTTP retry test did not establish source-supervisor recovery: generic SDK catches
+in Notion, Jira and Slack erased the transient classification and permanently demanded action after
+a provider outage. Preserve a narrowly typed top-level unavailable error at every actual producer
+boundary and carry the final validated Retry-After into the existing supervisor deadline. Never
+unwrap nested causes or infer retry permission from messages. Test the real source worker with its
+nonowner lease/cursor/custody owner through that supervisor, including terminal controls and a
+successful later request. Reuse HTTP and canonical proofs instead of repeating unrelated UI suites.
+
+Consumer rollout is also a semantic boundary: older Notion aggregates ignore new visibility kinds.
+Ready the matching consumer before enabling their producer; retain raw history and forbid an
+unreviewed consumer downgrade after new observations. A digest-pinned image name alone is not this
+ordering proof. Docker OCI index and Kubernetes image-configuration digests may differ; compare the
+actual content structure and rootfs/configuration against the hashed candidate.
+
+## 2026-11-15 — Secret inspection must emit allowlisted metadata only
+
+An agent used a narrow text-range read on the protected role manifest and exposed three local DB
+passwords in tool output. Private file permissions do not protect values once printed. Parse secret
+files inside the process and emit only named booleans/counts; never use cat/sed, unfiltered exceptions
+or generic object dumps on credential-bearing files. Existing guarded proof runners remain the
+required path; their receipt must distinguish DB/provider writes from local artifact creation.
+
+Containment rotated exactly evidence-coordinator, notion-aggregate and document-projection through
+SQL, protected host DSNs, the private role manifest and their managed Kubernetes Secret projections,
+preserving transport and privileges. Each new login succeeds and each old password fails. Their
+three existing-image workloads restarted ready; native current Notion eligibility remains1/1 and
+source HEALTHY. Onboarding, provider credentials, source scopes and Think/routes were unchanged.
+No credential values belong in the public report or repository. Retain the finite private rotation
+receipt; remove the temporary plaintext progress file only after successful recovery proof.
+
+## 2026-11-15 — Real post-activation edits expose fixture clock and metadata assumptions
+
+A stable provider revision may carry a different per-request diagnostic ID. Preserve its exact
+custody while comparing page semantics separately; excluding every unknown field would hide real
+conflicts. Provider edits crossing a capture window need a narrow retry outcome, not a broad
+validation exception catch. Prove later stable publication as well as rejection.
+
+An installation-grant timestamp is not a fresh per-page observation. A fixture putting every edit
+before the grant concealed this failure. Exercise an edit after actual issuance and use verified
+capture time, preserving the original policy. Place denial after that capture when testing old-window
+replay: a negative event dated before the captured observation is not a newer-denial test. Preserve
+failed receipts and hard semantic conflicts. Inspect active wiring before changing provenance:
+managed Notion V3 already always uses semantic document hashing, including an empty attachment
+inventory; the legacy direct adapter's inventory-sensitive branch is not its current runtime.
+
+## 2026-11-15 — Supervise the local callback transport independently of the agent session
+
+Healthy Kubernetes workloads do not keep a session-owned localhost forward alive. The forward's
+existing pod-following logic needs process supervision too. A transient user service can restore
+that process without restarting onboarding or consuming its one-use bootstrap. Verify process
+failure recovery with the actual loopback health endpoint; do not present it as public ingress or
+machine-reboot recovery.
+
+## 2026-11-15 — Source authorization readiness requires deployed app preflight
+
+A shared onboarding process can be healthy while an unused provider retains a placeholder Client
+ID and missing app secret. Before asking a human to authorize another source, check its deployed
+configuration and referenced secret, then generate the actual native authorization URL and verify
+provider, Client ID, callback and state without consuming operator bootstrap. Do not treat ready
+ingestion workers as proof of this separate boundary. After correcting configuration, start a fresh
+authorization; an already-open provider URL retains its original invalid ID.
+
+## 2026-11-15 — Validate database transport and role independently in deployed workers
+
+Valid host-side credentials still fail inside Kubernetes with loopback/host-only coordinates.
+Derive pod transport from the working in-cluster projection, replacing only the intended validated
+nonowner credentials. Parser placeholders do not establish runtime privileges: raw needs
+source-runtime, not backup. Exercise actual owner writes, structural readers and trigger dependencies
+before granting narrowly named metadata access. Preserve failed startup evidence and recheck
+raw/canonical/admission behavior after correction; readiness alone does not establish delivery or
+disaster recovery.
+
 ## 2026-11-15 — Prove the whole source correction and its durable ownership
 
 An unchanged content timestamp is not the clock for permission observations. Jira comments can

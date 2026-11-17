@@ -79,9 +79,7 @@ class Authorities:
     def __init__(self) -> None:
         self.values: list[NotionInstallationAuthorityV1] = []
 
-    def record(
-        self, authority: NotionInstallationAuthorityV1, *, recorded_at: datetime
-    ) -> None:
+    def record(self, authority: NotionInstallationAuthorityV1, *, recorded_at: datetime) -> None:
         assert recorded_at == NOW
         self.values.append(authority)
 
@@ -95,9 +93,7 @@ def _artifact(*, enabled: bool = True) -> NotionInstallationConfigV1:
         enabled=enabled,
         base_url="https://api.notion.com",
         expected_workspace_identity="workspace-a",
-        credential_reference=EnvironmentSecretReferenceV1(
-            variable_name="NOTION_OAUTH_BUNDLE"
-        ),
+        credential_reference=EnvironmentSecretReferenceV1(variable_name="NOTION_OAUTH_BUNDLE"),
         allowed_page_ids=frozenset({"page-one", "page-two"}),
         selected_pages=(
             NotionTrustedPageV1(
@@ -132,12 +128,8 @@ def _lifecycle(
         installation_generation=4,
         secret_reference=SourceSecretReferenceV1(secret_id="secret://notion/a"),
     )
-    value.record_authority_verified(
-        installation_generation=4, authority_reference="workspace-a"
-    )
-    value.record_scope_selected(
-        installation_generation=4, scope_ids=scope_ids
-    )
+    value.record_authority_verified(installation_generation=4, authority_reference="workspace-a")
+    value.record_scope_selected(installation_generation=4, scope_ids=scope_ids)
     value.record_bounded_canary_passed(installation_generation=4, item_count=2)
     value.record_ready(installation_generation=4)
     value.activate(installation_generation=4)
@@ -154,6 +146,7 @@ def _provider(
     return NotionActivationBindingProviderV1(
         state=cast(PostgresAcquisitionState, state),
         authorities=cast(PostgresNotionInstallationAuthorityStore, authorities),
+        record_ingestion_authorization=lambda **_kwargs: None,
         load_enabled=load_enabled,
         load_lifecycle=lambda _artifact: lifecycle,
         resolve_credential=lambda: SourceRuntimeCredentialV1(
@@ -203,13 +196,9 @@ def test_provider_rejects_review_mismatch_disabled_and_artifact_mutation() -> No
     with pytest.raises(NotionAcquisitionError, match="generation changed"):
         runner.worker.client.assert_current_authority()
 
-    mismatched = _artifact().model_copy(
-        update={"expected_workspace_identity": "workspace-other"}
-    )
+    mismatched = _artifact().model_copy(update={"expected_workspace_identity": "workspace-other"})
     with pytest.raises(NotionAcquisitionError, match="reviewed lifecycle authority"):
-        _provider(
-            State(), Authorities(), lambda: mismatched, lifecycle=_lifecycle()
-        )()
+        _provider(State(), Authorities(), lambda: mismatched, lifecycle=_lifecycle())()
 
 
 @pytest.mark.postgres
@@ -222,6 +211,7 @@ def test_provider_records_authority_that_normalization_can_reload(
     provider = NotionActivationBindingProviderV1(
         state=state,
         authorities=authorities,
+        record_ingestion_authorization=lambda **_kwargs: None,
         load_enabled=lambda: artifact,
         load_lifecycle=lambda _artifact: _lifecycle(),
         resolve_credential=lambda: SourceRuntimeCredentialV1(
@@ -246,19 +236,14 @@ def test_provider_records_authority_that_normalization_can_reload(
         )
     )
     assert loaded.workspace_id == "workspace-a"
-    assert loaded.selected_pages[1].access.required_compartments == frozenset(
-        {"team:product"}
-    )
+    assert loaded.selected_pages[1].access.required_compartments == frozenset({"team:product"})
 
 
 @pytest.mark.postgres
 def test_initial_sync_waits_for_recursively_discovered_resources(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
 ) -> None:
-    me = (
-        b'{"object":"user","type":"bot","bot":'
-        b'{"workspace_id":"workspace-a"}}'
-    )
+    me = b'{"object":"user","type":"bot","bot":{"workspace_id":"workspace-a"}}'
     page = b'{"object":"page","id":"page-one"}'
     blocks = b'{"object":"list","results":[],"has_more":false,"next_cursor":null}'
     with mock_source([(200, {}, me), (200, {}, page), (200, {}, blocks)]) as (
@@ -277,6 +262,7 @@ def test_initial_sync_waits_for_recursively_discovered_resources(
         provider = NotionActivationBindingProviderV1(
             state=state,
             authorities=PostgresNotionInstallationAuthorityStore(connection_factory),
+            record_ingestion_authorization=lambda **_kwargs: None,
             load_enabled=lambda: artifact,
             load_lifecycle=lambda _artifact: lifecycle,
             resolve_credential=lambda: SourceRuntimeCredentialV1(
@@ -292,14 +278,10 @@ def test_initial_sync_waits_for_recursively_discovered_resources(
         runner = cast(NotionNativeAcquisitionRunnerV1, provider()[0].runner)
         completed: list[bool] = []
 
-        runner.process_once(
-            on_initial_backfill_complete=lambda: completed.append(True)
-        )
+        runner.process_once(on_initial_backfill_complete=lambda: completed.append(True))
         assert completed == []
         clock[0] = NOW.replace(microsecond=1)
-        runner.process_once(
-            on_initial_backfill_complete=lambda: completed.append(True)
-        )
+        runner.process_once(on_initial_backfill_complete=lambda: completed.append(True))
 
     assert [path.split("?", 1)[0] for path, _ in requests] == [
         "/v1/users/me",

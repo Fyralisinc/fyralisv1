@@ -24,9 +24,16 @@ from fyralis.ingestion.api import RejectedNormalizedEnvelopeV1
 from fyralis.ingestion.bounded_sources import adapt_bounded_source_snapshot_v1
 from fyralis.ingestion.commands import derive_evidence_append_command_v1
 from fyralis.ingestion.github import adapt_github_snapshot_v1
-from fyralis.ingestion.grafana import adapt_grafana_snapshot_v1
+from fyralis.ingestion.grafana import (
+    adapt_grafana_snapshot_v1,
+    reconcile_grafana_managed_revision_v2,
+)
+from fyralis.ingestion.hr_revision import reconcile_hr_managed_revision_v2
 from fyralis.ingestion.jira import adapt_jira_snapshot_v1
-from fyralis.ingestion.native_chat import adapt_native_chat_snapshot_v1
+from fyralis.ingestion.native_chat import (
+    adapt_native_chat_snapshot_v1,
+    reconcile_telegram_managed_revision_v2,
+)
 from fyralis.ingestion.outcomes import (
     EvidenceStoredPendingGroundingV1,
     IngestionDeliveryOutcomeV1,
@@ -51,6 +58,8 @@ _GROUNDING_POLICIES = {
     "jira": "jira-project-v1",
     "github": "github-repository-v1",
     "slack": "slack-channel-v1",
+    "miro": "miro-board-v1",
+    "figma": "figma-file-v1",
     "grafana": "grafana-occurrence-v1",
 }
 type TrustedCoordinatorAuthorityV1 = (
@@ -277,6 +286,23 @@ class IngestionCoordinator:
             )
         if not isinstance(adapted, AdaptedEvidenceCommandV1):
             raise IngestionCoordinatorError("adapter returned an unsupported result")
+        if (
+            source_type == "grafana"
+            and producer_versions.get("normalizer_version") == "grafana-normalizer-v2"
+        ):
+            adapted = reconcile_grafana_managed_revision_v2(self._connect, adapted)
+        if (
+            source_type == "telegram"
+            and producer_versions.get("normalizer_version") == "telegram-native-v2"
+        ):
+            adapted = reconcile_telegram_managed_revision_v2(self._connect, adapted)
+        if (
+            source_type in {"ashby", "hibob"}
+            and producer_versions.get("normalizer_version") == f"{source_type}-envelope-v2"
+        ):
+            adapted = reconcile_hr_managed_revision_v2(
+                self._connect, adapted, observed_at=envelope.normalized_at
+            )
         command = derive_evidence_append_command_v1(authority.installation, adapted.candidate)
         if (
             str(command.command_id) != adapted.command_id
@@ -348,7 +374,9 @@ class IngestionCoordinator:
         # Derive the default from the trusted source, never from the normalizer's name
         # or the first source supported by this shared coordinator. Unsupported policies
         # remain explicit and fail closed in grounding, while retaining canonical custody.
-        policy = self._grounding_policy_for(authority.installation.source_type)
+        policy = self._grounding_policy_for(
+            authority.installation.source_type, producer_versions.get("normalizer_version")
+        )
         tenant_id = str(authority.installation.tenant_id)
         evidence_id = str(result.evidence.evidence_id)
         wire_digest = normalized_wire_digest(delivery.envelope_bytes)
@@ -560,10 +588,16 @@ class IngestionCoordinator:
             now=now,
         )
 
-    def _grounding_policy_for(self, source_type: str) -> str:
+    def _grounding_policy_for(self, source_type: str, normalizer_version: object = None) -> str:
         configured = self._source_grounding_policy_version
         if configured is not None:
             return configured
+        if source_type in {"ashby", "hibob"} and normalizer_version == f"{source_type}-envelope-v2":
+            return "ashby-job-v1" if source_type == "ashby" else "hibob-profile-v1"
+        if source_type == "discord" and normalizer_version == "discord-native-v2":
+            return "discord-channel-v1"
+        if source_type == "telegram" and normalizer_version == "telegram-native-v2":
+            return "telegram-dialog-v2"
         return _GROUNDING_POLICIES.get(source_type, f"{source_type}-unconfigured-v1")
 
     def _insert_or_compare_work(

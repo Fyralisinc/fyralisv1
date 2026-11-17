@@ -11,17 +11,35 @@ from pydantic import SecretStr
 
 from fyralis.app.source_connection_lifecycle import SourceConnectionStateV1
 from fyralis.app.source_onboarding_admin_http import SourceOnboardingAdminHttpResponse
+from fyralis.app.source_onboarding_credential_custody import SourceCredentialCustodyError
 from fyralis.app.source_onboarding_telegram_bridge import (
+    TelegramPendingQrCancellationUnavailable,
     TelegramSourceOnboardingBridgeError,
     TelegramSourceOnboardingBridgeV1,
 )
+from fyralis.app.telegram_app_credentials import (
+    TelegramAppConfigurationError,
+    TelegramAppCredentialStoreV1,
+    TelegramAppProjectionPending,
+)
 from fyralis.app.telegram_onboarding import TelegramOnboardingError
+from fyralis.app.telegram_session_ownership import (
+    TelegramSessionAccountMismatchError,
+    TelegramSessionBusyError,
+)
 from fyralis.connectors import (
     TelegramAuthorizationStateKindV1,
     TelegramChatKindV1,
     TelegramDialogSelectionPolicyV1,
     TelegramInstallationConfigV1,
 )
+from fyralis.connectors.telegram import TelegramAcquisitionError
+from fyralis.connectors.telegram.errors import (
+    TelegramOwnerDiagnosticError,
+    TelegramOwnerFailureCodeV1,
+    TelegramOwnerPhaseV1,
+)
+from fyralis.connectors.telegram.history_policy import validate_history_cap_v1
 from fyralis.foundation import PrincipalId
 
 _MAX_FORM_BYTES = 1_048_576
@@ -38,9 +56,34 @@ class TelegramSourceOnboardingHttpApp:
         installation_generation: int,
         origin: str | None = None,
         on_activation: Callable[[TelegramInstallationConfigV1], None] | None = None,
+        reconnect: Callable[[], None] | None = None,
+        require_generation: bool = False,
+        allow_existing_session_refresh: bool = False,
+        lifecycle_action: Callable[[str], None] | None = None,
+        app_store: TelegramAppCredentialStoreV1 | None = None,
+        app_changed: Callable[[], None] | None = None,
+        max_history_items_per_chat: int | None = None,
     ) -> None:
+        history_cap = (
+            None
+            if max_history_items_per_chat is None
+            else validate_history_cap_v1(max_history_items_per_chat)
+        )
+        self._history_scope = (
+            ""
+            if history_cap is None
+            else f" History is limited to the latest {history_cap:,} "
+            "messages per selected chat in each traversal; periodic refresh starts from the latest "
+            "messages again and does not extend into older history. Live updates are separate."
+        )
         self._bridge = bridge
         self._generation = installation_generation
+        self._reconnect = reconnect
+        self._require_generation = require_generation
+        self._allow_existing_session_refresh = allow_existing_session_refresh
+        self._lifecycle_action = lifecycle_action
+        self._app = app_store
+        self._app_changed = app_changed
         self._origin = origin.rstrip("/") if origin is not None else None
         self._on_activation = on_activation
 
@@ -67,19 +110,182 @@ class TelegramSourceOnboardingHttpApp:
             return self._text(403, "request origin rejected\n")
         if headers.get("content-type", "").partition(";")[0].strip().lower() != _FORM_CONTENT_TYPE:
             return self._text(415, "form content type required\n")
+        action_started = False
         try:
             form = self._form(body)
             supplied_csrf = self._one(form, "csrf_token")
             if not secrets.compare_digest(supplied_csrf, csrf_token):
                 return self._text(403, "csrf token required\n")
+            if self._require_generation and self._one(form, "installation_generation") != str(
+                self._generation
+            ):
+                raise ValueError("Telegram setup generation changed; return to current setup")
+            action_started = True
             self._apply(path, form)
+        except TelegramAppProjectionPending:
+            return self._html(
+                400,
+                self._page(
+                    csrf_token,
+                    failure=(
+                        "Your Telegram app is saved; its private projection is not ready. "
+                        "Wait briefly and confirm app availability before connecting."
+                    ),
+                    app_setup=True,
+                ),
+            )
+        except TelegramAppConfigurationError as error:
+            return self._html(400, self._page(csrf_token, failure=str(error), app_setup=True))
+        except SourceCredentialCustodyError:
+            return self._html(
+                400,
+                self._page(
+                    csrf_token,
+                    failure=(
+                        "Telegram app storage is unavailable. "
+                        "Retry the same API values to resume setup."
+                    ),
+                    app_setup=True,
+                ),
+            )
+        except TelegramPendingQrCancellationUnavailable:
+            return self._html(
+                400,
+                self._page(
+                    csrf_token,
+                    failure=(
+                        "This login changed. Check connection before choosing "
+                        "another sign-in method."
+                    ),
+                ),
+            )
+        except TelegramSessionAccountMismatchError:
+            return self._html(
+                400,
+                self._page(
+                    csrf_token,
+                    failure=(
+                        "Reconnect requires the originally reviewed Telegram account. "
+                        "Switch to that "
+                        "account, then verify the existing session again."
+                    ),
+                ),
+            )
+        except TelegramSessionBusyError:
+            return self._html(
+                400,
+                self._page(
+                    csrf_token,
+                    failure=(
+                        "Telegram session is in use. Pause current capture, "
+                        "wait for its owner to stop, "
+                        "then retry this setup action."
+                    ),
+                ),
+            )
         except (TelegramOnboardingError, TelegramSourceOnboardingBridgeError, ValueError):
-            return self._html(400, self._page(csrf_token, failure="Telegram setup failed safely."))
+            if path == "/canary" and action_started:
+                return self._diagnostic_response(
+                    csrf_token,
+                    path,
+                    TelegramOwnerDiagnosticError(
+                        phase=TelegramOwnerPhaseV1.CANARY_STATE,
+                        failure_code=TelegramOwnerFailureCodeV1.CANARY_REJECTED,
+                    ),
+                )
+            return self._html(
+                400,
+                self._page(
+                    csrf_token,
+                    failure="Telegram setup failed safely.",
+                    app_setup=path.startswith("/app/"),
+                ),
+            )
+        except TelegramOwnerDiagnosticError as error:
+            return self._diagnostic_response(csrf_token, path, error)
+        except TelegramAcquisitionError:
+            return self._html(
+                400,
+                self._page(
+                    csrf_token,
+                    failure=(
+                        "Telegram could not verify this app or account. "
+                        "Correct app setup and retry connection."
+                    ),
+                    app_setup=self._app is not None,
+                ),
+            )
         return self._redirect("/sources/telegram/setup")
 
+    def _diagnostic_response(
+        self, csrf: str, path: str, error: TelegramOwnerDiagnosticError
+    ) -> SourceOnboardingAdminHttpResponse:
+        reference = f"{error.phase.value}/{error.failure_code.value}"
+        if error.native_error_code is not None:
+            reference += f"/{error.native_error_code}"
+        if error.buffer_counts:
+            reference += (
+                " ["
+                + ", ".join(
+                    f"{category.value}={count}"
+                    for category, count in sorted(error.buffer_counts.items())
+                )
+                + "]"
+            )
+        action, label = "/refresh", "Check connection"
+        if path == "/canary":
+            if self._bridge.requires_authority_refresh:
+                label = "Verify retained scope"
+            elif self._bridge.lifecycle_snapshot.state is SourceConnectionStateV1.SCOPE_SELECTED:
+                action, label = "/canary", "Retry canary"
+        return self._html(
+            400,
+            self._document(
+                "<h1>Telegram needs attention</h1>"
+                "<p>Keep the current app, session and reviewed scope.</p>"
+                f'<p class="error">Diagnostic: {html.escape(reference)}</p>'
+                f'<form method="post" action="/sources/telegram/setup{action}">'
+                f"{self._csrf(csrf)}<button>{label}</button></form>"
+            ),
+        )
+
     def _apply(self, path: str, form: Mapping[str, list[str]]) -> None:
+        if path.startswith("/app/") and self._app is not None:
+            if path == "/app/save":
+                self._app.assert_editable()
+                if self._app_changed is not None:
+                    self._app_changed()
+                self._app.configure(
+                    api_id=self._one(form, "api_id"),
+                    api_hash=SecretStr(self._one(form, "api_hash")),
+                )
+            elif path == "/app/confirm":
+                self._app.confirm_projection()
+            elif path == "/app/reuse":
+                self._app.assert_editable()
+                if self._app_changed is not None:
+                    self._app_changed()
+                self._app.reuse_previous()
+            else:
+                raise TelegramAppConfigurationError("Telegram app setup action is unavailable")
+            return
+        if (
+            self._app is not None
+            and not self._app.is_ready()
+            and path not in {"/reconnect", "/pause", "/disconnect"}
+        ):
+            raise TelegramAppProjectionPending("Confirm app projection before connecting")
+        if path in {"/pause", "/disconnect"} and self._lifecycle_action is not None:
+            self._lifecycle_action(path.removeprefix("/"))
+            return
+        if path == "/reconnect" and self._reconnect is not None:
+            self._reconnect()
+            return
         if path == "/connect/qr":
             self._bridge.connect_with_qr(installation_generation=self._generation)
+            return
+        if path == "/connect/cancel-qr":
+            self._bridge.cancel_pending_qr(installation_generation=self._generation)
             return
         if path == "/connect/phone":
             self._bridge.connect_with_phone(
@@ -147,12 +353,17 @@ class TelegramSourceOnboardingHttpApp:
             telegram_terms_acknowledged=form.get("telegram_terms_acknowledged") == ["yes"],
         )
 
-    def _page(self, csrf_token: str, *, failure: str | None = None) -> str:
+    def _page(self, csrf_token: str, *, failure: str | None = None, app_setup: bool = False) -> str:
         telegram = self._bridge.snapshot
         lifecycle = self._bridge.lifecycle_snapshot
         csrf = html.escape(csrf_token, quote=True)
         error = f'<p class="error">{html.escape(failure)}</p>' if failure else ""
-        if self._bridge.requires_authority_refresh:
+        if self._app is not None and (
+            app_setup
+            or (lifecycle.state is SourceConnectionStateV1.SETUP and not self._app.is_ready())
+        ):
+            content = self._app_page(csrf)
+        elif self._bridge.requires_authority_refresh:
             content = self._step(
                 "Restore Telegram session",
                 "Refresh the current account and selected chats before continuing.",
@@ -167,7 +378,8 @@ class TelegramSourceOnboardingHttpApp:
         elif lifecycle.state is SourceConnectionStateV1.SCOPE_SELECTED:
             content = self._step(
                 "Telegram scope selected",
-                "The installation is disabled. Run one bounded history canary.",
+                "The installation is disabled. Run one bounded history canary."
+                + self._history_scope,
                 "/canary",
                 "Run bounded canary",
                 csrf,
@@ -175,7 +387,8 @@ class TelegramSourceOnboardingHttpApp:
         elif lifecycle.state is SourceConnectionStateV1.CANARY_PASSED:
             content = self._step(
                 "Telegram canary passed",
-                f"The disabled canary returned {lifecycle.canary_item_count} item(s).",
+                f"The disabled canary returned {lifecycle.canary_item_count} item(s)."
+                + self._history_scope,
                 "/ready",
                 "Approve this result",
                 csrf,
@@ -183,7 +396,8 @@ class TelegramSourceOnboardingHttpApp:
         elif lifecycle.state is SourceConnectionStateV1.READY:
             content = self._step(
                 "Telegram is ready",
-                "Activation will enable only the reviewed installation generation.",
+                "Activation will enable only the reviewed installation generation."
+                + self._history_scope,
                 "/activate",
                 "Activate Telegram",
                 csrf,
@@ -194,7 +408,71 @@ class TelegramSourceOnboardingHttpApp:
             content = (
                 "<h1>Telegram needs attention</h1><p>Review this source from the Sources hub.</p>"
             )
+        if self._reconnect is not None and lifecycle.state in {
+            SourceConnectionStateV1.AUTHORITY_VERIFIED,
+            SourceConnectionStateV1.SCOPE_SELECTED,
+            SourceConnectionStateV1.CANARY_PASSED,
+            SourceConnectionStateV1.READY,
+            SourceConnectionStateV1.ACTIVE,
+            SourceConnectionStateV1.HEALTHY,
+            SourceConnectionStateV1.ACTION_REQUIRED,
+            SourceConnectionStateV1.DISCONNECTED,
+            SourceConnectionStateV1.PAUSED,
+        }:
+            content += (
+                '<form method="post" action="/sources/telegram/setup/reconnect">'
+                f"{self._csrf(csrf)}<button>Reconnect and review chats</button></form>"
+            )
+        if self._lifecycle_action is not None:
+            if lifecycle.state in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}:
+                content += (
+                    '<form method="post" action="/sources/telegram/setup/pause">'
+                    f"{self._csrf(csrf)}<button>Pause capture</button></form>"
+                )
+            if lifecycle.state in {
+                SourceConnectionStateV1.ACTIVE,
+                SourceConnectionStateV1.HEALTHY,
+                SourceConnectionStateV1.PAUSED,
+                SourceConnectionStateV1.ACTION_REQUIRED,
+            }:
+                content += (
+                    '<form method="post" action="/sources/telegram/setup/disconnect">'
+                    f"{self._csrf(csrf)}<button>Disconnect Telegram</button></form>"
+                )
         return self._document(f"{error}{content}")
+
+    def _app_page(self, csrf: str) -> str:
+        reconnect = ""
+        if self._reconnect is not None and self._bridge.lifecycle_snapshot.authority_reference:
+            reconnect = (
+                '<form method="post" action="/sources/telegram/setup/reconnect">'
+                f"{self._csrf(csrf)}<button>Reconnect to correct this app</button></form>"
+            )
+        reuse = (
+            '<form method="post" action="/sources/telegram/setup/app/reuse">'
+            f"{self._csrf(csrf)}<button>Reuse the reviewed app for this account</button></form>"
+            if self._app is not None and self._app.can_reuse_previous
+            else ""
+        )
+        return (
+            "<h1>Set up your Telegram API app</h1><p>Open "
+            '<a href="https://my.telegram.org/auth" target="_blank" '
+            'rel="noopener noreferrer">my.telegram.org</a>, '
+            "sign in there and choose API development tools. Create or open the app you manage. "
+            "Copy only its API ID and API hash below. "
+            "Fyralis generates and protects the session encryption key.</p>"
+            '<form method="post" action="/sources/telegram/setup/app/save">'
+            f"{self._csrf(csrf)}<label>API ID "
+            '<input name="api_id" inputmode="numeric" required></label>'
+            '<label>API hash <input name="api_hash" type="password" '
+            'autocomplete="off" required></label>'
+            "<button>Save app credentials</button></form>"
+            '<form method="post" action="/sources/telegram/setup/app/confirm">'
+            f"{self._csrf(csrf)}<button>Confirm app availability</button></form>{reuse}"
+            "<p>App setup does not authorize an account or chats. "
+            "Continue with account verification after confirmation.</p>"
+            f"{reconnect}"
+        )
 
     def _authorization(self, state: TelegramAuthorizationStateKindV1 | None, csrf: str) -> str:
         if state is TelegramAuthorizationStateKindV1.WAIT_OTHER_DEVICE_CONFIRMATION:
@@ -205,11 +483,18 @@ class TelegramSourceOnboardingHttpApp:
                 quote=True,
             )
             action = f'<p><a class="button" href="{link}">Open Telegram</a></p>'
+            action += (
+                '<form method="post" action="/sources/telegram/setup/connect/cancel-qr">'
+                f"{self._csrf(csrf)}"
+                "<p>This discards only this pending Fyralis login. "
+                "Your app settings and encryption key stay the same.</p>"
+                "<button>Cancel this QR login and use phone</button></form>"
+            )
         elif state is TelegramAuthorizationStateKindV1.WAIT_CODE:
             action = self._secret_form("/auth/code", "Telegram code", "code", csrf)
         elif state is TelegramAuthorizationStateKindV1.WAIT_PASSWORD:
             action = self._secret_form("/auth/password", "Two-step password", "password", csrf)
-        elif state is None:
+        elif state is None or state is TelegramAuthorizationStateKindV1.WAIT_PHONE_NUMBER:
             csrf_field = self._csrf(csrf)
             action = (
                 '<form method="post" action="/sources/telegram/setup/connect/qr">'
@@ -226,7 +511,7 @@ class TelegramSourceOnboardingHttpApp:
         refresh = (
             f'<form method="post" action="/sources/telegram/setup/refresh">{self._csrf(csrf)}'
             "<button>Check connection</button></form>"
-            if state is not None
+            if state is not None or self._allow_existing_session_refresh
             else ""
         )
         return f"<h1>Connect Telegram</h1>{action}{refresh}"
@@ -243,7 +528,8 @@ class TelegramSourceOnboardingHttpApp:
         )
         return (
             "<h1>Choose Telegram chats</h1>"
-            '<form method="post" action="/sources/telegram/setup/selection">'
+            + (f"<p>{html.escape(self._history_scope.strip())}</p>" if self._history_scope else "")
+            + '<form method="post" action="/sources/telegram/setup/selection">'
             f"{self._csrf(csrf)}{dialogs}"
             '<label>Audience principal <input name="audience_principal_id" required></label>'
             '<label><input type="checkbox" name="direct_message_consent" value="yes"> '
@@ -253,27 +539,32 @@ class TelegramSourceOnboardingHttpApp:
             "<button>Save disabled scope</button></form>"
         )
 
-    @staticmethod
-    def _step(title: str, copy: str, path: str, action: str, csrf: str) -> str:
+    def _step(self, title: str, copy: str, path: str, action: str, csrf: str) -> str:
         return (
             f"<h1>{html.escape(title)}</h1><p>{html.escape(copy)}</p>"
             f'<form method="post" action="/sources/telegram/setup{path}">'
-            f"{TelegramSourceOnboardingHttpApp._csrf(csrf)}"
+            f"{self._csrf(csrf)}"
             f"<button>{html.escape(action)}</button></form>"
         )
 
-    @staticmethod
-    def _secret_form(path: str, label: str, name: str, csrf: str) -> str:
+    def _secret_form(self, path: str, label: str, name: str, csrf: str) -> str:
         return (
             f'<form method="post" action="/sources/telegram/setup{path}">'
-            f"{TelegramSourceOnboardingHttpApp._csrf(csrf)}"
+            f"{self._csrf(csrf)}"
             f'<label>{html.escape(label)} <input type="password" name="{name}" required></label>'
             "<button>Continue</button></form>"
         )
 
-    @staticmethod
-    def _csrf(value: str) -> str:
-        return f'<input type="hidden" name="csrf_token" value="{html.escape(value, quote=True)}">'
+    def _csrf(self, value: str) -> str:
+        generation = (
+            f'<input type="hidden" name="installation_generation" value="{self._generation}">'
+            if self._require_generation
+            else ""
+        )
+        return (
+            f'<input type="hidden" name="csrf_token" '
+            f'value="{html.escape(value, quote=True)}">{generation}'
+        )
 
     @staticmethod
     def _form(body: bytes) -> dict[str, list[str]]:

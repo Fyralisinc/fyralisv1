@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Mapping
 from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Annotated, Literal
@@ -16,6 +17,7 @@ from fyralis.connectors.runtime import (
 )
 from fyralis.foundation import Contract
 
+from .coverage import NotionUnsupportedCoverage
 from .governed import NotionResourcePageV1
 from .types import NotionInstallationAuthorityV1, canonical_notion_object_id
 
@@ -23,6 +25,23 @@ Positive = Annotated[int, Field(ge=1, le=100)]
 Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 NonBlank = Annotated[str, Field(min_length=1, max_length=4096, pattern=r"\S")]
 NotionId = Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{1,128}$")]
+
+
+def notion_metadata_comparison_bytes_v1(metadata: Mapping[str, object]) -> bytes:
+    """Compare provider semantics while retaining diagnostic request IDs in raw custody.
+
+    Notion documents request_id as a support diagnostic. Only this top-level optional field is
+    excluded; nested fields and every page/row semantic field remain part of the comparison.
+    """
+    if "request_id" in metadata:
+        value = metadata["request_id"]
+        if type(value) is not str or not value.strip() or len(value) > 4096:
+            raise ValueError("Notion metadata request_id is malformed")
+    return _canonical({key: value for key, value in metadata.items() if key != "request_id"})
+
+
+class NotionCaptureWindowChanged(ValueError):
+    """A provider edit crossed the opening/closing fence; a later stable window is needed."""
 
 
 class NotionDocumentCaptureInventoryV1(Contract):
@@ -221,11 +240,13 @@ def build_notion_document_capture_inventory_v1(
         resource_id=expected_metadata_resource,
         page_id=canonical_page_id,
     )
+    opening_semantics = notion_metadata_comparison_bytes_v1(opening)
+    closing_semantics = notion_metadata_comparison_bytes_v1(closing)
     opening_revision = _revision(opening)
     closing_revision = _revision(closing)
     if opening_revision != closing_revision:
-        raise ValueError("Notion page revision changed during capture")
-    if _canonical(opening) != _canonical(closing):
+        raise NotionCaptureWindowChanged("Notion page revision changed during capture")
+    if opening_semantics != closing_semantics:
         raise ValueError("Notion same-revision metadata conflict")
     if opening.get("archived") is not False or opening.get("in_trash") is not False:
         raise ValueError("Notion inventory cannot complete an archived or trashed page")
@@ -371,6 +392,7 @@ def build_notion_attachment_inventory_v1(
         raise ValueError("Notion attachment inventory does not match document block custody")
 
     discovered: dict[str, str] = {}
+    unsupported_sources: list[str] = []
     for page in block_pages:
         payload = _decode(page.raw_response)
         results = payload.get("results")
@@ -385,7 +407,16 @@ def build_notion_attachment_inventory_v1(
                 raise ValueError("Notion attachment metadata is malformed")
             file_type = file_payload.get("type")
             if file_type != "file":
-                raise ValueError(f"unsupported Notion attachment source: {file_type}")
+                if file_type not in {"external", "file_upload"}:
+                    raise ValueError("Notion attachment source is malformed")
+                source = file_payload.get(file_type)
+                if (
+                    type(source) is not dict
+                    or type(source.get("url" if file_type == "external" else "id")) is not str
+                ):
+                    raise ValueError("Notion attachment source metadata is malformed")
+                unsupported_sources.append(file_type)
+                continue
             name = file_payload.get("name")
             if type(name) is not str or not name.strip() or len(name) > 4096:
                 raise ValueError("Notion attachment file name is malformed")
@@ -447,6 +478,8 @@ def build_notion_attachment_inventory_v1(
                 disposition=disposition,
             )
         )
+    if unsupported_sources:
+        raise NotionUnsupportedCoverage("attachment", "file")
     values = {
         "schema_version": "notion-attachment-inventory-v1",
         "document_inventory_digest": verified.inventory_digest,

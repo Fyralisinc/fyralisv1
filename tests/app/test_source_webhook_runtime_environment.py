@@ -22,6 +22,7 @@ from fyralis.app.source_webhook_runtime_environment import (
     compose_environment_source_webhook_probe_process,
     compose_environment_source_webhook_role_process,
 )
+from fyralis.app.webhook_ingress import WebhookIngressResponseV1
 from fyralis.app.worker import ProbeKind
 
 
@@ -462,11 +463,14 @@ def test_composes_figma_passcode_wakeup_route(
     monkeypatch.setattr(
         "fyralis.app.source_webhook_runtime_environment.FigmaWebhookWakeHandlerV1", Handler
     )
-    loaded: list[Path] = []
-    monkeypatch.setattr(
-        "fyralis.app.source_webhook_runtime_environment._load_enabled_figma",
-        lambda path: loaded.append(path),
-    )
+    loaded: list[object] = []
+    for name in (
+        "load_current_figma_configuration_v1", "load_current_prepared_figma_configuration_v1"
+    ):
+        monkeypatch.setattr(
+            "fyralis.app.source_webhook_runtime_environment." + name,
+            lambda selected, **_kwargs: loaded.append(selected),
+        )
     monkeypatch.setattr(
         "fyralis.app.source_webhook_runtime_environment.build_webhook_ingress_server_v1",
         lambda application, **values: Server(),
@@ -486,10 +490,7 @@ def test_composes_figma_passcode_wakeup_route(
     assert observed["handler"]["resolve_passcode"]
     observed["handler"]["load_enabled_authority"]()
     observed["handler"]["load_prepared_authority"]()
-    assert loaded == [
-        config.artifact_paths()[2],
-        config.artifact_paths()[1],
-    ]
+    assert loaded == [config, config]
     process.close()
 
 
@@ -626,13 +627,16 @@ def test_composes_fireflies_custody_route_and_closes_transports(
     ]
 
 
+@pytest.mark.parametrize("notion_enabled", [False, True])
 def test_composes_slack_signed_event_route_with_mounted_app_secret(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
+    notion_enabled: bool,
 ) -> None:
     signing_mount = (tmp_path / "slack-signing").resolve()
     signing_mount.mkdir()
     slack_notion = SimpleNamespace(
+        notion_webhook=object() if notion_enabled else None,
         activation_directory=(tmp_path / "active").resolve(),
         slack_signing_secret=SlackNotionTokenTargetV1(
             secret_namespace="fyralis",
@@ -645,6 +649,7 @@ def test_composes_slack_signed_event_route_with_mounted_app_secret(
         "fyralis.app.source_webhook_runtime_environment.load_source_onboarding_runtime_config_v1",
         lambda path: SimpleNamespace(
             tenant_id="tenant-test",
+            origin="https://callbacks.example.test",
             github=None,
             machine_sources=(),
             slack_notion=slack_notion,
@@ -708,6 +713,26 @@ def test_composes_slack_signed_event_route_with_mounted_app_secret(
         lambda *args, **values: Server(),
     )
 
+    def notion_factory(**values):
+        assert notion_enabled
+        observed["notion"] = values
+        return SimpleNamespace(
+            handle=lambda request: WebhookIngressResponseV1(status=200, headers={}, body=b"")
+        )
+
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment.compose_notion_webhook_runtime_v1",
+        notion_factory,
+    )
+
+    def build(application, **values):
+        observed["application"] = application
+        return Server()
+
+    monkeypatch.setattr(
+        "fyralis.app.source_webhook_runtime_environment.build_webhook_ingress_server_v1", build
+    )
+
     process = compose_environment_source_webhook_role_process(
         _environment(),
         now=lambda: datetime(2026, 11, 8, tzinfo=UTC),
@@ -715,6 +740,20 @@ def test_composes_slack_signed_event_route_with_mounted_app_secret(
         readiness=lambda: True,
     )
 
+    if notion_enabled:
+        assert observed["notion"]["configuration"] is slack_notion
+        assert observed["notion"]["tenant_id"] == "tenant-test"
+        assert observed["notion"]["objects"].__class__ is Objects
+        with pytest.raises(PermissionError):
+            observed["notion"]["require_operator"]()
+        assert observed["application"].handle(
+            "POST", "/webhooks/notion/setup/nonce", {}, b"{}"
+        ).status == 200
+    else:
+        assert "notion" not in observed
+        assert observed["application"].handle(
+            "POST", "/webhooks/notion/setup/nonce", {}, b"{}"
+        ).status == 404
     assert observed["objects"].__class__ is Objects
     assert observed["broker"].__class__ is Broker
     assert callable(observed["load_lifecycle"])

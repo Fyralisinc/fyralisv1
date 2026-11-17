@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import Annotated, Literal, Protocol
 
@@ -39,9 +39,7 @@ class DocumentProjectionCompleteV1(Contract):
 
 
 class DocumentProjectionCall(Protocol):
-    def __call__(
-        self, envelope: DocumentProjectionEnvelopeV1
-    ) -> DocumentProjectionCompleteV1: ...
+    def __call__(self, envelope: DocumentProjectionEnvelopeV1) -> DocumentProjectionCompleteV1: ...
 
 
 class DocumentAuthorityCheck(Protocol):
@@ -55,6 +53,7 @@ class DocumentProjectionRegistrationV1:
     projection_contracts: frozenset[DocumentProjectionContractV1]
     authority_check: DocumentAuthorityCheck
     projector: DocumentProjectionCall
+    retire_delivery: Callable[[RawDeliveryV1, DocumentProjectionEnvelopeV1], bool] | None = None
 
     def __post_init__(self) -> None:
         ingestion_topic_v1("normalized", self.source)
@@ -112,11 +111,21 @@ class DocumentProjectionWorkerV1:
         document_envelope = envelope.root
         if document_envelope.command_domain != DOCUMENT_PROJECTION_COMMAND_DOMAIN_V1:
             raise ValueError("document projection command domain is unsupported")
-        if (
-            document_envelope.payload.projection_contract
-            not in registration.projection_contracts
-        ):
+        if document_envelope.payload.projection_contract not in registration.projection_contracts:
             raise ValueError("document projection contract is unsupported for source")
+        if registration.retire_delivery is not None and registration.retire_delivery(
+            delivery, document_envelope
+        ):
+            self.consumer.commit_durable(
+                DurableDeliveryReceiptV1(
+                    stream_name=delivery.stream_name,
+                    partition=delivery.partition,
+                    offset=delivery.offset,
+                    message_digest=hashlib.sha256(delivery.message).hexdigest(),
+                    outcome="QUARANTINED",
+                )
+            )
+            return None
         registration.authority_check(document_envelope.authority_assertion)
         outcome = registration.projector(document_envelope)
         wire_digest = hashlib.sha256(delivery.message).hexdigest()

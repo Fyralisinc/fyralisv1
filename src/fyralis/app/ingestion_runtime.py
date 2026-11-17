@@ -11,6 +11,7 @@ from psycopg import Connection
 from pydantic import Field
 
 from fyralis.app.commands import RuntimeRole
+from fyralis.app.database_access import bind_tenant_session
 from fyralis.app.document_ingestion_composition import (
     StaticDocumentIngestionCapabilitiesV1,
     compose_document_projection_role_process,
@@ -29,6 +30,7 @@ from fyralis.app.notion_aggregate_worker import (
     PostgresNotionAcquisitionInstallationLoader,
     compose_notion_aggregate_role_process,
 )
+from fyralis.app.notion_coverage_state import PostgresNotionCoverageStoreV1
 from fyralis.app.settings import load_role_settings
 from fyralis.app.worker import RoleProcess
 from fyralis.connectors import (
@@ -41,7 +43,7 @@ from fyralis.connectors import (
     S3RawObjectStoreConfig,
     ingestion_topic_v1,
 )
-from fyralis.foundation import Clock, Contract
+from fyralis.foundation import Clock, Contract, TenantId
 
 SecretValueLoader = Callable[[], str | None]
 DatabaseUrlLoader = Callable[[], str]
@@ -63,6 +65,7 @@ class EvidenceCoordinatorRuntimeConfigV1(Contract):
 
 
 class NotionAggregateRuntimeConfigV1(Contract):
+    tenant_id: str = Field(min_length=1)
     raw_consumer_kafka: KafkaRuntimeConfig
     raw_objects: S3RawObjectStoreConfig
     consumer_group_id: str = Field(pattern=_RUNTIME_ID)
@@ -78,6 +81,7 @@ class DocumentProjectionRuntimeConfigV1(Contract):
 class PostgresConnectionFactoryV1:
     database_url: DatabaseUrlLoader
     connect_timeout_seconds: int
+    tenant_id: str | None = None
 
     def __post_init__(self) -> None:
         if not 1 <= self.connect_timeout_seconds <= 300:
@@ -87,10 +91,14 @@ class PostgresConnectionFactoryV1:
         database_url = self.database_url()
         if not database_url.strip():
             raise RuntimeError("PostgreSQL credential is unavailable")
-        return psycopg.connect(
-            database_url,
-            connect_timeout=self.connect_timeout_seconds,
-        )
+        connection = psycopg.connect(database_url, connect_timeout=self.connect_timeout_seconds)
+        if self.tenant_id is not None:
+            try:
+                bind_tenant_session(connection, self.tenant_id)
+            except Exception:
+                connection.close()
+                raise
+        return connection
 
     def check_ready(self) -> None:
         with self() as connection:
@@ -209,8 +217,7 @@ def compose_concrete_document_projection_role_process(
         consumer = KafkaManualConsumer(
             configuration.normalized_consumer_kafka,
             topics=tuple(
-                ingestion_topic_v1("normalized", source)
-                for source in capabilities.sources
+                ingestion_topic_v1("normalized", source) for source in capabilities.sources
             ),
             group_id=configuration.consumer_group_id,
             accepted_stages=("normalized",),
@@ -327,19 +334,29 @@ def compose_concrete_notion_aggregate_role_process(
         connect = PostgresConnectionFactoryV1(
             database_url,
             connect_timeout_seconds=configuration.database_connect_timeout_seconds,
+            tenant_id=configuration.tenant_id,
         )
         capability = build_persisted_notion_aggregate_capability(
             connect,
             objects=objects,
             clock=clock,
+            record_coverage=PostgresNotionCoverageStoreV1(
+                connect, tenant_id=TenantId(configuration.tenant_id)
+            ).record,
         )
         dependencies = _StartupDependencyReadinessV1(
             (consumer.check_ready, objects.check_ready, connect.check_ready)
         )
+        loader = PostgresNotionAcquisitionInstallationLoader(
+            connect, expected_tenant_id=TenantId(configuration.tenant_id), objects=objects
+        )
         return compose_notion_aggregate_role_process(
             environment,
             consumer=consumer,
-            installation_loader=PostgresNotionAcquisitionInstallationLoader(connect),
+            installation_loader=loader,
+            visibility_observer=capability.visibility_observer,
+            expected_tenant_id=TenantId(configuration.tenant_id),
+            validate_fenced_delivery=loader.validate_fenced_delivery,
             capability=capability,
             shutdown_requested=shutdown_requested,
             idle_wait=idle_wait,

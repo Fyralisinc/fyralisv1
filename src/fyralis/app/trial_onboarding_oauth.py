@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import os
 import secrets
@@ -18,6 +19,7 @@ from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_ope
 
 from pydantic import Field, SecretStr, field_validator
 
+from fyralis.app.notion_app_credentials import NotionAppCredentialsV1
 from fyralis.app.source_oauth_state import SourceOAuthStateError, SourceOAuthStateStoreV1
 from fyralis.connectors import EnvironmentSecretReferenceV1, validate_trial_base_url
 from fyralis.foundation import Clock, Contract, SystemClock
@@ -134,6 +136,29 @@ class SlackOAuthAuthorizationError(TrialOAuthError):
         super().__init__(message)
 
 
+class NotionOAuthAuthorizationError(TrialOAuthError):
+    """Finite actionable OAuth failures; arbitrary provider text is never exposed."""
+
+    def __init__(self, code: Literal["invalid_client", "invalid_grant", "invalid_request"]) -> None:
+        self.code = code
+        super().__init__(
+            {
+                "invalid_client": (
+                    "Notion rejected this app's Client ID or Client secret. "
+                    "Correct app setup and start fresh authorization."
+                ),
+                "invalid_grant": (
+                    "Notion authorization is expired or does not match this app and callback. "
+                    "Start fresh authorization."
+                ),
+                "invalid_request": (
+                    "Check the exact redirect URI in Notion app Configuration, "
+                    "then start fresh authorization."
+                ),
+            }[code]
+        )
+
+
 class TrialOAuthSettingsV1(Contract):
     public_base_url: str
     slack_authorize_origin: str = "https://slack.com"
@@ -190,41 +215,52 @@ class TrialOAuthStateStore:
         if self._durable_stores and set(self._durable_stores) != {"slack", "notion"}:
             raise ValueError("durable OAuth state stores must cover Slack and Notion")
 
-    def issue(self, provider: TrialOAuthProvider, *, ttl: timedelta) -> str:
+    def issue(self, provider: TrialOAuthProvider, *, ttl: timedelta, binding: str = "") -> str:
         token = self._token_factory()
         durable = self._durable_stores.get(provider)
         if durable is not None:
             if not token or len(token) > 1024:
                 raise TrialOAuthError("could not issue unique OAuth state")
             try:
-                durable.issue(state=token, expires_at=self._clock.now() + ttl)
+                durable.issue(
+                    state=self._bound_key(token, binding), expires_at=self._clock.now() + ttl
+                )
             except SourceOAuthStateError as error:
                 raise TrialOAuthError("could not issue unique OAuth state") from error
             return token
         with self._lock:
             if not token or len(token) > 1024 or token in self._issued:
                 raise TrialOAuthError("could not issue unique OAuth state")
-            self._states[token] = _OAuthState(provider, self._clock.now() + ttl)
+            self._states[self._bound_key(token, binding)] = _OAuthState(
+                provider, self._clock.now() + ttl
+            )
             self._issued.add(token)
         return token
 
-    def consume(self, provider: TrialOAuthProvider, token: str) -> None:
+    def consume(self, provider: TrialOAuthProvider, token: str, *, binding: str = "") -> None:
         durable = self._durable_stores.get(provider)
         if durable is not None:
             try:
-                durable.consume(state=token, now=self._clock.now())
+                durable.consume(state=self._bound_key(token, binding), now=self._clock.now())
             except SourceOAuthStateError as error:
                 raise TrialOAuthError("OAuth state is invalid, expired, or already used") from error
             return
         with self._lock:
-            state = self._states.get(token)
+            key = self._bound_key(token, binding)
+            state = self._states.get(key)
             if state is None:
                 raise TrialOAuthError("OAuth state is invalid or already used")
             if state.provider != provider:
                 raise TrialOAuthError("OAuth state does not match provider")
-            del self._states[token]
+            del self._states[key]
         if self._clock.now() >= state.expires_at:
             raise TrialOAuthError("OAuth state expired")
+
+    @staticmethod
+    def _bound_key(token: str, binding: str) -> str:
+        return (
+            token if not binding else hashlib.sha256((token + ":" + binding).encode()).hexdigest()
+        )
 
 
 class TrialSecretStore:
@@ -283,11 +319,32 @@ class TrialSecretStore:
 
         del provider, workspace_id
 
-    def put_notion_tokens(self, access_token: SecretStr, refresh_token: SecretStr) -> None:
-        """Store the Notion token pair returned by one authorization or refresh exchange."""
-
-        self.put(NOTION_TOKEN_VARIABLE, access_token)
+    def put_notion_tokens(
+        self,
+        access_token: SecretStr,
+        refresh_token: SecretStr,
+        *,
+        workspace_id: str | None = None,
+        bot_id: str | None = None,
+    ) -> None:
+        """Keep verified OAuth identity in encrypted custody, preserving legacy token reads."""
+        self.put(
+            NOTION_TOKEN_VARIABLE,
+            notion_token_bundle_v1(
+                access_token.get_secret_value(),
+                refresh_token.get_secret_value(),
+                workspace_id=workspace_id,
+                bot_id=bot_id,
+            ),
+        )
         self.put(NOTION_REFRESH_TOKEN_VARIABLE, refresh_token)
+
+    def notion_identity(self) -> tuple[str, str] | None:
+        with self._lock:
+            raw = self._read_tokens().get(NOTION_TOKEN_VARIABLE)
+        if raw is None or not raw.startswith("{"):
+            return None
+        return notion_identity_from_bundle_v1(SecretStr(raw))
 
     def resolve(self, variable_name: str) -> SecretStr:
         EnvironmentSecretReferenceV1(variable_name=variable_name)
@@ -295,6 +352,8 @@ class TrialSecretStore:
             token = self._read_tokens().get(variable_name)
         if token is None:
             raise TrialOAuthError("requested trial credential is not stored")
+        if variable_name == NOTION_TOKEN_VARIABLE and token.startswith("{"):
+            return notion_access_token_from_bundle(SecretStr(token))
         return SecretStr(token)
 
     def variable_names(self) -> tuple[str, ...]:
@@ -433,9 +492,11 @@ class TrialOAuthCoordinator:
         secrets_store: TrialSecretStore,
         *,
         resolve_client_secret: Callable[[EnvironmentSecretReferenceV1], str] | None = None,
+        notion_app: Callable[[], NotionAppCredentialsV1] | None = None,
         clock: Clock | None = None,
     ) -> None:
         self._settings = settings
+        self._notion_app = notion_app
         self._states = states
         self._secrets = secrets_store
         self._resolve_client_secret = resolve_client_secret or self._environment_secret
@@ -443,8 +504,11 @@ class TrialOAuthCoordinator:
         self._opener = build_opener(ProxyHandler({}), _NoRedirects())
 
     def begin(self, provider: TrialOAuthProvider) -> str:
+        app = self._notion_app() if provider == "notion" and self._notion_app else None
         state = self._states.issue(
-            provider, ttl=timedelta(seconds=self._settings.state_ttl_seconds)
+            provider,
+            ttl=timedelta(seconds=self._settings.state_ttl_seconds),
+            binding="" if app is None else app.binding,
         )
         redirect_uri = self._redirect_uri(provider)
         if provider == "slack":
@@ -456,7 +520,7 @@ class TrialOAuthCoordinator:
             }
             return f"{self._settings.slack_authorize_origin}/oauth/v2/authorize?{urlencode(query)}"
         query = {
-            "client_id": self._settings.notion_client_id,
+            "client_id": self._settings.notion_client_id if app is None else app.client_id,
             "owner": "user",
             "redirect_uri": redirect_uri,
             "response_type": "code",
@@ -471,14 +535,15 @@ class TrialOAuthCoordinator:
         state: str,
         code: str,
     ) -> TrialOAuthConnectionV1:
-        self._consume_state(provider, state)
+        app = self._notion_app() if provider == "notion" and self._notion_app else None
+        self._consume_state(provider, state, binding="" if app is None else app.binding)
         if not code or len(code) > 4096:
             if provider == "slack":
                 raise SlackOAuthAuthorizationError("code_invalid")
             raise TrialOAuthError("provider returned an empty authorization code")
         if provider == "slack":
             return self._complete_slack(code)
-        return self._complete_notion(code)
+        return self._complete_notion(code, app=app)
 
     def deny(self, provider: TrialOAuthProvider, *, state: str, error: str) -> None:
         self._consume_state(provider, state)
@@ -487,9 +552,19 @@ class TrialOAuthCoordinator:
             raise SlackOAuthAuthorizationError("authorization_denied")
         raise TrialOAuthError("provider authorization was denied")
 
-    def _consume_state(self, provider: TrialOAuthProvider, state: str) -> None:
+    def _consume_state(
+        self, provider: TrialOAuthProvider, state: str, *, binding: str | None = None
+    ) -> None:
         try:
-            self._states.consume(provider, state)
+            self._states.consume(
+                provider,
+                state,
+                binding=binding
+                if binding is not None
+                else (
+                    self._notion_app().binding if provider == "notion" and self._notion_app else ""
+                ),
+            )
         except TrialOAuthError as error:
             if provider == "slack":
                 raise SlackOAuthAuthorizationError("state_invalid") from error
@@ -568,12 +643,12 @@ class TrialOAuthCoordinator:
             granted_scopes=tuple(sorted(granted)),
         )
 
-    def _complete_notion(self, code: str) -> TrialOAuthConnectionV1:
-        secret = self._resolve_client_secret(self._settings.notion_client_secret_reference)
-        authorization = base64.b64encode(
-            f"{self._settings.notion_client_id}:{secret}".encode()
-        ).decode()
-        payload = self._post(
+    def _complete_notion(
+        self, code: str, *, app: NotionAppCredentialsV1 | None = None
+    ) -> TrialOAuthConnectionV1:
+        client_id, secret = self._notion_client(app=app)
+        authorization = base64.b64encode(f"{client_id}:{secret}".encode()).decode()
+        payload = self._post_notion(
             f"{self._settings.notion_api_origin}/v1/oauth/token",
             json.dumps(
                 {
@@ -594,11 +669,26 @@ class TrialOAuthCoordinator:
             and workspace_id != self._settings.expected_notion_workspace_id
         ):
             raise TrialOAuthError("Notion authorized an unexpected workspace")
+        if (
+            app is not None
+            and app.expected_workspace_id is not None
+            and workspace_id != app.expected_workspace_id
+        ):
+            raise TrialOAuthError(
+                "Notion authorized an unexpected workspace. Select the reviewed workspace."
+            )
         token = self._string(payload.get("access_token"), "Notion access token")
         refresh_token = self._string(payload.get("refresh_token"), "Notion refresh token")
-        self._secrets.bind_installation("notion", workspace_id)
-        self._secrets.put_notion_tokens(SecretStr(token), SecretStr(refresh_token))
+        bot_id = self._string(payload.get("bot_id"), "Notion authorization bot ID")
         name = self._optional_string(payload.get("workspace_name"), "Notion workspace name")
+        # A concurrent explicit SETUP correction must never stage an old app's grant
+        # under the newly reviewed client pair, even if exchange already completed.
+        if app is not None:
+            self._notion_client(app=app)
+        self._secrets.bind_installation("notion", workspace_id)
+        self._secrets.put_notion_tokens(
+            SecretStr(token), SecretStr(refresh_token), workspace_id=workspace_id, bot_id=bot_id
+        )
         return TrialOAuthConnectionV1(
             provider="notion",
             external_installation_id=workspace_id,
@@ -618,6 +708,23 @@ class TrialOAuthCoordinator:
         if schema == "notion-oauth-token-pair-v1":
             return self._refresh_notion(payload)
         raise TrialOAuthError("stored OAuth token bundle is malformed")
+
+    def revoke_notion(self, access_token: SecretStr) -> None:
+        """Revoke this access token; deleting the customer-owned connection is separate."""
+        client_id, secret = self._notion_client()
+        authorization = base64.b64encode(f"{client_id}:{secret}".encode()).decode()
+        payload = self._post_notion(
+            f"{self._settings.notion_api_origin}/v1/oauth/revoke",
+            json.dumps({"token": access_token.get_secret_value()}, separators=(",", ":")).encode(),
+            {
+                "Authorization": f"Basic {authorization}",
+                "Content-Type": "application/json",
+                "Notion-Version": "2025-09-03",
+            },
+        )
+        self._string(payload.get("request_id"), "Notion revocation receipt")
+        if payload.get("error") is not None or payload.get("object") == "error":
+            raise TrialOAuthError("Notion token revocation was not confirmed")
 
     def uninstall_slack(self, access_token: SecretStr) -> None:
         """Remove the complete Slack workspace installation and all associated tokens."""
@@ -684,11 +791,9 @@ class TrialOAuthCoordinator:
         )
 
     def _refresh_notion(self, bundle: Mapping[str, object]) -> SecretStr:
-        secret = self._resolve_client_secret(self._settings.notion_client_secret_reference)
-        authorization = base64.b64encode(
-            f"{self._settings.notion_client_id}:{secret}".encode()
-        ).decode()
-        payload = self._post(
+        client_id, secret = self._notion_client()
+        authorization = base64.b64encode(f"{client_id}:{secret}".encode()).decode()
+        payload = self._post_notion(
             f"{self._settings.notion_api_origin}/v1/oauth/token",
             json.dumps(
                 {
@@ -704,12 +809,56 @@ class TrialOAuthCoordinator:
         )
         if payload.get("token_type") != "bearer":
             raise TrialOAuthError("Notion returned an unsupported refresh response")
+        previous_identity = notion_identity_from_bundle_v1(SecretStr(json.dumps(dict(bundle))))
+        workspace_id: str | None
+        bot_id: str | None
+        if previous_identity is not None:
+            workspace_id, bot_id = previous_identity
+            if (
+                payload.get("workspace_id", workspace_id) != workspace_id
+                or payload.get("bot_id", bot_id) != bot_id
+            ):
+                raise TrialOAuthError("Notion refresh identity differs from its authorization")
+        else:
+            workspace_id = (
+                None
+                if payload.get("workspace_id") is None
+                else self._string(payload.get("workspace_id"), "Notion workspace ID")
+            )
+            bot_id = (
+                None
+                if payload.get("bot_id") is None
+                else self._string(payload.get("bot_id"), "Notion bot ID")
+            )
         return notion_token_bundle_v1(
             self._string(payload.get("access_token"), "Notion access token"),
             self._string(payload.get("refresh_token"), "Notion refresh token"),
+            workspace_id=workspace_id,
+            bot_id=bot_id,
         )
 
-    def _post(self, url: str, body: bytes, headers: Mapping[str, str]) -> dict[str, object]:
+    def _notion_client(self, *, app: NotionAppCredentialsV1 | None = None) -> tuple[str, str]:
+        if self._notion_app is not None:
+            current = self._notion_app()
+            if app is not None and current.binding != app.binding:
+                raise TrialOAuthError(
+                    "Notion app changed during authorization. Start fresh authorization."
+                )
+            app = app or current
+            if app.redirect_uri != self._redirect_uri("notion"):
+                raise TrialOAuthError("Notion app callback differs from this deployment")
+            return app.client_id, app.client_secret.get_secret_value()
+        return (
+            self._settings.notion_client_id,
+            self._resolve_client_secret(self._settings.notion_client_secret_reference),
+        )
+
+    def _post_notion(self, url: str, body: bytes, headers: Mapping[str, str]) -> dict[str, object]:
+        return self._post(url, body, headers, notion=True)
+
+    def _post(
+        self, url: str, body: bytes, headers: Mapping[str, str], *, notion: bool = False
+    ) -> dict[str, object]:
         request = Request(
             url,
             data=body,
@@ -720,7 +869,29 @@ class TrialOAuthCoordinator:
             with self._opener.open(request, timeout=30) as response:
                 raw = response.read(1_048_577)
         except HTTPError as error:
-            raise TrialOAuthError(f"provider exchange failed (HTTP {error.code})") from error
+            if notion and error.code in {400, 401}:
+                raw_error = error.read(1_048_577)
+                if len(raw_error) <= 1_048_576:
+                    try:
+                        payload = self._json_object(raw_error)
+                        code = payload.get("error")
+                        # Notion documents both OAuth's error and its REST error envelope.
+                        documented_code = (
+                            payload.get("code") if payload.get("object") == "error" else None
+                        )
+                        if code is None:
+                            code = documented_code
+                        elif documented_code is not None and documented_code != code:
+                            code = None
+                    except TrialOAuthError:
+                        code = None
+                    if code == "invalid_client":
+                        raise NotionOAuthAuthorizationError("invalid_client") from None
+                    if code == "invalid_grant":
+                        raise NotionOAuthAuthorizationError("invalid_grant") from None
+                    if code == "invalid_request":
+                        raise NotionOAuthAuthorizationError("invalid_request") from None
+            raise TrialOAuthError(f"provider exchange failed (HTTP {error.code})") from None
         except (TimeoutError, URLError) as error:
             raise TrialOAuthError("provider exchange transport failed") from error
         if len(raw) > 1_048_576:
@@ -811,17 +982,33 @@ def _slack_token_bundle(
     )
 
 
-def notion_token_bundle_v1(access_token: str, refresh_token: str) -> SecretStr:
-    return SecretStr(
-        json.dumps(
-            {
-                "access_token": access_token,
-                "refresh_token": refresh_token,
-                "schema_version": "notion-oauth-token-pair-v1",
-            },
-            sort_keys=True,
-            separators=(",", ":"),
-        )
+def notion_token_bundle_v1(
+    access_token: str,
+    refresh_token: str,
+    *,
+    workspace_id: str | None = None,
+    bot_id: str | None = None,
+) -> SecretStr:
+    payload = {
+        "access_token": access_token,
+        "refresh_token": refresh_token,
+        "schema_version": "notion-oauth-token-pair-v1",
+    }
+    if workspace_id is not None or bot_id is not None:
+        payload["workspace_id"] = TrialOAuthCoordinator._string(workspace_id, "Notion workspace ID")
+        payload["bot_id"] = TrialOAuthCoordinator._string(bot_id, "Notion bot ID")
+    return SecretStr(json.dumps(payload, sort_keys=True, separators=(",", ":")))
+
+
+def notion_identity_from_bundle_v1(bundle: SecretStr) -> tuple[str, str] | None:
+    payload = _token_bundle_payload(bundle)
+    if payload.get("schema_version") != "notion-oauth-token-pair-v1":
+        raise TrialOAuthError("stored Notion OAuth token bundle is malformed")
+    if payload.get("workspace_id") is None and payload.get("bot_id") is None:
+        return None
+    return (
+        TrialOAuthCoordinator._string(payload.get("workspace_id"), "Notion workspace ID"),
+        TrialOAuthCoordinator._string(payload.get("bot_id"), "Notion bot ID"),
     )
 
 
@@ -876,6 +1063,7 @@ __all__ = [
     "TrialOAuthStateStore",
     "TrialSecretStore",
     "notion_access_token_from_bundle",
+    "notion_identity_from_bundle_v1",
     "notion_token_bundle_expiration",
     "notion_token_bundle_v1",
     "slack_access_token_from_bundle",

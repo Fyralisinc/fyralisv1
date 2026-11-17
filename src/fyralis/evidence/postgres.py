@@ -656,6 +656,13 @@ class EvidenceLedger:
             command_id,
         )
 
+    def verify_current_document_revision(
+        self, revision: NormalizedDocumentRevision
+    ) -> DocumentIngestReceipt | None:
+        from fyralis.evidence.document_store import verify_current_document_revision
+
+        return verify_current_document_revision(self._connect, revision)
+
     def append_document_entitlement(
         self,
         tenant_id: TenantId,
@@ -780,6 +787,8 @@ class EvidenceLedger:
         worker_id: str,
         limit: int,
         lease_until: datetime,
+        *,
+        source_instance_id: SourceInstanceId | None = None,
     ) -> tuple[DocumentRouteEvent, ...]:
         from fyralis.evidence.document_store import claim_document_outbox
 
@@ -790,6 +799,7 @@ class EvidenceLedger:
             worker_id,
             limit,
             lease_until,
+            source_instance_id=source_instance_id,
         )
 
     def acknowledge_document_outbox(

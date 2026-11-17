@@ -1,0 +1,134 @@
+{
+  "schema_version": "notion-coverage-recovery-native-v1",
+  "audited_on": "2026-11-16",
+  "scope": "Source-specific C1/C2 coverage and R1 original-body recovery; shared gates reused",
+  "provider_free_native": true,
+  "live_provider_calls_by_these_tests": 0,
+  "checks": {
+    "C1_actual_native_coverage_correction": {
+      "command_scope": [
+        "--tb=short",
+        "tests/app/test_notion_content_coverage_postgres.py"
+      ],
+      "exit_code": 0,
+      "passed_test_count": 1,
+      "failed_test_count": 0,
+      "private_receipt": "notion-content-coverage-receipt-20261116T050502Z.json",
+      "receipt_sha256": "093122d30b19799d0f3b31bb99a5aae5c8ed31b911b54e7dff751b5c617dc76c"
+    },
+    "R1_original_response_and_recovery_controls": {
+      "command_scope": [
+        "--tb=short",
+        "tests/app/test_notion_raw_recovery_postgres.py"
+      ],
+      "exit_code": 0,
+      "passed_test_count": 5,
+      "failed_test_count": 0,
+      "private_receipt": "notion-r1-native-receipt-20261116T045135Z.json",
+      "receipt_sha256": "65b9973401cb1c722f6ad206bd2d4599a7a4040e1d312a81c1ac088c77a7c3aa"
+    },
+    "R1_actual_activation_aggregate_fencing_restart": {
+      "command_scope": [
+        "--tb=short",
+        "tests/app/test_notion_raw_recovery_aggregate_postgres.py"
+      ],
+      "exit_code": 0,
+      "passed_test_count": 2,
+      "failed_test_count": 0,
+      "private_receipt": "notion-r1-aggregate-receipt-20261116T045348Z.json",
+      "receipt_sha256": "34ec186c401bd62e40de397614b8c738e6ba1a9b84f136b0bb996dc28d6110af"
+    },
+    "fresh_incremental_upgrade_runtime_and_release_pins": {
+      "scope": [
+        "tests/app/test_notion_recovery_coverage_upgrade_postgres.py",
+        "tests/app/test_notion_aggregate_fences.py::test_concrete_managed_factory_binds_configured_tenant_before_database_or_objects",
+        "tests/deployment/test_migration_bundle.py::test_source_migration_bundle_matches_the_immutable_hash_lock",
+        "tests/deployment/test_migration_lifecycle.py::test_migration_attempt_fixture_is_immutable_and_matches_the_bundle",
+        "tests/deployment/test_migration_lifecycle.py::test_installed_migration_digest_assertion_fails_before_database_work"
+      ],
+      "exit_code": 0,
+      "progress_results": [
+        {
+          "passed": 6,
+          "skipped": 0,
+          "failed": 0,
+          "errors": 0
+        }
+      ],
+      "private_receipt": "notion-upgrade-readiness-20261116.json",
+      "receipt_sha256": "32aea6ea37b8f7c3f393dbfc4a733158d0af16bc6baafd5cbd889af461343957"
+    },
+    "generic_acquisition_compatibility": {
+      "scope": [
+        "tests/connectors/test_acquisition_runtime_postgres.py::test_raw_custody_resume_is_cursor_last_and_does_not_repeat_after_durable_receipt",
+        "tests/connectors/test_acquisition_runtime_postgres.py::test_lease_loss_generation_rotation_and_capture_collision_fail_closed"
+      ],
+      "exit_code": 0,
+      "progress_results": [
+        {
+          "passed": 2,
+          "skipped": 0,
+          "failed": 0,
+          "errors": 0
+        }
+      ],
+      "proof": "isolated database owner component compatibility; Notion exact-role gates are separate",
+      "private_receipt": "notion-shared-acquisition-guard-20261116.json",
+      "receipt_sha256": "185fe7b331212cd9e58f3b76bac249b75bc0a830c34a75809f0dfd73ac38e778"
+    },
+    "revoke_successor_preflight": {
+      "scope": [
+        "tests/app/test_source_onboarding_notion_oauth.py",
+        "tests/app/test_source_onboarding_notion_successor.py",
+        "tests/app/test_source_oauth_disconnect_fence.py::test_disconnect_failed_patch_denies_late_leased_stage_then_native_successor_custody[notion]"
+      ],
+      "exit_code": 0,
+      "progress_results": [
+        {
+          "passed": 12,
+          "skipped": 0,
+          "failed": 0,
+          "errors": 0
+        }
+      ],
+      "private_receipt": "notion-revoke-readiness-20261116.json",
+      "receipt_sha256": "3268d24fd853ab69653f0f998e6fed0591509f46556a5cc14abc877b4bee2d34"
+    }
+  },
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "employee_access": "human_deferred",
+  "domain_cloudflare": "human_deferred",
+  "full_notion_ready": false,
+  "all_source_ready": false,
+  "C2": {
+    "status": "source_frozen_backend_final_future_row_gate_pending",
+    "native_http_passed": true,
+    "native_http_cases": 2,
+    "component_groups": {
+      "bounded_sample_and_legacy_canary": 16,
+      "current_coverage_feedback_uuid_link": 8,
+      "affected_existing_http_runtime": "passed"
+    },
+    "ruff": "pass",
+    "mypy": "pass",
+    "diff_check": "pass",
+    "migration_count": 234,
+    "policy_digest": "67cc82f4123ca88638f51e78aaaf692d3994a884dd361d99a75c1d0512ca502c",
+    "migration_set_digest": "bce15e8422d32f5d757d3a2c78111a0897bc4139c91d3950bc6325b8869c5ebe"
+  },
+  "implemented": [
+    "Known unsupported content receives explicit coverage; affected current documents are withdrawn while supported peers continue",
+    "Explicit supported content correction, including removed/changed property children, restores native delivery",
+    "Current coverage persists across restart, orders replay safely, and presents bounded actionable operator feedback",
+    "Original Notion response staged atomically with preparation, cleared only with verified custody",
+    "Accepted capture restart avoids provider refetch, lost broker confirmation replay validates exact wire/chronology, fenced history never publishes",
+    "Legacy missing original bytes requires explicit reviewed successor; no history or cursor reset"
+  ],
+  "remaining_limits": [
+    "Unsupported media, columns and row attachments remain excluded rather than parsed; this is not complete rich-content coverage",
+    "Native local proofs do not certify a real provider unsupported-content correction",
+    "Real remote revoke/reconnect qualification is awaiting the human flow on the deployed build",
+    "Webhook row-parent/event reconciliation, self-service BYOC bootstrap and shared target-cloud release work remain separate"
+  ]
+}

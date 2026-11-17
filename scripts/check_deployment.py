@@ -2,12 +2,15 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
+import ipaddress
 import json
 import os
 import re
 import subprocess
 from collections.abc import Sequence
+from itertools import pairwise
 from pathlib import Path
 from typing import Any, cast
 
@@ -64,13 +67,16 @@ _PLAIN_ENV = {
 }
 _NOTION_AGGREGATE_WORKLOAD = "notion-aggregate"
 _DOCUMENT_PROJECTION_WORKLOAD = "document-projection"
+_DOCUMENT_ROUTES_WORKLOAD = "document-routes"
 _SOURCE_ONBOARDING_WORKLOAD = "source-onboarding"
 _DEPLOYMENT_NAMES = {role.value for role in RuntimeRole} | {
     _NOTION_AGGREGATE_WORKLOAD,
     _DOCUMENT_PROJECTION_WORKLOAD,
+    _DOCUMENT_ROUTES_WORKLOAD,
 }
 _NOTION_REQUIRED_RUNTIME_ENV = {
     "FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD": "notion-aggregate",
+    "FYRALIS_SOURCE_ONBOARDING_CONFIG": None,
     "FYRALIS_RAW_KAFKA_BOOTSTRAP_SERVERS": None,
     "FYRALIS_RAW_KAFKA_SECURITY_PROTOCOL": None,
     "FYRALIS_RAW_KAFKA_SASL_MECHANISM": None,
@@ -94,6 +100,7 @@ _NOTION_SECRET_ENV = {
     "AWS_SECRET_ACCESS_KEY": ("raw-custody", "secret-access-key"),
 }
 _DOCUMENT_PROJECTION_RUNTIME_ENV = {
+    "FYRALIS_KAFKA_CLUSTER_ID",
     "FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD",
     "FYRALIS_SOURCE_ONBOARDING_CONFIG",
     "FYRALIS_RAW_KAFKA_BOOTSTRAP_SERVERS",
@@ -168,7 +175,7 @@ _SOURCE_WEBHOOK_OPTIONAL_RUNTIME_ENV = {
 def _run(command: Sequence[str]) -> subprocess.CompletedProcess[str]:
     result = subprocess.run(command, check=False, capture_output=True, text=True)
     if result.returncode != 0:
-        detail = (result.stderr or result.stdout).strip()
+        detail = "\n".join(part.strip() for part in (result.stdout, result.stderr) if part.strip())
         raise RuntimeError(f"command failed ({' '.join(command[:3])}): {detail[-4000:]}")
     return result
 
@@ -435,13 +442,14 @@ def _validate_notion_aggregate_deployment(
     pod = _pod_spec(deployment)
     if pod is None:
         return [*violations, f"{role} has no valid PodSpec"], None
+    active = _bounded_integer(replicas, minimum=1, maximum=100)
     if set(pod) != {
         "serviceAccountName",
         "automountServiceAccountToken",
         "terminationGracePeriodSeconds",
         "securityContext",
         "containers",
-    }:
+    } | ({"volumes"} if active else set()):
         violations.append(f"{role} PodSpec contains an unapproved field")
     if pod.get("terminationGracePeriodSeconds") != 30:
         violations.append(f"{role} termination grace period is not exact")
@@ -475,7 +483,7 @@ def _validate_notion_aggregate_deployment(
         "startupProbe",
         "livenessProbe",
         "readinessProbe",
-    }:
+    } | ({"volumeMounts"} if active else set()):
         violations.append(f"{role} container contains an unapproved field")
     if container.get("name") != role or container.get("imagePullPolicy") != "IfNotPresent":
         violations.append(f"{role} container identity is not exact")
@@ -648,20 +656,134 @@ def _validate_notion_aggregate_deployment(
         or set(service_account.get("metadata", {})) != {"name", "labels"}
     ):
         violations.append(f"{role} ServiceAccount is absent or contains unapproved authority")
-    policy_spec = {} if network_policy is None else network_policy.get("spec", {})
-    expected_network_selector = (
-        None if release_name is None else {"matchLabels": _selector_labels(release_name, role)}
+    violations.extend(
+        _validate_authority_profile_mounts(
+            pod, container, role=role, active=active, state_required=False
+        )
     )
-    if (
-        network_policy is None
-        or set(policy_spec) != {"podSelector", "policyTypes", "ingress", "egress"}
-        or policy_spec.get("policyTypes") != ["Ingress", "Egress"]
-        or policy_spec.get("ingress") != []
-        or policy_spec.get("egress") != []
-        or policy_spec.get("podSelector") != expected_network_selector
-    ):
-        violations.append(f"{role} lacks its exact default-deny NetworkPolicy")
+    violations.extend(
+        _validate_profile_network(
+            network_policy, role=role, release_name=release_name, active=active, target_count=3
+        )
+    )
     return violations, valid_image
+
+
+def _validate_authority_profile_mounts(
+    pod: dict[str, Any],
+    container: dict[str, Any],
+    *,
+    role: str,
+    active: bool,
+    state_required: bool,
+) -> list[str]:
+    if not active:
+        return []
+    expected_mounts = [
+        {
+            "name": "source-onboarding-configuration",
+            "mountPath": "/etc/fyralis/source-onboarding",
+            "readOnly": True,
+        }
+    ]
+    if state_required:
+        expected_mounts.append(
+            {
+                "name": "source-onboarding-state",
+                "mountPath": "/var/lib/fyralis/source-onboarding",
+                "readOnly": True,
+            }
+        )
+    volumes = pod.get("volumes")
+    if (
+        container.get("volumeMounts") != expected_mounts
+        or not isinstance(volumes, list)
+        or len(volumes) != len(expected_mounts)
+    ):
+        return [
+            f"{role} requires exact read-only onboarding configuration"
+            + (" and state mounts" if state_required else " mount")
+        ]
+    by_name = {item.get("name"): item for item in volumes if isinstance(item, dict)}
+    config = by_name.get("source-onboarding-configuration", {})
+    if (
+        set(config) != {"name", "configMap"}
+        or set(config.get("configMap", {})) != {"name"}
+        or not config["configMap"].get("name")
+    ):
+        return [f"{role} onboarding configuration ConfigMap reference is missing or invalid"]
+    if state_required:
+        state = by_name.get("source-onboarding-state", {})
+        if (
+            set(state) != {"name", "persistentVolumeClaim"}
+            or set(state.get("persistentVolumeClaim", {})) != {"claimName"}
+            or not state["persistentVolumeClaim"].get("claimName")
+        ):
+            return [f"{role} onboarding state PVC reference is missing or invalid"]
+    env = {item.get("name"): item for item in container.get("env", [])}
+    config_path = env.get("FYRALIS_SOURCE_ONBOARDING_CONFIG", {}).get("value", "")
+    if (
+        not isinstance(config_path, str)
+        or re.fullmatch(r"/etc/fyralis/source-onboarding/[A-Za-z0-9._-]+", config_path) is None
+    ):
+        return [f"{role} onboarding configuration path is not its mounted ConfigMap key"]
+    return []
+
+
+def _validate_profile_network(
+    policy: dict[str, Any] | None,
+    *,
+    role: str,
+    release_name: str | None,
+    active: bool,
+    target_count: int,
+) -> list[str]:
+    spec = {} if policy is None else policy.get("spec", {})
+    if (
+        set(spec) != {"podSelector", "policyTypes", "ingress", "egress"}
+        or spec.get("policyTypes") != ["Ingress", "Egress"]
+        or spec.get("ingress") != []
+        or spec.get("podSelector")
+        != (None if release_name is None else {"matchLabels": _selector_labels(release_name, role)})
+    ):
+        return [f"{role} network policy identity or ingress is not exact"]
+    egress = spec.get("egress")
+    if not active:
+        return [] if egress == [] else [f"{role} inactive workload must deny all egress"]
+    dns = {
+        "to": [
+            {"namespaceSelector": {"matchLabels": {"kubernetes.io/metadata.name": "kube-system"}}}
+        ],
+        "ports": [{"protocol": "UDP", "port": 53}, {"protocol": "TCP", "port": 53}],
+    }
+    if not isinstance(egress, list) or len(egress) != target_count + 1 or egress[0] != dns:
+        return [
+            f"{role} network policy must allow DNS and exactly its declared dependency selectors"
+        ]
+    for target in egress[1:]:
+        if (
+            not isinstance(target, dict)
+            or set(target) != {"to"}
+            or not isinstance(target["to"], list)
+            or len(target["to"]) != 1
+        ):
+            return [f"{role} network policy dependency is not an exact namespace/Pod selector"]
+        peer = target["to"][0]
+        if not isinstance(peer, dict) or set(peer) != {"namespaceSelector", "podSelector"}:
+            return [f"{role} network policy dependency is not an exact namespace/Pod selector"]
+        for selector, label in (
+            ("namespaceSelector", "kubernetes.io/metadata.name"),
+            ("podSelector", "app.kubernetes.io/name"),
+        ):
+            value = peer.get(selector)
+            if (
+                not isinstance(value, dict)
+                or set(value) != {"matchLabels"}
+                or set(value.get("matchLabels", {})) != {label}
+                or not value["matchLabels"].get(label)
+            ):
+                return [f"{role} network policy dependency selector is empty or malformed"]
+    return []
 
 
 def _validate_document_projection_deployment(
@@ -670,10 +792,11 @@ def _validate_document_projection_deployment(
     network_policy: dict[str, Any] | None,
     *,
     release_name: str | None,
+    routes_only: bool = False,
 ) -> tuple[list[str], str | None]:
     """Validate the credential-free canonical document projection workload."""
 
-    role = _DOCUMENT_PROJECTION_WORKLOAD
+    role = _DOCUMENT_ROUTES_WORKLOAD if routes_only else _DOCUMENT_PROJECTION_WORKLOAD
     violations: list[str] = []
     labels = _labels(deployment)
     if labels.get("app.kubernetes.io/version") != __version__:
@@ -734,56 +857,90 @@ def _validate_document_projection_deployment(
         environment = []
     names = [item.get("name") for item in environment if isinstance(item, dict)]
     by_name = {item.get("name"): item for item in environment if isinstance(item, dict)}
-    optional_names = {"FYRALIS_RAW_KAFKA_SASL_USERNAME"}
-    expected_names = _PLAIN_ENV | (_DOCUMENT_PROJECTION_RUNTIME_ENV - optional_names)
+    optional_names = set() if routes_only else {"FYRALIS_RAW_KAFKA_SASL_USERNAME"}
+    if not active and not routes_only:
+        optional_names.add("FYRALIS_KAFKA_CLUSTER_ID")
+    runtime_names = (
+        {
+            "FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD",
+            "FYRALIS_SOURCE_ONBOARDING_CONFIG",
+            "FYRALIS_DOCUMENT_ROUTES_OWNER_ID",
+            "FYRALIS_DATABASE_CONNECT_TIMEOUT_SECONDS",
+        }
+        if routes_only
+        else _DOCUMENT_PROJECTION_RUNTIME_ENV
+    )
+    secret_names = (
+        {"FYRALIS_DATABASE_URL": ("database", "database-url")}
+        if routes_only
+        else _DOCUMENT_PROJECTION_SECRET_ENV
+    )
+    expected_names = _PLAIN_ENV | (runtime_names - optional_names)
     allowed_names = expected_names | optional_names
     if active:
-        expected_names |= set(_DOCUMENT_PROJECTION_SECRET_ENV)
-        allowed_names |= set(_DOCUMENT_PROJECTION_SECRET_ENV)
-    if (
-        not expected_names <= set(names) <= allowed_names
-        or len(names) != len(set(names))
-    ):
+        expected_names |= set(secret_names)
+        allowed_names |= set(secret_names)
+    if not expected_names <= set(names) <= allowed_names or len(names) != len(set(names)):
         violations.append(f"{role} environment does not match its exact workload policy")
-    if by_name.get("FYRALIS_ROLE", {}).get("value") != "evidence-coordinator" or by_name.get(
-        "FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD", {}
-    ).get("value") != role:
+    if (
+        by_name.get("FYRALIS_ROLE", {}).get("value") != "evidence-coordinator"
+        or by_name.get("FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD", {}).get("value") != role
+    ):
         violations.append(f"{role} workload selection is not exact")
-    for name, (suffix, key) in _DOCUMENT_PROJECTION_SECRET_ENV.items():
+    for name, (suffix, key) in secret_names.items():
         item = by_name.get(name)
         if not active:
             if item is not None:
                 violations.append(f"{role} exposes {name} while inactive")
             continue
-        reference = {} if not isinstance(item, dict) else item.get("valueFrom", {}).get(
-            "secretKeyRef", {}
+        reference = (
+            {} if not isinstance(item, dict) else item.get("valueFrom", {}).get("secretKeyRef", {})
         )
         expected_secret = (
-            None if release_name is None else _resource_name(release_name, f"{role}-{suffix}")
+            None
+            if release_name is None
+            else _resource_name(
+                release_name, f"{_DOCUMENT_PROJECTION_WORKLOAD if routes_only else role}-{suffix}"
+            )
         )
         if reference != {"name": expected_secret, "key": key}:
             violations.append(f"{role} credential {name} is not an exact workload-scoped ref")
-    mounts = container.get("volumeMounts")
-    volumes = pod.get("volumes")
-    if active and (
-        mounts
-        != [
-            {
-                "name": "source-onboarding-configuration",
-                "mountPath": "/etc/fyralis/source-onboarding",
-                "readOnly": True,
-            },
-            {
-                "name": "source-onboarding-state",
-                "mountPath": "/var/lib/fyralis/source-onboarding",
-                "readOnly": True,
-            },
-        ]
-        or not isinstance(volumes, list)
-        or {item.get("name") for item in volumes if isinstance(item, dict)}
-        != {"source-onboarding-configuration", "source-onboarding-state"}
-    ):
-        violations.append(f"{role} onboarding authority mounts are not exact and read-only")
+    violations.extend(
+        _validate_authority_profile_mounts(
+            pod, container, role=role, active=active, state_required=True
+        )
+    )
+    if active and not routes_only:
+        cluster = by_name.get("FYRALIS_KAFKA_CLUSTER_ID", {})
+        value = cluster.get("value")
+        if (
+            set(cluster) != {"name", "value"}
+            or not isinstance(value, str)
+            or re.fullmatch(r"\S{1,192}", value) is None
+        ):
+            violations.append(f"{role} requires a trusted deployment Kafka cluster identity")
+    if routes_only:
+        if active and by_name.get("FYRALIS_DOCUMENT_ROUTES_OWNER_ID") != {
+            "name": "FYRALIS_DOCUMENT_ROUTES_OWNER_ID",
+            "valueFrom": {"fieldRef": {"fieldPath": "metadata.uid"}},
+        }:
+            violations.append(f"{role} owner identity must be the Pod UID")
+        for name in (
+            "FYRALIS_SOURCE_INTAKE_ENABLED",
+            "FYRALIS_ROUTE_RELEASE_ENABLED",
+            "FYRALIS_THINK_ENABLED",
+        ):
+            if by_name.get(name, {}).get("value") != "false":
+                violations.append(f"{role} must keep {name} false")
+        if by_name.get("FYRALIS_DATABASE_CONNECTIONS_PER_POD", {}).get("value") != "1":
+            violations.append(f"{role} requires exactly one database connection")
+        if container.get("securityContext") != {
+            "allowPrivilegeEscalation": False,
+            "readOnlyRootFilesystem": True,
+            "capabilities": {"drop": ["ALL"]},
+        }:
+            violations.append(f"{role} container security context is not hardened")
+        violations.extend(_validate_resources(container.get("resources"), role=role))
     expected_account = None if release_name is None else _resource_name(release_name, role)
     if (
         pod.get("automountServiceAccountToken") is not False
@@ -792,15 +949,15 @@ def _validate_document_projection_deployment(
         or service_account.get("automountServiceAccountToken") is not False
     ):
         violations.append(f"{role} ServiceAccount authority is not exact")
-    policy_spec = {} if network_policy is None else network_policy.get("spec", {})
-    if (
-        network_policy is None
-        or policy_spec.get("ingress") != []
-        or policy_spec.get("policyTypes") != ["Ingress", "Egress"]
-        or (active and len(policy_spec.get("egress", [])) != 3)
-        or (not active and policy_spec.get("egress") != [])
-    ):
-        violations.append(f"{role} network policy is not bounded to database and transport")
+    violations.extend(
+        _validate_profile_network(
+            network_policy,
+            role=role,
+            release_name=release_name,
+            active=active,
+            target_count=1 if routes_only else 2,
+        )
+    )
     return violations, valid_image
 
 
@@ -845,6 +1002,29 @@ def _validate_resources(value: object, *, role: str) -> list[str]:
     return []
 
 
+def _source_secret_patch_rules_valid(rules: object) -> bool:
+    if rules == []:
+        return True
+    if not isinstance(rules, list) or len(rules) != 1 or not isinstance(rules[0], dict):
+        return False
+    rule = rules[0]
+    names = rule.get("resourceNames")
+    return (
+        set(rule) == {"apiGroups", "resources", "resourceNames", "verbs"}
+        and rule.get("apiGroups") == [""]
+        and rule.get("resources") == ["secrets"]
+        and rule.get("verbs") == ["patch"]
+        and isinstance(names, list)
+        and bool(names)
+        and all(
+            isinstance(name, str)
+            and len(name) <= 253
+            and re.fullmatch(r"[a-z0-9]([-a-z0-9.]*[a-z0-9])?", name) is not None
+            for name in names
+        )
+    )
+
+
 def _validate_source_onboarding_workload(
     deployment: dict[str, Any],
     service_account: dict[str, Any] | None,
@@ -859,9 +1039,7 @@ def _validate_source_onboarding_workload(
 
     violations: list[str] = []
     name = (
-        None
-        if release_name is None
-        else _resource_name(release_name, _SOURCE_ONBOARDING_WORKLOAD)
+        None if release_name is None else _resource_name(release_name, _SOURCE_ONBOARDING_WORKLOAD)
     )
     selector = (
         None
@@ -871,9 +1049,7 @@ def _validate_source_onboarding_workload(
     specification = deployment.get("spec", {})
     if set(specification) != {"replicas", "strategy", "selector", "template"}:
         violations.append("source-onboarding Deployment spec contains unapproved controls")
-    if specification.get("replicas") != 1 or specification.get("strategy") != {
-        "type": "Recreate"
-    }:
+    if specification.get("replicas") != 1 or specification.get("strategy") != {"type": "Recreate"}:
         violations.append("source-onboarding must be one non-overlapping replica")
     if specification.get("selector") != {"matchLabels": selector}:
         violations.append("source-onboarding Deployment selector is not exact")
@@ -881,9 +1057,7 @@ def _validate_source_onboarding_workload(
     if set(template) != {"metadata", "spec"}:
         violations.append("source-onboarding Pod template contains unapproved fields")
     expected_pod_labels = (
-        None
-        if selector is None
-        else {**selector, "app.kubernetes.io/version": __version__}
+        None if selector is None else {**selector, "app.kubernetes.io/version": __version__}
     )
     if template.get("metadata") != {"labels": expected_pod_labels}:
         violations.append("source-onboarding Pod labels are not exact")
@@ -932,9 +1106,10 @@ def _validate_source_onboarding_workload(
     valid_image = image if isinstance(image, str) and _IMAGE.fullmatch(image) else None
     if valid_image is None:
         violations.append("source-onboarding image is not the approved digest reference")
-    if container.get("name") != _SOURCE_ONBOARDING_WORKLOAD or container.get(
-        "imagePullPolicy"
-    ) != "IfNotPresent":
+    if (
+        container.get("name") != _SOURCE_ONBOARDING_WORKLOAD
+        or container.get("imagePullPolicy") != "IfNotPresent"
+    ):
         violations.append("source-onboarding container identity is not exact")
     command = container.get("command")
     expected_command_tail = [
@@ -971,11 +1146,16 @@ def _validate_source_onboarding_workload(
         if isinstance(environment, list)
         else {}
     )
-    if not isinstance(environment, list) or len(environment_by_name) != len(environment) or not {
-        "FYRALIS_DATABASE_URL",
-        "FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN",
-        "FYRALIS_SIGNAL_STATE_DIRECTORY",
-    } <= set(environment_by_name):
+    if (
+        not isinstance(environment, list)
+        or len(environment_by_name) != len(environment)
+        or not {
+            "FYRALIS_DATABASE_URL",
+            "FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN",
+            "FYRALIS_SIGNAL_STATE_DIRECTORY",
+        }
+        <= set(environment_by_name)
+    ):
         violations.append("source-onboarding environment is not exact")
     elif environment_by_name["FYRALIS_SIGNAL_STATE_DIRECTORY"] != {
         "name": "FYRALIS_SIGNAL_STATE_DIRECTORY",
@@ -1023,15 +1203,8 @@ def _validate_source_onboarding_workload(
     ):
         violations.append("source-onboarding ServiceAccount authority is invalid")
     rules = None if role is None else role.get("rules")
-    if (
-        not isinstance(rules, list)
-        or len(rules) != 1
-        or rules[0].get("apiGroups") != [""]
-        or rules[0].get("resources") != ["secrets"]
-        or rules[0].get("verbs") != ["patch"]
-        or not rules[0].get("resourceNames")
-    ):
-        violations.append("source-onboarding Role is not exact-name Secret PATCH only")
+    if not _source_secret_patch_rules_valid(rules):
+        violations.append("source-onboarding Role must be empty or exact-name Secret PATCH only")
     if role_binding is None or role_binding.get("roleRef") != {
         "apiGroup": "rbac.authorization.k8s.io",
         "kind": "Role",
@@ -1057,12 +1230,758 @@ def _validate_source_onboarding_workload(
     return violations, valid_image
 
 
+def _notion_webhook_setup_bundle(
+    documents: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], list[str]]:
+    """Validate the closed optional extension, then validate its unchanged base profile.
+
+    No generic authority exception: every removed field/resource is checked exactly
+    here. Unconfigured renders take the original validation path unchanged.
+    """
+    present = any(
+        _labels(d).get("fyralis.io/notion-webhook-setup") == "true"
+        or (
+            d.get("kind") in {"Role", "RoleBinding"}
+            and _labels(d).get("fyralis.io/role") == "webhook-api"
+        )
+        or any(
+            v.get("name") in {"notion-webhook-api-access", "notion-webhook-signing"}
+            for v in (_pod_spec(d) or {}).get("volumes", [])
+        )
+        for d in documents
+    )
+    if not present:
+        return documents, []
+    documents = copy.deepcopy(documents)
+    errors: list[str] = []
+
+    def require(condition: bool, message: str) -> None:
+        if not condition:
+            errors.append("Notion webhook setup: " + message)
+
+    def resource(kind: str, role: str) -> dict[str, Any]:
+        found = [
+            d
+            for d in documents
+            if d.get("kind") == kind and _labels(d).get("fyralis.io/role") == role
+        ]
+        require(len(found) == 1, f"requires one {role} {kind}")
+        return found[0] if found else {}
+
+    web = resource("Deployment", "webhook-api")
+    ui = resource("Deployment", "source-onboarding")
+    pod = _pod_spec(web) or {}
+    ui_pod = _pod_spec(ui) or {}
+    main: dict[str, Any] = next(iter(pod.get("containers", [])), {})
+    ui_main: dict[str, Any] = next(iter(ui_pod.get("containers", [])), {})
+    require(
+        _labels(web).get("fyralis.io/notion-webhook-setup") == "true",
+        "missing explicit optional profile marker",
+    )
+    require(
+        _bounded_integer(web.get("spec", {}).get("replicas"), minimum=1, maximum=100)
+        and ui.get("spec", {}).get("replicas") == 1,
+        "requires active receiver and operator UI",
+    )
+    require(
+        pod.get("automountServiceAccountToken") is False,
+        "receiver automatic token mount must stay false",
+    )
+    env = {v.get("name"): v.get("value") for v in main.get("env", [])}
+    require(
+        env.get("FYRALIS_THINK_ENABLED") == env.get("FYRALIS_ROUTE_RELEASE_ENABLED") == "false",
+        "Think and route release must remain false",
+    )
+    volumes = {v.get("name"): v for v in pod.get("volumes", [])}
+    ui_volumes = {v.get("name"): v for v in ui_pod.get("volumes", [])}
+    signing = volumes.get("notion-webhook-signing", {})
+    secret = signing.get("secret", {})
+    items = secret.get("items", [])
+    key = items[0].get("key") if len(items) == 1 else None
+    name = secret.get("secretName")
+    require(
+        isinstance(name, str)
+        and len(name) <= 253
+        and re.fullmatch(r"[a-z0-9]([-a-z0-9.]*[a-z0-9])?", name) is not None
+        and isinstance(key, str)
+        and re.fullmatch(r"[A-Za-z0-9._-]{1,253}", key) is not None,
+        "requires dedicated signing Secret/key",
+    )
+    require(
+        signing
+        == {
+            "name": "notion-webhook-signing",
+            "secret": {
+                "secretName": name,
+                "defaultMode": 288,
+                "items": [{"key": key, "path": key}],
+            },
+        },
+        "signing volume is not exact",
+    )
+    require(
+        ui_volumes.get("notion-webhook-signing") == signing,
+        "UI and receiver must project the same signing Secret",
+    )
+    signing_mount = {
+        "name": "notion-webhook-signing",
+        "mountPath": "/var/run/secrets/fyralis/notion-webhook-signing",
+        "readOnly": True,
+    }
+    state_mount = {
+        "name": "source-onboarding-state",
+        "mountPath": "/var/lib/fyralis/source-onboarding/notion-webhook-state",
+        "subPath": "notion-webhook-state",
+        "readOnly": False,
+    }
+    api_mount = {
+        "name": "notion-webhook-api-access",
+        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+        "readOnly": True,
+    }
+    for mount in (signing_mount, state_mount, api_mount):
+        require(
+            main.get("volumeMounts", []).count(mount) == 1,
+            "receiver setup/signing/API mount is not exact",
+        )
+    require(
+        ui_main.get("volumeMounts", []).count(signing_mount) == 1,
+        "UI signing mount must be whole-directory read-only",
+    )
+    require(
+        {
+            "name": "source-onboarding-state",
+            "mountPath": "/var/lib/fyralis/source-onboarding",
+            "readOnly": True,
+        }
+        in main.get("volumeMounts", []),
+        "whole source state must remain read-only",
+    )
+    require(
+        all(m.get("readOnly") is True or m == state_mount for m in main.get("volumeMounts", [])),
+        "only setup subdirectory may be writable",
+    )
+    require(
+        volumes.get("source-onboarding-state", {}).get("persistentVolumeClaim")
+        == ui_volumes.get("state", {}).get("persistentVolumeClaim"),
+        "UI/receiver state claim differs",
+    )
+    require(
+        volumes.get("source-onboarding-configuration", {}).get("configMap")
+        == ui_volumes.get("configuration", {}).get("configMap"),
+        "UI/receiver configuration differs",
+    )
+    projected = {
+        "name": "notion-webhook-api-access",
+        "projected": {
+            "defaultMode": 288,
+            "sources": [
+                {"serviceAccountToken": {"path": "token", "expirationSeconds": 600}},
+                {
+                    "configMap": {
+                        "name": "kube-root-ca.crt",
+                        "items": [{"key": "ca.crt", "path": "ca.crt"}],
+                    }
+                },
+            ],
+        },
+    }
+    require(
+        volumes.get("notion-webhook-api-access") == projected,
+        "receiver projected API token/CA is not exact",
+    )
+    init = {
+        "name": "notion-webhook-state",
+        "image": main.get("image"),
+        "imagePullPolicy": "IfNotPresent",
+        "command": [
+            "python",
+            "-c",
+            "from pathlib import Path; p=Path('/state/notion-webhook-state'); "
+            "p.mkdir(mode=0o700, exist_ok=True); p.chmod(0o700)",
+        ],
+        "securityContext": {
+            "allowPrivilegeEscalation": False,
+            "readOnlyRootFilesystem": True,
+            "capabilities": {"drop": ["ALL"]},
+        },
+        "resources": {
+            "requests": {"cpu": "10m", "memory": "32Mi"},
+            "limits": {"cpu": "100m", "memory": "64Mi"},
+        },
+        "volumeMounts": [{"name": "source-onboarding-state", "mountPath": "/state"}],
+    }
+    require(
+        pod.get("initContainers") == [init],
+        "initializer must be exact nonroot state mkdir without API/signing credentials",
+    )
+    web_role = resource("Role", "webhook-api")
+    web_binding = resource("RoleBinding", "webhook-api")
+    ui_role = resource("Role", "source-onboarding")
+    ui_binding = resource("RoleBinding", "source-onboarding")
+    expected_role_metadata = {
+        "name": web.get("metadata", {}).get("name"),
+        "labels": {**_labels(ui_role), "fyralis.io/role": "webhook-api"},
+    }
+    for document, fields in (
+        (web_role, {"apiVersion", "kind", "metadata", "rules"}),
+        (web_binding, {"apiVersion", "kind", "metadata", "subjects", "roleRef"}),
+    ):
+        require(
+            set(document) == fields
+            and document.get("apiVersion") == "rbac.authorization.k8s.io/v1"
+            and document.get("metadata") == expected_role_metadata,
+            "receiver Role/Binding metadata, API version or fields are not exact",
+        )
+    require(
+        web_role.get("rules")
+        == [
+            {
+                "apiGroups": [""],
+                "resources": ["secrets"],
+                "resourceNames": [name],
+                "verbs": ["patch"],
+            }
+        ],
+        "receiver authority must be one named signing Secret PATCH only",
+    )
+    subject: dict[str, Any] = next(iter(ui_binding.get("subjects", [])), {})
+    subject_namespace = subject.get("namespace")
+    web_name = web.get("metadata", {}).get("name")
+    require(
+        web_role.get("metadata", {}).get("name") == web_name
+        and web_binding.get("metadata", {}).get("name") == web_name,
+        "receiver Role/Binding identity differs",
+    )
+    require(
+        web_binding.get("subjects")
+        == [
+            {
+                "kind": "ServiceAccount",
+                "name": pod.get("serviceAccountName"),
+                "namespace": subject_namespace,
+            }
+        ]
+        and web_binding.get("roleRef")
+        == {"apiGroup": "rbac.authorization.k8s.io", "kind": "Role", "name": web_name},
+        "receiver RoleBinding is not exact",
+    )
+    ui_rules = ui_role.get("rules", [])
+    ui_names = ui_rules[0].get("resourceNames", []) if len(ui_rules) == 1 else []
+    require(ui_names.count(name) == 1, "operator Role must include signing Secret exactly once")
+    for d in documents:
+        if d.get("kind") != "Deployment":
+            continue
+        for container in (_pod_spec(d) or {}).get("containers", []):
+            require(
+                all(
+                    e.get("valueFrom", {}).get("secretKeyRef", {}).get("name") != name
+                    for e in container.get("env", [])
+                ),
+                "signing Secret cannot alias environment/OAuth/database credentials",
+            )
+        for volume in (_pod_spec(d) or {}).get("volumes", []):
+            if volume.get("secret", {}).get("secretName") == name:
+                require(
+                    d in (web, ui) and volume == signing,
+                    "signing Secret must be dedicated and mounted only by UI/receiver",
+                )
+    api_rule = None
+    for role in ("webhook-api", "source-onboarding"):
+        policy = resource("NetworkPolicy", role)
+        egress = policy.get("spec", {}).get("egress", [])
+        ips = [rule for rule in egress if "ipBlock" in json.dumps(rule)]
+        require(len(ips) == 1, "requires one bounded API egress rule per setup workload")
+        if ips:
+            rule = ips[0]
+            try:
+                cidr = rule["to"][0]["ipBlock"]["cidr"]
+                network = ipaddress.ip_network(cidr, strict=True)
+                valid = network.prefixlen == network.max_prefixlen
+            except (KeyError, IndexError, TypeError, ValueError):
+                cidr, valid = "", False
+            require(
+                valid
+                and rule
+                == {
+                    "to": [{"ipBlock": {"cidr": cidr}}],
+                    "ports": [{"protocol": "TCP", "port": 443}],
+                },
+                "API egress must be one host TCP443, without exceptions or extra targets",
+            )
+            require(api_rule is None or api_rule == rule, "UI/receiver API endpoint differs")
+            api_rule = rule
+            policy["spec"]["egress"] = [r for r in egress if r is not rule]
+    # Remove only the exact extension after checking it. All original profile checks run below.
+    web.get("metadata", {}).get("labels", {}).pop("fyralis.io/notion-webhook-setup", None)
+    pod.pop("initContainers", None)
+    pod["volumes"] = [
+        v
+        for v in pod.get("volumes", [])
+        if v.get("name") not in {"notion-webhook-signing", "notion-webhook-api-access"}
+    ]
+    main["volumeMounts"] = [
+        m for m in main.get("volumeMounts", []) if m not in (signing_mount, state_mount, api_mount)
+    ]
+    ui_pod["volumes"] = [
+        v for v in ui_pod.get("volumes", []) if v.get("name") != "notion-webhook-signing"
+    ]
+    ui_main["volumeMounts"] = [m for m in ui_main.get("volumeMounts", []) if m != signing_mount]
+    if len(ui_rules) == 1:
+        remaining = [n for n in ui_names if n != name]
+        if remaining:
+            ui_rules[0]["resourceNames"] = remaining
+        else:
+            ui_role["rules"] = []
+    return [d for d in documents if d is not web_role and d is not web_binding], errors
+
+
+def _source_app_setup_bundle(
+    documents: list[dict[str, Any]],
+    *,
+    source: str,
+) -> tuple[list[dict[str, Any]], list[str]]:
+    """Validate either concrete app bundle, then apply unchanged base checks."""
+    assert source in {"notion", "miro"}
+    marker = f"fyralis.io/{source}-app-setup"
+    app_volume = f"{source}-app"
+    present = any(
+        _labels(d).get(marker) == "true"
+        or any(v.get("name") == app_volume for v in (_pod_spec(d) or {}).get("volumes", []))
+        for d in documents
+    )
+    if not present:
+        return documents, []
+    documents = copy.deepcopy(documents)
+    errors: list[str] = []
+
+    def require(condition: bool, message: str) -> None:
+        if not condition:
+            errors.append(f"{source.title()} app setup: " + message)
+
+    def resource(kind: str, role: str) -> dict[str, Any]:
+        found = [
+            d
+            for d in documents
+            if d.get("kind") == kind
+            and _labels(d).get("fyralis.io/role") == role
+            and (
+                kind == "Deployment"
+                or not any(
+                    _labels(d).get(tag) == "true"
+                    for tag in ("fyralis.io/notion-app-setup", "fyralis.io/miro-app-setup")
+                )
+            )
+        ]
+        require(len(found) == 1, f"requires one {role} {kind}")
+        return found[0] if found else {}
+
+    ui, poll = resource("Deployment", "source-onboarding"), resource("Deployment", "poll-backfill")
+    require(_labels(ui).get(marker) == "true", "missing explicit UI profile marker")
+    require(
+        ui.get("spec", {}).get("replicas") == 1
+        and _bounded_integer(poll.get("spec", {}).get("replicas"), minimum=1, maximum=100),
+        "requires active UI and poll",
+    )
+    ui_pod, poll_pod = _pod_spec(ui) or {}, _pod_spec(poll) or {}
+    ui_main: dict[str, Any] = next(iter(ui_pod.get("containers", [])), {})
+    poll_main: dict[str, Any] = next(iter(poll_pod.get("containers", [])), {})
+    env = {v.get("name"): v.get("value") for v in poll_main.get("env", [])}
+    require(
+        env.get("FYRALIS_THINK_ENABLED") == env.get("FYRALIS_ROUTE_RELEASE_ENABLED") == "false",
+        "Think and route release must stay false",
+    )
+    volumes = {v.get("name"): v for v in ui_pod.get("volumes", [])}
+    app = volumes.get(app_volume, {})
+    secret = app.get("secret", {})
+    name = secret.get("secretName")
+    items = secret.get("items", [])
+    key = items[0].get("key") if len(items) == 1 else None
+    require(
+        isinstance(name, str)
+        and bool(name)
+        and isinstance(key, str)
+        and re.fullmatch(r"[A-Za-z0-9._-]{1,253}", key) is not None
+        and app
+        == {
+            "name": app_volume,
+            "secret": {
+                "secretName": name,
+                "optional": True,
+                "defaultMode": 0o440,
+                "items": [{"key": key, "path": key}],
+            },
+        },
+        "app Secret must be one protected projected key",
+    )
+    mount = {
+        "name": app_volume,
+        "mountPath": f"/var/run/secrets/fyralis/{source}-app",
+        "readOnly": True,
+    }
+    for pod, main in ((ui_pod, ui_main), (poll_pod, poll_main)):
+        require(
+            [v for v in pod.get("volumes", []) if v.get("name") == app_volume] == [app],
+            "UI/poll app target differs or is duplicated",
+        )
+        require(
+            [m for m in main.get("volumeMounts", []) if m.get("name") == app_volume] == [mount],
+            "app mount must be read-only without subPath",
+        )
+    ui_state = volumes.get("state", {}).get("persistentVolumeClaim", {}).get("claimName")
+    poll_volumes = {v.get("name"): v for v in poll_pod.get("volumes", [])}
+    require(
+        bool(ui_state)
+        and poll_volumes.get("source-onboarding-state", {})
+        .get("persistentVolumeClaim", {})
+        .get("claimName")
+        == ui_state,
+        "receipt PVC must be shared exactly",
+    )
+    require(
+        [m for m in poll_main.get("volumeMounts", []) if m.get("name") == "source-onboarding-state"]
+        == [
+            {
+                "name": "source-onboarding-state",
+                "mountPath": "/var/lib/fyralis/source-onboarding",
+                "readOnly": True,
+            }
+        ],
+        "poll receipt state must be read-only",
+    )
+    require(
+        any(
+            m.get("name") == "state" and m.get("readOnly", False) is False
+            for m in ui_main.get("volumeMounts", [])
+        ),
+        "only onboarding writes app receipts",
+    )
+    ui_config = volumes.get("configuration", {}).get("configMap", {}).get("name")
+    require(
+        bool(ui_config)
+        and poll_volumes.get("source-onboarding-configuration", {}).get("configMap", {}).get("name")
+        == ui_config,
+        "UI/poll configuration must match",
+    )
+    extensions = [
+        d
+        for d in documents
+        if _labels(d).get(marker) == "true" and d.get("kind") in {"Role", "RoleBinding"}
+    ]
+    role = next((d for d in extensions if d.get("kind") == "Role"), {})
+    binding = next((d for d in extensions if d.get("kind") == "RoleBinding"), {})
+    require(
+        len(extensions) == 2 and bool(role) and bool(binding),
+        "requires exactly one app Role and RoleBinding",
+    )
+    release = _labels(ui).get("app.kubernetes.io/instance")
+    role_name = _resource_name(release, f"{source}-app-setup") if isinstance(release, str) else None
+    expected_labels = {
+        key: value
+        for key, value in _labels(ui).items()
+        if key not in {"fyralis.io/notion-app-setup", "fyralis.io/miro-app-setup"} or key == marker
+    }
+    for document in (role, binding):
+        require(
+            document.get("metadata") == {"name": role_name, "labels": expected_labels},
+            "app RBAC metadata is not exact",
+        )
+    require(
+        set(role) == {"apiVersion", "kind", "metadata", "rules"}
+        and role.get("apiVersion") == "rbac.authorization.k8s.io/v1"
+        and role.get("rules")
+        == [
+            {
+                "apiGroups": [""],
+                "resources": ["secrets"],
+                "resourceNames": [name],
+                "verbs": ["patch"],
+            }
+        ],
+        "app Role must PATCH one named Secret only",
+    )
+    subjects = binding.get("subjects", [])
+    base_binding = resource("RoleBinding", "source-onboarding")
+    require(
+        subjects == base_binding.get("subjects"),
+        "app binding namespace/account differs from onboarding",
+    )
+    require(
+        len(subjects) == 1
+        and subjects[0].get("kind") == "ServiceAccount"
+        and subjects[0].get("name") == ui_pod.get("serviceAccountName")
+        and set(subjects[0]) == {"kind", "name", "namespace"}
+        and bool(subjects[0].get("namespace"))
+        and binding.get("roleRef")
+        == {"apiGroup": "rbac.authorization.k8s.io", "kind": "Role", "name": role_name}
+        and set(binding) == {"apiVersion", "kind", "metadata", "subjects", "roleRef"}
+        and binding.get("apiVersion") == "rbac.authorization.k8s.io/v1",
+        "app RoleBinding must grant only onboarding",
+    )
+    require(
+        ui_pod.get("serviceAccountName") != poll_pod.get("serviceAccountName")
+        and poll_pod.get("automountServiceAccountToken") is True,
+        "poll must preserve its existing OAuth-refresh identity without app patch authority",
+    )
+    for document in documents:
+        if document.get("kind") in {"Role", "RoleBinding"} and document not in extensions:
+            if document.get("kind") == "Role":
+                for rule in document.get("rules", []):
+                    if "secrets" in rule.get("resources", []):
+                        require(
+                            name not in rule.get("resourceNames", [])
+                            and "*" not in rule.get("resourceNames", []),
+                            "app target must not enter another role",
+                        )
+            elif document.get("roleRef", {}).get("name") == role_name:
+                require(False, "app role cannot be bound to another workload")
+        if document.get("kind") != "Deployment":
+            continue
+        for main in (_pod_spec(document) or {}).get("containers", []):
+            require(
+                all(
+                    e.get("valueFrom", {}).get("secretKeyRef", {}).get("name") != name
+                    for e in main.get("env", [])
+                ),
+                "app Secret cannot alias environment/database credentials",
+            )
+        for volume in (_pod_spec(document) or {}).get("volumes", []):
+            if volume.get("secret", {}).get("secretName") == name:
+                require(
+                    document in (ui, poll) and volume == app,
+                    "app Secret must be dedicated to UI/poll only",
+                )
+    policy = resource("NetworkPolicy", "source-onboarding")
+    egress = policy.get("spec", {}).get("egress", [])
+    ips = [r for r in egress if "ipBlock" in json.dumps(r)]
+    require(len(ips) == 1, "requires one bounded onboarding API endpoint")
+    if ips:
+        rule = ips[0]
+        try:
+            cidr = rule["to"][0]["ipBlock"]["cidr"]
+            network = ipaddress.ip_network(cidr, strict=True)
+            valid = network.prefixlen == network.max_prefixlen
+        except (KeyError, IndexError, TypeError, ValueError):
+            cidr, valid = "", False
+        require(
+            valid
+            and rule
+            == {"to": [{"ipBlock": {"cidr": cidr}}], "ports": [{"protocol": "TCP", "port": 443}]},
+            "API egress must be one host TCP443",
+        )
+        # The webhook extension validates this shared UI rule itself when also enabled.
+        if not any(
+            _labels(d).get("fyralis.io/notion-webhook-setup") == "true"
+            or (source == "miro" and _labels(d).get("fyralis.io/notion-app-setup") == "true")
+            for d in documents
+        ):
+            policy["spec"]["egress"] = [r for r in egress if r is not rule]
+    ui.get("metadata", {}).get("labels", {}).pop(marker, None)
+    for pod, main in ((ui_pod, ui_main), (poll_pod, poll_main)):
+        pod["volumes"] = [v for v in pod.get("volumes", []) if v.get("name") != app_volume]
+        main["volumeMounts"] = [
+            m for m in main.get("volumeMounts", []) if m.get("name") != app_volume
+        ]
+    return [d for d in documents if d not in extensions], errors
+
+
+def _miro_app_setup_bundle(
+    documents: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], list[str]]:
+    """Validate the second source's token directory and empty bootstrap targets too."""
+    present = any(_labels(d).get("fyralis.io/miro-app-setup") == "true" for d in documents)
+    if not present:
+        return _source_app_setup_bundle(documents, source="miro")
+    documents = copy.deepcopy(documents)
+    errors: list[str] = []
+
+    def require(condition: bool, message: str) -> None:
+        if not condition:
+            errors.append("Miro app setup: " + message)
+
+    deployments = {
+        _labels(d).get("fyralis.io/role"): d for d in documents if d.get("kind") == "Deployment"
+    }
+    token_name = None
+    for role_name in ("source-onboarding", "poll-backfill"):
+        pod = _pod_spec(deployments.get(role_name, {})) or {}
+        main: dict[str, Any] = next(iter(pod.get("containers", [])), {})
+        mounts = [
+            m
+            for m in main.get("volumeMounts", [])
+            if m.get("mountPath") == "/var/run/secrets/fyralis/sources/miro"
+        ]
+        require(len(mounts) == 1, "requires exactly one OAuth token directory")
+        mount = mounts[0] if mounts else {}
+        require(
+            set(mount) == {"name", "mountPath", "readOnly"} and mount.get("readOnly") is True,
+            "token mount must be read-only without subPath",
+        )
+        volumes = [v for v in pod.get("volumes", []) if v.get("name") == mount.get("name")]
+        volume = volumes[0] if len(volumes) == 1 else {}
+        secret = volume.get("secret", {})
+        items = secret.get("items", [])
+        key = items[0].get("key") if len(items) == 1 else None
+        name = secret.get("secretName")
+        require(
+            bool(name)
+            and isinstance(key, str)
+            and secret
+            == {
+                "secretName": name,
+                "optional": True,
+                "defaultMode": 0o440,
+                "items": [{"key": key, "path": key}],
+            },
+            "token projection must be one protected optional key",
+        )
+        require(token_name is None or token_name == name, "UI/poll token targets differ")
+        token_name = name
+        roles = [
+            d
+            for d in documents
+            if d.get("kind") == "Role"
+            and _labels(d).get("fyralis.io/role") == role_name
+            and _labels(d).get("fyralis.io/miro-app-setup") != "true"
+            and _labels(d).get("fyralis.io/notion-app-setup") != "true"
+        ]
+        rules = roles[0].get("rules", []) if len(roles) == 1 else []
+        require(
+            len(rules) == 1
+            and rules[0].get("verbs") == ["patch"]
+            and rules[0].get("resourceNames", []).count(name) == 1,
+            "existing OAuth role must retain exactly named token PATCH",
+        )
+    normalized, app_errors = _source_app_setup_bundle(documents, source="miro")
+    for document in documents:
+        if document.get("kind") != "Deployment":
+            continue
+        pod = _pod_spec(document) or {}
+        for volume in pod.get("volumes", []):
+            if volume.get("secret", {}).get("secretName") == token_name:
+                require(
+                    _labels(document).get("fyralis.io/role")
+                    in {"source-onboarding", "poll-backfill"},
+                    "OAuth token must not be projected into another workload",
+                )
+        for container in pod.get("containers", []):
+            require(
+                all(
+                    env.get("valueFrom", {}).get("secretKeyRef", {}).get("name") != token_name
+                    for env in container.get("env", [])
+                ),
+                "OAuth token must not alias environment/database credentials",
+            )
+    return normalized, errors + app_errors
+
+
+def _evidence_approved_state_bundle(
+    documents: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], list[str]]:
+    """The active native artifact issuer and canonical reader share metadata, never tokens."""
+    ui = next(
+        (
+            d
+            for d in documents
+            if d.get("kind") == "Deployment"
+            and _labels(d).get("fyralis.io/role") == "source-onboarding"
+        ),
+        None,
+    )
+    evidence = next(
+        (
+            d
+            for d in documents
+            if d.get("kind") == "Deployment"
+            and _labels(d).get("fyralis.io/role") == "evidence-coordinator"
+        ),
+        None,
+    )
+    if (
+        ui is None
+        or evidence is None
+        or not _bounded_integer(evidence.get("spec", {}).get("replicas"), minimum=1, maximum=100)
+    ):
+        return documents, []
+    documents = copy.deepcopy(documents)
+    ui = next(
+        d
+        for d in documents
+        if d.get("kind") == "Deployment"
+        and _labels(d).get("fyralis.io/role") == "source-onboarding"
+    )
+    evidence = next(
+        d
+        for d in documents
+        if d.get("kind") == "Deployment"
+        and _labels(d).get("fyralis.io/role") == "evidence-coordinator"
+    )
+    ui_pod, pod = _pod_spec(ui) or {}, _pod_spec(evidence) or {}
+    ui_main: dict[str, Any] = next(iter(ui_pod.get("containers", [])), {})
+    main: dict[str, Any] = next(iter(pod.get("containers", [])), {})
+    volumes = {v.get("name"): v for v in ui_pod.get("volumes", [])}
+    config_name = volumes.get("configuration", {}).get("configMap", {}).get("name")
+    claim = volumes.get("state", {}).get("persistentVolumeClaim", {}).get("claimName")
+    command = ui_main.get("command", [])
+    paths = [value for previous, value in pairwise(command) if previous == "--config"]
+    expected_mounts = [
+        {
+            "name": "source-onboarding-configuration",
+            "mountPath": "/etc/fyralis/source-onboarding",
+            "readOnly": True,
+        },
+        {
+            "name": "source-onboarding-state",
+            "mountPath": "/var/lib/fyralis/source-onboarding",
+            "readOnly": True,
+        },
+    ]
+    expected_volumes = [
+        {"name": "source-onboarding-configuration", "configMap": {"name": config_name}},
+        {
+            "name": "source-onboarding-state",
+            "persistentVolumeClaim": {"claimName": claim, "readOnly": True},
+        },
+    ]
+    selected = [
+        v for v in main.get("env", []) if v.get("name") == "FYRALIS_SOURCE_ONBOARDING_CONFIG"
+    ]
+    errors = []
+    if not (
+        config_name
+        and claim
+        and len(paths) == 1
+        and main.get("volumeMounts") == expected_mounts
+        and pod.get("volumes") == expected_volumes
+        and selected == [{"name": "FYRALIS_SOURCE_ONBOARDING_CONFIG", "value": paths[0]}]
+    ):
+        errors.append(
+            "Evidence approved artifacts require exact issuer configuration/key "
+            "and read-only state PVC; no credential mounts"
+        )
+    main.pop("volumeMounts", None)
+    pod.pop("volumes", None)
+    main["env"] = [
+        v for v in main.get("env", []) if v.get("name") != "FYRALIS_SOURCE_ONBOARDING_CONFIG"
+    ]
+    return documents, errors
+
+
 def validate_rendered_documents(
     documents: list[dict[str, Any]],
     *,
     expected_image: str | None = None,
 ) -> list[str]:
-    violations: list[str] = []
+    documents, evidence_state_violations = _evidence_approved_state_bundle(documents)
+    documents, miro_violations = _miro_app_setup_bundle(documents)
+    documents, app_violations = _source_app_setup_bundle(documents, source="notion")
+    documents, setup_violations = _notion_webhook_setup_bundle(documents)
+    violations: list[str] = [
+        *evidence_state_violations,
+        *miro_violations,
+        *app_violations,
+        *setup_violations,
+    ]
     allowed_kinds = {
         "Deployment",
         "HorizontalPodAutoscaler",
@@ -1210,6 +2129,9 @@ def validate_rendered_documents(
         for document in documents
         if document.get("kind") == "RoleBinding"
     }
+    poll_role = roles.get(RuntimeRole.POLL_BACKFILL.value)
+    if poll_role is not None and not _source_secret_patch_rules_valid(poll_role.get("rules")):
+        violations.append("poll-backfill Role must be empty or exact-name Secret PATCH only")
     images: set[str] = set()
     account_names: set[str] = set()
     gate_values: set[tuple[object, object, object]] = set()
@@ -1254,11 +2176,15 @@ def validate_rendered_documents(
             "securityContext",
             "containers",
         }
-        if role in {
-            RuntimeRole.WEBHOOK_API,
-            RuntimeRole.POLL_BACKFILL,
-            RuntimeRole.RAW_NORMALIZER,
-        } and active:
+        if (
+            role
+            in {
+                RuntimeRole.WEBHOOK_API,
+                RuntimeRole.POLL_BACKFILL,
+                RuntimeRole.RAW_NORMALIZER,
+            }
+            and active
+        ):
             expected_pod_fields.add("volumes")
         if set(pod) != expected_pod_fields:
             violations.append(f"{role.value} PodSpec contains an unapproved field")
@@ -1295,11 +2221,15 @@ def validate_rendered_documents(
             "livenessProbe",
             "readinessProbe",
         }
-        if role in {
-            RuntimeRole.WEBHOOK_API,
-            RuntimeRole.POLL_BACKFILL,
-            RuntimeRole.RAW_NORMALIZER,
-        } and active:
+        if (
+            role
+            in {
+                RuntimeRole.WEBHOOK_API,
+                RuntimeRole.POLL_BACKFILL,
+                RuntimeRole.RAW_NORMALIZER,
+            }
+            and active
+        ):
             expected_container_fields.add("volumeMounts")
         if set(container) != expected_container_fields:
             violations.append(f"{role.value} container contains an unapproved field")
@@ -1344,8 +2274,7 @@ def validate_rendered_documents(
         by_name = {item.get("name"): item for item in environment if isinstance(item, dict)}
         if role is RuntimeRole.WEBHOOK_API:
             runtime_environment = (
-                _SOURCE_WEBHOOK_REQUIRED_RUNTIME_ENV
-                | _SOURCE_WEBHOOK_OPTIONAL_RUNTIME_ENV
+                _SOURCE_WEBHOOK_REQUIRED_RUNTIME_ENV | _SOURCE_WEBHOOK_OPTIONAL_RUNTIME_ENV
             )
         elif role is RuntimeRole.POLL_BACKFILL:
             runtime_environment = (
@@ -1353,8 +2282,7 @@ def validate_rendered_documents(
             )
         elif role is RuntimeRole.RAW_NORMALIZER:
             runtime_environment = (
-                _SOURCE_NORMALIZER_REQUIRED_RUNTIME_ENV
-                | _SOURCE_NORMALIZER_OPTIONAL_RUNTIME_ENV
+                _SOURCE_NORMALIZER_REQUIRED_RUNTIME_ENV | _SOURCE_NORMALIZER_OPTIONAL_RUNTIME_ENV
             )
         else:
             runtime_environment = set()
@@ -1406,9 +2334,7 @@ def validate_rendered_documents(
                 expected_environment |= environment_names & _SOURCE_POLL_SECRET_ENV
         elif role is RuntimeRole.RAW_NORMALIZER:
             expected_environment |= _SOURCE_NORMALIZER_REQUIRED_RUNTIME_ENV
-            expected_environment |= (
-                environment_names & _SOURCE_NORMALIZER_OPTIONAL_RUNTIME_ENV
-            )
+            expected_environment |= environment_names & _SOURCE_NORMALIZER_OPTIONAL_RUNTIME_ENV
         if set(names) != expected_environment:
             violations.append(f"{role.value} environment does not match its exact role policy")
         if credentials != expected_credentials:
@@ -1568,7 +2494,8 @@ def validate_rendered_documents(
         expected_egress = policy_spec.get("egress")
         egress_is_valid = (
             isinstance(expected_egress, list) and bool(expected_egress)
-            if role in {
+            if role
+            in {
                 RuntimeRole.WEBHOOK_API,
                 RuntimeRole.POLL_BACKFILL,
                 RuntimeRole.RAW_NORMALIZER,
@@ -1613,9 +2540,7 @@ def validate_rendered_documents(
             or webhook_ports[0].get("name") != "http"
             or webhook_ports[0].get("protocol") != "TCP"
             or not _bounded_integer(webhook_ports[0].get("port"), minimum=1, maximum=65_535)
-            or not _bounded_integer(
-                webhook_ports[0].get("targetPort"), minimum=1, maximum=65_535
-            )
+            or not _bounded_integer(webhook_ports[0].get("targetPort"), minimum=1, maximum=65_535)
         ):
             violations.append("webhook-api Service is absent or not exact ClusterIP HTTP")
     elif webhook_service is not None:
@@ -1643,6 +2568,18 @@ def validate_rendered_documents(
         violations.extend(projection_violations)
         if projection_image is not None:
             images.add(projection_image)
+    routes_document = deployments.get(_DOCUMENT_ROUTES_WORKLOAD)
+    if routes_document is not None:
+        route_violations, route_image = _validate_document_projection_deployment(
+            routes_document,
+            service_accounts.get(_DOCUMENT_ROUTES_WORKLOAD),
+            network_policies.get(_DOCUMENT_ROUTES_WORKLOAD),
+            release_name=release_name,
+            routes_only=True,
+        )
+        violations.extend(route_violations)
+        if route_image is not None:
+            images.add(route_image)
     onboarding_document = deployments.get(_SOURCE_ONBOARDING_WORKLOAD)
     if onboarding_document is not None:
         onboarding_violations, onboarding_image = _validate_source_onboarding_workload(
@@ -1657,10 +2594,10 @@ def validate_rendered_documents(
         violations.extend(onboarding_violations)
         if onboarding_image is not None:
             images.add(onboarding_image)
-    elif (set(services) - {RuntimeRole.WEBHOOK_API.value}) or (
-        set(roles) - {RuntimeRole.POLL_BACKFILL.value}
-    ) or (
-        set(role_bindings) - {RuntimeRole.POLL_BACKFILL.value}
+    elif (
+        (set(services) - {RuntimeRole.WEBHOOK_API.value})
+        or (set(roles) - {RuntimeRole.POLL_BACKFILL.value})
+        or (set(role_bindings) - {RuntimeRole.POLL_BACKFILL.value})
     ):
         violations.append("source-onboarding authority exists without its Deployment")
 

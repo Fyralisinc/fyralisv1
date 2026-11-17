@@ -41,6 +41,7 @@ code-embeddings = [
 ingestion-runtime = [
   "boto3==1.40.61",
   "confluent-kafka==2.14.2",
+  "websockets==17.4",
 ]
 
 [project.scripts]

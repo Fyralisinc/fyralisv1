@@ -241,3 +241,46 @@ def test_verified_recovery_rejects_wrong_authority_and_stale_generation():
     assert value.snapshot.canary_item_count is None
     with pytest.raises(SourceConnectionTransitionError):
         value.activate(installation_generation=7)
+
+
+@pytest.mark.parametrize("stage", ("authorization", "authority", "scope", "ready"))
+def test_require_action_preserves_truthful_partial_progress_and_old_full_state(stage):
+    value = lifecycle()
+    value.record_authorization_ready(
+        installation_generation=7,
+        secret_reference=SourceSecretReferenceV1(secret_id="secret://native/grant"),
+    )
+    if stage != "authorization":
+        value.record_authority_verified(
+            installation_generation=7, authority_reference="reviewed-team"
+        )
+    if stage in {"scope", "ready"}:
+        value.record_scope_selected(installation_generation=7, scope_ids=("scope-a",))
+    if stage == "ready":
+        value.record_bounded_canary_passed(installation_generation=7, item_count=1)
+        value.record_ready(installation_generation=7)
+    prior = value.snapshot
+    value.require_action(installation_generation=7)
+    assert value.snapshot.model_dump(exclude={"state"}) == prior.model_dump(exclude={"state"})
+    restored = SourceConnectionLifecycleV1.restore(snapshot=value.snapshot, receipts=value.receipts)
+    assert restored.snapshot == value.snapshot
+    with pytest.raises(SourceConnectionTransitionError):
+        restored.activate(installation_generation=7)
+
+
+@pytest.mark.parametrize(
+    "update",
+    (
+        {"secret_reference": None},
+        {"authority_reference": None, "selected_scope_ids": ("scope-a",)},
+        {"selected_scope_ids": (), "canary_item_count": 1},
+    ),
+)
+def test_action_required_rejects_missing_credential_and_false_partial_hierarchy(update):
+    value = lifecycle()
+    advance_to_ready(value)
+    value.require_action(installation_generation=7)
+    payload = value.snapshot.model_dump(mode="python")
+    payload.update(update)
+    with pytest.raises(ValueError):
+        type(value.snapshot).model_validate(payload, strict=True)

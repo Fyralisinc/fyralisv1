@@ -20,6 +20,7 @@ from fyralis.connectors.notion import (
     build_notion_attachment_inventory_v1,
     build_notion_document_capture_inventory_v1,
 )
+from fyralis.connectors.notion.coverage import NotionUnsupportedCoverage
 from fyralis.connectors.runtime import RawCaptureMessageV2, RawDeliveryV1
 from fyralis.evidence import DocumentEntitlement, EntitlementCapability
 from fyralis.foundation import AccessLabel
@@ -275,7 +276,7 @@ def test_adapter_rejects_unsupported_content_instead_of_silently_losing_it() -> 
         installation_generation=2,
         page_id="page-root",
     )
-    with pytest.raises(ValueError, match="unsupported Notion attachment source: external"):
+    with pytest.raises(NotionUnsupportedCoverage, match="attachment type file"):
         adapt_notion_document_capture_v1(
             inventory,
             opening,

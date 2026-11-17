@@ -13,6 +13,7 @@ from fyralis.app import source_onboarding_telegram_runtime as runtime
 from fyralis.app.source_connection_lifecycle import SourceConnectionStateV1
 from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
 from tests.app.test_source_onboarding_telegram_bridge import _authority, _fixture, _ready
+from tests.connectors.test_telegram_normalization import _configuration, _provider
 
 ROOT = Path(__file__).resolve().parents[2]
 ORIGIN = "https://fyralis.example"
@@ -52,14 +53,20 @@ def _environment() -> dict[str, str]:
     }
 
 
-def _history(*, count: int = 2, account: int = 900000001) -> bytes:
-    payload = b"{}"
+def _history(
+    *, count: int = 2, account: int = 900000001, malformed: bool = False, chat: int = -102
+) -> bytes:
+    provider = _provider()
+    provider["messages"] = provider["messages"][:count]
+    for message in provider["messages"]:
+        message["chat_id"] = chat
+    payload = b"{}" if malformed else json.dumps(provider).encode()
     return json.dumps(
         {
             "protocol_version": 1,
             "method": "history_page",
             "account_user_id": account,
-            "chat_id": -102,
+            "chat_id": chat,
             "chat_ids": [],
             "request_cursor": None,
             "next_cursor": "bounded-more",
@@ -90,6 +97,37 @@ def test_telegram_runtime_config_rejects_coercion_relative_and_shared_artifacts(
 def test_telegram_owner_requires_secrets_before_process_start(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="secret reference"):
         runtime._TelegramOwner(_config(tmp_path), {})
+
+
+def test_canary_rejects_index_count_without_parseable_message_body(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    config = _config(tmp_path)
+    installation = _configuration().model_copy(update={"enabled": False})
+    installation = installation.model_copy(
+        update={"limits": installation.limits.model_copy(update={"max_history_items_per_page": 5})}
+    )
+    config.prepared_installation_path.write_text(installation.model_dump_json())
+    config.prepared_installation_path.chmod(0o600)
+    history = json.loads(_history(malformed=True))
+    history["chat_id"] = installation.selected_dialogs[0].chat_id
+
+    class Transport:
+        def exchange(self, request: bytes) -> bytes:
+            method = json.loads(request)["method"]
+            if method == "authorization_state":
+                return _ready()
+            if method == "account_identity":
+                return _fixture("account.json")
+            return json.dumps(history).encode()
+
+    owner = runtime._TelegramOwner(config, _environment())
+    monkeypatch.setattr(owner, "_open", lambda _path: Transport())
+    with pytest.raises(runtime.TelegramOwnerDiagnosticError, match="canary"):
+        owner.canary(installation, 5)
+    history = json.loads(_history(chat=installation.selected_dialogs[0].chat_id))
+    assert owner.canary(installation, 5) == 2
+    assert not config.active_installation_path.exists()
 
 
 @pytest.mark.parametrize("history", [_history(), _history(count=0)])
@@ -180,6 +218,12 @@ def test_composition_mount_canary_restart_and_exact_enabled_recovery(
     )
     assert post(restored, "/canary") == 400
     assert post(restored, "/refresh") == 303
+    valid_history = history
+    history = _history(malformed=True)
+    assert post(restored, "/canary") == 400
+    assert restored.binding.lifecycle.snapshot.state is SourceConnectionStateV1.SCOPE_SELECTED
+    assert post(restored, "/ready") == 400
+    history = valid_history
     assert post(restored, "/canary") == 303
     assert method_order[-3:] == ["authorization_state", "account_identity", "history_page"]
     assert not running

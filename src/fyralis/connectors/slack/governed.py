@@ -19,6 +19,7 @@ from fyralis.connectors.http import (
     SourceHttpClient,
     SourceHttpError,
     SourceHttpLimitsV1,
+    SourceHttpUnavailable,
     SourceJsonResponseV1,
     SourceMalformedResponse,
     SourceRuntimeCredentialV1,
@@ -37,7 +38,7 @@ from fyralis.connectors.runtime import (
 )
 from fyralis.foundation import Contract
 
-from .client import SlackAcquisitionError
+from .client import SlackAcquisitionError, SlackAcquisitionUnavailable
 from .http import get_with_slack_auth_refresh_v1
 from .types import (
     SlackInstallationAuthorityV1,
@@ -225,6 +226,11 @@ class SlackResourceClientV1:
             raise SlackAcquisitionError("Slack channel access or existence is unknown") from error
         except SourceAuthenticationError as error:
             raise SlackAcquisitionError("Slack authentication failed") from error
+        except SourceHttpUnavailable as error:
+            raise SlackAcquisitionUnavailable(
+                "Slack provider is temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise SlackAcquisitionError(str(error)) from error
         payload = response.payload
@@ -273,6 +279,11 @@ class SlackResourceClientV1:
             raise SlackAcquisitionError("Slack file access or existence is unknown") from error
         except SourceAuthenticationError as error:
             raise SlackAcquisitionError("Slack authentication failed") from error
+        except SourceHttpUnavailable as error:
+            raise SlackAcquisitionUnavailable(
+                "Slack provider is temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise SlackAcquisitionError(str(error)) from error
         file = response.payload.get("file")
@@ -305,6 +316,11 @@ class SlackResourceClientV1:
             raise SlackAcquisitionError("Slack file access or existence is unknown") from error
         except SourceAuthenticationError as error:
             raise SlackAcquisitionError("Slack authentication failed") from error
+        except SourceHttpUnavailable as error:
+            raise SlackAcquisitionUnavailable(
+                "Slack provider is temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise SlackAcquisitionError(str(error)) from error
         if len(downloaded.raw) != size:
@@ -328,6 +344,11 @@ class SlackResourceClientV1:
             response = self._get("/api/auth.test")
         except SourceAuthenticationError as error:
             raise SlackAcquisitionError("Slack authentication failed") from error
+        except SourceHttpUnavailable as error:
+            raise SlackAcquisitionUnavailable(
+                "Slack provider is temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise SlackAcquisitionError(str(error)) from error
         if (
@@ -363,6 +384,11 @@ class SlackResourceClientV1:
             ) from error
         except SourceAuthenticationError as error:
             raise SlackAcquisitionError("Slack authentication failed") from error
+        except SourceHttpUnavailable as error:
+            raise SlackAcquisitionUnavailable(
+                "Slack provider is temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise SlackAcquisitionError(str(error)) from error
         value = response.payload.get("channel")

@@ -1,5 +1,464 @@
 # Explicitly deferred work
 
+## 2026-11-17 — Resumed next-source chat and HR closure
+
+Update-exchange continuation is now qualified in the unbuilt source core and one actual native
+custody/Evidence/current correction gate. Keep it out of the deployed v40 image until the real
+JSON-client timeout/late-reply correlation gate closes (two named REDs, tdlib.py unchanged).
+This is active engineering work, not an account approval or a newly agreed deferral. Preserve the
+existing pre-custody/crash, unrepresentable-event and real lifecycle gates. Discord's exact 15-file/
+wheel inventory is prepared; build/rollout and human-selected content authorization remain open.
+
+Latest live Telegram gates CLOSED for the bounded local account/channel: positive UI activation,
+history/current READY, same-message live edit, clean checkpoint poll restart, fresh postrestart
+creation and exact deletion → current get/get_many/visible/route denial. Current T2 stays authorized.
+These are real provider/managed-worker observations with no direct source/data/offset changes.
+Remaining lifecycle and pre-custody/duration/enrichment/unrepresentable-event recovery gates remain
+internal open work. See v40 current17-source matrix; do not promote this slice to all-source/cloud
+or full lifecycle completion. No new deferral, budget increase or Think enablement was agreed.
+
+
+Real Telegram generation1 UI activation, selected historical work through exact canonical/current/
+READY, live same-message edit and clean checkpoint poll-pod restart are now qualified. T1/T2 raw/
+normalized/current/grounding links and observer corrections are recorded in the current report.
+Fresh postrestart creation T3 and deletion/lifecycle gates remain; no hard-death or cloud closure.
+The initial pending head progressed without repair; do not reopen it as a demonstrated defect.
+
+
+Latest update: the canary diagnostic wrapper and actual finalized UI/catalog overflow are repaired
+and deployed. v40 raw/Evidence readers preceded onboarding/poll; other five role specs remain v31.
+The exact one-channel disabled SDK canary validates1message on v40; fresh human UI canary/review/
+activation is pending. Counted history/own-ban/update slicing and physical/output-byte bounds are
+qualified and deployed; the pending overflow unit remains volatile. Pre-custody pod loss, aggregate
+exchange deadlines, unrelated enrichment-failure recovery and unrepresentable-event correction are
+still internal open gates. No external provider/account approval substitutes for those gaps.
+
+
+Current live Telegram gate: exactly one approved existing channel is SCOPE_SELECTED and disabled;
+the real canary failed generically. Preserve the session/scope and repair the canary diagnostic
+wrapper/action before retry. Actual cause and finalized acquisition remain unclassified; this is
+internal work, not a request for new app credentials. The human has not approved/activated it.
+
+
+User authorized the next matrix sources with shared tests and parallel agents. Discord/Telegram
+credentials exist as application inputs; only Discord's bot metadata is verified, not selected
+content. Ashby/HiBob currently lack authorized accounts. Follow the
+[chat/HR plan](../plans/fyralis-v1-chat-hr-prethink-20261117.md); native cores and missing wiring are
+active work, not readiness claims. Figma remains explicitly left until quota reset; employee access
+and domain/Cloudflare remain deferred and Think/release remain false.
+
+November17 checkpoint: Discord REST/Telegram/HR managed native READY/current-read gates pass;
+new root composition and forward049 remain undeployed. Finish source-specific retained-delivery
+retirement, Telegram managed restrictive controls/reviewed onboarding successor, final factory
+proof and frozen rollout before claiming closure. Discord's Gateway owner, durable resume,
+edits/deletes and live permission changes remain internal work, not an external ingress blocker.
+The user explicitly confirmed **neither Ashby nor HiBob test account is available**; live HR
+qualification is externally blocked. Discord selected live scope and Telegram account/consent
+qualification are outstanding. Preserve the existing no-provider-content/no-session-adoption
+boundary until those authorized source steps are concrete. No all-source/cloud/merge closure.
+
+Subsequent native checks close all four sources' normalized predecessor recovery, Telegram's
+pending control recovery and its guided account reconnect; the raw successor gates are closing
+through existing DLQ paths without changing offsets. Additional concrete implementation work is
+active: Discord's missing Gateway core/owner, and Telegram's guided API-app credential entry
+(packaging had required customer inputs outside the product). Telegram staging cleanup is owned
+by app-entry and gated on matching ACTIVE Secret projection; it must not become permanent secret
+storage on the shared metadata volume. Pinned native-library/private session profile and frozen
+deployment still follow these source cores. This does not reopen employee or domain deferrals.
+
+Later November17 checkpoint: source-specific normalized/control/raw recovery gates and Telegram's
+guided app-entry/reviewed successor are closed natively. ACTIVE Telegram wrong-mount correction
+also passes through the actual managed transport. v31 is built, frozen and cold-import checked;
+its owner-only profile and reference configuration are prepared but not applied. It excludes
+unfinished Discord Gateway modules. Remaining internal work is frozen rollout and deployment
+proof for Telegram/HR, plus Discord durable hydration, Gateway composition and metadata/permission
+controls. Account/consent and absent HR accounts remain external live blockers; do not relabel
+component or native gates as real-source qualification.
+
+November17 v31 rollout: frozen qualified paths and forward049 are deployed; all nine roles ready,
+245 historical-preserving migrations and unchanged exact role policy. Actual owner/private-mode
+checks pass, and existing Fireflies/Grafana current delivery remains valid. Telegram account UI
+handoff is now human-authorized and pending; do not restart onboarding or use the bootstrap token
+automatically. Discord Gateway remains excluded/inactive while its durable hydration and metadata
+controls close. HR live checks remain blocked by unavailable accounts. No all-source completion.
+
+### November17 preserved Telegram login — internal discovery/recovery gates remain active
+
+Live discovery gate CLOSED: user reached chat selection on v37; read-only lifecycle confirms
+AUTHORITY_VERIFIED generation1, zero selected scopes and zero raw attempts. Preserve receipt
+`telegram-v37-live-picker-20261117T120759985312Z.json`. Selected ingestion remains open; the human
+was asked for a private self-only disposable channel, stopping before scope/activation. No claim
+that finalized provider startup, pre-custody recovery or update-loop bounds is closed.
+
+Update: the inventory-only client and narrow loadChats404 exhaustion correction are qualified and
+deployed in v37 onboarding/poll. The preserved human Check connection is pending; other seven
+roles remain v31. No session/key/configuration/credential reset occurred. Close this discovery gate
+only after the real picker succeeds; keep selected capture, finalized native startup and remaining
+recovery/bound gaps separate. Qualified-but-unbuilt Gateway/history/access work is not in v37.
+
+The phone code succeeded; v36 onboarding/poll are ready with credentials/session retained. The
+fresh check fails in dialog discovery with BUFFER_LIMIT (AUTH2/OTHER18/USER1). Correct the
+inventory-owner boundary and prove explicit account/chat discovery, auth delivery and unchanged
+finalized canary/live retention before asking the human to retry. Do not treat this as an invalid
+app or request another OTP. Freeze/package the qualified history/access and Gateway work separately.
+
+The destructive native-update pre-custody crash window and accepted-output-only update-loop bounds
+(including repeated edits, ignored-frame floods and bulk deletes) have no complete recovery proof.
+They remain internal work, not newly agreed deferrals or external account blockers. Preserve the
+existing post-custody native receipts and keep their claims narrower. This checkpoint changes no
+employee/domain deferral, quota fence, credentials, provider allowance or Think policy.
+
+## 2026-11-17 — Current source batch resumed; local gates completed, Figma external quota
+
+Completed within the resumed local scope: qualified/deployed cold selection recovery, Grafana
+valid-empty completion and one targeted original-wire recovery; real Fireflies document/current/
+admission and Grafana annotation raw→canonical→READY paths through managed restart with retained
+identities/bounds. Deployed Figma quota feedback preserves its fence and existing retry limits.
+The [v30 matrix](../reports/artifacts/design-partner-source-readiness-20261117-prethink-v30.json)
+keeps the remaining live/provider/cloud qualifications explicit.
+
+External current blocker: Figma Starter/low-tier429, observed wait353149seconds, not-before
+November21 06:35:24UTC. No production Figma capture has occurred. Further requests require reset
+or explicitly authorized eligible provider access; do not resubmit keys, raise limits or promote
+private previews into production custody. Employee access and domain/Cloudflare remain deferred
+by the user; Think/release stay false. All-source/cloud/load/final release and merge work stay open.
+
+## 2026-11-17 — User-paused for shutdown; explicit resume required
+
+Status: **resumed** on November 17 after the user's explicit “continue”. The shutdown receipt
+and original pause instructions below remain historical evidence; restore consumers before producers.
+
+Pause implementation, qualification tests, provider calls and all nine managed source roles.
+No pods remain; source lifecycle states and credentials are retained rather than reset. Follow
+the [shutdown handoff](../plans/fyralis-v1-source-batch-shutdown-handoff-20261117.md) only after
+explicit resume. Remaining current work: qualify Grafana's saved cold-selection repair, package
+the two-source v29 overlay, complete Grafana/Figma activation, rerun the corrected-role observer
+and finish real pre-Think/restart proof. Fireflies is HEALTHY but its final route qualification
+is not yet closed. Employee access/domain/Cloudflare stay deferred; Think remains disabled.
+
+## 2026-11-16 — Resumed Fireflies, Grafana and Figma source closure
+
+User authorized the next matrix sources with shared infrastructure and parallel agents. Fireflies
+is the next document-owner/current entitlement reference; Grafana and Figma run independent native
+Evidence/current-grounding gates. Available private Fireflies/Grafana credentials are not adopted
+until provider verification and explicit reviewed scope. Figma's saved value is not assumed to be
+a plan token. See the source-batch execution plan. Existing employee access/domain deferrals and
+Think/release=false remain unchanged. Cloud/admin/security/load/release and remaining sources stay
+open; no source is declared live-qualified by module existence or provider-free tests alone.
+
+## 2026-11-16 — Google native closure integrated; real Workspace qualification blocked
+
+Completed: current Gmail/Calendar/Drive document pipeline and exact current owner/read/route fences,
+mutable recapture/predecessors, Drive root refresh/hydration/permission reattestation and normalized
+retirement with lost ACK across successors. Drive real-body disabled canary and SDK/DWD/supervisor
+correction gates pass. Coherent v25 forward241/policy upgrade and exact existing-role grants are
+applied, all eight active roles are ready, and the separate Google document owner stays zero until
+real configuration. Obsolete active floor loaders were removed; original SQL/raw/receipts preserved.
+
+External live blocker: human confirmed personal Gmail only. Workspace super-admin/delegated
+service-account authorization and representative approved source data are required; personal
+Gmail does not satisfy this contract. No new personal-OAuth runtime is authorized.
+
+Completed local Notion14-row freshness regression: M7 provider minute timestamp to durable handoff
+about5½ minutes,14 unchanged documents/18sections after v26 rollout. Representative load and
+production freshness SLO are still unqualified.
+
+Completed evidenced recovery: Miro g2 was ACTION_REQUIRED before v25. v26 repairs a per-pod HTTP budget
+incorrectly shared across capture cycles. The native repeated-cycle/retry/restart/cap/auth fences
+pass. v27 adds explicit fresh provider identity/same-board verification, new3itemcanary/review/
+activation; real retained-cycle captures/normalization/current4READY routes and an active polling
+replacement preserve checkpoint/canonical identities. Its next ordinary16:00cycle adds4new captures
+and normalization receipts with the same4authorizedREADY records. No lifecycle/cursor/ceiling reset. The first
+canary attempt failed and the unchanged retry passed; exact error was not retained. Natural expiry,
+unexpected external revoke, long-duration failure incidence and representative load remain unqualified.
+Shared target-cloud/admin/secrets/security/restore/load/release and other-source work remain open.
+Employee access/domain deferrals and disabled Think/release are unchanged.
+
+## 2026-11-16 — Google native gates advanced; live freshness and integration remain active
+
+Completed locally: Gmail current authority/producer/raw/document/read/route and reviewed HTTP
+successor gates, including deletion and lost-ACK→successor same-consumer progress; Calendar
+current governed producer and native removal/restoration. Root factory checks executed exact
+PostgreSQL roles (no skipped native proof). Four obsolete private floor-artifact loader functions
+are removed; active poll/raw paths derive current reviewed generation.
+
+Still active internal work: Drive permission restoration and actual successor root/document
+recovery; Calendar/Drive guided reconnect now native qualified; Calendar same-generation recapture
+ordering/revision gate and coherent final migration/policy/current-role integrated candidate remain.
+Forward 045 lazily dispatches Google SQL before metadata planning; Miro existing-role current-read
+regression must pass without broader grants. Miro's publish-before-checkpoint crash/replay gate is now native qualified and its one-file
+repair is deployed as isolated v24. A real ordinary cycle, four current canonical/read/READY routes
+and zero raw lag/restarts at 13:45 UTC pass; live crash injection is not claimed.
+No producer offsets/cursors or historical raw records are reset.
+
+Notion F0/F1 and shared Slack F2 are deployed independently on v23. M6 delivery passed but took
+about 31 minutes; warm capture-start spacing subsequently improved from about 40.36 to 2.19
+seconds. M7 end-to-end freshness now passes at about 5½ minutes from the provider minute-stamp,
+with four SHA-verified raw objects and both current section routes handed off. The local
+fourteen-row regression is closed; representative load and production SLO remain separate. Real company Google DWD remains unconfigured;
+the human explicitly confirmed **personal Gmail only** on 2026-11-16. A representative Workspace
+organization/super administrator and approved service-account delegation are an external live
+qualification blocker. Personal OAuth is not company-wide qualification. Existing target-cloud/secret/admin/release and
+other-source TODOs are unchanged. Employee access/domain deferrals and disabled Think stand.
+
+## 2026-11-16 — Resumed Google document closure and Notion freshness in parallel
+
+User-authorized active work: close Google Workspace's existing shared document pipeline and fix
+the measured Notion freshness delay, reusing shared tests and parallel agents. Named Gmail G0 and
+Notion F0 native gates precede dependent wiring and managed rollout. See the
+[execution plan](../plans/fyralis-v1-google-documents-notion-freshness-20261116.md).
+Employee access control and domain/Cloudflare stay deferred; Think/route release stay disabled.
+This does not authorize provider writes, paid/model calls, allowance increases or progress resets.
+
+## 2026-11-16 — Completed live Miro successor and Notion N5; freshness remains active
+
+Owner: ingestion/root. Completed human Miro app reuse/fresh consent/canary/activation g2, bounded
+capture → 4 current canonical/grounded/authorized READY routes, and retired-g1 producer/checkpoint
+fencing. Content-stable canonical identity reuse is validated by exact fresh g2 witnesses; it does
+not resurrect the old producer grant. Completed Notion exact corrected N5/current 2-section handoff
+and formula 3 across 14 current documents. The available local correctness gates no longer wait for
+these human actions. No runtime code/SQL/grant was changed in this qualification.
+
+Active internal operational gate: observed Notion edit→durable pre-Think handoff about 47 minutes
+for 14 rows. Agree/measure partner freshness and correct the scheduling bottleneck within approved
+budgets before claiming readiness; correctness is not prompt delivery. Shared cloud/admin/secrets/
+security/restore/load/release and other sources remain open. Google Workspace next native G0 is
+exact nonowner document-owner/current lifecycle/route admission, reusing existing acquisition;
+current static activation floor/unbound DB/document-route wiring is not ready. Real managed DWD
+company qualification remains unestablished; personal OAuth parser proof is a different boundary.
+
+Preserved now: all historical raw/checkpoints/receipts and immutable canonical IDs; removed no
+historical contracts. No new compatibility path/schema/flag or new human deferral. Natural expiry,
+unexpected external revocation and broader provider/partner scopes remain unqualified. Employee
+access/domain deferrals and disabled Think/release are unchanged. See the v21 matrix.
+
+## 2026-11-16 — Live Miro baseline recovered; update/restart/lifecycle checks remain active
+
+Owner: ingestion/root. Human expiring-app setup and generation1 onboarding/backfill now complete;
+8 original raw captures,6 normalization receipts and3 current canonical/grounded/authorized pre-Think
+records are verified. Completed the missing Evidence approved-state mount locally and in Helm;
+11 scoped deployment checks pass. Removed no history/receipts; no runtime guard was bypassed.
+Actual managed restart preserves checkpoint and canonical identity; user-saved M1 revision remains
+qualified through original raw/current canonical and4 authorized READY routes, followed by source-specific live
+credential lifecycle qualification. Actual native forced refresh, ordinary projection and restart
+with mounted active version3 now pass; human reviewed successor reconnect remains active. Do not equate native lifecycle tests with
+natural expiry or unexpected external revoke. Target-cloud and other sources remain open.
+
+Notion live formula3 is verified across14 current documents. Human confirms N5 originally omitted
+the initial F (YRALIS) and has corrected it. Corrected exact-marker raw is verified; ordinary closing-cycle/current publication remains active,
+not an established ingestion defect. No new
+human deferral. Employee access and domain/Cloudflare remain deferred; Think/release stay disabled.
+
+## 2026-11-16 — Closed native Notion/Miro source gaps; fresh provider qualification active
+
+Owner: ingestion/root. Completed Notion observed-rich/property/file policy, closing-child barrier,
+guided app custody/reuse and signed-hint reconciliation, plus truthful canary/Connect navigation.
+Completed the shared delayed mixed-delta handoff with unchanged current/native guards and durable
+lease recovery. Real new-profile g9 reaches10 current documents/13 sections/routes with35 verified
+raw objects at its qualification snapshot. Old g7 is fenced. Domain/public event delivery remains
+human-deferred; provider/version/format coverage claims stay bounded.
+
+Completed Miro guided app/OAuth binding, creation-time expiring-token correction, production-free
+bounded canary, friendly resource discovery/partial restart, typed read recovery, app-poll isolation,
+optional operational profile and removal of unused onboarding raw transport construction. All eight
+local roles are verified on v21; first-install Miro configuration and empty dedicated targets are
+deployed. Real Miro credentials/consent and connected backfill/live/current pre-Think/successor proof
+are pending human action. Fresh Notion N5/formula qualification is also requested.
+
+Removed now: active Miro production-topic canary/min-count truncation, placeholder board names,
+Miro-only raw adapter requirement, duplicate Notion preview rendering and obsolete-sibling blocking
+of current document delivery. Preserved: historical receipts/SQL/raw, old low-level canary exports,
+ordinary V2 history and explicit absent-profile legacy app references. Root removes that last mode
+after all active deployments migrate with refresh/revoke/restart parity, not by deleting history.
+Employee access/domain agreements are unchanged. Shared cloud/release and other source work remain
+in the [v17 matrix](../reports/artifacts/design-partner-source-readiness-20261116-prethink-v17.json).
+No new human deferral, no full all-source completion, no PR/merge yet.
+
+## 2026-11-16 — Remaining Notion source closure resumed; rollout and rich-file gates active
+
+Owner: ingestion/root. Completed native RICH1 computed/reference semantics and ordinary-V2 migration,
+guided app bootstrap/correction/reuse/poll isolation, optional app-profile operational checks and
+metadata-only event reconciliation. These replace the earlier blanket implementation gaps for those
+bounded behaviors; they do not qualify live app migration, provider event delivery or arbitrary media
+extraction. Historical failed receipts and legacy wire readers remain deliberate evidence/compatibility.
+
+Active work: hosted row-file native custody, truthful rich canary review, aligned immutable candidate,
+reviewed legacy→dedicated-app successor and fresh current-delivery/restart qualification. Files-column
+coverage remains an explicit limitation until its own bounded native gate passes. No automatic import
+or active-generation migration; root removes legacy app-reference mode after all active deployments
+migrate with refresh/revoke/restart parity. No obsolete active canonical publisher is added.
+
+Miro's safe-read transport classification now passes scoped component/native persistence/restart
+proof; deployment and connected provider proof remain. Close its source-specific disabled-canary
+custody/acquisition bounds, guided expiring-app setup and connected qualification, reusing existing native pre-Think/successor
+proof. Miro provider webhooks are retired, so polling is its supported live transport. Shared target-
+cloud production qualification remains open. Employee access and domain/Cloudflare remain explicitly
+human-deferred; Think and route release remain false. No new human deferral or full readiness claim.
+
+## 2026-11-16 — Completed the requested real Notion successor/current-delivery/restart gate
+
+Owner: ingestion/root. Human product revoke/reconnect reaches g7 HEALTHY on the reviewed table;
+g6's credential is retired and its frozen exact loader assertion remains fenced. Fresh raw/current
+canonical/pre-Think and all markers pass. Managed poll/aggregate restart preserves exact canonical
+identities/counts and current coverage; Kafka catches up without offset reset. Native C1/C2/R1 and
+fresh/incremental access gates remain the separately qualified fault/correction proof. See the
+[final proof](../reports/artifacts/notion-g7-reviewed-reconnect-proof-20261116.json) and
+[v16 matrix](../reports/artifacts/design-partner-source-readiness-20261116-prethink-v16.json).
+
+The requested live successor gate is no longer waiting for authorization/backfill. Remaining work:
+rich media/unsupported-column/row-attachment extraction, event reconciliation/current row-parent
+witness, self-service app bootstrap and shared cloud/admin identity/secrets/security/restore/load/
+release. Live unsupported-content correction, natural expiry and unexpected external revocation are
+unqualified; product-initiated token revocation is not deletion of the provider connection. These
+are explicit remaining limits, not solely external approvals. Employee/domain deferrals stand.
+No new human deferral or complete Notion/all-source readiness/merge claim.
+
+## 2026-11-16 — Closed native Notion coverage/recovery repairs; live successor delivery active
+
+Owner: ingestion/root. Completed typed known-coverage withdrawal/peer progress/correction, actionable
+bounded canary/current UI, durable replay ordering, atomic original-body preparation/recovery and
+lost-confirmation/fenced-history gates. Exact role and fresh/incremental isolation proofs pass.
+Backed-up234-migration v18 is deployed across eight roles and actual generation6 text-table capture/
+canonical/pre-Think remains qualified. The old v15/v16/v17 active image split is removed from the
+current local templates; historical candidates, raw/receipts and deliberate V1/legacy S3 readers stay.
+
+Human reconnect is underway: g6 disconnected/credential retired/native assertion fenced; g7 is
+reviewed ACTIVE and collecting fresh bounded data. Finish its current delivery/restart proof before
+closing this live gate. Legacy originals absent from both native stage and S3 cannot be recreated;
+the now-qualified recovery is an explicit reviewed successor, preserving the failed attempt.
+
+Remaining internal work is broader media/unsupported-column/row-attachment extraction, current
+row-parent/event reconciliation, self-service customer-owned app bootstrap and shared cloud/admin-
+identity/secrets/security/restore/load/release. Live unsupported-content correction, natural expiry
+and unexpected external revocation are separate unqualified cases. Native unsupported handling is
+not full content support. No new human deferral; employee/domain agreements are unchanged. See
+[v15 matrix](../reports/artifacts/design-partner-source-readiness-20261116-prethink-v15.json).
+
+## 2026-11-16 — Completed the requested Notion post-backfill live revision check
+
+Owner: ingestion/root. N4 reaches raw/current canonical/pre-Think on the existing N3 document key,
+with exactly one added revision,10 current rows/13 sections and superseded-only Evidence denial.
+The original table backfill/new-after-approval row and aggregate identity-preserving restart remain
+qualified. N4 is no longer waiting for human input or publication. See the
+[v14 matrix](../reports/artifacts/design-partner-source-readiness-20261116-prethink-v14.json).
+
+The local environment was restored using existing PG/Kafka storage and named DB connectivity;
+seven transport Secret references changed without credential/schema/data/checkpoint resets. Manual
+backing-service start and the transient forwarding service are not unattended reboot qualification.
+Retain the failed verifier/transport observations and prior working receipts.
+
+Still active internal work: resource-specific unsupported-content/correction and row attachments,
+ordinary-body pre-receipt recovery/fenced PREPARED without receipt, row-parent/event-driven webhook
+reconciliation and self-service BYOC app bootstrap. Live remote revoke/reconnect and shared cloud
+identity/secrets/security/restore/load/release remain separately unqualified. Other-source closure
+remains open. Employee/domain deferrals are unchanged; no new deferral or full readiness claim.
+
+## 2026-11-16 — Notion table core qualified; N4 and broader closure remain active
+
+Owner: ingestion/root. Completed real reviewed table successor activation,10-row/13-section native
+canonical/structural/pre-Think delivery, old page-generation denial and deployed aggregate restart
+with exact identity/count preservation. Completed the exact production-origin constructor and
+pending-custody consumer repairs with scoped native correction gates. Preserve both failed live
+runs, loopback-only fixture limitation, old images and all raw/offset/cursor/credential history.
+
+N4 is supplied and in raw custody; finish its post-backfill canonical revision/same-row proof without
+forcing polling or changing scope. Local reboot recovery restored the original PG/Kafka containers,
+forwarding and eight workloads. Database endpoint references now use verified Docker DNS instead
+of the stale private IP; credentials and data were not recreated. This is manual local recovery,
+not unattended machine-boot or production-cloud qualification.
+
+Remaining internal work: actionable resource-specific unsupported content/column handling and row
+attachments; ordinary-body pre-receipt recovery and fenced PREPARED without receipt; row-parent
+webhook witness/event-driven canonical reconciliation; customer self-service app bootstrap and shared
+cloud identity/secrets/security/restore/load/release. Live remote revocation remains unqualified.
+These are not all external provider blockers. Existing employee/domain deferrals stand; no new
+human deferral or all-source completion/merge is claimed.
+
+## 2026-11-15 — Live Notion table exposes production-origin and custody timing gaps
+
+Owner: ingestion/root. The human activated generation6 with one table and supplied N2/N3 changes.
+The existing page-only scope is natively fenced. A forgotten loopback-only data-source constructor
+caused poll restarts/raw0 despite successful canary/activation. Exact Notion production-origin
+parity now passes focused production/no-override construction gates; poll-only v16 is deployed with
+unchanged consent/configuration/checkpoints. Real raw captures and N2 are present; canonical table
+publication is not yet proved.
+
+Active repair: the consumer's COMPLETE-only receipt lookup races Kafka publication before producer
+custody/cursor completion. Implement exact-delivery pending retention and idle/noack until the
+required durable stage, preserving complete-family and mismatch guards; qualify controlled native
+interleaves before an aggregate-only patch. No cursor/offset reset or broad exception catch.
+
+A separate code audit finds common unsupported blocks/columns and missing row-attachment wiring.
+The partial canary can pass before the full adapter rejects those shapes. This remains active
+internal coverage work after the actual table core, not an external domain/provider blocker. See
+[coverage audit](../reports/notion-content-coverage-audit-20261115.md). Ordinary-body producer crash
+before durable custody and retry deadlines across a crash during backoff are not newly certified.
+Employee/domain deferrals remain unchanged; no new human deferral is recorded.
+
+## 2026-11-15 — Notion G4 native/deployment gates complete; live table scope pending
+
+Owner: ingestion/root. All eight roles are aligned to v15 and forward036 is applied with verified
+backup/checksum/raw-count preservation. Mixed resources, actionable grouped onboarding, sealed
+bounded review, future rows, visibility/removal/restoration, generation fences, custody resume and
+typed Notion/Jira/Slack transport recovery pass scoped native gates. Optional webhook guided setup,
+audit custody and packaging pass native/render/actual local RBAC/mount gates. Image-alignment work
+formerly required before enabling Miro is complete; Miro itself remains unconfigured/unqualified.
+
+Active work: human-reviewed Notion database successor activation; actual row update/new row through
+canonical pre-Think; live provider revoke/reconnect and successor restart/fencing. Row-only webhook
+parent witness and event-triggered canonical reconciliation remain internal coverage gaps, not
+external provider/domain blockers and not silently completed by audit custody. Complete/evaluate
+these after the actual table capture core; keep their current deny/polling behavior explicit.
+Shared target-cloud authentication/secrets/workload identity/security/restore/load/release and other
+source closures remain open. Existing employee/domain deferrals stand; no new human deferral.
+See the [v12 matrix](../reports/artifacts/design-partner-source-readiness-20261115-prethink-v12.json).
+
+## 2026-11-15 — Notion one-page live delivery passed; offered-source closure remains active
+
+Owner: ingestion/root. Human consent/scope/canary/activation and the live N1 paragraph now reach
+canonical document/current read and durable pre-Think handoff under v14 aggregate. The three real
+capture race/diagnostic metadata/post-activation observation faults are repaired with scoped native
+correction proof. Deployed aggregate restart and fresh-window identity comparison also pass,
+with16 raw SHA checks and unchanged document/handoff counts. See the
+[v11 matrix](../reports/artifacts/design-partner-source-readiness-20261115-prethink-v11.json);
+do not claim all Notion closed.
+
+G4 progress: mixed data-source/page acquisition and grouped native onboarding now pass local native
+checks, including future rows, actionable classification, bounded sealed sample and explicit tamper
+correction. Guided signed webhook setup/custody and production HTTP composition also pass native
+gates. One actual forced refresh is confirmed with Secret/mount/native digest equality.
+
+Active remaining Notion work: finish conservative row visibility/removal and typed HTTP transport
+recovery gates (including the shared Jira/Slack wrapper audit); optional chart packaging now passes
+its scoped render/authority controls. The pre036 PostgreSQL backup is verified. Apply036 and align
+all eight images consumer-first; perform real reviewed database successor
+activation and row/update/new-row qualification. Live provider revoke/reconnect and target-cloud
+operation remain separately unqualified.
+Public push remains blocked by the separately deferred domain. Current content capture does not
+establish prior provider revision history, employee isolation or cloud readiness. No new deferral.
+
+Before enabling managed Miro, ingestion/root must align affected onboarding/poll/raw/Evidence/
+pre-Think images with the qualified current build; it remains unconfigured, so the intermediate
+v14-aggregate/seven-v12 split activates no old Miro path. Retain failed v12/v13 receipts/images and
+all raw/offset/credential history; no second canonical owner or legacy auto-adoption is authorized.
+
+## 2026-11-15 — Notion/Miro active closure and deployment checkpoint
+
+Owner: ingestion/root. Notion document-core/provider-free gates and eight-role v12 deployment pass;
+Jira2/Slack5 current pre-Think delivery was reverified after database projection correction. Live
+Notion administrator authorization and connected document qualification remain pending. Data-source
+discovery/selection/acquisition composition and signed webhook coverage remain active internal work,
+not external-only blockers. Follow the [Notion plan](../plans/fyralis-v1-notion-admin-ingestion-closure-20261115.md).
+Miro rotating onboarding/poll/native V2 qualification remains active; do not adopt its legacy grant
+or claim managed live connection. Other-source and GitHub bounded-index gates remain open.
+
+Preserve the failed private host-projection helper/logs as historical evidence; use the corrected
+in-cluster projection receipt for recovery. Compatibility owner ingestion/root retains Miro V1
+callable normalizer/canary for historical callers; managed acquisition uses V2 provider timestamps.
+Remove callable compatibility only after consumer inventory and historical replay migration parity;
+retain immutable old bytes/receipts. Employee serving/domain retain existing human deferrals.
+No new deferral, model call, budget increase or readiness merge follows from this checkpoint.
+
 ## 2026-11-15 — Approved Jira/Slack local reference closed; next source is Notion
 
 Owner: ingestion/root. Completed the approved Jira2/Slack5 administrator-ingestion reference through

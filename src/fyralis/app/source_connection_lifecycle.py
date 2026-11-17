@@ -32,6 +32,8 @@ _ALLOWED_RESTORED_TRANSITIONS = {
     (SourceConnectionStateV1.AUTHORITY_VERIFIED, SourceConnectionStateV1.SCOPE_SELECTED),
     (SourceConnectionStateV1.SCOPE_SELECTED, SourceConnectionStateV1.CANARY_PASSED),
     (SourceConnectionStateV1.CANARY_PASSED, SourceConnectionStateV1.READY),
+    (SourceConnectionStateV1.CANARY_PASSED, SourceConnectionStateV1.CANARY_PASSED),
+    (SourceConnectionStateV1.READY, SourceConnectionStateV1.CANARY_PASSED),
     (SourceConnectionStateV1.READY, SourceConnectionStateV1.ACTIVE),
     (SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY),
     (SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.PAUSED),
@@ -93,11 +95,21 @@ class SourceConnectionSnapshotV1(Contract):
             SourceConnectionStateV1.PAUSED,
             SourceConnectionStateV1.ACTION_REQUIRED,
         }
-        authority_states = authorization_states - {SourceConnectionStateV1.AUTHORIZATION_READY}
+        authority_states = authorization_states - {
+            SourceConnectionStateV1.AUTHORIZATION_READY,
+            SourceConnectionStateV1.ACTION_REQUIRED,
+        }
         scope_states = authority_states - {SourceConnectionStateV1.AUTHORITY_VERIFIED}
         canary_states = scope_states - {SourceConnectionStateV1.SCOPE_SELECTED}
         if self.state in authorization_states and self.secret_reference is None:
             raise ValueError("authorization readiness requires an opaque secret reference")
+        if self.state is SourceConnectionStateV1.ACTION_REQUIRED:
+            # A failed early verification cannot manufacture later progress. Preserve the
+            # exact evidence accumulated before require_action, including a credential-only grant.
+            if self.selected_scope_ids and self.authority_reference is None:
+                raise ValueError("selected source scope requires verified authority")
+            if self.canary_item_count is not None and not self.selected_scope_ids:
+                raise ValueError("a bounded canary requires selected source scope")
         if self.state in authority_states and self.authority_reference is None:
             raise ValueError("verified source authority is required")
         if self.state in scope_states and not self.selected_scope_ids:
@@ -264,6 +276,19 @@ class SourceConnectionLifecycleV1:
         return self._transition(
             installation_generation=installation_generation,
             expected=SourceConnectionStateV1.SCOPE_SELECTED,
+            target=SourceConnectionStateV1.CANARY_PASSED,
+            canary_item_count=item_count,
+        )
+
+    def record_repeated_canary_passed(
+        self, *, installation_generation: int, item_count: int
+    ) -> SourceConnectionTransitionReceiptV1:
+        """Replace a preactivation sample and require explicit review again."""
+        if type(item_count) is not int or not 0 <= item_count <= self._snapshot.canary_item_limit:
+            raise ValueError("repeated canary item count must preserve the configured bound")
+        return self._transition_from(
+            installation_generation=installation_generation,
+            allowed={SourceConnectionStateV1.CANARY_PASSED, SourceConnectionStateV1.READY},
             target=SourceConnectionStateV1.CANARY_PASSED,
             canary_item_count=item_count,
         )

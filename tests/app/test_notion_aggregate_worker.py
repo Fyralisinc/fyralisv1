@@ -15,6 +15,7 @@ from fyralis.app.notion_aggregate_worker import (
     PostgresNotionAcquisitionInstallationLoader,
     compose_notion_aggregate_role_process,
 )
+from fyralis.connectors.notion.inventory import NotionCaptureWindowChanged
 from fyralis.connectors.runtime import (
     AcquisitionInstallationV1,
     AcquisitionWindowUnavailable,
@@ -360,3 +361,28 @@ def test_composed_worker_uses_evidence_coordinator_lifecycle_and_closes() -> Non
 
     assert len(consumer.commits) == 1
     assert closed == [True]
+
+
+@pytest.mark.parametrize(
+    "kind,resource",
+    (
+        ("notion_page_metadata", "page/page-root/metadata"),
+        ("notion_data_source_query", "data_source/data-source-root/query"),
+    ),
+)
+def test_changed_capture_window_acknowledges_not_ready_then_stable_trigger_projects(kind, resource):
+    delivery = _delivery(resource_kind=kind, resource_id=resource)
+    capability = _Capability(failure=NotionCaptureWindowChanged("provider revision changed"))
+    worker, consumer = _worker(delivery, capability)
+    outcome = worker.process_one()
+    assert outcome.status is NotionAggregateDeliveryStatusV1.NOT_READY
+    assert outcome.projection_count == 0
+    assert [receipt.outcome for receipt in consumer.commits] == ["NO_ROUTE_COMPLETE"]
+    capability.failure = None
+    restarted, consumer = _worker(delivery, capability)
+    outcome = restarted.process_one()
+    assert outcome.status is NotionAggregateDeliveryStatusV1.PROJECTED
+    assert outcome.projection_count > 0
+    assert [receipt.outcome for receipt in consumer.commits] == [
+        "EVIDENCE_STORED_PENDING_GROUNDING"
+    ]

@@ -7,6 +7,7 @@ import json
 
 from fyralis.connectors.google_calendar_documents import (
     GoogleCalendarEventDocumentV1,
+    adapt_google_calendar_event_observation_v2,
     adapt_google_calendar_event_v1,
 )
 from fyralis.connectors.runtime.types import RawCaptureMessage, RawCaptureMessageV2
@@ -20,7 +21,7 @@ def replay_google_calendar_governed_documents_v1(
     raw_page: bytes,
     *,
     configuration: GoogleCalendarInstallationConfigV1,
-    revision_order: int,
+    revision_order: int | None,
     predecessor_revision_keys: tuple[tuple[str, str], ...] = (),
 ) -> tuple[GoogleCalendarEventDocumentV1, ...]:
     """Replay an event page captured by the durable governed worker.
@@ -61,6 +62,13 @@ def replay_google_calendar_governed_documents_v1(
         raise ValueError("Google Calendar replay predecessor identities mismatch")
     if type(page) is not GoogleCalendarEventPageV1 or page.calendar_id != dossier.calendar_id:
         raise ValueError("Google Calendar governed replay page identity mismatch")
+    if revision_order is None:
+        if predecessor_revision_keys:
+            raise ValueError("Managed Calendar observation predecessor is canonical-owner metadata")
+        return tuple(
+            adapt_google_calendar_event_observation_v2(dossier, event.event_id, configuration)
+            for event in dossier.events
+        )
     return tuple(
         adapt_google_calendar_event_v1(
             dossier,

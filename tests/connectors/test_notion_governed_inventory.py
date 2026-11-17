@@ -15,6 +15,7 @@ from fyralis.connectors.notion import (
     bind_notion_resource_delivery_v1,
     build_notion_document_capture_inventory_v1,
 )
+from fyralis.connectors.notion.inventory import NotionCaptureWindowChanged
 from fyralis.connectors.runtime import RawCaptureMessageV2, RawCaptureMessageV3, RawDeliveryV1
 from fyralis.foundation import AccessLabel
 
@@ -192,7 +193,7 @@ def test_notion_inventory_rejects_revision_conflict_and_incomplete_descendants()
             "raw_digest": hashlib.sha256(changed_raw).hexdigest(),
         }
     )
-    with pytest.raises(ValueError, match="revision changed"):
+    with pytest.raises(NotionCaptureWindowChanged, match="revision changed"):
         build_notion_document_capture_inventory_v1(
             opening,
             blocks,
@@ -219,7 +220,7 @@ def test_notion_inventory_rejects_same_revision_content_conflict_and_unrelated_p
             "raw_digest": hashlib.sha256(changed_raw).hexdigest(),
         }
     )
-    with pytest.raises(ValueError, match="same-revision metadata conflict"):
+    with pytest.raises(ValueError, match="same-revision metadata conflict") as conflict:
         build_notion_document_capture_inventory_v1(
             opening,
             blocks,
@@ -227,6 +228,7 @@ def test_notion_inventory_rejects_same_revision_content_conflict_and_unrelated_p
             installation_generation=2,
             page_id="page-root",
         )
+    assert type(conflict.value) is ValueError
     unrelated = blocks[2].model_copy(
         update={"resource_id": "page/page-root/depth/2/block/unrelated"}
     )
@@ -286,3 +288,42 @@ def test_notion_inventory_rejects_unbound_or_out_of_window_delivery_order() -> N
             delivery_order=9,
             authority=wrong_authority,
         )
+
+
+def test_only_optional_top_level_request_diagnostic_is_nonsemantic():
+    opening, blocks, closing = _complete_input()
+
+    def replace(page, **fields):
+        payload = json.loads(page.raw_response)
+        payload.update(fields)
+        raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+        return page.model_copy(
+            update={"raw_response": raw, "raw_digest": hashlib.sha256(raw).hexdigest()}
+        )
+
+    first = replace(opening, request_id="request-opening")
+    last = replace(closing, request_id="request-closing")
+    inventory = build_notion_document_capture_inventory_v1(
+        first, blocks, last, installation_generation=2, page_id="page-root"
+    )
+    assert inventory.opening_metadata_digest == first.raw_digest
+    assert inventory.closing_metadata_digest == last.raw_digest
+    assert first.raw_digest != last.raw_digest
+    for extra in ({"properties": {"request_id": "changed"}}, {"unknown_request_id": "changed"}):
+        with pytest.raises(ValueError, match="same-revision metadata conflict"):
+            build_notion_document_capture_inventory_v1(
+                first,
+                blocks,
+                replace(last, **extra),
+                installation_generation=2,
+                page_id="page-root",
+            )
+
+
+@pytest.mark.parametrize("value", (None, False, 1, "", "  ", "x" * 4097, {}))
+def test_malformed_metadata_request_diagnostic_is_hard_rejected(value):
+    from fyralis.connectors.notion.inventory import notion_metadata_comparison_bytes_v1
+
+    with pytest.raises(ValueError, match="request_id is malformed") as error:
+        notion_metadata_comparison_bytes_v1({"request_id": value})
+    assert type(error.value) is ValueError

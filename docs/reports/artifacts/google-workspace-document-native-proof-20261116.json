@@ -1,0 +1,285 @@
+{
+  "schema_version": "google-workspace-document-native-proof-v1",
+  "recorded_on": "2026-11-16",
+  "status": "bounded_provider_free_native_qualification",
+  "claim_boundary": "Native nonowner database, loopback provider HTTP, governed acquisition, current canonical document reads and durable pre-Think admission; not live company Google Workspace qualification.",
+  "counts_are_not_additive": true,
+  "counts_note": "Receipts overlap and some native tests include component assertions. No combined test-count or reliability claim is made.",
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "live_google_provider_calls_in_these_proofs": 0,
+  "live_google_mutations_in_these_proofs": 0,
+  "proof_areas": [
+    {
+      "area": "gmail_current_document_pipeline_and_native_onboarding",
+      "qualification": "provider-free native PostgreSQL and loopback HTTP",
+      "executed_controls": [
+        "Actual governed acquisition and sealed raw delivery traverse the existing registration, canonical document owner, native current reads and durable pre-Think route admission.",
+        "Exact current tenant, connector, generation, approved mailbox and server-stamped authority reference bind payload and native lifecycle before writes. Foreign, malformed, spoofed, missing-native and current-authority-loss controls remain restrictive.",
+        "Unchanged body with label/history/raw metadata churn reuses canonical content identity using provider internalDate ordering. Equal content-time conflicting content remains a hard conflict.",
+        "Provider-history deletion closes native single/bulk/visible reads and route claims; an older frame cannot reopen the deleted message.",
+        "Known permanently deleted or retired managed frames receive an existing durable terminal journal receipt before offset ACK. Receipt failure and altered payload do not ACK. Lost ACK followed by successor classification is idempotent.",
+        "The same retained consumer progresses from obsolete frames to fresh reviewed successor content and route admission.",
+        "Actual native HTTP correction retains the shared DWD key, requires fresh verification/scope/canary/approval/activation, rejects stale generation actions, and restores after restart without GET provider reads."
+      ],
+      "evidence": [
+        {
+          "receipt": "google-gmail-onboarding-native-20261116T130107Z.json",
+          "sha256": "f46a21f557c622a6dabe760851eb5c9da7731372067cd9dab76435b221144e66",
+          "counts": {
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        },
+        {
+          "receipt": "google-gmail-native-g0-20261116T125938Z.json",
+          "sha256": "a087558954ab9f7dff07a6675de3cb3e5c63cbaec199aadd0774ab57b067dc27",
+          "counts": {
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        },
+        {
+          "receipt": "google-gmail-onboarding-availability-proof-20261116.json",
+          "sha256": "bfbea2f2200cf046c9e19011a94952e282b9e0678bf9b136c635fa62cc4332d9",
+          "executed_native_cases": 2
+        }
+      ]
+    },
+    {
+      "area": "calendar_provider_observations_and_native_currentness",
+      "qualification": "provider-free native PostgreSQL and actual governed worker with loopback HTTP",
+      "executed_controls": [
+        "Managed raw replay uses a validated provider-updated observation namespace inside the existing strict document contract, independent of Kafka offset. Explicit legacy integer APIs remain separate and cannot enter the managed writer.",
+        "Unchanged recapture at a new offset and restart is idempotent; later provider-clock metadata observations, genuine body updates and A-to-B-to-A content transitions publish through strict predecessor/head CAS.",
+        "A fully decoded, exact current-copy observation strictly older than a native-authorized persisted observed head is durably retired; the same consumer then publishes its fresh peer. Equal-clock conflicting body, malformed payload and receipt failures remain hard/no-ACK.",
+        "Lost offset ACK followed by a reviewed successor reuses the stable terminal reason; altered wire data at the same position cannot borrow that receipt.",
+        "Actual successor governed capture publishes after old-generation fences. Current read/admission, pause, selected-calendar availability loss and reviewed correction remain enforced."
+      ],
+      "evidence": [
+        {
+          "receipt": "google-calendar-repeated-observation-native-20261116T142827Z.json",
+          "sha256": "5c25fcee94a79ebe25f77af46d64b0b5135d6c2dd965ea5bd7fec291ada7576b",
+          "counts": {
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        },
+        {
+          "receipt": "google-calendar-current-observation-c0-native-20261116T141654Z.json",
+          "sha256": "53be4b1bee324eb6b897cd071c6de89013a1874a24fb68b86fd84cf629678c44",
+          "counts": {
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        },
+        {
+          "receipt": "google-calendar-observed-replay-proof-20261116.json",
+          "sha256": "9c552b97b26aa67e0946d7b7fc0d0015ca73e8ca31ad891f9591ebe72f398e10"
+        }
+      ]
+    },
+    {
+      "area": "drive_current_root_permission_and_document_owner",
+      "qualification": "provider-free exact nonowner native PostgreSQL, representative Docs and Sheets",
+      "executed_controls": [
+        "Approved current native generation, selected root, issued root custody, provider principal and mapped permission policy gate Doc/Sheet hydration, canonical current reads and pre-Think route admission.",
+        "Pause, SETUP/reconnect, root/custody loss, scope or permission loss, missing current approval and foreign payloads cannot reuse the prior approved artifact or canonical availability.",
+        "Fresh reviewed authority can reattest unchanged content without rewriting immutable content identity or historical custody; current mutable authority epoch remains exact.",
+        "Actual unavailable producer frames preserve negative source state and do not fabricate a positive canonical document.",
+        "Known superseded or retired managed frames use existing durable journal-before-ACK recovery; same-consumer fresh peer correction progresses. Receipt failure, malformed/altered payload and lost-ACK successor classification retain their rejection/idempotence controls.",
+        "Existing root/document/file selection compare-and-swap and generation fences are exercised under native nonowner roles."
+      ],
+      "evidence": [
+        {
+          "receipt": "google-drive-D0-receipt-20261116T142231Z.json",
+          "sha256": "8e007e412550bf6c5ae7526f700c8ae6626985e7d036b9119530d0cdbea68344",
+          "passed_test_count": 1
+        },
+        {
+          "receipt": "google-drive-D0-receipt-20261116T142909Z.json",
+          "sha256": "ed602f850aa7ca1fad173c5449db78b7435ea6134493b3d1b83159ce3cd3fe7e",
+          "passed_test_count": 3
+        },
+        {
+          "receipt": "google-drive-D0-frozen-20261116T144232Z.json",
+          "sha256": "48691781502236b6e06957546a8a6ca6c864dbe40958356a67f275e085385a68"
+        }
+      ]
+    },
+    {
+      "area": "drive_mutable_body_updates_and_root_refresh",
+      "qualification": "provider-free native PostgreSQL with actual source-owned projections",
+      "executed_controls": [
+        "Genuine Docs and Sheets body/provider-modified-time changes publish through the existing canonical owner with strict source-owned predecessor derivation.",
+        "Unchanged recapture at a new offset and restart, and fresh custody of the same revision, reuse the proper original predecessor. Explicit contradictory predecessor and older/equal-clock conflicting content remain hard failures without ACK.",
+        "A newly selected stable root can rehydrate existing Doc/Sheet content and introduce a new file without stranding current selection CAS.",
+        "Native ordinary single, bulk and visible current reads agree after mutable updates and root refresh."
+      ],
+      "evidence": [
+        {
+          "receipt": "google-drive-managed-updates-receipt-20261116T141625Z.json",
+          "sha256": "8303617178ce7927d0b12ca7321bafe7372180fa009b9806f2da7cb4bacc62e3",
+          "passed_test_count": 2
+        },
+        {
+          "receipt": "google-drive-managed-updates-frozen-20261116T141852Z.json",
+          "sha256": "b1b58dfefc31f79a33b5c3e7918fe9b560da944849b10292fec0b76defa10e8a"
+        }
+      ]
+    },
+    {
+      "area": "independent_reviewed_onboarding_and_disabled_drive_body_canary",
+      "qualification": "provider-free actual native HTTP plus focused component controls",
+      "executed_controls": [
+        "Calendar and Drive independently allocate reviewed successor generations in the same running composition; fresh verification, selection, canary, approval and activation complete through native HTTP and restart. Shared DWD key and other services are preserved; stale actions/closures do not call the provider.",
+        "Drive inventory-only success followed by Docs body 403 or malformed Sheets data cannot pass canary. The same approved scope corrects to a parser-valid real body, while disabled artifact bytes remain unchanged and no enabled artifact or acquisition records are issued.",
+        "One disabled Doc/Sheet sample uses the existing source parsers, original metadata and opening/closing permission checks. Bounded nested-folder traversal also verifies closing ancestor metadata.",
+        "Empty or clipped samples, foreign parents, malformed body, metadata/permission changes, moved ancestors and permission pagination exhaustion remain unqualified.",
+        "Fixed safe guidance identifies the reviewed service-account Google Cloud project and direct Docs/Sheets API enable links, without exposing provider bodies or requesting additional OAuth scopes."
+      ],
+      "coverage_limit": "A successful Drive canary qualifies one supported Doc or Sheet in the first selected root. It is not complete inventory, whole-root or all-selected-root qualification.",
+      "evidence": [
+        {
+          "receipt": "google-workspace-services-onboarding-native-20261116T132003Z.json",
+          "sha256": "3f53b900d0c2e17e042ea7bf865da8a0cb71d708b4e3ed7635da35bfb68943cc",
+          "counts": {
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        },
+        {
+          "receipt": "google-drive-body-canary-final-native-20261116T150804Z.json",
+          "sha256": "b4af1662c855d27f6ae68bcf581a8c124a20a8cb31ace3c4409f210bdcbac651",
+          "counts": {
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        },
+        {
+          "receipt": "google-drive-body-canary-source-freeze-20261116.json",
+          "sha256": "4d4e87b1b208a492aa459865c7476d798cf9591906115dca3ae640ea6a813135"
+        }
+      ]
+    },
+    {
+      "area": "bounded_transport_dwd_and_source_local_recovery",
+      "qualification": "provider-free loopback SDK/component and native supervisor composition",
+      "executed_controls": [
+        "All nine known Google SDK read catch sites preserve typed exhausted transport failures while remaining compatible with source-domain lease cleanup. Validated Retry-After is retained; authentication, malformed data and budget failures are not generalized into outages.",
+        "DWD assertion exchange preserves validated transient retry deadlines and current authority, does not cache a failed exchange, and keeps terminal authentication failures distinct.",
+        "Three actual governed workers retain native source authority/cursors across 429 and 503 failures, respect the validated deadline, recover ordinary custody, restore durable state and keep 401 terminal across restart.",
+        "Deferred current-binding construction handles startup token mint outages without blocking a healthy peer; terminal authentication fences only the affected generation.",
+        "Corrupt current protected configuration fences only its source; explicit reviewed successor correction recovers. Projection-pending and unclassified programming errors retain their distinct handling."
+      ],
+      "evidence": [
+        {
+          "receipt": "google-transport-family-frozen-20261116T144501Z.json",
+          "sha256": "0244d02e1760eb08d73677d8d1140165342a322f631256aa462c3b1f5a490aaf",
+          "component_cases_passed": 26,
+          "native_startup_cases_passed": 2,
+          "native_worker_cases_passed": 3,
+          "native_current_factory_cases_passed": 2
+        },
+        {
+          "receipt": "google-dwd-startup-receipt-20261116T144112Z.json",
+          "sha256": "0638a5011f349a0bf1938da205b3aafe60015c287d7c3559a50429235fd4c115",
+          "passed_test_count": 2
+        },
+        {
+          "receipt": "google-worker-transport-native-20261116T144017Z.json",
+          "sha256": "26cc1c0016b5941f871947b6d6e46ccf92c6bdc6c65e0e51ebc4fa1e7ee80e5b",
+          "counts": {
+            "tests": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        },
+        {
+          "receipt": "google-deferred-current-factories-receipt-20261116T144335Z.json",
+          "sha256": "6985c3ade8bedd0607c4a542f6ed4096f311d54fc763eee921ab0ebb587e6121",
+          "passed_test_count": 2
+        },
+        {
+          "receipt": "google-drive-D0-receipt-20261116T145439Z.json",
+          "sha256": "b858a453f018d6810a6760476ac9595d5c10cc7ce4db7beac224e02db042bd1c",
+          "passed_test_count": 4
+        }
+      ]
+    },
+    {
+      "area": "managed_packaging_and_trusted_normalized_cluster_identity",
+      "qualification": "launcher, Helm/schema/validator and local manifest checks only",
+      "executed_controls": [
+        "Document projection remains a separate consumer/owner using the existing document-projection role and read-only configuration/state. It does not inherit provider key, S3 credential or Kubernetes API token mounts.",
+        "Explicit mount-only DWD credentials have no Secret PATCH rule; existing rotating token/app defaults and independent source profiles remain preserved. Legacy configured rendering byte-equivalence was checked.",
+        "An enabled managed document worker requires a trusted stable configured Kafka cluster identity for durable terminal receipts. Missing identity fails with actionable feedback; an explicit correction renders. Per-Pod substitution and missing runtime environment are rejected."
+      ],
+      "public_packaging_artifact": "docs/reports/artifacts/google-managed-packaging-native-proof-20261116.json",
+      "evidence": [
+        {
+          "receipt": "google-managed-packaging-frozen-20261116T134341Z.json",
+          "sha256": "b8a60a13ab52cfc0b22229e2d261469b3d5171c333753debdbc99339a27afe31"
+        },
+        {
+          "receipt": "google-document-cluster-identity-frozen-20261116.json",
+          "sha256": "0ab0cf1f456df523dc6ccece707c4ade2975dc13e8e555e62709ac1b20676cf8"
+        }
+      ]
+    }
+  ],
+  "database_boundary": {
+    "migration_count": 241,
+    "migration_set_digest": "84192baa780f6a224b341cb41faf6917fe58c29775c53ec36b618ddf243d0be9",
+    "manifest_sha256": "9e19f9340419cd3f3f0cce67b8d86a0bf1756270800d793c5b383c6f8d2129ea",
+    "migration_checksum_file_sha256": "463966b985338b84cdf4e320f4acd822e0b7ab87575e321bdf4f9d5130fceb4c",
+    "database_access_policy_sha256": "1f34cddf2a392562801be8cd1f512d1d43e0f210cec3de509bab3df03fcb479c",
+    "native_roles": [
+      "source-runtime",
+      "document-projection",
+      "assimilation"
+    ],
+    "grant_scope": "Existing exact nonowner owners and reviewed explicit metadata/journal grants; no employee-serving or identity-repair grant expansion.",
+    "forward_connector_migrations": [
+      "039_google_gmail_current_authority.sql",
+      "040_google_calendar_current_authority.sql",
+      "041_google_drive_current_authority.sql",
+      "042_gmail_current_mailbox_availability.sql",
+      "043_calendar_current_availability.sql",
+      "044_google_drive_managed_document_epoch.sql",
+      "045_google_native_lazy_source_dispatch.sql"
+    ],
+    "history_preserved": true,
+    "new_google_tables_in_this_document_currentness_closure": false
+  },
+  "remaining_requirements": [
+    "Only a personal Gmail account is available. No company Google Workspace domain, service-account DWD key/delegation or real Workspace administrator tenant is established for live qualification. Personal OAuth is not a substitute for that company-admin boundary.",
+    "Real DWD/service-account provisioning, API enablement, administrator delegation, mounted-key rotation/restart and live revocation/currentness/reconnect remain real-provider operational gates.",
+    "Drive runs under one configured impersonated user and explicitly selected roots visible to that user. This does not establish inventory or access to every employee private Drive or every shared drive.",
+    "Gmail is bounded to selected mailboxes and Calendar to selected subject/calendar copies; no company-wide completeness claim.",
+    "No full Drive MIME/PDF/OCR coverage or complete-root canary claim.",
+    "Packaging proofs do not establish cloud release, live Google deployment, natural token-expiry recovery, production reliability or lower failure incidence.",
+    "Employee login/ACL and public domain/Cloudflare remain human-deferred. Think and route release remain disabled."
+  ],
+  "artifact_hygiene": {
+    "private_proof_receipts_retained": true,
+    "raw_logs_included": false,
+    "provider_content_or_customer_identifiers_included": false,
+    "credentials_tokens_dsns_or_private_filesystem_paths_included": false,
+    "historical_failed_receipts_preserved": true,
+    "record_scope": "Sanitized documentation-only consolidation; no new tests or live actions were run."
+  }
+}

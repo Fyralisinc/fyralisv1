@@ -1,0 +1,83 @@
+{
+  "schema_version": "notion-database-native-deployment-checkpoint-v1",
+  "observed_on": "2026-11-15",
+  "status": "deployed_awaiting_reviewed_live_database_scope",
+  "all_source_prethink_closed": false,
+  "design_partner_ready": false,
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "implementation": {
+    "mixed_page_data_source_authority": "native_qualified",
+    "grouped_database_table_selection": "native_qualified",
+    "explicit_scope_overlap_and_classification_correction": "native_qualified",
+    "bounded_sealed_canary_review_activation": "native_qualified",
+    "future_row_current_canonical_structural_and_prethink": "provider_free_native_qualified",
+    "archive_trash_access_loss_query_absence_parent_move_restore": "provider_free_native_qualified",
+    "old_generation_fencing_and_raw_resume_without_refetch": "provider_free_native_qualified",
+    "notion_jira_slack_typed_transport_recovery": "provider_free_native_qualified",
+    "guided_signed_webhook_setup_and_audit_custody": "provider_free_native_qualified",
+    "optional_webhook_helm_packaging": "render_contract_qualified"
+  },
+  "deployment": {
+    "ready_workloads": 8,
+    "candidate_index_digest": "sha256:f29ac02568bb5474a972b202b7f10954aa3f72b8dc29e94f4ed4d04dba37e181",
+    "running_config_digest": "sha256:2705fc17907f47a9abb3b9186c3282f0592b7a3127612b9764edc607937df70e",
+    "source_files_verified": 1199,
+    "rootfs_and_image_config_match": true,
+    "consumer_upgraded_before_poll": true,
+    "migration_count_before": 230,
+    "migration_count_after": 231,
+    "historical_migration_checksums_preserved": true,
+    "raw_attempts_before": 5079,
+    "raw_attempts_after": 5079,
+    "no_raw_generation_count_decreased": true,
+    "backup_archive_and_restore_list_verified": true,
+    "coordinated_kafka_s3_restore_qualified_by_this_backup": false,
+    "receiver_named_signing_patch_only": "actual_RBAC_qualified",
+    "receiver_private_state_and_projected_main_token": "actual_mounts_qualified"
+  },
+  "live_observed_before_database_handoff": {
+    "jira": {
+      "generation": 2,
+      "current_ready_heads": 4,
+      "raw_sha_checks": 204,
+      "qualified": true
+    },
+    "slack": {
+      "generation": 5,
+      "current_ready_heads": 2,
+      "raw_sha_checks": 2,
+      "recorded_a3_marker_current": true,
+      "qualified": true
+    },
+    "notion": {
+      "generation": 4,
+      "scope": "one_page",
+      "current_native_eligible_sections": 1,
+      "n1_marker_current": true,
+      "raw_sha_checks": 68,
+      "pending_prethink_routes": 1,
+      "healthy": true,
+      "forced_rotation": "previously_live_confirmed_not_natural_expiry"
+    }
+  },
+  "qualification_limits": [
+    "New database scope still needs human consent/selection/canary/activation and actual row update/new-row proof.",
+    "Native provider faults are synthetic HTTP proofs, not live provider outages or revocation.",
+    "Webhooks seal audit signals only; bounded REST polling owns content. Row-page signals without a trusted current-parent witness are denied. No webhook-triggered canonical or public delivery claim.",
+    "The API capture qualifies current shared content, not prior provider revision history or complete workspace inventory.",
+    "Live provider revoke/reconnect, target-cloud credential/security/restore/load and all-source closure remain separate gates."
+  ],
+  "credential_incident": {
+    "scope": "three_local_database_role_passwords_printed_in_tool_output",
+    "rotated": true,
+    "new_logins_confirmed": 3,
+    "old_logins_rejected": 3,
+    "host_and_pod_transport_preserved": true,
+    "affected_workloads_restarted_ready": true,
+    "provider_credentials_or_scopes_changed": false,
+    "temporary_plaintext_progress_removed": true
+  },
+  "employee_access": "human_deferred",
+  "domain_cloudflare": "human_deferred"
+}

@@ -25,7 +25,7 @@ DATABASE_ROLE_NAMES = (
     "code-index",
     "source-runtime",
 )
-_EXPECTED_POLICY_DIGEST = "7120f2e48b1d73d83027e3f79e2c08c725f39c8ba6e331c6ae4c1007d6186285"
+_EXPECTED_POLICY_DIGEST = "dcc7e1c734e9e60b647158e4d610af32977813ef591fab85e826266c38f8bb66"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -314,6 +314,10 @@ def _specified_principal_policy() -> dict[str, object]:
             "database": ["CONNECT"],
             "tables": {},
             "table_overrides": {
+                "connector_runtime.notion_capture_staging": ["SELECT"],
+                "connector_runtime.notion_resource_coverage_current": [
+                    "SELECT", "INSERT", "UPDATE"
+                ],
                 "connector_runtime.ingestion_installations": ["SELECT"],
                 "connector_runtime.notion_installation_authorities": ["SELECT"],
                 "connector_runtime.notion_single_operator_authorizations": ["SELECT"],
@@ -343,6 +347,8 @@ def _specified_principal_policy() -> dict[str, object]:
                 "objects.evidence_binding_objects": ["SELECT", "INSERT"],
                 "objects.evidence_object_postings": ["SELECT", "INSERT", "UPDATE"],
                 "objects.identity_definition_support": ["SELECT"],
+                "objects.identity_reference_support": ["SELECT"],
+                "objects.contextual_binding_support": ["SELECT"],
                 "objects.object_aliases": ["SELECT"],
                 "objects.object_command_receipts": ["SELECT", "INSERT"],
                 "objects.object_merges": ["SELECT"],
@@ -408,12 +414,29 @@ def _specified_principal_policy() -> dict[str, object]:
     for name in tuple(overrides):
         if name.startswith("connector_runtime."):
             del overrides[name]
+    overrides["evidence.document_route_outbox"] = ["SELECT", "INSERT", "UPDATE"]
+    overrides["ingestion.pipeline_delivery_receipts"] = ["SELECT", "INSERT"]
+    for table in (
+        "connector_runtime.current_google_drive_document_state",
+        "connector_runtime.google_drive_document_state",
+        "connector_runtime.current_google_drive_root_custody",
+    ):
+        overrides[table] = ["SELECT"]
+    overrides["connector_runtime.source_connection_transition_receipts"] = ["SELECT"]
     policies["document-projection"] = document_projection
     # Invoker-rights current-authority checks need only these metadata reads.
     native_reads = (
         "connector_runtime.ingestion_installations",
         "connector_runtime.source_connection_snapshots",
+        "connector_runtime.notion_installation_authorities",
+        "connector_runtime.notion_single_operator_authorizations",
+        "objects.current_evidence_bindings",
+        "objects.evidence_binding_decisions",
+        "objects.evidence_binding_objects",
+        "objects.object_source_refs",
+        "objects.objects",
         "evidence.source_descriptors",
+        "evidence.evidence_authorization_heads",
         "ingestion.grounding_readiness_work",
         "ingestion.normalized_delivery_receipts",
         "ingestion.installation_authorization_heads",
@@ -433,10 +456,30 @@ def _specified_principal_policy() -> dict[str, object]:
             if table.split(".")[0] not in principal["tables"]:
                 principal["table_overrides"].setdefault(table, ["SELECT"])
     identity = cast(dict[str, Any], policies["identity-repair-redrive"])["table_overrides"]
+    policies["assimilation"] = deepcopy(policies["assimilation"])
+    for name in ("document-projection", "assimilation"):
+        overrides = cast(dict[str, Any], policies[name])["table_overrides"]
+        for table in (
+            "connector_runtime.current_gmail_mailbox_state",
+            "connector_runtime.gmail_mailbox_state_revisions",
+            "connector_runtime.current_google_calendar_lifecycle",
+            "connector_runtime.google_calendar_lifecycle_revisions",
+        ):
+            overrides[table] = ["SELECT"]
+    assimilation = cast(dict[str, Any], policies["assimilation"])["table_overrides"]
+    for table in (
+        "connector_runtime.current_google_drive_document_state",
+        "connector_runtime.google_drive_document_state",
+        "connector_runtime.current_google_drive_root_custody",
+    ):
+        assimilation[table] = ["SELECT"]
     identity["evidence.source_descriptors"] = ["SELECT", "INSERT"]
     identity["connector_runtime.github_installation_authorities"] = ["SELECT"]
     identity["connector_runtime.jira_installation_authorities"] = ["SELECT"]
     identity["connector_runtime.slack_installation_authorities"] = ["SELECT"]
+    identity["connector_runtime.miro_runtime_checkpoints"] = ["SELECT"]
+    identity["connector_runtime.miro_capture_checkpoints"] = ["SELECT"]
+    identity["connector_runtime.source_connection_transition_receipts"] = ["SELECT"]
     for table in ("objects.object_aliases", "objects.objects"):
         identity[table] = ["SELECT", "INSERT"]
     identity["objects.registry_versions"] = ["SELECT", "INSERT", "UPDATE"]
@@ -496,6 +539,25 @@ def _specified_principal_policy() -> dict[str, object]:
         "database": ["CONNECT"],
         "tables": {},
         "table_overrides": {
+            "connector_runtime.current_google_calendar_lifecycle": [
+                "SELECT", "INSERT", "UPDATE"
+            ],
+            "connector_runtime.google_calendar_lifecycle_revisions": ["SELECT", "INSERT"],
+            "connector_runtime.current_gmail_mailbox_state": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.gmail_mailbox_state_revisions": ["SELECT", "INSERT"],
+            "connector_runtime.google_drive_root_custody": ["SELECT", "INSERT"],
+            "connector_runtime.current_google_drive_root_custody": [
+                "SELECT", "INSERT", "UPDATE"
+            ],
+            "connector_runtime.google_drive_document_state": ["SELECT", "INSERT"],
+            "connector_runtime.current_google_drive_document_state": [
+                "SELECT", "INSERT", "UPDATE"
+            ],
+            "connector_runtime.google_drive_initial_hydration_work": [
+                "SELECT", "INSERT", "UPDATE"
+            ],
+            "connector_runtime.notion_capture_staging": ["SELECT", "INSERT", "DELETE"],
+            "connector_runtime.notion_resource_coverage_current": ["SELECT"],
             "connector_runtime.ingestion_installations": ["SELECT", "INSERT", "UPDATE"],
             "connector_runtime.ingestion_operator_events": ["SELECT", "INSERT"],
             "connector_runtime.ingestion_resources": ["SELECT", "INSERT", "UPDATE"],
@@ -503,6 +565,10 @@ def _specified_principal_policy() -> dict[str, object]:
             "connector_runtime.jira_source_onboarding_contexts": [
                 "SELECT", "INSERT", "UPDATE", "DELETE"
             ],
+            "connector_runtime.miro_runtime_checkpoints": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.miro_capture_checkpoints": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.notion_installation_authorities": ["SELECT", "INSERT"],
+            "connector_runtime.notion_single_operator_authorizations": ["SELECT", "INSERT"],
             "connector_runtime.raw_capture_attempts": ["SELECT", "INSERT", "UPDATE"],
             "connector_runtime.slack_installation_authorities": ["SELECT", "INSERT"],
             "connector_runtime.source_connection_snapshots": ["SELECT", "INSERT", "UPDATE"],
@@ -515,6 +581,28 @@ def _specified_principal_policy() -> dict[str, object]:
         "functions": {},
         "search_path": ["pg_catalog"],
     }
+    for role in (
+        "document-projection", "evidence-coordinator", "identity-repair-redrive",
+        "assimilation", "reconciliation",
+    ):
+        selected_principal = policies[role]
+        assert isinstance(selected_principal, dict)
+        selected_principal["table_overrides"]["connector_runtime.fireflies_transcript_custody"] = ["SELECT"]
+    for role in (
+        "evidence-coordinator", "identity-repair-redrive", "assimilation", "reconciliation",
+    ):
+        selected_principal = policies[role]
+        assert isinstance(selected_principal, dict)
+        selected_principal["table_overrides"]["connector_runtime.raw_capture_attempts"] = ["SELECT"]
+        selected_principal["table_overrides"]["connector_runtime.figma_folder_inventory_heads"] = ["SELECT"]
+    source_runtime = policies["source-runtime"]
+    assert isinstance(source_runtime, dict)
+    source_runtime["table_overrides"]["connector_runtime.fireflies_transcript_custody"] = ["SELECT", "INSERT", "UPDATE"]
+    source_runtime["table_overrides"]["connector_runtime.figma_folder_inventory_heads"] = ["SELECT"]
+    source_runtime["table_overrides"]["connector_runtime.grafana_webhook_replay_claims"] = ["SELECT", "INSERT"]
+    evidence_owner = policies["evidence-coordinator"]
+    assert isinstance(evidence_owner, dict)
+    evidence_owner["table_overrides"]["connector_runtime.figma_folder_inventory_heads"] = ["SELECT", "INSERT", "UPDATE"]
     return policies
 
 

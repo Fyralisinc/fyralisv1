@@ -22,11 +22,13 @@ from fyralis.connectors.ashby import (
     AshbyError,
     AshbyPositionV1,
     AshbyRawNormalizerV1,
+    AshbyRetryLater,
     ashby_capture_id_v1,
     capture_and_advance_ashby_page_v1,
     decode_jobs_page,
     replay_ashby_webhook_wakeup_v1,
 )
+from fyralis.connectors.http import SourceHttpUnavailable
 from fyralis.connectors.runtime import (
     AcquisitionCaptureAttemptV1,
     AcquisitionCaptureResultV1,
@@ -148,31 +150,35 @@ class AshbyGovernedAcquisitionWorkerV1:
                 captured_at=captured_at,
                 now=now,
                 next_eligible_at=(
-                    now + self.poll_interval
-                    if not page.response.moreDataAvailable
-                    else now
+                    now + self.poll_interval if not page.response.moreDataAvailable else now
                 ),
                 objects=self.objects,
                 broker=self.broker,
             )
             self._assert_current()
             return result
-        except AshbyError:
+        except AshbyError as error:
+            retry_interval = self.failure_retry_interval
+            if isinstance(error, AshbyRetryLater) and error.retryable:
+                retry_interval = max(retry_interval, timedelta(seconds=error.retry_after_seconds))
             self.state.defer_leased_resource(
                 installation,
                 lease,
-                next_eligible_at=now + self.failure_retry_interval,
+                next_eligible_at=now + retry_interval,
                 now=now,
             )
+            if isinstance(error, AshbyRetryLater) and error.retryable:
+                raise SourceHttpUnavailable(
+                    "Ashby source is temporarily unavailable",
+                    retry_after_seconds=error.retry_after_seconds,
+                ) from error
             raise
         finally:
             self.state.release_lease(installation, lease, now=now)
 
     def _attempt(self, capture_id: str) -> AcquisitionCaptureAttemptV1 | None:
         try:
-            return self.state.capture_attempt(
-                self.authority.acquisition_installation(), capture_id
-            )
+            return self.state.capture_attempt(self.authority.acquisition_installation(), capture_id)
         except AcquisitionStateConflict as error:
             if str(error) == "capture attempt is not prepared":
                 return None
@@ -253,9 +259,12 @@ class AshbyActivationBindingProviderV1:
             resource_id="jobs",
             lane=AcquisitionLaneV1.LIVE,
         )
-        if self._state.registered_resource(
-            installation, resource_id="jobs", lane=AcquisitionLaneV1.LIVE
-        ) is None:
+        if (
+            self._state.registered_resource(
+                installation, resource_id="jobs", lane=AcquisitionLaneV1.LIVE
+            )
+            is None
+        ):
             self._state.register_resource(resource, now=observed_at)
         worker = AshbyGovernedAcquisitionWorkerV1(
             state=self._state,
@@ -303,14 +312,24 @@ class PersistedAshbyRawNormalizerV1:
             raise AshbyError("Ashby normalization authority is unavailable")
         if not isinstance(message, RawCaptureMessageV3):
             raise AshbyError("Ashby normalization requires raw capture v3")
+        if (
+            message.tenant_id,
+            message.source_instance_id,
+            message.connector_installation_id,
+            message.installation_generation,
+        ) != (
+            authority.tenant_id,
+            authority.source_instance_id,
+            authority.connector_installation_id,
+            authority.installation_generation,
+        ):
+            raise AshbyError("Ashby raw capture differs from current reviewed generation")
         if message.ingress_kind == "ashby_webhook_wakeup":
             return self._webhook(authority, message, raw_page, delivery)
         attempt = self._state.capture_attempt(
             authority.acquisition_installation(), message.capture_id
         )
-        position = _position(
-            attempt.cursor_before, authority, attempt.cursor_version_before
-        )
+        position = _position(attempt.cursor_before, authority, attempt.cursor_version_before)
         return AshbyRawNormalizerV1(
             authority,
             position,

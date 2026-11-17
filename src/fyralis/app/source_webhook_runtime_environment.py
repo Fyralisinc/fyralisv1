@@ -13,6 +13,14 @@ from pydantic import SecretStr
 
 from fyralis.app.commands import RuntimeRole
 from fyralis.app.database_access import bind_tenant_session
+from fyralis.app.figma_authority import (
+    load_current_figma_configuration_v1,
+    load_current_prepared_figma_configuration_v1,
+)
+from fyralis.app.fireflies_current_authority import load_current_fireflies_configuration_v1
+from fyralis.app.grafana_authority import load_current_grafana_configuration_v1
+from fyralis.app.hr_source_authority import load_current_hr_configuration_v1
+from fyralis.app.notion_webhook_runtime import compose_notion_webhook_runtime_v1
 from fyralis.app.settings import load_role_settings
 from fyralis.app.source_ashby_webhook import AshbyWebhookWakeHandlerV1
 from fyralis.app.source_connection_lifecycle import SourceSecretReferenceV1
@@ -38,12 +46,7 @@ from fyralis.app.source_onboarding_slack_notion_runtime import (
 )
 from fyralis.app.source_poll_runtime_environment import (
     _kafka_configuration,
-    _load_enabled_ashby,
-    _load_enabled_figma,
-    _load_enabled_fireflies,
     _load_enabled_github,
-    _load_enabled_grafana,
-    _load_enabled_hibob,
     _object_configuration,
     _positive_integer,
     load_current_slack_configuration_v1,
@@ -145,7 +148,6 @@ def compose_environment_source_webhook_role_process(
         if len(ashby) != 1:
             raise ValueError("webhook ingress supports one Ashby installation per tenant")
         ashby_config = ashby[0]
-        _recovery, _disabled, enabled_path, _canary = ashby_config.artifact_paths()
         target = ashby_config.webhook_target()
         resolver = MountedKubernetesSourceCredentialResolverV1(
             targets={"ashby_webhook": target},
@@ -165,10 +167,18 @@ def compose_environment_source_webhook_role_process(
         )
 
         def connect_ashby() -> psycopg.Connection[Any]:
-            return psycopg.connect(database_url, connect_timeout=connect_timeout)
+            connection = psycopg.connect(database_url, connect_timeout=connect_timeout)
+            try:
+                bind_tenant_session(connection, runtime.tenant_id)
+            except BaseException:
+                connection.close()
+                raise
+            return connection
 
         def load_ashby():  # type: ignore[no-untyped-def]
-            authority = _load_enabled_ashby(enabled_path)
+            authority = load_current_hr_configuration_v1(
+                ashby_config, store=ashby_lifecycles, tenant_id=runtime.tenant_id
+            )
             if authority is None:
                 raise ValueError("Ashby webhook authority is unavailable")
             return authority
@@ -200,7 +210,6 @@ def compose_environment_source_webhook_role_process(
         if len(figma) != 1:
             raise ValueError("webhook ingress supports one Figma installation per tenant")
         figma_config = figma[0]
-        _recovery, disabled_path, enabled_path, _canary = figma_config.artifact_paths()
         target = figma_config.webhook_target()
         resolver = MountedKubernetesSourceCredentialResolverV1(
             targets={"figma_webhook": target},
@@ -220,7 +229,13 @@ def compose_environment_source_webhook_role_process(
         )
 
         def connect_figma() -> psycopg.Connection[Any]:
-            return psycopg.connect(database_url, connect_timeout=connect_timeout)
+            connection = psycopg.connect(database_url, connect_timeout=connect_timeout)
+            try:
+                bind_tenant_session(connection, runtime.tenant_id)
+            except BaseException:
+                connection.close()
+                raise
+            return connection
 
         def resolve_figma_passcode(
             _reference: str,
@@ -229,11 +244,18 @@ def compose_environment_source_webhook_role_process(
         ) -> SecretStr:
             return value.resolve(reference)
 
-        def load_enabled_figma(path: Path = enabled_path):  # type: ignore[no-untyped-def]
-            return _load_enabled_figma(path)
+        def load_enabled_figma():  # type: ignore[no-untyped-def]
+            authority = load_current_figma_configuration_v1(
+                figma_config, store=figma_lifecycles, tenant_id=runtime.tenant_id
+            )
+            if authority is not None and not authority.webhook_ids:
+                raise ValueError("Figma polling-only source has no provider webhook configuration")
+            return authority
 
-        def load_prepared_figma(path: Path = disabled_path):  # type: ignore[no-untyped-def]
-            return _load_enabled_figma(path)
+        def load_prepared_figma():  # type: ignore[no-untyped-def]
+            return load_current_prepared_figma_configuration_v1(
+                figma_config, store=figma_lifecycles, tenant_id=runtime.tenant_id
+            )
 
         figma_lifecycles = PostgresSourceConnectionStoreV1(
             connect_figma, tenant_id=runtime.tenant_id
@@ -279,18 +301,20 @@ def compose_environment_source_webhook_role_process(
         def load_authority():  # type: ignore[no-untyped-def]
             selected = github
             if github.policy is not None:
-                selected = github.for_generation(github_lifecycles.latest_generation(
-                    connector_installation_id=github.policy.connector_installation_id,
-                    minimum_generation=github.policy.installation_generation))
+                selected = github.for_generation(
+                    github_lifecycles.latest_generation(
+                        connector_installation_id=github.policy.connector_installation_id,
+                        minimum_generation=github.policy.installation_generation,
+                    )
+                )
             authority = _load_enabled_github(
-                selected.activation_directory / "github-installation.json")
+                selected.activation_directory / "github-installation.json"
+            )
             if authority is None:
                 raise ValueError("GitHub webhook authority is unavailable")
             return authority
 
-        github_lifecycles = PostgresSourceConnectionStoreV1(
-            connect, tenant_id=runtime.tenant_id
-        )
+        github_lifecycles = PostgresSourceConnectionStoreV1(connect, tenant_id=runtime.tenant_id)
         raw_objects, raw_broker = raw_transports()
 
         handler = GitHubWebhookWakeHandlerV1(
@@ -301,9 +325,7 @@ def compose_environment_source_webhook_role_process(
                 installation_generation=value.installation_generation,
             ),
             resolve_webhook_secret=lambda authority: resolver.resolve(
-                SourceSecretReferenceV1(
-                    secret_id=authority.webhook_secret_reference.secret_id
-                )
+                SourceSecretReferenceV1(secret_id=authority.webhook_secret_reference.secret_id)
             ),
             credential_reference=github._reference(github.private_key_target()),
             objects=raw_objects,
@@ -316,13 +338,10 @@ def compose_environment_source_webhook_role_process(
         if len(fireflies) != 1:
             raise ValueError("webhook ingress supports one Fireflies installation per tenant")
         fireflies_config = fireflies[0]
-        _recovery, _disabled, enabled_path, _canary = fireflies_config.artifact_paths()
         target = fireflies_config.webhook_target()
         resolver = MountedKubernetesSourceCredentialResolverV1(
             targets={"fireflies_webhook": target},
-            mount_roots={
-                "fireflies_webhook": fireflies_config.webhook_secret_mount_root
-            },
+            mount_roots={"fireflies_webhook": fireflies_config.webhook_secret_mount_root},
         )
         database_url = _required(environment, "FYRALIS_DATABASE_URL")
         connect_timeout = _positive_integer(
@@ -333,7 +352,13 @@ def compose_environment_source_webhook_role_process(
         )
 
         def connect_fireflies() -> psycopg.Connection[Any]:
-            return psycopg.connect(database_url, connect_timeout=connect_timeout)
+            connection = psycopg.connect(database_url, connect_timeout=connect_timeout)
+            try:
+                bind_tenant_session(connection, runtime.tenant_id)
+            except BaseException:
+                connection.close()
+                raise
+            return connection
 
         fireflies_lifecycles = PostgresSourceConnectionStoreV1(
             connect_fireflies, tenant_id=runtime.tenant_id
@@ -341,7 +366,9 @@ def compose_environment_source_webhook_role_process(
         raw_objects, raw_broker = raw_transports()
 
         def load_fireflies():  # type: ignore[no-untyped-def]
-            configuration = _load_enabled_fireflies(enabled_path)
+            configuration = load_current_fireflies_configuration_v1(
+                fireflies_config, store=fireflies_lifecycles, tenant_id=runtime.tenant_id
+            )
             if configuration is None:
                 raise ValueError("Fireflies webhook authority is unavailable")
             return configuration
@@ -351,6 +378,13 @@ def compose_environment_source_webhook_role_process(
                 f"secret://kubernetes/{target.namespace}/{target.secret_name}/{target.secret_key}"
             )
         )
+
+        def resolve_fireflies_signing_secret(
+            value: MountedKubernetesSourceCredentialResolverV1 = resolver,
+            reference: SourceSecretReferenceV1 = secret_reference,
+        ) -> SecretStr:
+            return value.resolve(reference)
+
         bindings.append(
             WebhookRouteBindingV1(
                 "/webhooks/fireflies",
@@ -360,7 +394,7 @@ def compose_environment_source_webhook_role_process(
                         connector_installation_id=value.connector_installation_id,
                         installation_generation=value.installation_generation,
                     ),
-                    resolve_signing_secret=lambda: resolver.resolve(secret_reference),
+                    resolve_signing_secret=resolve_fireflies_signing_secret,
                     objects=raw_objects,
                     broker=raw_broker,
                     now=now,
@@ -372,13 +406,10 @@ def compose_environment_source_webhook_role_process(
         if len(grafana) != 1:
             raise ValueError("webhook ingress supports one Grafana installation per tenant")
         grafana_config = grafana[0]
-        _recovery, _disabled, enabled_path, _canary = grafana_config.artifact_paths()
         target = grafana_config.webhook_target()
         resolver = MountedKubernetesSourceCredentialResolverV1(
             targets={"grafana_webhook": target},
-            mount_roots={
-                "grafana_webhook": grafana_config.webhook_secret_mount_root
-            },
+            mount_roots={"grafana_webhook": grafana_config.webhook_secret_mount_root},
         )
         secret_reference = SourceSecretReferenceV1(
             secret_id=(
@@ -394,10 +425,18 @@ def compose_environment_source_webhook_role_process(
         )
 
         def connect_grafana() -> psycopg.Connection[Any]:
-            return psycopg.connect(database_url, connect_timeout=connect_timeout)
+            connection = psycopg.connect(database_url, connect_timeout=connect_timeout)
+            try:
+                bind_tenant_session(connection, runtime.tenant_id)
+            except BaseException:
+                connection.close()
+                raise
+            return connection
 
         def load_grafana():  # type: ignore[no-untyped-def]
-            configuration = _load_enabled_grafana(enabled_path)
+            configuration = load_current_grafana_configuration_v1(
+                grafana_config, store=grafana_lifecycles, tenant_id=runtime.tenant_id
+            )
             if configuration is None:
                 raise ValueError("Grafana webhook authority is unavailable")
             return configuration
@@ -407,6 +446,13 @@ def compose_environment_source_webhook_role_process(
         )
 
         raw_objects, raw_broker = raw_transports()
+
+        def resolve_grafana_signing_secret(
+            value: MountedKubernetesSourceCredentialResolverV1 = resolver,
+            reference: SourceSecretReferenceV1 = secret_reference,
+        ) -> SecretStr:
+            return value.resolve(reference)
+
         bindings.append(
             WebhookRouteBindingV1(
                 "/webhooks/grafana",
@@ -416,7 +462,7 @@ def compose_environment_source_webhook_role_process(
                         connector_installation_id=value.connector_installation_id,
                         installation_generation=value.installation_generation,
                     ),
-                    resolve_signing_secret=lambda: resolver.resolve(secret_reference),
+                    resolve_signing_secret=resolve_grafana_signing_secret,
                     replay_guard=lambda configuration: PostgresGrafanaWebhookReplayGuard(
                         connect_grafana, configuration, clock=now
                     ),
@@ -431,7 +477,6 @@ def compose_environment_source_webhook_role_process(
         if len(hibob) != 1:
             raise ValueError("webhook ingress supports one HiBob installation per tenant")
         hibob_config = hibob[0]
-        _recovery, _disabled, enabled_path, _canary = hibob_config.artifact_paths()
         target = hibob_config.webhook_target()
         resolver = MountedKubernetesSourceCredentialResolverV1(
             targets={"hibob_webhook": target},
@@ -451,10 +496,18 @@ def compose_environment_source_webhook_role_process(
         )
 
         def connect_hibob() -> psycopg.Connection[Any]:
-            return psycopg.connect(database_url, connect_timeout=connect_timeout)
+            connection = psycopg.connect(database_url, connect_timeout=connect_timeout)
+            try:
+                bind_tenant_session(connection, runtime.tenant_id)
+            except BaseException:
+                connection.close()
+                raise
+            return connection
 
         def load_hibob():  # type: ignore[no-untyped-def]
-            configuration = _load_enabled_hibob(enabled_path)
+            configuration = load_current_hr_configuration_v1(
+                hibob_config, store=hibob_lifecycles, tenant_id=runtime.tenant_id
+            )
             if configuration is None:
                 raise ValueError("HiBob webhook authority is unavailable")
             return configuration
@@ -542,6 +595,31 @@ def compose_environment_source_webhook_role_process(
             )
         )
 
+    if slack_notion is not None and getattr(slack_notion, "notion_webhook", None) is not None:
+        # Slack already owns its configured transports; Notion signals use objects only.
+        if objects is None:
+            raise ValueError("Notion webhook raw object custody is unavailable")
+
+        def no_public_operator() -> None:
+            raise PermissionError("Notion webhook callbacks cannot perform operator actions")
+
+        notion_runtime = compose_notion_webhook_runtime_v1(
+            configuration=slack_notion,
+            tenant_id=runtime.tenant_id,
+            origin=runtime.origin,
+            store=slack_lifecycles,
+            require_operator=no_public_operator,
+            objects=objects,
+            acquisition_state=PostgresAcquisitionState(connect_slack),
+        )
+        if notion_runtime is None:
+            raise ValueError("Notion webhook runtime configuration is unavailable")
+        bindings.append(
+            WebhookRouteBindingV1(
+                "/webhooks/notion/setup/", notion_runtime.handle, nonce_suffix=True
+            )
+        )
+
     application = WebhookIngressV1(tuple(bindings))
     try:
         server = build_webhook_ingress_server_v1(
@@ -580,11 +658,7 @@ def _required(environment: Mapping[str, str], name: str) -> str:
 
 
 def _port(value: str) -> int:
-    if (
-        not value.isascii()
-        or not value.isdecimal()
-        or str(int(value)) != value
-    ):
+    if not value.isascii() or not value.isdecimal() or str(int(value)) != value:
         raise ValueError("webhook listen port must be a canonical integer")
     port = int(value)
     if not 1 <= port <= 65_535:

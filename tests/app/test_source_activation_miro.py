@@ -9,7 +9,7 @@ import pytest
 from psycopg import Connection
 from pydantic import SecretStr
 
-from fyralis.app.miro_ingestion_capability import PersistedMiroRawNormalizerV1
+from fyralis.app.miro_ingestion_capability import PersistedMiroRawNormalizerV2
 from fyralis.app.miro_runtime_checkpoint import PostgresMiroCheckpointStore
 from fyralis.app.source_activation_miro import (
     MiroActivationBindingProviderV1,
@@ -40,7 +40,10 @@ CONTEXT = (
     b'{"type":"token","team":{"id":"team-a"},"user":{"id":"admin-a"},'
     b'"scopes":["boards:read"]}'
 )
-BOARD = {"id": "board-a", "name": "Planning", "team": {"id": "team-a"}}
+BOARD = {
+    "id": "board-a", "name": "Planning", "team": {"id": "team-a"},
+    "modifiedAt": NOW.isoformat(),
+}
 
 
 def _raw(value: object) -> bytes:
@@ -200,7 +203,7 @@ def test_runner_finishes_initial_cycle_and_starts_bounded_live_reconciliation(
     assert store.current("production").kind == "done"
     assert initial.captured_at == NOW
     message = RawCaptureMessageV3.model_validate_json(broker.messages[2], strict=True)
-    outputs = PersistedMiroRawNormalizerV1(
+    outputs = PersistedMiroRawNormalizerV2(
         connect=connection_factory, load_authority=lambda: authority
     )(
         message,

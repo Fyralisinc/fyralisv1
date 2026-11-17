@@ -1,5 +1,12 @@
+from fyralis.connectors.http import SourceHttpUnavailable
+
+
 class GmailAcquisitionError(Exception):
     """Safe Gmail acquisition failure without credentials or provider content."""
+
+
+class GmailAcquisitionUnavailable(SourceHttpUnavailable, GmailAcquisitionError):
+    """Bounded provider transport retries exhausted; retain worker cleanup semantics."""
 
 
 class GmailHistoryExpired(GmailAcquisitionError):

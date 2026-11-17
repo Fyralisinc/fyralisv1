@@ -3,10 +3,11 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Protocol
 
+from fyralis.connectors.http import SourceHttpUnavailable
 from fyralis.connectors.runtime import (
     AcquisitionCaptureResultV1,
     AcquisitionInstallationV1,
@@ -37,9 +38,7 @@ class GrafanaRawCustody(RawObjectStore, Protocol):
 
 
 class _GrafanaCustodyPage:
-    def __init__(
-        self, configuration: GrafanaInstallationConfigV1, page: GrafanaRawPageV1
-    ) -> None:
+    def __init__(self, configuration: GrafanaInstallationConfigV1, page: GrafanaRawPageV1) -> None:
         self.installation_generation = configuration.installation_generation
         self.raw_response = grafana_raw_page_custody_bytes_v1(configuration, page)
         self.raw_digest = hashlib.sha256(self.raw_response).hexdigest()
@@ -55,9 +54,7 @@ def grafana_poll_resource_v1(
 ) -> AcquisitionResourceV1:
     if installation.source_type != "grafana":
         raise ValueError("Grafana resource requires a Grafana installation")
-    if not resource_id.startswith(
-        ("folders:", "dashboards:", "alert_rules:", "annotation-scope:")
-    ):
+    if not resource_id.startswith(("folders:", "dashboards:", "alert_rules:", "annotation-scope:")):
         raise ValueError("Grafana resource kind is unsupported")
     return AcquisitionResourceV1(
         tenant_id=installation.tenant_id,
@@ -85,6 +82,10 @@ class GrafanaGovernedAcquisitionWorker:
     live_poll_interval: timedelta = timedelta(minutes=5)
     live_overlap: timedelta = timedelta(minutes=15)
     failure_retry_interval: timedelta = timedelta(seconds=30)
+    new_cycle_client: Callable[[], GrafanaReadOnlyClientV1] | None = None
+    _cycle_clients: dict[tuple[str, AcquisitionLaneV1], tuple[int, GrafanaReadOnlyClientV1]] = (
+        field(default_factory=dict, init=False, repr=False)
+    )
 
     def process_one(self, *, now: datetime) -> AcquisitionCaptureResultV1 | None:
         _aware(now, "Grafana acquisition clock")
@@ -105,6 +106,18 @@ class GrafanaGovernedAcquisitionWorker:
             self._assert_current()
             resource = self.state.resource_for_lease(self.installation, lease, now=now)
             cursor = self.state.cursor(self.installation, resource)
+            # Keep one budget for this durable resource cycle across pages, retries and
+            # interleaved resources; renew only after its last cycle completed.
+            if self.new_cycle_client is not None:
+                key = (resource.resource_id, resource.lane)
+                cycle = cursor.cursor_version - self.state.cycle_page_count(
+                    self.installation, resource
+                )
+                saved = self._cycle_clients.get(key)
+                if saved is None or saved[0] != cycle:
+                    value = self.client if not self._cycle_clients else self.new_cycle_client()
+                    self._cycle_clients[key] = (cycle, value)
+                self.client = self._cycle_clients[key][1]
             page, cursor_after, cycle_complete = self._fetch(resource, cursor.cursor_value, now)
             self._assert_current()
             custody = _GrafanaCustodyPage(self.configuration, page)
@@ -143,11 +156,14 @@ class GrafanaGovernedAcquisitionWorker:
             )
             self._assert_current()
             return result
-        except GrafanaAcquisitionError:
+        except GrafanaAcquisitionError as error:
+            retry_interval = self.failure_retry_interval
+            if isinstance(error, SourceHttpUnavailable):
+                retry_interval = max(retry_interval, timedelta(seconds=error.retry_after_seconds))
             self.state.defer_leased_resource(
                 self.installation,
                 lease,
-                next_eligible_at=now + self.failure_retry_interval,
+                next_eligible_at=now + retry_interval,
                 now=now,
             )
             raise

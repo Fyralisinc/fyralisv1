@@ -1,0 +1,169 @@
+{
+  "schema_version": "notion-managed-local-prethink-proof-v1",
+  "qualified_on": "2026-11-15",
+  "scope": "One approved company-wide Notion page; administrator ingestion service only",
+  "all_source_or_cloud_production_qualified": false,
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "aggregate_image": {
+    "tag": "fyralis-collaboration-qualification:v14",
+    "digest": "sha256:01880d7de20159f7bbdd3b80ebcd2bbc754d6629f62058468983b2009a86dbc4",
+    "matched_build_inputs": 1185
+  },
+  "other_seven_roles_image": "fyralis-collaboration-qualification:v12",
+  "native_correction": {
+    "affected_component_cases_passed": 42,
+    "native_postgres_cases_passed": 2,
+    "later_stable_capture_published": true,
+    "malformed_diagnostic_and_semantic_conflicts_rejected": true,
+    "post_activation_edit_uses_verified_capture_time": true,
+    "original_service_assignment_unchanged": true,
+    "later_denial_not_reopened_by_old_capture_replay": true
+  },
+  "live_current": {
+    "schema_version": "notion-live-current-marker-proof-v1",
+    "observed_at": "20261115T151021Z",
+    "provider_calls": 0,
+    "writes": 0,
+    "think_enabled": false,
+    "route_release_enabled": false,
+    "source_nonowner": true,
+    "notion_installation_count": 1,
+    "installation_generation": 4,
+    "lifecycle_state": "healthy",
+    "selected_scope_count": 1,
+    "registered_current_installations": 1,
+    "native_enabled": true,
+    "native_paused": false,
+    "resources_by_state": [
+      [
+        "live",
+        true,
+        true,
+        2
+      ]
+    ],
+    "resource_schedule": [
+      [
+        "blocks_or_child",
+        true,
+        224,
+        "2026-11-15 15:14:04.901347+00:00"
+      ],
+      [
+        "metadata",
+        true,
+        213,
+        "2026-11-15 15:13:54.617767+00:00"
+      ]
+    ],
+    "metadata_fence_count": 8,
+    "metadata_capture_times": [
+      "2026-11-15T14:33:24.797951Z",
+      "2026-11-15T15:08:54.617767Z"
+    ],
+    "capture_attempts_by_state": [
+      [
+        "complete",
+        16
+      ]
+    ],
+    "status": "baseline_read",
+    "aggregate_nonowner": true,
+    "typed_authority_matches": true,
+    "service_assignment_count": 1,
+    "canonical_document_revisions": 1,
+    "current_document_heads": 1,
+    "current_sections_and_native_authorized": [
+      1,
+      1
+    ],
+    "native_service_manifest_sections": 1,
+    "native_service_visible_sections": 1,
+    "marker_current_visible_sections": 1,
+    "publisher_nonowner": true,
+    "document_outbox_states": [
+      [
+        "published",
+        1
+      ]
+    ],
+    "evidence_route_states": [
+      [
+        "pending",
+        1
+      ]
+    ],
+    "raw_sha_verified": 16,
+    "raw_sha_check_bound": 100,
+    "marker_raw_capture_count": 7,
+    "current_head_identity_digest": "31afc37de2c63ce4ee518153ccb68a409f83291d39fe7891b31add29960ac81d",
+    "current_section_identity_digest": "5f29627d705b5860b3666b301f0d110e3a722e75cc6a09a69bbef3e051cd1c1d",
+    "current_head_identity_count": 1,
+    "current_section_identity_count": 1,
+    "resolved_single_document_binding_sections": 1,
+    "resolved_document_object_count": 1,
+    "evidence_route_identity_state_digest": "602837eee73912bc6366cea4ff2306093183ab337fa501972ec21f856189dcf2",
+    "evidence_route_row_count": 1,
+    "marker_current_exact_token_sections": 1,
+    "marker_current_exact_token_match": true,
+    "checkpoint_observation_only": true
+  },
+  "restart": {
+    "schema_version": "notion-live-restart-comparison-v1",
+    "observed_at": "2026-11-15T15:10:23.260121+00:00",
+    "first_receipt": "notion-live-current-marker-proof-20261115T150810Z.json",
+    "second_receipt": "notion-live-current-marker-proof-20261115T151022Z.json",
+    "provider_calls": 0,
+    "writes": 0,
+    "identical_fields": {
+      "current_head_identity_digest": true,
+      "current_section_identity_digest": true,
+      "evidence_route_identity_state_digest": true,
+      "canonical_document_revisions": true,
+      "current_document_heads": true,
+      "current_section_identity_count": true,
+      "evidence_route_row_count": true,
+      "document_outbox_states": true,
+      "evidence_route_states": true
+    },
+    "raw_sha_verified_before": 14,
+    "raw_sha_verified_after": 16,
+    "raw_capture_count_nondecreasing": true,
+    "new_complete_raw_captures": 2,
+    "exact_N1_current_visible": true,
+    "current_sections_and_native_authorized": [
+      1,
+      1
+    ],
+    "resolved_single_document_binding_sections": 1,
+    "resolved_document_object_count": 1,
+    "lifecycle_state": "healthy",
+    "installation_generation": 4,
+    "think_enabled": false,
+    "route_release_enabled": false
+  },
+  "remaining_internal": [
+    "Data-source/database discovery, selection, future-row coverage and managed composition",
+    "Actionable classification feedback and deployed app preflight before consent",
+    "Signed webhook coverage audit",
+    "Remaining refresh, revoke and successor connected qualification",
+    "Target-cloud and all-source readiness"
+  ],
+  "human_deferred": [
+    "Employee serving",
+    "Domain/Cloudflare public ingress"
+  ],
+  "qualification": "approved_local_page_flow_and_aggregate_restart_passed",
+  "live_provider_data_captured_by_managed_workers": true,
+  "kafka_restart_checkpoint": {
+    "topic": "fyralis.v1.raw.notion",
+    "consumer_group": "fyralis-local-notion-aggregate-v1",
+    "partition": 2,
+    "committed_offset_before_restart": 14,
+    "committed_offset_after_restart": 16,
+    "log_end_offset_after_restart": 16,
+    "active_consumer_after_restart": true,
+    "offset_reset_performed": false
+  }
+}

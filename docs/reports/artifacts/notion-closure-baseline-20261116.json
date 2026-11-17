@@ -1,0 +1,53 @@
+{
+  "schema_version": "notion-closure-baseline-v1",
+  "observed_on": "2026-11-16",
+  "scope": "Unmodified deployed generation6 baseline before coverage/recovery changes",
+  "live_baseline": {
+    "installation_generation": 6,
+    "lifecycle_state": "healthy",
+    "lifecycle_end_state": "healthy",
+    "current_authority_unchanged": true,
+    "approved_pair_exact": true,
+    "current_eligible_row_head_count": 10,
+    "current_eligible_binding_sections": 13,
+    "marker_current_native_match": {
+      "N1": true,
+      "N2": true,
+      "N3": true,
+      "N4": true
+    },
+    "native_read_surfaces_agree": true,
+    "historical_revision_count": 12,
+    "raw_complete_receipt_total": 258,
+    "raw_receipt_sample_count": 100,
+    "raw_unique_objects_sha_verified": 100,
+    "provider_calls": 0,
+    "database_writes": 0,
+    "think_execution_performed": false,
+    "route_release_performed": false
+  },
+  "revocation_successor_local_preflight": {
+    "scope": [
+      "tests/app/test_source_onboarding_notion_oauth.py",
+      "tests/app/test_source_onboarding_notion_successor.py",
+      "tests/app/test_source_oauth_disconnect_fence.py::test_disconnect_failed_patch_denies_late_leased_stage_then_native_successor_custody[notion]"
+    ],
+    "exit_code": 0,
+    "counts": [],
+    "provider_calls": 0,
+    "live_database_writes": 0,
+    "isolated_fixture_database_writes": true,
+    "child_output_private": true,
+    "think_enabled": false,
+    "route_release_enabled": false
+  },
+  "baseline_private_receipt": "notion-mixed-current-proof-20261116T042524580891Z.json",
+  "live_remote_revocation_qualified": false,
+  "new_content_recovery_code_deployed": false,
+  "notion_design_partner_ready": false,
+  "coverage_recovery_gates": "in_progress",
+  "employee_access": "human_deferred",
+  "domain_cloudflare": "human_deferred",
+  "think_enabled": false,
+  "route_release_enabled": false
+}

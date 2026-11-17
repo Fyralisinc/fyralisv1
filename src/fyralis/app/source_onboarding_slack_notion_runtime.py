@@ -4,13 +4,24 @@ from __future__ import annotations
 
 import json
 import secrets
+import uuid
 from collections.abc import Callable, Mapping
+from contextvars import ContextVar
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import cast
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 
+from fyralis.app.notion_app_credentials import (
+    NotionAppConfigurationError,
+    NotionAppCredentialConfigV1,
+    NotionAppCredentialStoreV1,
+)
+from fyralis.app.notion_coverage_state import NotionCoverageAwaitingCapture, NotionCoverageSummaryV1
+from fyralis.app.notion_installation_authority import notion_authority_digest_v1
+from fyralis.app.notion_webhook_configuration import NotionWebhookRuntimeConfigV1
+from fyralis.app.notion_webhook_runtime import compose_notion_webhook_runtime_v1
 from fyralis.app.source_connection_lifecycle import (
     SourceConnectionLifecycleV1,
     SourceConnectionSnapshotV1,
@@ -23,7 +34,10 @@ from fyralis.app.source_credential_projection import (
     VersionedSourceCredentialStoreV1,
 )
 from fyralis.app.source_credential_versions import PostgresSourceCredentialVersionStoreV1
-from fyralis.app.source_oauth_credential_manager import SourceOAuthCredentialManagerV1
+from fyralis.app.source_oauth_credential_manager import (
+    SourceOAuthCredentialManagerV1,
+    SourceOAuthCredentialRefreshError,
+)
 from fyralis.app.source_onboarding import TrialOnboardingError
 from fyralis.app.source_onboarding_admin import SourceOnboardingBinding
 from fyralis.app.source_onboarding_admin_http import (
@@ -42,6 +56,7 @@ from fyralis.app.source_onboarding_credential_custody import (
 from fyralis.app.source_onboarding_slack_notion import SlackNotionSourceOnboardingBridgeV1
 from fyralis.app.source_onboarding_slack_notion_http import SlackNotionSourceOnboardingHttpApp
 from fyralis.app.source_onboarding_slack_notion_native import (
+    NotionCanaryReviewValidationError,
     SlackNotionNativeOnboardingOperationsV1,
 )
 from fyralis.app.trial_onboarding import TrialOnboardingConfigV1, TrialOnboardingService
@@ -56,11 +71,20 @@ from fyralis.app.trial_onboarding_oauth import (
     TrialOAuthStateStore,
     TrialSecretStore,
     notion_access_token_from_bundle,
+    notion_identity_from_bundle_v1,
     notion_token_bundle_v1,
     slack_access_token_from_bundle,
     slack_token_bundle_expiration,
 )
 from fyralis.connectors import EnvironmentSecretReferenceV1, SourceRuntimeCredentialV1
+from fyralis.connectors.notion.discovery import NotionDiscoveryAuthenticationError
+from fyralis.connectors.notion.governed import notion_acquisition_installation_v1
+from fyralis.connectors.notion.managed_acquisition import managed_notion_acquisition_installation_v2
+from fyralis.connectors.notion.managed_types import (
+    ManagedNotionInstallationConfigV2,
+    managed_notion_authority_v2,
+)
+from fyralis.connectors.notion.types import NotionInstallationAuthorityV1
 from fyralis.connectors.slack.discovery import SlackDiscoveryAuthenticationError
 from fyralis.foundation import Contract, TenantId
 
@@ -106,6 +130,8 @@ class SlackNotionSourceOnboardingRuntimeConfigV1(Contract):
     slack_token: SlackNotionTokenTargetV1
     slack_signing_secret: SlackNotionTokenTargetV1
     notion_token: SlackNotionTokenTargetV1
+    notion_webhook: NotionWebhookRuntimeConfigV1 | None = None
+    notion_app: NotionAppCredentialConfigV1 | None = None
     disabled_configuration_directory: Path
     activation_directory: Path
     slack_oldest_timestamp: str
@@ -139,6 +165,48 @@ class SlackNotionSourceOnboardingRuntimeConfigV1(Contract):
         }
         if len(projected_files) != 3:
             raise ValueError("OAuth sources must not share a projected token file")
+        if self.notion_webhook is not None:
+            webhook = self.notion_webhook
+            if webhook.secret_target.namespace != self.notion_token.secret_namespace:
+                raise ValueError("Notion webhook Secret must use the approved source namespace")
+            if (webhook.secret_target.namespace, webhook.secret_target.secret_name) in {
+                (token.secret_namespace, token.secret_name)
+                for token in (self.slack_token, self.slack_signing_secret, self.notion_token)
+            }:
+                raise ValueError("Notion webhook requires a dedicated Secret")
+            if (
+                webhook.secret_mount_root.resolve()
+                in {
+                    token.secret_mount_root.resolve()
+                    for token in (self.slack_token, self.slack_signing_secret, self.notion_token)
+                }
+                or webhook.secret_mount_root.resolve() / webhook.secret_target.secret_key
+                in projected_files
+            ):
+                raise ValueError("Notion webhook requires a separate projected mount")
+        if self.notion_app is not None:
+            app = self.notion_app
+            forbidden = {
+                (token.secret_namespace, token.secret_name)
+                for token in (self.slack_token, self.slack_signing_secret, self.notion_token)
+            }
+            if self.notion_webhook is not None:
+                target = self.notion_webhook.secret_target
+                forbidden.add((target.namespace, target.secret_name))
+            if (
+                app.secret_target.namespace != self.notion_token.secret_namespace
+                or (app.secret_target.namespace, app.secret_target.secret_name) in forbidden
+            ):
+                raise ValueError("Notion app requires a dedicated Secret in the approved namespace")
+            if app.secret_mount_root.resolve() in {
+                token.secret_mount_root.resolve()
+                for token in (self.slack_token, self.slack_signing_secret, self.notion_token)
+            } or (
+                self.notion_webhook is not None
+                and app.secret_mount_root.resolve()
+                == self.notion_webhook.secret_mount_root.resolve()
+            ):
+                raise ValueError("Notion app requires a separate projected mount")
         if (
             self.slack_client_secret_reference.variable_name
             == self.slack_signing_secret_reference.variable_name
@@ -183,6 +251,13 @@ def slack_runtime_generation_v1(
             "activation_directory": configuration.activation_directory / f"generation-{generation}",
         }
     )
+
+
+def notion_runtime_generation_v1(
+    configuration: SlackNotionSourceOnboardingRuntimeConfigV1, generation: int
+) -> SlackNotionSourceOnboardingRuntimeConfigV1:
+    """Namespace a reviewed Notion successor without rewriting its predecessor artifacts."""
+    return slack_runtime_generation_v1(configuration, generation)
 
 
 class KubernetesSlackNotionTokenStoreV1(TrialSecretStore):
@@ -256,13 +331,27 @@ class KubernetesSlackNotionTokenStoreV1(TrialSecretStore):
         self._installation_ids[provider] = installation_id
         self._bind_versions(provider, installation_id)
 
-    def put_notion_tokens(self, access_token: SecretStr, refresh_token: SecretStr) -> None:
+    def put_notion_tokens(
+        self,
+        access_token: SecretStr,
+        refresh_token: SecretStr,
+        *,
+        workspace_id: str | None = None,
+        bot_id: str | None = None,
+    ) -> None:
         self._put_provider_value(
             "notion",
             notion_token_bundle_v1(
-                access_token.get_secret_value(), refresh_token.get_secret_value()
+                access_token.get_secret_value(),
+                refresh_token.get_secret_value(),
+                workspace_id=workspace_id,
+                bot_id=bot_id,
             ),
         )
+
+    def notion_identity(self) -> tuple[str, str] | None:
+        self._validate("notion")
+        return notion_identity_from_bundle_v1(self.resolve_bundle("notion"))
 
     def _put_provider_value(self, provider: TrialOAuthProvider, value: SecretStr) -> None:
         self._validate(provider)
@@ -333,6 +422,12 @@ class KubernetesSlackNotionTokenStoreV1(TrialSecretStore):
         """Replace a disconnected generation's mount without creating a live version."""
 
         installation_id = self.installation_id(provider)
+        versions = self._versions.get(provider)
+        if versions is not None:
+            now = datetime.now(UTC)
+            for version in (versions.pending(), versions.active()):
+                if version is not None:
+                    versions.require_reconnect(version.credential_version, now=now)
         unusable_access = "revoked-" + secrets.token_urlsafe(48)
         if provider == "slack":
             now = datetime.now(UTC)
@@ -438,59 +533,62 @@ class SlackNotionSourceOnboardingRuntimeV1:
         _dynamic_slack: bool = True,
         _providers: tuple[TrialOAuthProvider, ...] = ("slack", "notion"),
     ) -> None:
-        slack_identity = (
-            f"trial-slack-{configuration.expected_slack_workspace_id}"
-            if configuration.expected_slack_workspace_id is not None
-            else None
-        )
-        if slack_identity is None:
-            previous = store.load_single_with_prefix(
-                connector_installation_prefix="trial-slack-",
-                installation_generation=configuration.installation_generation,
+        identities: dict[TrialOAuthProvider, str | None] = {
+            cast(TrialOAuthProvider, provider): (
+                f"trial-{provider}-{workspace}" if workspace is not None else None
             )
-            if previous is not None:
-                slack_identity = previous.snapshot.connector_installation_id
+            for provider, workspace in (
+                ("slack", configuration.expected_slack_workspace_id),
+                ("notion", configuration.expected_notion_workspace_id),
+            )
+        }
 
-        def latest_slack() -> int:
-            nonlocal slack_identity
-            if slack_identity is None:
+        def latest(provider: TrialOAuthProvider) -> int:
+            if identities[provider] is None:
                 discovered = store.load_single_with_prefix(
-                    connector_installation_prefix="trial-slack-",
+                    connector_installation_prefix=f"trial-{provider}-",
                     installation_generation=configuration.installation_generation,
                 )
                 if discovered is not None:
-                    slack_identity = discovered.snapshot.connector_installation_id
+                    identities[provider] = discovered.snapshot.connector_installation_id
+            installation_id = identities[provider]
             return (
                 configuration.installation_generation
-                if slack_identity is None
+                if installation_id is None
                 else store.latest_generation(
-                    connector_installation_id=slack_identity,
+                    connector_installation_id=installation_id,
                     minimum_generation=configuration.installation_generation,
                 )
             )
 
         def validate_generation(provider: TrialOAuthProvider, generation: int) -> None:
-            if provider == "slack" and latest_slack() != generation:
-                raise TrialOnboardingError("Slack generation is stale; return to current setup")
+            if latest(provider) != generation:
+                raise TrialOnboardingError(
+                    f"{provider.title()} generation is stale; return to current setup"
+                )
 
         def validate_credential(provider: TrialOAuthProvider) -> None:
             validate_generation(provider, configuration.installation_generation)
-            if provider == "slack" and slack_identity is not None:
+            if provider == "notion" and notion_app is not None:
+                notion_app.load()
+            installation_id = identities[provider]
+            if installation_id is not None:
                 saved = store.load(
-                    connector_installation_id=slack_identity,
+                    connector_installation_id=installation_id,
                     installation_generation=configuration.installation_generation,
                 )
                 if (
                     saved is not None
                     and saved.snapshot.state is SourceConnectionStateV1.DISCONNECTED
                 ):
-                    raise TrialOnboardingError("Slack predecessor credentials are fenced")
+                    raise TrialOnboardingError(
+                        f"{provider.title()} predecessor credentials are fenced"
+                    )
 
-        # Do not rebuild an obsolete Slack grant while composing the unchanged Notion binding.
         providers = tuple(
             provider
             for provider in _providers
-            if not (provider == "slack" and latest_slack() > configuration.installation_generation)
+            if latest(provider) == configuration.installation_generation
         )
         settings = configuration.oauth_settings(origin)
 
@@ -504,6 +602,20 @@ class SlackNotionSourceOnboardingRuntimeV1:
             if not target.secret_mount_root.is_dir():
                 raise ValueError("OAuth token mount directory is unavailable")
         secret_patch = patch_secret or InClusterKubernetesSecretPatchV1()
+        notion_app = (
+            None
+            if configuration.notion_app is None
+            else NotionAppCredentialStoreV1(
+                configuration.notion_app,
+                tenant_id=tenant_id,
+                connector_installation_id=identities["notion"],
+                installation_generation=configuration.installation_generation,
+                origin=origin,
+                store=store,
+                patch_secret=secret_patch,
+            )
+        )
+
         signing_secret_store = KubernetesSourceCredentialStoreV1(
             targets={"slack_signing": configuration.slack_signing_secret.target()},
             patch_secret=secret_patch,
@@ -554,6 +666,7 @@ class SlackNotionSourceOnboardingRuntimeV1:
             ),
             tokens,
             resolve_client_secret=resolve_app_secret,
+            notion_app=None if notion_app is None else notion_app.load,
         )
 
         def manager(provider: TrialOAuthProvider) -> SourceOAuthCredentialManagerV1:
@@ -585,7 +698,14 @@ class SlackNotionSourceOnboardingRuntimeV1:
         ) -> Callable[[], SourceRuntimeCredentialV1]:
             def refresh_credential() -> SourceRuntimeCredentialV1:
                 validate_credential(provider)
-                return manager(provider).credential(force_refresh=True)
+                try:
+                    return manager(provider).credential(force_refresh=True)
+                except SourceOAuthCredentialRefreshError as error:
+                    if provider == "notion" and tokens.versions(provider).active() is None:
+                        raise NotionDiscoveryAuthenticationError(
+                            "Notion credential requires administrator reconnect"
+                        ) from error
+                    raise
 
             return refresh_credential
 
@@ -594,9 +714,11 @@ class SlackNotionSourceOnboardingRuntimeV1:
             resolve_secret=tokens.resolve,
             activation_directory=configuration.activation_directory,
             credential_refresh=refresh,
+            validate_provider=validate_credential,
         )
 
         def run_bounded_canary(provider: TrialOAuthProvider, path: Path, limit: int) -> int:
+            validate_credential(provider)
             if provider == "slack":
                 ensure_slack_signing_secret()
             return operations.run_bounded_canary(provider, path, limit)
@@ -616,7 +738,9 @@ class SlackNotionSourceOnboardingRuntimeV1:
             operations.validate_active_installation(provider, path, generation, authority)
 
         service = TrialOnboardingService(
-            configuration.trial_configuration(tenant_id, origin),
+            configuration.trial_configuration(tenant_id, origin).model_copy(
+                update={"notion_version": "2025-09-03"}
+            ),
             oauth,
             tokens,
             credential_refresh=refresh,
@@ -667,7 +791,6 @@ class SlackNotionSourceOnboardingRuntimeV1:
             self._slots[provider] = _OAuthLifecycleSlot(lifecycle)
 
         def create_lifecycle(installation_id: str) -> SourceConnectionLifecycleV1:
-            nonlocal slack_identity
             provider: TrialOAuthProvider
             if installation_id.startswith("trial-slack-"):
                 provider = "slack"
@@ -681,10 +804,9 @@ class SlackNotionSourceOnboardingRuntimeV1:
             }[provider]
             if expected is not None and installation_id != f"trial-{provider}-{expected}":
                 raise TrialOAuthError("OAuth workspace does not match configured installation")
-            if provider == "slack":
-                if slack_identity is not None and slack_identity != installation_id:
-                    raise TrialOAuthError("Slack workspace differs from the saved installation")
-                slack_identity = installation_id
+            if identities[provider] is not None and identities[provider] != installation_id:
+                raise TrialOAuthError("OAuth workspace differs from the saved installation")
+            identities[provider] = installation_id
             lifecycle = self._lifecycles.get(provider)
             if lifecycle is None:
                 lifecycle = store.load(
@@ -713,11 +835,12 @@ class SlackNotionSourceOnboardingRuntimeV1:
             run_bounded_canary=run_bounded_canary,
             activate_installation=activate_installation,
             validate_active_installation=validate_active_installation,
+            validate_canary_review=operations.validate_canary_review,
             create_lifecycle=create_lifecycle,
             disconnect_installation=lambda provider: (
                 oauth.uninstall_slack(manager("slack").credential().secret)
                 if provider == "slack"
-                else None
+                else oauth.revoke_notion(manager("notion").credential().secret)
             ),
             retire_credential=tokens.retire,
             validate_generation=validate_generation,
@@ -728,15 +851,26 @@ class SlackNotionSourceOnboardingRuntimeV1:
             elif lifecycle.snapshot.state is not SourceConnectionStateV1.SETUP:
                 try:
                     self.bridge.recompose(provider, lifecycle=lifecycle)
-                except TrialOnboardingError as error:
+                except NotionCanaryReviewValidationError:
+                    lifecycle.require_action(
+                        installation_generation=configuration.installation_generation
+                    )
+                    self.bridge.recompose(provider, lifecycle=lifecycle)
+                except (TrialOnboardingError, SourceOAuthCredentialRefreshError) as error:
+                    terminal_credential = isinstance(
+                        error.__cause__,
+                        (SlackDiscoveryAuthenticationError, NotionDiscoveryAuthenticationError),
+                    ) or (
+                        isinstance(error, SourceOAuthCredentialRefreshError)
+                        and tokens.versions(provider).active() is None
+                    )
                     if (
-                        provider != "slack"
-                        or lifecycle.snapshot.state
+                        lifecycle.snapshot.state
                         not in {
                             SourceConnectionStateV1.ACTIVE,
                             SourceConnectionStateV1.HEALTHY,
                         }
-                        or not isinstance(error.__cause__, SlackDiscoveryAuthenticationError)
+                        or not terminal_credential
                     ):
                         raise
                     # The provider definitively denied this credential. Persist the fence once;
@@ -744,7 +878,7 @@ class SlackNotionSourceOnboardingRuntimeV1:
                     lifecycle.require_action(
                         installation_generation=configuration.installation_generation
                     )
-                    versions = tokens.versions("slack")
+                    versions = tokens.versions(provider)
                     for version in (versions.pending(), versions.active()):
                         if version is not None:
                             versions.require_reconnect(
@@ -757,12 +891,136 @@ class SlackNotionSourceOnboardingRuntimeV1:
             )
             for provider, slot in self._slots.items()
         }
+
+        def notion_app_preflight() -> str | None:
+            if notion_app is not None:
+                try:
+                    notion_app.load()
+                except (
+                    NotionAppConfigurationError,
+                    SourceCredentialProjectionPendingError,
+                ) as error:
+                    return str(error)
+                return None
+            client_id = settings.notion_client_id
+            valid_id = bool(client_id.strip())
+            if settings.notion_api_origin == "https://api.notion.com":
+                try:
+                    valid_id = uuid.UUID(client_id).int != 0
+                except (ValueError, AttributeError):
+                    valid_id = False
+            variable = configuration.notion_client_secret_reference.variable_name
+            secret = environment.get(variable, "")
+            if not valid_id or not secret or len(secret) > 4096:
+                return (
+                    "Notion app setup is incomplete. Configure the provider-issued Client ID "
+                    f"and the Client secret in protected deployment reference {variable}, "
+                    "then restart this onboarding workload. No authorization was started."
+                )
+            return None
+
+        def reuse_notion_app() -> None:
+            if notion_app is None:
+                raise NotionAppConfigurationError("Guided Notion app setup is not configured.")
+            notion_app.reuse_previous(
+                predecessor_generation=configuration.installation_generation - 1,
+                legacy_client_id=configuration.notion_client_id,
+                legacy_client_secret=SecretStr(
+                    environment.get(configuration.notion_client_secret_reference.variable_name, "")
+                ),
+            )
+
+        def notion_current_coverage() -> tuple[NotionCoverageSummaryV1 | None, Mapping[str, str]]:
+            # Import lazily: the poll loader consumes the existing runtime configuration models.
+            from fyralis.app.source_poll_runtime_environment import (
+                load_current_notion_configuration_v1,
+            )
+
+            artifact = load_current_notion_configuration_v1(
+                configuration, store=store, tenant_id=tenant_id
+            )
+            if artifact is None:
+                raise PermissionError("Notion coverage approved installation is unavailable")
+            names = {f"page/{item.page_id}": item.display_name for item in artifact.selected_pages}
+            if isinstance(artifact, ManagedNotionInstallationConfigV2):
+                names.update(
+                    {
+                        f"data_source/{item.data_source_id}": item.display_name
+                        for item in artifact.selected_data_sources
+                    }
+                )
+                authority = managed_notion_authority_v2(artifact)
+                installation = managed_notion_acquisition_installation_v2(
+                    authority,
+                    authority_digest=notion_authority_digest_v1(authority),
+                    credential_reference=tokens.references["notion"].secret_id,
+                )
+            else:
+                page_authority = NotionInstallationAuthorityV1(
+                    enabled=artifact.enabled,
+                    tenant_id=artifact.tenant_id,
+                    source_instance_id=artifact.source_instance_id,
+                    connector_installation_id=artifact.connector_installation_id,
+                    installation_generation=artifact.installation_generation,
+                    workspace_id=artifact.expected_workspace_identity,
+                    selected_pages=artifact.selected_pages,
+                )
+                installation = notion_acquisition_installation_v1(
+                    page_authority,
+                    authority_digest=notion_authority_digest_v1(page_authority),
+                    credential_reference=tokens.references["notion"].secret_id,
+                )
+            try:
+                summary = store.notion_coverage_store().read_current(installation)
+            except NotionCoverageAwaitingCapture:
+                return None, names
+            return summary, names
+
+        webhook_operator = ContextVar("notion_webhook_operator", default=False)
+
+        def require_webhook_operator() -> None:
+            if not webhook_operator.get():
+                raise ValueError("Notion webhook setup requires an authenticated operator request")
+
+        notion_webhook = (
+            compose_notion_webhook_runtime_v1(
+                configuration=configuration,
+                tenant_id=tenant_id,
+                origin=origin,
+                store=store,
+                require_operator=require_webhook_operator,
+                patch_secret=secret_patch,
+            )
+            if "notion" in self._slots
+            else None
+        )
+
         self.mounted_apps: dict[str, SourceOnboardingMountedApp] = {
             provider: SlackNotionSourceOnboardingHttpApp(
                 self.bridge,
                 provider=provider,
                 installation_generation=configuration.installation_generation,
                 origin=origin,
+                app_preflight=notion_app_preflight if provider == "notion" else None,
+                notion_app_configure=notion_app.configure
+                if provider == "notion" and notion_app is not None
+                else None,
+                notion_app_reuse=reuse_notion_app
+                if provider == "notion" and notion_app is not None
+                else None,
+                notion_webhook_setup=notion_webhook.setup
+                if provider == "notion" and notion_webhook
+                else None,
+                notion_webhook_operator=webhook_operator if provider == "notion" else None,
+                notion_webhook_public=bool(notion_webhook and notion_webhook.public_base_url),
+                notion_current_coverage=notion_current_coverage if provider == "notion" else None,
+                notion_canary_review=(
+                    lambda: operations.notion_canary_review(
+                        configuration.disabled_configuration_directory / "notion-installation.json"
+                    )
+                )
+                if provider == "notion"
+                else None,
                 slack_signing_secret_location=(
                     f"{configuration.slack_signing_secret_reference.variable_name}; "
                     f"Kubernetes Secret {configuration.slack_signing_secret.secret_namespace}/"
@@ -775,33 +1033,37 @@ class SlackNotionSourceOnboardingRuntimeV1:
             for provider in self._slots
         }
         if _dynamic_slack:
-            self._mount_current_slack(
-                configuration,
-                tenant_id=tenant_id,
-                origin=origin,
-                environment=environment,
-                store=store,
-                patch_secret=secret_patch,
-            )
+            for provider in _providers:
+                self._mount_current_provider(
+                    configuration,
+                    provider=provider,
+                    tenant_id=tenant_id,
+                    origin=origin,
+                    environment=environment,
+                    store=store,
+                    patch_secret=secret_patch,
+                )
 
-    def _mount_current_slack(
+    def _mount_current_provider(
         self,
         configuration: SlackNotionSourceOnboardingRuntimeConfigV1,
         *,
+        provider: TrialOAuthProvider,
         tenant_id: str,
         origin: str,
         environment: Mapping[str, str],
         store: PostgresSourceConnectionStoreV1,
         patch_secret: KubernetesSecretPatch,
     ) -> None:
-        cached = self if "slack" in self._slots else None
+        cached = self if provider in self._slots else None
         generation = configuration.installation_generation
 
         def identity() -> str | None:
-            if configuration.expected_slack_workspace_id is not None:
-                return f"trial-slack-{configuration.expected_slack_workspace_id}"
+            workspace = getattr(configuration, f"expected_{provider}_workspace_id")
+            if workspace is not None:
+                return f"trial-{provider}-{workspace}"
             original = store.load_single_with_prefix(
-                connector_installation_prefix="trial-slack-",
+                connector_installation_prefix=f"trial-{provider}-",
                 installation_generation=configuration.installation_generation,
             )
             return None if original is None else original.snapshot.connector_installation_id
@@ -830,14 +1092,14 @@ class SlackNotionSourceOnboardingRuntimeV1:
             if (
                 cached is None
                 or generation != latest
-                or (saved is not None and saved.snapshot != cached._slots["slack"].snapshot)
+                or (saved is not None and saved.snapshot != cached._slots[provider].snapshot)
             ):
                 effective = slack_runtime_generation_v1(configuration, latest)
                 if installation_id is not None:
                     effective = effective.model_copy(
                         update={
-                            "expected_slack_workspace_id": installation_id.removeprefix(
-                                "trial-slack-"
+                            f"expected_{provider}_workspace_id": installation_id.removeprefix(
+                                f"trial-{provider}-"
                             )
                         }
                     )
@@ -849,25 +1111,30 @@ class SlackNotionSourceOnboardingRuntimeV1:
                     store=store,
                     patch_secret=patch_secret,
                     _dynamic_slack=False,
-                    _providers=("slack",),
+                    _providers=(provider,),
                 )
                 generation = latest
             return cached
 
-        def reconnect() -> None:
+        def reconnect(expected_generation: int | None = None) -> None:
             runtime = current()
-            lifecycle = runtime._slots["slack"]._lifecycle
+            lifecycle = runtime._slots[provider]._lifecycle
             snapshot = lifecycle.snapshot
+            if (
+                expected_generation is not None
+                and snapshot.installation_generation != expected_generation
+            ):
+                raise TrialOnboardingError("Notion reconnect generation is stale")
             installation_id = snapshot.connector_installation_id
             if (
                 installation_id.startswith("pending-")
                 or snapshot.state is SourceConnectionStateV1.SETUP
             ):
-                raise TrialOnboardingError("Finish the current Slack authorization first")
-            if snapshot.state is not SourceConnectionStateV1.DISCONNECTED:
+                raise TrialOnboardingError("Finish the current source authorization first")
+            if provider != "notion" and snapshot.state is not SourceConnectionStateV1.DISCONNECTED:
                 lifecycle.disconnect(installation_generation=snapshot.installation_generation)
             versions = store.credential_version_store(
-                source_key="slack",
+                source_key=provider,
                 connector_installation_id=installation_id,
                 installation_generation=snapshot.installation_generation,
             )
@@ -878,10 +1145,31 @@ class SlackNotionSourceOnboardingRuntimeV1:
                 and active.refresh_lease_expires_at is not None
                 and active.refresh_lease_expires_at > now
             ):
-                raise TrialOnboardingError("Wait for the in-flight Slack refresh before reconnect")
-            for version in (versions.pending(), active):
-                if version is not None:
-                    versions.require_reconnect(version.credential_version, now=now)
+                raise TrialOnboardingError("Wait for the in-flight source refresh before reconnect")
+            if provider == "notion":
+                owner = secrets.token_urlsafe(18)
+                if active is not None and not versions.claim_refresh(
+                    active.credential_version,
+                    owner=owner,
+                    now=now,
+                    lease_expires_at=now + timedelta(minutes=2),
+                ):
+                    raise TrialOnboardingError(
+                        "Wait for the in-flight Notion refresh before reconnect"
+                    )
+                pending = versions.pending()
+                if pending is not None:
+                    versions.require_reconnect(pending.credential_version, now=now)
+                if active is not None:
+                    versions.require_reconnect(
+                        active.credential_version, now=now, expected_refresh_owner=owner
+                    )
+                if snapshot.state is not SourceConnectionStateV1.DISCONNECTED:
+                    lifecycle.disconnect(installation_generation=snapshot.installation_generation)
+            else:
+                for version in (versions.pending(), active):
+                    if version is not None:
+                        versions.require_reconnect(version.credential_version, now=now)
             store.start_successor(
                 connector_installation_id=installation_id,
                 predecessor_generation=snapshot.installation_generation,
@@ -895,24 +1183,34 @@ class SlackNotionSourceOnboardingRuntimeV1:
             runtime = current()
             key = id(runtime)
             if key not in apps:
-                mounted = runtime.mounted_apps["slack"]
+                mounted = runtime.mounted_apps[provider]
                 assert isinstance(mounted, SlackNotionSourceOnboardingHttpApp)
-                mounted._reconnect = reconnect
+                if provider == "notion":
+                    expected_generation = runtime._slots[provider].snapshot.installation_generation
+
+                    def reconnect_current() -> None:
+                        reconnect(expected_generation)
+
+                    mounted._reconnect = reconnect_current
+                else:
+                    mounted._reconnect = reconnect
                 apps.clear()
                 apps[key] = mounted
             return apps[key]
 
         # Retain the original app before replacing the floor mount with the delegate.
         app()
-        self.bindings["slack"] = SourceOnboardingBinding(
-            cast(SourceConnectionLifecycleV1, initial._slots["slack"]),
+        self.bindings[provider] = SourceOnboardingBinding(
+            cast(SourceConnectionLifecycleV1, initial._slots[provider]),
             _MountedOAuthActions(),
-            lifecycle_provider=lambda: cast(SourceConnectionLifecycleV1, current()._slots["slack"]),
+            lifecycle_provider=lambda: cast(
+                SourceConnectionLifecycleV1, current()._slots[provider]
+            ),
         )
-        self.mounted_apps["slack"] = _CurrentSlackHttpApp(app)
+        self.mounted_apps[provider] = _CurrentOAuthHttpApp(app)
 
 
-class _CurrentSlackHttpApp:
+class _CurrentOAuthHttpApp:
     def __init__(self, current: Callable[[], SlackNotionSourceOnboardingHttpApp]) -> None:
         self._current = current
 

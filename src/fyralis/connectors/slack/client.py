@@ -1,5 +1,6 @@
 import hashlib
 import json
+import math
 import threading
 import time
 from collections.abc import Callable, Iterator, Mapping
@@ -8,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from fyralis.connectors.http import (
     SourceHttpClient,
     SourceHttpError,
+    SourceHttpUnavailable,
     SourceJsonResponseV1,
     SourceMalformedResponse,
     SourceRuntimeCredentialV1,
@@ -28,6 +30,20 @@ from fyralis.connectors.slack.types import (
 
 class SlackAcquisitionError(Exception):
     """Safe Slack acquisition failure without credential or response content."""
+
+
+class SlackAcquisitionUnavailable(SlackAcquisitionError):
+    """An exhausted bounded provider outage; authentication and policy errors stay terminal."""
+
+    def __init__(self, message: str, *, retry_after_seconds: float = 0) -> None:
+        if (
+            type(retry_after_seconds) not in {int, float}
+            or not math.isfinite(retry_after_seconds)
+            or retry_after_seconds < 0
+        ):
+            raise ValueError("Slack retry delay must be finite and nonnegative")
+        super().__init__(message)
+        self.retry_after_seconds = float(retry_after_seconds)
 
 
 class _MessageBudget:
@@ -129,6 +145,11 @@ class SlackClientV1:
     def _get(self, path: str, query: Mapping[str, str | int] | None = None) -> SourceJsonResponseV1:
         try:
             return get_with_slack_auth_refresh_v1(self._http, path, query=query)
+        except SourceHttpUnavailable as error:
+            raise SlackAcquisitionUnavailable(
+                "Slack provider is temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise SlackAcquisitionError(str(error)) from error
 
@@ -285,6 +306,11 @@ class SlackClientV1:
         try:
             auth = self._get("/api/auth.test")
             identity = _validate_slack(auth.payload)
+        except SourceHttpUnavailable as error:
+            raise SlackAcquisitionUnavailable(
+                "Slack provider is temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise SlackAcquisitionError(str(error)) from error
         workspace_id = _string(identity.get("team_id"), "workspace identity")

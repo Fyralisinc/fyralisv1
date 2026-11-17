@@ -19,10 +19,14 @@ from fyralis.app.source_connection_lifecycle import (
 from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
 from fyralis.app.source_onboarding import write_private_contract
 from fyralis.app.source_onboarding_runtime import jira_runtime_generation_v1
-from fyralis.app.source_onboarding_slack_notion_runtime import slack_runtime_generation_v1
+from fyralis.app.source_onboarding_slack_notion_runtime import (
+    notion_runtime_generation_v1,
+    slack_runtime_generation_v1,
+)
 from fyralis.connectors import EnvironmentSecretReferenceV1
 from fyralis.foundation import FrozenClock, SourceInstanceId, TenantId
 from tests.app.test_source_activation_jira import _artifact as jira_artifact
+from tests.app.test_source_activation_notion import _artifact as notion_artifact
 from tests.app.test_source_onboarding_runtime import _config, _parse
 from tests.app.test_source_onboarding_slack_notion_native import _slack
 from tests.app.test_source_onboarding_slack_notion_runtime import configuration
@@ -31,7 +35,7 @@ from tests.deployment.test_database_access_postgres import _disposable_database
 
 
 @pytest.mark.postgres
-@pytest.mark.parametrize("expired_provider", ["jira", "slack"])
+@pytest.mark.parametrize("expired_provider", ["jira", "slack", "notion"])
 def test_cold_expired_pending_fences_one_source_and_native_successor_corrects_it(
     tmp_path, monkeypatch, expired_provider
 ):
@@ -71,6 +75,25 @@ def test_cold_expired_pending_fences_one_source_and_native_successor_corrects_it
             }
         ),
     }
+    if expired_provider == "notion":
+        artifacts.pop("slack")
+        original = notion_artifact()
+        artifacts["notion"] = original.model_copy(
+            update={
+                "tenant_id": TenantId(config.tenant_id),
+                "installation_generation": 3,
+                "selected_pages": tuple(
+                    item.model_copy(
+                        update={
+                            "access": item.access.model_copy(
+                                update={"tenant_id": TenantId(config.tenant_id)}
+                            )
+                        }
+                    )
+                    for item in original.selected_pages
+                ),
+            }
+        )
     targets = {
         "jira": SimpleNamespace(
             namespace=jira.secret_namespace,
@@ -78,8 +101,13 @@ def test_cold_expired_pending_fences_one_source_and_native_successor_corrects_it
             secret_key=jira.secret_key,
         ),
         "slack": slack.slack_token.target(),
+        "notion": slack.notion_token.target(),
     }
-    mounts = {"jira": jira.secret_mount_root, "slack": slack.slack_token.secret_mount_root}
+    mounts = {
+        "jira": jira.secret_mount_root,
+        "slack": slack.slack_token.secret_mount_root,
+        "notion": slack.notion_token.secret_mount_root,
+    }
     references = {
         kind: SourceSecretReferenceV1(
             secret_id=(
@@ -94,9 +122,11 @@ def test_cold_expired_pending_fences_one_source_and_native_successor_corrects_it
         return SecretStr(
             json.dumps(
                 {
-                    "schema_version": "jira-oauth-token-pair-v1"
-                    if kind == "jira"
-                    else "slack-oauth-user-token-bundle-v1",
+                    "schema_version": {
+                        "jira": "jira-oauth-token-pair-v1",
+                        "slack": "slack-oauth-user-token-bundle-v1",
+                        "notion": "notion-oauth-token-pair-v1",
+                    }[kind],
                     "access_token": f"synthetic-{kind}-{label}",
                     "refresh_token": f"synthetic-refresh-{label}",
                     "issued_at": (now - timedelta(hours=1)).isoformat(),
@@ -112,13 +142,15 @@ def test_cold_expired_pending_fences_one_source_and_native_successor_corrects_it
         selected = (
             jira_runtime_generation_v1(jira, generation)
             if kind == "jira"
-            else slack_runtime_generation_v1(slack, generation)
+            else {"slack": slack_runtime_generation_v1, "notion": notion_runtime_generation_v1}[
+                kind
+            ](slack, generation)
         )
         active = selected.activation_directory / f"{kind}-installation.json"
         approved = (
             selected.disabled_configuration_path
             if kind == "jira"
-            else selected.disabled_configuration_directory / "slack-installation.json"
+            else selected.disabled_configuration_directory / f"{kind}-installation.json"
         )
         write_private_contract(active, artifact)
         write_private_contract(approved, artifact.model_copy(update={"enabled": False}))
@@ -156,6 +188,7 @@ def test_cold_expired_pending_fences_one_source_and_native_successor_corrects_it
 
     monkeypatch.setattr(poll.JiraActivationBindingProviderV1, "_build_runner", build("jira"))
     monkeypatch.setattr(poll.SlackActivationBindingProviderV1, "_build_runner", build("slack"))
+    monkeypatch.setattr(poll.NotionActivationBindingProviderV1, "_build_runner", build("notion"))
     with _disposable_database() as (dsn, roles, passwords):
         source_url = make_conninfo(
             dsn, user=roles["source-runtime"], password=passwords["source-runtime"]
@@ -181,7 +214,9 @@ def test_cold_expired_pending_fences_one_source_and_native_successor_corrects_it
                 installation_generation=generation,
                 authority_reference=artifact.expected_account_id
                 if kind == "jira"
-                else artifact.expected_workspace_id,
+                else artifact.expected_workspace_id
+                if kind == "slack"
+                else artifact.expected_workspace_identity,
             )
             lifecycle.record_scope_selected(
                 installation_generation=generation,
@@ -190,6 +225,8 @@ def test_cold_expired_pending_fences_one_source_and_native_successor_corrects_it
                         artifact.allowed_project_ids
                         if kind == "jira"
                         else artifact.allowed_channel_ids
+                        if kind == "slack"
+                        else artifact.allowed_page_ids
                     )
                 ),
             )

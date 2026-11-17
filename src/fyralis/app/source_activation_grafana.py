@@ -28,12 +28,8 @@ from fyralis.connectors.http import SourceRuntimeCredentialV1
 from fyralis.connectors.runtime import AcquisitionLaneV1, PostgresAcquisitionState, RawBroker
 
 LoadGrafanaConfigurationV1 = Callable[[], GrafanaInstallationConfigV1 | None]
-LoadGrafanaLifecycleV1 = Callable[
-    [GrafanaInstallationConfigV1], SourceConnectionLifecycleV1 | None
-]
-ResolveGrafanaCredentialV1 = Callable[
-    [GrafanaInstallationConfigV1], SourceRuntimeCredentialV1
-]
+LoadGrafanaLifecycleV1 = Callable[[GrafanaInstallationConfigV1], SourceConnectionLifecycleV1 | None]
+ResolveGrafanaCredentialV1 = Callable[[GrafanaInstallationConfigV1], SourceRuntimeCredentialV1]
 
 
 class GrafanaActivationBindingProviderV1:
@@ -90,14 +86,11 @@ class GrafanaActivationBindingProviderV1:
         snapshot = lifecycle.snapshot
         expected_scopes = _selected_scopes(configuration)
         if (
-            snapshot.connector_installation_id
-            != configuration.connector_installation_id
-            or snapshot.installation_generation
-            != configuration.installation_generation
+            snapshot.connector_installation_id != configuration.connector_installation_id
+            or snapshot.installation_generation != configuration.installation_generation
             or snapshot.secret_reference is None
             or snapshot.secret_reference.secret_id != self._credential_reference
-            or snapshot.authority_reference
-            != f"org:{configuration.expected_organization_id}"
+            or snapshot.authority_reference != f"org:{configuration.expected_organization_id}"
             or snapshot.selected_scope_ids != expected_scopes
             or snapshot.state
             not in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}
@@ -127,8 +120,8 @@ class GrafanaActivationBindingProviderV1:
             + [f"dashboards:{value}" for value in configuration.selected_dashboard_uids]
             + [f"alert_rules:{value}" for value in configuration.selected_alert_rule_uids]
             + [
-            grafana_annotation_scope_resource_id_v1(scope)
-            for scope in configuration.annotation_scopes
+                grafana_annotation_scope_resource_id_v1(scope)
+                for scope in configuration.annotation_scopes
             ]
         )
         backfills = tuple(
@@ -169,15 +162,19 @@ class GrafanaActivationBindingProviderV1:
                 )
             return configuration
 
+        def new_client() -> GrafanaReadOnlyClientV1:
+            current_configuration()
+            credential = self._resolve_credential(configuration)
+            current_configuration()
+            return GrafanaReadOnlyClientV1(configuration, credential)
+
         worker = GrafanaGovernedAcquisitionWorker(
             state=self._state,
             installation=installation,
             configuration=configuration,
             current_configuration=current_configuration,
-            client=GrafanaReadOnlyClientV1(
-                configuration,
-                self._resolve_credential(configuration),
-            ),
+            client=new_client(),
+            new_cycle_client=new_client,
             objects=self._objects,
             broker=self._broker,
             owner_id=self._owner_id,

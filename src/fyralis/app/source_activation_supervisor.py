@@ -15,6 +15,11 @@ from fyralis.app.source_connection_lifecycle import (
 from fyralis.app.source_onboarding_credential_custody import SourceCredentialProjectionPendingError
 from fyralis.app.source_transport_recovery import retryable_source_transport_failure
 from fyralis.connectors.github.errors import GitHubAcquisitionUnavailable
+from fyralis.connectors.http import SourceHttpUnavailable
+from fyralis.connectors.jira.errors import JiraAcquisitionUnavailable
+from fyralis.connectors.miro.errors import MiroAcquisitionUnavailable
+from fyralis.connectors.notion.client import NotionAcquisitionUnavailable
+from fyralis.connectors.slack.client import SlackAcquisitionUnavailable
 
 
 class NativeAcquisitionRunnerV1(Protocol):
@@ -131,7 +136,17 @@ class SourceActivationSupervisorV1:
 
     def _next_retry(self, failures: int, error: Exception | None = None) -> tuple[int, float]:
         delay = min(30, 2 ** min(failures, 5))
-        if isinstance(error, GitHubAcquisitionUnavailable):
+        if isinstance(
+            error,
+            (
+                SourceHttpUnavailable,
+                GitHubAcquisitionUnavailable,
+                NotionAcquisitionUnavailable,
+                JiraAcquisitionUnavailable,
+                MiroAcquisitionUnavailable,
+                SlackAcquisitionUnavailable,
+            ),
+        ):
             delay = max(delay, error.retry_after_seconds)
         return min(failures + 1, 6), self._monotonic() + delay
 

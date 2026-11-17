@@ -553,3 +553,34 @@ def test_signed_webhooks_custody_only_wake_up_reconciliation() -> None:
     with pytest.raises(AshbySchemaError):
         custody_ashby_webhook_wakeup_v1(auth, malformed, signature=malformed_signature, **kwargs)
     assert broker.publish_count == 1
+
+
+@pytest.mark.parametrize("retry_after", ["bad", "61"])
+def test_retry_after_outside_existing_bound_is_explicitly_terminal(retry_after):
+    client = AshbyClientV1(authority(enabled=True), lambda _: SecretStr("key"), sleep=Mock())
+    client._opener = Mock()
+    client._opener.open.side_effect = HTTPError(
+        "fixed", 429, "private", {"Retry-After": retry_after}, None
+    )
+    with pytest.raises(AshbyRetryLater) as error:
+        client.jobs_page(position())
+    assert error.value.retryable is False
+    assert error.value.retry_after_seconds == 0
+    assert "private" not in str(error.value)
+    assert client._opener.open.call_count == 1
+
+
+def test_retry_after_valid_exhaustion_and_transport_keep_typed_dispositions():
+    client = AshbyClientV1(authority(enabled=True), lambda _: SecretStr("key"), sleep=Mock())
+    client._opener = Mock()
+    client._opener.open.side_effect = HTTPError(
+        "fixed", 429, "private", {"Retry-After": "45"}, None
+    )
+    with pytest.raises(AshbyRetryLater) as error:
+        client.jobs_page(position())
+    assert error.value.retryable and error.value.retry_after_seconds == 45
+    assert client._opener.open.call_count == 3
+    client._opener.open.side_effect = URLError("private")
+    with pytest.raises(AshbyRetryLater) as error:
+        client.jobs_page(position())
+    assert error.value.retryable and error.value.retry_after_seconds == 0

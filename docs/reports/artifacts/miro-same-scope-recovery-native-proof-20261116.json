@@ -1,0 +1,73 @@
+{
+  "schema_version": "miro-same-scope-recovery-native-v1",
+  "observed_on": "2026-11-16",
+  "requirement": "A previously active ACTION_REQUIRED connection needs explicit fresh same-identity/scope verification and a new bounded canary/review, without blanket credential access or blind state reset.",
+  "affected_paths": [
+    "Miro setup CSRF POST recover",
+    "optional machine bridge recovery callback wired only for Miro",
+    "Miro real provider context/discovery and current reviewed disabled scope",
+    "managed resolver/refresh current-lifecycle guard",
+    "existing canary/ready/activate actions and protected receipt history"
+  ],
+  "source_sha256": {
+    "src/fyralis/app/source_onboarding_machine.py": "89f12e00ac047b7767104352482649be64b8b3b035b7324b51d57c3beef661b2",
+    "src/fyralis/app/source_onboarding_machine_runtime.py": "23b3756402007f2a9bc37ce9354a052e62c4738ada5d5024f09ad8e114a31a72",
+    "src/fyralis/app/source_onboarding_miro.py": "4e1ef688c6a00de63969410aecad8c39311a120c803e10e6eaed8280812d5e3d",
+    "src/fyralis/app/source_onboarding_miro_http.py": "b25eac4f744eedcd189328f34cdcf71005365c3b6e20e1892676b2170593e437"
+  },
+  "executed_proof": [
+    "foreign provider identity and missing selected board keepACTION_REQUIRED/oldcanary/disabledbytes unchanged",
+    "fresh correctsameauthorityscope\u2192SCOPE_SELECTED/canarycountNone\u2192newsealedpreview\u2192ready/activate samegeneration withoutOAuth orcredentialwrite",
+    "ContextVar reset onfailedreads andunrelatedthreadcannotborrowcredentialaccess",
+    "PAUSED source cannotrecover/read",
+    "401+failedmanagedrefresh preservesACTION_REQUIRED andrequiresreconnect",
+    "heldoldgeneration cannotrecoverafteractualnative successor",
+    "oldcanaryreceipt versioned andoriginalsealedreviewdirectory retained; run_id/budgets unchanged"
+  ],
+  "classification": "exact source-runtime nonowner PostgreSQL plus real loopback HTTP and local original-byte preview custody; no live provider in this test",
+  "native_cases": 1,
+  "failed_original_request": "POST recover404 retained in named RED, then original request can complete correction through native service.",
+  "static": {
+    "mypy4source": "PASS",
+    "ruff3source+newtest": "PASS",
+    "runtime_ruff_baseline": "2unchangedHiBobE501 alreadyinv26, no recoveryfinding",
+    "whitespace": "PASS"
+  },
+  "lifecycle": {
+    "added": [
+      "Explicit same-scope recovery action and narrow source callback.",
+      "ContextVar exact snapshot verification context, reset in finally.",
+      "Content-addressed history copy of the previous canary receipt."
+    ],
+    "modified": [
+      "Only Miro setup advertises recovery for a previously active fenced connection."
+    ],
+    "retired": [
+      "Forced OAuth-only recovery after an internal transport-budget implementation fault."
+    ],
+    "preserved": [
+      "Ordinary credential reads remain fenced outside the exact recovery context.",
+      "Original scopes/credential reference/generation and all request ceilings.",
+      "Historical protected canary directories, raw/checkpoints and migrations.",
+      "Other machine providers have no recovery callback and unchanged behavior."
+    ],
+    "schema_config_secret_or_allowance_change": false
+  },
+  "routes": [
+    "recover",
+    "canary",
+    "ready",
+    "activate"
+  ],
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "remaining": [
+    "Root owns managed deployment and actual provider same-scope recovery.",
+    "Natural expiry/unexpected remote revoke and representative load remain separately unqualified."
+  ],
+  "managed_follow_up": {
+    "status": "deployed_verified_same_scope_recovery_and_active_poll_restart",
+    "proof": "docs/reports/artifacts/miro-same-scope-managed-recovery-proof-20261116.json",
+    "claim_boundary": "Original remaining list is the native freeze checkpoint; later managed proof closes the explicitly listed deployment/recovery action, not natural expiry or load."
+  }
+}

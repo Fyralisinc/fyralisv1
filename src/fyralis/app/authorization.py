@@ -535,7 +535,8 @@ class AuthorizationCoordinator:
                ) lifecycle ON true
                WHERE runtime.tenant_id=%s AND runtime.source_instance_id=%s
                  AND runtime.connector_installation_id=%s
-                 AND runtime.source_type IN ('github','jira','slack')
+                 AND runtime.source_type IN ('github','jira','slack','miro','figma','grafana',
+                                             'discord','telegram','ashby','hibob')
                  AND runtime.source_type=%s""",
             (tenant, source, work["connector_installation_id"], work["source_type"]),
         ).fetchone()

@@ -380,7 +380,10 @@ def test_actual_ui_and_poll_composition_restore_active_state_as_nonowner(tmp_pat
 
 
 @pytest.mark.postgres
-def test_slack_poll_successor_rebinds_and_fences_credentials_as_nonowner(tmp_path, monkeypatch):
+@pytest.mark.parametrize("provider_kind", ["slack", "notion"])
+def test_slack_poll_successor_rebinds_and_fences_credentials_as_nonowner(
+    tmp_path, monkeypatch, provider_kind
+):
     import json
 
     from psycopg.conninfo import make_conninfo
@@ -388,6 +391,7 @@ def test_slack_poll_successor_rebinds_and_fences_credentials_as_nonowner(tmp_pat
     from fyralis.app import source_poll_runtime_environment as poll
     from fyralis.app.source_onboarding import write_private_contract
     from fyralis.foundation import SystemClock
+    from tests.app.test_source_activation_notion import _artifact as notion_artifact
     from tests.app.test_source_onboarding_runtime import _config, _parse
     from tests.app.test_source_onboarding_slack_notion_native import _slack
     from tests.app.test_source_onboarding_slack_notion_runtime import configuration
@@ -399,13 +403,16 @@ def test_slack_poll_successor_rebinds_and_fences_credentials_as_nonowner(tmp_pat
     config = _parse(values)
     settings = config.slack_notion
     assert settings is not None
-    settings.slack_token.secret_mount_root.mkdir()
-    artifact = _slack("https://slack.com").model_copy(
+    token_target = settings.slack_token if provider_kind == "slack" else settings.notion_token
+    token_target.secret_mount_root.mkdir()
+    original = _slack("https://slack.com") if provider_kind == "slack" else notion_artifact()
+    selected_field = "selected_conversations" if provider_kind == "slack" else "selected_pages"
+    artifact = original.model_copy(
         update={
             "tenant_id": TenantId(config.tenant_id),
             "installation_generation": 3,
             "enabled": True,
-            "selected_conversations": tuple(
+            selected_field: tuple(
                 item.model_copy(
                     update={
                         "access": item.access.model_copy(
@@ -413,19 +420,39 @@ def test_slack_poll_successor_rebinds_and_fences_credentials_as_nonowner(tmp_pat
                         )
                     }
                 )
-                for item in _slack("https://slack.com").selected_conversations
+                for item in getattr(original, selected_field)
             ),
         }
     )
-    active_path = settings.activation_directory / "slack-installation.json"
-    approved_path = settings.disabled_configuration_directory / "slack-installation.json"
+    workspace_identity = (
+        artifact.expected_workspace_id
+        if provider_kind == "slack"
+        else artifact.expected_workspace_identity
+    )
+    scope_ids = tuple(
+        sorted(
+            artifact.allowed_channel_ids if provider_kind == "slack" else artifact.allowed_page_ids
+        )
+    )
+    active_path = settings.activation_directory / f"{provider_kind}-installation.json"
+    approved_path = settings.disabled_configuration_directory / f"{provider_kind}-installation.json"
 
     def write_pair(value):
-        from fyralis.app.source_onboarding_slack_notion_runtime import slack_runtime_generation_v1
+        from fyralis.app.source_onboarding_slack_notion_runtime import (
+            notion_runtime_generation_v1,
+            slack_runtime_generation_v1,
+        )
 
-        current = slack_runtime_generation_v1(settings, value.installation_generation)
-        current_active = current.activation_directory / "slack-installation.json"
-        current_approved = current.disabled_configuration_directory / "slack-installation.json"
+        select_generation = (
+            slack_runtime_generation_v1
+            if provider_kind == "slack"
+            else notion_runtime_generation_v1
+        )
+        current = select_generation(settings, value.installation_generation)
+        current_active = current.activation_directory / f"{provider_kind}-installation.json"
+        current_approved = (
+            current.disabled_configuration_directory / f"{provider_kind}-installation.json"
+        )
         current_active.unlink(missing_ok=True)
         current_approved.unlink(missing_ok=True)
         write_private_contract(current_active, value)
@@ -434,7 +461,7 @@ def test_slack_poll_successor_rebinds_and_fences_credentials_as_nonowner(tmp_pat
     write_pair(artifact)
     config_path = tmp_path / "source-onboarding.json"
     config_path.write_text(json.dumps(values))
-    target = settings.slack_token.target()
+    target = token_target.target()
     reference = SourceSecretReferenceV1(
         secret_id=f"secret://kubernetes/{target.namespace}/{target.secret_name}/{target.secret_key}"
     )
@@ -448,6 +475,10 @@ def test_slack_poll_successor_rebinds_and_fences_credentials_as_nonowner(tmp_pat
             bind_tenant_session(connection, config.tenant_id)
             return connection
 
+        with connect() as connection:
+            assert connection.execute("SELECT current_user").fetchone() == (
+                roles["source-runtime"],
+            )
         store = PostgresSourceConnectionStoreV1(connect, tenant_id=config.tenant_id)
         lifecycle = SourceConnectionLifecycleV1(
             connector_installation_id=artifact.connector_installation_id,
@@ -462,18 +493,18 @@ def test_slack_poll_successor_rebinds_and_fences_credentials_as_nonowner(tmp_pat
             )
             value.record_authority_verified(
                 installation_generation=generation,
-                authority_reference=artifact.expected_workspace_id,
+                authority_reference=workspace_identity,
             )
             value.record_scope_selected(
                 installation_generation=generation,
-                scope_ids=tuple(sorted(artifact.allowed_channel_ids)),
+                scope_ids=scope_ids,
             )
             value.record_bounded_canary_passed(installation_generation=generation, item_count=1)
             value.record_ready(installation_generation=generation)
             value.activate(installation_generation=generation)
 
         activate(lifecycle, 3)
-        observed, calls = [], []
+        observed, calls, provider_calls = [], [], []
 
         class Transport:
             def __init__(self, *_args, **_kwargs):
@@ -493,10 +524,15 @@ def test_slack_poll_successor_rebinds_and_fences_credentials_as_nonowner(tmp_pat
 
         def provider(**kwargs):
             observed.append(kwargs)
-            return lambda: ()
+
+            def bindings():
+                provider_calls.append(True)
+                return ()
+
+            return bindings
 
         monkeypatch.setattr(poll, "SourceOAuthCredentialManagerV1", Manager)
-        monkeypatch.setattr(poll, "SlackActivationBindingProviderV1", provider)
+        monkeypatch.setattr(poll, f"{provider_kind.title()}ActivationBindingProviderV1", provider)
         monkeypatch.setattr(poll, "S3RawObjectStore", Transport)
         monkeypatch.setattr(poll, "KafkaConfirmedPublisher", Transport)
         monkeypatch.setattr(poll, "InClusterKubernetesSecretPatchV1", lambda: lambda **_: None)
@@ -531,10 +567,53 @@ def test_slack_poll_successor_rebinds_and_fences_credentials_as_nonowner(tmp_pat
         approved_path.unlink()
         write_private_contract(
             approved_path,
-            artifact.model_copy(update={"enabled": False, "authorized_user_id": "U-OTHER"}),
+            artifact.model_copy(
+                update={
+                    "enabled": False,
+                    selected_field: tuple(
+                        item.model_copy(
+                            update={
+                                "access": item.access.model_copy(
+                                    update={"required_compartments": frozenset({"unapproved"})}
+                                )
+                            }
+                        )
+                        for item in getattr(artifact, selected_field)
+                    ),
+                }
+            ),
         )
+        before = len(observed), len(calls), len(provider_calls)
+        with pytest.raises(PermissionError, match="reviewed"):
+            process.runtime.process_one()
+        assert (len(observed), len(calls), len(provider_calls)) == before
         for operation in ("resolve_credential", "refresh_credential"):
             with pytest.raises(PermissionError, match="reviewed"):
+                old[operation]()
+        assert calls == [(3, False), (3, True)]
+        write_pair(artifact)
+        foreign = artifact.model_copy(
+            update={
+                "tenant_id": TenantId("tenant-foreign"),
+                selected_field: tuple(
+                    item.model_copy(
+                        update={
+                            "access": item.access.model_copy(
+                                update={"tenant_id": TenantId("tenant-foreign")}
+                            )
+                        }
+                    )
+                    for item in getattr(artifact, selected_field)
+                ),
+            }
+        )
+        write_pair(foreign)
+        before = len(observed), len(calls), len(provider_calls)
+        with pytest.raises(PermissionError, match="floor"):
+            process.runtime.process_one()
+        assert (len(observed), len(calls), len(provider_calls)) == before
+        for operation in ("resolve_credential", "refresh_credential"):
+            with pytest.raises(PermissionError, match="floor"):
                 old[operation]()
         assert calls == [(3, False), (3, True)]
         write_pair(artifact)
@@ -549,6 +628,7 @@ def test_slack_poll_successor_rebinds_and_fences_credentials_as_nonowner(tmp_pat
         assert calls == [(3, False), (3, True)]
         assert process.runtime.process_one() is None
         assert len(observed) == 1
+        assert old["load_enabled"]() is None
         successor_artifact = artifact.model_copy(update={"installation_generation": 4})
         floor_bytes = active_path.read_bytes(), approved_path.read_bytes()
         write_pair(successor_artifact)
@@ -559,11 +639,9 @@ def test_slack_poll_successor_rebinds_and_fences_credentials_as_nonowner(tmp_pat
         assert len(observed) == 1
         assert calls == [(3, False), (3, True)]
         successor.record_authority_verified(
-            installation_generation=4, authority_reference=artifact.expected_workspace_id
+            installation_generation=4, authority_reference=workspace_identity
         )
-        successor.record_scope_selected(
-            installation_generation=4, scope_ids=tuple(sorted(artifact.allowed_channel_ids))
-        )
+        successor.record_scope_selected(installation_generation=4, scope_ids=scope_ids)
         successor.record_bounded_canary_passed(installation_generation=4, item_count=1)
         successor.record_ready(installation_generation=4)
         successor.activate(installation_generation=4)

@@ -6,20 +6,39 @@ import html
 import json
 import re
 import secrets
+import uuid
 from collections.abc import Callable, Mapping
+from contextvars import ContextVar
 from urllib.parse import parse_qs, urlsplit
 
+from pydantic import SecretStr
+
+from fyralis.app.notion_app_credentials import NotionAppConfigurationError
+from fyralis.app.notion_coverage_state import NotionCoverageSummaryV1
+from fyralis.app.notion_webhook_setup import NotionWebhookSetupV1
 from fyralis.app.source_connection_lifecycle import SourceConnectionStateV1
-from fyralis.app.source_onboarding import TrialOnboardingError
+from fyralis.app.source_onboarding import NotionSelectionValidationError, TrialOnboardingError
 from fyralis.app.source_onboarding_admin_http import SourceOnboardingAdminHttpResponse
-from fyralis.app.source_onboarding_credential_custody import SourceCredentialProjectionPendingError
+from fyralis.app.source_onboarding_credential_custody import (
+    SourceCredentialCustodyError,
+    SourceCredentialProjectionPendingError,
+)
+from fyralis.app.source_onboarding_notion_canary import (
+    NotionCanaryCoverageError,
+    NotionCanaryReviewV2,
+)
 from fyralis.app.source_onboarding_slack_notion import SlackNotionSourceOnboardingBridgeV1
 from fyralis.app.trial_onboarding_oauth import (
+    NotionOAuthAuthorizationError,
     SlackOAuthAuthorizationError,
     TrialOAuthError,
     TrialOAuthProvider,
     slack_trial_manifest_v1,
 )
+from fyralis.connectors.notion import NotionAcquisitionError
+from fyralis.connectors.notion.discovery import NotionDiscoveryIncompleteError
+from fyralis.connectors.notion.types import NotionDiscoveredDataSourceV1
+from fyralis.connectors.runtime import TrialCustodyError
 
 _MAX_FORM_BYTES = 1_048_576
 _FORM_CONTENT_TYPE = "application/x-www-form-urlencoded"
@@ -38,6 +57,17 @@ class SlackNotionSourceOnboardingHttpApp:
         origin: str | None = None,
         slack_signing_secret_location: str | None = None,
         reconnect: Callable[[], None] | None = None,
+        app_preflight: Callable[[], str | None] | None = None,
+        notion_app_configure: Callable[..., None] | None = None,
+        notion_app_reuse: Callable[[], None] | None = None,
+        notion_canary_review: Callable[[], NotionCanaryReviewV2 | None] | None = None,
+        notion_current_coverage: Callable[
+            [], tuple[NotionCoverageSummaryV1 | None, Mapping[str, str]]
+        ]
+        | None = None,
+        notion_webhook_setup: NotionWebhookSetupV1 | None = None,
+        notion_webhook_operator: ContextVar[bool] | None = None,
+        notion_webhook_public: bool = False,
     ) -> None:
         if provider not in {"slack", "notion"}:
             raise ValueError("source OAuth provider is unsupported")
@@ -49,6 +79,14 @@ class SlackNotionSourceOnboardingHttpApp:
         self._origin = origin.rstrip("/") if origin is not None else None
         self._slack_signing_secret_location = slack_signing_secret_location
         self._reconnect = reconnect
+        self._app_preflight = app_preflight
+        self._notion_app_configure = notion_app_configure
+        self._notion_app_reuse = notion_app_reuse
+        self._notion_canary_review = notion_canary_review
+        self._notion_current_coverage = notion_current_coverage
+        self._notion_webhook_setup = notion_webhook_setup
+        self._notion_webhook_operator = notion_webhook_operator
+        self._notion_webhook_public = notion_webhook_public
 
     @staticmethod
     def allows_unauthenticated(method: str, path: str) -> bool:
@@ -66,14 +104,28 @@ class SlackNotionSourceOnboardingHttpApp:
     ) -> SourceOnboardingAdminHttpResponse:
         method = method.upper()
         parsed = urlsplit(path)
+        if parsed.path in {"/app/configure", "/app/reuse"}:
+            if method != "POST" or parsed.query:
+                return self._text(405, "app setup requires POST without query\n")
+            return self._app_setup(parsed.path, headers, body, csrf_token=csrf_token)
+        if parsed.path == "/webhook" or parsed.path.startswith("/webhook/"):
+            if parsed.query:
+                return self._text(400, "webhook setup query rejected\n")
+            return self._webhook_handle(method, parsed.path, headers, body, csrf_token=csrf_token)
         if method == "GET" and parsed.path == "/oauth/callback":
             return self._callback(parsed.query)
         if method == "GET" and parsed.path == "/oauth/start":
+            if self._app_preflight is not None:
+                problem = self._app_preflight()
+                if problem is not None:
+                    return self._html(400, self._page(csrf_token, failure=problem))
             try:
                 location = self._bridge.begin_oauth(
                     self._provider,
                     installation_generation=self._generation,
                 )
+            except (NotionAppConfigurationError, SourceCredentialProjectionPendingError) as error:
+                return self._html(409, self._page(csrf_token, failure=str(error)))
             except (TrialOAuthError, TrialOnboardingError, ValueError):
                 return self._html(
                     400,
@@ -107,6 +159,7 @@ class SlackNotionSourceOnboardingHttpApp:
             and parsed.path
             in {
                 "/verify",
+                "/refresh-discovery",
                 "/selection",
                 "/canary",
                 "/ready",
@@ -118,6 +171,318 @@ class SlackNotionSourceOnboardingHttpApp:
         ):
             return self._action(parsed.path, headers, body, csrf_token=csrf_token)
         return self._text(404, "source setup route not found\n")
+
+    def _app_setup(
+        self, path: str, headers: Mapping[str, str], body: bytes, *, csrf_token: str
+    ) -> SourceOnboardingAdminHttpResponse:
+        if self._provider != "notion" or self._notion_app_configure is None:
+            return self._text(404, "guided app setup unavailable\n")
+        if not csrf_token or self._origin is None or headers.get("origin") != self._origin:
+            return self._text(403, "authenticated same-origin operator required\n")
+        if headers.get("content-type", "").partition(";")[0].strip().lower() != _FORM_CONTENT_TYPE:
+            return self._text(415, "form content type required\n")
+        try:
+            form = self._form(body)
+            expected = {"csrf_token", "generation"}
+            if path == "/app/configure":
+                expected |= {"client_id", "client_secret"}
+            if set(form) != expected:
+                raise ValueError
+            if not secrets.compare_digest(self._one(form, "csrf_token"), csrf_token):
+                return self._text(403, "csrf token required\n")
+            if int(self._one(form, "generation")) != self._generation:
+                raise ValueError
+            if path == "/app/reuse":
+                if self._notion_app_reuse is None:
+                    raise ValueError
+                self._notion_app_reuse()
+            else:
+                self._notion_app_configure(
+                    client_id=self._one(form, "client_id"),
+                    client_secret=SecretStr(self._one(form, "client_secret")),
+                )
+        except (NotionAppConfigurationError, SourceCredentialProjectionPendingError) as error:
+            return self._html(409, self._page(csrf_token, failure=str(error)))
+        except SourceCredentialCustodyError:
+            return self._html(
+                409,
+                self._page(
+                    csrf_token,
+                    failure=(
+                        "The dedicated Notion app Secret could not be updated. Ask the deployment "
+                        "administrator to provision its configured target and exact onboarding "
+                        "PATCH "
+                        "permission, then save the app again. No authorization was started."
+                    ),
+                ),
+            )
+        except (ValueError, UnicodeDecodeError):
+            return self._html(
+                400,
+                self._page(
+                    csrf_token,
+                    failure=(
+                        "App setup was not accepted. Reopen current setup and enter the "
+                        "provider-issued "
+                        "Client ID and Client secret; submitted secrets are never displayed."
+                    ),
+                ),
+            )
+        return self._redirect("/sources/notion/setup")
+
+    def _webhook_handle(
+        self,
+        method: str,
+        path: str,
+        headers: Mapping[str, str],
+        body: bytes,
+        *,
+        csrf_token: str,
+    ) -> SourceOnboardingAdminHttpResponse:
+        # The Sources hub supplies this token only after authenticating the operator.
+        # Callback aliases have an empty token and can never enter these operator methods.
+        if self._provider != "notion":
+            return self._text(404, "webhook operator setup unavailable\n")
+        if not csrf_token:
+            return self._text(403, "authenticated operator required\n")
+        if method == "GET" and path != "/webhook":
+            return self._text(405, "webhook action requires POST\n")
+        if method not in {"GET", "POST"}:
+            return self._text(405, "webhook method unavailable\n")
+        action = path.removeprefix("/webhook/")
+        if method == "POST":
+            if action not in {"begin", "reveal", "confirm", "review"}:
+                return self._text(404, "webhook action unavailable\n")
+            if self._origin is None or headers.get("origin") != self._origin:
+                return self._text(403, "request origin rejected\n")
+            if (
+                headers.get("content-type", "").partition(";")[0].strip().lower()
+                != _FORM_CONTENT_TYPE
+            ):
+                return self._text(415, "form content type required\n")
+            try:
+                form = self._form(body)
+                expected = {"csrf_token", "generation"}
+                if action != "begin":
+                    expected.add("candidate_digest")
+                if action == "confirm":
+                    expected.add("provider_verified")
+                if action == "review":
+                    expected.add("reviewed_pins")
+                if set(form) != expected:
+                    raise ValueError("webhook fields rejected")
+                if not secrets.compare_digest(self._one(form, "csrf_token"), csrf_token):
+                    return self._text(403, "csrf token required\n")
+                if self._one(form, "generation") != str(self._generation):
+                    raise ValueError("webhook generation rejected")
+                if (
+                    action != "begin"
+                    and re.fullmatch(r"[a-f0-9]{64}", self._one(form, "candidate_digest")) is None
+                ):
+                    raise ValueError("webhook candidate rejected")
+                if action == "confirm" and self._one(form, "provider_verified") != "yes":
+                    raise ValueError("explicit provider verification required")
+                if action == "review" and self._one(form, "reviewed_pins") != "yes":
+                    raise ValueError("explicit pin review required")
+            except (UnicodeError, ValueError):
+                return self._html(
+                    400,
+                    self._document(
+                        "<p>Webhook request rejected. Reload setup and repeat the current step.</p>"
+                    ),
+                )
+        else:
+            form = {}
+        access = self._notion_webhook_operator
+        if access is None or self._notion_webhook_setup is None:
+            return self._html(
+                200 if method == "GET" else 400, self._document(self._webhook_unavailable())
+            )
+        request_scope = access.set(True)
+        try:
+            self._bridge.validate_current_generation(
+                "notion", installation_generation=self._generation
+            )
+            setup = self._notion_webhook_setup
+            if method == "GET":
+                return self._html(200, self._document(self._webhook_page(csrf_token)))
+            if action == "begin":
+                url = setup.begin().get_secret_value()
+                return self._html(
+                    200,
+                    self._document(
+                        "<h1>Copy this webhook URL</h1>"
+                        "<p>In the Notion connection's Webhooks tab, create a subscription "
+                        "using this URL. Copy it now; its plaintext value is not persisted. "
+                        "Do not share it outside the connection setup. Keep this callback URL "
+                        "for signed deliveries after verification.</p>"
+                        "<p>Fresh setup fences the previous URL. Edit a subscription URL only "
+                        "before verification; after verification, delete and recreate the "
+                        "subscription. Remove the old subscription explicitly in Notion.</p>"
+                        f"<p><code>{html.escape(url)}</code></p>"
+                        + self._webhook_provider_links()
+                        + '<p><a href="/sources/notion/setup/webhook">Check delivery</a></p>'
+                    ),
+                )
+            candidate = self._one(form, "candidate_digest")
+            if action == "reveal":
+                token = setup.reveal_candidate_token(expected_candidate_digest=candidate)
+                return self._html(
+                    200,
+                    self._document(
+                        "<h1>Notion verification token</h1>"
+                        "<p>Paste this credential into the connection's Verify dialog and click "
+                        "Verify subscription. It also protects later event signatures. "
+                        "It is shown only after this explicit authenticated request.</p>"
+                        f"<p><code>{html.escape(token.get_secret_value())}</code></p>"
+                        + self._webhook_provider_links()
+                        + '<p><a href="/sources/notion/setup/webhook">Confirm verification</a></p>'
+                    ),
+                )
+            if action == "confirm":
+                setup.confirm_provider_verified(expected_candidate_digest=candidate)
+            else:
+                setup.review_probe(expected_candidate_digest=candidate)
+            return self._redirect("/sources/notion/setup/webhook")
+        except (ValueError, TrialOnboardingError, SourceCredentialCustodyError):
+            return self._html(
+                409 if action in {"reveal", "confirm", "review"} else 400,
+                self._document(
+                    "<h1>Webhook setup needs correction</h1>"
+                    "<p>The current candidate, native source approval or protected mounted token "
+                    "is not ready. Projection may still be pending: wait briefly and retry the "
+                    "same step. If setup expired or source scope changed, start fresh setup; "
+                    "provider authorization and polling activation do not need to repeat.</p>"
+                    '<p><a href="/sources/notion/setup/webhook">Reload webhook setup</a></p>'
+                ),
+            )
+        finally:
+            access.reset(request_scope)
+
+    @staticmethod
+    def _webhook_provider_links() -> str:
+        return (
+            '<p><a href="https://app.notion.com/developers/connections" target="_blank" '
+            'rel="noopener noreferrer">Open Notion connection settings → Webhooks</a>. '
+            '<a href="https://developers.notion.com/reference/webhooks'
+            '#step-2-verifying-the-subscription" '
+            'target="_blank" rel="noopener noreferrer">Official verification instructions</a>.</p>'
+        )
+
+    def _webhook_unavailable(self) -> str:
+        return (
+            "<h1>Notion webhook setup deferred</h1>"
+            "<p>Provider delivery requires a configured public HTTPS endpoint. This local-only "
+            "origin cannot receive Notion callbacks. Polling and the current ingestion "
+            "activation remain functional. No public endpoint is created here.</p>"
+            "<p>The deployment administrator must configure the optional dedicated webhook "
+            "signing Secret and public callback before this setup can begin.</p>"
+            + self._webhook_provider_links()
+        )
+
+    def _webhook_form(
+        self, csrf_token: str, action: str, title: str, digest: str = "", assertion: str = ""
+    ) -> str:
+        fields = (
+            f'<input type="hidden" name="csrf_token" value="{html.escape(csrf_token, quote=True)}">'
+            f'<input type="hidden" name="generation" value="{self._generation}">'
+        )
+        if digest:
+            fields += f'<input type="hidden" name="candidate_digest" value="{digest}">'
+        if assertion:
+            label = (
+                "I pasted the token into Notion and Notion accepted Verify subscription."
+                if assertion == "provider_verified"
+                else "I reviewed these signed identities for this connection."
+            )
+            fields += (
+                f'<label><input type="checkbox" name="{assertion}" value="yes" required> '
+                f"{label}</label>"
+            )
+        return (
+            f'<form method="post" action="/sources/notion/setup/webhook/{action}">'
+            f"{fields}<button>{title}</button></form>"
+        )
+
+    def _webhook_page(self, csrf_token: str) -> str:
+        if not self._notion_webhook_public:
+            return self._webhook_unavailable()
+        setup = self._notion_webhook_setup
+        if setup is None:
+            return self._webhook_unavailable()
+        content = (
+            "<h1>Notion webhook setup</h1>"
+            "<p>Webhook setup does not change selected source scope or enable ingestion. "
+            "Only the current approved installation can complete these steps.</p>"
+            "<p>Starting fresh fences the previous callback URL. Edit its subscription URL "
+            "only before verification. After verification, delete and recreate the "
+            "subscription; remove the old subscription explicitly in Notion. A new source "
+            "generation or signing-token change requires fresh guided setup.</p>"
+            "<p>Subscribe to the supported signals: <code>page.content_updated</code>, "
+            "<code>page.properties_updated</code>, <code>data_source.content_updated</code>, "
+            "and <code>data_source.schema_updated</code>. Other event families are not "
+            "qualified by this handler. Individual row signals require trusted current "
+            "parent binding; event-provided parent metadata does not grant access.</p>"
+            + self._webhook_provider_links()
+        )
+        try:
+            value, digest = setup.candidate()
+        except ValueError:
+            content += (
+                "<p>No current candidate is available. Start setup after source activation. "
+                "Fresh setup fences the previous nonce. Edit an unverified subscription URL; "
+                "delete and recreate a verified subscription.</p>"
+            )
+        else:
+            content += f"<p>Setup stage: <b>{html.escape(value.stage)}</b>.</p>"
+            if value.stage in {"pending", "receiving"}:
+                content += (
+                    "<p>Waiting for Notion's verification request. After creating the "
+                    "subscription, reload this page. If its URL was lost, start fresh setup.</p>"
+                )
+            if value.stage in {"captured", "operator_confirmed", "probe_verified"}:
+                content += (
+                    "<p>The verification token is in dedicated protected custody. "
+                    "Its mounted projection may take time; reveal explicitly checks it.</p>"
+                )
+                content += self._webhook_form(
+                    csrf_token, "reveal", "Reveal verification token", digest
+                )
+            if value.stage == "captured":
+                content += self._webhook_form(
+                    csrf_token,
+                    "confirm",
+                    "Confirm Notion accepted verification",
+                    digest,
+                    "provider_verified",
+                )
+            if value.stage == "operator_confirmed":
+                content += (
+                    "<p>Your confirmation is an operator assertion, not an API check. "
+                    "Make an authorized change to an already selected page/table in Notion and "
+                    "wait for a signed event. Reload to review its candidate identities.</p>"
+                )
+            if value.stage == "probe_verified":
+                content += (
+                    "<p>A signed installation probe was verified. Confirm that these candidate "
+                    "identities belong to the subscription you configured:</p>"
+                    f"<p>Integration: <code>{html.escape(value.integration_id or '')}</code>; "
+                    f"subscription: <code>{html.escape(value.subscription_id or '')}</code>.</p>"
+                )
+                content += self._webhook_form(
+                    csrf_token,
+                    "review",
+                    "Approve signed subscription pins",
+                    digest,
+                    "reviewed_pins",
+                )
+            if value.stage == "reviewed":
+                content += (
+                    "<p>Signed subscription pins are reviewed for the current installation. "
+                    "Only verified in-scope events may enter durable custody; polling remains "
+                    "the content acquisition owner. This page does not prove live delivery.</p>"
+                )
+        return content + self._webhook_form(csrf_token, "begin", "Start fresh webhook setup")
 
     def _callback(self, query: str) -> SourceOnboardingAdminHttpResponse:
         try:
@@ -158,6 +523,16 @@ class SlackNotionSourceOnboardingHttpApp:
                     "Return to setup</a></p>"
                 ),
             )
+        except (NotionOAuthAuthorizationError, NotionAppConfigurationError) as error:
+            return self._html(
+                400,
+                self._document(
+                    "<h1>Notion app authorization needs correction</h1>"
+                    f"<p>{html.escape(str(error))}</p>"
+                    '<p><a href="/sources/notion/setup">Return to app setup and start '
+                    "fresh authorization</a></p>"
+                ),
+            )
         except SlackOAuthAuthorizationError as error:
             return self._callback_failure(error)
         except (TrialOAuthError, TrialOnboardingError, UnicodeDecodeError, ValueError):
@@ -173,7 +548,16 @@ class SlackNotionSourceOnboardingHttpApp:
         self, error: SlackOAuthAuthorizationError | None = None
     ) -> SourceOnboardingAdminHttpResponse:
         if self._provider != "slack":
-            return self._text(400, "source callback failed safely\n")
+            return self._html(
+                400,
+                self._document(
+                    "<h1>Notion authorization needs correction</h1>"
+                    "<p>Authorization failed safely. Return to setup and start a fresh "
+                    "authorization; "
+                    "this one-use callback cannot be reused.</p>"
+                    '<p><a href="/sources/notion/setup">Return to Notion setup</a></p>'
+                ),
+            )
         safe = error or SlackOAuthAuthorizationError("exchange_failed")
         callback = (
             f"<p>Exact callback: <code>{html.escape(self._origin)}/oauth/slack/callback</code>.</p>"
@@ -214,10 +598,6 @@ class SlackNotionSourceOnboardingHttpApp:
                 invalid = actual_fields - expected_fields
                 if any(not name.startswith("access.") for name in invalid):
                     raise ValueError("source selection fields are invalid")
-            elif path == "/disconnect" and self._provider == "notion":
-                expected_fields.add("provider_cleanup_confirmed")
-                if actual_fields != expected_fields:
-                    raise ValueError("source disconnect fields are invalid")
             elif actual_fields != expected_fields:
                 raise ValueError("source selection fields are invalid")
             if path == "/selection" and not expected_fields <= actual_fields:
@@ -226,12 +606,6 @@ class SlackNotionSourceOnboardingHttpApp:
                 return self._text(403, "csrf token required\n")
             if int(self._one(form, "generation")) != self._generation:
                 raise ValueError("source selection generation is stale")
-            if (
-                path == "/disconnect"
-                and self._provider == "notion"
-                and self._one(form, "provider_cleanup_confirmed") != "yes"
-            ):
-                raise ValueError("Notion connection removal is not confirmed")
             self._apply(path, form)
         except SourceCredentialProjectionPendingError:
             return self._html(
@@ -246,14 +620,83 @@ class SlackNotionSourceOnboardingHttpApp:
                     ),
                 ),
             )
+        except NotionCanaryCoverageError as error:
+            issue = error.issue
+            detail = (
+                f"Notion sample stopped at one known coverage limit in "
+                f"{error.resource_display_name}: {issue.surface} type {issue.provider_type}. "
+                "This bounded preview cannot validate that shape; "
+                "full acquisition compatibility remains a separate check. "
+                "No canary approval was recorded and no selected resource was silently omitted. "
+                "Choose a supported or disposable resource, or provide a textual copy in a "
+                "dedicated supported page. You do not need to delete useful company columns "
+                "or media. Run a fresh canary for a supported correction within this disabled "
+                "scope; changing approved selection requires Start reviewed reconnect. "
+                "Additional unsupported content may remain outside this bounded sample."
+            )
+            if (
+                issue.surface == "property"
+                and issue.resource_id.startswith("data_source/")
+                and len(issue.resource_id.split("/")) == 2
+            ):
+                detail += (
+                    " This is a table-schema limit and may exclude every row of that table; "
+                    "it is not limited to one sampled row."
+                )
+            return self._html(
+                400,
+                self._page(
+                    csrf_token, failure=detail, notion_coverage_resource_id=issue.resource_id
+                ),
+            )
+        except NotionSelectionValidationError as error:
+            return self._html(
+                400,
+                self._page(
+                    csrf_token,
+                    failure=str(error),
+                    notion_selection_form=form,
+                    notion_resource_errors=error.resource_errors,
+                ),
+            )
+        except NotionAppConfigurationError as error:
+            return self._html(409, self._page(csrf_token, failure=str(error)))
+        except NotionOAuthAuthorizationError as error:
+            return self._html(400, self._page(csrf_token, failure=str(error)))
+        except NotionAcquisitionError as error:
+            failure = (
+                "Notion discovery could not be verified. Check the integration's shared resources "
+                "and retry verification or Refresh discovery with the retained grant. "
+                "No new scope was saved."
+            )
+            if isinstance(error, NotionDiscoveryIncompleteError):
+                failure = (
+                    "Notion discovery is incomplete at the configured request bound. "
+                    "Narrow the integration's shared discovery scope or retry after sharing "
+                    "changes are indexed, then Refresh discovery with the retained grant. "
+                    "No partial inventory was adopted."
+                )
+            return self._html(400, self._page(csrf_token, failure=failure))
         except (TrialOAuthError, TrialOnboardingError, UnicodeDecodeError, ValueError):
             failure = "Resource selection failed safely."
-            if self._provider == "slack" and path == "/reconnect":
+            if path == "/reconnect":
                 failure = (
                     "Reconnect could not complete safely. If an existing credential refresh is "
                     "in flight, wait briefly and retry Start reviewed reconnect. "
                     "A stopped generation will remain fenced; no successor is enabled "
                     "automatically."
+                )
+            if self._provider == "notion" and path == "/canary":
+                failure = (
+                    "Notion work sample failed validation. Check that the selected page is still "
+                    "shared and its sampled blocks are supported, then run the canary again. "
+                    "Each explicit retry captures a fresh sample; approval remains unavailable "
+                    "until it passes."
+                )
+            if self._provider == "notion" and path == "/disconnect":
+                failure = (
+                    "Notion token revocation was not confirmed. Acquisition remains fenced. "
+                    "Correct the current grant or start a reviewed reconnect before retrying."
                 )
             if self._provider == "slack" and path in {"/canary", "/activate"}:
                 failure = (
@@ -273,7 +716,7 @@ class SlackNotionSourceOnboardingHttpApp:
 
     def _apply(self, path: str, form: Mapping[str, list[str]]) -> None:
         if path == "/reconnect":
-            if self._provider != "slack" or self._reconnect is None:
+            if self._reconnect is None:
                 raise ValueError("source reconnect is unavailable")
             self._reconnect()
             return
@@ -282,6 +725,11 @@ class SlackNotionSourceOnboardingHttpApp:
                 self._provider,
                 installation_generation=self._generation,
             )
+            return
+        if path == "/refresh-discovery":
+            if self._provider != "notion":
+                raise ValueError("source discovery refresh is unavailable")
+            self._bridge.refresh_notion_discovery(installation_generation=self._generation)
             return
         if path == "/selection":
             resource_ids = frozenset(form.get("resource_id", ()))
@@ -299,15 +747,22 @@ class SlackNotionSourceOnboardingHttpApp:
                     restricted_compartments=restricted_compartments,
                 )
             else:
-                page_compartments = {
-                    name.removeprefix("access."): self._compartments(values)
-                    for name, values in form.items()
-                    if name.startswith("access.")
-                }
-                self._bridge.save_notion_selection(
+                labels, errors = {}, {}
+                for resource_id in resource_ids:
+                    values = form.get(f"access.{resource_id}", [])
+                    try:
+                        labels[resource_id] = self._compartments(values)
+                    except ValueError:
+                        errors[resource_id] = (
+                            "Choose company-wide or exact employee/team compartments "
+                            "for this resource."
+                        )
+                if errors:
+                    raise NotionSelectionValidationError(errors)
+                self._bridge.save_notion_resources(
                     installation_generation=self._generation,
-                    page_ids=resource_ids,
-                    page_compartments=page_compartments,
+                    resource_ids=resource_ids,
+                    resource_compartments=labels,
                 )
             return
         if path == "/canary":
@@ -336,7 +791,15 @@ class SlackNotionSourceOnboardingHttpApp:
             return
         raise ValueError("source setup action is unavailable")
 
-    def _page(self, csrf_token: str, *, failure: str | None = None) -> str:
+    def _page(
+        self,
+        csrf_token: str,
+        *,
+        failure: str | None = None,
+        notion_selection_form: Mapping[str, list[str]] | None = None,
+        notion_resource_errors: Mapping[str, str] | None = None,
+        notion_coverage_resource_id: str | None = None,
+    ) -> str:
         failure_html = f'<p class="error">{html.escape(failure)}</p>' if failure is not None else ""
         try:
             lifecycle = self._bridge.lifecycle(self._provider).snapshot
@@ -347,8 +810,10 @@ class SlackNotionSourceOnboardingHttpApp:
                 "This member grant discovers only conversations visible to the authorizing "
                 "Slack member; it is not an Enterprise Discovery API grant."
                 if self._provider == "slack"
-                else "Notion exposes only pages and data sources explicitly shared with the "
-                "integration; workspace-owner approval does not grant the whole workspace."
+                else "Select shared pages and database tables. A table includes its rows; "
+                "board views "
+                "are presentation, not separate access boundaries. Discovery is an indexed picker, "
+                "not complete workspace inventory; refresh after sharing changes."
             )
             callback = (
                 f"{self._origin}/oauth/{self._provider}/callback"
@@ -423,19 +888,70 @@ class SlackNotionSourceOnboardingHttpApp:
                 instructions = "https://api.slack.com/authentication/oauth-v2"
             else:
                 provider_setup = (
-                    '<ol><li><a href="https://app.notion.com/profile/integrations" '
+                    '<ol><li><a href="https://app.notion.com/developers/connections" '
                     'target="_blank" rel="noopener noreferrer">Create the customer-owned Notion '
                     "OAuth integration</a>.</li>"
                     "<li>Choose its permanent installation scope before creation; this setting "
-                    "cannot be changed later.</li>"
+                    "cannot be changed later. For a company-owned app choose Or select 1 or more "
+                    "workspaces in Notion; public distribution is optional and Marketplace review "
+                    "is not needed to authorize. Enable Read content; ingestion does not need "
+                    "Update content or Insert content.</li>"
                     f"<li>Set the redirect URI to <code>{html.escape(callback)}</code>, then copy "
                     "the client ID and client secret into this deployment's configured secret "
-                    "references.</li><li>During authorization, explicitly select every page or "
-                    "data source Fyralis may discover.</li></ol>"
+                    "references.</li><li>During authorization, explicitly share the pages Fyralis "
+                    "may discover, then refresh discovery if sharing has just changed.</li></ol>"
                 )
                 instructions = "https://developers.notion.com/guides/authorization/overview"
+            app_problem = self._app_preflight() if self._app_preflight is not None else None
+            guided_notion = self._provider == "notion" and self._notion_app_configure is not None
+            app_ready = guided_notion and app_problem is None
+            if guided_notion:
+                provider_setup = provider_setup.replace(
+                    "the client ID and client secret into this deployment's configured secret "
+                    "references.",
+                    "the provider-issued OAuth client ID and Client secret into the protected "
+                    "form below.",
+                )
+                hidden = (
+                    '<input type="hidden" name="csrf_token" '
+                    f'value="{html.escape(csrf_token, quote=True)}">'
+                    f'<input type="hidden" name="generation" value="{self._generation}">'
+                )
+                provider_setup += (
+                    (
+                        "<h2>Change app credentials (optional)</h2>"
+                        "<p>Your app credentials are already saved. Leave this form blank "
+                        "to continue with Connect Notion above. Use it only to replace "
+                        "the configured app.</p>"
+                        if app_ready
+                        else "<h2>Save this customer-owned app</h2>"
+                    )
+                    + "<p>The Client secret goes directly to the dedicated deployment Secret. "
+                    "It is never shown again. Saving credentials does not verify the "
+                    "provider callback; "
+                    "successful fresh authorization does that.</p>"
+                    '<form method="post" action="/sources/notion/setup/app/configure">'
+                    + hidden
+                    + '<label>OAuth client ID<input name="client_id" required maxlength="36" '
+                    'autocomplete="off"></label>'
+                    '<label>OAuth client secret<input type="password" name="client_secret" '
+                    "required "
+                    'maxlength="4096" autocomplete="new-password"></label>'
+                    '<button type="submit">Save app credentials</button></form>'
+                )
+                if self._notion_app_reuse is not None:
+                    provider_setup += (
+                        '<form method="post" action="/sources/notion/setup/app/reuse">'
+                        + hidden
+                        + '<button type="submit">Reuse the previous reviewed app</button></form>'
+                        "<p>Reuse is available only after reviewed reconnect retires "
+                        "the old grant. "
+                        "You must still authorize again and review the new resource scope.</p>"
+                    )
             connect = (
-                f'<p><a class="button" href="/sources/{self._provider}/setup/oauth/start">'
+                f'<p class="error">{html.escape(app_problem)}</p>'
+                if app_problem is not None
+                else f'<p><a class="button" href="/sources/{self._provider}/setup/oauth/start">'
                 f"Connect {html.escape(self._provider.title())}</a></p>"
             )
             content = (
@@ -443,9 +959,10 @@ class SlackNotionSourceOnboardingHttpApp:
                 "<p>Configure the customer-owned provider app, authorize it, then review the "
                 "exact resources Fyralis discovered.</p>"
                 f"<p>{html.escape(coverage)}</p>"
-                f"{connect if self._provider == 'slack' else ''}"
+                f"{'<p><strong>App credentials saved</strong></p>' if app_ready else ''}"
+                f"{connect if self._provider == 'slack' or guided_notion else ''}"
                 f"{provider_setup}"
-                f"{connect if self._provider != 'slack' else ''}"
+                f"{connect if self._provider != 'slack' and not guided_notion else ''}"
                 f'<p><a href="{instructions}" target="_blank" rel="noopener noreferrer">'
                 f"Open official {html.escape(self._provider.title())} authorization "
                 "instructions</a>.</p>"
@@ -460,7 +977,13 @@ class SlackNotionSourceOnboardingHttpApp:
                 csrf_token,
             )
         elif lifecycle.state is SourceConnectionStateV1.AUTHORITY_VERIFIED:
-            content = self._resource_selection(csrf_token)
+            content = (
+                self._notion_resource_selection(
+                    csrf_token, notion_selection_form, notion_resource_errors
+                )
+                if self._provider == "notion"
+                else self._resource_selection(csrf_token)
+            )
         elif lifecycle.state is SourceConnectionStateV1.SCOPE_SELECTED:
             if self._bridge.lifecycle_callbacks_bound:
                 content = self._step(
@@ -479,7 +1002,15 @@ class SlackNotionSourceOnboardingHttpApp:
         elif lifecycle.state is SourceConnectionStateV1.CANARY_PASSED:
             content = self._step(
                 f"{self._provider.title()} canary passed",
-                f"The disabled canary returned {lifecycle.canary_item_count} item(s).",
+                f"The disabled canary returned {lifecycle.canary_item_count} item(s)."
+                + (
+                    " Notion validates a sealed bounded page/row sample. "
+                    "Partial inline properties and sampled body blocks do not establish "
+                    "complete recursive or property capture. An empty sample proves "
+                    "configuration only."
+                    if self._provider == "notion"
+                    else ""
+                ),
                 "/ready",
                 "Approve this result",
                 csrf_token,
@@ -497,8 +1028,9 @@ class SlackNotionSourceOnboardingHttpApp:
                 "Fyralis will call Slack apps.uninstall to remove the complete workspace "
                 "installation and revoke all associated tokens."
                 if self._provider == "slack"
-                else "First remove the Fyralis connection from the selected pages and workspace "
-                "in Notion Settings > Connections; Notion exposes no OAuth uninstall API."
+                else "Fyralis revokes the current Notion access token before disconnecting. "
+                "Removing "
+                "the customer-owned connection remains a separate administrator action."
             )
             instructions = (
                 "https://docs.slack.dev/reference/methods/apps.uninstall/"
@@ -547,9 +1079,9 @@ class SlackNotionSourceOnboardingHttpApp:
                 f"{self._provider.title()} needs attention",
                 (
                     "Acquisition is fenced. Use Start reviewed reconnect below to authorize "
-                    "a fresh Slack grant and repeat scope/canary approval. To remove the app "
+                    "a fresh grant and repeat scope/canary approval. To remove the app "
                     "instead, retry provider cleanup."
-                    if self._provider == "slack" and self._reconnect is not None
+                    if self._reconnect is not None
                     else "Acquisition is fenced. Retry provider cleanup before completing "
                     "disconnect."
                 ),
@@ -562,10 +1094,45 @@ class SlackNotionSourceOnboardingHttpApp:
                 f"<h1>{html.escape(self._provider.title())} needs attention</h1>"
                 "<p>Review this source from the Sources hub.</p>"
             )
-        if self._provider == "slack" and self._reconnect is not None and lifecycle is not None:
+        if (
+            self._provider == "notion"
+            and lifecycle is not None
+            and lifecycle.canary_item_count is not None
+            and self._notion_canary_review is not None
+        ):
+            try:
+                review = self._notion_canary_review()
+            except (NotionAcquisitionError, TrialCustodyError, OSError, ValueError):
+                if lifecycle.state in {
+                    SourceConnectionStateV1.CANARY_PASSED,
+                    SourceConnectionStateV1.READY,
+                }:
+                    content = (
+                        "<h1>Notion sample needs correction</h1><p>The sealed sample review "
+                        "is missing, stale or changed. Approval and activation are unavailable. "
+                        "Start a reviewed reconnect below and capture a fresh canary.</p>"
+                    )
+                else:
+                    content += "<p>Stored sample coverage could not be verified.</p>"
+            else:
+                if review is not None:
+                    content += (
+                        f"<p>Canary sampled {len(review.sampled_scope_ids)} "
+                        f"of {review.selected_count} "
+                        f"selected resources: {review.sampled_row_count} rows and "
+                        f"{review.sampled_page_block_count} page work blocks. "
+                        f"Rendered {review.rendered_body_block_count} body blocks; "
+                        f"{len(review.empty_data_source_ids)} table samples "
+                        "returned no visible rows. "
+                        "Row properties are partial inline previews. Unvisited resources and full "
+                        "property/block capture are not qualified by this sample.</p>"
+                    )
+                    for limit in review.preview_limits:
+                        content += f"<p>{html.escape(limit)}</p>"
+        if self._reconnect is not None and lifecycle is not None:
             content += self._step(
-                "Reconnect Slack",
-                "Stop this generation without uninstalling the Slack app. Authorize a fresh "
+                f"Reconnect {self._provider.title()}",
+                "Stop this generation without removing the provider app. Authorize a fresh "
                 "grant for the same workspace, explicitly select resources and approve a new "
                 "bounded canary. Previous selection and receipts remain preserved; no successor "
                 "is enabled automatically.",
@@ -573,26 +1140,115 @@ class SlackNotionSourceOnboardingHttpApp:
                 "Start reviewed reconnect",
                 csrf_token,
             )
+        if (
+            self._provider == "notion"
+            and lifecycle is not None
+            and lifecycle.state in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}
+            and self._notion_current_coverage is not None
+        ):
+            content += self._current_coverage_panel()
+        if self._provider == "notion":
+            content += (
+                '<p><a href="/sources/notion/setup/webhook">Configure Notion webhook delivery</a>. '
+                "Local-only origins defer provider push setup; polling remains available.</p>"
+            )
+        if notion_coverage_resource_id is not None:
+            failure_html += self._notion_resource_link(notion_coverage_resource_id)
         return self._document(f"{failure_html}{content}")
+
+    @staticmethod
+    def _notion_resource_link(resource_id: str) -> str:
+        parts = resource_id.split("/")
+        identifier = (
+            parts[1]
+            if len(parts) == 2 and parts[0] == "page"
+            else parts[3]
+            if len(parts) == 4 and parts[0] == "data_source" and parts[2] == "page"
+            else None
+        )
+        if identifier is None:
+            return ""
+        try:
+            value = uuid.UUID(identifier)
+        except ValueError:
+            return ""
+        if identifier.lower() not in {str(value), value.hex}:
+            return ""
+        url = f"https://www.notion.so/{value.hex}"
+        return (
+            f' <a href="{html.escape(url, quote=True)}" target="_blank" '
+            'rel="noopener noreferrer">Open affected page</a>'
+        )
+
+    def _current_coverage_panel(self) -> str:
+        if self._notion_current_coverage is None:
+            return ""
+        summary, names = self._notion_current_coverage()
+        content = "<section><h2>Current observed content coverage</h2>"
+        if summary is None or summary.observed_resource_count == 0:
+            return content + (
+                "<p>Awaiting first complete acquisition observations. Compatibility is unknown "
+                "for resources not yet observed. "
+                "Activation and polling remain separate.</p></section>"
+            )
+        content += (
+            f"<p>{summary.observed_resource_count} resource observations; "
+            f"{summary.limited_resource_count} resources have "
+            f"{summary.limited_issue_count} known coverage limits.</p>"
+        )
+        if summary.issues:
+            content += "<ul>"
+            for issue in summary.issues:
+                parts = issue.resource_id.split("/")
+                parent = "/".join(parts[:2])
+                name = names.get(parent)
+                if name is None:
+                    raise ValueError("Notion coverage issue is outside current selected names")
+                location = name
+                row_label = (
+                    f" · row <code>{html.escape(parts[3])}</code>" if len(parts) == 4 else ""
+                )
+                table_limit = (
+                    " This table-schema limitation may affect every row."
+                    if parts[0] == "data_source" and len(parts) == 2 and issue.surface == "property"
+                    else ""
+                )
+                content += (
+                    f"<li><b>{html.escape(location)}</b>{row_label}: "
+                    f"{html.escape(issue.surface)} type "
+                    f"<code>{html.escape(issue.provider_type)}</code>."
+                    f"{table_limit}{self._notion_resource_link(issue.resource_id)}</li>"
+                )
+            content += "</ul>"
+            if summary.truncated:
+                content += (
+                    f"<p>Showing {len(summary.issues)} of {summary.limited_issue_count} "
+                    "known limits (bounded to 50).</p>"
+                )
+            content += (
+                "<p>Affected documents are excluded from current reads while permitted peers "
+                "continue. Use a supported or disposable resource, or a textual copy in a "
+                "dedicated supported page; useful company columns or media need not be deleted. "
+                "Changing approved scope requires Start reviewed reconnect. Corrected coverage "
+                "clears only after a fresh successful complete projection.</p>"
+            )
+        else:
+            content += "<p>No current coverage limits are reported for the observed resources.</p>"
+        return content + (
+            "<p>This is observed coverage only. Unvisited resources, future rows and content "
+            "outside the bounded canary are not certified; zero reported limits does not prove "
+            "full company Notion compatibility.</p></section>"
+        )
 
     def _resource_selection(self, csrf_token: str) -> str:
         snapshot = self._bridge.snapshot
-        options: tuple[tuple[str, str, str], ...]
-        if self._provider == "slack":
-            if snapshot.slack is None:
-                raise TrialOnboardingError("Slack discovery evidence is unavailable")
-            authority = snapshot.slack.workspace_name or snapshot.slack.workspace_id
-            options = tuple(
-                (item.conversation_id, item.display_name, item.kind)
-                for item in snapshot.slack.conversations
-            )
-        else:
-            if snapshot.notion is None:
-                raise TrialOnboardingError("Notion discovery evidence is unavailable")
-            authority = snapshot.notion.workspace_name or snapshot.notion.workspace_identity
-            options = tuple(
-                (item.page_id, item.display_name, "page") for item in snapshot.notion.pages
-            )
+        if snapshot.slack is None:
+            raise TrialOnboardingError("Slack discovery evidence is unavailable")
+        authority = snapshot.slack.workspace_name or snapshot.slack.workspace_id
+        options = tuple(
+            (item.conversation_id, item.display_name, item.kind)
+            for item in snapshot.slack.conversations
+        )
         resources = ""
         for resource_id, display_name, kind in options:
             resources += (
@@ -600,29 +1256,16 @@ class SlackNotionSourceOnboardingHttpApp:
                 f'value="{html.escape(resource_id, quote=True)}"> '
                 f"<b>{html.escape(display_name)}</b> · {html.escape(kind)}</label>"
             )
-            if self._provider == "slack" and kind != "public_channel":
+            if kind != "public_channel":
                 resources += (
                     "<label>Access compartments (comma-separated employee/team IDs) "
                     f'<input name="access.{html.escape(resource_id, quote=True)}" '
                     'placeholder="team:engineering,employee:U123"></label>'
                 )
-            elif self._provider == "notion":
-                resources += (
-                    "<label>Access classification (<code>company-wide</code> or comma-separated "
-                    "employee/team IDs) "
-                    f'<input name="access.{html.escape(resource_id, quote=True)}" '
-                    'placeholder="company-wide"></label>'
-                )
         access_copy = (
             "<p>Public channels are company-wide. Every selected private channel or direct "
             "message requires explicit employee/team compartments; Fyralis will preserve them "
             "on every normalized record.</p>"
-            if self._provider == "slack"
-            else (
-                "<p>Notion sharing grants the integration access, not every employee. Classify "
-                "each selected page as company-wide or with exact employee/team compartments; "
-                "Fyralis will preserve that label on every normalized section.</p>"
-            )
         )
         return (
             f"<h1>Choose {html.escape(self._provider.title())} resources</h1>"
@@ -632,6 +1275,104 @@ class SlackNotionSourceOnboardingHttpApp:
             f'<input type="hidden" name="csrf_token" value="{html.escape(csrf_token, quote=True)}">'
             f'<input type="hidden" name="generation" value="{self._generation}">'
             f"{resources}<button>Save disabled scope</button></form>"
+        )
+
+    def _notion_resource_selection(
+        self,
+        csrf_token: str,
+        form: Mapping[str, list[str]] | None,
+        errors: Mapping[str, str] | None,
+    ) -> str:
+        inventory = self._bridge.snapshot.notion
+        if inventory is None:
+            return self._step(
+                "Refresh Notion discovery",
+                "Your grant and generation are retained. "
+                "Refresh the indexed picker before choosing pages and tables; "
+                "authorization will not repeat.",
+                "/refresh-discovery",
+                "Refresh discovered pages and tables",
+                csrf_token,
+            )
+        form, errors = form or {}, errors or {}
+        selected = frozenset(form.get("resource_id", ()))
+
+        def option(identifier: str, name: str, kind: str) -> str:
+            checked = " checked" if identifier in selected else ""
+            value = form.get(f"access.{identifier}", [""])[0]
+            issue = (
+                f'<p class="error">{html.escape(errors[identifier])}</p>'
+                if identifier in errors
+                else ""
+            )
+            return (
+                f'<label class="resource"><input type="checkbox" name="resource_id" '
+                f'value="{html.escape(identifier, quote=True)}"{checked}> '
+                f"<b>{html.escape(name)}</b> · {html.escape(kind)}</label>"
+                "<label>Access classification (company-wide or exact "
+                "employee/team compartments) "
+                f'<input name="access.{html.escape(identifier, quote=True)}" '
+                f'value="{html.escape(value, quote=True)}" '
+                f'placeholder="company-wide"></label>{issue}'
+            )
+
+        groups: dict[str, tuple[str, list[NotionDiscoveredDataSourceV1]]] = {}
+        for table in inventory.data_sources:
+            groups.setdefault(table.database_id, (table.database_display_name, []))[1].append(table)
+        covered = set()
+        content = ""
+        for database_id in sorted(groups):
+            title, tables = groups[database_id]
+            content += f"<fieldset><legend>{html.escape(title)} · database</legend>"
+            for table in sorted(tables, key=lambda item: item.data_source_id):
+                content += option(
+                    f"data_source:{table.data_source_id}", table.display_name, "table and its rows"
+                )
+                children = [
+                    page
+                    for page in inventory.pages
+                    if page.parent_data_source_id == table.data_source_id
+                ]
+                if children:
+                    content += (
+                        "<details><summary>Individual indexed rows "
+                        "(choose these only when the table is not selected)</summary>"
+                    )
+                    for page in children:
+                        covered.add(page.page_id)
+                        content += option(
+                            f"page:{page.page_id}", page.display_name, "individual row page"
+                        )
+                    content += "</details>"
+            content += "</fieldset>"
+        content += "<fieldset><legend>Other shared pages</legend>"
+        for page in inventory.pages:
+            if page.page_id not in covered:
+                content += option(f"page:{page.page_id}", page.display_name, "page")
+        content += "</fieldset>"
+        return (
+            self._step(
+                "Refresh discovered resources",
+                "Sharing changes may take time to appear. "
+                "Refresh discovery with the retained grant; "
+                "saved scope never expands automatically.",
+                "/refresh-discovery",
+                "Refresh discovery",
+                csrf_token,
+            )
+            + "<h1>Choose Notion pages and tables</h1>"
+            "<p>Sharing gives this integration access, not every employee. "
+            "Classify every selected resource. "
+            "Select a whole table or its individual rows, not both. "
+            "Newly discovered tables are never "
+            "selected automatically. The bounded canary samples the selection; "
+            "unvisited scope is verified "
+            "during initial capture.</p>"
+            f'<form method="post" action="/sources/notion/setup/selection">'
+            f'<input type="hidden" name="csrf_token" value="{html.escape(csrf_token, quote=True)}">'
+            f'<input type="hidden" name="generation" value="{self._generation}">'
+            + content
+            + '<button type="submit">Save explicit selection</button></form>'
         )
 
     @staticmethod
@@ -662,15 +1403,17 @@ class SlackNotionSourceOnboardingHttpApp:
     def _notion_disconnect_step(self, csrf_token: str) -> str:
         return (
             "<h1>Disconnect source</h1>"
-            "<p>Permanently fence this generation and retire its stored OAuth token pair. "
+            "<p>Revoke the current access token, permanently fence acquisition and retire "
+            "its stored OAuth token pair. "
             "Reconnect through a separately reviewed successor generation.</p>"
             f'<form method="post" action="/sources/{self._provider}/setup/disconnect">'
             f'<input type="hidden" name="csrf_token" '
             f'value="{html.escape(csrf_token, quote=True)}">'
             f'<input type="hidden" name="generation" value="{self._generation}">'
-            '<label><input type="checkbox" name="provider_cleanup_confirmed" value="yes" '
-            "required> I removed the Fyralis connection in Notion Settings &gt; "
-            "Connections.</label>"
+            "<p>Removing the customer-owned connection is a separate administrator action in "
+            '<a href="https://app.notion.com/developers/connections" target="_blank" '
+            'rel="noopener noreferrer">Notion connection settings</a>. '
+            "This token revocation does not claim connection removal.</p>"
             "<button>Disconnect Notion</button></form>"
         )
 

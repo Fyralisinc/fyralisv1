@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import html
 import secrets
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from urllib.parse import parse_qs, urlsplit
 
 from fyralis.app.source_connection_lifecycle import (
@@ -29,10 +29,12 @@ class GoogleGmailSourceOnboardingHttpApp:
         installation_generation: int,
         origin: str | None = None,
         route_prefix: str = "/sources/google_workspace/setup",
+        reconnect: Callable[[], None] | None = None,
     ) -> None:
         if type(installation_generation) is not int or installation_generation < 1:
             raise ValueError("Gmail onboarding installation generation is invalid")
         self._bridge = bridge
+        self._reconnect = reconnect
         self._generation = installation_generation
         self._origin = origin.rstrip("/") if origin is not None else None
         if not route_prefix.startswith("/") or route_prefix.endswith("/"):
@@ -63,7 +65,8 @@ class GoogleGmailSourceOnboardingHttpApp:
             return self._html(200, self._page(csrf_token))
         if (
             method == "POST"
-            and parsed.path in {"/connect", "/selection", "/canary", "/ready", "/activate"}
+            and parsed.path
+            in {"/connect", "/selection", "/canary", "/ready", "/activate", "/reconnect"}
             and not parsed.query
         ):
             return self._action(parsed.path, headers, body, csrf_token=csrf_token)
@@ -87,6 +90,7 @@ class GoogleGmailSourceOnboardingHttpApp:
             form = self._form(body)
             common = {"csrf_token", "generation"}
             expected = {
+                "/reconnect": common,
                 "/connect": common,
                 "/selection": common | {"mailbox"},
                 "/canary": common,
@@ -106,12 +110,22 @@ class GoogleGmailSourceOnboardingHttpApp:
                 400,
                 self._page(
                     csrf_token,
-                    failure="Google Workspace Gmail setup failed safely.",
+                    failure=(
+                        "Google Workspace Gmail setup failed safely. Check the deployment-supplied "
+                        "service-account key, read-only delegation scopes and active administrator "
+                        "in Google Directory, then retry verification. Select only displayed "
+                        "mailboxes and approve the bounded canary before activation."
+                    ),
                 ),
             )
         return self._redirect(self._route_prefix)
 
     def _apply(self, path: str, form: Mapping[str, list[str]]) -> None:
+        if path == "/reconnect":
+            if self._reconnect is None:
+                raise ValueError("reviewed Gmail reconnect is unavailable")
+            self._reconnect()
+            return
         if path == "/connect":
             self._bridge.connect(installation_generation=self._generation)
             return
@@ -198,6 +212,25 @@ class GoogleGmailSourceOnboardingHttpApp:
                 "<h1>Google Workspace Gmail needs attention</h1>"
                 "<p>Review it from the Sources hub.</p>"
             )
+        if self._reconnect is not None and snapshot.state is not SourceConnectionStateV1.SETUP:
+            content += self._step(
+                "Review Gmail reconnect",
+                "Stop this Gmail generation and start a disabled successor using the same "
+                "deployment-supplied DWD key. Reverify Directory authority and review "
+                "mailboxes, canary and activation. Calendar and Drive are unchanged.",
+                "/reconnect",
+                "Start reviewed Gmail reconnect",
+                csrf_token,
+            )
+            content += (
+                "<p>For global deauthorization, a Workspace super administrator must open "
+                '<a href="https://admin.google.com/ac/owl/domainwidedelegation" '
+                'target="_blank" rel="noopener noreferrer">'
+                "Google Admin domain-wide delegation</a>, "
+                "select the service-account client and delete its authorization. This affects "
+                "every application using that delegation. This reconnect does not revoke the "
+                "shared service-account key or other Workspace services.</p>"
+            )
         return self._document(f"{failure_html}{content}")
 
     def _selection(self, csrf_token: str) -> str:
@@ -207,7 +240,14 @@ class GoogleGmailSourceOnboardingHttpApp:
             for mailbox in self._bridge.available_mailboxes
         )
         if not options:
-            raise TrialOnboardingError("no active approved Gmail mailbox is available")
+            return self._step(
+                "Refresh Gmail discovery",
+                "The reviewed authority is retained. Reverify Directory users before selecting "
+                "mailboxes; no new key or authorization is required.",
+                "/connect",
+                "Reverify and refresh mailbox discovery",
+                csrf_token,
+            )
         return (
             "<h1>Select Gmail mailboxes</h1>"
             "<p>Only active Directory users allowed by the deployment authority are shown. "
@@ -263,7 +303,14 @@ class GoogleGmailSourceOnboardingHttpApp:
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
             "<title>Fyralis — Google Workspace Gmail setup</title></head><body>"
             f'<p><a href="{html.escape(back, quote=True)}">Back to Google Workspace</a></p>'
-            f"{content}</body></html>"
+            f"{content}"
+            '<details><summary>Rotate the shared Google key</summary><p>'
+            'Your deployment administrator replaces the service-account key in its secret store '
+            'and restarts onboarding and polling. Reverify provider authority before retiring '
+            'the old key. <a href="https://console.cloud.google.com/iam-admin/serviceaccounts" '
+            'target="_blank" rel="noopener noreferrer">Manage Google service-account keys</a>.'
+            '</p></details>'
+            "</body></html>"
         )
 
     @staticmethod

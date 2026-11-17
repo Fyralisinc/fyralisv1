@@ -60,6 +60,58 @@ class FaultInjector(Protocol):
     def hit(self, point: str) -> None: ...
 
 
+def verify_current_document_revision(
+    connect: ConnectionFactory,
+    revision: NormalizedDocumentRevision,
+) -> DocumentIngestReceipt | None:
+    """Verify semantic identity for an independent current-policy reattestation.
+
+    Does not change immutable content, its access history, the document head or entitlement.
+    A caller must separately prove and commit its current mutable source authorization.
+    """
+    occurrence = revision.occurrence
+    with (
+        connect() as connection,
+        connection.transaction(),
+        connection.cursor(row_factory=dict_row) as cursor,
+    ):
+        _advisory_lock(
+            cursor,
+            f"document:{occurrence.tenant_id}:{occurrence.source_instance_id}:{occurrence.document_key}",
+        )
+        stored = _load_revision_row(cursor, revision)
+        if stored is None:
+            return None
+        head = _load_document_head_for_update(cursor, revision)
+        if head is None or head["current_revision_key"] != occurrence.revision_key:
+            raise DocumentHeadConflict(
+                "policy reattestation requires the exact current document revision"
+            )
+        expected = {
+            "revision_order": occurrence.revision_order,
+            "title": occurrence.title,
+            "source_locator": occurrence.source_locator,
+            "mime_type": occurrence.mime_type,
+            "source_created_at": occurrence.source_created_at,
+            "source_updated_at": occurrence.source_updated_at,
+            "author_locator": occurrence.author_locator,
+            "raw_content_digest": occurrence.raw_content_digest,
+            "normalized_content_digest": revision.normalized_content_digest,
+            "normalizer_policy_id": revision.normalizer_policy_id,
+            "normalizer_policy_digest": revision.normalizer_policy_digest,
+            "manifest_digest": document_manifest_digest(revision),
+            "is_deleted": occurrence.is_deleted,
+        }
+        if any(stored[name] != value for name, value in expected.items()):
+            raise DocumentRevisionConflict(
+                "document policy reattestation changed immutable semantic content"
+            )
+        original = _load_original_revision_receipt(cursor, revision)
+        if original is None:
+            raise RuntimeError("verified document revision lacks its original receipt")
+        return _ingest_receipt_from_row(cursor, original)
+
+
 def append_document_revision(
     connect: ConnectionFactory,
     clock: Clock,
@@ -875,6 +927,8 @@ def claim_document_outbox(
     worker_id: str,
     limit: int,
     lease_until: datetime,
+    *,
+    source_instance_id: SourceInstanceId | None = None,
 ) -> tuple[DocumentRouteEvent, ...]:
     now = clock.now()
     if not worker_id.strip():
@@ -894,7 +948,31 @@ def claim_document_outbox(
                 SELECT tenant_id, event_id
                 FROM evidence.document_route_outbox
                 WHERE tenant_id = %s
+                  AND (%s::text IS NULL OR source_instance_id=%s)
                   AND (status = 'pending' OR (status = 'processing' AND lease_until <= %s))
+                  AND NOT EXISTS (
+                      SELECT 1 FROM evidence.document_route_members member
+                      WHERE member.tenant_id=document_route_outbox.tenant_id
+                        AND member.event_id=document_route_outbox.event_id
+                        AND member.new_evidence_id IS NOT NULL
+                        AND NOT evidence.current_native_source_authority_valid(
+                            member.tenant_id,member.new_evidence_id)
+                        AND NOT EXISTS (
+                            SELECT 1 FROM evidence.document_heads head
+                            WHERE head.tenant_id=document_route_outbox.tenant_id
+                              AND head.source_instance_id=document_route_outbox.source_instance_id
+                              AND head.document_key=document_route_outbox.document_key
+                              AND head.current_revision_key<>document_route_outbox.revision_key
+                              AND NOT EXISTS (
+                                  SELECT 1 FROM evidence.document_revision_sections section
+                                  WHERE section.tenant_id=head.tenant_id
+                                    AND section.source_instance_id=head.source_instance_id
+                                    AND section.document_key=head.document_key
+                                    AND section.revision_key=head.current_revision_key
+                                    AND section.evidence_id=member.new_evidence_id
+                              )
+                        )
+                  )
                 ORDER BY created_at, event_id
                 FOR UPDATE SKIP LOCKED
                 LIMIT %s
@@ -907,7 +985,15 @@ def claim_document_outbox(
               AND outbox.event_id = selected.event_id
             RETURNING outbox.*
             """,
-            (str(tenant_id), now, limit, lease_until, worker_id),
+            (
+                str(tenant_id),
+                source_instance_id,
+                source_instance_id,
+                now,
+                limit,
+                lease_until,
+                worker_id,
+            ),
         )
         rows = sorted(cursor.fetchall(), key=lambda item: (item["created_at"], item["event_id"]))
         return tuple(_document_route_from_row(cursor, row) for row in rows)
@@ -951,7 +1037,47 @@ def acknowledge_document_outbox(
             """,
             (str(tenant_id), event_id),
         )
-        for member in cursor.fetchall():
+        members = cursor.fetchall()
+        # A queued delta may mix an unchanged current section with a replaced sibling.
+        # Retire only positively superseded members; authority loss on a current member
+        # still rejects the entire acknowledgement, including after a successful lease.
+        authorized_members = []
+        for member in members:
+            cursor.execute(
+                """
+                SELECT evidence.current_native_source_authority_valid(%s,%s) AS authorized,
+                       EXISTS (
+                           SELECT 1 FROM evidence.document_heads head
+                           WHERE head.tenant_id=%s AND head.source_instance_id=%s
+                             AND head.document_key=%s AND head.current_revision_key<>%s
+                             AND NOT EXISTS (
+                                 SELECT 1 FROM evidence.document_revision_sections section
+                                 WHERE section.tenant_id=head.tenant_id
+                                   AND section.source_instance_id=head.source_instance_id
+                                   AND section.document_key=head.document_key
+                                   AND section.revision_key=head.current_revision_key
+                                   AND section.evidence_id=%s
+                             )
+                       ) AS superseded
+                """,
+                (
+                    str(tenant_id),
+                    member["new_evidence_id"],
+                    str(tenant_id),
+                    event["source_instance_id"],
+                    event["document_key"],
+                    event["revision_key"],
+                    member["new_evidence_id"],
+                ),
+            )
+            current = cursor.fetchone()
+            if current is None or (not current["authorized"] and not current["superseded"]):
+                raise DocumentOutboxClaimConflict(
+                    "document source authority changed before release"
+                )
+            if current["authorized"]:
+                authorized_members.append(member)
+        for member in authorized_members:
             evidence_id = member["new_evidence_id"]
             semantic_route = "assimilate"
             generic_event_id = route_event_id(

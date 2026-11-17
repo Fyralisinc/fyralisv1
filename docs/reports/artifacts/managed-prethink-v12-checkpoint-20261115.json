@@ -1,0 +1,60 @@
+{
+  "schema_version": "managed-prethink-v12-checkpoint-v1",
+  "observed_on": "2026-11-15",
+  "scope": "Local administrator ingestion only",
+  "all_source_or_cloud_production_qualified": false,
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "managed_ready_deployments": 8,
+  "image": {
+    "tag": "fyralis-collaboration-qualification:v12",
+    "digest": "sha256:d797abd361c8ab29b07755aec52becc603508f9300663675668a130798a8a347"
+  },
+  "sources": {
+    "jira": {
+      "generation": 2,
+      "lifecycle_state": "healthy",
+      "current_ready_head_count": 4,
+      "historical_work_count": 8,
+      "denied_count": 4,
+      "superseded_count": 1,
+      "verified_current_ready_raw_objects": 110,
+      "raw_sha256_valid": true,
+      "native_single_bulk_visible_ids_agree": true,
+      "native_current_ready_reads_and_routes_valid": true,
+      "native_denied_reads_and_routes_fenced": true,
+      "marker_present_in_current_ready_head": true,
+      "additional_marker_present_in_current_ready_head": true,
+      "observed_think_and_route_release_controls_off": true,
+      "qualified": true
+    },
+    "slack": {
+      "generation": 5,
+      "lifecycle_state": "healthy",
+      "current_ready_head_count": 2,
+      "historical_work_count": 3,
+      "denied_count": 1,
+      "superseded_count": 1,
+      "verified_current_ready_raw_objects": 2,
+      "raw_sha256_valid": true,
+      "native_single_bulk_visible_ids_agree": true,
+      "native_current_ready_reads_and_routes_valid": true,
+      "native_denied_reads_and_routes_fenced": true,
+      "marker_present_in_current_ready_head": true,
+      "additional_marker_present_in_current_ready_head": true,
+      "observed_think_and_route_release_controls_off": true,
+      "qualified": true
+    }
+  },
+  "notion": {
+    "provider_free_native_document_core": "passed",
+    "local_managed_workers": "ready",
+    "live_connected_qualification": "awaiting_administrator_authorization",
+    "data_source_ui_and_signed_webhook_coverage": "remaining_internal_work"
+  },
+  "miro": {
+    "live_managed_configuration_enabled": false,
+    "live_managed_qualification": false,
+    "note": "Provider-free implementation in progress; legacy token is not adopted as managed rotating authorization."
+  }
+}

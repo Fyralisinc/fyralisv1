@@ -93,7 +93,10 @@ class Issuer:
 
 
 def _lifecycle(
-    template, enabled, *, kind: str = "gmail"  # type: ignore[no-untyped-def]
+    template,
+    enabled,
+    *,
+    kind: str = "gmail",  # type: ignore[no-untyped-def]
 ) -> SourceConnectionLifecycleV1:
     raw = authority().model_dump_json() + "\n" + template.model_dump_json()
     if kind == "gmail":
@@ -129,16 +132,13 @@ def _lifecycle(
     )
     value.record_authority_verified(
         installation_generation=generation,
-        authority_reference=f"google-dwd-{kind}:"
-        + hashlib.sha256(raw.encode()).hexdigest(),
+        authority_reference=f"google-dwd-{kind}:" + hashlib.sha256(raw.encode()).hexdigest(),
     )
     value.record_scope_selected(
         installation_generation=generation,
         scope_ids=scopes,
     )
-    value.record_bounded_canary_passed(
-        installation_generation=generation, item_count=1
-    )
+    value.record_bounded_canary_passed(installation_generation=generation, item_count=1)
     value.record_ready(installation_generation=generation)
     value.activate(installation_generation=generation)
     return value
@@ -190,7 +190,11 @@ def _enabled_drive(template):  # type: ignore[no-untyped-def]
     )
 
 
-def test_gmail_activation_registers_only_reviewed_selected_mailboxes() -> None:
+def test_gmail_activation_registers_only_reviewed_selected_mailboxes(monkeypatch) -> None:
+    monkeypatch.setattr(
+        "fyralis.app.source_activation_google_workspace.GovernedNativeAcquisitionRunnerV1.process_once",
+        lambda *a, **kw: None,
+    )
     template = configuration("https://gmail.googleapis.com").model_copy(
         update={"query": None, "label_ids": ()}
     )
@@ -229,12 +233,18 @@ def test_gmail_activation_registers_only_reviewed_selected_mailboxes() -> None:
 
     assert len(first) == len(second) == 1
     assert first[0].runner is second[0].runner
+    assert not state.installations
+    SourceActivationSupervisorV1(first).process_once()
     assert len(state.installations) == 1
     assert len(state.resources) == 1
     assert state.resources[0].resource_id.endswith("alice%40example.com")
 
 
-def test_calendar_and_drive_activation_keep_independent_reviewed_scopes() -> None:
+def test_calendar_and_drive_activation_keep_independent_reviewed_scopes(monkeypatch) -> None:
+    monkeypatch.setattr(
+        "fyralis.app.source_activation_google_workspace.GovernedNativeAcquisitionRunnerV1.process_once",
+        lambda *a, **kw: None,
+    )
     gmail_template = configuration("https://gmail.googleapis.com").model_copy(
         update={"query": None, "label_ids": ()}
     )
@@ -279,6 +289,8 @@ def test_calendar_and_drive_activation_keep_independent_reviewed_scopes() -> Non
     bindings = provider()
 
     assert len(bindings) == 2
+    assert not state.installations
+    SourceActivationSupervisorV1(bindings).process_once()
     assert {item.source_type for item in state.installations} == {
         "google_calendar",
         "google_drive",
@@ -328,7 +340,7 @@ def test_drive_activation_rejects_missing_or_changed_permission_policy() -> None
     import pytest
 
     with pytest.raises(ValueError, match="permission policy is unavailable"):
-        provider(None)()
+        provider(None)()[0].runner.process_once(on_initial_backfill_complete=lambda: None)
     changed = _drive_policy(drive_enabled).model_copy(
         update={
             "bindings": (
@@ -342,16 +354,17 @@ def test_drive_activation_rejects_missing_or_changed_permission_policy() -> None
         }
     )
     with pytest.raises(ValueError, match="permission policy does not match activation"):
-        provider(changed)()
+        provider(changed)()[0].runner.process_once(on_initial_backfill_complete=lambda: None)
 
 
 def test_drive_group_removal_fences_active_acquisition() -> None:
     gmail_template = configuration("https://gmail.googleapis.com").model_copy(
         update={"query": None, "label_ids": ()}
     )
-    with mock_source(
-        [_directory(), _response({"kind": "admin#directory#groups"})]
-    ) as (base_url, requests):
+    with mock_source([_directory(), _response({"kind": "admin#directory#groups"})]) as (
+        base_url,
+        requests,
+    ):
         drive_template = _drive_configuration(base_url)
         drive_enabled = _enabled_drive(drive_template)
         lifecycle = _lifecycle(drive_template, drive_enabled, kind="drive")
@@ -396,9 +409,7 @@ def test_activation_rejects_scope_drift_after_review() -> None:
     )
     enabled = template.model_copy(update={"enabled": True})
     lifecycle = _lifecycle(template, enabled)
-    narrowed = enabled.model_copy(
-        update={"selected_mailboxes": (enabled.selected_mailboxes[0],)}
-    )
+    narrowed = enabled.model_copy(update={"selected_mailboxes": (enabled.selected_mailboxes[0],)})
     provider = GoogleWorkspaceActivationBindingProviderV1(
         state=cast(PostgresAcquisitionState, State()),
         connect=lambda: object(),
@@ -424,10 +435,19 @@ def test_activation_rejects_scope_drift_after_review() -> None:
         now=lambda: NOW,
     )
 
-    import pytest
+    from tests.app.test_source_activation_supervisor import Runner
+    from tests.app.test_source_activation_supervisor import lifecycle as peer_lifecycle
 
-    with pytest.raises(ValueError, match="reviewed lifecycle authority"):
-        provider()
+    peer = peer_lifecycle(state=SourceConnectionStateV1.ACTIVE)
+    peer_runner = Runner()
+    from fyralis.app.source_activation_supervisor import SourceAcquisitionBindingV1
+
+    supervisor = SourceActivationSupervisorV1(
+        lambda: (*provider(), SourceAcquisitionBindingV1(peer, peer_runner))
+    )
+    assert supervisor.process_once() == 2
+    assert lifecycle.snapshot.state is SourceConnectionStateV1.ACTION_REQUIRED
+    assert peer_runner.calls == 1
 
 
 def test_activation_rejects_unqualified_filtered_gmail_lifecycle() -> None:
@@ -462,4 +482,4 @@ def test_activation_rejects_unqualified_filtered_gmail_lifecycle() -> None:
     import pytest
 
     with pytest.raises(ValueError, match="filtered Gmail lifecycle"):
-        provider()
+        provider()[0].runner.process_once(on_initial_backfill_complete=lambda: None)

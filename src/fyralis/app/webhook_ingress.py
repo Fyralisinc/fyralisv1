@@ -1,4 +1,5 @@
 import ipaddress
+import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -21,6 +22,7 @@ WebhookHandlerV1 = Callable[
 class WebhookRouteBindingV1:
     path: str
     handler: WebhookHandlerV1
+    nonce_suffix: bool = False
 
     def __post_init__(self) -> None:
         if (
@@ -29,8 +31,10 @@ class WebhookRouteBindingV1:
             or "?" in self.path
             or "#" in self.path
             or not callable(self.handler)
+            or type(self.nonce_suffix) is not bool
+            or (self.nonce_suffix and not self.path.endswith("/"))
         ):
-            raise ValueError("Webhook binding requires an exact absolute path and handler")
+            raise ValueError("Webhook binding requires an absolute path and bounded handler route")
 
 
 @dataclass(frozen=True)
@@ -57,7 +61,7 @@ _EMPTY_HEADERS: Mapping[str, str] = MappingProxyType(
 
 
 class WebhookIngressV1:
-    """Bounded exact-route dispatcher; provider handlers own verification and custody."""
+    """Exact routes by default, with explicit one-segment setup nonces when requested."""
 
     def __init__(
         self,
@@ -66,15 +70,20 @@ class WebhookIngressV1:
         limits: WebhookIngressLimitsV1 | None = None,
     ) -> None:
         routes: dict[str, WebhookHandlerV1] = {}
+        nonce_routes: dict[str, WebhookHandlerV1] = {}
         for binding in bindings:
             if type(binding) is not WebhookRouteBindingV1:
                 raise TypeError("Webhook bindings must be WebhookRouteBindingV1 values")
-            if binding.path in routes:
+            if binding.path in routes or binding.path in nonce_routes:
                 raise ValueError("Webhook paths must be unique")
-            routes[binding.path] = binding.handler
-        if not routes:
+            if binding.nonce_suffix:
+                nonce_routes[binding.path] = binding.handler
+            else:
+                routes[binding.path] = binding.handler
+        if not routes and not nonce_routes:
             raise ValueError("At least one webhook binding is required")
         self._routes = MappingProxyType(routes)
+        self._nonce_routes = MappingProxyType(nonce_routes)
         self._limits = limits or WebhookIngressLimitsV1()
 
     def handle(
@@ -95,6 +104,13 @@ class WebhookIngressV1:
         if method != "POST":
             return self._response(405, allow_post=True)
         handler = self._routes.get(path)
+        if handler is None:
+            for prefix, candidate in self._nonce_routes.items():
+                if path.startswith(prefix) and re.fullmatch(
+                    r"[A-Za-z0-9_-]{1,1024}", path[len(prefix) :]
+                ):
+                    handler = candidate
+                    break
         if handler is None:
             return self._response(404)
         request = WebhookIngressRequestV1(

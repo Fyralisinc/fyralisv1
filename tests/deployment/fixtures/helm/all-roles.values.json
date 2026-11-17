@@ -136,6 +136,10 @@
       "autoscaling": {"enabled": true, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
       "podDisruptionBudget": {"enabled": true, "maxUnavailable": 1},
       "runtime": {
+        "sourceOnboardingConfigMapName": "source-onboarding",
+        "databaseNetwork": {"namespace": "database", "podLabel": "postgres"},
+        "rawTransportNetwork": {"namespace": "kafka", "podLabel": "kafka"},
+        "rawCustodyNetwork": {"namespace": "storage", "podLabel": "s3"},
         "rawKafkaBootstrapServers": "kafka.fyralis-contract.svc:9093",
         "rawKafkaSecurityProtocol": "SASL_SSL",
         "rawKafkaSaslMechanism": "SCRAM-SHA-512",
@@ -159,6 +163,7 @@
       "runtime": {
         "sourceOnboardingConfigMapName": "source-onboarding",
         "stateClaimName": "source-onboarding-state",
+        "normalizedKafkaClusterId": "contract-cluster-from-admin",
         "normalizedKafkaBootstrapServers": "kafka.fyralis-contract.svc:9093",
         "normalizedKafkaSecurityProtocol": "SASL_SSL",
         "normalizedKafkaSaslMechanism": "SCRAM-SHA-512",
@@ -167,6 +172,47 @@
         "databaseConnectTimeoutSeconds": 10,
         "databaseNetwork": {"namespace": "database", "podLabel": "postgres"},
         "normalizedTransportNetwork": {"namespace": "kafka", "podLabel": "kafka"}
+      }
+    },
+    "documentRoutes": {
+      "enabled": true,
+      "replicas": 1,
+      "databaseConnectionsPerPod": 1,
+      "resources": {
+        "requests": {
+          "cpu": "100m",
+          "memory": "128Mi"
+        },
+        "limits": {
+          "cpu": "500m",
+          "memory": "512Mi"
+        }
+      },
+      "probes": {
+        "initialDelaySeconds": 2,
+        "periodSeconds": 10,
+        "timeoutSeconds": 2,
+        "failureThreshold": 3
+      },
+      "autoscaling": {
+        "enabled": true,
+        "minReplicas": 1,
+        "maxReplicas": 2,
+        "targetCPUUtilizationPercentage": 80
+      },
+      "podDisruptionBudget": {
+        "enabled": true,
+        "maxUnavailable": 1
+      },
+      "runtime": {
+        "sourceOnboardingConfigMapName": "source-onboarding",
+        "sourceOnboardingConfigMapKey": "source-onboarding.json",
+        "stateClaimName": "source-onboarding-state",
+        "databaseConnectTimeoutSeconds": 10,
+        "databaseNetwork": {
+          "namespace": "database",
+          "podLabel": "postgres"
+        }
       }
     },
     "identityRepairRedrive": {

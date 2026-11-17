@@ -19,6 +19,15 @@
 - **Donor use:** the local `fyraliscore` MTProto/Telethon work is read-only historical evidence. It
   must not be imported or treated as current provider qualification.
 
+**November17 managed-onboarding update:** the current design-partner requirement supersedes the
+operator-outside-product API-application provisioning described in section3.2 below. Managed setup
+will guide the authenticated company operator to create the provider API application, accept its
+irreducible API ID/hash in the protected onboarding form, and generate/manage the session encryption
+key. The subsequent account login does not ask for those app credentials again. Source-native
+account/reconnect/current/pre-Think gates already pass for a preconfigured app; app-entry and
+local packaging are active separate gates, not live-account qualification. See the
+[batch plan](fyralis-v1-chat-hr-prethink-20261117.md) and DEC-20261117-TELEGRAM-APP-CUSTODY.
+
 ## 1. Purpose
 
 Telegram is not just another stream of short messages. A company may use private chats, basic

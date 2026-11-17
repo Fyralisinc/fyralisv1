@@ -423,3 +423,16 @@ def test_database_object_inventory_rejects_missing_extra_or_wrong_kind() -> None
         policy,
         (*functions, ("evidence", "unreviewed", "value text", True)),
     )
+
+
+def test_document_retirement_receipts_have_only_named_journal_privileges() -> None:
+    policy = load_database_access_policy(POLICY)
+    table = "ingestion.pipeline_delivery_receipts"
+    assert policy["principals"]["document-projection"]["table_overrides"][table] == [
+        "SELECT", "INSERT"
+    ]
+    for name, principal in policy["principals"].items():
+        if name in {"evidence-coordinator", "document-projection"}:
+            continue
+        assert "INSERT" not in principal["table_overrides"].get(table, [])
+    assert table not in policy["principals"]["notion-aggregate"]["table_overrides"]

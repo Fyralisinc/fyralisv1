@@ -86,7 +86,23 @@
         "connector_runtime/030_native_current_authority.sql",
         "connector_runtime/031_native_authority_unknown_state.sql",
         "connector_runtime/032_native_unrouted_authority.sql",
-        "connector_runtime/033_shared_native_current_authority.sql"
+        "connector_runtime/033_shared_native_current_authority.sql",
+        "connector_runtime/034_notion_document_current_authority.sql",
+        "connector_runtime/035_miro_current_authority.sql",
+        "connector_runtime/036_notion_managed_resources.sql",
+        "connector_runtime/037_notion_capture_staging.sql",
+        "connector_runtime/038_notion_resource_coverage.sql",
+        "connector_runtime/039_google_gmail_current_authority.sql",
+        "connector_runtime/040_google_calendar_current_authority.sql",
+        "connector_runtime/041_google_drive_current_authority.sql",
+        "connector_runtime/042_gmail_current_mailbox_availability.sql",
+        "connector_runtime/043_calendar_current_availability.sql",
+        "connector_runtime/044_google_drive_managed_document_epoch.sql",
+        "connector_runtime/045_google_native_lazy_source_dispatch.sql",
+        "connector_runtime/046_fireflies_current_authority.sql",
+        "connector_runtime/047_figma_grafana_native_current_authority.sql",
+        "connector_runtime/048_figma_folder_inventory.sql",
+        "connector_runtime/049_chat_hr_native_current_authority.sql"
       ]
     },
     {
@@ -280,7 +296,8 @@
         "security/018_mcp_near_live_runtime_rls.sql",
         "security/019_google_drive_initial_hydration_rls.sql",
         "security/020_tool_execution_rls.sql",
-        "security/021_github_code_acquisition_rls.sql"
+        "security/021_github_code_acquisition_rls.sql",
+        "security/022_notion_recovery_coverage_rls.sql"
       ]
     }
   ]

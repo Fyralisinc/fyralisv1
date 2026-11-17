@@ -30,6 +30,7 @@ from fyralis.connectors.hibob import (
     replay_employee_wakeup,
     verify_metadata,
 )
+from fyralis.connectors.http import SourceHttpUnavailable
 from fyralis.connectors.runtime import (
     AcquisitionCaptureAttemptV1,
     AcquisitionCaptureResultV1,
@@ -170,9 +171,7 @@ class HiBobGovernedAcquisitionWorkerV1:
                     self.authority,
                     self.reader.read(
                         raw_object_key_v3(
-                            hibob_capture_command_v1(
-                                self.authority, metadata_checkpoint
-                            )
+                            hibob_capture_command_v1(self.authority, metadata_checkpoint)
                         )
                     ),
                 )
@@ -218,11 +217,14 @@ class HiBobGovernedAcquisitionWorkerV1:
             )
             self._assert_current()
             return result
-        except HiBobRejected:
+        except (HiBobRejected, SourceHttpUnavailable) as error:
+            retry_interval = self.failure_retry_interval
+            if isinstance(error, SourceHttpUnavailable):
+                retry_interval = max(retry_interval, timedelta(seconds=error.retry_after_seconds))
             self.state.defer_leased_resource(
                 installation,
                 lease,
-                next_eligible_at=now + self.failure_retry_interval,
+                next_eligible_at=now + retry_interval,
                 now=now,
             )
             raise
@@ -231,9 +233,7 @@ class HiBobGovernedAcquisitionWorkerV1:
 
     def _attempt(self, capture_id: str) -> AcquisitionCaptureAttemptV1 | None:
         try:
-            return self.state.capture_attempt(
-                self.authority.acquisition_installation(), capture_id
-            )
+            return self.state.capture_attempt(self.authority.acquisition_installation(), capture_id)
         except AcquisitionStateConflict as error:
             if str(error) == "capture attempt is not prepared":
                 return None
@@ -314,11 +314,14 @@ class HiBobActivationBindingProviderV1:
             resource_id="selected-people",
             lane=AcquisitionLaneV1.LIVE,
         )
-        if self._state.registered_resource(
-            installation,
-            resource_id=resource.resource_id,
-            lane=resource.lane,
-        ) is None:
+        if (
+            self._state.registered_resource(
+                installation,
+                resource_id=resource.resource_id,
+                lane=resource.lane,
+            )
+            is None
+        ):
             self._state.register_resource(resource, now=observed_at)
         worker = HiBobGovernedAcquisitionWorkerV1(
             state=self._state,
@@ -366,6 +369,18 @@ class PersistedHiBobRawNormalizerV1:
             raise HiBobRejected("HiBob normalization authority is unavailable")
         if not isinstance(message, RawCaptureMessageV3):
             raise HiBobRejected("HiBob normalization requires raw capture v3")
+        if (
+            message.tenant_id,
+            message.source_instance_id,
+            message.connector_installation_id,
+            message.installation_generation,
+        ) != (
+            authority.tenant_id,
+            authority.source_instance_id,
+            authority.connector_installation_id,
+            authority.installation_generation,
+        ):
+            raise HiBobRejected("HiBob raw capture differs from current reviewed generation")
         if message.ingress_kind == "native_webhook":
             return self._webhook(authority, message, raw_page, delivery)
         attempt = self._state.capture_attempt(

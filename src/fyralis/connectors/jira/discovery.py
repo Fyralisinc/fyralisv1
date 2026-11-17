@@ -8,11 +8,12 @@ from pydantic import SecretStr, ValidationError
 from fyralis.connectors.http import (
     SourceHttpClient,
     SourceHttpError,
+    SourceHttpUnavailable,
     SourceMalformedResponse,
     SourceRuntimeCredentialV1,
 )
 
-from .errors import JiraAcquisitionError
+from .errors import JiraAcquisitionError, JiraAcquisitionUnavailable
 from .types import (
     JiraAuthModeV1,
     JiraCloudDiscoveredProjectV1,
@@ -121,6 +122,11 @@ class JiraCloudDiscoveryClientV1:
                 start_at = next_start
             else:
                 raise JiraAcquisitionError("Jira Project discovery page bound exceeded")
+        except SourceHttpUnavailable as error:
+            raise JiraAcquisitionUnavailable(
+                "Jira provider is temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except (SourceHttpError, SourceMalformedResponse, ValidationError) as error:
             raise JiraAcquisitionError(str(error)) from error
         return JiraCloudDiscoveryResultV1(

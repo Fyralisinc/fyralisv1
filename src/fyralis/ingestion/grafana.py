@@ -3,6 +3,8 @@ from __future__ import annotations
 import hashlib
 import json
 import unicodedata
+from collections.abc import Callable
+from typing import Any
 
 from fyralis.evidence import (
     EvidenceCandidate,
@@ -156,6 +158,26 @@ def adapt_grafana_snapshot_v1(
     ):
         return _rejected(AdapterRejectionReasonV1.ACCESS_ASSERTION_MISMATCH)
 
+    # V2 separates immutable semantic custody from a rotating installation grant.
+    # The exact current payload fence above remains mandatory before this derivation.
+    candidate_access = expected_access
+    if snapshot.producer_versions.normalizer_version == "grafana-normalizer-v2":
+        candidate_access = AccessLabel(
+            tenant_id=installation.tenant_id,
+            required_compartments=frozenset(
+                {
+                    _PENDING_PREFIX
+                    + _digest(
+                        {
+                            "tenant_id": installation.tenant_id,
+                            "source_instance_id": installation.source_instance_id,
+                            "organization_id": trusted.organization_id,
+                        }
+                    )
+                }
+            ),
+        )
+
     source_attributes = tuple(
         (unicodedata.normalize("NFC", key), unicodedata.normalize("NFC", value))
         for key, value in payload.attributes
@@ -180,7 +202,7 @@ def adapt_grafana_snapshot_v1(
         source_updated_at=payload.source_updated_at,
         author_locator=payload.author_locator,
         source_locator=payload.source_locator,
-        access=expected_access,
+        access=candidate_access,
         attributes=tuple(sorted((*source_attributes, *primary_attributes))),
     )
     command = derive_evidence_append_command_v1(installation, candidate)
@@ -201,7 +223,7 @@ def adapt_grafana_snapshot_v1(
         primary_object_claim=claim,
         command_id=str(command.command_id),
         command_basis_digest=command.command_basis_digest,
-        custody_fence_compartments=expected_access.required_compartments,
+        custody_fence_compartments=candidate_access.required_compartments,
     )
 
 
@@ -214,3 +236,39 @@ def _digest(value: object) -> str:
         value, allow_nan=False, ensure_ascii=False, separators=(",", ":"), sort_keys=True
     ).encode()
     return hashlib.sha256(raw).hexdigest()
+
+
+def reconcile_grafana_managed_revision_v2(
+    connect: Callable[[], Any],
+    adapted: AdaptedEvidenceCommandV1,
+) -> AdaptedEvidenceCommandV1:
+    """Bind repeated source observations to the already immutable semantic revision."""
+    candidate = adapted.candidate
+    with connect() as connection:
+        stored = connection.execute(
+            "SELECT revision_order,predecessor_revision_key FROM evidence.items "
+            "WHERE tenant_id=%s AND source_instance_id=%s AND source_item_key=%s "
+            "AND revision_key=%s",
+            (
+                candidate.tenant_id,
+                candidate.source_instance_id,
+                candidate.source_item_key,
+                candidate.revision_key,
+            ),
+        ).fetchone()
+        head = connection.execute(
+            "SELECT current_head_revision_key FROM evidence.source_items WHERE tenant_id=%s "
+            "AND source_instance_id=%s AND source_item_key=%s",
+            (candidate.tenant_id, candidate.source_instance_id, candidate.source_item_key),
+        ).fetchone()
+    candidate = candidate.model_copy(
+        update={
+            "revision_order": stored[0] if stored is not None else candidate.revision_order,
+            "predecessor_revision_key": stored[1]
+            if stored is not None
+            else (None if head is None else head[0]),
+        }
+    )
+    return adapted.model_copy(
+        update={"candidate": candidate, "candidate_digest": stable_payload_digest(candidate)}
+    )

@@ -1,0 +1,39 @@
+{
+  "schema_version": "notion-lifecycle-checkpoint-v1",
+  "qualified_on": "2026-11-15",
+  "scope": "Approved local generation4 one-page administrator ingestion",
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "live_forced_rotation": {
+    "qualification": "forced_live_rotation_not_natural_expiry",
+    "installation_generation": 4,
+    "before_version": 1,
+    "after_version": 2,
+    "policy_scope_unchanged": true,
+    "oauth_workspace_bot_unchanged": true,
+    "refresh_exchanges_attempted": 1,
+    "external_projection_attempts": 1
+  },
+  "ordinary_poll_projection_confirmed": true,
+  "observed_active_version": 2,
+  "pending_projection_cleared": true,
+  "secret_mount_and_native_digest_match": true,
+  "observer_provider_requests": 0,
+  "canonical_marker_current": true,
+  "canonical_revisions": 1,
+  "current_heads": 1,
+  "current_sections": 1,
+  "published_document_outbox": 1,
+  "pending_prethink_routes": 1,
+  "verified_raw_objects": 28,
+  "canonical_and_handoff_identity_unchanged": true,
+  "natural_expiry_qualified": false,
+  "live_revocation_or_reconnect_qualified": false,
+  "notes": [
+    "The current Notion token contract supplies no provider expiry; this exercised one deliberate native guarded refresh.",
+    "Two nonowner provider-free composition cases cover HTTP401, rotation, mount lag, restart, refresh denial and reviewed successor correction.",
+    "Pure signed-event verification has passed; custody, operational subscription setup and public provider delivery remain separate gates."
+  ],
+  "domain_cloudflare": "human_deferred",
+  "employee_serving": "human_deferred"
+}

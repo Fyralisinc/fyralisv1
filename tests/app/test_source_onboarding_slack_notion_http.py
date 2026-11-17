@@ -363,6 +363,12 @@ def test_byoc_app_setup_is_complete_in_product_and_slack_manifest_is_generated()
     assert "Create the customer-owned Notion OAuth integration" in notion_page
     assert "cannot be changed later" in notion_page
     assert "https://fyralis.example/oauth/notion/callback" in notion_page
+    assert notion_page.count("/sources/notion/setup/oauth/start") == 1
+    assert notion_page.index("Create the customer-owned Notion") < notion_page.index(
+        "/sources/notion/setup/oauth/start"
+    )
+    assert "App credentials saved" not in notion_page
+    assert "Change app credentials (optional)" not in notion_page
     assert notion.handle("GET", "/app-manifest", {}, b"", csrf_token="csrf").status == 404
 
 
@@ -446,7 +452,7 @@ def test_mounted_review_actions_exist_only_with_bound_source_callbacks() -> None
     assert retired == ["slack"]
 
 
-def test_notion_disconnect_requires_explicit_provider_cleanup_confirmation() -> None:
+def test_notion_disconnect_uses_native_revoke_and_explains_separate_connection_removal() -> None:
     service = StubService()
     disconnected: list[str] = []
     bridge = SlackNotionSourceOnboardingBridgeV1(
@@ -488,15 +494,21 @@ def test_notion_disconnect_requires_explicit_provider_cleanup_confirmation() -> 
     base = {"csrf_token": "csrf", "generation": "7"}
 
     page = mounted.handle("GET", "/", {}, b"", csrf_token="csrf")
-    assert b"provider_cleanup_confirmed" in page.body
+    assert b"Revoke the current access token" in page.body
+    assert b"separate administrator action" in page.body
+    assert b"provider_cleanup_confirmed" not in page.body
     assert (
         mounted.handle(
-            "POST", "/disconnect", headers, urlencode(base).encode(), csrf_token="csrf"
+            "POST",
+            "/disconnect",
+            headers,
+            urlencode({**base, "csrf_token": "wrong"}).encode(),
+            csrf_token="csrf",
         ).status
-        == 400
+        == 403
     )
     assert disconnected == []
-    confirmed = urlencode({**base, "provider_cleanup_confirmed": "yes"}).encode()
+    confirmed = urlencode(base).encode()
     assert (
         mounted.handle("POST", "/disconnect", headers, confirmed, csrf_token="csrf").status == 303
     )

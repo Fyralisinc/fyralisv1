@@ -11,6 +11,7 @@ from fyralis.connectors.http import (
     SourceAuthenticationError,
     SourceHttpClient,
     SourceHttpError,
+    SourceHttpUnavailable,
     SourceJsonResponseV1,
     SourceMalformedResponse,
     SourceResourceGone,
@@ -21,6 +22,7 @@ from .errors import (
     GoogleCalendarAccessOrExistenceUnknown,
     GoogleCalendarAclUnavailable,
     GoogleCalendarAcquisitionError,
+    GoogleCalendarAcquisitionUnavailable,
     GoogleCalendarMalformedResponse,
     GoogleCalendarSyncExpired,
 )
@@ -585,6 +587,11 @@ class GoogleCalendarReadOnlyClientV1:
         except SourceMalformedResponse as error:
             raise GoogleCalendarMalformedResponse(
                 "Google Calendar returned malformed JSON"
+            ) from error
+        except SourceHttpUnavailable as error:
+            raise GoogleCalendarAcquisitionUnavailable(
+                "GoogleCalendar provider temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
             ) from error
         except SourceHttpError as error:
             raise GoogleCalendarAcquisitionError(

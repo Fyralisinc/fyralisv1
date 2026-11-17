@@ -4,17 +4,19 @@ from __future__ import annotations
 
 import html
 import logging
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from urllib.parse import parse_qs
 
 from pydantic import SecretStr
 
 from fyralis.app.source_connection_lifecycle import SourceConnectionStateV1
 from fyralis.app.source_onboarding_admin_http import SourceOnboardingAdminHttpResponse
+from fyralis.app.source_onboarding_credential_custody import SourceCredentialProjectionPendingError
 from fyralis.app.source_onboarding_machine import (
     MachineCredentialFieldV1,
     MachineCredentialSourceOnboardingBridgeV1,
 )
+from fyralis.connectors.figma import FigmaQuotaBlocked
 
 _MAX_FORM_BYTES = 65_536
 _LOGGER = logging.getLogger(__name__)
@@ -34,6 +36,7 @@ class MachineCredentialSourceOnboardingHttpApp:
         installation_generation: int,
         origin: str,
         scope_access_notice: str | None = None,
+        defer_credential_projection: bool = False,
         auxiliary_credential_label: str | None = None,
         auxiliary_credential_help_text: str | None = None,
         auxiliary_credential_help_url: str | None = None,
@@ -45,6 +48,11 @@ class MachineCredentialSourceOnboardingHttpApp:
         provider_setup_label: str | None = None,
         disconnect_help_text: str | None = None,
         disconnect_help_url: str | None = None,
+        connected_help_text: str | None = None,
+        connected_help_url: str | None = None,
+        canary_summary: Callable[[], str | None] | None = None,
+        validate_canary: Callable[[], None] | None = None,
+        canary_failure: Callable[[], str | None] | None = None,
     ) -> None:
         if (
             not source_key.strip()
@@ -56,6 +64,8 @@ class MachineCredentialSourceOnboardingHttpApp:
             raise ValueError("machine-credential source presentation is incomplete")
         if not fields:
             raise ValueError("machine-credential source requires setup fields")
+        self._defer_credential_projection = defer_credential_projection
+        self._reconnect: Callable[[], None] | None = None
         self._bridge = bridge
         self._source_key = source_key
         self._source_name = source_name
@@ -84,8 +94,7 @@ class MachineCredentialSourceOnboardingHttpApp:
         if (setup_artifact_url is None) != (setup_artifact_label is None):
             raise ValueError("setup artifact presentation must be complete")
         if (provider_setup_url is None) != (provider_setup_label is None) or (
-            provider_setup_url is not None
-            and not provider_setup_url.startswith("https://")
+            provider_setup_url is not None and not provider_setup_url.startswith("https://")
         ):
             raise ValueError("provider setup presentation must be complete")
         self._fixed_credential = fixed_credential
@@ -94,12 +103,20 @@ class MachineCredentialSourceOnboardingHttpApp:
         self._provider_setup_url = provider_setup_url
         self._provider_setup_label = provider_setup_label
         if (disconnect_help_text is None) != (disconnect_help_url is None) or (
-            disconnect_help_url is not None
-            and not disconnect_help_url.startswith("https://")
+            disconnect_help_url is not None and not disconnect_help_url.startswith("https://")
         ):
             raise ValueError("disconnect presentation must be complete")
         self._disconnect_help_text = disconnect_help_text
         self._disconnect_help_url = disconnect_help_url
+        if (connected_help_text is None) != (connected_help_url is None) or (
+            connected_help_url is not None and not connected_help_url.startswith("https://")
+        ):
+            raise ValueError("connected presentation must be complete")
+        self._connected_help_text = connected_help_text
+        self._connected_help_url = connected_help_url
+        self._canary_summary = canary_summary
+        self._validate_canary = validate_canary
+        self._canary_failure = canary_failure
 
     def allows_unauthenticated(self, _method: str, _path: str) -> bool:
         return False
@@ -118,13 +135,22 @@ class MachineCredentialSourceOnboardingHttpApp:
             return self._html(200, self._page(csrf_token))
         if method != "POST" or path not in {
             "/credentials",
+            "/reconnect",
+            "/verify-saved",
             "/selection",
             "/canary",
+            "/repeat-canary",
             "/ready",
             "/activate",
             "/disconnect",
             "/cleanup-credential",
         }:
+            return self._text(404, "source setup route not found\n")
+        if (path == "/reconnect" and self._reconnect is None) or (
+            path == "/verify-saved"
+            and self._reconnect is None
+            and not self._defer_credential_projection
+        ):
             return self._text(404, "source setup route not found\n")
         stage = "origin"
         try:
@@ -146,6 +172,25 @@ class MachineCredentialSourceOnboardingHttpApp:
                 raise ValueError("source setup generation is stale")
             stage = "source_action"
             self._apply(path, form)
+        except SourceCredentialProjectionPendingError:
+            if not self._defer_credential_projection:
+                return self._html(
+                    400,
+                    self._page(
+                        csrf_token,
+                        failure="Source setup could not complete. "
+                        "Verify the supplied authority and scope.",
+                    ),
+                )
+            message = (
+                "Saved credential is waiting for Secret projection. Wait, then select "
+                "Verify saved credential; no need to paste the same key again."
+                if self._bridge.lifecycle.snapshot.state
+                is SourceConnectionStateV1.AUTHORIZATION_READY
+                else "The saved credential is waiting for Secret projection. "
+                "Wait, then retry this action; no need to paste the same key again."
+            )
+            return self._html(202, self._page(csrf_token, failure=message))
         except Exception as error:
             _LOGGER.warning(
                 "machine source onboarding failed source=%s path=%s stage=%s error_type=%s",
@@ -154,19 +199,41 @@ class MachineCredentialSourceOnboardingHttpApp:
                 stage,
                 type(error).__name__,
             )
+            quota_feedback = None
+            if self._source_key == "figma" and isinstance(error, FigmaQuotaBlocked):
+                reported = self._canary_failure() if self._canary_failure is not None else None
+                quota_feedback = reported if reported == str(error) else str(error)
             return self._html(
                 400,
                 self._page(
                     csrf_token,
                     failure=(
-                        "Source setup could not complete. Verify the supplied authority and scope."
+                        quota_feedback
+                        if quota_feedback is not None
+                        else self._canary_failure()
+                        if path in {"/canary", "/repeat-canary", "/ready", "/activate"}
+                        and self._canary_failure is not None
+                        and self._canary_failure() is not None
+                        else "Saved credential could not be verified for the reviewed account. "
+                        "Check its permissions or replace it below, then verify again."
+                        if path == "/verify-saved" and stage == "source_action"
+                        else "Source setup could not complete. "
+                        "Verify the supplied authority and scope."
                     ),
                 ),
             )
         return self._redirect(f"/sources/{self._source_key}/setup/")
 
     def _apply(self, path: str, form: Mapping[str, list[str]]) -> None:
-        if path == "/credentials":
+        if path == "/reconnect":
+            if self._reconnect is None:
+                raise ValueError("Reviewed reconnect is unavailable")
+            self._reconnect()
+        elif path == "/verify-saved":
+            if self._reconnect is None and not self._defer_credential_projection:
+                raise ValueError("Saved machine verification is unavailable")
+            self._bridge.verify_submitted(installation_generation=self._generation)
+        elif path == "/credentials":
             values = {
                 field.name: (
                     self._one(form, field.name)
@@ -175,7 +242,12 @@ class MachineCredentialSourceOnboardingHttpApp:
                 )
                 for field in self._fields
             }
-            self._bridge.submit(
+            submit = (
+                self._bridge.submit_deferred
+                if self._defer_credential_projection
+                else self._bridge.submit
+            )
+            submit(
                 installation_generation=self._generation,
                 credential=(
                     self._fixed_credential
@@ -193,6 +265,9 @@ class MachineCredentialSourceOnboardingHttpApp:
                     )
                 ),
             )
+            if self._defer_credential_projection:
+                self._bridge.verify_submitted(installation_generation=self._generation)
+
         elif path == "/selection":
             selected = tuple(sorted(set(form.get("resource_id", ()))))
             if not selected:
@@ -201,11 +276,17 @@ class MachineCredentialSourceOnboardingHttpApp:
                 installation_generation=self._generation,
                 scope_ids=selected,
             )
+        elif path == "/repeat-canary":
+            self._bridge.repeat_canary(installation_generation=self._generation)
         elif path == "/canary":
             self._bridge.run_canary(installation_generation=self._generation)
         elif path == "/ready":
+            if self._validate_canary is not None:
+                self._validate_canary()
             self._bridge.mark_ready(installation_generation=self._generation)
         elif path == "/activate":
+            if self._validate_canary is not None:
+                self._validate_canary()
             self._bridge.activate(installation_generation=self._generation)
         elif path == "/disconnect":
             self._bridge.disconnect(installation_generation=self._generation)
@@ -218,7 +299,32 @@ class MachineCredentialSourceOnboardingHttpApp:
     def _page(self, csrf_token: str, *, failure: str | None = None) -> str:
         snapshot = self._bridge.lifecycle.snapshot
         failure_html = f'<p class="error">{html.escape(failure)}</p>' if failure else ""
-        if snapshot.state in {
+        canary_failure = self._canary_failure() if self._canary_failure is not None else None
+        if canary_failure is not None and snapshot.state in {
+            SourceConnectionStateV1.CANARY_PASSED,
+            SourceConnectionStateV1.READY,
+        }:
+            content = (
+                self._step(
+                    "Canary needs correction",
+                    canary_failure,
+                    "/repeat-canary",
+                    "Read a fresh private sample and review again",
+                    csrf_token,
+                )
+                if self._source_key in {"fireflies", "grafana", "figma", "ashby", "hibob"}
+                else "<h1>Canary needs correction</h1><p>" + html.escape(canary_failure) + "</p>"
+            )
+        elif (
+            snapshot.state is SourceConnectionStateV1.AUTHORIZATION_READY
+            and self._defer_credential_projection
+        ):
+            content = (
+                "<details><summary>Replace saved credential</summary>"
+                + self._credentials(csrf_token)
+                + "</details>"
+            )
+        elif snapshot.state in {
             SourceConnectionStateV1.SETUP,
             SourceConnectionStateV1.AUTHORIZATION_READY,
         }:
@@ -236,7 +342,8 @@ class MachineCredentialSourceOnboardingHttpApp:
         elif snapshot.state is SourceConnectionStateV1.CANARY_PASSED:
             content = self._step(
                 "Canary passed",
-                f"The canary returned {snapshot.canary_item_count} item(s).",
+                (self._canary_summary() if self._canary_summary is not None else None)
+                or f"The canary returned {snapshot.canary_item_count} item(s).",
                 "/ready",
                 "Approve this result",
                 csrf_token,
@@ -251,17 +358,26 @@ class MachineCredentialSourceOnboardingHttpApp:
             )
         elif snapshot.state in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}:
             disconnect_help = (
-                f'<p>{html.escape(self._disconnect_help_text)} '
+                f"<p>{html.escape(self._disconnect_help_text)} "
                 f'<a href="{html.escape(self._disconnect_help_url, quote=True)}" '
                 'target="_blank" rel="noopener noreferrer">Open official disconnect '
                 "instructions</a>.</p>"
-                if self._disconnect_help_text is not None
-                and self._disconnect_help_url is not None
+                if self._disconnect_help_text is not None and self._disconnect_help_url is not None
                 else ""
             )
             content = (
                 f"<h1>{html.escape(self._source_name)} connected</h1>"
                 "<p>Initial native acquisition may now run.</p>"
+                + (
+                    '<section class="provider-events"><h2>Provider events after activation</h2>'
+                    f"<p>{html.escape(self._connected_help_text)} "
+                    f'<a href="{html.escape(self._connected_help_url, quote=True)}" '
+                    'target="_blank" rel="noopener noreferrer">Open official provider event '
+                    "setup</a>.</p></section>"
+                    if self._connected_help_text is not None
+                    and self._connected_help_url is not None
+                    else ""
+                )
                 + disconnect_help
                 + (
                     self._step(
@@ -329,6 +445,45 @@ class MachineCredentialSourceOnboardingHttpApp:
                 )
         else:
             content = f"<h1>{html.escape(self._source_name)} needs attention</h1>"
+        if self._reconnect is not None or self._defer_credential_projection:
+            if snapshot.state is SourceConnectionStateV1.AUTHORIZATION_READY:
+                content = (
+                    self._step(
+                        "Saved credential awaits verification",
+                        "Wait for Secret projection, then verify the saved credential. "
+                        "Fresh provider verification, selection, canary and approval are required.",
+                        "/verify-saved",
+                        "Verify saved credential",
+                        csrf_token,
+                    )
+                    + content
+                )
+            if self._reconnect is not None and snapshot.state in {
+                SourceConnectionStateV1.ACTIVE,
+                SourceConnectionStateV1.HEALTHY,
+                SourceConnectionStateV1.ACTION_REQUIRED,
+                SourceConnectionStateV1.DISCONNECTED,
+            }:
+                content += self._step(
+                    "Reviewed reconnect",
+                    "Remove exact managed subscriptions and retire this local generation. "
+                    "A disabled successor must verify its credential and repeat "
+                    "scope and canary review.",
+                    "/reconnect",
+                    "Start reviewed reconnect",
+                    csrf_token,
+                )
+        if (
+            self._source_key == "figma"
+            and snapshot.state is SourceConnectionStateV1.ACTION_REQUIRED
+        ):
+            content = (
+                "<p>If API quota caused this fence (HTTP 429), wait until the provider's "
+                "Retry-After deadline before explicit reviewed recovery. Re-pasting the same "
+                "token does not restore quota. A personal token covers only selected "
+                "resources visible to its authorizing user. This generation remains fenced; "
+                "no automatic retry or plan change is performed.</p>" + content
+            )
         return self._document(f"{failure_html}{content}")
 
     def _credentials(self, csrf_token: str) -> str:
@@ -354,14 +509,14 @@ class MachineCredentialSourceOnboardingHttpApp:
         setup_artifact = (
             f'<p><a href="{html.escape(self._setup_artifact_url or "", quote=True)}" '
             f'target="_blank" rel="noopener noreferrer">'
-            f'{html.escape(self._setup_artifact_label or "")}</a></p>'
+            f"{html.escape(self._setup_artifact_label or '')}</a></p>"
             if self._setup_artifact_url is not None
             else ""
         )
         provider_setup = (
             f'<p><a href="{html.escape(self._provider_setup_url or "", quote=True)}" '
             'target="_blank" rel="noopener noreferrer">'
-            f'{html.escape(self._provider_setup_label or "")}</a></p>'
+            f"{html.escape(self._provider_setup_label or '')}</a></p>"
             if self._provider_setup_url is not None
             else ""
         )
@@ -377,10 +532,15 @@ class MachineCredentialSourceOnboardingHttpApp:
         )
         return (
             f"<h1>Connect {html.escape(self._source_name)}</h1>"
-            f'<p>{html.escape(self._credential_help_text)} '
+            f"<p>{html.escape(self._credential_help_text)} "
             f'<a href="{html.escape(self._credential_help_url, quote=True)}" '
             'target="_blank" rel="noopener noreferrer">Open official instructions</a>.</p>'
-            f"{setup_artifact}{provider_setup}"
+            + (
+                f'<p class="scope-access">{html.escape(self._scope_access_notice)}</p>'
+                if self._scope_access_notice
+                else ""
+            )
+            + f"{setup_artifact}{provider_setup}"
             f'<form method="post" action="/sources/{self._source_key}/setup/credentials">'
             f"{self._hidden(csrf_token)}{controls}{auxiliary}"
             f"{credential}"

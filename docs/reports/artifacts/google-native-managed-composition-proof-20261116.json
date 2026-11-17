@@ -1,0 +1,80 @@
+{
+  "schema_version": "google-native-managed-composition-v1",
+  "observed_on": "2026-11-16",
+  "classification": "native_exact_role_and_managed_local_composition_not_live_google",
+  "google_account_availability": "personal_Gmail_only_no_Workspace_super_admin",
+  "integrated_image": "fyralis-collaboration-qualification:v25",
+  "integrated_image_digest": "sha256:8d52b57b2db34ea186bc5fd8c238211d4d68fa69f91f6dc709a7c23d4a19203b",
+  "forward_migration_count": 241,
+  "migration_bundle_digest": "84192baa780f6a224b341cb41faf6917fe58c29775c53ec36b618ddf243d0be9",
+  "access_policy_digest": "1f34cddf2a392562801be8cd1f512d1d43e0f210cec3de509bab3df03fcb479c",
+  "upgrade": {
+    "protected_pre_upgrade_database_backup": true,
+    "backup_archive_index_validated": true,
+    "coordinated_Kafka_S3_restore_qualified": false,
+    "roles_created_or_credentials_rotated": false,
+    "exact_existing_role_policy_applied": true,
+    "raw_history_count_preserved": true
+  },
+  "composition": {
+    "active_roles": 8,
+    "dormant_document_projection_replicas": 0,
+    "separate_document_projection_database_role_and_consumer_group": true,
+    "google_configuration_present": false,
+    "read_only_shared_key_mount_contract": true,
+    "raw_document_routes_no_provider_key": true,
+    "trusted_stable_normalized_Kafka_cluster_id_required": true,
+    "schema_and_policy_image_parity": true
+  },
+  "native_scope": "See google-workspace-document-native-proof-20261116.json for source-specific executed boundaries and limits.",
+  "current_checkpoint": {
+    "image": "fyralis-collaboration-qualification:v26",
+    "digest": "sha256:d41dc85165a2a2a8d32943d729e3ceb3e0bfe8f492e9efd5f313823eac28932f",
+    "overlay_files_over_v25": 1,
+    "overlay": "Miro per-durable-cycle HTTP context only",
+    "full_image_source_files": 1224,
+    "main_containers_ready_verified": 8,
+    "init_containers_verified": 6,
+    "mounted_config_digests_match": 8,
+    "all_observed_restart_counts": 0,
+    "rootfs_and_configuration_match_immutable_image": true,
+    "observed_at": "2026-11-16T15:39:28.408404+00:00"
+  },
+  "notion_after_rollout": {
+    "observed_at": "2026-11-16T15:39:33Z",
+    "generation": 9,
+    "state": "healthy",
+    "current_documents": 14,
+    "current_sections": 18,
+    "document_and_section_identities_preserved": true,
+    "complete_raw_attempts": 1868,
+    "route_release_attempts": 0
+  },
+  "miro_current_recovery": "ACTION_REQUIRED existed before v25; per-cycle budget fix is native-qualified and deployed v26; provider-verified product recovery remains active. Ready pods and zero consumer lag are insufficient producer proof.",
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "provider_calls_by_deployment_helpers": 0,
+  "credentials_in_artifact": false,
+  "limits": [
+    "No real Google DWD provider authorization/backfill/live qualification.",
+    "No Google natural key expiry/rotation or tenant-scale quota/load qualification.",
+    "No target-cloud security/restore/admin-auth or all-source readiness claim.",
+    "No live Miro crash injection or provider outage claim.",
+    "Employee access control and public domain/Cloudflare remain human deferred."
+  ],
+  "follow_up_v27": {
+    "image": "fyralis-collaboration-qualification:v27",
+    "digest": "sha256:2c3a43fac56d16b50acd56d33afd49b8dc9392af1da73fa45102b70baa036cc6",
+    "overlay_files_over_v26": 4,
+    "source_config_rootfs_verified": true,
+    "notion_after_active_poll_restart": {
+      "observed_at": "2026-11-16T15:57:34Z",
+      "healthy": true,
+      "documents": 14,
+      "sections": 18,
+      "identities_preserved": true
+    },
+    "miro_recovery_proof": "docs/reports/artifacts/miro-same-scope-managed-recovery-proof-20261116.json",
+    "google_configuration_present": false
+  }
+}

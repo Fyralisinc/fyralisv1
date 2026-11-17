@@ -354,7 +354,7 @@ def test_runtime_merges_selected_source_compositions_and_closes_telegram(
     monkeypatch.setattr(runtime, "SlackNotionSourceOnboardingRuntimeV1", OAuthRuntime)
     monkeypatch.setattr(
         runtime,
-        "compose_telegram_source_onboarding_runtime_v1",
+        "compose_telegram_source_onboarding_runtime_v2",
         lambda *args, **kwargs: TelegramRuntime(),
     )
     executable = runtime.compose_source_onboarding_runtime_v1(
@@ -470,7 +470,7 @@ def test_runtime_mounts_every_catalog_source_when_all_source_configs_are_present
     monkeypatch.setattr(runtime, "SlackNotionSourceOnboardingRuntimeV1", OAuthRuntime)
     monkeypatch.setattr(
         runtime,
-        "compose_telegram_source_onboarding_runtime_v1",
+        "compose_telegram_source_onboarding_runtime_v2",
         lambda *a, **k: CloseableRuntime("telegram"),
     )
     monkeypatch.setattr(

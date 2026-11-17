@@ -5,10 +5,18 @@ import json
 import unicodedata
 from datetime import UTC, datetime
 from typing import Annotated, cast
+from urllib.parse import urlsplit
 
 from pydantic import Field, model_validator
 
 from fyralis.connectors.documents import DocumentNormalizationPolicy, normalize_document
+from fyralis.connectors.notion.coverage import (
+    SUPPORTED_PROPERTY_TYPES,
+    UNSUPPORTED_BLOCK_TYPES,
+    UNSUPPORTED_PROPERTY_TYPES,
+    NotionUnsupportedCoverage,
+    validate_notion_row_property_coverage_v1,
+)
 from fyralis.connectors.notion.data_source_inventory import (
     NotionDataSourceCaptureInventoryV1,
     NotionDataSourceRowCaptureInventoryV1,
@@ -25,6 +33,14 @@ from fyralis.connectors.notion.inventory import (
     NotionDocumentCaptureInventoryV1,
     build_notion_attachment_inventory_v1,
     build_notion_document_capture_inventory_v1,
+)
+from fyralis.connectors.notion.rich_values import (
+    notion_file_column_value_v1,
+    notion_formula_value_v1,
+)
+from fyralis.connectors.notion.row_attachments import (
+    NotionDataSourceAttachmentInventoryV1,
+    build_notion_data_source_attachment_inventory_v1,
 )
 from fyralis.connectors.notion.types import (
     NotionDataSourceAuthorityV1,
@@ -484,6 +500,7 @@ def adapt_notion_document_capture_v1(
                     *capture_attributes,
                     *attachment_attributes,
                     *primary_attributes,
+                    *_rich_representation_attributes(blocks),
                 )
             )
         ),
@@ -498,30 +515,6 @@ def adapt_notion_document_capture_v1(
     )
 
 
-_SUPPORTED_ROW_PROPERTY_TYPES = frozenset(
-    {
-        "checkbox",
-        "created_by",
-        "created_time",
-        "date",
-        "email",
-        "last_edited_by",
-        "last_edited_time",
-        "multi_select",
-        "number",
-        "people",
-        "phone_number",
-        "rich_text",
-        "select",
-        "status",
-        "title",
-        "unique_id",
-        "url",
-        "verification",
-    }
-)
-
-
 def adapt_notion_data_source_row_capture_v1(
     row_inventory: NotionDataSourceRowCaptureInventoryV1,
     data_source_inventory: NotionDataSourceCaptureInventoryV1,
@@ -532,6 +525,8 @@ def adapt_notion_data_source_row_capture_v1(
     authority: NotionDataSourceAuthorityV1,
     entitlement: DocumentEntitlement,
     property_capture: NotionPreparedDataSourcePropertyCaptureV1,
+    attachment_inventory: NotionDataSourceAttachmentInventoryV1 | None = None,
+    attachment_pages: tuple[NotionResourcePageV1, ...] = (),
     predecessor_revision_key: str | None = None,
 ) -> NotionDocumentAdaptationV1:
     """Adapt one revision-fenced data-source row through the canonical document contract."""
@@ -643,13 +638,48 @@ def adapt_notion_data_source_row_capture_v1(
         or trusted_entitlement.observed_at < updated_at
     ):
         raise ValueError("Notion row requires a current trusted entitlement")
-    properties = _stable_row_properties(row, property_capture=property_capture)
+    verified_attachments = None
+    if attachment_inventory is not None:
+        if type(attachment_inventory) is not NotionDataSourceAttachmentInventoryV1:
+            raise TypeError("Notion row adapter requires its exact attachment inventory")
+        verified_attachments = NotionDataSourceAttachmentInventoryV1.model_validate(
+            attachment_inventory.model_dump(mode="python"), strict=True
+        )
+        if (
+            build_notion_data_source_attachment_inventory_v1(
+                verified_row, block_pages, attachment_pages
+            )
+            != verified_attachments
+        ):
+            raise ValueError("Notion row attachment inventory differs from actual custody")
+    elif attachment_pages:
+        raise ValueError("Notion row attachment bytes require verified inventory")
+    coverage_error: NotionUnsupportedCoverage | None = None
+    try:
+        properties = _stable_row_properties(row, property_capture=property_capture)
+    except NotionUnsupportedCoverage as error:
+        coverage_error = error
+        properties = {}
     title = unicodedata.normalize(
         "NFC", _stable_row_title(properties) or selected.display_name
     ).strip()
     locator = row.get("url")
     if type(locator) is not str or not locator.strip():
         locator = f"notion://{trusted.workspace_id}/{verified_row.row_page_id}"
+    try:
+        rendered_body = _document_blocks(
+            verified_row.row_page_id,
+            block_pages,
+            locator=locator,
+            attachment_inventory=verified_attachments,
+            attachment_pages=attachment_pages,
+            data_source_id=verified_row.data_source_id,
+        )
+    except NotionUnsupportedCoverage as error:
+        coverage_error = coverage_error or error
+        rendered_body = ()
+    if coverage_error is not None:
+        raise coverage_error
     blocks = (
         DocumentBlock(
             kind=DocumentBlockKind.HEADING,
@@ -665,14 +695,7 @@ def adapt_notion_data_source_row_capture_v1(
             source_locator=locator,
             attributes=(("language", "json"),),
         ),
-        *_document_blocks(
-            verified_row.row_page_id,
-            block_pages,
-            locator=locator,
-            attachment_inventory=None,
-            attachment_pages=(),
-            data_source_id=verified_row.data_source_id,
-        ),
+        *rendered_body,
     )
     claim = SourceGroundedPrimaryObjectClaimV1(
         claim_kind="source_grounded_primary_object",
@@ -720,6 +743,23 @@ def adapt_notion_data_source_row_capture_v1(
         attributes=tuple(
             sorted(
                 (
+                    *_rich_representation_attributes(blocks, properties),
+                    *(
+                        (
+                            ("notion_attachment_count", str(len(verified_attachments.entries))),
+                            (
+                                "notion_binary_attachment_count",
+                                str(
+                                    sum(
+                                        entry.disposition is NotionAttachmentDispositionV1.BINARY
+                                        for entry in verified_attachments.entries
+                                    )
+                                ),
+                            ),
+                        )
+                        if verified_attachments is not None
+                        else ()
+                    ),
                     ("notion_data_source_id", verified_row.data_source_id),
                     ("notion_page_id", verified_row.row_page_id),
                     ("notion_semantic_content_digest", semantic_content_digest),
@@ -738,7 +778,42 @@ def adapt_notion_data_source_row_capture_v1(
         capture_inventory_digest=verified_row.inventory_digest,
         data_source_inventory_digest=verified_data_source.inventory_digest,
         property_inventory_digest=property_inventory.inventory_digest,
+        attachment_inventory_digest=None
+        if verified_attachments is None
+        else verified_attachments.inventory_digest,
     )
+
+
+def _rich_representation_attributes(
+    blocks: tuple[DocumentBlock, ...], properties: dict[str, object] | None = None
+) -> tuple[tuple[str, str], ...]:
+    attributes: list[tuple[str, str]] = []
+    reference_count = sum(
+        dict(block.attributes).get("notion_representation") == "reference_only" for block in blocks
+    )
+    if reference_count:
+        attributes.extend(
+            (
+                ("notion_reference_only_block_count", str(reference_count)),
+                ("notion_media_text_extraction", "not_performed"),
+            )
+        )
+    kinds = {raw.get("type") for raw in (properties or {}).values() if type(raw) is dict}
+    if "relation" in kinds:
+        attributes.append(("notion_relation_representation", "reference_only"))
+    if "files" in kinds:
+        attributes.extend(
+            (
+                ("notion_files_column_representation", "reference_only"),
+                ("notion_files_column_byte_custody", "not_performed"),
+                ("notion_files_column_text_extraction", "not_performed"),
+            )
+        )
+    if "formula" in kinds:
+        attributes.append(("notion_formula_evaluation", "provider_returned"))
+    if "rollup" in kinds:
+        attributes.append(("notion_rollup_evaluation", "provider_final_complete"))
+    return tuple(attributes)
 
 
 def _document_blocks(
@@ -746,7 +821,9 @@ def _document_blocks(
     pages: tuple[NotionResourcePageV1, ...],
     *,
     locator: str,
-    attachment_inventory: NotionAttachmentInventoryV1 | None,
+    attachment_inventory: NotionAttachmentInventoryV1
+    | NotionDataSourceAttachmentInventoryV1
+    | None,
     attachment_pages: tuple[NotionResourcePageV1, ...],
     data_source_id: str | None = None,
 ) -> tuple[DocumentBlock, ...]:
@@ -758,6 +835,7 @@ def _document_blocks(
         chain[page.request_cursor] = page
 
     result: list[DocumentBlock] = []
+    unsupported: list[NotionUnsupportedCoverage] = []
     attachment_entries = (
         {entry.block_id: entry for entry in attachment_inventory.entries}
         if attachment_inventory is not None
@@ -785,13 +863,18 @@ def _document_blocks(
                 if type(value) is not dict:
                     raise ValueError("Notion block is malformed")
                 block_id = _string(value.get("id"), "block ID")
-                rendered = _render_block(
-                    value,
-                    parent_id=None if parent_id == page_id else parent_id,
-                    locator=f"{locator}#{block_id}",
-                    attachment_entry=attachment_entries.get(block_id),
-                    attachment_bytes=attachment_bytes.get(block_id),
-                )
+                try:
+                    rendered = _render_block(
+                        value,
+                        parent_id=None if parent_id == page_id else parent_id,
+                        locator=f"{locator}#{block_id}",
+                        attachment_entry=attachment_entries.get(block_id),
+                        attachment_bytes=attachment_bytes.get(block_id),
+                        row_attachment=data_source_id is not None,
+                    )
+                except NotionUnsupportedCoverage as error:
+                    unsupported.append(error)
+                    rendered = None
                 if rendered is not None:
                     result.append(rendered)
                 has_children = value.get("has_children")
@@ -806,6 +889,8 @@ def _document_blocks(
             raise ValueError("Notion block page chain is incomplete")
 
     visit(page_id, 1)
+    if unsupported:
+        raise unsupported[0]
     return tuple(result)
 
 
@@ -848,18 +933,51 @@ def _stable_row_properties(
     properties = row.get("properties")
     if type(properties) is not dict or not properties:
         raise ValueError("Notion row properties are malformed")
+    unsupported: NotionUnsupportedCoverage | None = None
+    try:
+        validate_notion_row_property_coverage_v1(properties)
+    except NotionUnsupportedCoverage as error:
+        unsupported = error
     stable: dict[str, object] = {}
     for name, raw in sorted(properties.items()):
         if type(name) is not str or not name.strip() or type(raw) is not dict:
             raise ValueError("Notion row property is malformed")
         property_type = raw.get("type")
-        if type(property_type) is not str or property_type not in _SUPPORTED_ROW_PROPERTY_TYPES:
-            raise ValueError(f"unsupported Notion row property type: {property_type}")
-        if property_type in {"people", "rich_text", "title"}:
+        if type(property_type) is not str:
+            raise ValueError("Notion row property type is malformed")
+        if property_type not in raw or type(raw.get("id")) is not str:
+            raise ValueError("Notion row property identity or value is missing")
+        if (
+            property_type in UNSUPPORTED_PROPERTY_TYPES
+            and property_type not in SUPPORTED_PROPERTY_TYPES
+        ):
+            continue
+        if property_type not in SUPPORTED_PROPERTY_TYPES:
+            raise ValueError("Unknown Notion row property type")
+        if property_type in {"people", "rich_text", "title", "relation", "rollup"}:
             property_id = raw.get("id")
             if type(property_id) is not str:
                 raise ValueError("Notion row property identity is malformed")
-            value: object = list(property_capture.property_value(property_id, property_type))
+            captured_values = list(property_capture.property_value(property_id, property_type))
+            if property_type in {"title", "rich_text"}:
+                _rich_text(captured_values)
+            value: object = captured_values
+            if property_type == "rollup":
+                if len(captured_values) != 1:
+                    raise ValueError("Notion rollup lacks one final result")
+                value = captured_values[0]
+        elif property_type == "files":
+            if set(raw) != {"id", "type", "files"}:
+                raise ValueError("Notion files property envelope is malformed")
+            value = notion_file_column_value_v1(
+                raw["files"], row_id=_string(row.get("id"), "row ID"), property_id=raw["id"]
+            )
+        elif property_type == "formula":
+            try:
+                value = notion_formula_value_v1(raw[property_type])
+            except NotionUnsupportedCoverage as error:
+                unsupported = unsupported or error
+                continue
         else:
             if property_type not in raw:
                 raise ValueError("Notion row property value is missing")
@@ -868,6 +986,8 @@ def _stable_row_properties(
             "type": property_type,
             "value": _without_transport_volatility(value),
         }
+    if unsupported is not None:
+        raise unsupported
     return stable
 
 
@@ -901,6 +1021,7 @@ def _render_block(
     locator: str,
     attachment_entry: NotionAttachmentInventoryEntryV1 | None = None,
     attachment_bytes: bytes | None = None,
+    row_attachment: bool = False,
 ) -> DocumentBlock | None:
     block_id = _string(value.get("id"), "block ID")
     block_type = _string(value.get("type"), "block type")
@@ -911,7 +1032,7 @@ def _render_block(
     heading_level: int | None = None
     if block_type.startswith("heading_"):
         suffix = block_type.removeprefix("heading_")
-        if suffix not in {"1", "2", "3"}:
+        if suffix not in {"1", "2", "3", "4"}:
             raise ValueError("unsupported Notion heading level")
         kind = DocumentBlockKind.HEADING
         heading_level = min(int(suffix) + 1, 6)
@@ -942,26 +1063,105 @@ def _render_block(
     elif block_type == "file":
         if attachment_entry is None:
             source_type = payload.get("type")
-            raise ValueError(f"unsupported Notion attachment source: {source_type}")
+            if source_type not in {"file", "external", "file_upload"}:
+                raise ValueError("Notion attachment source is malformed")
+            source = payload.get(source_type)
+            if (
+                type(source) is not dict
+                or type(source.get("id" if source_type == "file_upload" else "url")) is not str
+            ):
+                raise ValueError("Notion attachment source payload is malformed")
+            raise NotionUnsupportedCoverage("attachment", "file")
         if attachment_entry.disposition is NotionAttachmentDispositionV1.BINARY:
-            return None
-        if attachment_bytes is None:
-            raise ValueError("Notion promoted attachment bytes are missing")
-        try:
-            text = attachment_bytes.decode("utf-8")
-        except UnicodeDecodeError as error:
-            raise ValueError("Notion promoted attachment is not UTF-8") from error
-        kind = DocumentBlockKind.CODE
+            if not row_attachment:
+                return None  # Preserve historical standalone binary rendering.
+            kind = DocumentBlockKind.PARAGRAPH
+            text = (
+                f"{_rich_text(payload.get('caption', []))}\n"
+                f"Binary file reference: {attachment_entry.file_name}\n"
+                f"SHA-256: {attachment_entry.raw_digest}"
+            )
+        else:
+            if attachment_bytes is None:
+                raise ValueError("Notion promoted attachment bytes are missing")
+            try:
+                text = attachment_bytes.decode("utf-8")
+            except UnicodeDecodeError as error:
+                raise ValueError("Notion promoted attachment is not UTF-8") from error
+            if row_attachment:
+                text = (
+                    f"{_rich_text(payload.get('caption', []))}\n"
+                    f"UTF-8 file: {attachment_entry.file_name}\n"
+                    f"SHA-256: {attachment_entry.raw_digest}\n\n{text}"
+                )
+            kind = DocumentBlockKind.CODE
     elif block_type in {"table", "column_list", "column", "synced_block"}:
         return None
+    elif block_type == "equation":
+        kind = DocumentBlockKind.CODE
+        text = _string(payload.get("expression"), "equation expression")
+    elif block_type in {"bookmark", "embed", "link_preview"}:
+        kind = DocumentBlockKind.PARAGRAPH
+        reference = _reference_url(payload.get("url"))
+        caption = _rich_text(payload.get("caption", []))
+        text = f"{caption}\nReference: {reference}".strip()
+    elif block_type in {"audio", "video", "image", "pdf"}:
+        kind = DocumentBlockKind.PARAGRAPH
+        source_type = payload.get("type")
+        if source_type not in {"file", "external", "file_upload"}:
+            raise ValueError("Notion media source type is malformed")
+        source = payload.get(source_type)
+        if type(source) is not dict:
+            raise ValueError("Notion media source is malformed")
+        if source_type == "external":
+            reference = _reference_url(source.get("url"))
+        elif source_type == "file":
+            _reference_url(source.get("url"))
+            # The temporary signed URL is raw transport custody, not durable reference identity.
+            reference = f"notion:block:{block_id}"
+        else:
+            reference = "notion:file_upload:" + canonical_notion_object_id(
+                _string(source.get("id"), "file upload ID")
+            )
+        caption = _rich_text(payload.get("caption", []))
+        text = f"{caption}\n{block_type} reference: {reference}".strip()
+    elif block_type in UNSUPPORTED_BLOCK_TYPES:
+        if block_type == "equation" and type(payload.get("expression")) is not str:
+            raise ValueError("Notion equation expression is malformed")
+        if (
+            block_type in {"bookmark", "embed", "link_preview"}
+            and type(payload.get("url")) is not str
+        ):
+            raise ValueError("Notion linked block URL is malformed")
+        if block_type == "child_database" and type(payload.get("title")) is not str:
+            raise ValueError("Notion child database title is malformed")
+        if block_type in {"audio", "video", "image", "pdf"}:
+            source_type = payload.get("type")
+            if (
+                source_type not in {"file", "external", "file_upload"}
+                or type(payload.get(source_type)) is not dict
+            ):
+                raise ValueError("Notion media source is malformed")
+            source = payload[source_type]
+            if type(source.get("id" if source_type == "file_upload" else "url")) is not str:
+                raise ValueError("Notion media source identity is malformed")
+        raise NotionUnsupportedCoverage("block", block_type)
     else:
-        raise ValueError(f"unsupported Notion block type: {block_type}")
+        raise ValueError("Unknown Notion block type")
     text = unicodedata.normalize("NFC", text).strip()
     if not text and kind is not DocumentBlockKind.SEPARATOR:
         return None
     attributes = [("notion_block_type", block_type)]
+    if block_type in {"bookmark", "embed", "link_preview", "audio", "video", "image", "pdf"}:
+        attributes.append(("notion_representation", "reference_only"))
+    if block_type == "equation":
+        attributes.append(("language", "latex"))
     if block_type == "file":
         assert attachment_entry is not None
+        if row_attachment:
+            attributes.append(("notion_attachment_disposition", attachment_entry.disposition.value))
+            if attachment_entry.disposition is NotionAttachmentDispositionV1.BINARY:
+                attributes.append(("notion_representation", "reference_only"))
         attributes.extend(
             [
                 ("notion_attachment_digest", attachment_entry.raw_digest),
@@ -977,6 +1177,66 @@ def _render_block(
         source_locator=locator,
         attributes=tuple(sorted(attributes)),
     )
+
+
+def render_notion_file_reference_v1(
+    value: dict[str, object], *, parent_id: str | None, locator: str
+) -> DocumentBlock:
+    """Bounded preview metadata only; this never constructs or asserts byte custody."""
+    block_id = canonical_notion_object_id(_string(value.get("id"), "file block ID"))
+    payload = value.get("file")
+    if value.get("type") != "file" or type(payload) is not dict:
+        raise ValueError("Notion file reference declaration is malformed")
+    source_type = payload.get("type")
+    if source_type not in {"file", "external", "file_upload"}:
+        raise ValueError("Notion file reference source is malformed")
+    if source_type != "file":
+        source = payload.get(source_type)
+        if type(source) is not dict:
+            raise ValueError("Notion file reference source payload is malformed")
+        if source_type == "external":
+            _reference_url(source.get("url"))
+        else:
+            canonical_notion_object_id(_string(source.get("id"), "file upload ID"))
+        raise NotionUnsupportedCoverage("attachment", "file")
+    hosted = payload.get("file")
+    if type(hosted) is not dict:
+        raise ValueError("Notion hosted file declaration is malformed")
+    _reference_url(hosted.get("url"))
+    name = _string(payload.get("name"), "file name")
+    if len(name) > 4096:
+        raise ValueError("Notion file name exceeds its native bound")
+    caption = _rich_text(payload.get("caption", []))
+    return DocumentBlock(
+        kind=DocumentBlockKind.PARAGRAPH,
+        text=(
+            f"{caption}\nFile reference: {name}\nNotion block: {block_id}\nFile bytes not verified"
+        ).strip(),
+        native_block_id=block_id,
+        parent_native_block_id=parent_id,
+        source_locator=locator,
+        attributes=(
+            ("notion_block_type", "file"),
+            ("notion_representation", "reference_only"),
+            ("notion_file_bytes", "not_verified"),
+        ),
+    )
+
+
+def _reference_url(value: object) -> str:
+    url = _string(value, "reference URL")
+    parsed = urlsplit(url)
+    _ = parsed.port  # Validate port syntax without fetching or restricting reference origins.
+    if any(character.isspace() for character in url):
+        raise ValueError("Notion reference URL is malformed")
+    if (
+        parsed.scheme not in {"http", "https"}
+        or not parsed.hostname
+        or parsed.username
+        or parsed.password
+    ):
+        raise ValueError("Notion reference URL is malformed")
+    return url
 
 
 def _object(raw: bytes, label: str) -> dict[str, object]:

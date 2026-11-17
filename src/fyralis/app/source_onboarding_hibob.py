@@ -2,19 +2,27 @@
 
 from __future__ import annotations
 
+import tempfile
 from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
+from pathlib import Path
+from uuid import uuid4
 
 from pydantic import SecretStr
 
 from fyralis.app.source_connection_lifecycle import SourceSecretReferenceV1
+from fyralis.app.source_onboarding_hr_canary import (
+    HRPreviewCanaryReceiptV1,
+    capture_hr_preview_v1,
+    sampled_hr_configuration_v1,
+    verify_hr_preview_v1,
+)
 from fyralis.app.source_onboarding_machine import (
     MachineCredentialFieldV1,
     MachineCredentialProviderResultV1,
     MachineCredentialScopeV1,
 )
 from fyralis.connectors import (
-    HiBobCheckpointV1,
     HiBobInstallationV1,
     HiBobReadOnlyClientV1,
     HiBobSelectedFieldV1,
@@ -23,12 +31,6 @@ from fyralis.connectors import (
     RawObjectStore,
     discover_hibob_employee_ids,
     discover_hibob_fields,
-)
-from fyralis.connectors import (
-    capture_next_hibob as capture_next,
-)
-from fyralis.connectors import (
-    hibob_authority_digest as authority_digest,
 )
 from fyralis.foundation import SourceInstanceId, TenantId
 
@@ -64,9 +66,12 @@ class HiBobMachineCredentialOperationsV1:
         write_disabled: WriteInstallation,
         write_enabled: WriteInstallation,
         load_disabled: LoadInstallation | None = None,
-        objects: RawObjectStore,
-        reader: RawObjectReader,
-        broker: RawBroker,
+        objects: RawObjectStore | None = None,
+        reader: RawObjectReader | None = None,
+        broker: RawBroker | None = None,
+        canary_directory: Path | None = None,
+        load_canary: Callable[[], HRPreviewCanaryReceiptV1] | None = None,
+        persist_canary: Callable[[HRPreviewCanaryReceiptV1], None] | None = None,
         run_id: str,
         operator_id: str,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
@@ -81,15 +86,16 @@ class HiBobMachineCredentialOperationsV1:
         self._write_disabled = write_disabled
         self._write_enabled = write_enabled
         self._load_disabled = load_disabled
-        self._objects = objects
-        self._reader = reader
-        self._broker = broker
         self._run_id = run_id
         self._operator_id = operator_id
         self._now = now
         self._installation: HiBobInstallationV1 | None = None
         self._available_fields: tuple[HiBobSelectedFieldV1, ...] = ()
-        self._canary_complete = False
+        self._canary: HRPreviewCanaryReceiptV1 | None = None
+        self._canary_directory = canary_directory
+        self._load_canary = load_canary
+        self._persist_canary = persist_canary
+        self._canary_error: str | None = None
 
     def recover(
         self,
@@ -104,11 +110,34 @@ class HiBobMachineCredentialOperationsV1:
         if self._load_disabled is None:
             raise ValueError("HiBob reviewed disabled installation is unavailable")
         installation = self._load_disabled()
+        expected = self._bootstrap(values)
+        if (
+            installation.enabled
+            or installation.tenant_id != expected.tenant_id
+            or installation.source_instance_id != expected.source_instance_id
+            or installation.connector_installation_id != expected.connector_installation_id
+            or installation.installation_generation != expected.installation_generation
+            or installation.company_id != expected.company_id
+            or installation.service_user_id != expected.service_user_id
+            or installation.credential_reference != expected.credential_reference
+            or installation.required_compartments != expected.required_compartments
+        ):
+            raise ValueError("HiBob reviewed disabled installation is unavailable")
         self._installation = installation
         self._available_fields = installation.selected_fields
         if self._selected(authority_reference, scope_ids) != installation:
             raise ValueError("HiBob reviewed disabled installation is unavailable")
-        self._canary_complete = canary_item_count is not None
+        if canary_item_count is not None:
+            try:
+                if self._load_canary is None:
+                    raise ValueError("HR sealed preview receipt is unavailable")
+                self._canary = self._load_canary()
+                self.validate_canary()
+                if self._canary.item_count != canary_item_count:
+                    raise ValueError("HR preview count differs from lifecycle")
+            except Exception:
+                self._canary = None
+                self._canary_error = "Previous preview is invalid. Read and review a fresh HR body."
 
     def verify(
         self, reference: SourceSecretReferenceV1, values: Mapping[str, str]
@@ -138,7 +167,12 @@ class HiBobMachineCredentialOperationsV1:
                         ),
                     ),
                     *(
-                        MachineCredentialScopeV1(f"field:{item.id}", f"Field {item.id}")
+                        MachineCredentialScopeV1(
+                            f"field:{item.id}",
+                            "Employee identity; also select a substantive employee field"
+                            if item.id == "root.id"
+                            else f"Field {item.id}",
+                        )
                         for item in fields
                     ),
                 ),
@@ -157,6 +191,10 @@ class HiBobMachineCredentialOperationsV1:
         scope_ids: tuple[str, ...],
         _values: Mapping[str, str],
     ) -> None:
+        if self._installation is None:
+            # Explicit cold selection rediscovers current metadata/audience; construction
+            # and recovery do not contact the provider or imply broader reviewed scope.
+            self.verify(_reference, _values)
         selected = self._selected(authority_reference, scope_ids)
         self._installation = selected
         self._available_fields = selected.selected_fields
@@ -169,38 +207,77 @@ class HiBobMachineCredentialOperationsV1:
         scope_ids: tuple[str, ...],
         item_limit: int,
     ) -> int:
-        installation = self._selected(authority_reference, scope_ids)
-        client = HiBobReadOnlyClientV1(installation, self._resolve_secret(_reference))
-        checkpoint = HiBobCheckpointV1(
-            authority_digest=authority_digest(installation),
-            run_id=self._run_id,
-            captured_at=self._now(),
+        configuration = self._selected(authority_reference, scope_ids)
+        self._canary = None
+        self._canary_error = None
+        if self._canary_directory is None:
+            self._canary_directory = Path(tempfile.mkdtemp(prefix="fyralis-hibob-preview-"))
+        directory = self._canary_directory
+        directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+        if (
+            not directory.is_absolute()
+            or directory.is_symlink()
+            or directory.stat().st_mode & 0o077
+        ):
+            raise ValueError("HR preview directory must be protected and private")
+        sampled = sampled_hr_configuration_v1(configuration, item_limit)
+        assert isinstance(sampled, HiBobInstallationV1)
+        try:
+            self._canary = capture_hr_preview_v1(
+                configuration=configuration,
+                client=HiBobReadOnlyClientV1(sampled, self._resolve_secret(_reference)),
+                current_configuration=self._load_disabled
+                if self._load_disabled is not None
+                else lambda: configuration,
+                root=directory / uuid4().hex,
+                item_limit=item_limit,
+                captured_at=self._now(),
+            )
+            if self._persist_canary is not None:
+                self._persist_canary(self._canary)
+        except Exception:
+            self._canary_error = (
+                "No verified HR body. Check fields, access and limits, then repeat the canary."
+            )
+            raise
+        return self._canary.item_count
+
+    def validate_canary(self) -> None:
+        configuration = self._installation
+        if self._canary_error is not None:
+            raise ValueError(self._canary_error)
+        if configuration is None or self._canary is None or self._canary_directory is None:
+            raise ValueError("Run and review a fresh private HR body canary before activation")
+        try:
+            receipt = self._load_canary() if self._load_canary is not None else self._canary
+            if receipt != self._canary:
+                raise ValueError("HR preview receipt changed")
+            verify_hr_preview_v1(
+                configuration=configuration,
+                receipt=receipt,
+                directory=self._canary_directory,
+                current_configuration=self._load_disabled
+                if self._load_disabled is not None
+                else lambda: configuration,
+            )
+        except Exception:
+            self._canary_error = (
+                "Sealed HR preview changed or is unavailable. Repeat and review the canary."
+            )
+            raise ValueError(self._canary_error) from None
+
+    def preview_failure(self) -> str | None:
+        return self._canary_error
+
+    def preview_summary(self) -> str | None:
+        if self._canary_error is not None:
+            return self._canary_error
+        if self._canary is None:
+            return None
+        return (
+            f"Verified {self._canary.item_count} hibob record bodies privately. "
+            "Company binding is administrator-attested. Ingestion starts after activation."
         )
-        store = _CanaryCheckpointStore()
-        metadata = capture_next(
-            installation,
-            checkpoint,
-            client=client,
-            objects=self._objects,
-            reader=self._reader,
-            broker=self._broker,
-            checkpoints=store,
-            current_authority=lambda: installation,
-            canary=True,
-        )
-        people = capture_next(
-            installation,
-            metadata.checkpoint,
-            client=client,
-            objects=self._objects,
-            reader=self._reader,
-            broker=self._broker,
-            checkpoints=store,
-            current_authority=lambda: installation,
-            canary=True,
-        )
-        self._canary_complete = True
-        return min(len(people.control.people), item_limit)
 
     def activate(
         self,
@@ -208,10 +285,9 @@ class HiBobMachineCredentialOperationsV1:
         authority_reference: str,
         scope_ids: tuple[str, ...],
     ) -> None:
-        installation = self._selected(authority_reference, scope_ids)
-        if not self._canary_complete:
-            raise ValueError("HiBob activation requires its reviewed canary")
-        self._write_enabled(installation.model_copy(update={"enabled": True}))
+        configuration = self._selected(authority_reference, scope_ids)
+        self.validate_canary()
+        self._write_enabled(configuration.model_copy(update={"enabled": True}))
 
     def disconnect(
         self,
@@ -262,29 +338,19 @@ class HiBobMachineCredentialOperationsV1:
             if _ALL_DISCOVERED_EMPLOYEES_SCOPE in scope_ids
             else ()
         )
-        fields = tuple(
-            item for item in self._available_fields if f"field:{item.id}" in scope_ids
-        )
+        fields = tuple(item for item in self._available_fields if f"field:{item.id}" in scope_ids)
         if (
             not employees
-            or not fields
+            or not any(field.id != "root.id" for field in fields)
             or len(fields) > 16
             or "root.id" not in {field.id for field in fields}
         ):
-            raise ValueError("HiBob selection requires employees, root.id and at most 16 fields")
+            raise ValueError(
+                "HiBob selection requires employees, root.id and a substantive field (at most 16)"
+            )
         return installation.model_copy(
             update={"selected_employee_ids": employees, "selected_fields": fields}
         )
 
 
 __all__ = ["HIBOB_ONBOARDING_FIELDS_V1", "HiBobMachineCredentialOperationsV1"]
-
-
-class _CanaryCheckpointStore:
-    def __init__(self) -> None:
-        self.current: HiBobCheckpointV1 | None = None
-
-    def advance(self, previous: HiBobCheckpointV1, successor: HiBobCheckpointV1) -> None:
-        if self.current is not None and self.current != previous:
-            raise ValueError("HiBob canary checkpoint changed concurrently")
-        self.current = successor

@@ -153,6 +153,7 @@ class NotionInstallationConfigV1(Contract):
     enabled: bool = False
     base_url: NonBlank
     expected_workspace_identity: NonBlank
+    authorized_bot_id: NonBlank | None = None
     credential_reference: EnvironmentSecretReferenceV1
     allowed_page_ids: Annotated[frozenset[NotionObjectId], Field(min_length=1, max_length=100_000)]
     selected_pages: Annotated[tuple[NotionTrustedPageV1, ...], Field(max_length=100_000)] = ()
@@ -219,6 +220,8 @@ class NotionNormalizationSummaryV1(Contract):
 
 
 class NotionDiscoveryConfigV1(Contract):
+    expected_workspace_id: NonBlank | None = None
+    authorized_bot_id: NonBlank | None = None
     base_url: NonBlank
     notion_version: Annotated[str, Field(pattern=r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")]
     http_limits: SourceHttpLimitsV1
@@ -235,9 +238,21 @@ class NotionDiscoveredPageV1(Contract):
     page_id: NotionObjectId
     display_name: NonBlank
     url: NonBlank
+    parent_data_source_id: NotionObjectId | None = None
+    database_id: NotionObjectId | None = None
+
+
+class NotionDiscoveredDataSourceV1(Contract):
+    data_source_id: NotionObjectId
+    database_id: NotionObjectId
+    database_display_name: NonBlank
+    display_name: NonBlank
+    url: NonBlank | None = None
 
 
 class NotionDiscoveryResultV1(Contract):
+    authorized_bot_id: NonBlank | None = None
     workspace_identity: NonBlank
     workspace_name: NonBlank | None
     pages: tuple[NotionDiscoveredPageV1, ...]
+    data_sources: tuple[NotionDiscoveredDataSourceV1, ...] = ()

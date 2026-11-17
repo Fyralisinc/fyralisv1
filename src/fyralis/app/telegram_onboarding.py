@@ -95,6 +95,12 @@ class TelegramOnboardingService:
     def connect_with_phone(self, phone_number: SecretStr) -> TelegramOnboardingSnapshotV1:
         return self._record_authorization(self._client.set_phone_number(phone_number))
 
+    def cancel_pending_qr(self) -> TelegramOnboardingSnapshotV1:
+        self._require_state(
+            TelegramAuthorizationStateKindV1.WAIT_OTHER_DEVICE_CONFIRMATION, "QR cancellation"
+        )
+        return self._record_authorization(self._client.cancel_pending_qr())
+
     def submit_code(self, code: SecretStr) -> TelegramOnboardingSnapshotV1:
         self._require_state(TelegramAuthorizationStateKindV1.WAIT_CODE, "authentication code")
         return self._record_authorization(self._client.submit_authentication_code(code))

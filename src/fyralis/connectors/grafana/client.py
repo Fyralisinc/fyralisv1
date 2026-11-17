@@ -9,6 +9,7 @@ from collections.abc import Callable, Iterator, Mapping
 from fyralis.connectors.grafana.errors import (
     GrafanaAccessOrExistenceUnknown,
     GrafanaAcquisitionError,
+    GrafanaAcquisitionUnavailable,
     GrafanaAuthenticationError,
     GrafanaMalformedResponse,
 )
@@ -33,6 +34,7 @@ from fyralis.connectors.http import (
     SourceHttpClient,
     SourceHttpError,
     SourceHttpLimitsV1,
+    SourceHttpUnavailable,
     SourceMalformedResponse,
     SourceRuntimeCredentialV1,
 )
@@ -185,7 +187,7 @@ class GrafanaReadOnlyClientV1:
         except SourceMalformedResponse as error:
             raise GrafanaMalformedResponse("Grafana returned malformed JSON") from error
         except SourceHttpError as error:
-            raise GrafanaAcquisitionError(str(error)) from error
+            raise GrafanaReadOnlyClientV1._safe_error(error) from error
 
     def discover_resources(self) -> GrafanaResourceDiscoveryV1:
         """Discover readable inventory before an operator chooses the exact scope."""
@@ -228,7 +230,7 @@ class GrafanaReadOnlyClientV1:
         except SourceMalformedResponse as error:
             raise GrafanaMalformedResponse("Grafana returned malformed JSON") from error
         except SourceHttpError as error:
-            raise GrafanaAcquisitionError(str(error)) from error
+            raise GrafanaReadOnlyClientV1._safe_error(error) from error
 
     def verify_installation(self) -> GrafanaServerIdentityV1:
         """Verify the exact configured server version and organization without inventory reads."""
@@ -549,6 +551,11 @@ class GrafanaReadOnlyClientV1:
 
     @staticmethod
     def _safe_error(error: SourceHttpError) -> GrafanaAcquisitionError:
+        if isinstance(error, SourceHttpUnavailable):
+            return GrafanaAcquisitionUnavailable(
+                "Grafana transport is temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            )
         if isinstance(error, SourceAuthenticationError):
             return GrafanaAuthenticationError("Grafana authentication failed")
         if isinstance(error, SourceAccessOrExistenceUnknown):

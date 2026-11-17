@@ -4,7 +4,7 @@ import base64
 import binascii
 import hashlib
 import json
-from datetime import datetime
+from datetime import UTC, datetime
 
 from fyralis.connectors.runtime import (
     NormalizationOutputKindV1,
@@ -83,6 +83,11 @@ def normalize_grafana_raw_capture_v1(
     )
     if message.resource_kind == "grafana_webhook_delivery":
         verified = _webhook(raw_page, config)
+        occurrence_time = (
+            datetime.fromtimestamp(verified.received_at_seconds, tz=UTC)
+            if versions.normalizer_version == "grafana-normalizer-v2"
+            else normalized_at
+        )
         occurrences = normalize_grafana_webhook_v1(
             config, verified, delivery_revision=verified.signature_timestamp
         )
@@ -93,7 +98,7 @@ def normalize_grafana_raw_capture_v1(
                     occurrence,
                     raw_lineage=lineage,
                     producer_versions=versions,
-                    normalized_at=normalized_at,
+                    normalized_at=occurrence_time,
                 )
             )
             for occurrence in occurrences
@@ -115,20 +120,30 @@ def normalize_grafana_raw_capture_v1(
         revision = page.window_to_milliseconds
         if revision is None:
             raise ValueError("Grafana annotation custody lacks an ordered window")
-        return tuple(
+        occurrence_time = (
+            datetime.fromtimestamp(revision / 1000, tz=UTC)
+            if versions.normalizer_version == "grafana-normalizer-v2"
+            else normalized_at
+        )
+        outputs = tuple(
             _output(
                 normalize_grafana_annotation_evidence_v1(
                     config,
                     occurrence,
                     raw_lineage=lineage,
                     producer_versions=versions,
-                    normalized_at=normalized_at,
+                    normalized_at=occurrence_time,
                 )
             )
             for occurrence in normalize_grafana_annotation_page_v1(
                 config, page, poll_revision=revision
             )
         )
+        if outputs or versions.normalizer_version != "grafana-normalizer-v2":
+            return outputs
+        control_schema = "grafana-empty-annotation-custodied-v1"
+    else:
+        control_schema = "grafana-configuration-custodied-v1"
     control = _json_bytes(
         {
             "capture_id": message.capture_id,
@@ -136,7 +151,7 @@ def normalize_grafana_raw_capture_v1(
             "raw_object_key": message.object_key,
             "resource_id": message.resource_id,
             "resource_kind": message.resource_kind,
-            "schema_version": "grafana-configuration-custodied-v1",
+            "schema_version": control_schema,
         }
     )
     return (

@@ -136,7 +136,7 @@ def test_miro_oauth_rejects_non_refreshable_token_response() -> None:
         b'{"access_token":"access","expires_in":0,"refresh_token":"refresh",'
         b'"team_id":"team-1","token_type":"bearer","user_id":"user-1"}'
     )
-    with pytest.raises(MiroOAuthError, match="lifetime"):
+    with pytest.raises(MiroOAuthError, match="selected at creation"):
         coordinator.complete(
             state="state",
             code="authorization-code",
@@ -158,6 +158,8 @@ def test_miro_refresh_rotates_pair_and_records_absolute_expiration() -> None:
 
     def open_request(request, timeout):  # type: ignore[no-untyped-def]
         observed["query"] = parse_qs(urlsplit(request.full_url).query)
+        observed["body"] = parse_qs(request.data.decode())
+        observed["content_type"] = request.headers["Content-type"]
         observed["timeout"] = timeout
         return Response(
             b'{"access_token":"successor-access","expires_in":3600,'
@@ -174,7 +176,9 @@ def test_miro_refresh_rotates_pair_and_records_absolute_expiration() -> None:
     assert miro_access_token_from_bundle(successor).get_secret_value() == "successor-access"
     assert miro_token_bundle_expiration(successor, now) == now.replace(hour=6)
     assert observed == {
-        "query": {
+        "query": {},
+        "content_type": "application/x-www-form-urlencoded",
+        "body": {
             "client_id": ["client-id"],
             "client_secret": ["client-secret"],
             "grant_type": ["refresh_token"],
@@ -247,3 +251,65 @@ def test_miro_revoke_accepts_already_absent_token_but_rejects_other_failures() -
     )
     with pytest.raises(MiroOAuthError, match="HTTP 401"):
         coordinator.revoke(bundle)
+
+
+@pytest.mark.parametrize("during", ("exchange", "refresh"))
+def test_miro_generation_fence_rechecks_after_provider_response_and_requires_fresh_state(during):
+    live, fail_after_response, calls = [True], [False], []
+
+    def validate():
+        if not live[0]:
+            raise MiroOAuthError("Miro generation is fenced")
+
+    coordinator = MiroOAuthCoordinatorV1(
+        public_base_url="https://localhost:8790",
+        client_id="client-id",
+        resolve_client_secret=lambda: "client-secret",
+        validate_current=validate,
+    )
+
+    def response(_url, parameters, *, form_body=False):
+        calls.append(parameters["grant_type"])
+        if fail_after_response[0]:
+            live[0] = False
+        return {
+            "access_token": "access-token",
+            "refresh_token": "refresh-token",
+            "expires_in": 3600,
+            "team_id": "team-1",
+            "user_id": "user-1",
+            "token_type": "bearer",
+        }
+
+    coordinator._token_request = response
+
+    def complete(state):
+        return coordinator.complete(
+            state=state,
+            code="code",
+            callback_client_id="client-id",
+            callback_team_id=None,
+            callback_user_id=None,
+        )
+
+    state = parse_qs(urlsplit(coordinator.begin()).query)["state"][0]
+    if during == "exchange":
+        fail_after_response[0] = True
+        with pytest.raises(MiroOAuthError, match="generation is fenced"):
+            complete(state)
+        live[0] = True
+        with pytest.raises(MiroOAuthError, match="already used"):
+            complete(state)
+    else:
+        grant = complete(state)
+        fail_after_response[0] = True
+        with pytest.raises(MiroOAuthError, match="generation is fenced"):
+            coordinator.refresh(grant.token_bundle)
+    before = len(calls)
+    with pytest.raises(MiroOAuthError, match="generation is fenced"):
+        live[0] = False
+        coordinator.begin()
+    assert len(calls) == before
+    live[0], fail_after_response[0] = True, False
+    corrected = parse_qs(urlsplit(coordinator.begin()).query)["state"][0]
+    assert complete(corrected).team_id == "team-1"

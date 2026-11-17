@@ -3,10 +3,11 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Protocol
 
+from fyralis.connectors.http import SourceHttpUnavailable
 from fyralis.connectors.runtime import (
     AcquisitionCaptureResultV1,
     AcquisitionInstallationV1,
@@ -28,8 +29,10 @@ from .custody import (
     replay_fireflies_discovery_capture_v1,
 )
 from .errors import FirefliesAcquisitionError
+from .postgres import FirefliesTranscriptCustodyStoreV1
 from .types import (
     FirefliesInstallationConfigV1,
+    FirefliesTranscriptCaptureResultV1,
     FirefliesTranscriptPageV1,
     FirefliesTranscriptReferenceV1,
     fireflies_authority_digest_v1,
@@ -117,8 +120,8 @@ class FirefliesResourceClientV1:
         objects: RawObjectStore,
         broker: RawBroker,
         captured_at: datetime,
-    ) -> None:
-        capture_fireflies_transcript_v1(
+    ) -> FirefliesTranscriptCaptureResultV1:
+        return capture_fireflies_transcript_v1(
             self.configuration,
             reference,
             self._client,
@@ -142,6 +145,11 @@ class FirefliesGovernedAcquisitionWorker:
     live_overlap: timedelta = timedelta(minutes=15)
     failure_retry_interval: timedelta = timedelta(seconds=30)
     after_stage: Callable[[str], None] | None = None
+    transcript_custody: FirefliesTranscriptCustodyStoreV1 | None = None
+    new_cycle_client: Callable[[], FirefliesResourceClientV1] | None = None
+    _cycle_clients: dict[tuple[str, AcquisitionLaneV1], tuple[int, FirefliesResourceClientV1]] = (
+        field(default_factory=dict, init=False, repr=False)
+    )
 
     def process_one(self, *, now: datetime) -> AcquisitionCaptureResultV1 | None:
         if now.tzinfo is None or now.utcoffset() is None:
@@ -165,7 +173,18 @@ class FirefliesGovernedAcquisitionWorker:
             self.client.assert_current_authority()
             resource = self.state.resource_for_lease(self.installation, lease, now=now)
             cursor = self.state.cursor(self.installation, resource)
-            if self.state.cycle_page_count(self.installation, resource) >= self.client.max_pages:
+            page_count = self.state.cycle_page_count(self.installation, resource)
+            # Keep one budget for this durable resource cycle across pages, retries and
+            # interleaved resources; renew only after its last cycle completed.
+            if self.new_cycle_client is not None:
+                key = (resource.resource_id, resource.lane)
+                cycle = cursor.cursor_version - page_count
+                saved = self._cycle_clients.get(key)
+                if saved is None or saved[0] != cycle:
+                    value = self.client if not self._cycle_clients else self.new_cycle_client()
+                    self._cycle_clients[key] = (cycle, value)
+                self.client = self._cycle_clients[key][1]
+            if page_count >= self.client.max_pages:
                 raise FirefliesAcquisitionError("Fireflies transcript-page bound exhausted")
             previous_live_end = (
                 self._previous_live_end(resource)
@@ -243,12 +262,30 @@ class FirefliesGovernedAcquisitionWorker:
             if self.after_stage is not None:
                 self.after_stage("discovery_custody_recorded")
             for reference in page.transcripts:
-                self.client.capture_transcript(
+                journal = self.transcript_custody
+                recovered = (
+                    None
+                    if journal is None
+                    else journal.recover(
+                        self.client.configuration,
+                        reference.transcript_id,
+                        command.captured_at,
+                        objects=self.objects,
+                        broker=self.broker,
+                    )
+                )
+                if recovered is not None:
+                    continue
+                transcript = self.client.capture_transcript(
                     reference,
                     objects=self.objects,
-                    broker=self.broker,
-                    captured_at=now,
+                    broker=self.broker
+                    if journal is None
+                    else journal.preparing_broker(self.broker),
+                    captured_at=command.captured_at,
                 )
+                if journal is not None:
+                    journal.record(transcript.receipt)
             if self.after_stage is not None:
                 self.after_stage("transcripts_custodied")
             self.client.assert_current_authority()
@@ -258,11 +295,14 @@ class FirefliesGovernedAcquisitionWorker:
                 command.capture_id,
                 now=now,
             )
-        except FirefliesAcquisitionError:
+        except FirefliesAcquisitionError as error:
+            retry_interval = self.failure_retry_interval
+            if isinstance(error, SourceHttpUnavailable):
+                retry_interval = max(retry_interval, timedelta(seconds=error.retry_after_seconds))
             self.state.defer_leased_resource(
                 self.installation,
                 lease,
-                next_eligible_at=now + self.failure_retry_interval,
+                next_eligible_at=now + retry_interval,
                 now=now,
             )
             raise

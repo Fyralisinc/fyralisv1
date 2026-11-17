@@ -47,6 +47,8 @@ class SlackNotionSourceOnboardingBridgeV1:
         run_bounded_canary: RunSlackNotionBoundedCanary | None = None,
         activate_installation: ActivateSlackNotionInstallation | None = None,
         validate_active_installation: ValidateSlackNotionActiveInstallation | None = None,
+        validate_canary_review: Callable[[TrialOAuthProvider, Path, int, str, int], None]
+        | None = None,
         create_lifecycle: Callable[[str], SourceConnectionLifecycleV1] | None = None,
         disconnect_installation: DisconnectSlackNotionInstallation | None = None,
         retire_credential: RetireSlackNotionCredential | None = None,
@@ -69,6 +71,7 @@ class SlackNotionSourceOnboardingBridgeV1:
         self._run_bounded_canary = run_bounded_canary
         self._activate_installation = activate_installation
         self._validate_active_installation = validate_active_installation
+        self._validate_canary_review = validate_canary_review
         self._create_lifecycle = create_lifecycle
         self._disconnect_installation = disconnect_installation
         self._retire_credential = retire_credential
@@ -161,6 +164,26 @@ class SlackNotionSourceOnboardingBridgeV1:
         )
         return snapshot
 
+    def validate_current_generation(
+        self, provider: TrialOAuthProvider, *, installation_generation: int
+    ) -> None:
+        """Fence auxiliary operator actions with the same native generation as source setup."""
+        self._require_provider(provider)
+        self._require_generation(installation_generation, provider)
+
+    def refresh_notion_discovery(
+        self, *, installation_generation: int
+    ) -> TrialOnboardingSnapshotV1:
+        self._require_generation(installation_generation, "notion")
+        lifecycle = self.lifecycle("notion")
+        if lifecycle.snapshot.state is not SourceConnectionStateV1.AUTHORITY_VERIFIED:
+            raise TrialOnboardingError(
+                "Notion discovery refresh requires an unselected verified grant"
+            )
+        return self._service.verify_authority(
+            "notion", lifecycle.snapshot.authority_reference or ""
+        )
+
     def attach_authorization_pending(
         self,
         provider: TrialOAuthProvider,
@@ -239,6 +262,19 @@ class SlackNotionSourceOnboardingBridgeV1:
         )
         if selected_scope_ids and selected_path is None:
             raise TrialOnboardingError("source restart did not restore the disabled configuration")
+        if (
+            provider == "notion"
+            and selected_path is not None
+            and snapshot.canary_item_count is not None
+            and self._validate_canary_review is not None
+        ):
+            self._validate_canary_review(
+                provider,
+                selected_path,
+                snapshot.installation_generation,
+                snapshot.authority_reference or "",
+                snapshot.canary_item_count,
+            )
         if snapshot.state in {
             SourceConnectionStateV1.ACTIVE,
             SourceConnectionStateV1.HEALTHY,
@@ -318,6 +354,28 @@ class SlackNotionSourceOnboardingBridgeV1:
         self._selected_configurations["notion"] = result.notion_configuration_path
         return result
 
+    def save_notion_resources(
+        self,
+        *,
+        installation_generation: int,
+        resource_ids: frozenset[str],
+        resource_compartments: Mapping[str, frozenset[str]],
+    ) -> TrialOnboardingSaveResultV1:
+        lifecycle = self._selection_lifecycle("notion", installation_generation)
+        result = self._service.save_managed_notion_selection(
+            resource_ids=resource_ids,
+            resource_compartments=resource_compartments,
+        )
+        if result.notion_configuration_path is None:
+            raise TrialOnboardingError(
+                "Notion managed selection returned no disabled configuration"
+            )
+        lifecycle.record_scope_selected(
+            installation_generation=installation_generation, scope_ids=tuple(sorted(resource_ids))
+        )
+        self._selected_configurations["notion"] = result.notion_configuration_path
+        return result
+
     def run_canary(
         self,
         provider: TrialOAuthProvider,
@@ -350,7 +408,18 @@ class SlackNotionSourceOnboardingBridgeV1:
         self._require_generation(installation_generation, provider)
         if not self.lifecycle_callbacks_bound:
             raise TrialOnboardingError("source activation callback is not installed")
-        self.lifecycle(provider).record_ready(installation_generation=installation_generation)
+        lifecycle = self.lifecycle(provider)
+        if self._validate_canary_review is not None:
+            self._validate_canary_review(
+                provider,
+                self._selected_configuration(provider),
+                installation_generation,
+                lifecycle.snapshot.authority_reference or "",
+                lifecycle.snapshot.canary_item_count
+                if lifecycle.snapshot.canary_item_count is not None
+                else -1,
+            )
+        lifecycle.record_ready(installation_generation=installation_generation)
 
     def activate(
         self,
@@ -370,6 +439,16 @@ class SlackNotionSourceOnboardingBridgeV1:
         authority_reference = snapshot.authority_reference
         if authority_reference is None:
             raise TrialOnboardingError("source activation is missing verified authority")
+        if self._validate_canary_review is not None:
+            self._validate_canary_review(
+                provider,
+                self._selected_configuration(provider),
+                installation_generation,
+                lifecycle.snapshot.authority_reference or "",
+                lifecycle.snapshot.canary_item_count
+                if lifecycle.snapshot.canary_item_count is not None
+                else -1,
+            )
         callback(
             provider,
             self._selected_configuration(provider),

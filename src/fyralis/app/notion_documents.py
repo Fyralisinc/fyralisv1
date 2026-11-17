@@ -13,6 +13,10 @@ from fyralis.connectors import (
     NotionPageTombstoneV1,
     normalize_notion_document_v1,
 )
+from fyralis.connectors.notion.managed_documents import (
+    ManagedNotionDocumentAdaptationV2,
+    ManagedNotionDocumentAdaptationV3,
+)
 from fyralis.evidence import (
     DocumentEntitlement,
     DocumentEntitlementReceipt,
@@ -226,18 +230,22 @@ class NotionDocumentProjectionService:
 
     def project(
         self,
-        adaptation: NotionDocumentAdaptationV1,
+        adaptation: NotionDocumentAdaptationV1
+        | ManagedNotionDocumentAdaptationV2
+        | ManagedNotionDocumentAdaptationV3,
         *,
         principal: PrincipalContext,
         command_id: str,
     ) -> NotionDocumentProjectionReceiptV1:
-        if type(adaptation) is not NotionDocumentAdaptationV1:
+        if type(adaptation) not in {
+            NotionDocumentAdaptationV1,
+            ManagedNotionDocumentAdaptationV2,
+            ManagedNotionDocumentAdaptationV3,
+        }:
             raise TypeError("Notion projection requires an exact adaptation contract")
         if not command_id.strip():
             raise ValueError("Notion projection command ID cannot be blank")
-        value = NotionDocumentAdaptationV1.model_validate(
-            adaptation.model_dump(mode="python"), strict=True
-        )
+        value = type(adaptation).model_validate(adaptation.model_dump(mode="python"), strict=True)
         occurrence = value.occurrence
         if principal.tenant_id != occurrence.tenant_id:
             raise ValueError("Notion projection principal tenant does not match the document")
@@ -270,8 +278,50 @@ class NotionDocumentProjectionService:
             occurrence.document_key,
             occurrence.predecessor_revision_key,
         )
-        normalized = normalize_notion_document_v1(occurrence, prior_sections=prior)
-        document = self._evidence.append_document_revision(normalized, command_id)
+        managed_entitlement = (
+            occurrence.entitlement
+            if str(principal.principal_id) == "notion-ingestion"
+            and (occurrence.entitlement.source_acl_version or "").startswith(
+                "notion-ingestion-service-v1:"
+            )
+            else None
+        )
+        immutable_occurrence = occurrence
+        if managed_entitlement is not None:
+            if occurrence.source_created_at is None:
+                raise ValueError("managed Notion content requires its provider creation timestamp")
+            # Grant observations rotate independently of immutable provider content. The current
+            # native guard rejects this content basis until the exact mutable grant is committed.
+            immutable_occurrence = occurrence.model_copy(
+                update={
+                    "entitlement": DocumentEntitlement(
+                        capability=EntitlementCapability.FINE_GRAINED,
+                        allowed_principal_ids=("notion-ingestion",),
+                        source_acl_version="notion-ingestion-service-content-v1",
+                        observed_at=occurrence.source_created_at,
+                    )
+                }
+            )
+        normalized = normalize_notion_document_v1(immutable_occurrence, prior_sections=prior)
+        document = (
+            self._evidence.verify_current_document_revision(normalized)
+            if managed_entitlement is not None
+            else None
+        )
+        if document is None:
+            document = self._evidence.append_document_revision(normalized, command_id)
+        if managed_entitlement is not None:
+            self._evidence.append_document_entitlement(
+                occurrence.tenant_id,
+                occurrence.source_instance_id,
+                occurrence.document_key,
+                managed_entitlement,
+                _command(
+                    "notion-ingestion-service-entitlement",
+                    command_id,
+                    managed_entitlement.source_acl_version or "",
+                ),
+            )
         binding_ids: list[str] = []
         for item in document.inserted_evidence:
             start = item.candidate.content.find(occurrence.title)
@@ -295,6 +345,11 @@ class NotionDocumentProjectionService:
                     str(occurrence.tenant_id),
                     str(item.evidence_id),
                     claim.reference_value,
+                    *(
+                        (managed_entitlement.source_acl_version or "",)
+                        if managed_entitlement is not None
+                        else ()
+                    ),
                 ),
             )
             if (

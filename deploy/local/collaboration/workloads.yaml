@@ -5,27 +5,19 @@ metadata:
   namespace: local-qualification
 spec:
   replicas: 1
-  strategy:
-    type: Recreate
   selector:
     matchLabels:
       app: collaboration-onboarding
+  strategy:
+    type: Recreate
   template:
     metadata:
       labels:
         app: collaboration-onboarding
     spec:
       automountServiceAccountToken: true
-      terminationGracePeriodSeconds: 60
       containers:
-      - name: role
-        image: fyralis-collaboration-qualification:v11
-        imagePullPolicy: Never
-        command:
-        - python
-        - -c
-        - from fyralis.app.cli import main; raise SystemExit(main())
-        args:
+      - args:
         - source-onboarding
         - --config
         - /config/onboarding.json
@@ -37,6 +29,10 @@ spec:
         - /tls/tls.crt
         - --tls-private-key
         - /tls/tls.key
+        command:
+        - python
+        - -c
+        - from fyralis.app.cli import main; raise SystemExit(main())
         env:
         - name: FYRALIS_SOURCE_ONBOARDING_CONFIG
           value: /config/onboarding.json
@@ -47,81 +43,284 @@ spec:
         - name: FYRALIS_DATABASE_URL
           valueFrom:
             secretKeyRef:
-              name: onboarding-runtime
               key: FYRALIS_DATABASE_URL
-        volumeMounts:
-        - name: config
-          mountPath: /config
-          readOnly: true
-        - name: state
-          mountPath: /state
-          readOnly: false
-        - name: jira-token
-          mountPath: /var/run/secrets/fyralis/jira
-          readOnly: true
-        - name: slack-token
-          mountPath: /var/run/secrets/fyralis/slack
-          readOnly: true
-        - name: slack-signing-secret
-          mountPath: /var/run/secrets/fyralis/slack-signing
-          readOnly: true
-        - name: notion-token
-          mountPath: /var/run/secrets/fyralis/notion
-          readOnly: true
-        - name: tls
-          mountPath: /tls
-          readOnly: true
-        startupProbe:
-          httpGet: &id001
-            scheme: HTTPS
-            path: /healthz
-            port: 8443
-          periodSeconds: 5
-          failureThreshold: 24
-        readinessProbe:
-          httpGet: *id001
-          periodSeconds: 5
-          failureThreshold: 24
-        resources:
-          requests:
-            cpu: 100m
-            memory: 256Mi
-          limits:
-            cpu: '2'
-            memory: 1Gi
+              name: onboarding-runtime
         envFrom:
         - secretRef:
             name: provider-apps
         - secretRef:
             name: operator-bootstrap
+        image: fyralis-collaboration-qualification:v40
+        imagePullPolicy: Never
+        name: role
+        readinessProbe:
+          failureThreshold: 24
+          httpGet:
+            path: /healthz
+            port: 8443
+            scheme: HTTPS
+          periodSeconds: 5
+        resources:
+          limits:
+            cpu: '2'
+            memory: 1Gi
+          requests:
+            cpu: 100m
+            memory: 256Mi
+        startupProbe:
+          failureThreshold: 24
+          httpGet:
+            path: /healthz
+            port: 8443
+            scheme: HTTPS
+          periodSeconds: 5
+        volumeMounts:
+        - mountPath: /var/run/secrets/fyralis/miro-app
+          name: miro-app
+          readOnly: true
+        - mountPath: /var/run/secrets/fyralis/miro
+          name: miro-token
+          readOnly: true
+        - mountPath: /var/run/secrets/fyralis/notion-app
+          name: notion-app
+          readOnly: true
+        - mountPath: /config
+          name: config
+          readOnly: true
+        - mountPath: /var/run/secrets/fyralis/notion-webhook
+          name: notion-webhook-signing
+          readOnly: true
+        - mountPath: /state
+          name: state
+        - mountPath: /var/run/secrets/fyralis/jira
+          name: jira-token
+          readOnly: true
+        - mountPath: /var/run/secrets/fyralis/slack
+          name: slack-token
+          readOnly: true
+        - mountPath: /var/run/secrets/fyralis/slack-signing
+          name: slack-signing-secret
+          readOnly: true
+        - mountPath: /var/run/secrets/fyralis/notion
+          name: notion-token
+          readOnly: true
+        - mountPath: /tls
+          name: tls
+          readOnly: true
+        - name: fireflies-api-token
+          mountPath: /var/run/secrets/fyralis/fireflies
+          readOnly: true
+        - name: fireflies-webhook
+          mountPath: /var/run/secrets/fyralis/fireflies-webhook
+          readOnly: true
+        - name: grafana-api-token
+          mountPath: /var/run/secrets/fyralis/grafana
+          readOnly: true
+        - name: figma-api-token
+          mountPath: /var/run/secrets/fyralis/figma
+          readOnly: true
+        - name: grafana-webhook
+          mountPath: /var/run/secrets/fyralis/grafana-webhook
+          readOnly: true
+        - name: figma-webhook
+          mountPath: /var/run/secrets/fyralis/figma-webhook
+          readOnly: true
+        - name: discord-bot-token
+          mountPath: /var/run/secrets/fyralis/discord
+          readOnly: true
+        - name: telegram-app-credentials
+          mountPath: /var/run/secrets/fyralis/telegram-app
+          readOnly: true
+        - name: ashby-api-token
+          mountPath: /var/run/secrets/fyralis/ashby
+          readOnly: true
+        - name: hibob-service-user
+          mountPath: /var/run/secrets/fyralis/hibob
+          readOnly: true
+        - name: ashby-webhook
+          mountPath: /var/run/secrets/fyralis/ashby-webhook
+          readOnly: true
+        - name: hibob-webhook
+          mountPath: /var/run/secrets/fyralis/hibob-webhook
+          readOnly: true
+        - name: telegram-private
+          mountPath: /var/lib/fyralis/telegram
+          readOnly: false
+      serviceAccount: onboarding
+      serviceAccountName: onboarding
+      terminationGracePeriodSeconds: 60
       volumes:
-      - name: config
-        configMap:
+      - name: miro-token
+        secret:
+          defaultMode: 288
+          items:
+          - key: credential
+            path: credential
+          optional: true
+          secretName: miro-token
+      - name: miro-app
+        secret:
+          defaultMode: 288
+          items:
+          - key: credential
+            path: credential
+          optional: true
+          secretName: miro-app
+      - name: notion-app
+        secret:
+          defaultMode: 256
+          items:
+          - key: credential
+            path: credential
+          optional: true
+          secretName: notion-app
+      - configMap:
           name: onboarding-config
+        name: config
+      - name: notion-webhook-signing
+        secret:
+          defaultMode: 256
+          optional: true
+          secretName: notion-webhook-signing
       - name: state
         persistentVolumeClaim:
           claimName: onboarding-state
       - name: jira-token
         secret:
-          secretName: jira-token
           defaultMode: 256
+          secretName: jira-token
       - name: slack-token
         secret:
-          secretName: slack-token
           defaultMode: 256
+          secretName: slack-token
       - name: slack-signing-secret
         secret:
-          secretName: slack-signing-secret
           defaultMode: 256
+          secretName: slack-signing-secret
       - name: notion-token
         secret:
-          secretName: notion-token
           defaultMode: 256
+          secretName: notion-token
       - name: tls
         secret:
-          secretName: local-tls
           defaultMode: 256
-      serviceAccountName: onboarding
+          secretName: local-tls
+      - name: fireflies-api-token
+        secret:
+          secretName: fireflies-api-token
+          optional: true
+          defaultMode: 256
+          items:
+          - key: credential
+            path: credential
+      - name: fireflies-webhook
+        secret:
+          secretName: fireflies-webhook
+          optional: true
+          defaultMode: 256
+          items:
+          - key: webhook-signing-secret
+            path: webhook-signing-secret
+      - name: grafana-api-token
+        secret:
+          secretName: grafana-api-token
+          optional: true
+          defaultMode: 256
+          items:
+          - key: credential
+            path: credential
+      - name: figma-api-token
+        secret:
+          secretName: figma-api-token
+          optional: true
+          defaultMode: 256
+          items:
+          - key: credential
+            path: credential
+      - name: grafana-webhook
+        secret:
+          secretName: grafana-webhook
+          optional: true
+          defaultMode: 256
+          items:
+          - key: webhook-signing-secret
+            path: webhook-signing-secret
+      - name: figma-webhook
+        secret:
+          secretName: figma-webhook
+          optional: true
+          defaultMode: 256
+          items:
+          - key: webhook-passcode
+            path: webhook-passcode
+      - name: discord-bot-token
+        secret:
+          secretName: discord-bot-token
+          optional: true
+          defaultMode: 256
+          items:
+          - key: credential
+            path: credential
+      - name: telegram-app-credentials
+        secret:
+          secretName: telegram-app-credentials
+          optional: true
+          defaultMode: 256
+          items:
+          - key: credential
+            path: credential
+      - name: ashby-api-token
+        secret:
+          secretName: ashby-api-token
+          optional: true
+          defaultMode: 256
+          items:
+          - key: credential
+            path: credential
+      - name: hibob-service-user
+        secret:
+          secretName: hibob-service-user
+          optional: true
+          defaultMode: 256
+          items:
+          - key: credential
+            path: credential
+      - name: ashby-webhook
+        secret:
+          secretName: ashby-webhook
+          optional: true
+          defaultMode: 256
+          items:
+          - key: webhook-signing-secret
+            path: webhook-signing-secret
+      - name: hibob-webhook
+        secret:
+          secretName: hibob-webhook
+          optional: true
+          defaultMode: 256
+          items:
+          - key: webhook-signing-secret
+            path: webhook-signing-secret
+      - name: telegram-private
+        persistentVolumeClaim:
+          claimName: telegram-private
+      initContainers:
+      - name: prepare-telegram-private
+        image: fyralis-collaboration-qualification:v40
+        command:
+        - python
+        - -c
+        - "from pathlib import Path\nimport stat\nroot = Path(\"/var/lib/fyralis/telegram\"\
+          )\nfor path in (root, root / \"session\", root / \"app-staging\"):\n   \
+          \ if path.is_symlink():\n        raise RuntimeError(\"Telegram private path\
+          \ must not be a symlink\")\n    path.mkdir(parents=True, exist_ok=True,\
+          \ mode=0o700)\n    path.chmod(0o700)\n    if stat.S_IMODE(path.stat().st_mode)\
+          \ != 0o700:\n        raise RuntimeError(\"Telegram private directory is\
+          \ not protected\")\n"
+        volumeMounts:
+        - name: telegram-private
+          mountPath: /var/lib/fyralis/telegram
+          readOnly: false
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -130,27 +329,23 @@ metadata:
   namespace: local-qualification
 spec:
   replicas: 1
-  strategy:
-    type: Recreate
   selector:
     matchLabels:
       app: collaboration-poll
+  strategy:
+    type: Recreate
   template:
     metadata:
       labels:
         app: collaboration-poll
     spec:
       automountServiceAccountToken: true
-      terminationGracePeriodSeconds: 60
       containers:
-      - name: role
-        image: fyralis-collaboration-qualification:v11
-        imagePullPolicy: Never
+      - args:
+        - poll
         command:
         - python
         - /app/scripts/run_local_collaboration_role.py
-        args:
-        - poll
         env:
         - name: FYRALIS_SOURCE_ONBOARDING_CONFIG
           value: /config/onboarding.json
@@ -161,83 +356,99 @@ spec:
         - name: FYRALIS_DATABASE_URL
           valueFrom:
             secretKeyRef:
-              name: poll-runtime
               key: FYRALIS_DATABASE_URL
+              name: poll-runtime
         - name: FYRALIS_ACQUISITION_OWNER_ID
           valueFrom:
             fieldRef:
               fieldPath: metadata.uid
-        volumeMounts:
-        - name: config
-          mountPath: /config
-          readOnly: true
-        - name: state
-          mountPath: /state
-          readOnly: true
-        - name: jira-token
-          mountPath: /var/run/secrets/fyralis/jira
-          readOnly: true
-        - name: slack-token
-          mountPath: /var/run/secrets/fyralis/slack
-          readOnly: true
-        - name: slack-signing-secret
-          mountPath: /var/run/secrets/fyralis/slack-signing
-          readOnly: true
-        - name: notion-token
-          mountPath: /var/run/secrets/fyralis/notion
-          readOnly: true
-        startupProbe:
-          httpGet: &id001
-            path: /ready
-            port: 8799
-          periodSeconds: 5
-          failureThreshold: 24
-        readinessProbe:
-          httpGet: *id001
-          periodSeconds: 5
-          failureThreshold: 24
-        resources:
-          requests:
-            cpu: 100m
-            memory: 256Mi
-          limits:
-            cpu: '2'
-            memory: 1Gi
+        - name: FYRALIS_FIREFLIES_BACKFILL_DAYS
+          value: '30'
+        - name: FYRALIS_GRAFANA_BACKFILL_DAYS
+          value: '1'
         envFrom:
         - secretRef:
             name: provider-apps
         - secretRef:
             name: transport-runtime
-      volumes:
-      - name: config
-        configMap:
-          name: onboarding-config
-      - name: state
-        persistentVolumeClaim:
-          claimName: onboarding-state
-      - name: jira-token
-        secret:
-          secretName: jira-token
-          defaultMode: 256
-      - name: slack-token
-        secret:
-          secretName: slack-token
-          defaultMode: 256
-      - name: slack-signing-secret
-        secret:
-          secretName: slack-signing-secret
-          defaultMode: 256
-      - name: notion-token
-        secret:
-          secretName: notion-token
-          defaultMode: 256
-      serviceAccountName: source-runtime
-      initContainers:
-      - name: kafka-proxy
-        restartPolicy: Always
-        image: fyralis-collaboration-qualification:v11
+        image: fyralis-collaboration-qualification:v40
         imagePullPolicy: Never
-        command:
+        name: role
+        readinessProbe:
+          failureThreshold: 24
+          httpGet:
+            path: /ready
+            port: 8799
+            scheme: HTTP
+          periodSeconds: 5
+        resources:
+          limits:
+            cpu: '2'
+            memory: 1Gi
+          requests:
+            cpu: 100m
+            memory: 256Mi
+        startupProbe:
+          failureThreshold: 24
+          httpGet:
+            path: /ready
+            port: 8799
+            scheme: HTTP
+          periodSeconds: 5
+        volumeMounts:
+        - mountPath: /var/run/secrets/fyralis/miro-app
+          name: miro-app
+          readOnly: true
+        - mountPath: /var/run/secrets/fyralis/miro
+          name: miro-token
+          readOnly: true
+        - mountPath: /var/run/secrets/fyralis/notion-app
+          name: notion-app
+          readOnly: true
+        - mountPath: /config
+          name: config
+          readOnly: true
+        - mountPath: /state
+          name: state
+          readOnly: true
+        - mountPath: /var/run/secrets/fyralis/jira
+          name: jira-token
+          readOnly: true
+        - mountPath: /var/run/secrets/fyralis/slack
+          name: slack-token
+          readOnly: true
+        - mountPath: /var/run/secrets/fyralis/slack-signing
+          name: slack-signing-secret
+          readOnly: true
+        - mountPath: /var/run/secrets/fyralis/notion
+          name: notion-token
+          readOnly: true
+        - name: fireflies-api-token
+          mountPath: /var/run/secrets/fyralis/fireflies
+          readOnly: true
+        - name: grafana-api-token
+          mountPath: /var/run/secrets/fyralis/grafana
+          readOnly: true
+        - name: figma-api-token
+          mountPath: /var/run/secrets/fyralis/figma
+          readOnly: true
+        - name: discord-bot-token
+          mountPath: /var/run/secrets/fyralis/discord
+          readOnly: true
+        - name: telegram-app-credentials
+          mountPath: /var/run/secrets/fyralis/telegram-app
+          readOnly: true
+        - name: ashby-api-token
+          mountPath: /var/run/secrets/fyralis/ashby
+          readOnly: true
+        - name: hibob-service-user
+          mountPath: /var/run/secrets/fyralis/hibob
+          readOnly: true
+        - name: telegram-private
+          mountPath: /var/lib/fyralis/telegram
+          readOnly: false
+      initContainers:
+      - command:
         - python
         - /app/scripts/run_local_github_role.py
         - kafka-proxy
@@ -245,23 +456,152 @@ spec:
         - name: LOCAL_KAFKA_IP
           valueFrom:
             secretKeyRef:
-              name: transport-runtime
               key: LOCAL_KAFKA_IP
+              name: transport-runtime
+        image: fyralis-collaboration-qualification:v40
+        imagePullPolicy: Never
+        name: kafka-proxy
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 10m
+            memory: 128Mi
+        restartPolicy: Always
         startupProbe:
           exec:
             command:
             - python
             - -c
             - import socket; socket.create_connection(('127.0.0.1', 19092), 2).close()
-          periodSeconds: 2
           failureThreshold: 30
-        resources:
-          requests:
-            cpu: 10m
-            memory: 128Mi
-          limits:
-            cpu: 500m
-            memory: 512Mi
+          periodSeconds: 2
+      - name: prepare-telegram-private
+        image: fyralis-collaboration-qualification:v40
+        command:
+        - python
+        - -c
+        - "from pathlib import Path\nimport stat\nroot = Path(\"/var/lib/fyralis/telegram\"\
+          )\nfor path in (root, root / \"session\", root / \"app-staging\"):\n   \
+          \ if path.is_symlink():\n        raise RuntimeError(\"Telegram private path\
+          \ must not be a symlink\")\n    path.mkdir(parents=True, exist_ok=True,\
+          \ mode=0o700)\n    path.chmod(0o700)\n    if stat.S_IMODE(path.stat().st_mode)\
+          \ != 0o700:\n        raise RuntimeError(\"Telegram private directory is\
+          \ not protected\")\n"
+        volumeMounts:
+        - name: telegram-private
+          mountPath: /var/lib/fyralis/telegram
+          readOnly: false
+      serviceAccount: source-runtime
+      serviceAccountName: source-runtime
+      terminationGracePeriodSeconds: 60
+      volumes:
+      - name: miro-token
+        secret:
+          defaultMode: 288
+          items:
+          - key: credential
+            path: credential
+          optional: true
+          secretName: miro-token
+      - name: miro-app
+        secret:
+          defaultMode: 288
+          items:
+          - key: credential
+            path: credential
+          optional: true
+          secretName: miro-app
+      - name: notion-app
+        secret:
+          defaultMode: 256
+          items:
+          - key: credential
+            path: credential
+          optional: true
+          secretName: notion-app
+      - configMap:
+          name: onboarding-config
+        name: config
+      - name: state
+        persistentVolumeClaim:
+          claimName: onboarding-state
+      - name: jira-token
+        secret:
+          defaultMode: 256
+          secretName: jira-token
+      - name: slack-token
+        secret:
+          defaultMode: 256
+          secretName: slack-token
+      - name: slack-signing-secret
+        secret:
+          defaultMode: 256
+          secretName: slack-signing-secret
+      - name: notion-token
+        secret:
+          defaultMode: 256
+          secretName: notion-token
+      - name: fireflies-api-token
+        secret:
+          secretName: fireflies-api-token
+          optional: true
+          defaultMode: 256
+          items:
+          - key: credential
+            path: credential
+      - name: grafana-api-token
+        secret:
+          secretName: grafana-api-token
+          optional: true
+          defaultMode: 256
+          items:
+          - key: credential
+            path: credential
+      - name: figma-api-token
+        secret:
+          secretName: figma-api-token
+          optional: true
+          defaultMode: 256
+          items:
+          - key: credential
+            path: credential
+      - name: discord-bot-token
+        secret:
+          secretName: discord-bot-token
+          optional: true
+          defaultMode: 256
+          items:
+          - key: credential
+            path: credential
+      - name: telegram-app-credentials
+        secret:
+          secretName: telegram-app-credentials
+          optional: true
+          defaultMode: 256
+          items:
+          - key: credential
+            path: credential
+      - name: ashby-api-token
+        secret:
+          secretName: ashby-api-token
+          optional: true
+          defaultMode: 256
+          items:
+          - key: credential
+            path: credential
+      - name: hibob-service-user
+        secret:
+          secretName: hibob-service-user
+          optional: true
+          defaultMode: 256
+          items:
+          - key: credential
+            path: credential
+      - name: telegram-private
+        persistentVolumeClaim:
+          claimName: telegram-private
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -270,27 +610,23 @@ metadata:
   namespace: local-qualification
 spec:
   replicas: 1
-  strategy:
-    type: Recreate
   selector:
     matchLabels:
       app: collaboration-raw
+  strategy:
+    type: Recreate
   template:
     metadata:
       labels:
         app: collaboration-raw
     spec:
       automountServiceAccountToken: false
-      terminationGracePeriodSeconds: 60
       containers:
-      - name: role
-        image: fyralis-collaboration-qualification:v11
-        imagePullPolicy: Never
+      - args:
+        - raw
         command:
         - python
         - /app/scripts/run_local_collaboration_role.py
-        args:
-        - raw
         env:
         - name: FYRALIS_SOURCE_ONBOARDING_CONFIG
           value: /config/onboarding.json
@@ -301,42 +637,44 @@ spec:
         - name: FYRALIS_DATABASE_URL
           valueFrom:
             secretKeyRef:
-              name: raw-runtime
               key: FYRALIS_DATABASE_URL
-        volumeMounts:
-        - name: config
-          mountPath: /config
-          readOnly: true
-        startupProbe:
-          httpGet: &id001
-            path: /ready
-            port: 8799
-          periodSeconds: 5
-          failureThreshold: 24
-        readinessProbe:
-          httpGet: *id001
-          periodSeconds: 5
-          failureThreshold: 24
-        resources:
-          requests:
-            cpu: 100m
-            memory: 256Mi
-          limits:
-            cpu: '2'
-            memory: 1Gi
+              name: raw-runtime
         envFrom:
         - secretRef:
             name: transport-runtime
-      volumes:
-      - name: config
-        configMap:
-          name: onboarding-config
-      initContainers:
-      - name: kafka-proxy
-        restartPolicy: Always
-        image: fyralis-collaboration-qualification:v11
+        image: fyralis-collaboration-qualification:v40
         imagePullPolicy: Never
-        command:
+        name: role
+        readinessProbe:
+          failureThreshold: 24
+          httpGet:
+            path: /ready
+            port: 8799
+            scheme: HTTP
+          periodSeconds: 5
+        resources:
+          limits:
+            cpu: '2'
+            memory: 1Gi
+          requests:
+            cpu: 100m
+            memory: 256Mi
+        startupProbe:
+          failureThreshold: 24
+          httpGet:
+            path: /ready
+            port: 8799
+            scheme: HTTP
+          periodSeconds: 5
+        volumeMounts:
+        - mountPath: /config
+          name: config
+          readOnly: true
+        - mountPath: /state
+          name: state
+          readOnly: true
+      initContainers:
+      - command:
         - python
         - /app/scripts/run_local_github_role.py
         - kafka-proxy
@@ -344,23 +682,35 @@ spec:
         - name: LOCAL_KAFKA_IP
           valueFrom:
             secretKeyRef:
-              name: transport-runtime
               key: LOCAL_KAFKA_IP
+              name: transport-runtime
+        image: fyralis-collaboration-qualification:v40
+        imagePullPolicy: Never
+        name: kafka-proxy
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 10m
+            memory: 128Mi
+        restartPolicy: Always
         startupProbe:
           exec:
             command:
             - python
             - -c
             - import socket; socket.create_connection(('127.0.0.1', 19092), 2).close()
-          periodSeconds: 2
           failureThreshold: 30
-        resources:
-          requests:
-            cpu: 10m
-            memory: 128Mi
-          limits:
-            cpu: 500m
-            memory: 512Mi
+          periodSeconds: 2
+      terminationGracePeriodSeconds: 60
+      volumes:
+      - configMap:
+          name: onboarding-config
+        name: config
+      - name: state
+        persistentVolumeClaim:
+          claimName: onboarding-state
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -369,27 +719,23 @@ metadata:
   namespace: local-qualification
 spec:
   replicas: 1
-  strategy:
-    type: Recreate
   selector:
     matchLabels:
       app: collaboration-evidence
+  strategy:
+    type: Recreate
   template:
     metadata:
       labels:
         app: collaboration-evidence
     spec:
       automountServiceAccountToken: false
-      terminationGracePeriodSeconds: 60
       containers:
-      - name: role
-        image: fyralis-collaboration-qualification:v11
-        imagePullPolicy: Never
+      - args:
+        - evidence
         command:
         - python
         - /app/scripts/run_local_collaboration_role.py
-        args:
-        - evidence
         env:
         - name: FYRALIS_SOURCE_ONBOARDING_CONFIG
           value: /config/onboarding.json
@@ -400,47 +746,106 @@ spec:
         - name: FYRALIS_DATABASE_URL
           valueFrom:
             secretKeyRef:
-              name: evidence-runtime
               key: FYRALIS_DATABASE_URL
+              name: evidence-runtime
         - name: FYRALIS_AUTHORITY_DATABASE_URL
           valueFrom:
             secretKeyRef:
-              name: prethink-runtime
               key: FYRALIS_DATABASE_URL
-        volumeMounts:
-        - name: config
-          mountPath: /config
-          readOnly: true
-        startupProbe:
-          httpGet: &id001
+              name: prethink-runtime
+        - name: FYRALIS_KAFKA_CLUSTER_ID
+          valueFrom:
+            secretKeyRef:
+              key: FYRALIS_KAFKA_CLUSTER_ID
+              name: transport-runtime
+        - name: FYRALIS_RAW_KAFKA_ALLOW_INSECURE_PLAINTEXT
+          valueFrom:
+            secretKeyRef:
+              key: FYRALIS_RAW_KAFKA_ALLOW_INSECURE_PLAINTEXT
+              name: transport-runtime
+        - name: FYRALIS_RAW_KAFKA_BOOTSTRAP_SERVERS
+          valueFrom:
+            secretKeyRef:
+              key: FYRALIS_RAW_KAFKA_BOOTSTRAP_SERVERS
+              name: transport-runtime
+        - name: FYRALIS_RAW_KAFKA_SECURITY_PROTOCOL
+          valueFrom:
+            secretKeyRef:
+              key: FYRALIS_RAW_KAFKA_SECURITY_PROTOCOL
+              name: transport-runtime
+        - name: AWS_ACCESS_KEY_ID
+          valueFrom:
+            secretKeyRef:
+              name: evidence-raw-reader
+              key: AWS_ACCESS_KEY_ID
+        - name: AWS_SECRET_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: evidence-raw-reader
+              key: AWS_SECRET_ACCESS_KEY
+        - name: FYRALIS_RAW_S3_BUCKET
+          valueFrom:
+            secretKeyRef:
+              name: transport-runtime
+              key: FYRALIS_RAW_S3_BUCKET
+        - name: FYRALIS_RAW_S3_ENDPOINT_URL
+          valueFrom:
+            secretKeyRef:
+              name: transport-runtime
+              key: FYRALIS_RAW_S3_ENDPOINT_URL
+        - name: FYRALIS_RAW_S3_REGION
+          valueFrom:
+            secretKeyRef:
+              name: transport-runtime
+              key: FYRALIS_RAW_S3_REGION
+        - name: FYRALIS_RAW_S3_ALLOW_INSECURE_HTTP
+          valueFrom:
+            secretKeyRef:
+              name: transport-runtime
+              key: FYRALIS_RAW_S3_ALLOW_INSECURE_HTTP
+        - name: FYRALIS_RAW_S3_RETENTION_CLASS
+          valueFrom:
+            secretKeyRef:
+              name: transport-runtime
+              key: FYRALIS_RAW_S3_RETENTION_CLASS
+        - name: FYRALIS_EVIDENCE_CONSUMER_GROUP
+          valueFrom:
+            secretKeyRef:
+              key: FYRALIS_EVIDENCE_CONSUMER_GROUP
+              name: transport-runtime
+        image: fyralis-collaboration-qualification:v40
+        imagePullPolicy: Never
+        name: role
+        readinessProbe:
+          failureThreshold: 24
+          httpGet:
             path: /ready
             port: 8799
+            scheme: HTTP
           periodSeconds: 5
-          failureThreshold: 24
-        readinessProbe:
-          httpGet: *id001
-          periodSeconds: 5
-          failureThreshold: 24
         resources:
-          requests:
-            cpu: 100m
-            memory: 256Mi
           limits:
             cpu: '2'
             memory: 1Gi
-        envFrom:
-        - secretRef:
-            name: transport-runtime
-      volumes:
-      - name: config
-        configMap:
-          name: onboarding-config
+          requests:
+            cpu: 100m
+            memory: 256Mi
+        startupProbe:
+          failureThreshold: 24
+          httpGet:
+            path: /ready
+            port: 8799
+            scheme: HTTP
+          periodSeconds: 5
+        volumeMounts:
+        - mountPath: /state
+          name: state
+          readOnly: true
+        - mountPath: /config
+          name: config
+          readOnly: true
       initContainers:
-      - name: kafka-proxy
-        restartPolicy: Always
-        image: fyralis-collaboration-qualification:v11
-        imagePullPolicy: Never
-        command:
+      - command:
         - python
         - /app/scripts/run_local_github_role.py
         - kafka-proxy
@@ -448,23 +853,36 @@ spec:
         - name: LOCAL_KAFKA_IP
           valueFrom:
             secretKeyRef:
-              name: transport-runtime
               key: LOCAL_KAFKA_IP
+              name: transport-runtime
+        image: fyralis-collaboration-qualification:v40
+        imagePullPolicy: Never
+        name: kafka-proxy
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 10m
+            memory: 128Mi
+        restartPolicy: Always
         startupProbe:
           exec:
             command:
             - python
             - -c
             - import socket; socket.create_connection(('127.0.0.1', 19092), 2).close()
-          periodSeconds: 2
           failureThreshold: 30
-        resources:
-          requests:
-            cpu: 10m
-            memory: 128Mi
-          limits:
-            cpu: 500m
-            memory: 512Mi
+          periodSeconds: 2
+      terminationGracePeriodSeconds: 60
+      volumes:
+      - name: state
+        persistentVolumeClaim:
+          claimName: onboarding-state
+          readOnly: true
+      - configMap:
+          name: onboarding-config
+        name: config
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -473,27 +891,23 @@ metadata:
   namespace: local-qualification
 spec:
   replicas: 1
-  strategy:
-    type: Recreate
   selector:
     matchLabels:
       app: collaboration-prethink
+  strategy:
+    type: Recreate
   template:
     metadata:
       labels:
         app: collaboration-prethink
     spec:
       automountServiceAccountToken: false
-      terminationGracePeriodSeconds: 60
       containers:
-      - name: role
-        image: fyralis-collaboration-qualification:v11
-        imagePullPolicy: Never
+      - args:
+        - prethink
         command:
         - python
         - /app/scripts/run_local_collaboration_role.py
-        args:
-        - prethink
         env:
         - name: FYRALIS_SOURCE_ONBOARDING_CONFIG
           value: /config/onboarding.json
@@ -504,36 +918,44 @@ spec:
         - name: FYRALIS_DATABASE_URL
           valueFrom:
             secretKeyRef:
-              name: prethink-runtime
               key: FYRALIS_DATABASE_URL
-        volumeMounts:
-        - name: config
-          mountPath: /config
-          readOnly: true
-        - name: state
-          mountPath: /state
-          readOnly: true
-        startupProbe:
-          httpGet: &id001
+              name: prethink-runtime
+        image: fyralis-collaboration-qualification:v31
+        imagePullPolicy: Never
+        name: role
+        readinessProbe:
+          failureThreshold: 24
+          httpGet:
             path: /ready
             port: 8799
+            scheme: HTTP
           periodSeconds: 5
-          failureThreshold: 24
-        readinessProbe:
-          httpGet: *id001
-          periodSeconds: 5
-          failureThreshold: 24
         resources:
-          requests:
-            cpu: 100m
-            memory: 256Mi
           limits:
             cpu: '2'
             memory: 1Gi
+          requests:
+            cpu: 100m
+            memory: 256Mi
+        startupProbe:
+          failureThreshold: 24
+          httpGet:
+            path: /ready
+            port: 8799
+            scheme: HTTP
+          periodSeconds: 5
+        volumeMounts:
+        - mountPath: /config
+          name: config
+          readOnly: true
+        - mountPath: /state
+          name: state
+          readOnly: true
+      terminationGracePeriodSeconds: 60
       volumes:
-      - name: config
-        configMap:
+      - configMap:
           name: onboarding-config
+        name: config
       - name: state
         persistentVolumeClaim:
           claimName: onboarding-state
@@ -558,27 +980,23 @@ metadata:
   namespace: local-qualification
 spec:
   replicas: 1
-  strategy:
-    type: Recreate
   selector:
     matchLabels:
       app: collaboration-webhook
+  strategy:
+    type: Recreate
   template:
     metadata:
       labels:
         app: collaboration-webhook
     spec:
       automountServiceAccountToken: false
-      terminationGracePeriodSeconds: 60
       containers:
-      - name: role
-        image: fyralis-collaboration-qualification:v11
-        imagePullPolicy: Never
+      - args:
+        - webhook
         command:
         - python
         - /app/scripts/run_local_collaboration_role.py
-        args:
-        - webhook
         env:
         - name: FYRALIS_SOURCE_ONBOARDING_CONFIG
           value: /config/onboarding.json
@@ -589,65 +1007,92 @@ spec:
         - name: FYRALIS_DATABASE_URL
           valueFrom:
             secretKeyRef:
-              name: poll-runtime
               key: FYRALIS_DATABASE_URL
+              name: poll-runtime
         - name: FYRALIS_WEBHOOK_LISTEN_HOST
           value: 0.0.0.0
         - name: FYRALIS_WEBHOOK_LISTEN_PORT
           value: '8788'
-        volumeMounts:
-        - name: config
-          mountPath: /config
-          readOnly: true
-        - name: state
-          mountPath: /state
-          readOnly: true
-        - name: slack-signing-secret
-          mountPath: /var/run/secrets/fyralis/slack-signing
-          readOnly: true
-        startupProbe:
-          httpGet: &id001
-            path: /ready
-            port: 8799
-          periodSeconds: 5
-          failureThreshold: 24
-        readinessProbe:
-          httpGet: *id001
-          periodSeconds: 5
-          failureThreshold: 24
-        resources:
-          requests:
-            cpu: 100m
-            memory: 256Mi
-          limits:
-            cpu: '2'
-            memory: 1Gi
         envFrom:
         - secretRef:
             name: transport-runtime
-        ports:
-        - name: http
-          containerPort: 8788
-        - name: health
-          containerPort: 8799
-      volumes:
-      - name: config
-        configMap:
-          name: onboarding-config
-      - name: state
-        persistentVolumeClaim:
-          claimName: onboarding-state
-      - name: slack-signing-secret
-        secret:
-          secretName: slack-signing-secret
-          defaultMode: 256
-      serviceAccountName: source-runtime
-      initContainers:
-      - name: kafka-proxy
-        restartPolicy: Always
-        image: fyralis-collaboration-qualification:v11
+        image: fyralis-collaboration-qualification:v31
         imagePullPolicy: Never
+        name: role
+        ports:
+        - containerPort: 8788
+          name: http
+          protocol: TCP
+        - containerPort: 8799
+          name: health
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 24
+          httpGet:
+            path: /ready
+            port: 8799
+            scheme: HTTP
+          periodSeconds: 5
+        resources:
+          limits:
+            cpu: '2'
+            memory: 1Gi
+          requests:
+            cpu: 100m
+            memory: 256Mi
+        startupProbe:
+          failureThreshold: 24
+          httpGet:
+            path: /ready
+            port: 8799
+            scheme: HTTP
+          periodSeconds: 5
+        volumeMounts:
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: notion-webhook-api
+          readOnly: true
+        - mountPath: /config
+          name: config
+          readOnly: true
+        - mountPath: /var/run/secrets/fyralis/notion-webhook
+          name: notion-webhook-signing
+          readOnly: true
+        - mountPath: /state
+          name: state
+          readOnly: true
+        - mountPath: /state/notion-webhook-state
+          name: notion-webhook-state
+          subPath: notion-webhook-state
+        - mountPath: /var/run/secrets/fyralis/slack-signing
+          name: slack-signing-secret
+          readOnly: true
+        - name: fireflies-webhook
+          mountPath: /var/run/secrets/fyralis/fireflies-webhook
+          readOnly: true
+        - name: grafana-webhook
+          mountPath: /var/run/secrets/fyralis/grafana-webhook
+          readOnly: true
+        - name: ashby-webhook
+          mountPath: /var/run/secrets/fyralis/ashby-webhook
+          readOnly: true
+        - name: hibob-webhook
+          mountPath: /var/run/secrets/fyralis/hibob-webhook
+          readOnly: true
+      initContainers:
+      - args:
+        - from pathlib import Path; p=Path('/setup-state/notion-webhook-state'); p.mkdir(mode=0o700,
+          exist_ok=True); p.chmod(0o700)
         command:
+        - python
+        - -c
+        image: fyralis-collaboration-qualification:v31
+        imagePullPolicy: Never
+        name: prepare-notion-webhook-state
+        resources: {}
+        volumeMounts:
+        - mountPath: /setup-state
+          name: state
+      - command:
         - python
         - /app/scripts/run_local_github_role.py
         - kafka-proxy
@@ -655,23 +1100,98 @@ spec:
         - name: LOCAL_KAFKA_IP
           valueFrom:
             secretKeyRef:
-              name: transport-runtime
               key: LOCAL_KAFKA_IP
+              name: transport-runtime
+        image: fyralis-collaboration-qualification:v31
+        imagePullPolicy: Never
+        name: kafka-proxy
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 10m
+            memory: 128Mi
+        restartPolicy: Always
         startupProbe:
           exec:
             command:
             - python
             - -c
             - import socket; socket.create_connection(('127.0.0.1', 19092), 2).close()
-          periodSeconds: 2
           failureThreshold: 30
-        resources:
-          requests:
-            cpu: 10m
-            memory: 128Mi
-          limits:
-            cpu: 500m
-            memory: 512Mi
+          periodSeconds: 2
+      serviceAccount: notion-webhook
+      serviceAccountName: notion-webhook
+      terminationGracePeriodSeconds: 60
+      volumes:
+      - name: notion-webhook-api
+        projected:
+          defaultMode: 256
+          sources:
+          - serviceAccountToken:
+              expirationSeconds: 3600
+              path: token
+          - configMap:
+              items:
+              - key: ca.crt
+                path: ca.crt
+              name: kube-root-ca.crt
+          - downwardAPI:
+              items:
+              - fieldRef:
+                  fieldPath: metadata.namespace
+                path: namespace
+      - configMap:
+          name: onboarding-config
+        name: config
+      - name: notion-webhook-signing
+        secret:
+          defaultMode: 256
+          optional: true
+          secretName: notion-webhook-signing
+      - name: notion-webhook-state
+        persistentVolumeClaim:
+          claimName: onboarding-state
+      - name: state
+        persistentVolumeClaim:
+          claimName: onboarding-state
+      - name: slack-signing-secret
+        secret:
+          defaultMode: 256
+          secretName: slack-signing-secret
+      - name: fireflies-webhook
+        secret:
+          secretName: fireflies-webhook
+          optional: true
+          defaultMode: 256
+          items:
+          - key: webhook-signing-secret
+            path: webhook-signing-secret
+      - name: grafana-webhook
+        secret:
+          secretName: grafana-webhook
+          optional: true
+          defaultMode: 256
+          items:
+          - key: webhook-signing-secret
+            path: webhook-signing-secret
+      - name: ashby-webhook
+        secret:
+          secretName: ashby-webhook
+          optional: true
+          defaultMode: 256
+          items:
+          - key: webhook-signing-secret
+            path: webhook-signing-secret
+      - name: hibob-webhook
+        secret:
+          secretName: hibob-webhook
+          optional: true
+          defaultMode: 256
+          items:
+          - key: webhook-signing-secret
+            path: webhook-signing-secret
 ---
 apiVersion: v1
 kind: Service
@@ -686,3 +1206,317 @@ spec:
   - name: http
     port: 8788
     targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: collaboration-notion-aggregate
+  namespace: local-qualification
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: collaboration-notion-aggregate
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: collaboration-notion-aggregate
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - args:
+        - notion
+        command:
+        - python
+        - /app/scripts/run_local_collaboration_role.py
+        env:
+        - name: FYRALIS_SOURCE_ONBOARDING_CONFIG
+          value: /config/onboarding.json
+        - name: FYRALIS_THINK_ENABLED
+          value: 'false'
+        - name: FYRALIS_ROUTE_RELEASE_ENABLED
+          value: 'false'
+        - name: FYRALIS_DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              key: FYRALIS_DATABASE_URL
+              name: notion-aggregate-runtime
+        - name: FYRALIS_NOTION_AGGREGATE_CONSUMER_GROUP_ID
+          value: fyralis-local-notion-aggregate-v1
+        envFrom:
+        - secretRef:
+            name: transport-runtime
+        image: fyralis-collaboration-qualification:v31
+        imagePullPolicy: Never
+        name: role
+        readinessProbe:
+          failureThreshold: 24
+          httpGet:
+            path: /ready
+            port: 8799
+            scheme: HTTP
+          periodSeconds: 5
+        resources:
+          limits:
+            cpu: '2'
+            memory: 1Gi
+          requests:
+            cpu: 100m
+            memory: 256Mi
+        startupProbe:
+          failureThreshold: 24
+          httpGet:
+            path: /ready
+            port: 8799
+            scheme: HTTP
+          periodSeconds: 5
+        volumeMounts:
+        - mountPath: /config
+          name: config
+          readOnly: true
+      initContainers:
+      - command:
+        - python
+        - /app/scripts/run_local_github_role.py
+        - kafka-proxy
+        env:
+        - name: LOCAL_KAFKA_IP
+          valueFrom:
+            secretKeyRef:
+              key: LOCAL_KAFKA_IP
+              name: transport-runtime
+        image: fyralis-collaboration-qualification:v31
+        imagePullPolicy: Never
+        name: kafka-proxy
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 10m
+            memory: 128Mi
+        restartPolicy: Always
+        startupProbe:
+          exec:
+            command:
+            - python
+            - -c
+            - import socket; socket.create_connection(('127.0.0.1', 19092), 2).close()
+          failureThreshold: 30
+          periodSeconds: 2
+      terminationGracePeriodSeconds: 60
+      volumes:
+      - configMap:
+          name: onboarding-config
+        name: config
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: collaboration-document-routes
+  namespace: local-qualification
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: collaboration-document-routes
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: collaboration-document-routes
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - args:
+        - document-routes
+        command:
+        - python
+        - /app/scripts/run_local_collaboration_role.py
+        env:
+        - name: FYRALIS_SOURCE_ONBOARDING_CONFIG
+          value: /config/onboarding.json
+        - name: FYRALIS_THINK_ENABLED
+          value: 'false'
+        - name: FYRALIS_ROUTE_RELEASE_ENABLED
+          value: 'false'
+        - name: FYRALIS_DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              key: FYRALIS_DATABASE_URL
+              name: document-routes-runtime
+        - name: FYRALIS_DOCUMENT_ROUTES_OWNER_ID
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.uid
+        image: fyralis-collaboration-qualification:v31
+        imagePullPolicy: Never
+        name: role
+        readinessProbe:
+          failureThreshold: 24
+          httpGet:
+            path: /ready
+            port: 8799
+            scheme: HTTP
+          periodSeconds: 5
+        resources:
+          limits:
+            cpu: '2'
+            memory: 1Gi
+          requests:
+            cpu: 100m
+            memory: 256Mi
+        startupProbe:
+          failureThreshold: 24
+          httpGet:
+            path: /ready
+            port: 8799
+            scheme: HTTP
+          periodSeconds: 5
+        volumeMounts:
+        - mountPath: /config
+          name: config
+          readOnly: true
+        - mountPath: /state
+          name: state
+          readOnly: true
+      terminationGracePeriodSeconds: 60
+      volumes:
+      - configMap:
+          name: onboarding-config
+        name: config
+      - name: state
+        persistentVolumeClaim:
+          claimName: onboarding-state
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: collaboration-document-projection
+  namespace: local-qualification
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: collaboration-document-projection
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: collaboration-document-projection
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - args:
+        - document-projection
+        command:
+        - python
+        - /app/scripts/run_local_collaboration_role.py
+        env:
+        - name: FYRALIS_SOURCE_ONBOARDING_CONFIG
+          value: /config/onboarding.json
+        - name: FYRALIS_THINK_ENABLED
+          value: 'false'
+        - name: FYRALIS_ROUTE_RELEASE_ENABLED
+          value: 'false'
+        - name: FYRALIS_DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              key: FYRALIS_DATABASE_URL
+              name: document-routes-runtime
+        - name: FYRALIS_DOCUMENT_PROJECTION_CONSUMER_GROUP
+          value: fyralis-collaboration-document-projection-v1
+        - name: FYRALIS_KAFKA_CLUSTER_ID
+          valueFrom:
+            secretKeyRef:
+              key: FYRALIS_KAFKA_CLUSTER_ID
+              name: transport-runtime
+        - name: FYRALIS_RAW_KAFKA_ALLOW_INSECURE_PLAINTEXT
+          valueFrom:
+            secretKeyRef:
+              key: FYRALIS_RAW_KAFKA_ALLOW_INSECURE_PLAINTEXT
+              name: transport-runtime
+        - name: FYRALIS_RAW_KAFKA_BOOTSTRAP_SERVERS
+          valueFrom:
+            secretKeyRef:
+              key: FYRALIS_RAW_KAFKA_BOOTSTRAP_SERVERS
+              name: transport-runtime
+        - name: FYRALIS_RAW_KAFKA_SECURITY_PROTOCOL
+          valueFrom:
+            secretKeyRef:
+              key: FYRALIS_RAW_KAFKA_SECURITY_PROTOCOL
+              name: transport-runtime
+        image: fyralis-collaboration-qualification:v31
+        imagePullPolicy: Never
+        name: role
+        readinessProbe:
+          failureThreshold: 24
+          httpGet:
+            path: /ready
+            port: 8799
+            scheme: HTTP
+          periodSeconds: 5
+        resources:
+          limits:
+            cpu: '2'
+            memory: 1Gi
+          requests:
+            cpu: 100m
+            memory: 256Mi
+        startupProbe:
+          failureThreshold: 24
+          httpGet:
+            path: /ready
+            port: 8799
+            scheme: HTTP
+          periodSeconds: 5
+        volumeMounts:
+        - mountPath: /config
+          name: config
+          readOnly: true
+        - mountPath: /state
+          name: state
+          readOnly: true
+      initContainers:
+      - command:
+        - python
+        - /app/scripts/run_local_github_role.py
+        - kafka-proxy
+        env:
+        - name: LOCAL_KAFKA_IP
+          valueFrom:
+            secretKeyRef:
+              key: LOCAL_KAFKA_IP
+              name: transport-runtime
+        image: fyralis-collaboration-qualification:v31
+        imagePullPolicy: Never
+        name: kafka-proxy
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 10m
+            memory: 128Mi
+        restartPolicy: Always
+        startupProbe:
+          exec:
+            command:
+            - python
+            - -c
+            - import socket; socket.create_connection(('127.0.0.1', 19092), 2).close()
+          failureThreshold: 30
+          periodSeconds: 2
+      terminationGracePeriodSeconds: 60
+      volumes:
+      - configMap:
+          name: onboarding-config
+        name: config
+      - name: state
+        persistentVolumeClaim:
+          claimName: onboarding-state
+          readOnly: true

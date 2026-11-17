@@ -1,5 +1,602 @@
 # Decision record
 
+## DEC-20261117-TELEGRAM-UPDATE-YIELD — Preserve a bounded transient continuation
+
+Three named provider-free failures show that per-RPC 10-second limits can exceed the actual
+60-second owner exchange, and that a later getMessage/getUser TIMEOUT throws away an earlier
+selected prefix. Correct only UPDATE_BATCH: reserve time below the existing parent cap, bound
+native calls by the remaining budget, and retain one original selected unit with its successful
+exact enrichment replies. A typed TIMEOUT or exhausted deadline can yield the admitted prefix
+with complete=false and an exact source-versioned continuation; it must not claim the pending
+work completed. The same owner can retry without refetching successful getMessage content.
+
+The official line owner exits on thrown failures, so an empty prefix also needs an explicit
+incomplete response to retain the pending unit. A cold missing, changed or forged continuation
+must reject before consuming another update. Native credential/authority errors, unknown failures
+and malformed/oversized work retain their fences. No blanket transient classification or new
+queue/schema/canonical owner is authorized by this core. Original native provenance must survive
+the correction through lifecycle decoding and the native custody/Evidence boundary.
+
+Both current official app composition roots use 60_000ms; no parent timeout increase is permitted.
+History/discovery timing and the shared runner's separate history health probe remain unchanged.
+Volatile pending state is not crash durability, and this decision does not close pre-custody loss
+or unrepresentable-event recovery. Preserve deployed v40 and failed proofs until the corrected
+source core, native proof and subsequent frozen rollout independently pass.
+
+## DEC-20261117-TELEGRAM-CANARY-DIAGNOSTICS — Preserve safe failure and retry the same scope
+
+The real disabled selected-channel canary returned a generic setup failure. Runtime wrapped every
+TelegramAcquisitionError, including the already closed owner diagnostic, in ValueError. Preserve
+the typed diagnostic through the canary wrapper unchanged. For configuration, authorization,
+account, history, page, normalization and bridge-state validation failures, use fixed canary phase/
+rejection enums; never expose exception text, native bodies, IDs or credentials as diagnostics.
+
+Modify only the shared diagnostic enum module and source-owned canary runtime/HTTP paths. This
+extends fixed diagnostic enum values but preserves the wire shape, buffer/deadline, native source
+content contracts and all existing rejection checks. Onboarding/poll use the same qualified image;
+other consumers are unchanged. No DB schema, migration, queue, credentials or publication change.
+An exact retained SCOPE_SELECTED scope with refreshed authority can retry the same bounded canary.
+Cold restored authority must be verified first through the existing refresh action. Preserve origin,
+CSRF, generation, exact prepared-disabled/account/body/limit and active-state fences.
+
+Prove safe owner/page/normalization failure through the actual child/parent/managed UI, explicit
+correction and same-scope successful canary; fault rejection alone is insufficient. Preserve original
+failed receipts/session/key and exclude unrelated history/access/Gateway WIP from this hotfix.
+A successful diagnostic correction does not establish the cause of the prior opaque live failure
+or qualify finalized acquisition. The human must not be asked for another Telegram code/app reset.
+
+
+## DEC-20261117-TELEGRAM-INVENTORY — Separate discovery notifications from scoped ingestion
+
+The preserved real login progressed to `dialog_page/BUFFER_LIMIT` under the v36 startup fix.
+A chat-list load can emit asynchronous cache/notification updates before its correlated response;
+the inventory process is not the selected-message ingestion owner. Do not chase unknown update
+names with a growing global discard list or increase the20-entry work queue.
+
+The official CLI chooses an immutable inventory-only client mode from
+`TelegramOnboardingAuthorityV1` before session bootstrap. Only that process can omit non-auth
+asynchronous updates while serving explicit current account/chat snapshots. Retain authorization
+updates for QR/CLOSED handling, and validate exact client/correlation/JSON/byte bounds before any
+omission. Keep the request deadline. The default client and all finalized installation clients,
+including disabled prepared canaries, preserve existing buffering and unknown work. Switching
+configuration paths closes the owner and creates a new client; no mutable mode or backlog crosses.
+
+An authority-shaped refresh can also occur after a scope was saved; this is inventory-process
+separation, not proof that no saved scope exists. Prepared/active acquisition stays separate and
+subject to native session ownership. Prove loadChats-burst correction through CLI/managed refresh,
+authentication delivery, finalized retention and handoff isolation before deployment. Modify only
+the client and CLI; no migration, app credentials, session reset, publication owner or provider
+allowance changes. Historical images and failed receipts remain evidence. Live chat discovery and
+selected canonical/pre-Think delivery remain distinct gates.
+
+
+## DEC-20261117-TELEGRAM-AUTH-CORRECTION — Explicitly cancel an unverified QR login
+
+The real onboarding flow exposed a QR-only dead end for a user who needs phone authorization.
+The exact pinned TDLib API and implementation reject `setAuthenticationPhoneNumber` in
+WaitOtherDeviceConfirmation; merely adding a phone form would be a false correction. Closing
+and reopening the owner can also retain the pending QR state. Do not fake a successful native
+transition or silently discard account state.
+
+Provide an explicit cancellation action for the latest SETUP generation's pending QR login,
+before that generation has verified an account or activated. Use the official native lifecycle
+and prove closure before reopening for phone authorization. This deliberately discards only
+that unverified pending Fyralis login; preserve the app bundle, generated encryption key,
+generation and expected original-account contract. A READY/verified/active installation must
+not be logged out by this correction. Historical predecessor custody and other Telegram
+authorizations are outside the action. Codes/passwords remain only in the protected UI.
+
+Prove QR choice → explicit cancellation → actual adapter/native cancellation boundary → fresh
+phone state → code state, plus stale/active rejection, before deployment. No new global queue,
+table, timer-based workaround, provider allowance or employee access work is authorized here.
+
+## DEC-20261117-DISCORD-LIVE-SCHEDULING — One streaming owner alongside bounded backfill
+
+The native coexistence gate reproduced a live guild lease blocking historical acquisition under
+the old one-slot Discord installation policy. Managed Gateway generations use exactly two
+acquisition slots: one leased guild LIVE owner and one bounded REST backfill owner. Preserve all
+provider request/page/byte/rate/session-start limits. Public/component REST defaults remain one;
+an already registered one-slot generation cannot be silently changed and requires reviewed
+successor authorization. Retain old per-channel LIVE rows as history, but never schedule them
+alongside the managed Gateway owner.
+
+The protocol core and immutable dispatch/resume custody are separate executable gates. A managed
+owner still must prove heartbeat progress during slow backfill/other providers, clean stop/pause,
+current-generation credentials/leases and canonical update/delete recovery before live closure.
+An unknown Identify/session gap fences explicitly; it is not silently called lossless recovery.
+No new table, queue, canonical owner, provider allowance or Think policy follows from this choice.
+
+## DEC-20261117-TELEGRAM-APP-CUSTODY — Guided app input before account authorization
+
+The deployment inventory found that Telegram's otherwise native-qualified account flow still
+required API ID/hash and session-key environment configuration outside onboarding. Managed setup
+must request only the provider-issued API ID/hash and generate the session encryption key itself.
+Reuse the existing generation-bound credential version/Secret projection mechanism for one strict
+private bundle, then derive the existing SDK environment mapping locally without mutating process
+environment. Do not label mounted bytes as provider-verified until native account authorization.
+
+A generated key cannot be reconstructed from a digest after a crash before Secret PATCH. After
+the named missing-app-UI/core gate, use existing atomic private-file custody on an owner-only
+volume, outside shared reference metadata, to retain the same bundle across that interruption.
+Only onboarding/poll may mount it. The app-entry owner removes staging bytes after the matching
+mount is ACTIVE, or explicit safe pre-account cancellation; preserve content-free failure records.
+Keep the key in the managed Secret across explicit same-account reviewed successors. Never
+implicitly regenerate it, load old sessions, add another DB/queue, or enable Think. Cloud secret/
+volume security and real account/provider-use qualification remain separate, unclaimed gates.
+
+## DEC-20261117-MANAGED-CHAT-HR-V2 — Stable content, fresh custody and one canonical owner
+
+Managed Discord/Telegram/HR V2 validates the original source authority and custody before
+separating mutable grant attributes from immutable semantic content. Telegram keys and dialog
+references bind stable provider account/dialog/message IDs; HR preserves the original stored
+revision order and predecessor, while HiBob's first observation uses the immutable capture clock.
+Fresh reviewed successor custody may reattest the same canonical item without rewriting its
+original provenance. Public V1 contracts and historical evidence remain unchanged.
+
+Use the existing Evidence owner, exact intrinsic primary/actor registration and authorization
+heads. Do not activate Telegram's legacy document projector alongside it. Telegram's managed
+service-custody compartment is a technical ingestion boundary, not employee audience consent or
+a company-wide serving grant. Discord managed capture uses durable selected channel IDs as a
+positive allowlist, never implicit discovery expansion. Forward049 extends the existing current
+native guard after an actual pause/read failure; it creates no schema owner, table or grant.
+
+Disabled canaries validate substantive private sealed samples before review, rather than publish
+production raw data or accept inventory/counts. Managed credentials use the existing durable
+versioned projection boundary on runtime consumption as well as onboarding. Historical V1
+component paths remain inactive compatibility contracts; three unused private fixed-floor
+HR/Telegram loaders were removed now. Native/factory/deployment/live proof remain separate gates.
+
+## DEC-20261117-EMPTY-ANNOTATION-CONTROL — Successful absence is a terminal source result
+
+Managed Grafana V2 valid empty annotation custody emits the versioned metadata control
+`grafana-empty-annotation-custodied-v1`, not an empty normalization result/DLQ. The existing
+terminal store validates its exact source/kind/shape, persists before ACK and grants no serving
+authority. Preserve V1, positive Evidence and the existing configuration-control whitelist.
+No new schema/owner/queue is needed. Preserve historical DLQs; a deliberate recovery must prove
+one exact original wire/object/current reviewed scope and record its new broker position.
+
+## DEC-20261117-FIGMA-QUOTA — Fence long provider waits without changing request policy
+
+Valid Figma429 waits beyond the existing 60second retry bound receive a source-owned safe quota
+exception and explicit setup feedback. They do not become automatic multi-day retries or credential
+expiry claims. Header integers/enums stay bounded; malformed or excessive values retain rejection.
+The observed Starter quota is an external account/resource limit. Do not rotate tokens to evade
+it, purchase a plan, increase allowances or publish private canary bytes as production evidence.
+Recovery requires eligible provider access and the existing explicit reviewed source lifecycle.
+
+## DEC-20261116-RETIRED-NORMALIZED-NOOP — Prove retirement without a second writer
+
+Explicit reviewed reconnect retires the predecessor's grant. Rejecting its queued normalized input
+without ACK can strand current work, so source-owned terminal retirement uses the existing durable
+pipeline journal before ACK. Known exact wire receipts need no raw read. Unseen pending input
+requires bounded original-object replay under the protected disconnected old configuration plus a
+current active reviewed successor. Only this canonical terminal-noop path receives read-only raw
+custody; ordinary current/identity/pre-Think reads receive no S3/provider credentials. Do not add a
+global publication journal merely to recover these source-specific paths.
+
+Provider semantic bytes, object/key/SHA, capture identity, source scope/topic, command and immutable
+normalization clock must reproduce. Pending legacy V2 Kafka coordinates are normalizer-authored
+observations where no durable position witness exists; they are not an independent provider/Kafka
+attestation and cannot grant current access. Existing known-wire/terminal receipts stay exact across
+all fields. Pause, ACTION_REQUIRED, unreviewed successors, altered semantic payload and failed
+terminal persistence remain no-ACK. Record this boundary explicitly rather than infer source history
+from a digest or advance offsets by hand.
+
+## DEC-20261116-SOURCE-CUSTODY-CORE — Persist only the evidenced missing witness
+
+Fireflies index custody does not journal hydrated transcript bodies. The actual crash gate requires
+one content-free PREPARED/COMPLETE transcript journal after object sealing and before publication;
+restart republishes original message/object bytes without a provider refetch. Only complete verified
+receipts authorize managed document entitlement. Figma's indefinitely retained discovered resources
+are not current folder membership: a named core gate justifies one metadata inventory head bound to
+original normalized control and latest completed exact-generation raw capture. No extra content
+store, acquisition queue or employee mapping is introduced. Preserve original immutable content
+provenance and reattest current entitlement from fresh custody; do not mint a content revision for
+every observation or successor merely to avoid payload conflicts.
+
+## DEC-20261116-MIRO-VERIFIED-RECOVERY — Correct a fenced grant through fresh provider truth
+
+Previously ACTIVE/HEALTHY Miro ACTION_REQUIRED recovery may reverify only the exact current saved
+identity, generation and selected boards using the existing managed grant. Source-owned real
+context/discovery must succeed before record_reverified_scope; a new sealed canary, review and
+activation follow. Credential failures do not automatically reopen acquisition. PAUSED/disconnected
+and old-generation reads remain denied. Only the Miro callback is wired into the optional machine
+bridge operation; other providers are unchanged.
+
+The onboarding server is threaded, so credential/refresh verification permission belongs to a
+ContextVar containing the exact saved snapshot, reset in finally. Every use still compares native
+latest generation/snapshot; another request cannot borrow the context. Preserve the previous canary
+receipt under a content-addressed history path and its original sealed directory before a new
+review replaces the current pointer. No new OAuth flow, schema, token import, allowance or cursor
+reset is introduced. Actual nonowner provider-free correction and negative gates precede rollout.
+
+## DEC-20261116-GOOGLE-MUTABLE-CURRENT — Separate observed revision from broker position
+
+Managed Calendar revisions use the validated provider-updated observation contract and semantic
+fingerprint, never Kafka offset as content order. Managed Calendar/Drive changes derive the current
+canonical predecessor; same-head duplicates retain the original predecessor. Equal-clock changed
+content remains a conflict. Keep the explicit-integer Calendar low-level V1 decoder/API for existing
+callers, while the active managed producer requires the current observation policy. Remove no
+historical wire evidence or migration to make the new path pass.
+
+Drive stale normalized frames retire only through their exact original custody, full normalized
+wire and immutable selection witness, with a newer valid observation or reviewed successor. One
+stable terminal journal reason spans classification changes after a lost ACK. Current pause/auth
+loss, altered payload and receipt-write failure still do not ACK. A transport offset is not proof
+of current content, authority or successful publication.
+
+## DEC-20261116-MIRO-CYCLE-BUDGET — Bind HTTP allowance to the durable cycle
+
+A managed Miro client survives many polling cycles, but its request budget belongs to one bounded
+capture. Renew the in-memory client only after the existing durable checkpoint accepts a new
+captured_at cycle. Pages, retry ticks and incomplete pagination retain the same budget. The current
+approved generation is checked before and after resolving credentials. Preserve checkpoints/raw,
+per-cycle ceilings, terminal auth handling and direct low-level supplied-client compatibility.
+The production constructor alone supplies the renewal factory. No new schema/config/allowance or
+progress reset is introduced. Native repeated cycles/restart/cap controls precede managed rollout.
+
+## DEC-20261116-SOURCE-LAZY-NATIVE-GUARDS — Preserve unrelated readers' privileges
+
+The new Google document predicates must not plan Google metadata joins during a Miro Evidence
+read. The integrated actual nonowner Miro gate reproduced a 42501 despite successful canonical
+replay. Forward 045 first dispatches each Google branch through the existing item's source
+descriptor, then evaluates that source's unchanged exact guard. Do not grant identity-repair
+Google metadata access to repair this cross-source regression. Historical 039–044 are unchanged;
+the Miro canonical/current-read gate passes with the existing role privileges on bundle 241.
+
+## DEC-20261116-MIRO-PUBLICATION-CONTEXT — Recover the original durable checkpoint
+
+Miro publishes raw before advancing its capture-checkpoint journal. A real local worker restart
+exposed this visibility gap; a named native gate also proved producer-crash-after-publish can leave
+the consumer without that row. Prefer the immutable capture checkpoint in one database snapshot.
+Only when it is genuinely missing may the unique exact original runtime checkpoint supply parsing
+context, after current native generation/authority/team/user/board checks and full existing raw
+message/body validation. Present corrupt or mismatched rows never fall back. No producer reorder,
+new store/schema/wire or blanket retry is introduced. Real new-offset Kafka append semantics are
+modeled explicitly; in-memory message-key deduplication does not prove crash/replay idempotence.
+Native correction, no-ACK negatives and canonical/current-read replay pass; live rollout is separate.
+
+
+## DEC-20261116-DRIVE-CURRENT-EPOCH — Reattest permission without rewriting content
+
+A fresh Drive permission/content capture can restore an identical provider revision after verified
+permission loss. Custody and selection time change, while canonical content does not. The managed
+path must first verify the exact current immutable semantic revision through the existing document
+owner, then commit mutable authorization bound to the full current native authority, exact selected
+content/permission/policy epoch and source-owned issuer. Forward migration 044 reads that current
+epoch rather than requiring immutable historical custody/generation attributes to change. Preserve
+original content/receipts, strict changed-content conflicts and the legacy projection API. Stale raw
+cannot borrow a newer selection. Verified UNAVAILABLE input is existing CONTROL metadata; it cannot
+poison the positive document projector or restore prior content.
+
+Current root/document pointer reads must join the pointer generation to the native installation.
+A legitimate predecessor pointer means no successor observation yet; decode and corruption checks
+still apply to a matching-current receipt. Retain predecessor rows as evidence rather than deleting
+them to make a reviewed reconnect appear successful.
+
+
+## DEC-20261116-NOTION-ROW-COMPLETION — Publish complete positive rows independently
+
+A positive row may publish before unrelated rows finish only when its complete ordered child,
+property, attachment and closing observations and current schema/membership are verified. Retain
+original complete query bytes and all membership IDs; do not manufacture a filtered query. Absence
+and table-wide reconciliation still require complete-query coverage. Native attachment/custody/ACK
+and pause/restart gates precede rollout. v22 is the verified v21 image plus seven frozen Notion
+files, intentionally excluding unfinished Google work. The real M6 revision reached canonical
+content and durable handoff before the next full-query seal, but still took about 31 minutes;
+this proves the corrected boundary, not completed freshness.
+
+## DEC-20261116-CURRENT-CURSOR-COMPLETION — Cache only durable completed cursor versions
+
+The shared serial poll loop repeated thousands of Slack completion proofs for historical windows,
+delaying unrelated Notion captures. Retain every acquisition unit and existing provider budgets.
+Bulk-read current registered cursor metadata, and cache completion only after durable proof for
+that exact resource/lane/cursor version. Missing, reset, incomplete, changed-version and new-window
+state invalidate the cache; restart reproves once. Cheap lifecycle completion callbacks still run
+so same-generation pause/resume cannot remain stranded. v23 adds only this two-file overlay to
+v22. Do not interpret eligibility intervals as measured delivery latency.
+
+
+## DEC-20261116-EVIDENCE-APPROVED-STATE — Read-only issuer metadata at canonical admission
+
+The Evidence owner uses current approved native artifacts, so an active onboarding issuer must
+supply its exact ConfigMap/key and existing state PVC to Evidence read-only. Derive Helm wiring
+from existing sourceOnboarding fields; preserve the absent-issuer default. Do not mount provider
+app/token Secrets or grant the reader new authority. Local v21 recovery uses retained deliveries;
+no runtime code/schema/grant, compatibility flag or replacement publisher is introduced. Deployment
+validation rejects missing/writable/foreign metadata and provider-credential additions.
+
+## DEC-20261116-DOCUMENT-DELAYED-HANDOFF — Retire proven obsolete delta members, preserve current fences
+
+Status: exact nonowner delayed Notion file-column handoff, wrong-owner/pause/expiry/restart and
+legacy lease compatibility gates pass; deployed v21 with normal g9 current delivery.
+
+Document issuance deliberately emits changed sections while reusing unchanged Evidence IDs. An
+older pending event can therefore mix an unchanged current body with an obsolete property section.
+Requiring every historical member to remain current strands the body permanently. Preserve delta
+issuance and historical members. At lease/release, skip a false-native-authority member only with
+positive proof: the exact document has a different current canonical revision and no current section
+references that Evidence ID. A current member, missing head or lost authority still blocks/rejects.
+Recheck authority and supersession together before release; insert only authorized members through
+the existing unique route owner. Preserve legacy-valid behavior and all downstream current-use SQL.
+No schema, grant, second publisher, new queue, or fabricated replacement event is needed. Do not fix
+the fixture by routing after every revision; delayed processing is ordinary recovery behavior.
+
+## DEC-20261116-MIRO-GUIDED-APP — Dedicated app ownership and a production-free onboarding preview
+
+Status: native app/OAuth/HTTP/poll/ops and no-raw top-level gates pass; local v21 profile is deployed,
+real provider consent pending. Use a customer-owned app for this BYOC callback/deployment model.
+
+Bind the app pair to tenant/source/connector/generation/callback with protected receipts and private
+opaque OAuth state binding. Derive team/user from the grant; successors pin the retained reviewed
+team. Onboarding alone PATCHes the dedicated app target; both existing OAuth writers may PATCH only
+the named rotating-token target. Poll reads app/receipt directories. Helm references externally
+precreated targets and does not own/delete UI-written credentials on flag changes or uninstall.
+The local combined overlay deliberately retains the existing Notion profile. No Secret values in
+charts, manifests or logs; no source DB grants/schema are added.
+
+The app chooses expiring authorization at creation; replace a nonexpiring app rather than promise
+a toggle. One pair governs begin/exchange/refresh/revoke, with real exchange verifying callback.
+Refresh uses the provider-documented form body. Code exchange follows the documented/official-SDK
+query transport; do not claim unverified form-body support or expose request URLs/credentials in
+logs. Identity/scopes and selected boards are verified separately; token identity does not prove an
+independent company-admin role or access to every private board/team.
+
+Disabled canaries use sealed trial custody and pure parser projections, never enabled clones,
+native checkpoint fabrication or production publication. Enforce the provider's minimum item-page
+bound before I/O; explicit configuration correction precedes initialization. Old full-run receipts
+are not reinterpreted and require reviewed successor correction. Active onboarding no longer calls
+the historical full-canary exports. Miro-only onboarding does not construct unused production raw
+adapters even if legacy raw configuration remains; other governed sources retain their requirements.
+Root owns legacy app-reference removal after all active deployments migrate with native refresh/
+revoke/restart parity. Historical wire, low-level APIs, SQL and failed receipts stay as evidence.
+
+## DEC-20261116-NOTION-FILES — Explicit reference policy and observed property chronology
+
+Status: native actual canonical/pre-Think correction/removal and delayed recovery gates pass; real
+selected text-table g9 is qualified, live formula/file shapes remain separate qualification.
+
+Hosted file BLOCKS use existing bounded byte custody, allowlisted UTF8 promotion and explicit binary
+references. File COLUMNS retain validated names/source kinds and row+stable property ID+entry-index
+observation locators, including empty arrays. These are not invented stable file IDs; no source URLs,
+signed queries, file bytes or extraction claims enter their canonical representation. Captured raw
+metadata/digests remain exact. Do not add arbitrary external fetches or a general parser project.
+
+File metadata and computed properties may change without a page edit timestamp, while signed URLs
+rotate without semantic change. The unshipped observed-rich V3 contract covers these finite property
+families, preserves real provider time and keeps all other base/body conflict checks strict. Existing
+V3 heads remain in observed chronology when the last observed column is removed; do not fall back
+to an older ordinary V2 key. Ordinary pre-V3 history remains unchanged. Canary uses the same finite
+sanitizer with explicit reference/no-byte limits and unchanged existing bounds.
+
+## DEC-20261116-MIRO-READ-RETRY — Safe read outages use the existing supervisor
+
+Status: component and exact nonowner native checkpoint/restart gates pass; not deployed/live.
+
+Wrap only MiroReadOnlyClientV1's exhausted safe GET outages in MiroAcquisitionUnavailable, preserving
+SourceHttpError compatibility and the validated existing wait. Add that source marker to current
+transport classification and supervisor backoff; do not classify a generic/nested HTTP error or its
+message. Keep auth, authority, cursor, malformed and ambiguous one-use OAuth errors fenced. No new
+queue, retry policy, schema, allowance or cursor reset. The same actual capture resumes page1 after
+restart, completes raw custody and leaves a later401 fenced. The [native proof](../reports/artifacts/miro-safe-read-recovery-native-proof-20261116.json)
+does not establish provider delivery or canonical quality. Existing shared downstream proof remains
+separate; guided app/canary and connected Miro qualification are still active work.
+
+## DEC-20261116-NOTION-RICH-REVISION — Observed computed values preserve provider chronology
+
+Status: RICH1 native correction/replay and ordinary-V2 introduction gates passed; candidate not live.
+
+Preserve the provider's actual page timestamp. Formula/rollup values can change while it stays
+constant; inventing an edited timestamp or weakening the shared DocumentRevisionConflict guard
+would misrepresent provider truth. A Notion-owned rich revision instead uses the exact complete
+closing capture as observation chronology. Its resolver verifies native current parent/generation,
+grant, complete custody and current canonical integrity. At the same provider timestamp it requires
+unchanged noncomputed content/base identity before accepting changed computed values. Unchanged
+values reuse identity/order; A→B→A produces a new observed revision. Older captures and older
+provider timestamps cannot roll back current state. The existing predecessor CAS still owns writes.
+
+Keep ordinary V2 identity/history unchanged until a computed value is introduced, including when
+introduction happens at that same timestamp. Do not add a schema, shared exception bypass or second
+canonical writer. These are observed provider values, not an atomic snapshot of linked dependencies.
+Relation IDs are references and confer no linked-page read/grant. Media references/captions and
+literal equations never imply OCR, arbitrary external retrieval or model extraction.
+
+Closing metadata waits under its existing lease for the exact required current child chains and
+pagination. Accepted PREPARED recovery takes precedence. Preserve strict consumer custody ordering;
+do not make a premature closing fence look valid by loosening its verifier. Existing page/request/
+byte/cadence budgets remain unchanged. Root owns producer/consumer alignment and live qualification.
+
+## DEC-20261116-NOTION-APP-HINTS — Guided app custody and metadata-only event reconciliation
+
+Status: source-specific native and optional deployment gates passed; live migration/delivery pending.
+
+Use a dedicated tenant/slot/generation-bound Notion app bundle in a precreated Kubernetes Secret,
+with protected acknowledgement receipts on the existing state volume. Onboarding alone may PATCH
+the exact app target; poll reads the projected pair and receipts and retains its existing OAuth
+refresh authority. The optional profile defaults off. Secret reapply owns no credential key.
+Projected root/fsGroup read-only files may be0440; protected receipt files remain0600. Known
+acknowledged projection lag is retryable; malformed, foreign and unacknowledged bytes are terminal.
+
+The guided authenticated form accepts only the irreducible Client ID/secret, derives the callback,
+links to the exact provider portal and explains scoped OAuth and Read content. Actual code exchange
+verifies configuration. OAuth state privately binds the app pair without putting its digest in URLs.
+Explicit reuse stages a new generation's app pair; it never migrates consent or selected scope.
+Legacy environment references remain only when the optional profile is absent. Root owns removal
+after every active deployment migrates with native refresh/revoke/restart parity; historical receipts
+and failed proof remain. An active legacy generation must retire through reviewed reconnect before
+enabling this profile. No GET, startup or manifest apply silently imports credentials or authority.
+
+Treat a signed installation event as a reconciliation hint, distinct from an authorized row proof.
+Unknown/unselected hints retain finite metadata and a body digest, not arbitrary event content or
+grants. Acknowledge only after custody and durable wakes of existing reviewed resources, with current
+authority rechecked. REST query and metadata establish membership and content; never fetch an
+unselected row merely because an event names it. Existing bounded cycles coalesce duplicate wakes.
+No new event canonical writer, queue, schema or receiver OAuth/Evidence grant is introduced. Native
+reconciliation and fault retry do not qualify public provider delivery while ingress is deferred.
+
+## DEC-20261116-NOTION-STAGING — Atomic original bytes under the existing acquisition owner
+
+Status: native R1 RED→GREEN and actual activation/aggregate/restart/fencing gates passed; deployed
+on aligned v18 with normal real text-table captures. Deliberate live lost-confirmation faults remain
+distinct from these controlled native interruptions.
+
+Real reviewed g6→g7 reauthorization and normal managed poll/aggregate restart now preserve canonical
+identities/counts, current coverage and credential projection; old exact g6 authority stays fenced.
+This does not widen the deliberate-fault claim beyond the native gates.
+
+The prepared command/digest/cursor currently commits before S3. A crash in that gap loses the only
+original body; a fresh provider response can differ even at the same semantic revision. Atomically
+stage bounded exact response bytes with Notion's original preparation, then resume those bytes with
+the unchanged command/time/cursor. Remove temporary staged bytes only in the transaction recording
+verified S3 and confirmed broker custody. Retain prepared failures and all existing raw/receipt history.
+
+Use a narrow Notion-only staging table (forward037) referencing the existing exact raw attempt.
+Adding a body column to raw_capture_attempts would expose it to Grafana's existing table-level
+privileges; generic acquisition readers use SELECT*/RETURNING* and the privilege auditor deliberately
+rejects column ACLs. Changing that whole access framework is larger than the evidenced requirement.
+Only source-runtime, Notion aggregate and backup receive the necessary stage access. Preserve all
+other callers and raw V3 identity/wire/S3 formats; no new scheduler, queue or canonical publisher.
+
+Legacy PREPARED attempts may resume verified existing deterministic raw objects. Where both original
+bytes and the object are absent, exact recovery is impossible: retain the failed attempt and require
+an explicit reviewed successor rather than overwrite its identity with a new response. Duplicate
+broker deliveries must retain exact command/message/stream/partition validation; only evidenced
+republish chronology may relax an offset check, with future/mismatched deliveries still rejected.
+Fenced history never receives publication authority. Root owns migration/rollout/retention proof;
+no staging compatibility path or new request allowance is introduced for unrelated sources.
+
+## DEC-20261116-NOTION-COVERAGE — Verified current coverage, separate from lifecycle authority
+
+Status: C1 full native correction and C2 authenticated UI/persistent replay gates passed; deployed
+v18 records actual selected text-table coverage. Rich content extraction is still unsupported.
+
+Known documented unsupported block/property/attachment shapes receive a finite typed coverage
+result after existing identity, custody and family validation. Preserve raw/query evidence; withdraw
+an affected existing document through the current visibility owner, continue supported peers, and
+require a fresh complete supported capture to restore publication. Unknown/malformed shapes and
+authority/custody errors remain hard. Do not infer media text or silently omit unsupported columns.
+
+The actual role loop discards worker results and existing source pages read lifecycle snapshots,
+so a typed return alone cannot provide restart-safe feedback for a first-ever unsupported row.
+After the core gate, use one source-owned current coverage table (forward038), keyed by exact
+tenant/source/connector/generation/resource and full parent authority. Bind each finite outcome to
+verified closing custody, ordered by capture time: older observations cannot overwrite newer ones;
+equal identical observations are idempotent and equal conflicting observations fail. Record a
+limitation only after withdrawal and clear only after successful supported publication, before
+broker acknowledgement. This status is not a new canonical owner or authorization grant.
+
+Persist only safe surface/type enums and proof identifiers, never raw content, titles, URLs or
+arbitrary errors. Aggregate owns writes; operator source-runtime gets bounded current reads with
+exact total/truncation feedback. Empty results mean no limitations reported for observed resources,
+not all-table compatibility. Human operator events, credential storage and ACTION_REQUIRED are not
+repurposed for partial content coverage. Preserve historical migrations/attempts and legacy readers;
+no model calls, request allowance increases or additional provider scopes.
+
+Use a coverage-only negative ACL witness distinct from provider visibility so same-capture metadata
+replay cannot restore an unsupported document or falsely assert a provider contradiction. Preserve
+equal-time genuine visibility conflict rejection and require a later complete supported family.
+Complete query declarations govern property-child membership, matching the existing registration
+owner; older closing metadata cannot veto a new column. Obsolete children defer without HTTP,
+cursor advancement or deletion, and accepted PREPARED recovery always takes precedence.
+
+## DEC-20261116-NOTION-CUSTODY — Separate delivered, recorded and complete capture stages
+
+Status: native interleave and actual table publication/restart qualified in aggregate v17.
+
+Broker delivery can precede persisted custody and cursor/child completion. Match the exact native
+prepared command, identity/digest, raw object and broker receipt before deciding its stage. Retain
+one exact delivery and idle without another poll or acknowledgement while valid required custody
+is pending. Positive page/query publication requires its own COMPLETE attempt and unchanged
+COMPLETE-only family getters; recorded negative observations or known fenced history may ack only
+after their actual durable receipt validates. Clear the held frame only after commit succeeds.
+Do not convert missing unknown rows, forged context or arbitrary exceptions into transient waits.
+
+Preserve old raw/wire/schema contracts and source authority. Historical PREPARED without a receipt
+remains pending; ordinary-body pre-receipt crash recovery is not silently solved by this guard.
+No body reread is added for fenced-history acknowledgement. No new schema, grant, queue or allowance.
+
+## DEC-20261115-SOURCE-RETRY — Preserve explicit transport exhaustion across source SDKs
+
+Status: exact-source native recovery gates passed for Notion/Jira/Slack; deployed in v15.
+
+Emit SourceHttpUnavailable, compatible with the existing SourceHttpError base, only from exhausted
+validated rate-limit, server-error and existing transport retry loops. Preserve the source-owned
+top-level unavailable type through Notion, Jira and Slack HTTP wrappers; the shared supervisor
+recognizes those explicit types and retains the last validated Retry-After deadline. Do not infer
+retry authority from exception messages or nested causes. Credential/authority, malformed response,
+unknown wrapper, invalid retry header, response-size and request-budget failures stay fenced.
+
+Reuse the existing bounded backoff, lease/cursor/custody and credential lifecycle owners. No new
+scheduler, table, queue, allowance or automatic reauthorization. Preserve historical source error
+base classes and unrelated legacy transports. Qualify shared HTTP producers once and only the
+specific source worker/supervisor boundaries that previously erased their classification.
+
+## DEC-20261115-NOTION-RESOURCES — One mixed parent and explicit managed row representation
+
+Status: reviewed generation6 text-table backfill, post-backfill live revision/current delivery and restart qualified; broader coverage remains open.
+
+Use an explicit managed V2 parent/configuration for reviewed pages plus data sources under one
+workspace, connector, generation, OAuth credential manager and acquisition worker. Keep one full
+parent digest in the native installation and typed authority row; derive legacy family views only
+after full parent validation, without persisting another authority. Extend existing kind constraints
+and current-read policy through forward036; preserve V1 serialization, digests, keys and decoders.
+V2 scope IDs name their family explicitly. One shared HTTP credential state prevents family clients
+from rotating stale caches independently. Existing table/queue/canonical owners remain.
+
+Existing page and row renderers have different semantics/MIME under the same provider revision.
+Managed V2 rows therefore use `notion:data_source:<id>:page:<row-id>` through an explicitly validated
+V2 adaptation, retaining the same Notion page Object reference. Preserve old page/row history; native
+current policy must fence the superseded representation. Reject overlapping page/data-source scope
+and require explicit corrected review instead of choosing a writer or access label silently.
+
+New managed discovery uses server-pinned2025-09-03, deriving database names, data-source IDs and
+parent relationships within the existing request ceiling. Database selection explicitly reviews its
+currently listed tables; future rows in a selected table are covered, future tables are not silently
+added. Preserve the active legacy generation's API version. Employee access, model/Think release
+and domain/public provider delivery remain outside this continuation's authorization.
+
+The unshipped V2 authority requires `maximum_rows_per_data_source`, derived by the builder from
+existing reviewed `limits.max_pages * limits.page_size`. Include it in the full parent digest and
+bound known-row absence checks with LIMIT bound+1; exceedance fails closed. This introduces no
+customer input, allowance increase, scheduler or default unlimited history scan.
+
+Guided webhooks use a distinct named signing Secret and a short-lived one-use nonce route. Only
+an authenticated operator can reveal its projected verification token or approve subscription pins;
+unsigned bootstrap material is never raw content. Verify raw-body HMAC before custody/scope work.
+Signed signals remain audit-only; ordinary bounded REST captures own canonical publication. Default
+deny row-page signals without a trusted current parent witness, rather than using payload parent or
+stale acquisition registration. Selected data-source signals and polling remain supported.
+Provider instructions: [Notion webhook setup](https://developers.notion.com/reference/webhooks).
+
+## DEC-20261115-NOTION-CAPTURE — Separate grant issuance, capture observation and request diagnostics
+
+Status: exact-role native correction and bounded one-page live publication qualified.
+
+Treat only a genuine provider revision change across a complete-capture window as transient
+NOT_READY; malformed custody, authority drift and same-revision semantic conflicts stay hard
+rejections. Validate but omit only optional top-level request_id from metadata semantic comparison;
+keep raw bytes, SHA checks and inventory digests unchanged. No recursive metadata exclusion.
+
+For the current native ingestion service only, observe the unchanged service grant at the exact
+verified closing V3 receipt timestamp after complete-family verification. Preserve original service
+assignment, principal, ACL version and reviewed labels. Never substitute wall clock, manufacture a
+maximum timestamp, remove the adapter freshness guard or apply this path to legacy operator grants.
+An older captured window cannot reopen a later denial; current native pause/approval restrictions
+still fence publication and reads. Fresh arbitrary manual-denial semantics are not newly certified.
+No new grant owner, schema, queue, allowance or employee permission follows from this decision.
+
+## DEC-20261115-NOTION-OWNER — Preserve document ownership and current service authority
+
+Status: provider-free native core qualified; local workers ready; live Notion consent pending.
+
+Keep Notion on its existing complete-family aggregate/document projection owner. Issue only a
+fixed ingestion-service assignment from exact reviewed native authority; preserve company/team
+labels without issuing employee access. Reuse immutable document receipts only after full semantic
+equality verification; update current entitlement separately through verified recapture. Historical
+replay cannot reopen same-generation explicit denial. Managed document handoff filters the exact
+approved source, leaving unconfigured legacy work untouched. Forward migrations preserve historical
+SQL. Provider-free, connected-provider and cloud readiness remain separate gates.
+
 ## DEC-20261115-SOURCE-CLOSURE — Bounded observations, one refresh owner and reviewed successors
 
 Status: accepted and locally qualified for the reviewed Jira/Slack administrator scopes only.

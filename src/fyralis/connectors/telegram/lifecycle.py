@@ -33,6 +33,7 @@ from .types import (
     TelegramNormalizationLimitsV1,
     telegram_authority_digest_v1,
 )
+from .update_slicing import validate_telegram_delete_slice_v1
 
 ConnectionFactory = Callable[[], Connection[Any]]
 Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
@@ -406,6 +407,9 @@ def normalize_telegram_lifecycle_updates_v1(
             )
             if hashlib.sha256(exact_raw).hexdigest() != response["raw_sha256"]:
                 raise TelegramAcquisitionError("native response digest mismatch")
+    validate_telegram_delete_slice_v1(
+        provider, process, maximum_ids=configuration.limits.max_updates_per_batch
+    )
     raw_events = _array(
         provider["events"],
         label="lifecycle event",

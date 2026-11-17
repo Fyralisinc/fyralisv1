@@ -67,6 +67,7 @@ class GoogleCalendarSourceOnboardingBridgeV1:
         activation_directory: Path,
         directory_max_pages: int = 10,
         calendar_max_pages_per_subject: int = 10,
+        validate_current: Callable[[], None] = lambda: None,
     ) -> None:
         snapshot = lifecycle.snapshot
         if (
@@ -89,6 +90,7 @@ class GoogleCalendarSourceOnboardingBridgeV1:
         if calendar_max_pages_per_subject < 1:
             raise ValueError("Google Calendar discovery page bound is invalid")
         self.lifecycle = lifecycle
+        self._validate_current = validate_current
         self._authority = authority
         self._current_authority = current_authority
         self._configuration = configuration
@@ -117,22 +119,26 @@ class GoogleCalendarSourceOnboardingBridgeV1:
             select_scope=self._select,
             run_bounded_canary=self._canary,
         )
-        if snapshot.state not in {
-            SourceConnectionStateV1.SETUP,
-            SourceConnectionStateV1.AUTHORIZATION_READY,
+        if snapshot.selected_scope_ids and snapshot.state not in {
+            SourceConnectionStateV1.ACTION_REQUIRED,
+            SourceConnectionStateV1.DISCONNECTED,
         }:
             self._assert_current()
-            self._verify(self._reference)
-            if snapshot.state is SourceConnectionStateV1.AUTHORITY_VERIFIED:
-                self._bridge.discover(installation_generation=snapshot.installation_generation)
-            else:
-                self._validate_selected()
-                self._read_exact(self._disabled_path, enabled=False)
-                if snapshot.state in {
-                    SourceConnectionStateV1.ACTIVE,
-                    SourceConnectionStateV1.HEALTHY,
-                }:
-                    self._read_exact(self._enabled_path, enabled=True)
+            allowed = {
+                _scope_id(subject.email_address, calendar.calendar_id)
+                for subject in configuration.selected_subjects
+                for calendar in subject.selected_calendars
+            }
+            if not set(snapshot.selected_scope_ids) <= allowed:
+                raise TrialOnboardingError(
+                    "Calendar reviewed scope differs from deployment mapping"
+                )
+            self._available = snapshot.selected_scope_ids
+            self._labels = {value: " — ".join(_scope_parts(value)) for value in self._available}
+            self._bridge.restore_discovered_scope(self._available)
+            self._read_exact(self._disabled_path, enabled=False)
+            if snapshot.state in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}:
+                self._read_exact(self._enabled_path, enabled=True)
 
     @property
     def available_scopes(self) -> tuple[tuple[str, str], ...]:
@@ -144,17 +150,22 @@ class GoogleCalendarSourceOnboardingBridgeV1:
             self._bridge.accept_secret_reference(
                 installation_generation=installation_generation, secret_reference=self._reference
             )
-        self._bridge.verify_authority(installation_generation=installation_generation)
+        if self.lifecycle.snapshot.state is SourceConnectionStateV1.AUTHORITY_VERIFIED:
+            self._verify(self._reference)
+        else:
+            self._bridge.verify_authority(installation_generation=installation_generation)
         return self._bridge.discover(installation_generation=installation_generation)
 
     def select_calendars(
         self, *, installation_generation: int, scope_ids: tuple[str, ...]
     ) -> tuple[str, ...]:
+        self._check_generation(installation_generation)
         return self._bridge.select(
             installation_generation=installation_generation, scope_ids=scope_ids
         )
 
     def run_canary(self, *, installation_generation: int) -> int:
+        self._check_generation(installation_generation)
         return self._bridge.run_canary(installation_generation=installation_generation)
 
     def mark_ready(self, *, installation_generation: int) -> None:
@@ -177,6 +188,7 @@ class GoogleCalendarSourceOnboardingBridgeV1:
         self.lifecycle.activate(installation_generation=installation_generation)
 
     def _check_generation(self, generation: int) -> None:
+        self._validate_current()
         if generation != self.lifecycle.snapshot.installation_generation:
             raise SourceConnectionGenerationError("Google Calendar installation generation differs")
 
@@ -185,6 +197,7 @@ class GoogleCalendarSourceOnboardingBridgeV1:
         return "google-dwd-calendar:" + hashlib.sha256(raw.encode()).hexdigest()
 
     def _assert_current(self) -> None:
+        self._validate_current()
         snapshot = self.lifecycle.snapshot
         if (
             self._current_authority() != self._authority

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
@@ -22,6 +22,8 @@ from fyralis.app.source_native_runner import (
 from fyralis.connectors.http import SourceRuntimeCredentialV1
 from fyralis.connectors.runtime import (
     AcquisitionInstallationV1,
+    AcquisitionLaneV1,
+    AcquisitionResourceV1,
     PostgresAcquisitionState,
     RawBroker,
 )
@@ -41,9 +43,7 @@ from fyralis.connectors.slack import (
 from fyralis.connectors.slack.governed import SlackRawCustody
 
 LoadSlackConfigurationV1 = Callable[[], SlackInstallationConfigV1 | None]
-LoadSlackLifecycleV1 = Callable[
-    [SlackInstallationConfigV1], SourceConnectionLifecycleV1 | None
-]
+LoadSlackLifecycleV1 = Callable[[SlackInstallationConfigV1], SourceConnectionLifecycleV1 | None]
 ResolveSlackCredentialV1 = Callable[[], SourceRuntimeCredentialV1]
 
 
@@ -92,6 +92,9 @@ class SlackNativeAcquisitionRunnerV1:
     initial_range_end: datetime
     now: Callable[[], datetime]
     poll_interval: timedelta = timedelta(minutes=5)
+    _completed_cycles: dict[tuple[str, AcquisitionLaneV1], int] = field(
+        default_factory=dict, init=False, repr=False
+    )
 
     def __post_init__(self) -> None:
         if self.poll_interval <= timedelta():
@@ -104,20 +107,33 @@ class SlackNativeAcquisitionRunnerV1:
             raise ValueError("Slack activation clock must be timezone-aware")
         self.worker.process_one(now=observed_at)
         resources = self.state.registered_resources(installation)
+        cursors = {
+            (item.resource_id, item.lane): item
+            for item in self.state.registered_resource_cursors(installation)
+        }
+
+        def complete(resource: AcquisitionResourceV1) -> bool:
+            key = (resource.resource_id, resource.lane)
+            cursor = cursors.get(key)
+            if cursor is None:
+                self._completed_cycles.pop(key, None)
+                return False
+            if cursor.cycle_complete and self._completed_cycles.get(key) == cursor.cursor_version:
+                return True
+            self._completed_cycles.pop(key, None)
+            proven = durable_cycle_complete_probe_v1(self.state, installation, resource)()
+            if proven and cursor.cycle_complete:
+                self._completed_cycles[key] = cursor.cursor_version
+            return proven
+
         initial = tuple(
             item
             for item in resources
             if item.range_end is not None and item.range_end <= self.initial_range_end
         )
-        if initial and all(
-            durable_cycle_complete_probe_v1(self.state, installation, item)()
-            for item in initial
-        ):
+        if initial and all(complete(item) for item in initial):
             on_initial_backfill_complete()
-        if not resources or not all(
-            durable_cycle_complete_probe_v1(self.state, installation, item)()
-            for item in resources
-        ):
+        if not resources or not all(complete(item) for item in resources):
             return
         completed_ends = [item.range_end for item in resources if item.range_end is not None]
         if not completed_ends:
@@ -222,9 +238,7 @@ class SlackActivationBindingProviderV1:
         assert self._runner is not None
         return (SourceAcquisitionBindingV1(lifecycle, self._runner),)
 
-    def _build_runner(
-        self, artifact: SlackInstallationConfigV1
-    ) -> SlackNativeAcquisitionRunnerV1:
+    def _build_runner(self, artifact: SlackInstallationConfigV1) -> SlackNativeAcquisitionRunnerV1:
         if not artifact.selected_conversations:
             raise SlackAcquisitionError(
                 "Slack activation requires persisted per-conversation access authority"

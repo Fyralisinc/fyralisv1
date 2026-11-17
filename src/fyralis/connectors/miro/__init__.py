@@ -6,6 +6,7 @@ from .native import (
     MiroControlV1,
     MiroInstallationV1,
     MiroRawNormalizerV1,
+    MiroRawNormalizerV2,
     MiroReadOnlyClientV1,
     MiroRejected,
     activate,
@@ -16,6 +17,7 @@ from .native import (
     reject_webhook,
     replay_control,
     run_canary,
+    run_canary_v2,
     trusted_miro_authority_v1,
 )
 
@@ -25,6 +27,7 @@ __all__ = [
     "MiroControlV1",
     "MiroInstallationV1",
     "MiroRawNormalizerV1",
+    "MiroRawNormalizerV2",
     "MiroReadOnlyClientV1",
     "MiroRejected",
     "activate",
@@ -35,5 +38,6 @@ __all__ = [
     "reject_webhook",
     "replay_control",
     "run_canary",
+    "run_canary_v2",
     "trusted_miro_authority_v1",
 ]
