@@ -327,7 +327,7 @@ def test_byoc_app_setup_is_complete_in_product_and_slack_manifest_is_generated()
         origin="https://fyralis.example",
     )
     page = slack.handle("GET", "/", {}, b"", csrf_token="csrf").body.decode()
-    assert "Create the customer-owned Slack app" in page
+    assert "Create Slack app with prefilled manifest" in page
     assert "Download the generated Fyralis manifest" in page
     assert "Public message edits/deletes require a verified Events API endpoint" in page
     assert "are not covered by this event handler" in page

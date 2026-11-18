@@ -1967,16 +1967,73 @@ def _evidence_approved_state_bundle(
     return documents, errors
 
 
+def _source_onboarding_api_network_bundle(
+    documents: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], list[str]]:
+    """Check the configured credential-custody host before base policy validation."""
+    key = "fyralis.io/credential-api-server-cidr"
+    if not any(key in d.get("metadata", {}).get("annotations", {}) for d in documents):
+        return documents, []
+    documents = copy.deepcopy(documents)
+    errors: list[str] = []
+    legacy_api_bundle = any(
+        any(
+            _labels(d).get(label) == "true"
+            for label in (
+                "fyralis.io/notion-webhook-setup",
+                "fyralis.io/notion-app-setup",
+                "fyralis.io/miro-app-setup",
+            )
+        )
+        for d in documents
+    )
+    for document in documents:
+        annotations = document.get("metadata", {}).get("annotations", {})
+        if key not in annotations:
+            continue
+        cidr = annotations[key]
+        try:
+            network = ipaddress.ip_network(cidr, strict=True)
+            valid_host = network.prefixlen == network.max_prefixlen
+        except (TypeError, ValueError):
+            valid_host = False
+        expected = {
+            "to": [{"ipBlock": {"cidr": cidr}}],
+            "ports": [{"protocol": "TCP", "port": 443}],
+        }
+        egress = document.get("spec", {}).get("egress", [])
+        ips = [rule for rule in egress if "ipBlock" in json.dumps(rule)]
+        if not (
+            document.get("kind") == "NetworkPolicy"
+            and _labels(document).get("fyralis.io/role") == "source-onboarding"
+            and valid_host
+            and ips == [expected]
+        ):
+            errors.append(
+                "Credential custody API egress must match its configured single host TCP443"
+            )
+            continue
+        del annotations[key]
+        if not annotations:
+            document["metadata"].pop("annotations")
+        # Existing app/webhook bundles still validate and remove their shared endpoint.
+        if not legacy_api_bundle:
+            egress.remove(expected)
+    return documents, errors
+
+
 def validate_rendered_documents(
     documents: list[dict[str, Any]],
     *,
     expected_image: str | None = None,
 ) -> list[str]:
+    documents, api_network_violations = _source_onboarding_api_network_bundle(documents)
     documents, evidence_state_violations = _evidence_approved_state_bundle(documents)
     documents, miro_violations = _miro_app_setup_bundle(documents)
     documents, app_violations = _source_app_setup_bundle(documents, source="notion")
     documents, setup_violations = _notion_webhook_setup_bundle(documents)
     violations: list[str] = [
+        *api_network_violations,
         *evidence_state_violations,
         *miro_violations,
         *app_violations,

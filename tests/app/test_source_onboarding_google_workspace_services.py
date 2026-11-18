@@ -445,7 +445,9 @@ class _EmptyStore:
         return None
 
 
-def test_workspace_runtime_composes_three_distinct_service_lifecycles(tmp_path: Path) -> None:
+def test_workspace_runtime_composes_three_distinct_service_lifecycles(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     secret_root = tmp_path / "secrets"
     secret_root.mkdir()
     secret_id = "secret://kubernetes/fyralis/google-workspace/service-account.json"
@@ -508,6 +510,32 @@ def test_workspace_runtime_composes_three_distinct_service_lifecycles(tmp_path: 
     page = runtime.mounted_app.handle("GET", "/", {}, b"", csrf_token="csrf")
     assert page.status == 200
     assert b"activate independently" in page.body
+    from urllib.parse import urlencode
+
+    from fyralis.app.source_onboarding_credential_custody import SourceCredentialCustodyError
+
+    confirmations = []
+
+    def require_shared_key() -> None:
+        confirmations.append("confirm")
+        raise SourceCredentialCustodyError("Explicit key setup is required")
+
+    setup = runtime.mounted_app._credential_setup
+    assert setup is not None
+    monkeypatch.setattr(setup, "confirm", require_shared_key)
+    for service in ("gmail", "calendar", "drive"):
+        response = runtime.mounted_app.handle(
+            "POST",
+            f"/{service}/connect",
+            {
+                "origin": "https://fyralis.example",
+                "content-type": "application/x-www-form-urlencoded",
+            },
+            urlencode({"csrf_token": "csrf", "generation": "1"}).encode(),
+            csrf_token="csrf",
+        )
+        assert response.status == 400
+    assert confirmations == ["confirm"] * 3
 
 
 def test_workspace_runtime_uses_drive_identity_binding_independent_of_gmail(tmp_path: Path) -> None:

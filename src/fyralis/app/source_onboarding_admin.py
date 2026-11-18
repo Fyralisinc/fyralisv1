@@ -8,6 +8,7 @@ from typing import Protocol
 
 from fyralis.app.source_connection_catalog import (
     SOURCE_CONNECTION_CATALOG,
+    SourceAuthorizationOwnership,
     SourceConnectionCatalogEntry,
 )
 from fyralis.app.source_connection_lifecycle import (
@@ -16,6 +17,7 @@ from fyralis.app.source_connection_lifecycle import (
     SourceConnectionStateV1,
 )
 from fyralis.app.source_onboarding_admin_http import SourceCardView, SourceDetailView
+from fyralis.app.source_sync_progress import SourceSyncProgress
 
 
 class SourceOnboardingAdapter(Protocol):
@@ -113,7 +115,10 @@ class SourceOnboardingAdminService:
         *,
         bindings: Mapping[str, SourceOnboardingBinding],
         catalog: tuple[SourceConnectionCatalogEntry, ...] = SOURCE_CONNECTION_CATALOG,
+        sync_progress: Callable[[SourceConnectionSnapshotV1], SourceSyncProgress | None]
+        | None = None,
     ) -> None:
+        self._sync_progress = sync_progress
         self._catalog = catalog
         self._entries = {entry.source_key: entry for entry in catalog}
         if len(self._entries) != len(catalog):
@@ -131,14 +136,21 @@ class SourceOnboardingAdminService:
         if entry is None:
             return None
         binding = self._bindings.get(source_key)
-        if binding is None:
+        unsupported = (
+            entry.authorization_ownership is SourceAuthorizationOwnership.EXTERNALLY_UNSUPPORTED
+        )
+        if binding is None or unsupported:
             return SourceDetailView(
                 key=entry.source_key,
                 name=entry.display_name,
-                status="Setup adapter unavailable",
+                status="Provider unsupported" if unsupported else "Setup adapter unavailable",
                 prerequisites=entry.operator_prerequisites,
                 current_step=f"Authorization mode: {entry.setup_mode.value.replace('_', ' ')}.",
-                next_action="Install this source's onboarding adapter before connecting it.",
+                next_action=(
+                    "This provider is not supported for design-partner connection."
+                    if unsupported
+                    else "Install this source's onboarding adapter before connecting it."
+                ),
                 generation=1,
                 authorization_ownership=entry.authorization_ownership.value,
                 official_documentation_url=entry.official_documentation_url,
@@ -153,11 +165,42 @@ class SourceOnboardingAdminService:
             next_action=next_action,
             generation=binding.current_lifecycle().snapshot.installation_generation,
             actions=binding.adapter.available_actions(binding.current_lifecycle().snapshot),
+            sync_progress=self._progress(binding),
             authorization_ownership=entry.authorization_ownership.value,
             official_documentation_url=entry.official_documentation_url,
         )
 
+    def _progress(
+        self, binding: SourceOnboardingBinding
+    ) -> tuple[tuple[str, SourceSyncProgress | None], ...]:
+        if self._sync_progress is None:
+            return ()
+        lifecycles = binding.components or {"Selected scope": binding.current_lifecycle()}
+        result = []
+        for name, lifecycle in lifecycles.items():
+            snapshot = lifecycle.snapshot
+            if snapshot.state not in {
+                SourceConnectionStateV1.ACTIVE,
+                SourceConnectionStateV1.HEALTHY,
+                SourceConnectionStateV1.PAUSED,
+                SourceConnectionStateV1.ACTION_REQUIRED,
+            }:
+                continue
+            try:
+                progress = self._sync_progress(snapshot)
+            except Exception:
+                # Optional display failure cannot undo an acknowledged provider action.
+                progress = None
+            result.append((name, progress))
+        return tuple(result)
+
     def apply_action(self, *, source_key: str, generation: int, action: str) -> None:
+        entry = self._entries.get(source_key)
+        if (
+            entry is not None
+            and entry.authorization_ownership is SourceAuthorizationOwnership.EXTERNALLY_UNSUPPORTED
+        ):
+            raise PermissionError("This provider is not supported for connection")
         binding = self._bindings.get(source_key)
         if binding is None:
             raise KeyError("source onboarding adapter is not installed")
@@ -169,6 +212,13 @@ class SourceOnboardingAdminService:
         binding.adapter.apply_action(action=action, lifecycle=binding.current_lifecycle())
 
     def _card(self, entry: SourceConnectionCatalogEntry) -> SourceCardView:
+        if entry.authorization_ownership is SourceAuthorizationOwnership.EXTERNALLY_UNSUPPORTED:
+            return SourceCardView(
+                entry.source_key,
+                entry.display_name,
+                "Provider unsupported",
+                "No supported design-partner connection is available.",
+            )
         binding = self._bindings.get(entry.source_key)
         if binding is None:
             return SourceCardView(

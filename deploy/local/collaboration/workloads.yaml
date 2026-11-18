@@ -50,7 +50,7 @@ spec:
             name: provider-apps
         - secretRef:
             name: operator-bootstrap
-        image: fyralis-collaboration-qualification:v46
+        image: fyralis-collaboration-qualification:v49
         imagePullPolicy: Never
         name: role
         readinessProbe:
@@ -94,6 +94,12 @@ spec:
           name: state
         - mountPath: /var/run/secrets/fyralis/jira
           name: jira-token
+          readOnly: true
+        - mountPath: /var/run/secrets/fyralis/slack-app
+          name: slack-app
+          readOnly: true
+        - mountPath: /var/run/secrets/fyralis/jira-publisher-app
+          name: jira-publisher-app
           readOnly: true
         - mountPath: /var/run/secrets/fyralis/slack
           name: slack-token
@@ -189,6 +195,22 @@ spec:
         secret:
           defaultMode: 256
           secretName: jira-token
+      - name: slack-app
+        secret:
+          defaultMode: 256
+          secretName: slack-app
+          optional: true
+          items:
+          - key: credential
+            path: credential
+      - name: jira-publisher-app
+        secret:
+          defaultMode: 256
+          secretName: jira-publisher-app
+          optional: true
+          items:
+          - key: credential
+            path: credential
       - name: slack-token
         secret:
           defaultMode: 256
@@ -371,7 +393,7 @@ spec:
             name: provider-apps
         - secretRef:
             name: transport-runtime
-        image: fyralis-collaboration-qualification:v47
+        image: fyralis-collaboration-qualification:v49
         imagePullPolicy: Never
         name: role
         readinessProbe:
@@ -413,6 +435,12 @@ spec:
           readOnly: true
         - mountPath: /var/run/secrets/fyralis/jira
           name: jira-token
+          readOnly: true
+        - mountPath: /var/run/secrets/fyralis/slack-app
+          name: slack-app
+          readOnly: true
+        - mountPath: /var/run/secrets/fyralis/jira-publisher-app
+          name: jira-publisher-app
           readOnly: true
         - mountPath: /var/run/secrets/fyralis/slack
           name: slack-token
@@ -531,6 +559,22 @@ spec:
         secret:
           defaultMode: 256
           secretName: jira-token
+      - name: slack-app
+        secret:
+          defaultMode: 256
+          secretName: slack-app
+          optional: true
+          items:
+          - key: credential
+            path: credential
+      - name: jira-publisher-app
+        secret:
+          defaultMode: 256
+          secretName: jira-publisher-app
+          optional: true
+          items:
+          - key: credential
+            path: credential
       - name: slack-token
         secret:
           defaultMode: 256

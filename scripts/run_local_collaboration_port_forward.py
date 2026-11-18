@@ -12,11 +12,15 @@ def main() -> None:
     parser.add_argument("--kubectl", required=True)
     parser.add_argument("--kubeconfig", required=True)
     parser.add_argument("--log", required=True)
+    parser.add_argument("--namespace", default="local-qualification")
+    parser.add_argument("--local-port", type=int, default=8790)
     args = parser.parse_args()
+    if not 1024 <= args.local_port <= 65535:
+        parser.error("local port must be between 1024 and 65535")
     stopped = Event()
     for kind in (signal.SIGTERM, signal.SIGINT):
         signal.signal(kind, lambda *_: stopped.set())
-    command = [args.kubectl, "--kubeconfig", args.kubeconfig, "-n", "local-qualification"]
+    command = [args.kubectl, "--kubeconfig", args.kubeconfig, "-n", args.namespace]
     forward: subprocess.Popen[bytes] | None = None
     selected = None
 
@@ -49,14 +53,18 @@ def main() -> None:
                     ]
                     pod = max(pods, key=lambda p: p["metadata"]["creationTimestamp"], default=None)
                     uid = pod["metadata"]["uid"] if pod else None
-                    if uid and (uid != selected or forward is None or forward.poll() is not None):
+                    if (
+                        pod is not None
+                        and uid
+                        and (uid != selected or forward is None or forward.poll() is not None)
+                    ):
                         close_forward()
                         forward = subprocess.Popen(
                             [
                                 *command,
                                 "port-forward",
                                 "pod/" + pod["metadata"]["name"],
-                                "8790:8443",
+                                f"{args.local_port}:8443",
                                 "--address=127.0.0.1",
                             ],
                             stdout=output,

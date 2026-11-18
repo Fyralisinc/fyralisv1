@@ -20,6 +20,7 @@ from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_ope
 from pydantic import Field, SecretStr, field_validator
 
 from fyralis.app.notion_app_credentials import NotionAppCredentialsV1
+from fyralis.app.slack_app_credentials import SlackAppCredentialsV1
 from fyralis.app.source_oauth_state import SourceOAuthStateError, SourceOAuthStateStoreV1
 from fyralis.connectors import EnvironmentSecretReferenceV1, validate_trial_base_url
 from fyralis.foundation import Clock, Contract, SystemClock
@@ -493,10 +494,12 @@ class TrialOAuthCoordinator:
         *,
         resolve_client_secret: Callable[[EnvironmentSecretReferenceV1], str] | None = None,
         notion_app: Callable[[], NotionAppCredentialsV1] | None = None,
+        slack_app: Callable[[], SlackAppCredentialsV1] | None = None,
         clock: Clock | None = None,
     ) -> None:
         self._settings = settings
         self._notion_app = notion_app
+        self._slack_app = slack_app
         self._states = states
         self._secrets = secrets_store
         self._resolve_client_secret = resolve_client_secret or self._environment_secret
@@ -505,15 +508,22 @@ class TrialOAuthCoordinator:
 
     def begin(self, provider: TrialOAuthProvider) -> str:
         app = self._notion_app() if provider == "notion" and self._notion_app else None
+        slack_app = self._slack_app() if provider == "slack" and self._slack_app else None
         state = self._states.issue(
             provider,
             ttl=timedelta(seconds=self._settings.state_ttl_seconds),
-            binding="" if app is None else app.binding,
+            binding=slack_app.binding
+            if slack_app is not None
+            else ""
+            if app is None
+            else app.binding,
         )
         redirect_uri = self._redirect_uri(provider)
         if provider == "slack":
             query = {
-                "client_id": self._settings.slack_client_id,
+                "client_id": self._settings.slack_client_id
+                if slack_app is None
+                else slack_app.client_id,
                 "redirect_uri": redirect_uri,
                 "state": state,
                 "user_scope": ",".join(SLACK_REQUIRED_USER_SCOPES),
@@ -536,13 +546,22 @@ class TrialOAuthCoordinator:
         code: str,
     ) -> TrialOAuthConnectionV1:
         app = self._notion_app() if provider == "notion" and self._notion_app else None
-        self._consume_state(provider, state, binding="" if app is None else app.binding)
+        slack_app = self._slack_app() if provider == "slack" and self._slack_app else None
+        self._consume_state(
+            provider,
+            state,
+            binding=slack_app.binding
+            if slack_app is not None
+            else ""
+            if app is None
+            else app.binding,
+        )
         if not code or len(code) > 4096:
             if provider == "slack":
                 raise SlackOAuthAuthorizationError("code_invalid")
             raise TrialOAuthError("provider returned an empty authorization code")
         if provider == "slack":
-            return self._complete_slack(code)
+            return self._complete_slack(code, app=slack_app)
         return self._complete_notion(code, app=app)
 
     def deny(self, provider: TrialOAuthProvider, *, state: str, error: str) -> None:
@@ -562,7 +581,11 @@ class TrialOAuthCoordinator:
                 binding=binding
                 if binding is not None
                 else (
-                    self._notion_app().binding if provider == "notion" and self._notion_app else ""
+                    self._notion_app().binding
+                    if provider == "notion" and self._notion_app
+                    else self._slack_app().binding
+                    if provider == "slack" and self._slack_app
+                    else ""
                 ),
             )
         except TrialOAuthError as error:
@@ -570,16 +593,18 @@ class TrialOAuthCoordinator:
                 raise SlackOAuthAuthorizationError("state_invalid") from error
             raise
 
-    def _complete_slack(self, code: str) -> TrialOAuthConnectionV1:
+    def _complete_slack(
+        self, code: str, *, app: SlackAppCredentialsV1 | None = None
+    ) -> TrialOAuthConnectionV1:
         try:
-            secret = self._resolve_client_secret(self._settings.slack_client_secret_reference)
+            client_id, secret = self._slack_client(app=app)
         except TrialOAuthError as error:
             raise SlackOAuthAuthorizationError("client_secret_unavailable") from error
         payload = self._post(
             f"{self._settings.slack_api_origin}/api/oauth.v2.access",
             urlencode(
                 {
-                    "client_id": self._settings.slack_client_id,
+                    "client_id": client_id,
                     "client_secret": secret,
                     "code": code,
                     "redirect_uri": self._redirect_uri("slack"),
@@ -598,10 +623,12 @@ class TrialOAuthCoordinator:
         team = self._object(payload.get("team"), "Slack team")
         user = self._object(payload.get("authed_user"), "Slack authorizing user")
         workspace_id = self._string(team.get("id"), "Slack workspace ID")
-        if (
-            self._settings.expected_slack_workspace_id is not None
-            and workspace_id != self._settings.expected_slack_workspace_id
-        ):
+        expected_workspace = (
+            app.expected_workspace_id
+            if app is not None and app.expected_workspace_id is not None
+            else self._settings.expected_slack_workspace_id
+        )
+        if expected_workspace is not None and workspace_id != expected_workspace:
             raise SlackOAuthAuthorizationError("workspace_mismatch")
         user_id = self._string(user.get("id"), "Slack authorizing user ID")
         user_token = self._string(user.get("access_token"), "Slack user token")
@@ -623,6 +650,8 @@ class TrialOAuthCoordinator:
         missing_scopes = frozenset(SLACK_REQUIRED_USER_SCOPES) - granted
         if missing_scopes:
             raise SlackOAuthAuthorizationError("user_scopes_missing", missing_scopes=missing_scopes)
+        if app is not None:
+            self._slack_client(app=app)  # Recheck before staging an exchanged grant.
         self._secrets.bind_installation("slack", workspace_id)
         self._secrets.put(
             SLACK_TOKEN_VARIABLE,
@@ -729,12 +758,13 @@ class TrialOAuthCoordinator:
     def uninstall_slack(self, access_token: SecretStr) -> None:
         """Remove the complete Slack workspace installation and all associated tokens."""
 
-        secret = self._resolve_client_secret(self._settings.slack_client_secret_reference)
+        app = self._slack_app() if self._slack_app is not None else None
+        client_id, secret = self._slack_client(app=app)
         payload = self._post(
             f"{self._settings.slack_api_origin}/api/apps.uninstall",
             urlencode(
                 {
-                    "client_id": self._settings.slack_client_id,
+                    "client_id": client_id,
                     "client_secret": secret,
                 }
             ).encode(),
@@ -743,17 +773,20 @@ class TrialOAuthCoordinator:
                 "Content-Type": "application/x-www-form-urlencoded",
             },
         )
+        if app is not None:
+            self._slack_client(app=app)
         if payload.get("ok") is True:
             return
         raise TrialOAuthError("Slack rejected the app uninstall")
 
     def _refresh_slack(self, bundle: Mapping[str, object]) -> SecretStr:
-        secret = self._resolve_client_secret(self._settings.slack_client_secret_reference)
+        app = self._slack_app() if self._slack_app is not None else None
+        client_id, secret = self._slack_client(app=app)
         payload = self._post(
             f"{self._settings.slack_api_origin}/api/oauth.v2.access",
             urlencode(
                 {
-                    "client_id": self._settings.slack_client_id,
+                    "client_id": client_id,
                     "client_secret": secret,
                     "grant_type": "refresh_token",
                     "refresh_token": self._string(
@@ -783,6 +816,8 @@ class TrialOAuthCoordinator:
         expires_in = user.get("expires_in")
         if type(expires_in) is not int or expires_in <= 0:
             raise TrialOAuthError("Slack returned a malformed token lifetime")
+        if app is not None:
+            self._slack_client(app=app)
         return _slack_token_bundle(
             self._string(user.get("access_token"), "Slack user token"),
             self._string(user.get("refresh_token"), "Slack refresh token"),
@@ -835,6 +870,21 @@ class TrialOAuthCoordinator:
             self._string(payload.get("refresh_token"), "Notion refresh token"),
             workspace_id=workspace_id,
             bot_id=bot_id,
+        )
+
+    def _slack_client(self, *, app: SlackAppCredentialsV1 | None = None) -> tuple[str, str]:
+        if self._slack_app is not None:
+            current = self._slack_app()
+            if app is not None and current.binding != app.binding:
+                raise TrialOAuthError(
+                    "Slack app changed during authorization; start fresh authorization."
+                )
+            if current.redirect_uri != self._redirect_uri("slack"):
+                raise TrialOAuthError("Slack app callback differs from this deployment")
+            return current.client_id, current.client_secret.get_secret_value()
+        return (
+            self._settings.slack_client_id,
+            self._resolve_client_secret(self._settings.slack_client_secret_reference),
         )
 
     def _notion_client(self, *, app: NotionAppCredentialsV1 | None = None) -> tuple[str, str]:

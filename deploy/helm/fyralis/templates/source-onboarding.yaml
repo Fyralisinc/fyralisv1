@@ -201,7 +201,9 @@ spec:
               mountPath: /var/run/secrets/fyralis/sources/miro
               {{- else }}
               mountPath: {{ $credential.mountPath }}
+              {{- if not $credential.directoryMount }}
               subPath: {{ $credential.key }}
+              {{- end }}
               {{- end }}
               readOnly: true
             {{- end }}
@@ -262,6 +264,13 @@ spec:
             {{- if and $.Values.miroAppSetup.enabled (eq $credential.name $.Values.miroAppSetup.tokenSecretName) }}
             optional: true
             defaultMode: 0440
+            {{- else }}
+            {{- if $credential.directoryMount }}
+            defaultMode: 0440
+            {{- end }}
+            {{- if hasKey $credential "optional" }}
+            optional: {{ $credential.optional }}
+            {{- end }}
             {{- end }}
             items:
               - key: {{ $credential.key }}
@@ -290,6 +299,10 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: {{ $name }}
+  {{- if .Values.sourceOnboarding.apiServerNetwork.cidr }}
+  annotations:
+    fyralis.io/credential-api-server-cidr: {{ .Values.sourceOnboarding.apiServerNetwork.cidr | quote }}
+  {{- end }}
   labels:
     {{- include "fyralis.labels" . | nindent 4 }}
     fyralis.io/role: "source-onboarding"
@@ -311,7 +324,11 @@ spec:
         - protocol: TCP
           port: 8443
   egress:
-    {{- if or .Values.notionWebhookSetup.enabled .Values.notionAppSetup.enabled .Values.miroAppSetup.enabled }}
+    {{- if .Values.sourceOnboarding.apiServerNetwork.cidr }}
+    - to:
+        - ipBlock: {cidr: {{ .Values.sourceOnboarding.apiServerNetwork.cidr | quote }}}
+      ports: [{protocol: TCP, port: {{ .Values.sourceOnboarding.apiServerNetwork.port }}}]
+    {{- else if or .Values.notionWebhookSetup.enabled .Values.notionAppSetup.enabled .Values.miroAppSetup.enabled }}
     - to:
         - ipBlock: {cidr: {{ ternary .Values.miroAppSetup.apiServerCidr (ternary .Values.notionAppSetup.apiServerCidr .Values.notionWebhookSetup.apiServerCidr .Values.notionAppSetup.enabled) .Values.miroAppSetup.enabled | quote }}}
       ports: [{protocol: TCP, port: 443}]

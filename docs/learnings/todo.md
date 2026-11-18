@@ -1,5 +1,83 @@
 # Explicitly deferred work
 
+## 2026-11-18 — App-creation automation closed locally; live acceptance open
+
+CLOSED scoped implementation: Slack one-token create→credential custody/recovery, primary UI,
+provider matrix, optional Discord server prefill and fresh UI v51 rollout. Supersedes earlier
+v50-only three-value transfer limitation, preserving that manual alternative. OPEN human real
+Slack API creation/consent acceptance; no provider app was created by tools. OPEN observed fresh
+Evidence/pre-Think unready before/after UI rollout: unchanged specs, not investigated/repaired in
+the onboarding-only scope. Check health before ingestion use. Existing employee/public ingress,
+enterprise account/quota and paused GitHub code/index gates remain. Think/release stay disabled.
+
+
+## 2026-11-18 — Slack manifest-first and professional shared shell closed locally
+
+CLOSED scoped UX gap: Slack Create App now prefills the exact generated manifest; numbered creation,
+credential transfer and authorization panels replace the form-first emphasis. Shared hub/setup UI
+has sidebar progress, workspace header, responsive forms/cards. Fresh onboarding v50 is ready;
+other workers, old deployments, source lifecycle/configuration/credential versions preserved.
+OPEN human Slack provider manifest acceptance/authorization and continued fresh source UI feedback.
+No additional app-management token/API route was added; provider-issued credentials still require
+one protected browser-flow transfer. Existing employee/public ingress deferrals and Think/release-
+off remain. No source ingestion qualification was repeated or paused code worker resumed.
+
+
+## 2026-11-18 — Fresh all-configured-source UI test environment prepared
+
+CLOSED scoped setup: fresh GitHub plus11 existing families expose Connect with generation1/Needs
+setup, no provider credentials/scopes/session imports, independent database/Kafka/S3/state and all
+nine managed roles ready. Existing environments/snapshots are preserved. Human test entry is
+https://127.0.0.1:8791/sources with its separate fresh-onboarding-20261118/bootstrap-token. Operator
+can now exercise first-time setup; provider authorizations/canaries/activations remain human actions.
+No source ingestion retest was run; native reviewed activation wiring is reused. Think/release stay
+off. Employee access and domain/Cloudflare remain deferred. Google enterprise/AWS and Ashby/HiBob
+account prerequisites, Figma allowance and separately paused GitHub code/index memory work remain
+open; UI availability is not proof those live gates passed.
+
+Lab cleanup owner:local qualification maintainer. After human UI testing, retain receipts then
+explicitly remove only fyralis-fresh-onboarding namespace, fyralis-fresh-{postgres,kafka,s3}
+containers/volumes and its8791 forward. Do not remove old environments/evidence. Renew only fresh
+S3 derived identities before their30-day expiry if the lab is still in use. No source/app reset
+is needed to switch between the two UIs.
+
+
+
+## 2026-11-18 — Authorized local onboarding rollout complete; human UI check next
+
+CLOSED scoped rollout: onboarding/poll main v49, all nine ready, exact app-slot PATCH/projection/
+cleanup with noncredential markers, saved checkpoint display and unauthenticated login/health smoke.
+Activation was already connected to managed acquisition; authorization alone stays disabled.
+OPEN human real first-time setup/consent and explicit migration of existing legacy Jira/Slack app
+profiles when selected for review. Existing rollout did not retire/re-authorize those active grants.
+Google enterprise authority/account, AWS account and separate GitHub composition remain deployment/
+provider prerequisites, not invented credentials. No source ingestion retest was run. Think/release
+remain off; employee access and domain/Cloudflare remain deferred. Earlier unbuilt/unapplied status
+below is superseded for these two local main containers only; cloud/Helm rollout remains open.
+
+## 2026-11-18 — First-time onboarding UX implemented; rollout and live first-time proof open
+
+User explicitly requested consistent first-time onboarding across every source, using GitHub as
+reference. Completed scoped code/proof covers app/key setup UI, provider configuration guidance, protected custody,
+projection/correction/reuse and deployment wiring only. Do not rerun ingestion/backfill/live/raw/
+normalization/canonical tests or provider consents for already-qualified behavior. Existing receipts
+remain the ingestion evidence; Think/release stay disabled. Employee access and domain/Cloudflare
+remain explicitly deferred. Existing live generations, credentials/scopes and role images are not
+being replaced or reauthorized during this UI tranche. Real publisher registration, enterprise
+account/delegation and unsupported Signal remain separately identified provider/deployer gates.
+
+OPEN deployment/qualification gate: new UI is unbuilt and unapplied. Verify real projected Secret
+updates and provider first-time configuration only in an authorized rollout; existing live consent
+and ingestion receipts do not satisfy that gate. No new internal onboarding defect is identified
+by the focused checks. Jira publisher registration/distribution/direct-callback trust and approved
+Google Workspace enterprise authority remain explicit prerequisites; Signal remains unsupported.
+
+Legacy cleanup owner: source onboarding/composition maintainer. Preserve existing env-configured
+app profiles until every affected deployment explicitly migrates via reviewed reconnect to guided
+app custody and current-generation exchange/refresh/uninstall consumers are verified. Remove the
+legacy config/read paths only when no deployment still requires them; retain historical evidence.
+No dual issuance or automatic migration of active grants is introduced by this tranche.
+
 ## 2026-11-18 — Exact raw pending retry closed within the observed boundary
 
 CLOSED scoped gate: source-normalizer pending custody no longer requires process exit. Guarded

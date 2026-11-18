@@ -455,12 +455,21 @@ class TelegramSourceOnboardingHttpApp:
             else ""
         )
         return (
-            "<h1>Set up your Telegram API app</h1><p>Open "
+            "<h1>Set up your Telegram API app</h1><ol><li>Use an active Telegram account "
+            "you control. Open "
             '<a href="https://my.telegram.org/auth" target="_blank" '
             'rel="noopener noreferrer">my.telegram.org</a>, '
-            "sign in there and choose API development tools. Create or open the app you manage. "
-            "Copy only its API ID and API hash below. "
-            "Fyralis generates and protects the session encryption key.</p>"
+            "sign in there, then open "
+            '<a href="https://my.telegram.org/apps" target="_blank" rel="noopener noreferrer">'
+            "API development tools</a>.</li><li>Complete Telegram's application form, including "
+            "App title and Short name, or open your existing app. Telegram currently permits "
+            "one API ID per phone number; reuse that app rather than creating another.</li>"
+            "<li>Copy the API ID and API hash from that same app into the fields below. "
+            "These are app credentials; the account login code comes later.</li></ol>"
+            "<p>Fyralis generates and protects the session encryption key. You do not need "
+            "to create a key or import a session file. Save the app, then confirm its availability "
+            "before choosing phone or device login. If Telegram refuses app creation, resolve "
+            "that in its portal and return here with the issued values.</p>"
             '<form method="post" action="/sources/telegram/setup/app/save">'
             f"{self._csrf(csrf)}<label>API ID "
             '<input name="api_id" inputmode="numeric" required></label>'
@@ -482,7 +491,12 @@ class TelegramSourceOnboardingHttpApp:
                 ).get_secret_value(),
                 quote=True,
             )
-            action = f'<p><a class="button" href="{link}">Open Telegram</a></p>'
+            action = (
+                "<p>Approve this login in an already signed-in Telegram app for the account "
+                "you intend to connect. Open the link on a device with that app. This page "
+                "provides a login link; it does not display a scannable QR image.</p>"
+                f'<p><a class="button" href="{link}">Open Telegram</a></p>'
+            )
             action += (
                 '<form method="post" action="/sources/telegram/setup/connect/cancel-qr">'
                 f"{self._csrf(csrf)}"
@@ -491,15 +505,27 @@ class TelegramSourceOnboardingHttpApp:
                 "<button>Cancel this QR login and use phone</button></form>"
             )
         elif state is TelegramAuthorizationStateKindV1.WAIT_CODE:
-            action = self._secret_form("/auth/code", "Telegram code", "code", csrf)
+            action = (
+                "<p>Enter the login code Telegram sent using the delivery method shown in your "
+                "Telegram app or login notice. Check your signed-in Telegram app before "
+                "expecting an SMS. An incorrect code can be corrected below.</p>"
+                + self._secret_form("/auth/code", "Telegram code", "code", csrf)
+            )
         elif state is TelegramAuthorizationStateKindV1.WAIT_PASSWORD:
-            action = self._secret_form("/auth/password", "Two-step password", "password", csrf)
+            action = (
+                "<p>Enter your Telegram two-step verification password. This is separate from "
+                "the login code and the API hash. Correct a mistyped password below.</p>"
+                + self._secret_form("/auth/password", "Two-step password", "password", csrf)
+            )
         elif state is None or state is TelegramAuthorizationStateKindV1.WAIT_PHONE_NUMBER:
             csrf_field = self._csrf(csrf)
             action = (
+                "<p>Choose device login with an already signed-in Telegram app, or enter your "
+                "account's phone number in international format, including + and country code. "
+                "Authorize only the account whose chats you will review.</p>"
                 '<form method="post" action="/sources/telegram/setup/connect/qr">'
                 f"{csrf_field}"
-                "<button>Connect with QR</button></form>"
+                "<button>Connect with Telegram login link</button></form>"
                 '<form method="post" action="/sources/telegram/setup/connect/phone">'
                 f"{csrf_field}"
                 '<label>Phone number <input name="phone_number" autocomplete="tel" '
@@ -514,7 +540,12 @@ class TelegramSourceOnboardingHttpApp:
             if state is not None or self._allow_existing_session_refresh
             else ""
         )
-        return f"<h1>Connect Telegram</h1>{action}{refresh}"
+        return (
+            f"<h1>Connect Telegram</h1>{action}{refresh}"
+            '<p><a href="/sources/telegram">Back to Telegram</a>. Going back does not cancel '
+            "a pending login. Use Cancel on the device-login step to switch to phone. "
+            "Account authorization alone does not select chats or activate ingestion.</p>"
+        )
 
     def _selection(self, csrf: str) -> str:
         snapshot = self._bridge.snapshot

@@ -13,6 +13,7 @@ from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_ope
 
 from pydantic import SecretStr
 
+from fyralis.app.jira_publisher_app import JiraPublisherAppCredentialsV1
 from fyralis.app.source_oauth_state import (
     MemorySourceOAuthStateStoreV1,
     SourceOAuthStateError,
@@ -60,11 +61,13 @@ class JiraOAuthCoordinatorV1:
         api_origin: str = "https://api.atlassian.com",
         state_ttl: timedelta = timedelta(minutes=10),
         states: SourceOAuthStateStoreV1 | None = None,
+        app_credentials: Callable[[], JiraPublisherAppCredentialsV1] | None = None,
     ) -> None:
         if not public_base_url.startswith("https://") or not client_id.strip():
             raise ValueError("Jira OAuth settings are invalid")
         self._public_base_url = public_base_url.rstrip("/")
         self._client_id = client_id
+        self._app_credentials = app_credentials
         self._resolve_client_secret = resolve_client_secret
         self._clock = clock or SystemClock()
         self._token_factory = token_factory or (lambda: secrets.token_urlsafe(32))
@@ -75,14 +78,17 @@ class JiraOAuthCoordinatorV1:
         self._opener = build_opener(ProxyHandler({}), _NoRedirects())
 
     def begin(self) -> str:
+        app = self._app_credentials() if self._app_credentials else None
         state = self._token_factory()
         try:
-            self._states.issue(state, expires_at=self._clock.now() + self._state_ttl)
+            self._states.issue(
+                self._state_key(state, app), expires_at=self._clock.now() + self._state_ttl
+            )
         except SourceOAuthStateError as error:
             raise JiraOAuthError("could not issue unique Jira OAuth state") from error
         query = {
             "audience": "api.atlassian.com",
-            "client_id": self._client_id,
+            "client_id": app.client_id if app else self._client_id,
             "prompt": "consent",
             "redirect_uri": self.redirect_uri,
             "response_type": "code",
@@ -96,15 +102,18 @@ class JiraOAuthCoordinatorV1:
         raise JiraOAuthError("Jira authorization was denied")
 
     def complete(self, *, state: str, code: str) -> JiraOAuthGrantV1:
-        self._consume_state(state)
+        app = self._app_credentials() if self._app_credentials else None
+        self._consume_state(state, app=app)
         if not code or len(code) > 4096:
             raise JiraOAuthError("Jira returned an invalid authorization code")
         payload = self._json_request(
             f"{self._authorize_origin}/oauth/token",
             method="POST",
             body={
-                "client_id": self._client_id,
-                "client_secret": self._resolve_client_secret(),
+                "client_id": app.client_id if app else self._client_id,
+                "client_secret": app.client_secret.get_secret_value()
+                if app
+                else self._resolve_client_secret(),
                 "code": code,
                 "grant_type": "authorization_code",
                 "redirect_uri": self.redirect_uri,
@@ -120,11 +129,13 @@ class JiraOAuthCoordinatorV1:
             access_token=access_token,
             refresh_token=refresh_token,
             expires_in=expires_in,
+            app_binding=app.binding if app else None,
         )
         return JiraOAuthGrantV1(token_bundle=token_bundle, sites=self.discover_sites(token_bundle))
 
     def discover_sites(self, token_bundle: SecretStr) -> tuple[JiraOAuthSiteV1, ...]:
         """Revalidate an existing grant without exchanging or replacing its token pair."""
+        self._bound_app(_bundle_payload(token_bundle))
         sites_payload = self._json_request(
             f"{self._api_origin}/oauth/token/accessible-resources",
             method="GET",
@@ -155,12 +166,15 @@ class JiraOAuthCoordinatorV1:
         """Exchange one rotating refresh token for its atomic successor pair."""
 
         payload = _bundle_payload(token_bundle)
+        app = self._bound_app(payload)
         response = self._json_request(
             f"{self._authorize_origin}/oauth/token",
             method="POST",
             body={
-                "client_id": self._client_id,
-                "client_secret": self._resolve_client_secret(),
+                "client_id": app.client_id if app else self._client_id,
+                "client_secret": app.client_secret.get_secret_value()
+                if app
+                else self._resolve_client_secret(),
                 "grant_type": "refresh_token",
                 "refresh_token": payload["refresh_token"],
             },
@@ -175,15 +189,31 @@ class JiraOAuthCoordinatorV1:
             access_token=access_token,
             refresh_token=refresh_token,
             expires_in=expires_in,
+            app_binding=app.binding if app else None,
         )
+
+    def _bound_app(self, payload: Mapping[str, object]) -> JiraPublisherAppCredentialsV1 | None:
+        app = self._app_credentials() if self._app_credentials else None
+        if (app is not None and payload.get("publisher_app_binding") != app.binding) or (
+            app is None and "publisher_app_binding" in payload
+        ):
+            raise JiraOAuthError("Reauthorize with the reviewed Fyralis publisher app.")
+        return app
 
     @property
     def redirect_uri(self) -> str:
         return f"{self._public_base_url}/oauth/jira/callback"
 
-    def _consume_state(self, state: str) -> None:
+    def _state_key(self, state: str, app: JiraPublisherAppCredentialsV1 | None) -> str:
+        return state if app is None else app.binding + ":" + state
+
+    def _consume_state(
+        self, state: str, *, app: JiraPublisherAppCredentialsV1 | None = None
+    ) -> None:
+        if app is None and self._app_credentials:
+            app = self._app_credentials()
         try:
-            self._states.consume(state, now=self._clock.now())
+            self._states.consume(self._state_key(state, app), now=self._clock.now())
         except SourceOAuthStateError as error:
             raise JiraOAuthError("Jira OAuth state is invalid or already used") from error
 
@@ -193,6 +223,7 @@ class JiraOAuthCoordinatorV1:
         access_token: str,
         refresh_token: str,
         expires_in: int,
+        app_binding: str | None = None,
     ) -> SecretStr:
         issued_at = self._clock.now().astimezone(UTC)
         expires_at = issued_at + timedelta(seconds=expires_in)
@@ -206,6 +237,7 @@ class JiraOAuthCoordinatorV1:
                     "refresh_token": refresh_token,
                     "schema_version": "jira-oauth-token-pair-v1",
                     "token_type": "Bearer",
+                    **({"publisher_app_binding": app_binding} if app_binding else {}),
                 },
                 sort_keys=True,
                 separators=(",", ":"),

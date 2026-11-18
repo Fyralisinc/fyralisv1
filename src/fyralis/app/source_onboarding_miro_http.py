@@ -88,6 +88,16 @@ class MiroSourceOnboardingHttpApp:
         csrf_token: str,
     ) -> SourceOnboardingAdminHttpResponse:
         parsed = urlsplit(path)
+        if method.upper() == "GET" and parsed.path == "/app-manifest" and not parsed.query:
+            return SourceOnboardingAdminHttpResponse(
+                200,
+                {
+                    "Content-Type": "application/yaml",
+                    "Cache-Control": "no-store",
+                    "Content-Disposition": 'attachment; filename="fyralis-miro-app.yaml"',
+                },
+                self._app_manifest().encode(),
+            )
         if parsed.path in {"/app/configure", "/app/reuse"}:
             if method.upper() != "POST" or parsed.query:
                 return self._text(405, "Miro app setup requires POST without query\n")
@@ -497,17 +507,20 @@ class MiroSourceOnboardingHttpApp:
             + "</body></html>"
         )
 
-    def _connect_page(self, failure: str | None = None, *, csrf_token: str = "") -> str:
-        error = f'<p class="error">{html.escape(failure)}</p>' if failure else ""
-        callback = f"{self._origin}/oauth/miro/callback"
-        manifest = (
+    def _app_manifest(self) -> str:
+        return (
             "appName: Fyralis\n"
             "sdkVersion: SDK_V2\n"
             "redirectUris:\n"
-            f"  - {callback}\n"
+            f"  - {self._origin}/oauth/miro/callback\n"
             "scopes:\n"
-            "  - boards:read"
+            "  - boards:read\n"
         )
+
+    def _connect_page(self, failure: str | None = None, *, csrf_token: str = "") -> str:
+        error = f'<p class="error">{html.escape(failure)}</p>' if failure else ""
+        callback = f"{self._origin}/oauth/miro/callback"
+        manifest = self._app_manifest()
         guided = ""
         if self._app_configure is not None and csrf_token:
             hidden = (
@@ -516,7 +529,7 @@ class MiroSourceOnboardingHttpApp:
                 f'<input type="hidden" name="generation" value="{self._generation}">'
             )
             guided = (
-                "<h2>Save the customer-owned app</h2><p>The Client secret goes directly to its "
+                "<h2>2. Save the customer-owned app</h2><p>The Client secret goes directly to its "
                 "dedicated deployment Secret and is never shown again. Saving is not provider "
                 "verification; successful fresh authorization verifies the callback.</p>"
                 '<form method="post" action="/sources/miro/setup/app/configure">'
@@ -567,13 +580,12 @@ class MiroSourceOnboardingHttpApp:
             "<title>Fyralis — Miro setup</title></head><body>"
             '<p><a href="/sources/miro">Back to Miro</a></p>'
             f"{error}<h1>Connect Miro</h1>"
-            f"{connect}"
             "<p>Authorize the Miro team and Fyralis will discover the boards visible to the "
             "authorizing user. Team administrator status does not expose private boards that user "
             "cannot access.</p>"
-            "<details><summary>Customer-owned Miro app configuration</summary>"
+            '<section class="provider-setup-guide"><h2>1. Prepare the customer-owned Miro app</h2>'
             "<p>This deployment uses a customer-owned app. In Miro Your apps, create or open "
-            "the app with expiring user authorization tokens selected at creation, "
+            "the app with <b>Expire user authorization token</b> selected at creation, "
             "paste this exact manifest, and "
             "confirm the Client ID. Token lifetime cannot be changed after app creation; "
             "replace a non-expiring app before connecting. "
@@ -582,9 +594,12 @@ class MiroSourceOnboardingHttpApp:
             'rel="noopener noreferrer">Open Miro Your apps</a> · '
             '<a href="https://developers.miro.com/docs/app-manifest" target="_blank" '
             'rel="noopener noreferrer">Manifest reference</a></p>'
+            '<p><a href="/sources/miro/setup/app-manifest">'
+            "Download the exact Miro app manifest</a></p>"
             f"<pre>{html.escape(manifest)}</pre>"
-            f"{legacy}<p>Exact OAuth callback: <code>{html.escape(callback)}</code></p></details>"
+            f"{legacy}<p>Exact OAuth callback: <code>{html.escape(callback)}</code></p></section>"
             f"{guided}"
+            f"<h2>3. Authorize Miro</h2>{connect}"
             "<p>For installation outside the Developer team, use the app settings Share app "
             "installation URL and any required team approval. Marketplace publication is optional. "
             '<a href="https://developers.miro.com/docs/deploy-a-miro-app" target="_blank" '

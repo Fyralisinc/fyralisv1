@@ -27,22 +27,27 @@ _FORM = "application/x-www-form-urlencoded"
 _DISCORD_READ_ONLY_PERMISSIONS = 1024 | 65536  # View Channels | Read Message History
 
 
-def discord_bot_install_url_v1(*, application_id: str, guild_id: str) -> str:
+def discord_bot_install_url_v1(*, application_id: str, guild_id: str | None = None) -> str:
     """Generate the exact least-privilege customer-owned bot installation URL."""
 
     if (
         not application_id.isascii()
         or not application_id.isdigit()
         or application_id.startswith("0")
+        or len(application_id) > 20
     ):
         raise ValueError("Discord application ID is invalid")
-    if not guild_id.isascii() or not guild_id.isdigit() or guild_id.startswith("0"):
+    if guild_id is not None and (
+        not guild_id.isascii()
+        or not guild_id.isdigit()
+        or guild_id.startswith("0")
+        or len(guild_id) > 20
+    ):
         raise ValueError("Discord guild ID is invalid")
     return "https://discord.com/oauth2/authorize?" + urlencode(
         {
             "client_id": application_id,
-            "disable_guild_select": "true",
-            "guild_id": guild_id,
+            **({"disable_guild_select": "true", "guild_id": guild_id} if guild_id else {}),
             "permissions": str(_DISCORD_READ_ONLY_PERMISSIONS),
             "scope": "bot",
         }
@@ -99,6 +104,36 @@ class DiscordSourceOnboardingHttpApp:
                 return self._text(403, "csrf token required\n")
             if int(self._one(form, "generation")) != self._generation:
                 raise ValueError("stale generation")
+            if path == "/install-link":
+                self._fields(
+                    form,
+                    {"csrf_token", "generation", "application_id"}
+                    | ({"guild_id"} if "guild_id" in form else set()),
+                )
+                if self._bridge.lifecycle.snapshot.state not in {
+                    SourceConnectionStateV1.SETUP,
+                    SourceConnectionStateV1.AUTHORIZATION_READY,
+                }:
+                    raise ValueError("installation preparation is no longer available")
+                url = discord_bot_install_url_v1(
+                    application_id=self._one(form, "application_id"),
+                    guild_id=self._one(form, "guild_id") if "guild_id" in form else None,
+                )
+                return self._html(
+                    200,
+                    self._document(
+                        "<h1>Install your Discord bot</h1><p>These entered IDs are not verified. "
+                        "Check the application and server in Discord before approving "
+                        "installation. "
+                        "This link requests only View Channels and Read Message History.</p>"
+                        f'<p><a href="{html.escape(url, quote=True)}" target="_blank" '
+                        'rel="noopener noreferrer">Install in the chosen server</a></p>'
+                        '<p><a href="/sources/discord/setup">Return to setup and verify the bot '
+                        "token</a>. Creating this link has not saved credentials, "
+                        "selected channels "
+                        "or activated ingestion.</p>"
+                    ),
+                )
             self._apply(path, form)
         except (SourceCredentialProjectionPendingError, SourceCredentialVersionError):
             return self._html(
@@ -139,7 +174,13 @@ class DiscordSourceOnboardingHttpApp:
                             else (
                                 "Choose the reviewed server for this Discord connection."
                                 if path == "/guild"
-                                else "Discord setup failed safely."
+                                else (
+                                    "Enter the numeric Application ID from General Information "
+                                    "and optionally Server ID from Copy Server ID, "
+                                    "then create the link again."
+                                    if path == "/install-link"
+                                    else "Discord setup failed safely."
+                                )
                             )
                         )
                     ),
@@ -222,11 +263,15 @@ class DiscordSourceOnboardingHttpApp:
                     "<h1>Connect Discord</h1>"
                     "<p>Fyralis uses a customer-owned Discord application so its bot token stays "
                     "inside this deployment. Complete these steps, then provide only the bot "
-                    "token for encrypted customer-deployment custody.</p>"
-                    "<ol><li>Create or open the application in the "
+                    "token for protected deployment Secret custody.</p>"
+                    "<h2>1. Create your application</h2><ol><li>Open the "
                     '<a href="https://discord.com/developers/applications" target="_blank" '
-                    'rel="noopener noreferrer">Discord Developer Portal</a>.</li>'
-                    "<li>On Bot, create the bot and enable only Message Content under Privileged "
+                    'rel="noopener noreferrer">Discord Developer Portal</a>, choose '
+                    "New Application "
+                    "and give it a name, or open an application your organization manages. "
+                    "Keep this same application throughout setup. Copy its Application ID from "
+                    "General Information.</li>"
+                    "<li>On Bot, enable only Message Content under Privileged "
                     "Gateway Intents. Verified apps need approval; Discord may also require "
                     "Privileged Intent access review above 10,000 unique users.</li>"
                     "<li>In the same application's Installation page, use Guild Install with the "
@@ -234,12 +279,22 @@ class DiscordSourceOnboardingHttpApp:
                     "with Manage Server authorizes installation. Do not grant the bot "
                     "Administrator. Private channels require explicit bot access; this does not "
                     "grant Fyralis employees access.</li>"
-                    "<li>Reset and copy the bot token, then submit it once below. Fyralis "
+                    "<li>On Bot, use Reset Token to obtain a token if needed. "
+                    "Resetting invalidates "
+                    "the previous token; coordinate this if the app already runs elsewhere. "
+                    "Copy the bot token, then submit it below. Fyralis "
                     "validates "
                     "the application, bot and server, then tests Message Content and a selected "
                     "channel body before "
                     "activation.</li></ol>"
+                    "<h2>2. Install in your server</h2><p>Use the Discord Provided Link on "
+                    "the app's Installation page, or enter its Application ID below to generate "
+                    "a read-only link. Discord shows a server picker, so Server ID is optional. "
+                    "To preselect a server, enable Developer Mode and use Copy Server ID. "
+                    "Your account needs Manage Server; the bot itself does not.</p>"
+                    f"{self._install_link_form(csrf)}"
                     f"{install}"
+                    "<h2>3. Verify your bot</h2>"
                     '<form method="post" action="/sources/discord/setup/connect">'
                     f"{self._hidden(csrf)}"
                     '<label>Bot token<input name="bot_token" type="password" '
@@ -254,11 +309,14 @@ class DiscordSourceOnboardingHttpApp:
             if identity is None:
                 return self._document(
                     error + "<h1>Verify Discord bot</h1><p>Provide the reviewed "
-                    "bot token to refresh installed-server discovery.</p>"
+                    "bot token to refresh installed-server discovery. If this new bot has not "
+                    "joined your server yet, install it first using the same application's ID "
+                    "from the Developer Portal and your Server ID.</p>"
+                    f"{self._install_link_form(csrf)}"
                     '<form method="post" action="/sources/discord/setup/connect">'
                     f'{self._hidden(csrf)}<label>Bot token<input name="bot_token" type="password" '
                     'autocomplete="new-password" required></label>'
-                    '<button>Verify bot</button></form>'
+                    "<button>Verify bot</button></form>"
                 )
             choices = "".join(
                 '<label class="resource"><input type="radio" name="guild_id" '
@@ -268,7 +326,10 @@ class DiscordSourceOnboardingHttpApp:
             )
             content = (
                 "<h1>Select Discord server</h1>"
-                "<p>Choose the server whose channels Fyralis may review.</p>"
+                "<p>Choose the server whose channels Fyralis may review. If your server is "
+                "missing, confirm the bot is installed there with the same application and "
+                "refresh verification using its bot token. Server administrator access alone "
+                "does not give the bot channel access.</p>"
                 '<form method="post" action="/sources/discord/setup/guild">'
                 f"{self._hidden(csrf)}{choices}<button>Verify server and discover channels</button>"
                 "</form>"
@@ -371,6 +432,15 @@ class DiscordSourceOnboardingHttpApp:
     def _fields(form: Mapping[str, list[str]], expected: set[str]) -> None:
         if set(form) != expected:
             raise ValueError("unexpected form fields")
+
+    def _install_link_form(self, csrf: str) -> str:
+        return (
+            '<form method="post" action="/sources/discord/setup/install-link">'
+            f'{self._hidden(csrf)}<label>Application ID<input name="application_id" '
+            'inputmode="numeric" maxlength="20" required></label>'
+            '<label>Server ID (optional)<input name="guild_id" inputmode="numeric" '
+            'maxlength="20"></label><button>Create read-only installation link</button></form>'
+        )
 
     @staticmethod
     def _document(content: str) -> str:

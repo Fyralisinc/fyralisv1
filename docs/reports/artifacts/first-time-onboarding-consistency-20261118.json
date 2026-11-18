@@ -1,0 +1,379 @@
+{
+  "schema_version": "first-time-onboarding-consistency-report-v1",
+  "date": "2026-11-18",
+  "scope": "First-time source onboarding UI/setup/security only; 15 families / 17 capabilities.",
+  "status": "onboarding_ui_locally_deployed_v49_provider_first_time_checks_open",
+  "verification": {
+    "consolidated_onboarding_tests": 98,
+    "test_file_count": 12,
+    "executor": "root",
+    "run_reference": "7784; pinned Helm",
+    "ruff": "all changed Python files passed",
+    "typing": "Root strict mypy: Success, no issues in six source files (session 55022); agent-owned checks passed.",
+    "scope_exclusions": [
+      "ingestion tests",
+      "provider calls",
+      "credential reads",
+      "canary/backfill runs",
+      "live operations"
+    ],
+    "evidence": "first-time-onboarding-consolidated-proof-20261118.json",
+    "post_test_wording_delta": "Discord wording-only change says protected Secret, not encryption; performed after consolidated pytest and disclosed in retained receipt."
+  },
+  "capabilities": [
+    {
+      "capability": "github",
+      "family": "github",
+      "label": "GitHub",
+      "status": "provider_free_onboarding_checked",
+      "implemented_or_preserved": "Generated app manifest remains the reference; shared ownership/current-step shell.",
+      "external_prerequisite": "Organization/app installation consent and selected repositories.",
+      "provider_guide": "https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/creating-a-github-app-from-a-manifest",
+      "evidence": [
+        "first-time-onboarding-ui-audit-final-20261118T090629014485Z.json"
+      ],
+      "live_first_time_provider_qualified": false
+    },
+    {
+      "capability": "slack",
+      "family": "slack",
+      "label": "Slack",
+      "status": "provider_free_onboarding_checked",
+      "implemented_or_preserved": "Generated manifest; Client ID, Client Secret and distinct Signing Secret saved in UI; both projections, cold correction, reviewed app reuse and refresh consumer binding.",
+      "external_prerequisite": "Create/own Slack app; enable rotating USER OAuth, register exact callback and consent. Public event verification requires reachable HTTPS.",
+      "provider_guide": "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "evidence": [
+        "slack-guided-app-setup-final-freeze-20261118T090817727428Z.json",
+        "slack-notion-blank-guided-profile-freeze-20261118T091823417326Z.json",
+        "provider-app-refresh-composition-freeze-20261118T091324746056Z.json"
+      ],
+      "live_first_time_provider_qualified": false
+    },
+    {
+      "capability": "notion",
+      "family": "notion",
+      "label": "Notion",
+      "status": "provider_free_onboarding_checked",
+      "implemented_or_preserved": "Existing guided app custody preserved; blank profile opens protected form; explicit audience choice and actionable correction retain selection, with no default audience.",
+      "external_prerequisite": "Own provider connection, register callback, authorize and explicitly share resources.",
+      "provider_guide": "https://developers.notion.com/guides/authorization/overview",
+      "evidence": [
+        "slack-notion-blank-guided-profile-freeze-20261118T091823417326Z.json",
+        "notion-explicit-audience-setup-freeze-20261118T092408937164Z.json",
+        "first-time-onboarding-ui-audit-final-20261118T090629014485Z.json"
+      ],
+      "live_first_time_provider_qualified": false
+    },
+    {
+      "capability": "jira",
+      "family": "jira",
+      "label": "Jira Cloud",
+      "status": "provider_free_onboarding_checked",
+      "implemented_or_preserved": "Protected Fyralis publisher app setup; company administrator authorizes the integration; current-generation refresh composition uses saved publisher app.",
+      "external_prerequisite": "Publisher registration/distribution and exact callback/hosting trust remain externally qualified prerequisites; this is not customer-per-integration app registration.",
+      "provider_guide": "https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/",
+      "evidence": [
+        "provider-app-refresh-composition-freeze-20261118T091324746056Z.json",
+        "jira-google-first-time-onboarding-freeze-20261118.json"
+      ],
+      "live_first_time_provider_qualified": false
+    },
+    {
+      "capability": "gmail",
+      "family": "google_workspace",
+      "label": "Google Workspace Gmail",
+      "status": "provider_free_onboarding_checked",
+      "implemented_or_preserved": "Service-account JSON file/paste UI derives identity/key ID, verifies approved policy and preserves active enterprise DWD authority.",
+      "external_prerequisite": "Organization super administrator approves exact DWD scopes; key-creation restrictions/API availability may require organization action.",
+      "provider_guide": "https://support.google.com/a/answer/1621064",
+      "evidence": [
+        "jira-google-first-time-onboarding-freeze-20261118.json"
+      ],
+      "live_first_time_provider_qualified": false
+    },
+    {
+      "capability": "calendar",
+      "family": "google_workspace",
+      "label": "Google Workspace Calendar",
+      "status": "provider_free_onboarding_checked",
+      "implemented_or_preserved": "Same protected DWD key UI and immutable approved enterprise policy; capability-specific scope guidance.",
+      "external_prerequisite": "Organization super administrator, exact DWD scopes and approved delegated subject policy.",
+      "provider_guide": "https://support.google.com/a/answer/1621064",
+      "evidence": [
+        "jira-google-first-time-onboarding-freeze-20261118.json"
+      ],
+      "live_first_time_provider_qualified": false
+    },
+    {
+      "capability": "drive",
+      "family": "google_workspace",
+      "label": "Google Workspace Drive",
+      "status": "provider_free_onboarding_checked",
+      "implemented_or_preserved": "Same protected DWD key UI and derived key identity; approved authority remains mandatory.",
+      "external_prerequisite": "Organization super administrator, exact DWD scopes and approved delegated subject policy.",
+      "provider_guide": "https://support.google.com/a/answer/1621064",
+      "evidence": [
+        "jira-google-first-time-onboarding-freeze-20261118.json"
+      ],
+      "live_first_time_provider_qualified": false
+    },
+    {
+      "capability": "discord",
+      "family": "discord",
+      "label": "Discord",
+      "status": "provider_free_onboarding_checked",
+      "implemented_or_preserved": "Ordered app/bot/OAuth setup links and new-install preparation, retaining source-owned authority checks.",
+      "external_prerequisite": "Application ownership, bot permissions and human server consent; no real Identify/consent qualification in this tranche.",
+      "provider_guide": "https://discord.com/developers/applications",
+      "evidence": [
+        "chat-first-time-app-setup-freeze-20261118T085703326720Z.json"
+      ],
+      "live_first_time_provider_qualified": false
+    },
+    {
+      "capability": "telegram",
+      "family": "telegram",
+      "label": "Telegram",
+      "status": "provider_free_onboarding_checked",
+      "implemented_or_preserved": "App creation and login hints clarify the guided protected credential/session flow.",
+      "external_prerequisite": "Provider-issued app credentials and explicit human phone/login/account consent.",
+      "provider_guide": "https://my.telegram.org/apps",
+      "evidence": [
+        "chat-first-time-app-setup-freeze-20261118T085703326720Z.json"
+      ],
+      "live_first_time_provider_qualified": false
+    },
+    {
+      "capability": "fireflies",
+      "family": "fireflies",
+      "label": "Fireflies",
+      "status": "provider_free_onboarding_checked",
+      "implemented_or_preserved": "Ordered API-key guide and actionable missing-input correction on existing protected form.",
+      "external_prerequisite": "Account/API availability and administrator access to provider key settings.",
+      "provider_guide": "https://app.fireflies.ai/settings/developer-settings",
+      "evidence": [
+        "machine-first-time-app-setup-freeze-20261118T090035207193Z.json"
+      ],
+      "live_first_time_provider_qualified": false
+    },
+    {
+      "capability": "grafana",
+      "family": "grafana",
+      "label": "Grafana",
+      "status": "provider_free_onboarding_checked",
+      "implemented_or_preserved": "Ordered service-account/read-only token guide and actionable correction.",
+      "external_prerequisite": "Instance administrator creates the least-privilege service account/token.",
+      "provider_guide": "https://grafana.com/docs/grafana/latest/administration/service-accounts/",
+      "evidence": [
+        "machine-first-time-app-setup-freeze-20261118T090035207193Z.json"
+      ],
+      "live_first_time_provider_qualified": false
+    },
+    {
+      "capability": "figma",
+      "family": "figma",
+      "label": "Figma",
+      "status": "provider_free_onboarding_checked",
+      "implemented_or_preserved": "Ordered token/app permissions guide and existing protected input/correction path.",
+      "external_prerequisite": "Provider plan/API availability, account authority and permitted scopes.",
+      "provider_guide": "https://developers.figma.com/docs/rest-api/plan-access-tokens/",
+      "evidence": [
+        "machine-first-time-app-setup-freeze-20261118T090035207193Z.json"
+      ],
+      "live_first_time_provider_qualified": false
+    },
+    {
+      "capability": "ashby",
+      "family": "ashby",
+      "label": "Ashby",
+      "status": "provider_free_onboarding_checked",
+      "implemented_or_preserved": "Ordered API-key/admin setup guide; existing bounded Jobs Read permission requirements remain explicit.",
+      "external_prerequisite": "Authorized account/API access and separate confidential-job permission where required; no HR history claim.",
+      "provider_guide": "https://developers.ashbyhq.com/reference/authentication",
+      "evidence": [
+        "machine-first-time-app-setup-freeze-20261118T090035207193Z.json"
+      ],
+      "live_first_time_provider_qualified": false
+    },
+    {
+      "capability": "hibob",
+      "family": "hibob",
+      "label": "HiBob",
+      "status": "provider_free_onboarding_checked",
+      "implemented_or_preserved": "Ordered service-user/permission-group guide; read-only audience/field restrictions remain explicit.",
+      "external_prerequisite": "Authorized service-user account and permitted audience/fields; sensitive Edit-required fields are not promised; no HR history claim.",
+      "provider_guide": "https://apidocs.hibob.com/docs/api-service-users",
+      "evidence": [
+        "machine-first-time-app-setup-freeze-20261118T090035207193Z.json"
+      ],
+      "live_first_time_provider_qualified": false
+    },
+    {
+      "capability": "miro",
+      "family": "miro",
+      "label": "Miro",
+      "status": "provider_free_onboarding_checked",
+      "implemented_or_preserved": "Ordered visible app guide and download of the exact generated manifest.",
+      "external_prerequisite": "Provider app ownership, callback registration and human team authorization.",
+      "provider_guide": "https://developers.miro.com/docs/getting-started-with-oauth",
+      "evidence": [
+        "machine-first-time-app-setup-freeze-20261118T090035207193Z.json"
+      ],
+      "live_first_time_provider_qualified": false
+    },
+    {
+      "capability": "aws",
+      "family": "aws",
+      "label": "AWS",
+      "status": "provider_free_onboarding_checked",
+      "implemented_or_preserved": "Guided generated CloudFormation role setup; role MaxSessionDuration corrected to provider minimum 3600 seconds.",
+      "external_prerequisite": "Account administrator reviews/deploys the role trust/actions; actual existing STS request remains 900 seconds.",
+      "provider_guide": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_third-party.html",
+      "evidence": [
+        "machine-first-time-app-setup-freeze-20261118T090035207193Z.json"
+      ],
+      "live_first_time_provider_qualified": false
+    },
+    {
+      "capability": "signal",
+      "family": "signal",
+      "label": "Signal",
+      "status": "externally_unsupported",
+      "implemented_or_preserved": "Externally unsupported; catalog blocks connection and exposes no mounted handler.",
+      "external_prerequisite": "A supported provider/source integration is unavailable.",
+      "provider_guide": null,
+      "evidence": [
+        "first-time-onboarding-ui-audit-final-20261118T090629014485Z.json"
+      ],
+      "live_first_time_provider_qualified": false
+    }
+  ],
+  "deployment": {
+    "runtime_images": "onboarding and poll main containers v49; other seven specs unchanged",
+    "role_deployments": "local targeted rollout ready; no cloud rollout",
+    "active_grants": "unchanged",
+    "packaging": "offline Helm proof plus local app slot projection",
+    "secret_projection": "actual noncredential markers projected through onboarding PATCH into both roles, removed afterward; no existing app/token credentials supplied",
+    "rbac": "exact Secret PATCH for onboarding, read-only app bundle mounts for poll; existing separate Slack raw signing target preserved",
+    "network": "approved common API-server single-host CIDR on TCP 443",
+    "examples": [
+      "deploy/examples/first-time-oauth-source-profiles.json",
+      "deploy/examples/FIRST_TIME_ONBOARDING.md"
+    ],
+    "evidence": [
+      "first-time-app-credential-packaging-freeze-20261118T091903579543Z.json",
+      "onboarding-v49-rollout-20261118T100323752276Z/receipt.json",
+      "onboarding-v49-rollout-20261118T100323752276Z/projection-receipt.json",
+      "onboarding-v49-rollout-20261118T100323752276Z/progress-receipt.json",
+      "onboarding-v49-rollout-20261118T100323752276Z/projection-cleanup-receipt.json"
+    ],
+    "legacy_profiles": "existing Jira/Slack profiles deliberately preserved; guided-profile migration requires reviewed reconnect"
+  },
+  "lifecycle": {
+    "added": [
+      "source-specific protected Slack app custody/form and Jira publisher/Google key setup ports",
+      "focused onboarding correction/security/composition gates",
+      "shared setup guidance, secret-free deployment example and report matrix"
+    ],
+    "changed": [
+      "source guides and ownership labels",
+      "mounted shell/current-step display",
+      "credential consumers and projection packaging",
+      "AWS generated role maximum only"
+    ],
+    "superseded": [
+      "operator env-edit/restart instructions as the guided first-time customer flow where protected custody is available",
+      "placeholder-only Notion audience cue"
+    ],
+    "removed": [
+      "working connection action for unsupported Signal",
+      "obsolete manual setup instructions in changed guided paths"
+    ],
+    "preserved": [
+      "explicit configured legacy profiles until reviewed migration/reconnect",
+      "active installations/grants/generations and source ingestion contracts/budgets",
+      "historical failed receipts and migrations",
+      "separate source app, grant and signing-secret boundaries"
+    ],
+    "schema_migrations": "none",
+    "new_queues_or_source_owners": "none",
+    "cleanup_gate": "Legacy compatibility is removed only after reviewed migration of affected deployed profiles; no automatic source change."
+  },
+  "proof_boundaries": {
+    "historical_ingestion_proof": "Reused only as ingestion evidence; a preconfigured qualification app never establishes first-time customer setup. Historical receipts remain intact.",
+    "this_tranche": "Focused provider-free onboarding/security and offline packaging/rendering evidence.",
+    "not_established": [
+      "live first-time provider app setup",
+      "provider approval/consent or arbitrary hosting trust",
+      "broad cloud permissions correctness",
+      "full design-partner readiness",
+      "new deployed UI operation"
+    ]
+  },
+  "remaining": {
+    "known_internal_onboarding_code_gaps": [],
+    "external_review": [
+      "Jira publisher registration/distribution and direct callback hosting/trust qualification; no invented broker is implied",
+      "provider-native app creation, organization approval and human consent for supported sources"
+    ],
+    "unsupported": [
+      "Signal"
+    ],
+    "deferred": [
+      "employee access",
+      "domain/Cloudflare setup"
+    ],
+    "think_enabled": false,
+    "route_release_enabled": false
+  },
+  "evidence_root": "Protected qualification root; references below are content-free receipt basenames, not credential artifacts.",
+  "shared_evidence": [
+    "first-time-onboarding-ui-audit-final-20261118T090629014485Z.json",
+    "first-time-app-credential-packaging-freeze-20261118T091903579543Z.json",
+    "first-time-onboarding-consolidated-proof-20261118.json"
+  ],
+  "records_owner": "root owns journey/decisions/todo/learnings and plan README updates.",
+  "initial_offline_deployment": {
+    "runtime_images": "unchanged; new UI unbuilt",
+    "role_deployments": "unchanged; new UI undeployed",
+    "active_grants": "unchanged",
+    "packaging": "offline package checks only",
+    "secret_projection": "directory mounts at 0440; optional empty bootstrap slots; no subPath for UI-updated app bundles",
+    "rbac": "exact Secret PATCH for onboarding, read-only app bundle mounts for poll; existing separate Slack raw signing target preserved",
+    "network": "approved common API-server single-host CIDR on TCP 443",
+    "examples": [
+      "deploy/examples/first-time-oauth-source-profiles.json",
+      "deploy/examples/FIRST_TIME_ONBOARDING.md"
+    ],
+    "evidence": [
+      "first-time-app-credential-packaging-freeze-20261118T091903579543Z.json"
+    ]
+  },
+  "sync_progress": {
+    "source": "read-only tenant and current generation acquisition metadata",
+    "display": [
+      "backfill resource cycles",
+      "live resource count",
+      "checkpoint advances",
+      "last checkpoint update",
+      "refresh link"
+    ],
+    "automatic_start": "after explicit canary/review/activation, managed supervisor starts acquisition",
+    "not_proof_of": [
+      "document totals",
+      "canonical completion",
+      "webhook reachability",
+      "worker instantaneous liveness"
+    ],
+    "schema_change": false,
+    "ingestion_retested": false
+  },
+  "fresh_ui_test_lab": {
+    "origin": "https://127.0.0.1:8791",
+    "configured_families": 12,
+    "ready_roles": 9,
+    "first_time_provider_authorized": false,
+    "proof": "fresh-onboarding-lab-20261118.json",
+    "old_connections_reset": false
+  }
+}

@@ -9,6 +9,7 @@ from typing import Self
 
 from pydantic import Field, field_validator, model_validator
 
+from fyralis.app.google_workspace_key_setup import GoogleWorkspaceKeySetupV1
 from fyralis.app.source_connection_lifecycle import (
     SourceConnectionLifecycleV1,
     SourceConnectionSnapshotV1,
@@ -17,6 +18,8 @@ from fyralis.app.source_connection_lifecycle import (
 from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
 from fyralis.app.source_onboarding_admin import SourceOnboardingBinding
 from fyralis.app.source_onboarding_credential_custody import (
+    InClusterKubernetesSecretPatchV1,
+    KubernetesSecretPatch,
     MountedKubernetesSourceCredentialResolverV1,
 )
 from fyralis.app.source_onboarding_google_calendar import (
@@ -209,13 +212,21 @@ def compose_google_workspace_source_onboarding_runtime_v1(
     *,
     origin: str,
     store: PostgresSourceConnectionStoreV1,
+    patch_secret: KubernetesSecretPatch | None = None,
 ) -> GoogleWorkspaceSourceOnboardingRuntimeV1:
     """Compose three service lifecycles without claiming suite-wide atomic activation."""
+    shared_key: GoogleWorkspaceKeySetupV1 | None = None
+
+    def credential_ready() -> None:
+        assert shared_key is not None
+        shared_key.confirm()
+
     gmail = compose_google_gmail_source_onboarding_runtime_v1(
         config.gmail,
         origin=origin,
         store=store,
         route_prefix="/sources/google_workspace/setup/gmail",
+        credential_ready=credential_ready,
     )
     resolver = MountedKubernetesSourceCredentialResolverV1(
         targets={"google_workspace": config.gmail.target()},
@@ -309,6 +320,18 @@ def compose_google_workspace_source_onboarding_runtime_v1(
         build=drive_bridge,
     )
     reconnectors = {"calendar": reconnect_calendar, "drive": reconnect_drive}
+    bindings = {"gmail": gmail.binding, "calendar": calendar_binding, "drive": drive_binding}
+    shared_key = GoogleWorkspaceKeySetupV1(
+        authority=config.gmail.authority,
+        administrator_subject=config.gmail.administrator_subject,
+        target=config.gmail.target(),
+        mount=config.gmail.secret_mount_root,
+        receipt=config.gmail.disabled_configuration_path.with_name(
+            "workspace-key-setup-receipt.json"
+        ),
+        lifecycles=lambda: {key: binding.current_lifecycle() for key, binding in bindings.items()},
+        patch_secret=patch_secret or InClusterKubernetesSecretPatchV1(),
+    )
     return GoogleWorkspaceSourceOnboardingRuntimeV1(
         service_bindings={
             "gmail": gmail.binding,
@@ -323,6 +346,7 @@ def compose_google_workspace_source_onboarding_runtime_v1(
             drive_bridge_provider=current_drive,
             reconnect=lambda service, generation: reconnectors[service](generation),
             origin=origin,
+            credential_setup=shared_key,
         ),
     )
 

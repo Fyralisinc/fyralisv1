@@ -34,6 +34,7 @@ from fyralis.app.google_gmail_current_authority import load_current_gmail_config
 from fyralis.app.grafana_authority import load_current_grafana_configuration_v1
 from fyralis.app.hr_source_authority import load_current_hr_configuration_v1
 from fyralis.app.jira_installation_authority import PostgresJiraInstallationAuthorityStore
+from fyralis.app.jira_publisher_app import JiraPublisherAppStoreV1
 from fyralis.app.miro_app_credentials import (
     MiroAppConfigurationError,
     MiroAppCredentialStoreV1,
@@ -54,6 +55,7 @@ from fyralis.app.notion_installation_authority import (
     PostgresNotionInstallationAuthorityStore,
 )
 from fyralis.app.settings import load_role_settings
+from fyralis.app.slack_app_credentials import SlackAppCredentialStoreV1
 from fyralis.app.slack_installation_authority import PostgresSlackInstallationAuthorityStore
 from fyralis.app.source_activation_ashby import AshbyActivationBindingProviderV1
 from fyralis.app.source_activation_aws import AwsActivationBindingProviderV1
@@ -529,6 +531,11 @@ def _load_private_artifact(path: Path, contract: Any, label: str) -> Any | None:
         raise ValueError(f"{label} activation artifact is malformed") from error
 
 
+def _deny_provider_app_patch(*, target: KubernetesSecretTargetV1, merge_patch: bytes) -> None:
+    """Refresh may read the reviewed app, never reconfigure the publisher credentials."""
+    raise PermissionError("Provider app configuration is restricted to onboarding")
+
+
 def compose_environment_source_poll_role_process(
     environment: Mapping[str, str],
     *,
@@ -743,9 +750,11 @@ def compose_environment_source_poll_role_process(
 
             providers.append(google_bindings)
         if jira is not None:
-            client_secret = environment.get(
-                jira.oauth_client_secret_reference.variable_name
-            ) or _required(environment, "FYRALIS_SOURCE_CREDENTIAL")
+            client_secret = ""
+            if jira.publisher_app is None:
+                client_secret = environment.get(
+                    jira.oauth_client_secret_reference.variable_name
+                ) or _required(environment, "FYRALIS_SOURCE_CREDENTIAL")
             backfill_days = _positive_integer(
                 environment, "FYRALIS_JIRA_BACKFILL_DAYS", default=90, maximum=365
             )
@@ -791,10 +800,24 @@ def compose_environment_source_poll_role_process(
                     credential_expiration=jira_token_bundle_expiration,
                     clock=clock,
                 )
+                publisher_app = (
+                    None
+                    if selected.publisher_app is None
+                    else JiraPublisherAppStoreV1(
+                        selected.publisher_app,
+                        tenant_id=runtime_config.tenant_id,
+                        connector_installation_id=selected.connector_installation_id,
+                        installation_generation=selected.installation_generation,
+                        origin=runtime_config.origin,
+                        store=store,
+                        patch_secret=None,
+                    )
+                )
                 oauth = JiraOAuthCoordinatorV1(
                     public_base_url=runtime_config.origin,
                     client_id=selected.oauth_client_id,
                     resolve_client_secret=lambda: client_secret,
+                    app_credentials=None if publisher_app is None else publisher_app.load,
                     states=store.oauth_state_store(
                         source_key="jira",
                         connector_installation_id=selected.connector_installation_id,
@@ -1140,6 +1163,19 @@ def compose_environment_source_poll_role_process(
                         credential_expiration=slack_token_bundle_expiration,
                         clock=clock,
                     )
+                    slack_app = (
+                        None
+                        if slack_notion.slack_app is None
+                        else SlackAppCredentialStoreV1(
+                            slack_notion.slack_app,
+                            tenant_id=runtime_config.tenant_id,
+                            connector_installation_id=artifact.connector_installation_id,
+                            installation_generation=artifact.installation_generation,
+                            origin=runtime_config.origin,
+                            store=store,
+                            patch_secret=_deny_provider_app_patch,
+                        )
+                    )
                     settings = slack_notion.oauth_settings(runtime_config.origin)
                     oauth = TrialOAuthCoordinator(
                         settings,
@@ -1149,6 +1185,7 @@ def compose_environment_source_poll_role_process(
                             environment, reference.variable_name
                         ),
                         clock=clock,
+                        slack_app=None if slack_app is None else slack_app.load,
                     )
                     lifecycle = store.load(
                         connector_installation_id=artifact.connector_installation_id,

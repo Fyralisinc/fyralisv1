@@ -1,5 +1,65 @@
 # Engineering learnings
 
+## LRN-20261118-APP-CREATION — External creation needs recoverable intent
+
+A provider can create an app before the network response or Secret publication fails. Blind
+retry then creates duplicates. Persist token-free intent first, distinguish definite provider
+rejection from unknown outcome, retain a safe deterministic name/app ID and recover mounted
+credential custody without repeating creation. Prove actual manual correction after failed
+publication, not just a rejection. An empty-source renderer must also verify its deployment is
+still empty: a previously connected source can legitimately initialize credential projection.
+Keep that failure and deployment worker health separate from narrow UI readiness proof.
+
+
+## LRN-20261118-MANIFEST-FIRST — Presence of a manifest link is weaker than guided creation
+
+A first-time page can pass credential/custody checks yet foreground the wrong action. Verify that
+the initial primary creation URL actually carries the provider-supported manifest payload and that
+it decodes to the same configuration as the download, without secret/CSRF leakage. Review the
+rendered hierarchy: a plain ordered list above a prominent credential heading is not an obvious
+app-creation step. Use separate guidance/connection panels and a shared responsive shell; keep
+progress landmarks/credential correction/security tests tied to real rendering boundaries. Do not
+mistake offline layout or provider documentation for actual provider-side app creation acceptance.
+
+
+## LRN-20261118-EMPTY-LAB — Empty deployment state differs from a disabled existing grant
+
+A genuine fresh database/PVC exposes bootstrap scaffolding hidden by qualification state. Telegram
+needs its nonsecret installation floor before native roles load; that policy must carry no provider
+account/session. Source canary bounds are provider-specific (Miro minimum10), not a common UI knob.
+Independent brokers must retain native plaintext-loopback checks through their original proxy;
+do not weaken runtime security to accommodate a deployment shortcut. Inventory local-origin
+classifiers before choosing a hostname: literal127.0.0.1 preserves existing event deferral while
+avoiding localhost cookie collisions. Keep preparation/observer failures distinct from provider
+qualification and verify every configured Connect/setup page against the real empty composition.
+
+
+
+## LRN-20261118-ROLLOUT-OBSERVERS — Compare the intended invariant, retain failed checks
+
+Existing legacy Slack startup re-saves its configured signing Secret; Kubernetes resourceVersion
+can change without a new provider credential. Capture safe byte digests before rollout when exact
+credential preservation is required, and distinguish version metadata from credential identity.
+Never reconstruct a missing historical baseline afterward. Secret directory updates/removal are
+eventually consistent; observe actual files before claiming cleanup. Read JSON snapshots through
+the native JSON parser rather than strict Python validation. Keep observer failures with corrected
+proof and do not classify them as provider ingestion regressions or trigger unrelated test suites.
+
+## LRN-20261118-FIRST-INSTALL — A working preconfigured grant hides bootstrap gaps
+
+Connected source qualification did not prove a new company can register/configure its app through
+Fyralis. Test empty app profiles and absent legacy environment credentials, not only pages backed
+by test app IDs. Trace saved app credentials into issuance, callback binding and refresh/uninstall;
+a write-only UI form without its actual consumers is incomplete. Keep app, token and signing keys
+separate, protect generation metadata directories from cross-provider aliasing, and use directory
+Secret projections rather than subPath files when setup must observe updates.
+
+After a source saves credentials and returns pending-projection HTML, refresh shared progress from
+the post-action lifecycle. Optional display-state failure must preserve the acknowledged save and
+must not display stale steps. Provider rules are stronger than old plans: update ownership when
+current provider documentation invalidates per-customer registration. Validate generated artifacts
+against provider constraints; an existing test mirroring an invalid constant proves little.
+
 ## LRN-20261118-RAW-RETRY-POSITION — Keep rebalance servicing in the native poll loop
 
 An outer catch around a failed raw normalizer can poll N+1 while N remains uncommitted. A private

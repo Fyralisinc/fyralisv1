@@ -9,13 +9,14 @@ import secrets
 import uuid
 from collections.abc import Callable, Mapping
 from contextvars import ContextVar
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 
 from pydantic import SecretStr
 
 from fyralis.app.notion_app_credentials import NotionAppConfigurationError
 from fyralis.app.notion_coverage_state import NotionCoverageSummaryV1
 from fyralis.app.notion_webhook_setup import NotionWebhookSetupV1
+from fyralis.app.slack_app_credentials import SlackAppConfigurationError, SlackAppCreationReceiptV1
 from fyralis.app.source_connection_lifecycle import SourceConnectionStateV1
 from fyralis.app.source_onboarding import NotionSelectionValidationError, TrialOnboardingError
 from fyralis.app.source_onboarding_admin_http import SourceOnboardingAdminHttpResponse
@@ -59,6 +60,11 @@ class SlackNotionSourceOnboardingHttpApp:
         reconnect: Callable[[], None] | None = None,
         app_preflight: Callable[[], str | None] | None = None,
         notion_app_configure: Callable[..., None] | None = None,
+        slack_app_configure: Callable[..., None] | None = None,
+        slack_app_reuse: Callable[[], None] | None = None,
+        slack_app_create: Callable[[SecretStr], None] | None = None,
+        slack_app_creation_status: Callable[[], SlackAppCreationReceiptV1 | None] | None = None,
+        slack_app_review_creation: Callable[[], None] | None = None,
         notion_app_reuse: Callable[[], None] | None = None,
         notion_canary_review: Callable[[], NotionCanaryReviewV2 | None] | None = None,
         notion_current_coverage: Callable[
@@ -80,6 +86,11 @@ class SlackNotionSourceOnboardingHttpApp:
         self._slack_signing_secret_location = slack_signing_secret_location
         self._reconnect = reconnect
         self._app_preflight = app_preflight
+        self._slack_app_configure = slack_app_configure
+        self._slack_app_reuse = slack_app_reuse
+        self._slack_app_create = slack_app_create
+        self._slack_app_creation_status = slack_app_creation_status
+        self._slack_app_review_creation = slack_app_review_creation
         self._notion_app_configure = notion_app_configure
         self._notion_app_reuse = notion_app_reuse
         self._notion_canary_review = notion_canary_review
@@ -104,7 +115,7 @@ class SlackNotionSourceOnboardingHttpApp:
     ) -> SourceOnboardingAdminHttpResponse:
         method = method.upper()
         parsed = urlsplit(path)
-        if parsed.path in {"/app/configure", "/app/reuse"}:
+        if parsed.path in {"/app/configure", "/app/reuse", "/app/create", "/app/review-creation"}:
             if method != "POST" or parsed.query:
                 return self._text(405, "app setup requires POST without query\n")
             return self._app_setup(parsed.path, headers, body, csrf_token=csrf_token)
@@ -124,7 +135,11 @@ class SlackNotionSourceOnboardingHttpApp:
                     self._provider,
                     installation_generation=self._generation,
                 )
-            except (NotionAppConfigurationError, SourceCredentialProjectionPendingError) as error:
+            except (
+                NotionAppConfigurationError,
+                SlackAppConfigurationError,
+                SourceCredentialProjectionPendingError,
+            ) as error:
                 return self._html(409, self._page(csrf_token, failure=str(error)))
             except (TrialOAuthError, TrialOnboardingError, ValueError):
                 return self._html(
@@ -175,7 +190,11 @@ class SlackNotionSourceOnboardingHttpApp:
     def _app_setup(
         self, path: str, headers: Mapping[str, str], body: bytes, *, csrf_token: str
     ) -> SourceOnboardingAdminHttpResponse:
-        if self._provider != "notion" or self._notion_app_configure is None:
+        configure = (
+            self._slack_app_configure if self._provider == "slack" else self._notion_app_configure
+        )
+        reuse = self._slack_app_reuse if self._provider == "slack" else self._notion_app_reuse
+        if configure is None:
             return self._text(404, "guided app setup unavailable\n")
         if not csrf_token or self._origin is None or headers.get("origin") != self._origin:
             return self._text(403, "authenticated same-origin operator required\n")
@@ -186,30 +205,56 @@ class SlackNotionSourceOnboardingHttpApp:
             expected = {"csrf_token", "generation"}
             if path == "/app/configure":
                 expected |= {"client_id", "client_secret"}
+                if self._provider == "slack":
+                    expected.add("signing_secret")
+            if path == "/app/create":
+                expected |= {"configuration_token", "configuration_authorized"}
+            if path == "/app/review-creation":
+                expected |= {"confirmed_absent"}
             if set(form) != expected:
                 raise ValueError
             if not secrets.compare_digest(self._one(form, "csrf_token"), csrf_token):
                 return self._text(403, "csrf token required\n")
             if int(self._one(form, "generation")) != self._generation:
                 raise ValueError
-            if path == "/app/reuse":
-                if self._notion_app_reuse is None:
+            if path == "/app/create":
+                if self._provider != "slack" or self._slack_app_create is None:
                     raise ValueError
-                self._notion_app_reuse()
+                if self._one(form, "configuration_authorized") != "yes":
+                    raise ValueError
+                self._slack_app_create(SecretStr(self._one(form, "configuration_token")))
+            elif path == "/app/review-creation":
+                if self._provider != "slack" or self._slack_app_review_creation is None:
+                    raise ValueError
+                if self._one(form, "confirmed_absent") != "yes":
+                    raise ValueError
+                self._slack_app_review_creation()
+            elif path == "/app/reuse":
+                if reuse is None:
+                    raise ValueError
+                reuse()
             else:
-                self._notion_app_configure(
-                    client_id=self._one(form, "client_id"),
-                    client_secret=SecretStr(self._one(form, "client_secret")),
-                )
-        except (NotionAppConfigurationError, SourceCredentialProjectionPendingError) as error:
+                values = {
+                    "client_id": self._one(form, "client_id"),
+                    "client_secret": SecretStr(self._one(form, "client_secret")),
+                }
+                if self._provider == "slack":
+                    values["signing_secret"] = SecretStr(self._one(form, "signing_secret"))
+                configure(**values)
+        except (
+            NotionAppConfigurationError,
+            SlackAppConfigurationError,
+            SourceCredentialProjectionPendingError,
+        ) as error:
             return self._html(409, self._page(csrf_token, failure=str(error)))
-        except SourceCredentialCustodyError:
+        except (SourceCredentialCustodyError, OSError):
             return self._html(
                 409,
                 self._page(
                     csrf_token,
                     failure=(
-                        "The dedicated Notion app Secret could not be updated. Ask the deployment "
+                        f"The dedicated {self._provider.title()} app Secret could not be updated. "
+                        "Ask the deployment "
                         "administrator to provision its configured target and exact onboarding "
                         "PATCH "
                         "permission, then save the app again. No authorization was started."
@@ -222,13 +267,16 @@ class SlackNotionSourceOnboardingHttpApp:
                 self._page(
                     csrf_token,
                     failure=(
-                        "App setup was not accepted. Reopen current setup and enter the "
-                        "provider-issued "
-                        "Client ID and Client secret; submitted secrets are never displayed."
+                        "App creation was not accepted. Enter a current configuration access token "
+                        "and confirm authorization; submitted secrets are never displayed."
+                        if path == "/app/create"
+                        else "App setup was not accepted. Reopen current setup and enter the "
+                        "provider-issued Client ID and Client secret; submitted secrets "
+                        "are never displayed."
                     ),
                 ),
             )
-        return self._redirect("/sources/notion/setup")
+        return self._redirect(f"/sources/{self._provider}/setup")
 
     def _webhook_handle(
         self,
@@ -559,6 +607,16 @@ class SlackNotionSourceOnboardingHttpApp:
                 ),
             )
         safe = error or SlackOAuthAuthorizationError("exchange_failed")
+        message = safe.safe_message
+        if self._slack_app_configure is not None and safe.code in {
+            "client_secret_invalid",
+            "client_secret_unavailable",
+            "client_id_invalid",
+        }:
+            message = (
+                "Correct the provider-issued app credentials in the protected setup form, "
+                "wait for Secret projection, then start fresh authorization."
+            )
         callback = (
             f"<p>Exact callback: <code>{html.escape(self._origin)}/oauth/slack/callback</code>.</p>"
             if safe.code == "redirect_mismatch" and self._origin is not None
@@ -569,7 +627,7 @@ class SlackNotionSourceOnboardingHttpApp:
             self._document(
                 "<h1>Slack authorization needs correction</h1>"
                 f"<p>Failure code: <code>{html.escape(safe.code)}</code>.</p>"
-                f"<p>{html.escape(safe.safe_message)}</p>{callback}"
+                f"<p>{html.escape(message)}</p>{callback}"
                 "<p>Return to setup and start a new authorization with Connect Slack. "
                 "This callback cannot be reused; a new authorization creates "
                 "fresh one-use state.</p>"
@@ -791,6 +849,98 @@ class SlackNotionSourceOnboardingHttpApp:
             return
         raise ValueError("source setup action is unavailable")
 
+    def _slack_automatic_app_setup(self, csrf: str, manual: str) -> str:
+        manual = manual.replace(
+            "This flow does not request that broader authorization.",
+            "The manual option does not use that authorization.",
+        )
+        hidden = (
+            '<input type="hidden" name="csrf_token" value="' + html.escape(csrf, quote=True) + '">'
+            f'<input type="hidden" name="generation" value="{self._generation}">'
+        )
+        status = None
+        try:
+            if self._slack_app_creation_status is not None:
+                status = self._slack_app_creation_status()
+        except SlackAppConfigurationError:
+            return (
+                '<p class="error">App creation history needs review; use manual setup below.</p>'
+                + manual
+            )
+        app_link = (
+            '<p><a href="https://api.slack.com/apps/'
+            + html.escape(status.app_id, quote=True)
+            + '" target="_blank" rel="noopener noreferrer">Open the recorded Slack app</a></p>'
+            if status is not None and status.app_id
+            else ""
+        )
+        if status is not None and status.phase == "request_started":
+            action = (
+                '<p class="setup-note">The previous request may have created an app. '
+                "Check Your Apps in Slack for <b>" + html.escape(status.app_name) + "</b> "
+                "before trying again. If that app exists, import "
+                "its credentials through manual setup below. "
+                "Fyralis will not create a duplicate.</p>"
+                '<form method="post" action="/sources/slack/setup/app/review-creation">'
+                + hidden
+                + '<label class="resource"><input type="checkbox" name="confirmed_absent" '
+                'value="yes" required>I checked Slack and confirmed no app was created.</label>'
+                '<button type="submit">Confirm no app was created</button></form>'
+            )
+        elif status is not None and status.phase in {"created", "saved", "manual_imported"}:
+            action = (
+                '<p class="setup-note">Slack created the app. '
+                "Its credentials are saved or awaiting "
+                "custody/projection recovery. Continue with Connect Slack when ready. If saving "
+                "failed, import the credentials from this exact app through manual setup below; "
+                "do not create another app.</p>"
+                + app_link
+                + '<form method="post" action="/sources/slack/setup/app/create">'
+                + hidden
+                + '<input type="hidden" name="configuration_token" value="resume-existing">'
+                '<input type="hidden" name="configuration_authorized" value="yes">'
+                '<button type="submit">Retry saving the created app</button></form>'
+            )
+        else:
+            action = (
+                '<form method="post" action="/sources/slack/setup/app/create">'
+                + hidden
+                + '<label>App configuration access token<input type="password" '
+                'name="configuration_token" required maxlength="4096" '
+                'autocomplete="new-password"></label>'
+                '<label class="resource"><input type="checkbox" name="configuration_authorized" '
+                'value="yes" required>I authorize Fyralis to create one app '
+                "in the selected workspace "
+                "and save its credentials.</label>"
+                '<button type="submit">Create Slack app and save credentials</button></form>'
+            )
+        return (
+            '<div class="setup-columns"><section class="setup-panel setup-guide">'
+            "<h2>1. Allow app creation in Slack</h2>"
+            "<p>Use a configuration access token for a workspace you administer. "
+            "This is separate from a bot token and from workspace data authorization.</p>"
+            '<p><a class="button" href="https://api.slack.com/apps" target="_blank" '
+            'rel="noopener noreferrer">Open Slack app configuration tokens</a></p>'
+            "<ol><li>Under <b>Your App Configuration Tokens</b>, click <b>Generate Token</b> "
+            "and choose the intended workspace.</li><li>Copy only the access token here. "
+            "Do not copy its refresh token. Slack may add its Tooling Tokens Vendor app.</li></ol>"
+            "<p>This authorization can manage your apps in that workspace. Fyralis uses it "
+            "only for this creation request and does not save it or its refresh token. "
+            "Configuration access tokens expire after 12 hours; you can revoke it in Slack "
+            "after setup. Your created app is customer-owned and remains available.</p>"
+            "<p>Fyralis generates the manifest and securely saves the returned Client ID, "
+            "Client secret and Signing Secret automatically. Creating the app does not "
+            "grant access to conversations or activate ingestion.</p></section>"
+            '<section class="setup-panel setup-connect"><h2>2. Create and save automatically</h2>'
+            + action
+            + "<h2>3. Authorize Slack</h2><p>After credential projection is ready, "
+            "click Connect Slack above and approve workspace access. Then select conversations, "
+            "run the bounded canary, review and activate.</p></section></div>"
+            "<details><summary>Use a manifest or import an existing app instead</summary>"
+            + manual
+            + "</details>"
+        )
+
     def _page(
         self,
         csrf_token: str,
@@ -838,13 +988,35 @@ class SlackNotionSourceOnboardingHttpApp:
                         f"<code>{html.escape(self._origin or '')}/webhooks/slack</code>.</li>"
                     )
                 )
+                creation_url = (
+                    "https://api.slack.com/apps?"
+                    + urlencode(
+                        {
+                            "new_app": "1",
+                            "manifest_json": json.dumps(
+                                slack_trial_manifest_v1(self._origin), separators=(",", ":")
+                            ),
+                        }
+                    )
+                    if self._origin is not None
+                    else "https://api.slack.com/apps?new_app=1"
+                )
                 provider_setup = (
-                    '<ol><li><a href="https://api.slack.com/apps?new_app=1" target="_blank" '
-                    'rel="noopener noreferrer">Create the customer-owned Slack app</a> from '
-                    "a manifest, or update your existing customer-owned internal app after "
-                    "confirming its ownership and installation workspace.</li>"
-                    '<li><a href="/sources/slack/setup/app-manifest">Download the generated '
-                    "Fyralis manifest</a> and paste it into Slack. It enables rotating user tokens "
+                    "<h2>1. Create your Slack app</h2>"
+                    "<p>Fyralis generated the read permissions, redirect URL and token-rotation "
+                    "settings. Open Slack with this manifest already filled in.</p>"
+                    '<p><a class="button" href="'
+                    + html.escape(creation_url, quote=True)
+                    + '" target="_blank" rel="noopener noreferrer">'
+                    "Create Slack app with prefilled manifest</a></p>"
+                    "<ol><li>Choose the workspace you administer, review the prefilled "
+                    "configuration and click Create in Slack. Keep this Fyralis tab open. "
+                    "For this fresh test, use a separate app; do not reset an existing "
+                    "app or token.</li>"
+                    "<li>If Slack does not prefill the manifest, "
+                    '<a href="/sources/slack/setup/app-manifest">'
+                    "Download the generated Fyralis manifest</a> and paste it into Slack. "
+                    "It enables rotating user tokens "
                     "and only the displayed read scopes.</li>"
                     f"<li>Confirm the redirect URL is <code>{html.escape(callback)}</code>, then "
                     "use that exact hostname and port throughout setup. "
@@ -888,6 +1060,9 @@ class SlackNotionSourceOnboardingHttpApp:
                 instructions = "https://api.slack.com/authentication/oauth-v2"
             else:
                 provider_setup = (
+                    '<p class="setup-note">Create this app in the Notion Developer Portal. '
+                    "Fyralis supplies the exact callback and read-only setup below; Notion "
+                    "issues the Client ID and Client secret for you to save here.</p>"
                     '<ol><li><a href="https://app.notion.com/developers/connections" '
                     'target="_blank" rel="noopener noreferrer">Create the customer-owned Notion '
                     "OAuth integration</a>.</li>"
@@ -902,6 +1077,75 @@ class SlackNotionSourceOnboardingHttpApp:
                     "may discover, then refresh discovery if sharing has just changed.</li></ol>"
                 )
                 instructions = "https://developers.notion.com/guides/authorization/overview"
+            if self._provider == "slack" and self._slack_app_configure is not None:
+                start = provider_setup.index("into this deployment's configured ")
+                end = provider_setup.index("</li>", start)
+                provider_setup = (
+                    provider_setup[:start]
+                    + (
+                        "into the protected form below. Save them here, wait for protected Secret "
+                        "projection, then Connect Slack. No deployment restart is required."
+                    )
+                    + provider_setup[end:]
+                )
+                if self._slack_signing_secret_location is not None:
+                    start = provider_setup.index("<li>Protected Signing Secret target:")
+                    end = provider_setup.index("</li>", start) + len("</li>")
+                    provider_setup = provider_setup[:start] + provider_setup[end:]
+                hidden = (
+                    '<input type="hidden" name="csrf_token" '
+                    f'value="{html.escape(csrf_token, quote=True)}">'
+                    f'<input type="hidden" name="generation" value="{self._generation}">'
+                )
+                details_start = provider_setup.index("<p>The manifest subscribes")
+                provider_setup = (
+                    '<div class="setup-columns"><section class="setup-panel setup-guide">'
+                    + provider_setup[:details_start]
+                    + "<details><summary>Permissions and live update details</summary>"
+                    + provider_setup[details_start:]
+                    + "</details></section>"
+                    '<section class="setup-panel setup-connect">'
+                )
+                provider_setup += (
+                    "<h2>2. Copy the credentials Slack issues</h2>"
+                    "<p>Open your new app in Slack under "
+                    "<b>Basic Information → App Credentials</b>. "
+                    "Copy its Client ID, Client secret and Signing Secret into the fields below. "
+                    "Slack creates these values; its browser creation flow cannot return them "
+                    "automatically to this page. Automatic app management would instead require "
+                    "a separate app configuration token, which can manage your apps "
+                    "in a workspace. "
+                    "This flow does not request that broader authorization.</p>"
+                    "<p>Secrets go directly to protected deployment Secrets and are never "
+                    "displayed again. Saving does not verify the provider callback. "
+                    "The Signing Secret must be distinct from the OAuth Client secret.</p>"
+                    '<form method="post" action="/sources/slack/setup/app/configure">'
+                    + hidden
+                    + '<label>Client ID<input name="client_id" required maxlength="128" '
+                    'autocomplete="off"></label>'
+                    '<label>Client secret<input type="password" name="client_secret" required '
+                    'maxlength="4096" autocomplete="new-password"></label>'
+                    '<label>Signing Secret<input type="password" name="signing_secret" required '
+                    'maxlength="4096" autocomplete="new-password"></label>'
+                    '<button type="submit">Save app credentials</button></form>'
+                    "<h2>3. Authorize Slack</h2>"
+                    "<p>After saving, wait for the credentials to reach the deployment, then "
+                    "click <b>Connect Slack</b> above. Slack will ask for your consent. "
+                    "You will then choose conversations, preview the bounded sample and "
+                    "explicitly activate ingestion.</p>"
+                )
+                if self._slack_app_reuse is not None:
+                    provider_setup += (
+                        '<form method="post" action="/sources/slack/setup/app/reuse">'
+                        + hidden
+                        + '<button type="submit">Reuse the previous reviewed app</button>'
+                        "</form><p>Reuse requires reviewed reconnect and retirement of the old "
+                        "grant. Authorize again and review the new resource scope.</p>"
+                    )
+            if self._provider == "slack" and self._slack_app_configure is not None:
+                provider_setup += "</section></div>"
+            if self._provider == "slack" and self._slack_app_create is not None:
+                provider_setup = self._slack_automatic_app_setup(csrf_token, provider_setup)
             app_problem = self._app_preflight() if self._app_preflight is not None else None
             guided_notion = self._provider == "notion" and self._notion_app_configure is not None
             app_ready = guided_notion and app_problem is None
@@ -949,7 +1193,7 @@ class SlackNotionSourceOnboardingHttpApp:
                         "You must still authorize again and review the new resource scope.</p>"
                     )
             connect = (
-                f'<p class="error">{html.escape(app_problem)}</p>'
+                f'<p class="setup-note" role="status">{html.escape(app_problem)}</p>'
                 if app_problem is not None
                 else f'<p><a class="button" href="/sources/{self._provider}/setup/oauth/start">'
                 f"Connect {html.escape(self._provider.title())}</a></p>"
@@ -1309,11 +1553,12 @@ class SlackNotionSourceOnboardingHttpApp:
                 f'<label class="resource"><input type="checkbox" name="resource_id" '
                 f'value="{html.escape(identifier, quote=True)}"{checked}> '
                 f"<b>{html.escape(name)}</b> · {html.escape(kind)}</label>"
-                "<label>Access classification (company-wide or exact "
-                "employee/team compartments) "
+                "<label>Enter or choose an audience (company-wide or exact "
+                "employee/team compartments; placeholder text is not a saved choice) "
                 f'<input name="access.{html.escape(identifier, quote=True)}" '
                 f'value="{html.escape(value, quote=True)}" '
-                f'placeholder="company-wide"></label>{issue}'
+                'list="notion-audience-options" placeholder="Choose or enter an audience">'
+                f"</label>{issue}"
             )
 
         groups: dict[str, tuple[str, list[NotionDiscoveredDataSourceV1]]] = {}
@@ -1371,6 +1616,8 @@ class SlackNotionSourceOnboardingHttpApp:
             f'<form method="post" action="/sources/notion/setup/selection">'
             f'<input type="hidden" name="csrf_token" value="{html.escape(csrf_token, quote=True)}">'
             f'<input type="hidden" name="generation" value="{self._generation}">'
+            + '<datalist id="notion-audience-options"><option value="company-wide">'
+            "Company-wide</option></datalist>"
             + content
             + '<button type="submit">Save explicit selection</button></form>'
         )

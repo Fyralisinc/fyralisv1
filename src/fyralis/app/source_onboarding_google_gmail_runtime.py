@@ -131,6 +131,7 @@ def compose_google_gmail_source_onboarding_runtime_v1(
     origin: str,
     store: PostgresSourceConnectionStoreV1,
     route_prefix: str = "/sources/google_workspace/setup",
+    credential_ready: Callable[[], None] | None = None,
 ) -> GoogleGmailSourceOnboardingRuntimeV1:
     """Bind the exact projected DWD key to the durable Gmail onboarding lifecycle."""
     if not config.secret_mount_root.is_dir():
@@ -214,6 +215,7 @@ def compose_google_gmail_source_onboarding_runtime_v1(
             origin=origin,
             route_prefix=route_prefix,
             reconnect=reconnect,
+            credential_ready=credential_ready,
         )
         return cached
 

@@ -436,7 +436,9 @@ spec:
               mountPath: /var/run/secrets/fyralis/sources/miro
               {{- else }}
               mountPath: {{ $credential.mountPath }}
+              {{- if not $credential.directoryMount }}
               subPath: {{ $credential.key }}
+              {{- end }}
               {{- end }}
               readOnly: true
             {{- end }}
@@ -501,6 +503,13 @@ spec:
             {{- if and $.Values.miroAppSetup.enabled (eq $credential.name $.Values.miroAppSetup.tokenSecretName) }}
             optional: true
             defaultMode: 0440
+            {{- else }}
+            {{- if $credential.directoryMount }}
+            defaultMode: 0440
+            {{- end }}
+            {{- if hasKey $credential "optional" }}
+            optional: {{ $credential.optional }}
+            {{- end }}
             {{- end }}
             items:
               - key: {{ $credential.key }}

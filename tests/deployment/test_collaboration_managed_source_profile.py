@@ -64,7 +64,9 @@ def test_nine_role_candidate_preserves_apps_and_separates_three_static_source_cr
         spec = pod(docs, role)
         for c in spec["containers"] + spec.get("initContainers", []):
             assert c["image"] == (
-                "fyralis-collaboration-qualification:v47"
+                "fyralis-collaboration-qualification:v49"
+                if role in {"onboarding", "poll"} and c["name"] == "role"
+                else "fyralis-collaboration-qualification:v47"
                 if role == "poll"
                 else (
                     "fyralis-collaboration-qualification:v48"
@@ -130,6 +132,8 @@ def test_only_onboarding_can_patch_new_static_credentials_and_current_app_roles_
     docs = index(documents())
     allowed = {
         "onboarding": {
+            "slack-app",
+            "jira-publisher-app",
             "jira-token",
             "slack-token",
             "slack-signing-secret",

@@ -21,6 +21,68 @@ from fyralis.connectors.figma import FigmaQuotaBlocked
 _MAX_FORM_BYTES = 65_536
 _LOGGER = logging.getLogger(__name__)
 
+_PREPARATION = {
+    "fireflies": (
+        "Sign in to the Fireflies account whose transcripts you may ingest. Open Developer "
+        "settings using the link below and create or copy its API key.",
+        "Confirm which transcripts are visible under this key. Verification does not establish "
+        "access to every transcript in the team.",
+        "Copy the API key and the requested account details below. Select the exact "
+        "transcripts after verification; webhook setup remains a separate provider step.",
+    ),
+    "grafana": (
+        "Open your own Grafana instance and the intended organization. An organization "
+        "administrator can open Administration → Users and access → Service accounts.",
+        "Create a dedicated service account with the Viewer role, not Admin. Add a service "
+        "account token and choose an expiration suitable for your rotation policy.",
+        "Copy the token and your Grafana instance URL below. Service accounts belong to one "
+        "organization; this setup does not use a Grafana Cloud telemetry access-policy token.",
+    ),
+    "ashby": (
+        "Ask an Organization Admin to open Admin → Integrations → API Credentials in your "
+        "Ashby organization and create a dedicated API key.",
+        "Grant Jobs Read (jobsRead) only for this current-jobs connection. Do not add recruiting "
+        "write permissions. Confidential jobs require separate provider access.",
+        "Copy the key and organization details below. The connector uses API version "
+        "2026-01-01; review the visible jobs after verification.",
+    ),
+    "hibob": (
+        "Ask a Bob administrator to create a dedicated API service user and copy its "
+        "service-user ID and token.",
+        "Create a permission group, add that service user, and grant View on only the "
+        "employee fields you intend to ingest. Configure Access data for the intended audience.",
+        "For inactive employees, review and remove any Employed-only audience restriction. "
+        "Copy the company ID, service-user ID and token below; sensitive fields requiring "
+        "Edit are outside this read-only setup.",
+    ),
+    "figma": (
+        "For production, ask your plan administrator to create a plan access token in the "
+        "Figma admin console. Give it a name, select the intended resources and set its expiry.",
+        "Grant file_content:read and folders:read plus webhooks:read and webhooks:write for "
+        "the managed subscriptions. Copy the token once and the requested plan details below.",
+        "A personal access token is for qualification only and covers its user's visible "
+        "selected resources, not the organization. Do not retry quota failures before the "
+        "provider Retry-After deadline; changing tokens does not restore quota.",
+    ),
+    "aws": (
+        "Download the generated CloudFormation template below and review its customer-account "
+        "role and trust policy before creating the stack in your AWS account.",
+        "Keep the generated customer-specific external ID in that trust policy. Fyralis uses "
+        "its workload identity; do not create or paste AWS access keys.",
+        "Copy the stack's RoleArn output into the role field below. The connector discovers "
+        "enabled regions and inventory returned by the Resource Groups Tagging API, not "
+        "never-tagged resources.",
+    ),
+}
+
+
+class _RequiredSetupField(ValueError):
+    """Only a configured UI label may cross this input-feedback boundary."""
+
+    def __init__(self, label: str) -> None:
+        self.label = label
+        super().__init__("required source setup field is missing")
+
 
 class MachineCredentialSourceOnboardingHttpApp:
     def __init__(
@@ -172,6 +234,16 @@ class MachineCredentialSourceOnboardingHttpApp:
                 raise ValueError("source setup generation is stale")
             stage = "source_action"
             self._apply(path, form)
+        except _RequiredSetupField as error:
+            return self._html(
+                400,
+                self._page(
+                    csrf_token,
+                    failure=(
+                        f"{error.label} is required. Enter it below, then verify authority again."
+                    ),
+                ),
+            )
         except SourceCredentialProjectionPendingError:
             if not self._defer_credential_projection:
                 return self._html(
@@ -234,6 +306,16 @@ class MachineCredentialSourceOnboardingHttpApp:
                 raise ValueError("Saved machine verification is unavailable")
             self._bridge.verify_submitted(installation_generation=self._generation)
         elif path == "/credentials":
+            for field in self._fields:
+                if field.required:
+                    self._required(form, field.name, field.label)
+            if self._fixed_credential is None:
+                self._required(form, "credential", self._credential_label)
+            if (
+                self._auxiliary_credential_label is not None
+                and self._fixed_auxiliary_credential is None
+            ):
+                self._required(form, "auxiliary_credential", self._auxiliary_credential_label)
             values = {
                 field.name: (
                     self._one(form, field.name)
@@ -532,6 +614,12 @@ class MachineCredentialSourceOnboardingHttpApp:
         )
         return (
             f"<h1>Connect {html.escape(self._source_name)}</h1>"
+            '<section class="provider-setup-guide"><h2>1. Prepare provider access</h2><ol>'
+            + "".join(
+                f"<li>{html.escape(step)}</li>"
+                for step in _PREPARATION.get(self._source_key, (self._credential_help_text,))
+            )
+            + "</ol>"
             f"<p>{html.escape(self._credential_help_text)} "
             f'<a href="{html.escape(self._credential_help_url, quote=True)}" '
             'target="_blank" rel="noopener noreferrer">Open official instructions</a>.</p>'
@@ -540,10 +628,16 @@ class MachineCredentialSourceOnboardingHttpApp:
                 if self._scope_access_notice
                 else ""
             )
-            + f"{setup_artifact}{provider_setup}"
+            + f"{setup_artifact}{provider_setup}</section>"
+            "<h2>2. Save credentials and source details</h2>"
+            "<p>Enter the values from the same provider account. Credentials are stored "
+            "privately and are not filled back into this page.</p>"
             f'<form method="post" action="/sources/{self._source_key}/setup/credentials">'
             f"{self._hidden(csrf_token)}{controls}{auxiliary}"
             f"{credential}"
+            "<h2>3. Verify authority</h2><p>The button saves these values and verifies provider "
+            "access. It does not run a canary or activate ingestion. Review the returned "
+            "resources before selecting scope.</p>"
             '<button type="submit">Verify authority and discover scope</button></form>'
         )
 
@@ -615,6 +709,13 @@ class MachineCredentialSourceOnboardingHttpApp:
             f"Back to {html.escape(self._source_name)}</a></p>"
             f"{content}</body></html>"
         )
+
+    @staticmethod
+    def _required(form: Mapping[str, list[str]], name: str, label: str) -> str:
+        values = form.get(name, [])
+        if len(values) != 1 or not values[0].strip():
+            raise _RequiredSetupField(label)
+        return values[0]
 
     @staticmethod
     def _form(body: bytes) -> dict[str, list[str]]:

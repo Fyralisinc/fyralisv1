@@ -15,6 +15,7 @@ import psycopg
 from pydantic import Field, SecretStr, field_validator, model_validator
 
 from fyralis.app.database_access import bind_tenant_session
+from fyralis.app.jira_publisher_app import JiraPublisherAppConfigV1, JiraPublisherAppStoreV1
 from fyralis.app.source_connection_lifecycle import (
     SourceConnectionLifecycleV1,
     SourceConnectionSnapshotV1,
@@ -73,6 +74,7 @@ from fyralis.app.source_onboarding_machine_runtime import (
     GrafanaSourceOnboardingRuntimeConfigV1,
     MachineOnboardingRawCustodyV1,
     MachineSourceOnboardingRuntimeConfigV1,
+    MiroSourceOnboardingRuntimeConfigV1,
     compose_machine_onboarding_raw_custody_v1,
     compose_machine_source_onboarding_runtime_v1,
 )
@@ -90,6 +92,7 @@ from fyralis.app.source_onboarding_telegram_managed import (
 from fyralis.app.source_onboarding_telegram_runtime import (
     TelegramSourceOnboardingRuntimeConfigV1,
 )
+from fyralis.app.source_sync_progress import PostgresSourceSyncProgress
 from fyralis.connectors import (
     EnvironmentSecretReferenceV1,
     JiraCloudTrialInstallationConfigV1,
@@ -110,14 +113,27 @@ class JiraSourceOnboardingRuntimeConfigV1(Contract):
     source_instance_id: _Identifier
     canary_item_limit: int = Field(ge=1, le=100)
     credential_variable_name: str = Field(pattern=r"^[A-Z][A-Z0-9_]*$")
-    oauth_client_id: str = Field(min_length=1, max_length=512)
-    oauth_client_secret_reference: EnvironmentSecretReferenceV1
+    oauth_client_id: str = Field(default="unconfigured", min_length=1, max_length=512)
+    oauth_client_secret_reference: EnvironmentSecretReferenceV1 = EnvironmentSecretReferenceV1(
+        variable_name="JIRA_OAUTH_CLIENT_SECRET"
+    )
+    publisher_app: JiraPublisherAppConfigV1 | None = None
     secret_namespace: str
     secret_name: str
     secret_key: str = "credential"
     secret_mount_root: Path
     disabled_configuration_path: Path
     activation_directory: Path
+
+    @model_validator(mode="after")
+    def configured_publisher_or_explicit_legacy_app(self) -> Self:
+        if self.publisher_app is None and (
+            self.oauth_client_id == "unconfigured"
+            or not self.oauth_client_id.strip()
+            or not {"oauth_client_id", "oauth_client_secret_reference"} <= self.model_fields_set
+        ):
+            raise ValueError("Jira requires a publisher app or an explicit legacy test app pair")
+        return self
 
     @field_validator("secret_mount_root", "disabled_configuration_path", "activation_directory")
     @classmethod
@@ -210,6 +226,7 @@ class SourceOnboardingRuntimeConfigV1(Contract):
             raise ValueError("source onboarding requires at least one configured source")
         targets: list[tuple[str, str, str]] = []
         mounts: list[Path] = []
+        app_metadata_directories: list[Path] = []
         governed_machine_sources = {item.source_key for item in self.machine_sources} - {
             "fireflies",
             "grafana",
@@ -230,6 +247,19 @@ class SourceOnboardingRuntimeConfigV1(Contract):
                 (self.jira.secret_namespace, self.jira.secret_name, self.jira.secret_key)
             )
             mounts.append((self.jira.secret_mount_root / self.jira.secret_key).resolve())
+            if self.jira.publisher_app is not None:
+                jira_app = self.jira.publisher_app
+                targets.append(
+                    (
+                        jira_app.secret_target.namespace,
+                        jira_app.secret_target.secret_name,
+                        jira_app.secret_target.secret_key,
+                    )
+                )
+                mounts.append(
+                    (jira_app.secret_mount_root / jira_app.secret_target.secret_key).resolve()
+                )
+                app_metadata_directories.append(jira_app.state_directory.resolve())
         if self.google_workspace is not None:
             google_target = self.google_workspace.gmail.target()
             targets.append(
@@ -247,6 +277,12 @@ class SourceOnboardingRuntimeConfigV1(Contract):
                 target = token.target()
                 targets.append((target.namespace, target.secret_name, target.secret_key))
                 mounts.append((token.secret_mount_root / target.secret_key).resolve())
+            for app in (self.slack_notion.slack_app, self.slack_notion.notion_app):
+                if app is not None:
+                    target = app.secret_target
+                    targets.append((target.namespace, target.secret_name, target.secret_key))
+                    mounts.append((app.secret_mount_root / target.secret_key).resolve())
+                    app_metadata_directories.append(app.state_directory.resolve())
         if self.github is not None:
             github_identity = self.github.authority or self.github.policy
             if github_identity is None or github_identity.tenant_id != self.tenant_id:
@@ -278,6 +314,13 @@ class SourceOnboardingRuntimeConfigV1(Contract):
             target = machine.target()
             targets.append((target.namespace, target.secret_name, target.secret_key))
             mounts.append((machine.secret_mount_root / target.secret_key).resolve())
+            if isinstance(machine, MiroSourceOnboardingRuntimeConfigV1):
+                miro_app = machine.oauth_app
+                if miro_app is not None:
+                    target = miro_app.secret_target
+                    targets.append((target.namespace, target.secret_name, target.secret_key))
+                    mounts.append((miro_app.secret_mount_root / target.secret_key).resolve())
+                    app_metadata_directories.append(miro_app.state_directory.resolve())
             if isinstance(
                 machine,
                 (
@@ -300,6 +343,8 @@ class SourceOnboardingRuntimeConfigV1(Contract):
             raise ValueError("configured sources must not share a Kubernetes Secret key")
         if len(mounts) != len(set(mounts)):
             raise ValueError("configured sources must not share a credential mount file")
+        if len(app_metadata_directories) != len(set(app_metadata_directories)):
+            raise ValueError("configured apps must not share metadata directories")
         return self
 
 
@@ -407,6 +452,19 @@ def _compose_jira_generation(
         mounted_resolver.resolve,
         versions,
     )
+    publisher = (
+        None
+        if jira.publisher_app is None
+        else JiraPublisherAppStoreV1(
+            jira.publisher_app,
+            tenant_id=config.tenant_id,
+            connector_installation_id=jira.connector_installation_id,
+            installation_generation=jira.installation_generation,
+            origin=config.origin,
+            store=store,
+            patch_secret=patch_secret or InClusterKubernetesSecretPatchV1(),
+        )
+    )
     oauth = JiraOAuthCoordinatorV1(
         public_base_url=config.origin,
         client_id=jira.oauth_client_id,
@@ -418,6 +476,7 @@ def _compose_jira_generation(
             connector_installation_id=jira.connector_installation_id,
             installation_generation=jira.installation_generation,
         ),
+        app_credentials=publisher.load if publisher is not None else None,
     )
     credential_manager = JiraOAuthCredentialManagerV1(
         oauth=oauth,
@@ -476,6 +535,7 @@ def _compose_jira_generation(
             origin=config.origin,
             reconnect=reconnect,
             review_current_grant=review_current_grant,
+            publisher_app=publisher,
         ),
         bridge,
     )
@@ -776,6 +836,7 @@ def compose_source_onboarding_runtime_v1(
                 config.google_workspace,
                 origin=config.origin,
                 store=store,
+                patch_secret=patch_secret,
             )
             google_services = google_workspace_runtime.service_bindings
             bindings["google_workspace"] = SourceOnboardingBinding(
@@ -893,7 +954,10 @@ def compose_source_onboarding_runtime_v1(
         if len(identities) != len(set(identities)):
             raise ValueError("configured sources must not share an installation generation")
         application = SourceOnboardingAdminHttpApp(
-            SourceOnboardingAdminService(bindings=bindings),
+            SourceOnboardingAdminService(
+                bindings=bindings,
+                sync_progress=PostgresSourceSyncProgress(connect, tenant_id=config.tenant_id),
+            ),
             bootstrap_token=SecretStr(bootstrap),
             origin=config.origin,
             secure_cookie=True,

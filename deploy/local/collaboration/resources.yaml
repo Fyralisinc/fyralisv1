@@ -34,6 +34,8 @@ rules:
 - apiGroups:
   - ''
   resourceNames:
+  - slack-app
+  - jira-publisher-app
   - jira-token
   - slack-token
   - slack-signing-secret

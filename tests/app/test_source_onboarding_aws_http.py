@@ -23,18 +23,16 @@ def test_aws_cloudformation_template_binds_exact_fyralis_authority() -> None:
     permissions = properties["Policies"][0]["PolicyDocument"]["Statement"]
 
     assert properties["RoleName"] == "FyralisReadOnly"
-    assert properties["MaxSessionDuration"] == 900
+    # CloudFormation IAM role schema requires at least one hour; this is not
+    # the shorter DurationSeconds requested by the existing STS client.
+    assert properties["MaxSessionDuration"] == 3600
     assert trust == [
         {
             "Effect": "Allow",
-            "Principal": {
-                "AWS": "arn:aws:iam::210987654321:role/FyralisWorkload"
-            },
+            "Principal": {"AWS": "arn:aws:iam::210987654321:role/FyralisWorkload"},
             "Action": "sts:AssumeRole",
             "Condition": {
-                "StringEquals": {
-                    "sts:ExternalId": "01234567-89ab-cdef-0123-456789abcdef"
-                }
+                "StringEquals": {"sts:ExternalId": "01234567-89ab-cdef-0123-456789abcdef"}
             },
         }
     ]
@@ -65,9 +63,7 @@ def test_aws_setup_serves_customer_specific_template_without_caching() -> None:
         role_name="FyralisReadOnly",
     )
 
-    response = app.handle(
-        "GET", "/cloudformation-template.json", {}, b"", csrf_token="csrf"
-    )
+    response = app.handle("GET", "/cloudformation-template.json", {}, b"", csrf_token="csrf")
     assert response.status == 200
     assert response.headers == {
         "Cache-Control": "no-store",
@@ -76,6 +72,4 @@ def test_aws_setup_serves_customer_specific_template_without_caching() -> None:
     }
     assert json.loads(response.body)["Resources"]["FyralisReadOnlyRole"]
     assert app.allows_unauthenticated("GET", "/health")
-    assert (
-        app.handle("GET", "/", {}, b"", csrf_token="csrf").body == b"delegated"
-    )
+    assert app.handle("GET", "/", {}, b"", csrf_token="csrf").body == b"delegated"

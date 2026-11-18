@@ -1,5 +1,169 @@
 # Implementation journey
 
+## 2026-11-18 — Slack app-management creation deployed to fresh UI v51
+
+Current position: fresh onboarding v51 is healthy at https://127.0.0.1:8791/sources. New Slack
+setup accepts one temporary configuration access token, creates the generated manifest app and
+saves all three returned credentials through existing custody. No management/refresh token is
+persisted. Native OAuth/resource/canary/review/activation remain separate. Existing healthy Slack
+and all lifecycle snapshots, eight fresh worker specs and both old namespace specs were preserved.
+
+Requirement→paths→proof: fixed Slack client, authenticated generation-bound UI route, app/signing
+custody and native OAuth consumer covered by77 scoped tests, mypy5/Ruff and3 image-profile gates.
+Offline desktop/mobile layout reviewed; frozen image parity and UI health pass. Unknown outcomes
+require explicit reconciliation, and custody restart does not repeat creation. Discord install
+server prefill is now optional. Provider matrix/report records supported API vs portal boundaries.
+
+Limits: no real provider app creation/consent or ingestion retest. All-empty-source native check
+stopped safely on existing healthy Slack signing projection; no Secret write was allowed. Initial
+all-worker rollout assertion failed on pre-existing unready Evidence/pre-Think, whose specs stayed
+unchanged; narrower preservation/readiness receipt retained alongside failure. Current fresh
+end-to-end ingestion health is not claimed. Think/release false, employee/domain deferred. Removed
+three-value primary Slack transfer and mandatory Discord Server ID; preserved supported manual
+fallbacks, old receipts, grants and ingestion. See provider-app-creation-automation-20261118 report.
+
+
+## 2026-11-18 — Human Slack feedback closes manifest-first UX; shared UI v50 deployed
+
+Current position: fresh onboarding only is v50; eight fresh worker specs remain v49 and both old
+namespace specs, all fresh provider Secret versions/configuration/lifecycle snapshots are unchanged.
+Refresh https://127.0.0.1:8791/sources/slack/setup and sign in again if requested with the same
+protected fresh token. Think/release remain false; employee access and public ingress deferred.
+
+Requirement→paths: human saw Save this customer-owned app and could not find guided creation.
+The manifest existed but its Create App link was generic. Reuse the exact manifest producer for a
+Slack-supported URL-encoded manifest_json creation link, numbered create/copy/authorize steps and
+an explicit explanation of Slack-issued credential transfer. Customer-owned browser flow still
+requires3 issued values; no additional broad app-configuration-token/API path was introduced.
+
+The human also requested a professional UI. A shared offline stylesheet replaces duplicated hub/
+mounted styles, with branded workspace header, semantic sidebar steps, consistent cards/forms,
+responsive layout and separate Slack guide/credential panels. Upcoming steps stay noninteractive.
+Checkpoint progress moves to main content. No JS, external assets, lifecycle action or schema change;
+all existing auth/CSRF/origin/generation/CSP and source-owned OAuth/custody contracts are preserved.
+
+Proof: named missing-prefill RED retained;65 focused UI/custody/security/render/progress and3 local
+image-profile gates pass, Ruff and mypy4 clean. Six Chrome layout checks show no document overflow
+at1440/390; Slack desktop/mobile and GitHub/Grafana desktop reviewed. UI-only image parity1275 files
+and a3-module overlay over v49 pass; targeted rollout preserves grants/credentials/worker specs.
+No ingestion test/provider creation/consent/model call or human bootstrap use. See
+onboarding-ui-polish-20261118-v50 report and private fresh lab receipts. Real Slack manifest acceptance
+and OAuth remain human qualification, not inferred from rendering. Historical style/assertion
+failures/images remain evidence; removed now only duplicated styling and generic creation link.
+
+
+## 2026-11-18 — Fresh twelve-source onboarding lab ready for human UI testing
+
+Current position: https://127.0.0.1:8791/sources exposes Connect and initial setup for GitHub plus
+Jira, Slack, Notion, Discord, Telegram, Miro, Fireflies, Grafana, Figma, Ashby and HiBob. All nine
+fresh v49 managed roles are ready. A separate protected bootstrap token is in the fresh lab root;
+no human bootstrap token was read back or submitted by tools. Existing localhost8790 and earlier
+GitHub deployment specs and existing collaboration lifecycle snapshots remain unchanged. Think/
+release stay false; employee access and public ingress remain deferred.
+
+Requirement→paths: first-time setup cannot be tested against connected generations. Add fresh
+secret-free source profiles, guided GitHub registration, exact app Secret/RBAC/mounts and all
+native role wiring in a new namespace/tenant with independent PostgreSQL/Kafka/S3, principal/
+credential identities and PVCs. Existing activation artifacts already feed managed acquisition.
+No copied grant, provider app/installation identity, session, credential, saved scope or old topic
+offset. Google Workspace/AWS prerequisites are not fabricated; Signal stays unsupported.
+
+Executed proof:3 focused profile/deployment tests, Ruff and strict typing of2 scripts pass. A
+native deployed-image composition with actual lab config/database/mounts and a throwaway in-process
+operator session rendered twelve Connect cards/setup pages at generation1/Needs setup, while
+rejecting GET Secret writes. Human token unused. Real login/health GETs pass. Nine deployments ready,
+23 provider slots empty, new lifecycle/acquisition/raw/Evidence tables empty. Existing specs in
+both namespaces match the before snapshot; collaboration lifecycle matches retained v49 baseline.
+No provider consent, activation, model call or source ingestion test was run. Report:
+docs/reports/fresh-onboarding-lab-20261118.md; private root fresh-onboarding-20261118/.
+
+Retained corrections:preserve Miro minimum10 rather than homogenize canary limits; seed Telegram's
+nonsecret deployment floor on an empty PVC; preserve native loopback Kafka proxies while isolating
+their broker; use literal127.0.0.1 so local event deferral and browser cookie separation both work.
+Existing migrations only were applied to the independent empty database; no new migration/schema
+or native acquisition/recovery contract. Old paused GitHub code/index memory gate remains paused.
+
+Removed now:no existing environment or native path; the failed direct-broker/hostname preparation
+was replaced only within the lab. Added persistent lab resources/receipts and source-free generator.
+Maintainer owns explicit lab-only cleanup after human testing, with evidence retained. Provider
+accounts/app consent and live qualification remain open; no cloud/all-source readiness claim.
+
+
+## 2026-11-18 — Onboarding v49 locally deployed; durable progress visible
+
+Current position: onboarding and poll main containers are v49 and all nine deployments are ready.
+Other seven specs and all source lifecycle snapshots/configuration are preserved. Think/release
+remain false. Existing Jira/Slack legacy credential profiles are deliberately preserved; switching
+them to guided profiles requires reviewed migration, not a silent change of active app binding.
+UI is reachable at https://localhost:8790/sources; operator signs in again with their existing
+protected token. No tool read or submitted the bootstrap token. Employee/domain setup stays deferred.
+
+Requirement→paths: activation already publishes enabled reviewed artifacts; managed poll discovery
+starts bounded acquisition/live automatically. Added a read-only tenant/current-generation summary
+of acquisition resource cycles, live registrations, checkpoint advances and update time to common
+detail/setup pages, with a GET refresh link. Google component states stay independent and optional
+query failures show unavailable progress rather than mutating/hiding lifecycle. No item-count,
+canonical-ready or webhook-liveness claim; no schema, migration or acquisition path changed.
+
+Proof:48 focused reader/controller/render cases pass; subsequent five affected progress/component/
+local image-contract cases pass. Four changed source files pass mypy; Ruff/diff clean. v49 source
+parity covers1274 image files and cold imports pass. Targeted actual cluster rollout preserves
+seven unrelated specs and all lifecycle/configuration snapshots. Actual in-cluster onboarding PATCH
+and both roles' directory projection pass with noncredential markers in two newly created empty
+app slots; onboarding PATCH permitted, poll PATCH denied. Eventual cleanup completed in both pods,
+both updated pods have zero restarts. Deployed read-only query and login/health smoke pass. Existing
+ingestion qualification was reused; no provider auth/canary/ingestion test or activation was run.
+
+Preserved failures: initial overstrict all-Secret-resourceVersion check caught the existing legacy
+Slack startup re-saving its configured signing input. Mounted bytes match that input; all other
+existing Secret versions are unchanged. No pre-rollout signing byte digest exists, so no stronger
+historical byte claim. A standalone observer used strict Python validation on JSON before correction
+to native JSON parsing. Marker cleanup initially saw poll's expected projection delay. Private
+receipts: onboarding-v49-rollout-20261118T100323752276Z/. Source matrix/report updated with rollout,
+local legacy-profile boundaries and human first-time provider qualification still open.
+
+Removed now: no worker/API/legacy profile; only superseded deployed onboarding/poll main images.
+Preserved other role images, native approval/activation contracts, existing authority/credentials,
+all historical evidence and prior migrations. No ingestion test rerun or new provider consent.
+
+
+## 2026-11-18 — First-time onboarding consistency implemented; offline qualification only
+
+Current position: first-time setup UX is implemented across the 15-family/17-capability catalog;
+16 supported capabilities have source-specific guides and a common ownership/progress shell.
+Signal stays explicitly unsupported. New UI code is unbuilt and undeployed; the existing raw48,
+poll47, onboarding/Evidence/pre-Think46 and other31 workloads and all active grants stay unchanged.
+Think/release stay off; employee access and domain/Cloudflare remain deferred.
+
+Requirement → affected paths: eliminate preconfigured-app-only onboarding and shell/env credential
+handoffs. Slack guided app custody, Jira publisher app custody and Google approved-policy key input
+now reach their existing native consumers. Discord/Telegram first-time instructions and correction,
+machine-source guides, Miro manifest download, Notion explicit audience correction and AWS generated
+role schema are improved. Exact Secret mounts/RBAC/network packaging and a secret-free profile
+example accompany these changes. Jira follows publisher-owned distribution policy, not customer-per-
+integration 3LO app creation; Google enterprise authority remains an explicit deployment prerequisite.
+
+Executed proof: 98 focused cases in 12 onboarding/render/correction/security/composition/package files
+pass; changed Python files pass Ruff and the six root-owned source files pass mypy, supplementing
+source-owner typing checks. Private receipt: first-time-onboarding-consolidated-proof-20261118.json.
+Named REDs and source-owner receipts are retained. No ingestion test, provider call, credential or
+bootstrap-token read, live app authorization, canary, activation, build or rollout was performed.
+The wording-only Discord Secret custody correction after that run changes no executable behavior.
+Existing ingestion proof is reused, not promoted to first-time live evidence.
+
+Removed now: unsupported Signal connect actions, guided env-edit/restart instructions in changed
+paths, hidden Miro setup guidance, Notion placeholder-only audience cue and invalid AWS generated
+900-second role maximum (actual STS request remains900). Preserved: legacy configured active grant
+profiles, native ingestion/review/refresh/revocation contracts, historical migrations and receipts.
+No schema/migration, queue, data-plane role or ingestion budget change. Legacy removal owner/gate
+is recorded in TODO. Full matrix: docs/reports/first-time-onboarding-consistency-20261118.md.
+
+Remaining: deploy/review the new UI and qualify actual updated Secret projections and fresh provider
+setup when authorized. Provider registrations, administrator consent, enterprise accounts and Jira
+publisher callback/hosting trust remain explicit prerequisites. This closes the scoped implemented
+UX gaps; it does not establish all-source live, cloud or design-partner readiness.
+
+
 ## 2026-11-18 — Raw pending custody retries exactly; v48 live Resume completes
 
 Current position: raw v48 is deployed; poll v47, onboarding/Evidence/pre-Think v46 and four others

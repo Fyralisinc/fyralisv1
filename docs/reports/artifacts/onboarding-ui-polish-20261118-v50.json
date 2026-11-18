@@ -1,0 +1,116 @@
+{
+  "status": "locally_deployed",
+  "image": "fyralis-collaboration-qualification:v50",
+  "requirements": {
+    "slack_manifest_first": "same manifest embedded in provider-supported creation link and downloadable JSON",
+    "professional_ui": "shared responsive sidebar/workspace with separated Slack guide and credentials panels",
+    "security": "existing CSP/auth/CSRF/origin/generation/custody unchanged"
+  },
+  "proof": {
+    "ui_checks_passed": 65,
+    "local_profile_checks_passed": 3,
+    "strict_mypy_files": 4,
+    "ruff": "clean",
+    "red": "slack-manifest-first-red.log",
+    "viewport_checks": [
+      {
+        "source": "slack",
+        "width": 1440,
+        "client": 1425,
+        "scroll": 1425,
+        "height": 1301,
+        "screenshot": "slack-1440.png"
+      },
+      {
+        "source": "slack",
+        "width": 390,
+        "client": 390,
+        "scroll": 390,
+        "height": 2561,
+        "screenshot": "slack-390.png"
+      },
+      {
+        "source": "github",
+        "width": 1440,
+        "client": 1440,
+        "scroll": 1440,
+        "height": 1100,
+        "screenshot": "github-1440.png"
+      },
+      {
+        "source": "github",
+        "width": 390,
+        "client": 390,
+        "scroll": 390,
+        "height": 1100,
+        "screenshot": "github-390.png"
+      },
+      {
+        "source": "grafana",
+        "width": 1440,
+        "client": 1425,
+        "scroll": 1425,
+        "height": 1232,
+        "screenshot": "grafana-1440.png"
+      },
+      {
+        "source": "grafana",
+        "width": 390,
+        "client": 390,
+        "scroll": 390,
+        "height": 1735,
+        "screenshot": "grafana-390.png"
+      }
+    ],
+    "rollout": {
+      "status": "ready",
+      "at": "2026-11-18T11:00:48.294675+00:00",
+      "image": "fyralis-collaboration-qualification:v50",
+      "digest": "sha256:92ccc2e0e72c2e15f7b36eb222a23bf06414377fc2991fdbd7cd25f4e4e7d950",
+      "only_fresh_onboarding_replaced": true,
+      "fresh_other_eight_specs_unchanged": true,
+      "both_old_namespace_specs_unchanged": true,
+      "fresh_lifecycle_snapshots_unchanged": true,
+      "all_fresh_provider_secret_versions_unchanged": true,
+      "configuration_unchanged": true,
+      "think_enabled": false,
+      "provider_calls": 0,
+      "ingestion_tests": false
+    },
+    "deployed_native_pages": {
+      "status": "passed",
+      "origin": "https://127.0.0.1:8791",
+      "human_bootstrap_read_or_consumed": false,
+      "provider_calls": 0,
+      "provider_secret_writes": 0,
+      "activation": false
+    },
+    "deployed_native_sources": [
+      "github",
+      "jira",
+      "slack",
+      "notion",
+      "discord",
+      "telegram",
+      "miro",
+      "fireflies",
+      "grafana",
+      "figma",
+      "ashby",
+      "hibob"
+    ]
+  },
+  "limits": {
+    "real_slack_app_creation_tested": false,
+    "provider_requests": 0,
+    "ingestion_retested": false,
+    "human_bootstrap_used": false,
+    "think_enabled": false,
+    "public_ingress_enabled": false,
+    "employee_access_enabled": false
+  },
+  "primary_references": [
+    "https://docs.slack.dev/app-manifests/configuring-apps-with-app-manifests/",
+    "https://docs.slack.dev/reference/methods/apps.manifest.create/"
+  ]
+}

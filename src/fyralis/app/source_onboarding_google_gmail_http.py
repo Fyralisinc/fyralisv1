@@ -13,6 +13,7 @@ from fyralis.app.source_connection_lifecycle import (
 )
 from fyralis.app.source_onboarding import TrialOnboardingError
 from fyralis.app.source_onboarding_admin_http import SourceOnboardingAdminHttpResponse
+from fyralis.app.source_onboarding_credential_custody import SourceCredentialCustodyError
 from fyralis.app.source_onboarding_google_gmail import GoogleGmailSourceOnboardingBridgeV1
 
 _FORM_CONTENT_TYPE = "application/x-www-form-urlencoded"
@@ -30,11 +31,13 @@ class GoogleGmailSourceOnboardingHttpApp:
         origin: str | None = None,
         route_prefix: str = "/sources/google_workspace/setup",
         reconnect: Callable[[], None] | None = None,
+        credential_ready: Callable[[], None] | None = None,
     ) -> None:
         if type(installation_generation) is not int or installation_generation < 1:
             raise ValueError("Gmail onboarding installation generation is invalid")
         self._bridge = bridge
         self._reconnect = reconnect
+        self._credential_ready = credential_ready
         self._generation = installation_generation
         self._origin = origin.rstrip("/") if origin is not None else None
         if not route_prefix.startswith("/") or route_prefix.endswith("/"):
@@ -105,14 +108,14 @@ class GoogleGmailSourceOnboardingHttpApp:
             if generation != self._generation:
                 raise ValueError("Google Workspace source generation is stale")
             self._apply(path, form)
-        except (TrialOnboardingError, UnicodeDecodeError, ValueError):
+        except (SourceCredentialCustodyError, TrialOnboardingError, UnicodeDecodeError, ValueError):
             return self._html(
                 400,
                 self._page(
                     csrf_token,
                     failure=(
-                        "Google Workspace Gmail setup failed safely. Check the deployment-supplied "
-                        "service-account key, read-only delegation scopes and active administrator "
+                        "Google Workspace Gmail setup failed safely. Upload or reuse the shared "
+                        "key on Workspace setup, check read-only scopes and active administrator "
                         "in Google Directory, then retry verification. Select only displayed "
                         "mailboxes and approve the bounded canary before activation."
                     ),
@@ -127,6 +130,8 @@ class GoogleGmailSourceOnboardingHttpApp:
             self._reconnect()
             return
         if path == "/connect":
+            if self._credential_ready is not None:
+                self._credential_ready()
             self._bridge.connect(installation_generation=self._generation)
             return
         if path == "/selection":
@@ -304,12 +309,12 @@ class GoogleGmailSourceOnboardingHttpApp:
             "<title>Fyralis — Google Workspace Gmail setup</title></head><body>"
             f'<p><a href="{html.escape(back, quote=True)}">Back to Google Workspace</a></p>'
             f"{content}"
-            '<details><summary>Rotate the shared Google key</summary><p>'
-            'Your deployment administrator replaces the service-account key in its secret store '
-            'and restarts onboarding and polling. Reverify provider authority before retiring '
+            "<details><summary>Rotate the shared Google key</summary><p>"
+            "Your deployment administrator replaces the service-account key in its secret store "
+            "and restarts onboarding and polling. Reverify provider authority before retiring "
             'the old key. <a href="https://console.cloud.google.com/iam-admin/serviceaccounts" '
             'target="_blank" rel="noopener noreferrer">Manage Google service-account keys</a>.'
-            '</p></details>'
+            "</p></details>"
             "</body></html>"
         )
 

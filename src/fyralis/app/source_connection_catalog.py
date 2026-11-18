@@ -84,12 +84,14 @@ SOURCE_CONNECTION_CATALOG: tuple[SourceConnectionCatalogEntry, ...] = (
         source_key="jira",
         display_name="Jira",
         setup_mode=SourceSetupMode.OAUTH_OR_APP_INSTALL,
-        authorization_ownership=SourceAuthorizationOwnership.CUSTOMER_OWNED_APP,
+        authorization_ownership=SourceAuthorizationOwnership.FYRALIS_OWNED_APP,
         official_documentation_url=(
             "https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/"
         ),
         operator_prerequisites=(
-            "A Jira Cloud administrator who can authorize the Fyralis 3LO app.",
+            "A Jira Cloud administrator who can authorize the single distributable "
+            "Fyralis 3LO app.",
+            "Customers authorize the publisher app; they must not create an individual 3LO app. "
             "The grant remains limited to projects and issues visible to that Atlassian user, "
             "including issue-security restrictions; choose the exact site and projects.",
         ),
@@ -191,8 +193,8 @@ SOURCE_CONNECTION_CATALOG: tuple[SourceConnectionCatalogEntry, ...] = (
             "https://support.signal.org/hc/en-us/articles/360007320551-Linked-Devices"
         ),
         operator_prerequisites=(
-            "A Signal account that can approve a dedicated signal-cli linked device.",
-            "Conversations approved for the bounded unofficial-client deployment.",
+            "No supported company-ingestion connection is available for Signal.",
+            "Linked-device experiments do not establish a supported design-partner integration.",
         ),
         provider_admin_required=False,
         resource_selection_required=True,

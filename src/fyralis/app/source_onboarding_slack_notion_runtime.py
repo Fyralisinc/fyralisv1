@@ -22,6 +22,12 @@ from fyralis.app.notion_coverage_state import NotionCoverageAwaitingCapture, Not
 from fyralis.app.notion_installation_authority import notion_authority_digest_v1
 from fyralis.app.notion_webhook_configuration import NotionWebhookRuntimeConfigV1
 from fyralis.app.notion_webhook_runtime import compose_notion_webhook_runtime_v1
+from fyralis.app.slack_app_credentials import (
+    SlackAppConfigurationError,
+    SlackAppCredentialConfigV1,
+    SlackAppCredentialStoreV1,
+    SlackAppCredentialsV1,
+)
 from fyralis.app.source_connection_lifecycle import (
     SourceConnectionLifecycleV1,
     SourceConnectionSnapshotV1,
@@ -122,16 +128,25 @@ class SlackNotionSourceOnboardingRuntimeConfigV1(Contract):
         max_length=128,
         pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]*$",
     )
-    slack_client_id: str
-    notion_client_id: str
-    slack_client_secret_reference: EnvironmentSecretReferenceV1
-    slack_signing_secret_reference: EnvironmentSecretReferenceV1
-    notion_client_secret_reference: EnvironmentSecretReferenceV1
+    # Internal sentinels satisfy the unchanged component settings contract only.
+    # Guided issuance always requires the acknowledged provider app loader.
+    slack_client_id: str = "unconfigured"
+    notion_client_id: str = "unconfigured"
+    slack_client_secret_reference: EnvironmentSecretReferenceV1 = EnvironmentSecretReferenceV1(
+        variable_name="SLACK_CLIENT_SECRET"
+    )
+    slack_signing_secret_reference: EnvironmentSecretReferenceV1 = EnvironmentSecretReferenceV1(
+        variable_name="SLACK_SIGNING_SECRET"
+    )
+    notion_client_secret_reference: EnvironmentSecretReferenceV1 = EnvironmentSecretReferenceV1(
+        variable_name="NOTION_CLIENT_SECRET"
+    )
     slack_token: SlackNotionTokenTargetV1
     slack_signing_secret: SlackNotionTokenTargetV1
     notion_token: SlackNotionTokenTargetV1
     notion_webhook: NotionWebhookRuntimeConfigV1 | None = None
     notion_app: NotionAppCredentialConfigV1 | None = None
+    slack_app: SlackAppCredentialConfigV1 | None = None
     disabled_configuration_directory: Path
     activation_directory: Path
     slack_oldest_timestamp: str
@@ -145,6 +160,18 @@ class SlackNotionSourceOnboardingRuntimeConfigV1(Contract):
 
     @model_validator(mode="after")
     def validate_authority(self) -> SlackNotionSourceOnboardingRuntimeConfigV1:
+        for source, app, client_id in (
+            ("slack", self.slack_app, self.slack_client_id),
+            ("notion", self.notion_app, self.notion_client_id),
+        ):
+            if app is None and (
+                f"{source}_client_id" not in self.model_fields_set
+                or client_id == "unconfigured"
+                or not client_id.strip()
+            ):
+                raise ValueError(
+                    f"{source.title()} requires a guided app or explicit legacy Client ID"
+                )
         if self.disabled_configuration_directory.resolve() == self.activation_directory.resolve():
             raise ValueError("disabled and enabled OAuth configurations must be separate")
         # Validate the existing source contracts rather than duplicating their field grammar.
@@ -207,6 +234,32 @@ class SlackNotionSourceOnboardingRuntimeConfigV1(Contract):
                 == self.notion_webhook.secret_mount_root.resolve()
             ):
                 raise ValueError("Notion app requires a separate projected mount")
+        if self.slack_app is not None:
+            slack_app_config = self.slack_app
+            others = [self.notion_app, self.notion_webhook]
+            if (
+                self.notion_app is not None
+                and slack_app_config.state_directory.resolve()
+                == self.notion_app.state_directory.resolve()
+            ):
+                raise ValueError("Slack and Notion require separate app state directories")
+            if slack_app_config.secret_target.namespace != self.slack_token.secret_namespace or (
+                slack_app_config.secret_target.namespace,
+                slack_app_config.secret_target.secret_name,
+            ) in {
+                (t.secret_namespace, t.secret_name)
+                for t in (self.slack_token, self.slack_signing_secret, self.notion_token)
+            } | {
+                (a.secret_target.namespace, a.secret_target.secret_name)
+                for a in others
+                if a is not None
+            }:
+                raise ValueError("Slack app requires a dedicated Secret in the approved namespace")
+            if slack_app_config.secret_mount_root.resolve() in {
+                t.secret_mount_root.resolve()
+                for t in (self.slack_token, self.slack_signing_secret, self.notion_token)
+            } | {a.secret_mount_root.resolve() for a in others if a is not None}:
+                raise ValueError("Slack app requires a separate projected mount")
         if (
             self.slack_client_secret_reference.variable_name
             == self.slack_signing_secret_reference.variable_name
@@ -571,6 +624,8 @@ class SlackNotionSourceOnboardingRuntimeV1:
             validate_generation(provider, configuration.installation_generation)
             if provider == "notion" and notion_app is not None:
                 notion_app.load()
+            if provider == "slack" and slack_app is not None:
+                slack_app.load()
             installation_id = identities[provider]
             if installation_id is not None:
                 saved = store.load(
@@ -616,6 +671,20 @@ class SlackNotionSourceOnboardingRuntimeV1:
             )
         )
 
+        slack_app = (
+            None
+            if configuration.slack_app is None
+            else SlackAppCredentialStoreV1(
+                configuration.slack_app,
+                tenant_id=tenant_id,
+                connector_installation_id=identities["slack"],
+                installation_generation=configuration.installation_generation,
+                origin=origin,
+                store=store,
+                patch_secret=secret_patch,
+            )
+        )
+
         signing_secret_store = KubernetesSourceCredentialStoreV1(
             targets={"slack_signing": configuration.slack_signing_secret.target()},
             patch_secret=secret_patch,
@@ -624,16 +693,20 @@ class SlackNotionSourceOnboardingRuntimeV1:
         def ensure_slack_signing_secret() -> None:
             # Setup must remain reachable before the administrator supplies the distinct
             # signing secret. Content review and activation still require its real custody.
+            app = slack_app.load() if slack_app is not None else None
+            client_id = app.client_id if app else configuration.slack_client_id
             signing_secret_store.put(
                 source_key="slack_signing",
-                connector_installation_id=f"slack-app-{configuration.slack_client_id}",
+                connector_installation_id=f"slack-app-{client_id}",
                 installation_generation=configuration.installation_generation,
-                credential=SecretStr(
-                    resolve_app_secret(configuration.slack_signing_secret_reference)
-                ),
+                credential=app.signing_secret
+                if app
+                else SecretStr(resolve_app_secret(configuration.slack_signing_secret_reference)),
             )
 
-        if environment.get(configuration.slack_signing_secret_reference.variable_name):
+        if slack_app is None and environment.get(
+            configuration.slack_signing_secret_reference.variable_name
+        ):
             ensure_slack_signing_secret()
         tokens = KubernetesSlackNotionTokenStoreV1(
             configuration=configuration,
@@ -667,6 +740,7 @@ class SlackNotionSourceOnboardingRuntimeV1:
             tokens,
             resolve_client_secret=resolve_app_secret,
             notion_app=None if notion_app is None else notion_app.load,
+            slack_app=None if slack_app is None else slack_app.load,
         )
 
         def manager(provider: TrialOAuthProvider) -> SourceOAuthCredentialManagerV1:
@@ -892,6 +966,80 @@ class SlackNotionSourceOnboardingRuntimeV1:
             for provider, slot in self._slots.items()
         }
 
+        def project_slack_signing(app: SlackAppCredentialsV1) -> None:
+            signing_secret_store.put(
+                source_key="slack_signing",
+                connector_installation_id=f"slack-app-{app.client_id}",
+                installation_generation=configuration.installation_generation,
+                credential=app.signing_secret,
+            )
+
+        def configure_slack_app(**values: object) -> None:
+            if slack_app is None:
+                raise SlackAppConfigurationError("Guided Slack app setup is not configured.")
+            app = slack_app.configure(
+                client_id=cast(str, values["client_id"]),
+                client_secret=cast(SecretStr, values["client_secret"]),
+                signing_secret=cast(SecretStr, values["signing_secret"]),
+            )
+            project_slack_signing(app)
+
+        def create_slack_app_automatically(token: SecretStr) -> None:
+            from fyralis.app.slack_app_creation import create_slack_app
+
+            if slack_app is None:
+                raise SlackAppConfigurationError("Guided Slack app setup is not configured.")
+            app = slack_app.create_from_configuration_token(
+                token,
+                create=lambda value: create_slack_app(
+                    value, origin=origin, app_name=slack_app.creation_app_name
+                ),
+            )
+            project_slack_signing(app)
+
+        def reuse_slack_app() -> None:
+            if slack_app is None:
+                raise SlackAppConfigurationError("Guided Slack app setup is not configured.")
+            app = slack_app.reuse_previous(
+                predecessor_generation=configuration.installation_generation - 1,
+                legacy_client_id=configuration.slack_client_id,
+                legacy_client_secret=SecretStr(
+                    environment.get(configuration.slack_client_secret_reference.variable_name, "")
+                ),
+                legacy_signing_secret=SecretStr(
+                    environment.get(configuration.slack_signing_secret_reference.variable_name, "")
+                ),
+            )
+            project_slack_signing(app)
+
+        def slack_app_preflight() -> str | None:
+            if slack_app is None:
+                return None
+            try:
+                app = slack_app.load()
+                target = configuration.slack_signing_secret.target()
+                mounted = MountedKubernetesSourceCredentialResolverV1(
+                    targets={"slack_signing": target},
+                    mount_roots={
+                        "slack_signing": configuration.slack_signing_secret.secret_mount_root
+                    },
+                )
+                reference = SourceSecretReferenceV1(
+                    secret_id=(
+                        f"secret://kubernetes/{target.namespace}/{target.secret_name}/{target.secret_key}"
+                    )
+                )
+                if (
+                    mounted.resolve(reference).get_secret_value()
+                    != app.signing_secret.get_secret_value()
+                ):
+                    return "Slack Signing Secret projection is pending. Retry setup shortly."
+            except (SlackAppConfigurationError, SourceCredentialProjectionPendingError) as error:
+                return str(error)
+            except SourceCredentialCustodyError:
+                return "Slack Signing Secret projection is pending. Retry setup shortly."
+            return None
+
         def notion_app_preflight() -> str | None:
             if notion_app is not None:
                 try:
@@ -1001,7 +1149,22 @@ class SlackNotionSourceOnboardingRuntimeV1:
                 provider=provider,
                 installation_generation=configuration.installation_generation,
                 origin=origin,
-                app_preflight=notion_app_preflight if provider == "notion" else None,
+                app_preflight=notion_app_preflight if provider == "notion" else slack_app_preflight,
+                slack_app_configure=configure_slack_app
+                if provider == "slack" and slack_app is not None
+                else None,
+                slack_app_create=create_slack_app_automatically
+                if provider == "slack" and slack_app is not None
+                else None,
+                slack_app_creation_status=slack_app.creation_status
+                if provider == "slack" and slack_app is not None
+                else None,
+                slack_app_review_creation=slack_app.review_no_app_created
+                if provider == "slack" and slack_app is not None
+                else None,
+                slack_app_reuse=reuse_slack_app
+                if provider == "slack" and slack_app is not None
+                else None,
                 notion_app_configure=notion_app.configure
                 if provider == "notion" and notion_app is not None
                 else None,

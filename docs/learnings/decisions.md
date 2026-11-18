@@ -1,5 +1,80 @@
 # Decision record
 
+## DEC-20261118-SLACK-APP-MANAGEMENT — Explicit one-shot creation authority
+
+Accepted after the user's explicit request; supersedes the no-configuration-token choice in
+DEC-20261118-SLACK-PREFILL below. Prefer Slack's documented manifest-create API with one temporary
+user/workspace configuration access token. Explain broader app-management authority, require an
+explicit protected POST, never persist/refresh this token, and retain data OAuth consent afterward.
+Record intent and safe app identity before custody; never retry an ambiguous external creation
+without explicit reconciliation. Preserve manual import/prefilled manifests as permanent options.
+Do not invent equivalent app-registration APIs elsewhere: audited portal/manual boundaries and
+Jira publisher-policy exception are recorded in the provider automation report. No employee IAM,
+new provider connector architecture or ingestion/runtime policy expansion is authorized.
+
+
+## DEC-20261118-SLACK-PREFILL — Prefill supported configuration without broader app management
+
+Use Slack's documented manifest_json creation link, generated from the same manifest as the
+protected download. Keep only provider-issued Client ID/Client secret/Signing Secret transfer in
+the customer-owned browser flow; no separate app configuration token is requested. Slack's API
+can automate creation/return credentials, but requires that distinct user/workspace app-management
+authorization, which is outside the current minimum-credential flow. Do not call this automatic
+credential return. Make create→transfer→authorize explicit in the UI and preserve native custody.
+The shared sidebar is progress navigation, not a way to invoke future lifecycle actions. Keep
+styles offline under current CSP, with source-owned forms and callbacks unchanged.
+
+
+## DEC-20261118-FRESH-LAB — Isolate first-time setup without resetting connected sources
+
+Use a fresh namespace/tenant, database server, broker, object storage and state/session volumes
+rather than disconnecting reviewed installations or cloning their provider credentials. Native
+Kafka topic names are provider-family scoped; a new tenant/group on the old broker alone does not
+isolate consumers. Keep the original loopback proxy security pattern with a separate upstream.
+Use literal127.0.0.1 on8791 to isolate browser cookies from localhost8790 while preserving existing
+local-origin webhook deferral. No new runtime compatibility flag or queue contract is introduced.
+Keep every source's approved canary limits. Empty app/token slots require human UI authorization;
+existing reviewed activation remains the only automatic acquisition gate. Lab-only cleanup belongs
+to the local qualification maintainer after human UI testing; preserve old resources and receipts.
+
+
+
+## DEC-20261118-SYNC-PROGRESS — Display durable acquisition metadata, preserve activation
+
+Show resource-cycle completion, live registration count, checkpoint advances and last checkpoint
+update from existing tenant/current-generation acquisition tables. These are not document totals,
+percent-complete, instantaneous worker liveness, canonical completion or public webhook proof.
+Use the common authenticated detail/setup boundary and explicit GET refresh; display failure cannot
+change native state. Google components remain independent. No new persistence, timer, worker or
+activation path: reviewed activation already enables managed native acquisition. Preserve current
+legacy app profiles until explicit reviewed migration, even while deploying new guided setup code.
+
+## DEC-20261118-FIRST-TIME-SETUP — One product flow, provider-native ownership and custody
+
+First-time app registration/configuration is a distinct gate from connected ingestion. Render the
+same source ownership/current step/next action and Prepare→Save→Verify/Authorize→Select→Preview→
+Approve/Activate progression. Generate manifests/config where the provider supports them; collect
+only irreducible credentials through protected forms, never customer env-file edits and restarts.
+Retain source-owned native token/grant flows, generation fences, projection acknowledgments and
+explicit reviewed reuse. Credential changes wire into existing OAuth exchange/refresh/uninstall
+consumers; no source capture or canonical contract changes.
+
+Supersede the blanket Jira customer-owned 3LO row in DEC-20261108-BYOC-PROVIDER-AUTHORIZATION-OWNERSHIP:
+current Atlassian 3LO documentation prohibits instructing each customer to create an individual
+integration. Jira customers authorize one distributable Fyralis publisher app; registration,
+distribution, registered direct callbacks and trusted publisher-secret placement require separate
+provider/deployment qualification. A protected deployment/publisher configuration form is not a
+claim of a new central multi-tenant OAuth broker or policy-compliant arbitrary customer BYOC hosting.
+Official reference: https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/ . Other
+customer-owned app/credential/session decisions remain source-specific. Signal remains unsupported
+and cannot invoke linking/activation through the Sources product surface.
+
+Google DWD key entry derives provider key identity and verifies it against the existing approved
+enterprise authority. Tenant/domain/admin/subject/principal policy stays immutable deployment
+security configuration; uploading a key does not create company-wide access or employee login.
+No dynamic data-plane authority subsystem is added as UI work. Public ingress/domain setup remains
+deferred; local event limitations stay visible in the source flow.
+
 ## DEC-20261118-RAW-PENDING-SEEK — Retry the sole uncommitted source record
 
 Real Discord pending custody caused raw process exits followed by correct Kubernetes redelivery.

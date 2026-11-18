@@ -5,16 +5,23 @@ from __future__ import annotations
 import html
 import secrets
 from collections.abc import Callable, Mapping
+from email.parser import BytesParser
+from email.policy import default
 from urllib.parse import parse_qs, urlsplit
 
+from pydantic import SecretStr
+
+from fyralis.app.google_workspace_key_setup import GoogleWorkspaceKeySetupV1
 from fyralis.app.source_connection_lifecycle import SourceConnectionStateV1
 from fyralis.app.source_onboarding import TrialOnboardingError
 from fyralis.app.source_onboarding_admin_http import SourceOnboardingAdminHttpResponse
+from fyralis.app.source_onboarding_credential_custody import SourceCredentialCustodyError
 from fyralis.app.source_onboarding_google_calendar import (
     GoogleCalendarSourceOnboardingBridgeV1,
 )
 from fyralis.app.source_onboarding_google_drive import GoogleDriveSourceOnboardingBridgeV1
 from fyralis.app.source_onboarding_google_gmail_http import GoogleGmailSourceOnboardingHttpApp
+from fyralis.connectors.google_workspace.dwd import GOOGLE_WORKSPACE_DWD_READONLY_SCOPES
 
 _FORM_CONTENT_TYPE = "application/x-www-form-urlencoded"
 _MAX_FORM_BYTES = 65_536
@@ -35,6 +42,7 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
         | None = None,
         drive_bridge_provider: Callable[[], GoogleDriveSourceOnboardingBridgeV1] | None = None,
         reconnect: Callable[[str, int], None] | None = None,
+        credential_setup: GoogleWorkspaceKeySetupV1 | None = None,
     ) -> None:
         self._gmail = gmail_app
         self._calendar_bridge = calendar_bridge
@@ -43,6 +51,7 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
         self._drive_provider = drive_bridge_provider
         self._reconnect = reconnect
         self._origin = origin.rstrip("/") if origin is not None else None
+        self._credential_setup = credential_setup
 
     @property
     def _calendar(self) -> GoogleCalendarSourceOnboardingBridgeV1:
@@ -78,7 +87,9 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
         if parsed.query:
             return self._text(404, "source setup route not found\n")
         if method == "GET" and parsed.path == "/":
-            return self._html(200, self._overview())
+            return self._html(200, self._overview(csrf_token))
+        if method == "POST" and parsed.path in {"/credentials", "/credentials/reuse"}:
+            return self._key_action(parsed.path, headers, body, csrf_token)
         service, separator, remainder = parsed.path.removeprefix("/").partition("/")
         subpath = "/" + remainder if separator else "/"
         if service == "gmail":
@@ -132,6 +143,8 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
                     raise ValueError("Reviewed service reconnect is unavailable")
                 self._reconnect(service, generation)
             elif action == "/connect":
+                if self._credential_setup is not None:
+                    self._credential_setup.confirm()
                 bridge.connect(installation_generation=generation)
             elif action == "/selection":
                 selected = tuple(sorted(set(form.get(scope_field, ()))))
@@ -153,7 +166,7 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
                 bridge.activate(installation_generation=generation)
             else:
                 raise ValueError("Google Workspace source action is unavailable")
-        except (TrialOnboardingError, UnicodeDecodeError, ValueError):
+        except (SourceCredentialCustodyError, TrialOnboardingError, UnicodeDecodeError, ValueError):
             return self._html(
                 400,
                 self._service_page(
@@ -166,7 +179,8 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
                         "Retry the same scope; scope changes require reviewed reconnect."
                         if service == "drive" and action == "/canary"
                         else f"Google Workspace {service.title()} setup failed safely. "
-                        "Check the deployment DWD key, read-only scopes and active "
+                        "Upload or reuse the shared key on Workspace setup, check "
+                        "read-only scopes and active "
                         "administrator/Directory mapping, then retry verification. "
                         "Scope changes require reviewed reconnect and a fresh canary."
                     ),
@@ -174,7 +188,150 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
             )
         return self._redirect(f"{_PREFIX}/{service}")
 
-    def _overview(self) -> str:
+    def _key_action(
+        self, path: str, headers: Mapping[str, str], body: bytes, csrf_token: str
+    ) -> SourceOnboardingAdminHttpResponse:
+        if self._origin is not None and headers.get("origin") != self._origin:
+            return self._text(403, "request origin rejected\n")
+        try:
+            if self._credential_setup is None:
+                raise ValueError("Shared key setup is unavailable.")
+            content_type = headers.get("content-type", "")
+            if content_type.partition(";")[0] == _FORM_CONTENT_TYPE:
+                form = self._form(body)
+            elif content_type.startswith("multipart/form-data;"):
+                if len(body) > _MAX_FORM_BYTES or "\r" in content_type or "\n" in content_type:
+                    raise ValueError
+                message = BytesParser(policy=default).parsebytes(
+                    ("Content-Type: " + content_type + "\r\nMIME-Version: 1.0\r\n\r\n").encode()
+                    + body
+                )
+                parts = list(message.iter_parts())
+                if not message.is_multipart() or len(parts) > 3:
+                    raise ValueError
+                form = {}
+                for part in parts:
+                    name = part.get_param("name", header="content-disposition")
+                    if (
+                        part.is_multipart()
+                        or part.get_content_disposition() != "form-data"
+                        or part.get("Content-Transfer-Encoding")
+                    ):
+                        raise ValueError
+                    value = part.get_payload(decode=True)
+                    if not isinstance(name, str) or not isinstance(value, bytes):
+                        raise ValueError
+                    form.setdefault(name, []).append(value.decode("utf-8"))
+            else:
+                return self._text(415, "form content type required\n")
+            expected = {"csrf_token", "generation"} | (
+                {"service_account_json"} if path == "/credentials" else set()
+            )
+            if set(form) != expected:
+                raise ValueError
+            if not secrets.compare_digest(self._one(form, "csrf_token"), csrf_token):
+                return self._text(403, "csrf token required\n")
+            if (
+                int(self._one(form, "generation"))
+                != self._gmail.lifecycle.snapshot.installation_generation
+            ):
+                raise ValueError
+            if path == "/credentials":
+                self._credential_setup.save(SecretStr(self._one(form, "service_account_json")))
+            else:
+                self._credential_setup.reuse()
+        except (SourceCredentialCustodyError, UnicodeDecodeError, ValueError):
+            return self._html(
+                400,
+                self._overview(
+                    csrf_token,
+                    failure=(
+                        "Shared key setup did not complete. Upload a valid key matching "
+                        "the approved identity, "
+                        "wait for projection, then retry. No service was activated. "
+                        "Verified/active services "
+                        "require reviewed setup before shared-key changes."
+                    ),
+                ),
+            )
+        return self._redirect(_PREFIX)
+
+    def _key_guide(self, csrf_token: str) -> str:
+        setup = self._credential_setup
+        scopes = (
+            setup.authority.granted_scopes
+            if setup
+            else sorted(GOOGLE_WORKSPACE_DWD_READONLY_SCOPES)
+        )
+        content = (
+            "<h2>1. Prepare Workspace delegation</h2>"
+            "<p>Personal Gmail does not provide company-wide delegation. A Workspace super "
+            "administrator approves this service account. A key alone grants "
+            "no company coverage.</p>"
+            "<ol><li>Choose a Google Cloud project and open "
+            '<a href="https://console.cloud.google.com/iam-admin/serviceaccounts" target="_blank" '
+            'rel="noopener noreferrer">Service accounts</a>. Create or select the approved service '
+            "account, enable Workspace domain-wide delegation and create a "
+            "JSON key under Keys.</li>"
+            "<li>Enable the APIs below in that project.</li>"
+            "<li>Open <a "
+            'href="https://admin.google.com/ac/owl/domainwidedelegation" '
+            'target="_blank" '
+            'rel="noopener noreferrer">Google Admin domain-wide delegation</a>, add the service '
+            "account numeric client ID and these exact comma-separated read-only scopes:</li></ol>"
+            f"<pre>{html.escape(','.join(scopes))}</pre>"
+        )
+        for api, label in [
+            ("admin.googleapis.com", "Admin SDK"),
+            ("gmail.googleapis.com", "Gmail"),
+            ("calendar-json.googleapis.com", "Calendar"),
+            ("drive.googleapis.com", "Drive"),
+            ("docs.googleapis.com", "Docs"),
+            ("sheets.googleapis.com", "Sheets"),
+        ]:
+            content += (
+                f'<a href="https://console.cloud.google.com/apis/library/{api}" '
+                f'target="_blank" rel="noopener noreferrer">Enable {label} API</a> '
+            )
+        content += (
+            '<p><a href="https://developers.google.com/workspace/guides/create-credentials" '
+            'target="_blank" rel="noopener noreferrer">Official '
+            "service-account and delegation guide</a>.</p>"
+        )
+        if setup:
+            key_status = "ready" if setup.ready() else "upload/reuse or projection retry required"
+            generation = self._gmail.lifecycle.snapshot.installation_generation
+            csrf = html.escape(csrf_token, quote=True)
+            content += (
+                "<h2>2. Save the shared service-account key</h2>"
+                "<p>The approved tenant/domain/subjects and internal principal "
+                "mapping are deployment "
+                "policy prerequisites. This form does not expand them. Uploaded "
+                "client ID/email are "
+                "derived from the key and must match:</p>"
+                f"<p>Domain: {html.escape(setup.authority.workspace_domain)}; "
+                f"administrator: {html.escape(setup.administrator)}; "
+                f"client ID: {html.escape(setup.authority.service_account_client_id)}; "
+                f"service account: {html.escape(setup.authority.service_account_email)}</p>"
+                "<p>Approved subjects: "
+                f"{html.escape(', '.join(setup.authority.allowed_subjects))}</p>"
+                f"<p>Key status: {key_status}.</p>"
+                f'<form method="post" enctype="multipart/form-data" action="{_PREFIX}/credentials">'
+                f'<input type="hidden" name="csrf_token" value="{csrf}">'
+                f'<input type="hidden" name="generation" value="{generation}">'
+                '<label>JSON service-account key<input type="file" name="service_account_json" '
+                'accept=".json,application/json" required></label><button>Save '
+                "shared key</button></form>"
+                f'<form method="post" action="{_PREFIX}/credentials/reuse">'
+                f'<input type="hidden" name="csrf_token" value="{csrf}">'
+                f'<input type="hidden" name="generation" value="{generation}">'
+                "<button>Reuse mounted approved key / retry projection</button></form>"
+                "<p>Then open each service, verify delegation, select displayed resources, run the "
+                "bounded canary and approve activation separately.</p>"
+            )
+        return content
+
+    def _overview(self, csrf_token: str = "", *, failure: str | None = None) -> str:
         cards = "".join(
             '<article class="service">'
             f"<h2>{html.escape(name)}</h2>"
@@ -205,12 +362,14 @@ class GoogleWorkspaceSourceOnboardingHttpApp:
         )
         return self._document(
             "<h1>Google Workspace</h1>"
-            "<p>Gmail, Calendar and Drive share one deployment DWD authority but activate "
+            + (f'<p class="error">{html.escape(failure)}</p>' if failure else "")
+            + "<p>Gmail, Calendar and Drive share one deployment DWD authority but activate "
             "independently. Activating one service never activates another.</p>"
             "<p>A Workspace super administrator must configure domain-wide delegation once. "
             '<a href="https://support.google.com/a/answer/162106" target="_blank" '
             'rel="noopener noreferrer">Open Google\'s official instructions</a>.</p>'
-            f'<div class="grid">{cards}</div>'
+            + self._key_guide(csrf_token)
+            + f'<h2>3. Verify and activate each service</h2><div class="grid">{cards}</div>'
         )
 
     def _service_page(self, service: str, csrf_token: str, *, failure: str | None = None) -> str:

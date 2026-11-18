@@ -142,7 +142,7 @@ def test_bootstrap_token_is_accepted_only_as_exact_post_body_and_never_rendered(
     assert "A &amp; B" in text
     assert "Setup is unavailable in this server." in text
     assert "/setup" not in text
-    assert "<main>" in text
+    assert "<main" in text
     assert "<script" not in text
 
 

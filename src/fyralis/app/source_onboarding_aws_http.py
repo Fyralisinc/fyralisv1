@@ -20,7 +20,7 @@ def aws_cloudformation_template_v1(
                 "Type": "AWS::IAM::Role",
                 "Properties": {
                     "RoleName": role_name,
-                    "MaxSessionDuration": 900,
+                    "MaxSessionDuration": 3600,
                     "AssumeRolePolicyDocument": {
                         "Version": "2012-10-17",
                         "Statement": [
