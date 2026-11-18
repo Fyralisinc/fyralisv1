@@ -287,7 +287,6 @@ def test_gateway_original_complete_context_select_only_and_exact_correction(tmp_
             RawNormalizerWorker,
             StaticRawNormalizerRegistry,
         )
-        from fyralis.connectors.http import SourceHttpUnavailable
         from fyralis.connectors.runtime import InMemoryNormalizationBroker
 
         class Retained:
@@ -299,6 +298,9 @@ def test_gateway_original_complete_context_select_only_and_exact_correction(tmp_
 
             def commit(self, receipt):
                 self.commits.append(receipt)
+
+            def retry_uncommitted(self, original):
+                assert not self.commits and original == delivery
 
         consumer = Retained()
         broker = InMemoryNormalizationBroker()
@@ -322,8 +324,7 @@ def test_gateway_original_complete_context_select_only_and_exact_correction(tmp_
                 + where,
                 key,
             )
-        with pytest.raises(SourceHttpUnavailable):
-            worker.process_one()
+        assert worker.process_one() is None
         assert not consumer.commits and not broker.messages
         with psycopg.connect(n.dsn) as c:
             c.execute(

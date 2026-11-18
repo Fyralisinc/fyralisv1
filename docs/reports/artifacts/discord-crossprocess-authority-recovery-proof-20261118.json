@@ -1,0 +1,206 @@
+{
+  "schema_version": "discord-crossprocess-authority-recovery-v1",
+  "recorded_at": "2026-11-18T06:52:05.652238+00:00",
+  "requirement": "Identical approved Discord authority must have stable JSON, authority/selection hashes and normalized bytes across independent worker processes, without weakening current-authority fences.",
+  "current_position": "v46 five-role deterministic authority correction deployed; all nine workloads ready at06:51:03UTC. Discord experimental generation3 remains ACTION_REQUIRED with zero canonical/READY at its observed checkpoint; fresh human-reviewed successor required.",
+  "experimental_live_generation3": {
+    "approved_channel_count": 1,
+    "healthy_observed_before_fence": true,
+    "completed_REST_captures": 1,
+    "completed_initial_Gateway_captures": 1,
+    "typed_Gateway_cursor_version": 1,
+    "Gateway_sequence": 1,
+    "source_READY_admission_witness": "inferred from HEALTHY plus confirmed typed initial Gateway cursor contract; exact event body was not inspected by this metadata observer",
+    "normalized_receipts": 0,
+    "immutable_canonical_items": 0,
+    "current_canonical_heads": 0,
+    "readiness_records": 0,
+    "provider_message_body_count": "not_inspected",
+    "all_generation_Discord_normalized_quarantines": {
+      "reason": "source_authority_denied",
+      "count": 4,
+      "generation3_attribution": false
+    },
+    "raw_DLQ_outcomes": "not_observable_via_readonly_SQL_roles",
+    "metadata_receipt": "discord-g3-experimental-metadata-20261118T063949341920Z.json",
+    "metadata_observer_raw_GETs": 0,
+    "metadata_observer_provider_calls": 0,
+    "metadata_observer_runtime_writes": 0,
+    "real_current_READY_qualified": false
+  },
+  "root_cause": {
+    "identical_saved_authority": true,
+    "tested_hash_seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "distinct_authority_hashes_before_fix": 4,
+    "failure": "granted_intents frozenset serialized to an order-sensitive JSON array",
+    "red_receipt": "discord-authority-hashseed-red-20261118T063540542360Z.json"
+  },
+  "correction": {
+    "source": "src/fyralis/connectors/discord/types.py",
+    "JSON_only_sorted_granted_intents": true,
+    "Python_frozenset_and_known_grant_validation_preserved": true,
+    "changed_grant_rejection_preserved": true,
+    "generic_contract_change": false,
+    "hash_seed_pinning": false,
+    "legacy_hash_alias_or_permutation_acceptance": false,
+    "affected_roles": [
+      "raw",
+      "evidence",
+      "prethink",
+      "onboarding",
+      "poll"
+    ],
+    "affected_paths": [
+      "onboarding approval issuance",
+      "poll native policy, Gateway/session and hydration seals",
+      "raw REST/Gateway/hydration normalization",
+      "Evidence current, control and retirement reads",
+      "managed pre-Think current authority"
+    ]
+  },
+  "provider_free_proof": {
+    "cross_seed_contract": {
+      "passed": 5,
+      "receipt": "discord-native-core-receipt-20261118T064426.281092Z.json",
+      "scope": "JSON, authority/selection identities and normalized-wire consistency under independent process hash seeds"
+    },
+    "separate_process_native_policy_handoff": {
+      "passed": 1,
+      "producer_seed": 1,
+      "readonly_consumer_seed": 2,
+      "identical_protected_authority_JSON": true,
+      "actual_native_two_slot_policy_and_current_authority_acceptance": true,
+      "nonowner_tenant_bound_role_verified": true,
+      "freeze": "discord-authority-crossprocess-native-freeze-20261118T064550608245Z.json",
+      "scope": "native policy/current-authority handoff, not a complete cross-process raw/Evidence/READY pipeline"
+    },
+    "actual_native_factories": {
+      "passed": 2,
+      "receipt": "chat-hr-root-receipt-20261118T064631.875987Z.json",
+      "final_serializer_applied": true,
+      "scope": "serial provider-free actual raw/Evidence/control/current READY pipeline; current and ACTION_REQUIRED/reviewed-successor parameterizations"
+    },
+    "previous_denied_delivery_native_freeze": "discord-evidence-authority-native-freeze-20261118T061407447157Z.json",
+    "live_provider_calls_for_these_gates": 0
+  },
+  "generation3_fence": {
+    "before": "healthy",
+    "after": "action_required",
+    "transition_api": "SourceConnectionLifecycleV1.require_action",
+    "reason": "cross_process_authority_hash_nondeterminism",
+    "selected_scope_preserved": true,
+    "native_authority_hash_rewritten": false,
+    "receipt": "discord-g3-hash-consistency-fence-20261118T064454324716Z.json",
+    "provider_calls": 0
+  },
+  "historical_policy": {
+    "generations": [
+      1,
+      2,
+      3
+    ],
+    "experimental_artifacts_and_failed_receipts_preserved": true,
+    "legacy_replay": "unsupported; original process ordering is not reliably recoverable from a parsed frozenset",
+    "same_generation_hash_rewrite": false,
+    "cursor_or_offset_reset": false,
+    "reviewed_successor_required": true
+  },
+  "remaining": [
+    "Human reconnects/reviews the same approved bot/server/channel, then canaries, approves and activates a fresh successor under deterministic authority.",
+    "Prove fresh exact raw/original normalized/canonical/exact-primary/current authorized READY through the managed workers.",
+    "Qualify live update/delete, checkpoint restart and remaining lifecycle/revocation cases.",
+    "Broader source/cloud/security/load/release and Telegram retained recovery gaps remain unchanged."
+  ],
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "all_source_pre_think_closed": false,
+  "human_deferred": [
+    "employee access",
+    "domain/Cloudflare"
+  ],
+  "claims_excluded": [
+    "No live Discord current canonical READY qualification.",
+    "No lower failure-incidence or general reliability claim from passing gates.",
+    "No new durable payload queue; existing journal records position/digest/outcome and originals remain in broker/raw custody.",
+    "No design-partner, all-source, cloud-production or merge closure."
+  ],
+  "previous_deployment": {
+    "role_images": {
+      "raw": "fyralis-collaboration-qualification:v43",
+      "evidence": "fyralis-collaboration-qualification:v45",
+      "poll": "fyralis-collaboration-qualification:v45",
+      "onboarding": "fyralis-collaboration-qualification:v41",
+      "prethink": "fyralis-collaboration-qualification:v31",
+      "webhook": "fyralis-collaboration-qualification:v31",
+      "notion-aggregate": "fyralis-collaboration-qualification:v31",
+      "document-routes": "fyralis-collaboration-qualification:v31",
+      "document-projection": "fyralis-collaboration-qualification:v31"
+    },
+    "latest_image": "fyralis-collaboration-qualification:v45",
+    "latest_digest": "sha256:0feb61058895be533427c7958acaa04f6aa75d3c720c208740ae6614ba77d6e9",
+    "rollout_receipt": "discord-v45-rollout-20261118T062041088841Z/receipt.json",
+    "v44_deployed": false,
+    "v44_preflight_failure_preserved": true
+  },
+  "deployment": {
+    "image": "fyralis-collaboration-qualification:v46",
+    "digest": "sha256:2a95023bb40c390a9977438acbc08234a1df3449ce7cc2372520adb40c06b457",
+    "build_status": "BUILT",
+    "loaded_to_local_cluster": true,
+    "source_vendor_parity_and_offline_cold_imports_passed": true,
+    "build_snapshot": "v46-image-source-snapshot.json",
+    "overlay": {
+      "src/fyralis/connectors/discord/types.py": "0d20be6a8f040de66485404664d50ee73ef950fbe77ff9bbb96c412efa828b52"
+    },
+    "base_image": "fyralis-collaboration-qualification:v45",
+    "rollout_status": "DEPLOYED_READY",
+    "post_rollout_readiness": "ALL_NINE_READY",
+    "consumer_first_role_order": [
+      "raw",
+      "evidence",
+      "prethink",
+      "onboarding",
+      "poll"
+    ],
+    "target_role_images": {
+      "raw": "fyralis-collaboration-qualification:v46",
+      "evidence": "fyralis-collaboration-qualification:v46",
+      "poll": "fyralis-collaboration-qualification:v46",
+      "onboarding": "fyralis-collaboration-qualification:v46",
+      "prethink": "fyralis-collaboration-qualification:v46",
+      "webhook": "fyralis-collaboration-qualification:v31",
+      "notion-aggregate": "fyralis-collaboration-qualification:v31",
+      "document-routes": "fyralis-collaboration-qualification:v31",
+      "document-projection": "fyralis-collaboration-qualification:v31"
+    },
+    "other_four_specs_preserved": true,
+    "rollout_observed_at": "2026-11-18T06:51:03Z",
+    "rollout_receipt": "discord-v46-rollout-20261118T064844349537Z/receipt.json",
+    "role_images": {
+      "raw": "fyralis-collaboration-qualification:v46",
+      "evidence": "fyralis-collaboration-qualification:v46",
+      "poll": "fyralis-collaboration-qualification:v46",
+      "onboarding": "fyralis-collaboration-qualification:v46",
+      "prethink": "fyralis-collaboration-qualification:v46",
+      "webhook": "fyralis-collaboration-qualification:v31",
+      "notion-aggregate": "fyralis-collaboration-qualification:v31",
+      "document-routes": "fyralis-collaboration-qualification:v31",
+      "document-projection": "fyralis-collaboration-qualification:v31"
+    },
+    "all_nine_ready": true,
+    "discord_generation": 3,
+    "discord_lifecycle": "action_required",
+    "discord_fenced_snapshot_preserved": true,
+    "telegram_generation": 1,
+    "telegram_scope_configuration_credential_version_preserved": true,
+    "schema_policy_or_cursor_reset": false,
+    "receipt_generation_field_refers_to": "Telegram generation1; Discord generation3 is stated explicitly here"
+  },
+  "human_next_step": "Reconnect and review the same approved bot/server/channel once, disabled canary, approval and fresh successor activation; no automatic restoration of generation3."
+}

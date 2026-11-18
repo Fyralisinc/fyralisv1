@@ -588,6 +588,35 @@ class KafkaManualConsumer:
         pending.append((offset, digest))
         return RawDeliveryV1(stream_name=topic, partition=partition, offset=offset, message=payload)
 
+    def retry_uncommitted(self, delivery: RawDeliveryV1) -> None:
+        """Re-read one pending delivery without changing its committed group offset."""
+        key = (delivery.stream_name, delivery.partition)
+        digest = hashlib.sha256(delivery.message).hexdigest()
+
+        def checked_pending() -> deque[tuple[int, str]]:
+            if self._closed:
+                raise KafkaAdapterError("Kafka consumer is closed")
+            if key in self._revoked or key not in self._assigned:
+                raise KafkaAdapterError("Kafka retry partition is not currently assigned")
+            pending = self._pending.get(key)
+            if (
+                sum(len(values) for values in self._pending.values()) != 1
+                or pending is None
+                or len(pending) != 1
+                or pending[0] != (delivery.offset, digest)
+            ):
+                raise KafkaAdapterError("Kafka retry requires the sole exact pending delivery")
+            return pending
+
+        pending = checked_pending()
+        try:
+            self._consumer.seek(_topic_partition(*key, delivery.offset))
+        except Exception as error:
+            raise KafkaAdapterError("Kafka retry seek failed") from error
+        if checked_pending() is not pending:
+            raise KafkaAdapterError("Kafka retry ownership changed during seek")
+        pending.popleft()
+
     def commit(self, receipt: NormalizationDeliveryReceiptV1) -> None:
         self._commit_attempts += 1
         try:

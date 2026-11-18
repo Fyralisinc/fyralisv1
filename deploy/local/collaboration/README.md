@@ -7,10 +7,37 @@ separately stopped after its preserved memory-limit failure.
 
 ## Chat/HR profile preparation
 
-The current local profile uses frozen v40 for raw, Evidence, onboarding and poll; the other five
-roles remain v31, with245 applied migrations. Raw and Evidence were upgraded before producers.
-The unchanged pre-Think role reads the same canonical/current/primary contracts. Other sources,
-worker specs, configuration and credentials remain unchanged; Think/release remain false.
+The current local profile declares raw v48, poll v47, onboarding/Evidence/pre-Think v46 and v31
+for the other four roles, with 245 applied migrations. The private receipt
+`discord-v48-rollout-20261118T075131073392Z/receipt.json` confirms all nine ready after raw-only
+replacement; eight other workload specs and Discord5/Telegram1 scope/config/credentials are
+unchanged. This file is not a blanket apply instruction. Think/release remain false.
+
+v48 retries only a source normalizer's pending-custody SourceHttpUnavailable by checked native
+seek of the sole exact uncommitted Kafka position; next normal poll services callbacks. Object,
+publish and commit faults still propagate. Component, actual native custody correction and an
+isolated actual Kafka [N,N,N+1] proof pass; temporary broker resources were removed. A new real
+RESUMED control then completed with the same raw pod healthy and zero cumulative restarts.
+This is bounded recovery proof, not representative-load/failure-rate or full lifecycle qualification.
+
+v47 corrects cold provider classification of its own selected hydration LIVE resources after a
+real edit: canonical typed targets are accepted; legacy REST, malformed and unselected LIVE
+resources remain rejected. The exact native RED and four-case correction pass. Generation4's
+real backfill and edit passed canonical/current READY before the failed restart fenced it; those
+prior successful observations are preserved separately. Generation4 is not silently reactivated.
+A fresh reviewed successor and real corrected restart/durable eligibility proof remain pending.
+The initial raw pending-custody restart recovery is historical; v48 closes its scoped exact-delivery
+retry gate as described above. Broader load and lifecycle/cloud qualification remain open.
+
+v45 corrected actual additive top-level READY handling, confirmation after an asynchronous fence,
+first-activation REST bounds and durable Evidence callback authority-denial quarantine. Generation3
+then reached HEALTHY with initial Gateway/REST captures, but no canonical/READY output: unordered
+intent serialization produced different hashes across worker processes. v46 sorts only authority
+JSON intents; five-seed output stability and a seed1 native-policy/seed2 readonly-current handoff
+pass. The old generation was fenced by the ordinary lifecycle API; its native hash is never rewritten.
+A fresh reviewed successor must use the same bot/server/channel after rollout. Preserve experimental
+generations1–3 and their failed captures; legacy seal/retirement replay is unsupported, not silently
+accepted through hash aliases. Real successor delivery/live/restart proof remains pending.
 
 v37 qualified preserved login/discovery. v38 preserved safe canary diagnostics; v39 added exactly19
 pinned UI/catalog notifications after a real finalized-startup failure. Its approved SDK probe now
@@ -19,11 +46,32 @@ token. v40 combines the qualified counted latest1000 history policy, definite ow
 bounded update/deletion-slice handling; all8 overlay files and scoped checks are frozen. Original
 native bytes and historical untagged paths remain. No legacy active cursor is adopted.
 
-After process restart, use **Restore Telegram authority** before the fresh UI canary, then explicit
-review/activation for the same single approved test channel. Do not reconnect or enter another
-Telegram code. No production raw/canonical/READY claim follows from private canary/image proof.
-The single overflow unit is volatile; pre-custody pod loss and remaining deadline/enrichment faults
-are still open. Gateway remains excluded. Employee access and public ingress remain deferred.
+Telegram generation1 is active for the reviewed single channel; do not repeat its login or canary
+merely for an image rollout. Its real history/edit/restart/create/delete proof remains preserved.
+v41 adds the qualified bounded update continuation and exact native late-reply recovery: retain one
+outstanding request/token and one matching reply, retry the same request without resend, and reject
+changed/foreign requests before side effects. The actual JSON-client correction passes the native
+custody/Evidence/current READY gate; provider-free timeout injection is distinct from real-provider
+failure qualification. Volatile pre-custody loss, unrepresentable events, history/inventory aggregate
+timing and remaining revoke/reconnect/rotation checks stay open.
+
+v42 adds the frozen managed Discord Gateway composition and local pinned websockets 17.4 wheel over
+v41. Telegram's three repair files remain byte-identical. Discord must remain inert until the human
+verifies the bot/server, selects only approved disposable channels, runs a substantive disabled
+canary, reviews and activates. No native policy row was registered at preflight; a new managed
+installation requires two slots, while an existing legacy one-slot row requires a reviewed successor.
+Image/native tests are not real selected-channel or Gateway delivery proof. Employee access and
+public ingress remain deferred; Think and release stay off.
+
+The first human Discord activation completed a bounded REST backfill, then entered ACTION_REQUIRED
+before its first durable Gateway READY. Original cause was not recorded. v43 repairs only the
+Discord raw factory's authority rejection boundary (typed DLQ instead of crashing the shared worker)
+and adds closed fatal diagnostic codes. It does not relax READY/permission guards or automatically
+retry the provider. All nine roles recovered; the same bot/server/channel requires an explicit
+**Reconnect and review**, bounded canary, approval and activation before a new Gateway attempt.
+If credentials are requested, reuse the existing token; do not reset the app merely for this retry.
+Old-generation original raw bytes remain safely parked after successor review; fresh successor
+content must qualify independently. No actual Gateway/current READY closure is claimed yet.
 
 The prepared Chat/HR extension adds `discord-bot-token`, `telegram-app-credentials`,
 `ashby-api-token` and `hibob-service-user`, mounted read-only only in onboarding/poll. Separate
@@ -45,8 +93,8 @@ profile deliberately contains no Secret objects.
 Forward049 adds the four sources to the existing native current-authority guard without new
 tables/grants. Preserve the244 historical migrations, raw custody, scopes and offsets; back up,
 apply the frozen forward migration and roll consumers before producers. v31 packages qualified
-Telegram/HR and Discord REST paths, excluding unfinished Gateway code. Keep Discord in SETUP
-until the managed Gateway composition is qualified. Ashby/HiBob require actual authorized
+Telegram/HR and Discord REST paths; v42 separately packages the qualified Gateway composition.
+Keep Discord in SETUP until human-reviewed content activation. Ashby/HiBob require actual authorized
 accounts; synthetic native tests do not qualify their live operation. Think and release stay off.
 
 ## Fireflies, Grafana and Figma profile

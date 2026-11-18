@@ -50,7 +50,7 @@ spec:
             name: provider-apps
         - secretRef:
             name: operator-bootstrap
-        image: fyralis-collaboration-qualification:v40
+        image: fyralis-collaboration-qualification:v46
         imagePullPolicy: Never
         name: role
         readinessProbe:
@@ -306,7 +306,7 @@ spec:
           claimName: telegram-private
       initContainers:
       - name: prepare-telegram-private
-        image: fyralis-collaboration-qualification:v40
+        image: fyralis-collaboration-qualification:v46
         command:
         - python
         - -c
@@ -371,7 +371,7 @@ spec:
             name: provider-apps
         - secretRef:
             name: transport-runtime
-        image: fyralis-collaboration-qualification:v40
+        image: fyralis-collaboration-qualification:v47
         imagePullPolicy: Never
         name: role
         readinessProbe:
@@ -458,7 +458,7 @@ spec:
             secretKeyRef:
               key: LOCAL_KAFKA_IP
               name: transport-runtime
-        image: fyralis-collaboration-qualification:v40
+        image: fyralis-collaboration-qualification:v47
         imagePullPolicy: Never
         name: kafka-proxy
         resources:
@@ -478,7 +478,7 @@ spec:
           failureThreshold: 30
           periodSeconds: 2
       - name: prepare-telegram-private
-        image: fyralis-collaboration-qualification:v40
+        image: fyralis-collaboration-qualification:v47
         command:
         - python
         - -c
@@ -642,7 +642,7 @@ spec:
         envFrom:
         - secretRef:
             name: transport-runtime
-        image: fyralis-collaboration-qualification:v40
+        image: fyralis-collaboration-qualification:v48
         imagePullPolicy: Never
         name: role
         readinessProbe:
@@ -684,7 +684,7 @@ spec:
             secretKeyRef:
               key: LOCAL_KAFKA_IP
               name: transport-runtime
-        image: fyralis-collaboration-qualification:v40
+        image: fyralis-collaboration-qualification:v48
         imagePullPolicy: Never
         name: kafka-proxy
         resources:
@@ -813,7 +813,7 @@ spec:
             secretKeyRef:
               key: FYRALIS_EVIDENCE_CONSUMER_GROUP
               name: transport-runtime
-        image: fyralis-collaboration-qualification:v40
+        image: fyralis-collaboration-qualification:v46
         imagePullPolicy: Never
         name: role
         readinessProbe:
@@ -855,7 +855,7 @@ spec:
             secretKeyRef:
               key: LOCAL_KAFKA_IP
               name: transport-runtime
-        image: fyralis-collaboration-qualification:v40
+        image: fyralis-collaboration-qualification:v46
         imagePullPolicy: Never
         name: kafka-proxy
         resources:
@@ -920,7 +920,7 @@ spec:
             secretKeyRef:
               key: FYRALIS_DATABASE_URL
               name: prethink-runtime
-        image: fyralis-collaboration-qualification:v31
+        image: fyralis-collaboration-qualification:v46
         imagePullPolicy: Never
         name: role
         readinessProbe:

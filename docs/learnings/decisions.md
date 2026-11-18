@@ -1,5 +1,88 @@
 # Decision record
 
+## DEC-20261118-RAW-PENDING-SEEK — Retry the sole uncommitted source record
+
+Real Discord pending custody caused raw process exits followed by correct Kubernetes redelivery.
+A held-payload/catch-and-poll-next repair would fail Kafka assignment servicing or commit ordering.
+Use native seek on the current consumer's exact sole outstanding offset/wire digest, before any
+ACK; require open/current ownership before and after seek, and preserve pending state on seek
+failure. Only successful seek clears that pending entry. The next ordinary poll services callbacks
+and rereads the position; committed group offsets are not reset. Reject multiple outstanding
+records and stale/revoked/changed input. No held payload, scheduler, policy or configuration change.
+
+RawNormalizerWorker translates only its source normalizer's SourceHttpUnavailable into a private
+retry signal. Object read, publication, commit and unrelated faults retain propagation; typed
+rejections retain existing DLQ-before-ACK. Return no outcome to the existing idle/shutdown loop.
+The shared polling runtime is unchanged. KafkaManualConsumer gains one method; only raw worker
+wiring calls it. Native Kafka qualification in isolated disposable storage is required before
+raw-only rollout, alongside actual native custody correction tests. Preserve failed proof bundles.
+
+## DEC-20261118-DISCORD-COLD-HYDRATION — Classify owned LIVE resources by their contract
+
+Real generation4 live edit created a durable selected hydration job. A new managed provider then
+rejected that job as legacy REST LIVE before discovery/Resume, fencing the source after restart.
+The native regression reproduces the same guard with an actual custodied MESSAGE_UPDATE.
+Accept only the exact current guild Gateway or an existing DiscordHydrationTargetV1 that parses
+canonically and names a selected channel. Keep legacy channel LIVE, malformed/unknown and
+unselected targets rejected. Original trigger/custody validation stays in hydration use/replay;
+resource classification grants no new publication authority. Use a local import to preserve the
+existing module dependency graph. No schema, data repair, cursor reset, scope change or fallback.
+Only poll executes the changed cold-builder path; other role images need no replacement.
+
+## DEC-20261118-DISCORD-STABLE-GRANTS — Canonical JSON before approval hashes
+
+Generation3 connected and persisted initial Gateway/REST checkpoints, but independent workers
+rejected identical grants: frozenset intent iteration changed authority/selection hashes and
+normalized bytes across process hash seeds. Sort granted_intents only for Discord authority JSON;
+retain Python set semantics and existing known-grant validation. Apply to onboarding, poll, raw,
+Evidence and pre-Think together. Never relax current-authority comparison or mutate an existing
+generation hash. Generations1–3 remain experimental evidence with unsupported legacy replay;
+require a reviewed successor. No aliases, permutation matching, schema or policy changes.
+
+The diagnosed generation2 READY failure is corrected by accepting unused additive TOP-LEVEL
+metadata while preserving strict nested guild/privacy and known identity guards. Guarded source
+confirmation handles an already-completed asynchronous fence without a stale write. Evidence now
+journals denial only around authority/control callbacks before ACK; persistence/transport and
+postpublication failures still propagate. The existing quarantine journal is not a new payload copy.
+
+## DEC-20261118-DISCORD-FENCED-RAW — Park denied source frames without stopping shared ingestion
+
+The first real activation exposed two distinct failures: unknown Gateway startup failure before
+READY, then a raw worker crash when the fenced source's PermissionError escaped its factory.
+Translate PermissionError only inside Discord's REST/Gateway/hydration dispatch to the existing
+typed NORMALIZATION_REJECTED/DLQ. Preserve original bytes, DLQ-before-ACK and existing reviewed
+successor/redrive semantics; pending receipt/transport faults still propagate. Do not change the
+global worker or accept old-generation frames under a successor grant. Fresh successor content
+must complete independently through the actual native pipeline.
+
+The Gateway callback must log only closed failure codes/classes/phases and bounded schema facts
+before its existing current-active fatal transition, so asynchronous failure is not lost on close.
+Split strict READY-field rejection from identity checks without relaxing any input guard. Provider
+field names/values, exception strings, tokens and sessions never enter diagnostics. Keep retryable,
+stale-owner and shutdown paths quiet. No new persistent contract, UI, schema, queue, grant or
+allowance. Explicit human reconnect is required because the original initial session has no durable
+READY checkpoint. The original provider failure remains unknown until that reviewed retry;
+diagnostic deployment is not a claim of connection repair.
+
+## DEC-20261118-TELEGRAM-LATE-REPLY — Resume the exact outstanding native command
+
+The actual JSON-client gates prove that issuing a new token after TIMEOUT rejects the original
+late reply on both retry and polling. Retain one canonical request/token and at most its one
+matching exact reply. An identical request resumes without another send; update polling can
+retain the matching reply for that request. A changed request rejects before native I/O and can
+be explicitly corrected to the original request. Foreign/future/null tokens, wrong client,
+malformed/oversized replies and update overflow remain rejected. A late native authority error
+is returned unchanged to the adapter's existing fatal fence, not converted into successful work.
+
+This changes the source-owned JSON client only. The previously qualified update continuation
+supplies retry ordering; governed acquisition prioritizes incomplete update pages, while its
+health probe reads durable state without issuing native commands. No new persistent queue,
+schema, migration, grant, runtime configuration or timeout allowance is needed. Keep bootstrap/
+discovery/history failure behavior and official parent caps, original native custody and the sole
+Evidence owner. Volatile in-flight state is not made crash durable; a missing cold continuation
+still requires reviewed recovery. Freeze and deploy raw/Evidence before onboarding/poll, then
+build Discord's frozen package over that exact qualified base.
+
 ## DEC-20261117-TELEGRAM-UPDATE-YIELD — Preserve a bounded transient continuation
 
 Three named provider-free failures show that per-RPC 10-second limits can exceed the actual

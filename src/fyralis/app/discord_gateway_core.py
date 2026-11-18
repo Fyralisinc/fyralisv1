@@ -392,10 +392,10 @@ class DiscordGatewayCoreV1:
     def _ready(self, data: dict[str, object]) -> None:
         authority = self.selection.authority
         user, application, guilds = data.get("user"), data.get("application"), data.get("guilds")
+        # READY is provider session metadata. Additive fields are opaque custody,
+        # never authority or work items; only the known fields below grant a session.
         if (
-            not set(data)
-            <= {"v", "user", "guilds", "session_id", "resume_gateway_url", "shard", "application"}
-            or type(user) is not dict
+            type(user) is not dict
             or user.get("id") != authority.bot_user_id
             or user.get("bot") is not True
             or type(application) is not dict

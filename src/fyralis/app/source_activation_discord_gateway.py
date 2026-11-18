@@ -2,17 +2,21 @@
 
 from __future__ import annotations
 
+import logging
 import random
 from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from typing import Any
 
 from psycopg import Connection
-from pydantic import SecretStr
+from pydantic import SecretStr, ValidationError
 
 from fyralis.app.discord_gateway_authority_fence import (
     DiscordGatewayAuthorityChanged,
     DiscordGatewayAuthorityFenceV1,
+)
+from fyralis.app.discord_gateway_core import (
+    DiscordGatewayProtocolError,
 )
 from fyralis.app.discord_gateway_discovery import DiscordGatewayDiscoveryHttpV1
 from fyralis.app.discord_gateway_hydration import DiscordMessageHydrationHttpV1
@@ -25,7 +29,10 @@ from fyralis.app.discord_gateway_runtime import (
     DiscordGatewayManagedLoopV1,
     DiscordGatewayRuntimeV1,
 )
-from fyralis.app.discord_gateway_transport import dial_discord_gateway_v1
+from fyralis.app.discord_gateway_transport import (
+    DiscordGatewayTransportError,
+    dial_discord_gateway_v1,
+)
 from fyralis.app.discord_sourceauthority import CurrentDiscordSelectionV1
 from fyralis.app.source_activation_discord import DiscordActivationBindingProviderV1
 from fyralis.app.source_activation_supervisor import SourceAcquisitionBindingV1
@@ -42,6 +49,7 @@ from fyralis.connectors.http import (
     SourceAuthenticationError,
     SourceHttpLimitsV1,
     SourceHttpUnavailable,
+    SourceMalformedResponse,
 )
 from fyralis.connectors.runtime import (
     AcquisitionStateConflict,
@@ -179,6 +187,16 @@ class DiscordManagedGatewayBindingProviderV1:
             raise SourceAuthenticationError("Discord managed owner native selection changed")
         self.confirm_projection(selection)
 
+    def _confirm_binding(self, selection: Selection) -> None:
+        try:
+            self._current(selection)
+        except Exception:
+            # The background owner or a human transition may have fenced the
+            # supervisor's earlier ACTIVE binding during credential confirmation.
+            if not self._current_active(selection):
+                return
+            raise
+
     def _current_active(self, selection: Selection) -> bool:
         lifecycle = self.load_lifecycle(selection)
         return (
@@ -198,6 +216,56 @@ class DiscordManagedGatewayBindingProviderV1:
             SourceConnectionStateV1.HEALTHY,
         }:
             return
+        # Only fixed codes/classes and bounded primitive facts enter the existing
+        # process log. Never render exception text, provider keys or frame values.
+        failure_class = "OTHER"
+        for kind, label in (
+            (SourceAuthenticationError, "AUTHENTICATION"),
+            (DiscordGatewayProtocolError, "PROTOCOL"),
+            (DiscordGatewayTransportError, "TRANSPORT"),
+            (SourceMalformedResponse, "MALFORMED"),
+            (ValidationError, "VALIDATION"),
+            (AcquisitionStateConflict, "ACQUISITION"),
+        ):
+            if isinstance(error, kind):
+                failure_class = label
+                break
+        message = error.args[0] if len(error.args) == 1 and type(error.args[0]) is str else ""
+        code = (
+            {
+                "Gateway READY differs from reviewed application, bot or guild": "READY_IDENTITY",
+                "Gateway READY lacks reviewed privileged intent access": "READY_INTENTS",
+                "Gateway READY session identity is malformed": "READY_SESSION",
+                "Gateway TLS verification failed": "TRANSPORT_TLS",
+                "Gateway transport operation failed": "OPERATION",
+            }.get(message, "OTHER")
+            if failure_class != "OTHER"
+            else "OTHER"
+        )
+        core = self.loop.runtime.core if self.loop is not None else None
+        phase = core.phase if core is not None else None
+        phase = (
+            phase
+            if type(phase) is str
+            and phase
+            in {
+                "new",
+                "hello",
+                "identifying",
+                "resuming",
+                "active",
+                "reconnect",
+                "failed",
+                "stopped",
+            }
+            else "OTHER"
+        )
+        logging.getLogger(__name__).error(
+            "DiscordGatewayFailure code=%s class=%s phase=%s",
+            code,
+            failure_class,
+            phase,
+        )
         if isinstance(error, DiscordGatewayAuthorityChanged):
             self.last_authority_fence = error.proof
         # No raw permission metadata is published. The ordinary native transition
@@ -236,7 +304,7 @@ class DiscordManagedGatewayBindingProviderV1:
             SourceAcquisitionBindingV1(
                 lifecycle,
                 self.runner,
-                confirm_credential_projection=lambda: self._current(selected),
+                confirm_credential_projection=lambda: self._confirm_binding(selected),
             ),
         )
 

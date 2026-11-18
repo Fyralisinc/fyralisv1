@@ -10,7 +10,7 @@ from fyralis.app.raw_normalizer import (
     RawNormalizerWorker,
     StaticRawNormalizerRegistry,
 )
-from fyralis.connectors.http import SourceHttpUnavailable, SourceMalformedResponse
+from fyralis.connectors.http import SourceMalformedResponse
 from fyralis.connectors.runtime import (
     InMemoryNormalizationBroker,
     RawDeliveryV1,
@@ -74,6 +74,9 @@ def test_gateway_pending_publication_holds_same_raw_consumer_then_exact_completi
                 self.commits.append(receipt)
                 self.position += 1
 
+            def retry_uncommitted(self, delivery):
+                assert self.position == 0 and not self.commits and delivery == self.delivery
+
         consumer = Retained()
         broker = InMemoryNormalizationBroker()
         worker = RawNormalizerWorker(
@@ -111,8 +114,7 @@ def test_gateway_pending_publication_holds_same_raw_consumer_then_exact_completi
                 )
             assert consumer.position == 0 and not consumer.commits and not broker.messages
         consumer.delivery = exact
-        with pytest.raises(SourceHttpUnavailable):
-            worker.process_one()
+        assert worker.process_one() is None
         assert consumer.position == 0 and not consumer.commits and not broker.messages
         monkeypatch.setattr(n.state, method, original)
         g.recover(now=NOW + timedelta(seconds=1))

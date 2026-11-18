@@ -265,6 +265,8 @@ class TDLibJsonClientV1:
         self._inventory_only = inventory_only
         self._updates: deque[TDLibExactResponseV1] = deque()
         self._request_sequence = 0
+        self._pending_request: tuple[bytes, str] | None = None
+        self._pending_response: TDLibExactResponseV1 | None = None
         self._lock = threading.Lock()
 
     @property
@@ -290,12 +292,24 @@ class TDLibJsonClientV1:
         value = dict(payload)
         if not value or "@type" not in value or "@extra" in value or "@client_id" in value:
             raise ValueError("TDLib request payload is invalid")
+        identity = _tdlib_request_bytes(value)
         with self._lock:
-            self._request_sequence += 1
-            token = f"fyralis:{self._client_id}:{self._request_sequence}"
-            value["@extra"] = token
-            request = _tdlib_request_bytes(value)
-            self._binding.send(self._client_id, request)
+            if self._pending_request is None:
+                self._request_sequence += 1
+                token = f"fyralis:{self._client_id}:{self._request_sequence}"
+                value["@extra"] = token
+                self._pending_request = (identity, token)
+                self._binding.send(self._client_id, _tdlib_request_bytes(value))
+            else:
+                pending_identity, token = self._pending_request
+                if identity != pending_identity:
+                    raise TelegramTDLibRuntimeError(
+                        "TDLib must complete the outstanding request before another command"
+                    )
+            if self._pending_response is not None:
+                retained_response = self._pending_response
+                self._pending_request = self._pending_response = None
+                return retained_response
             deadline = time.monotonic() + timeout_seconds
             while True:
                 remaining = deadline - time.monotonic()
@@ -310,8 +324,9 @@ class TDLibJsonClientV1:
                     )
                 extra = response.value.get("@extra")
                 if extra == token:
+                    self._pending_request = None
                     return response
-                if extra is not None:
+                if "@extra" in response.value:
                     raise TelegramTDLibRuntimeError("TDLib response correlation changed")
                 # TDLib sends option housekeeping bursts during bootstrap. These are
                 # not message/lifecycle updates; preserve the content buffer's bound
@@ -357,6 +372,13 @@ class TDLibJsonClientV1:
                 return self._updates.popleft()
             response = self._receive_object(timeout_seconds)
             if response is not None and "@extra" in response.value:
+                if (
+                    self._pending_request is not None
+                    and self._pending_response is None
+                    and response.value["@extra"] == self._pending_request[1]
+                ):
+                    self._pending_response = response
+                    return None
                 raise TelegramTDLibRuntimeError("TDLib returned an unclaimed command response")
             return response
 

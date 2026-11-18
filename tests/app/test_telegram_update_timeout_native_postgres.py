@@ -4,14 +4,15 @@ from __future__ import annotations
 
 import base64
 import copy
+import json
+from collections import deque
 from datetime import timedelta
 
 import pytest
 
 from fyralis.app.authorization import AuthorizationCoordinator
 from fyralis.app.telegram_managed_lifecycle import TelegramManagedLifecycleControlHandlerV2
-from fyralis.connectors.telegram.errors import TelegramOwnerFailureCodeV1
-from fyralis.connectors.telegram.tdlib import TelegramTDLibRuntimeError
+from fyralis.connectors.telegram.tdlib import TDLibJsonClientV1, TelegramTDLibRuntimeError
 from tests.app.test_telegram_native_prethink_postgres import _exercise_telegram_native_boundary
 from tests.connectors.test_telegram_tdlib_adapter import _exact, _user
 from tests.connectors.test_telegram_update_batch_bounds import acquisition, deletion, payload
@@ -85,36 +86,60 @@ def test_selected_enrichment_timeout_preserves_delete_prefix_and_original_reply_
                 "type": {"@type": "chatTypeSupergroup", "supergroup_id": 103},
             }
         )
-        original_delete = deletion(7002)
-        edit = _exact({"@type": "updateMessageEdited", "chat_id": -100103, "message_id": 7003})
+        original_delete = _exact(dict(deletion(7002).value, **{"@client_id": 17}))
+        edit = _exact(
+            {
+                "@type": "updateMessageEdited",
+                "@client_id": 17,
+                "chat_id": -100103,
+                "message_id": 7003,
+            }
+        )
 
-        class Native:
+        class Binding:
             def __init__(self):
-                self.updates = [original_delete, edit, None]
+                self.frames = deque([original_delete.raw, edit.raw])
                 self.requests = []
-                self.user_attempts = 0
+                self.replies = {}
+                self.receives = 0
+                self.timeouts = 0
 
-            def request_exact(self, request, *, timeout_seconds):
-                assert 0 < timeout_seconds <= 10
-                self.requests.append(dict(request))
-                if request["@type"] == "getChat":
-                    return exact_chat
-                if request["@type"] == "getMessage":
-                    assert sum(r["@type"] == "getMessage" for r in self.requests) == 1
-                    return exact_message
-                assert request["@type"] == "getUser"
-                self.user_attempts += 1
-                if self.user_attempts == 1:
-                    raise TelegramTDLibRuntimeError(
-                        "synthetic bounded timeout", failure_code=TelegramOwnerFailureCodeV1.TIMEOUT
-                    )
-                return _exact(_user())
+            def create_client_id(self):
+                return 17
 
-            def poll_update_exact(self, *, timeout_seconds):
-                assert timeout_seconds == 0
-                return self.updates.pop(0) if self.updates else None
+            def send(self, client_id, raw):
+                assert client_id == 17
+                request = json.loads(raw)
+                self.requests.append(request)
+                kind = request["@type"]
+                assert kind in {"getChat", "getMessage", "getUser"}
+                value = {
+                    "getChat": exact_chat.value,
+                    "getMessage": exact_message.value,
+                    "getUser": _user(),
+                }[kind]
+                # Deliberate native whitespace/field order survives all custody/replay.
+                reply = json.dumps(
+                    dict(value, **{"@client_id": client_id, "@extra": request["@extra"]}),
+                    ensure_ascii=False,
+                    indent=1,
+                ).encode()
+                self.replies[kind] = reply
+                if kind != "getUser":
+                    self.frames.appendleft(reply)
+                else:
+                    self.frames.appendleft(None)
 
-        native = Native()
+            def receive(self, timeout_seconds):
+                assert 0 <= timeout_seconds <= 10
+                self.receives += 1
+                frame = self.frames.popleft() if self.frames else None
+                if frame is None and timeout_seconds > 0:
+                    self.timeouts += 1
+                return frame
+
+        binding = Binding()
+        native = TDLibJsonClientV1(binding, max_response_bytes=8_388_608, max_buffered_updates=20)
         api = acquisition(native, configuration)
         first = api.fetch_update_batch()
         first_provider = payload(first)
@@ -133,6 +158,15 @@ def test_selected_enrichment_timeout_preserves_delete_prefix_and_original_reply_
         assert reader.get(configuration.tenant_id, original_heads[7002][0], principal) is None
         assert reader.get(configuration.tenant_id, original_heads[7003][0], principal) is not None
 
+        assert binding.timeouts == 1
+        assert [r["@type"] for r in binding.requests] == ["getChat", "getMessage", "getUser"]
+        before_mismatch = (len(binding.requests), binding.receives)
+        with pytest.raises(TelegramTDLibRuntimeError, match="outstanding request"):
+            native.request_exact({"@type": "getChat", "chat_id": -100103}, timeout_seconds=1)
+        assert (len(binding.requests), binding.receives) == before_mismatch
+        # Poll can retain this exact old-token response; it must never become an update.
+        binding.frames.append(binding.replies["getUser"])
+        assert native.poll_update_exact(timeout_seconds=0) is None
         second = api.fetch_update_batch(cursor=first.next_cursor)
         second_provider = payload(second)
         assert second.complete and second.next_cursor is None
@@ -140,9 +174,13 @@ def test_selected_enrichment_timeout_preserves_delete_prefix_and_original_reply_
         original_replies = [
             base64.b64decode(r["raw_base64"]) for r in second_provider["native_responses"]
         ]
-        assert exact_message.raw in original_replies and exact_chat.raw in original_replies
-        assert native.user_attempts == 2
-        assert sum(r["@type"] == "getMessage" for r in native.requests) == 1
+        assert original_replies == [
+            edit.raw,
+            binding.replies["getChat"],
+            binding.replies["getMessage"],
+            binding.replies["getUser"],
+        ]
+        assert [r["@type"] for r in binding.requests] == ["getChat", "getMessage", "getUser"]
         clock._instant += timedelta(seconds=10)
         capture(page_override=second, control_handler=handler)
         ready(1)

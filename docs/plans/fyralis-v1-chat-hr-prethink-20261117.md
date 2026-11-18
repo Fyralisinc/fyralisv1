@@ -189,3 +189,234 @@ on the next call. The current client rejects that as changed/unclaimed correlati
 request stub does not exercise this behavior. Add the smallest native-binding timeout/late-reply
 gate before calling the adapter recovery reliable; preserve rejection of foreign/future tokens.
 Do not broaden the client or deploy the adapter-only correction on the strength of a stub retry.
+
+## November18 native late-reply correction and rollout inventory
+
+The two existing JSON-client gates reproduce a timed-out command whose exact late reply is
+rejected on retry or update polling. The native client is created only by the official owner CLI;
+bootstrap, authority snapshots, history and selected update enrichment share its correlated port.
+Both official parent transports retain their 60-second cap. Governed Telegram acquisition gives
+incomplete update continuations immediate live-first priority; its health probe reads durable
+history-completion state rather than issuing another native command.
+
+Modify tdlib.py and affected tests: retain one outstanding canonical request/token after TIMEOUT
+and at most its one exact late reply. An identical request resumes that token without another send;
+polling may retain the matching reply rather than treating it as an update. A different request
+while that slot is outstanding rejects before native I/O. Foreign/future tokens, wrong client,
+invalid JSON, bytes/update limits and credential/authority faults keep their existing fences.
+Supersede resend-on-timeout for the same in-flight request; preserve exact native bytes and all
+original failures. No new queue, schema, migration, grant, timeout allowance, configuration, worker
+or canonical writer. The existing update continuation owns retry ordering; cold missing pending
+state still requires reviewed recovery and is not made crash durable by this change.
+
+Prove the original request through the real JSON client and original native custody/Evidence
+boundary, including late-reply polling, no resend, explicit mismatched-request correction and
+foreign-token rejection. Freeze the qualified Telegram files over v40, including the previously
+unbuilt adapter/update-slicing pair; consumers raw/Evidence must precede onboarding/poll. Discord's
+already frozen 15-file/wheel package follows the Telegram correction, with raw/Evidence before
+poll and no provider Identify before human-reviewed scope/canary/activation. Preserve the five
+unaffected roles, credentials, active source generations, cursors and historical artifacts. Record
+actual readiness after laptop restart; do not reuse yesterday's healthy snapshot as current proof.
+
+## November18 real Discord activation failure and correction gates
+
+The human activated one approved channel after a positive one-item canary. REST backfill completed,
+then generation1 moved ACTIVE → ACTION_REQUIRED before any durable Gateway READY capture. Its
+lease was released and its Gateway cursor remained0. Existing lifecycle receipts store no failure
+reason, and the Gateway callback loses its in-memory failure on close without safe logging. Do not
+guess that a provider field or permission caused this failure, or silently restore authority.
+
+The raw worker then crashed: all three Discord replay paths can raise PermissionError while source
+authority is unavailable; the Discord dispatch let it escape the normalizer's typed rejection/DLQ
+boundary. Modify only that Discord factory closure to translate PermissionError into existing
+NORMALIZATION_REJECTED, preserving original raw delivery/custody and durable DLQ-before-ACK. Do not
+catch transport/pending-receipt failures or change the global worker. Prove actual factory handling
+for REST/Gateway/hydration and their transient faults. Native proof must fence via the existing
+lifecycle API, keep the original old-generation frame parked after reviewed successor redrive,
+and complete fresh same-provider-item capture through the actual root factory/current READY.
+Stale original bytes are not relabeled as authorized successor content.
+
+Add minimal source-owned safe diagnostics at the current-active fatal Gateway callback before
+its ordinary ACTION_REQUIRED transition: closed class/code/phase and bounded READY schema counts,
+with only a fixed _trace-presence boolean. Unknown provider keys/messages/values, tokens, session
+IDs and bodies never enter logs. Split the existing READY field guard from identity checks to
+distinguish schema mismatch, without admitting any previously rejected input. Preserve retryable,
+stale-owner and shutdown quiet paths. Producer is the Gateway core/thread failure; consumers are
+its callback/log and existing lifecycle fence. No new UI, persistence contract, queue, schema,
+migration, grant, credential or budget changes. Existing Evidence/current-read guards remain.
+
+Preserve original failed receipts/logs and deploy only frozen affected files. Raw must recover
+before the next human-reviewed successor. One explicit reconnect must reuse the same reviewed
+bot/server/channel; no token reset, scope expansion, automatic Identify or same-generation policy
+mutation. Actual Gateway cause remains unknown until the safe diagnostic runs on that approved
+successor. This diagnostic deployment is not a claim that the connection failure itself is fixed.
+
+## November18 second reviewed activation: proven READY mismatch and confirmation race
+
+Generation2 repeated the fence. The initial current-log-only observer missed that the poll pod
+had restarted; its previous log contains READY_FIELDS with10 unexpected fields and trace-present,
+followed by SourceConnectionStaleWriterError. Correct the earlier loader-failure inference: saved
+active/disabled/verified artifacts and predecessor references all match. Existing pure discovery
+fencing is another producer to inventory, but the actual recorded failure is READY schema rejection.
+
+The live producer's exact key-set requirement conflicts with additive provider session metadata;
+its existing native parser, sealed runtime and raw/Evidence replay already validate known identity
+fields without that exact key set. Modify the Gateway core to validate only required authoritative
+bot/application/guild/version/intent/session facts, ignoring unused additive metadata semantically.
+Preserve exact original READY bytes as bounded session-metadata custody; do not derive work items,
+channels, permissions or new scope from extras. Keep every selected-message and malformed/byte/
+authority guard. Prove10 synthetic additive fields plus nested guild metadata through core and the
+actual native root factories, exact-byte/duplicate/control-only behavior and wrong-known-fact
+rejection. No new wire schema, projection, persistence or allowance is justified.
+
+Remove the now-superseded ReadyFieldsRejected exception and field-count/trace diagnostic producers,
+imports and current tests; retain historical v43 images/logs/receipts as evidence. General safe
+code/class/phase logging stays. The private diagnostic reader must read current AND previous pod
+logs, retaining origin/timestamp so a restart cannot hide a recorded failure.
+
+The separate stale-writer crash occurs in binding.confirm_credential_projection before the
+existing runner's quiet guard. Add a source-owned guarded confirmation: quiet only when a fresh
+native lifecycle confirms the selection is already fenced/replaced; a current-active fault still
+raises. Prove real supervisor/native lifecycle callback, confirmation and runner interleavings
+produce one fence with no false health/provider progress. Do not modify the shared supervisor or
+suppress genuine current authority failures. Deploy only frozen core/provider files to poll after
+these gates; raw's v43 repair and all other workload specs remain unchanged. A further explicit
+same-bot/server/channel reviewed successor is needed; do not restore fenced generation2 directly.
+
+Initial backfill must end at first approved activation, not daemon composition. The production
+Discord constructor currently captures clock.now() while the service is still awaiting onboarding;
+REST LIVE polling is retired, so a preconnection message newer than that frozen bound can be missed
+by history and by the later Gateway. Add a named fake-clock factory RED, then instantiate the
+existing inert provider lazily per approved generation with the same90-day duration ending at
+activation. Reuse the existing resource lookup on restart so stored bounds/checkpoints are never
+widened. This changes only Discord wiring in the existing poll factory and its one affected test;
+no new provider API/configuration flag, schema, queue or background path. Role close still releases
+the constructed Gateway owner before custody. This gate is part of onboarding/backfill correctness,
+not a claim that the actual D1 content has been read or qualified while its source remains fenced.
+
+The v44 rollout preflight then caught the same authority-denial family at the other active consumer:
+Evidence had a normalized Discord record queued before the fence; chat_authority raised
+PermissionError and its worker crashed. Inventory includes normalized authority loaders and source
+control handlers in the shared Evidence coordinator, not just raw dispatch and Gateway issuance.
+Translate PermissionError ONLY at those two pre-publication callback boundaries into the existing
+journaled quarantine outcomes (`source_authority_denied` / `source_control_authority_denied`) before
+ACK. Transport/runtime faults, journal failures, coordinator/descriptor/retirement/after-publication
+observer failures remain outside that catch and retain no-ACK behavior. No new schema/queue or
+payload store: the existing journal records position/digest/outcome; original bytes remain in their
+broker/raw custody under existing retention. Do not claim a new independent durable payload copy.
+
+Prove both callbacks with exact shared worker REDs, no descriptor/coordinator or complete-control
+publication on denial, and no ACK when quarantine persistence/transport fails. Extend the same
+native factory gate to stage normalized+READY control while ACTIVE, durably fence, lose the first
+ACK, replay the exact original positions, and get one quarantine row/one successful commit each
+without changing canonical/authority heads. Reviewed successor/fresh READY must still complete.
+Package the already-qualified poll fixes plus this coordinator file over v43, update Evidence before
+poll, and preserve all seven other workload specs, source snapshots and credentials. The failed
+preflight made no deployment changes and remains evidence; do not bypass readiness to continue.
+
+## November18 cross-process Discord approval identity correction
+
+Requirement: identical approved grants must produce identical authority, selection and normalized
+wire identities in independent workers. Generation3 is HEALTHY with initial Gateway cursor and
+REST completion, but has no canonical/READY output. Five hash seeds reproduce four authority
+hashes for the identical saved authority: granted_intents is an unordered frozenset serialized
+as an order-sensitive JSON list. Same-process checks did not cover this native handoff.
+
+Change only DiscordNativeAuthorityV1 JSON serialization to sort granted_intents; preserve Python
+frozenset, grant validation and changed-grant rejection. Producers/consumers: onboarding issuance,
+poll REST/Gateway/session and hydration seals, raw REST/Gateway/hydration normalization, Evidence
+current/retirement/control reads, and managed pre-Think current-authority loading. All five roles
+need the same frozen model. No schema/migration, credential, scope, budget, topic or offset change.
+Add synthetic cross-seed authority/selection/JSON/normalized-wire gates and a separate-process
+native policy/current-authority handoff gate. No generic Contract change or hash-seed workaround.
+
+Supersede nondeterministic serialization, with no dual hash/alias/permutation acceptance. Preserve
+original experimental generations1–3, captures, digests and quarantine receipts. Never mutate a
+same-generation native authority hash or pretend old seals replay under the new deterministic
+hash. Their legacy retirement may remain rejected because original process ordering cannot be
+recovered from a parsed frozenset. Require an explicitly reviewed successor after coordinated
+consumer/issuer rollout, then prove fresh capture through canonical/current READY. Historical
+experimental replay is not qualified and is not a design-partner migration promise.
+
+Correction to the earlier READY paragraph: only unused top-level additive metadata is accepted.
+The existing nested guild key guard remains strict; an intermediate nested relaxation failed its
+privacy test and was reverted before deployment. v45 runs corrected poll and Evidence quarantine;
+v44 was never deployed because preflight caught the Evidence authority-denial crash.
+
+## November18 real generation4 edit and cold-restart recovery
+
+Generation4 passed real bounded REST→original normalization→canonical/current READY and a human
+same-message D2 edit passed Gateway MESSAGE_UPDATE→hydration→canonical/current READY. The raw
+worker restarted on exact pending-custody SourceHttpUnavailable, then completed without early ACK;
+preserve this as recovery evidence and an internal retry-churn gap, not in-process retry proof.
+
+The controlled poll restart preserved its session/sequence/checkpoint but fenced generation4.
+The supervisor recorded PermissionError synchronously, not a Gateway callback failure. Inspect
+the managed REST binding guard: it treats every LIVE resource other than the guild Gateway as
+retired REST LIVE, including the valid hydration target registered by the preceding edit. Prove
+this specific native resource inventory before fixing. Requirement: cold construction must accept
+its own selected, well-formed hydration resources while still rejecting legacy REST LIVE, unknown,
+malformed and unselected resource identities. Issuer is register_discord_hydration_target_v1 after
+custodied MESSAGE_UPDATE; consumer is DiscordActivationBindingProviderV1._build during owner
+initialization. Existing hydration worker/replay validates original trigger custody and selection.
+
+Change only that source-owned resource classification after a native cold-build RED. Reuse the
+existing DiscordHydrationTargetV1 decoder with a local import to avoid the existing module cycle,
+and verify its channel against current selection. Do not accept arbitrary prefixes, widen scope,
+relabel checkpoints, mutate lifecycle/native hashes or restart under an unreviewed generation.
+No schema/migration/configuration/budget changes. Preserve failed restart receipts and original
+resources. Prove cold construction with hydrated resources plus legacy/malformed/unselected
+negative controls, then package the exact source change and rerun real reviewed recovery.
+
+## November18 raw pending-custody recovery without process restart
+
+Requirement evidenced by real Discord edit/Resume/delete: a legitimate raw frame may arrive
+before its acquisition cursor completes. SourceHttpUnavailable must retain no-ACK containment,
+retry the exact original record, service Kafka assignment events and permit graceful shutdown.
+The current worker exits; Kubernetes eventually redelivers correctly, but repeated restarts and
+backoff are an internal operational gap. Do not turn this into catch-and-poll-next or retain a
+payload without rebalance/max-poll servicing. The earlier held-payload proposal remains unshipped.
+
+Inventory/proposed minimal core: raw issuance/custody/cursor paths stay unchanged. KafkaManualConsumer
+already owns assignment/revocation and exact pending offset/digest. Add an explicit raw retry
+operation only for its sole outstanding exact delivery: verify assigned/not revoked/open, exact
+front offset/digest and globally one pending, seek the local client to that same offset, recheck
+ownership/pending and remove the pending entry only on success. No broker/group committed offset
+reset or ACK occurs. The next ordinary poll services callbacks and rereads that offset. Reject
+multiple outstanding deliveries, changed bytes, stale/revoked/closed clients and failed seek.
+
+RawNormalizerWorker must request this only when its source normalizer raises SourceHttpUnavailable,
+using a private signal through the existing delivery helper. Objects, broker publication, commit,
+malformed/authorization rejection and unrelated faults retain existing behavior. Return no outcome
+to the existing bounded idle/shutdown loop, never a successful receipt; no generic PollingRoleRuntime
+catch, new scheduler, schema, configuration, budget or queue. The seek method is new; no old method
+is superseded and no dual path/flag is needed. Shared Kafka adapter consumers outside raw gain no
+new retry wiring. Source-owned authority/DLQ controls and all original custody remain.
+
+Prove actual RawWorker + KafkaManualConsumer(fake client) + PollingRoleRuntime RED→exact correction:
+N pending, no ACK/publication/N+1; correction rereads same bytes N and commits before N+1. Cover
+seek failure, ownership/revoke/reassign/closed/multiple-pending/digest controls, shutdown while
+pending and existing rejection/publish/object/commit fault propagation. Before rollout, execute
+the same meaningful correction against an isolated native Kafka broker using cached image and
+new disposable storage/topics/group; never inject synthetic work into qualification source topics
+or reset its offsets. Package only affected raw worker/Kafka files over v47 and replace raw only
+after these gates. Preserve all failed/private qualification artifacts and rerun a real edit to
+compare restart counts; one recovered event does not establish representative-load reliability.
+
+Raw retry closeout: two runtime files only, no shared-loop change. App7/adapter11 plus four existing
+actual native original-custody correction gates pass; frozen isolated Kafka native client proves
+[N,N,N+1]/exact bytes/no early publication or ACK/final committed N+2 and normal callbacks. v48
+raw-only rollout preserves eight specs, Discord5 HEALTHY and Telegram1 scope/config/credentials.
+The second controlled real Gateway restart retains session/seq6/cursor5; its exact new RESUMED
+control completes while current READY2/D3 remain and the same raw pod records zero cumulative
+restarts. Original image-name observer assertion/correction remains evidence; no direct live pending-
+branch or lower-failure-rate/load claim. See `v48-real-resumed-control-and-raw-stability.json`.
+
+Removed now: raw worker's unconditional propagation of source-normalizer pending exceptions and
+the two affected fixture expectations of process exit. All other port-fault propagation stays.
+Added the one retry protocol/API and private source-only signal; no parallel old/new flag path.
+Production/composition/test consumer inventory is in the final freeze; two current composition
+roots use the sole Kafka consumer implementation. Temporary isolated runner/broker/network are
+removed; historical migrations, original custody, failed bundles and private proof scripts remain.
+No scheduled payload-hold prototype or deprecated runtime needs cleanup. Broader load/lifecycle/
+cloud work remains explicitly unqualified, and employee access/domain remain deferred.

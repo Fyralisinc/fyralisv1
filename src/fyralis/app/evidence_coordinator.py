@@ -279,13 +279,21 @@ class EvidenceCoordinatorWorker:
                 )
             else:
                 handler = self.control_handlers.get(source)
-                if handler is not None and schema_version != "normalization-redrive-audit-v1":
-                    handler(delivery.message)
-                outcome = self.non_evidence_store.complete_control(
-                    delivery,
-                    cluster_id=self.cluster_id,
-                    schema_version=schema_version,
-                )
+                try:
+                    if handler is not None and schema_version != "normalization-redrive-audit-v1":
+                        handler(delivery.message)
+                except PermissionError:
+                    outcome = self.non_evidence_store.quarantine(
+                        delivery,
+                        cluster_id=self.cluster_id,
+                        reason="source_control_authority_denied",
+                    )
+                else:
+                    outcome = self.non_evidence_store.complete_control(
+                        delivery,
+                        cluster_id=self.cluster_id,
+                        schema_version=schema_version,
+                    )
             self._commit(delivery, outcome.outcome)
             return outcome
 
@@ -327,7 +335,16 @@ class EvidenceCoordinatorWorker:
             )
             self._commit(delivery, outcome.outcome)
             return outcome
-        authority = registration.authority_loader(envelope.authority_assertion)
+        try:
+            authority = registration.authority_loader(envelope.authority_assertion)
+        except PermissionError:
+            outcome = self.non_evidence_store.quarantine(
+                delivery,
+                cluster_id=self.cluster_id,
+                reason="source_authority_denied",
+            )
+            self._commit(delivery, outcome.outcome)
+            return outcome
         if envelope.record_kind is not NormalizedRecordKindV1.EVIDENCE_SNAPSHOT:
             if registration.authority_observer is None:
                 outcome = self.non_evidence_store.quarantine(

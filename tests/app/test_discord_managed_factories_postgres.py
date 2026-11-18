@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+from dataclasses import replace
 from datetime import timedelta
 
 import pytest
@@ -17,15 +19,26 @@ from fyralis.app.evidence_coordinator import (
     EvidenceCoordinatorWorker,
     PostgresPipelineDeliveryStore,
 )
+from fyralis.app.raw_normalizer import RawNormalizerWorker
 from fyralis.app.settings import load_role_settings
 from fyralis.app.source_onboarding_runtime import SourceOnboardingRuntimeConfigV1
 from fyralis.app.worker import RoleProcess
 from fyralis.connectors.discord.normalization import DiscordNativeControlV1
-from fyralis.connectors.runtime import RawDeliveryV1, deserialize_raw_capture_message
+from fyralis.connectors.runtime import (
+    InMemoryNormalizationBroker,
+    NormalizationDlqReasonV1,
+    RawDeliveryV1,
+    deserialize_normalization_dlq_v1,
+    deserialize_raw_capture_message,
+    redrive_raw_message_v1,
+)
+from fyralis.connectors.runtime.kafka import KafkaTransportUnavailable
 from tests.app import test_discord_native_prethink_postgres as p
-from tests.app.test_discord_gateway_hydration_postgres import hydration
+from tests.app.test_discord_gateway_core import ready as gateway_ready
+from tests.app.test_discord_gateway_hydration_postgres import hydration, source_worker
 from tests.app.test_discord_gateway_ingestion_postgres import canonical_boundary, gateway, native
-from tests.app.test_discord_gateway_runtime_postgres import dispatch
+from tests.app.test_discord_gateway_retirement_postgres import Retained, successor
+from tests.app.test_discord_gateway_runtime_postgres import attach, dispatch
 from tests.app.test_source_evidence_runtime_environment import _environment as evidence_environment
 from tests.app.test_source_onboarding_discord_runtime import ENGINEERING, GUILD, ORIGIN, _message
 from tests.app.test_source_raw_normalizer_runtime_environment import _environment as raw_environment
@@ -33,8 +46,11 @@ from tests.connectors.test_chat_native_transport import NOW
 
 
 @pytest.mark.postgres
+@pytest.mark.parametrize(
+    "authority_interruption", [False, True], ids=["current", "action-required"]
+)
 def test_current_discord_root_raw_and_evidence_dispatch_three_ingresses_to_native_ready(
-    tmp_path, monkeypatch
+    tmp_path, monkeypatch, authority_interruption
 ):
     with native(tmp_path) as n:
         # The helper supplies the existing reader/preThink/principal; its standalone
@@ -153,40 +169,191 @@ def test_current_discord_root_raw_and_evidence_dispatch_three_ingresses_to_nativ
             ingresses.add(message.ingress_kind)
             return left
 
-        def ingest(output):
+        def ingest(output, *, lost_ack=False):
             offset = offsets.get(output.stream_name, 0)
             offsets[output.stream_name] = offset + 1
-            consumer = p._EvidenceConsumer(
-                RawDeliveryV1(
-                    stream_name=output.stream_name,
-                    partition=0,
-                    offset=offset,
-                    message=output.payload,
-                )
+            delivery = RawDeliveryV1(
+                stream_name=output.stream_name,
+                partition=0,
+                offset=offset,
+                message=output.payload,
             )
-            result = EvidenceCoordinatorWorker(
+            consumer = Retained([delivery]) if lost_ack else p._EvidenceConsumer(delivery)
+            worker = EvidenceCoordinatorWorker(
                 consumer=consumer,
                 registry=registry,
                 non_evidence_store=PostgresPipelineDeliveryStore(n.canonical, clock=b.clock.now),
                 cluster_id="discord-factory-native",
                 control_handlers=controls,
-            ).process_one()
+            )
+            if lost_ack:
+                consumer.fail_ack = True
+                with pytest.raises(KafkaTransportUnavailable):
+                    worker.process_one()
+                assert not consumer.commits and consumer.position == 0
+            result = worker.process_one()
             assert len(consumer.commits) == 1
             return result
 
         # The real REST source fixture has already sealed and confirmed this page.
-        (rest,) = normalize(n.raw_broker.messages[0])
+        if authority_interruption:
+            wire = n.raw_broker.messages[0]
+            (queued_rest,) = normalize(wire)
+            queued_owner = gateway(n)
+            (queued_control,) = normalize(n.raw_broker.messages[-1])
+            queued_owner.close(now=NOW + timedelta(seconds=1))
+            message = deserialize_raw_capture_message(wire)
+            original_raw = n.objects.read(message.object_key)
+            delivery = RawDeliveryV1(
+                stream_name=message.stream_name, partition=0, offset=0, message=wire
+            )
+            lifecycle = n.store.load(
+                connector_installation_id=n.installation.connector_installation_id,
+                installation_generation=n.installation.installation_generation,
+            )
+            lifecycle.require_action(installation_generation=n.installation.installation_generation)
+            assert n.current() is None
+            fenced_snapshot = lifecycle.snapshot
+
+            def current_heads():
+                with n.authority() as c:
+                    return tuple(
+                        c.execute(
+                            f"SELECT to_jsonb(h) FROM ingestion.{table} h "
+                            "WHERE tenant_id=%s AND source_instance_id=%s "
+                            "ORDER BY to_jsonb(h)::text",
+                            ("tenant-atlas", n.installation.source_instance_id),
+                        ).fetchall()
+                        for table in (
+                            "installation_authorization_heads",
+                            "scope_authorization_heads",
+                            "item_lifecycle_heads",
+                            "primary_lifecycle_heads",
+                        )
+                    )
+
+            before_heads = current_heads()
+            original_objects = {
+                key: hashlib.sha256(raw).hexdigest() for key, raw in n.objects._objects.items()
+            }
+            queued = (
+                (queued_rest, "source_authority_denied"),
+                (queued_control, "source_control_authority_denied"),
+            )
+            for output, reason in queued:
+                rejected = ingest(output, lost_ack=True)
+                assert rejected.outcome == "QUARANTINED" and rejected.reason == reason
+                assert rejected.payload_digest == hashlib.sha256(output.payload).hexdigest()
+            with n.canonical() as c:
+                journal = c.execute(
+                    "SELECT stream_name,payload_digest,outcome,reason FROM "
+                    "ingestion.pipeline_delivery_receipts WHERE cluster_id=%s",
+                    ("discord-factory-native",),
+                ).fetchall()
+                assert set(journal) == {
+                    (
+                        output.stream_name,
+                        hashlib.sha256(output.payload).hexdigest(),
+                        "QUARANTINED",
+                        reason,
+                    )
+                    for output, reason in queued
+                }
+                assert len(journal) == 2
+                assert c.execute("SELECT count(*) FROM evidence.items").fetchone() == (0,)
+            assert current_heads() == before_heads and n.current() is None
+            assert (
+                n.store.load(
+                    connector_installation_id=n.installation.connector_installation_id,
+                    installation_generation=n.installation.installation_generation,
+                ).snapshot
+                == fenced_snapshot
+            )
+            assert original_objects == {
+                key: hashlib.sha256(raw).hexdigest() for key, raw in n.objects._objects.items()
+            }
+            consumer, parked_broker = p._RawConsumer(delivery), InMemoryNormalizationBroker()
+            calls = len(n.requests)
+            receipt = RawNormalizerWorker(
+                consumer=consumer,
+                objects=n.objects,
+                broker=parked_broker,
+                registry=observed["raw"]["capabilities"].raw_normalizers(),
+            ).process_one()
+            assert receipt is not None and receipt.outcome == "dlq"
+            assert len(consumer.commits) == 1 and len(parked_broker.messages) == 1
+            assert parked_broker.messages[0].stream_name == "fyralis.v1.dlq.discord"
+            parked = deserialize_normalization_dlq_v1(parked_broker.messages[0].payload)
+            assert parked.reason is NormalizationDlqReasonV1.NORMALIZATION_REJECTED
+            assert parked.raw_message_digest == hashlib.sha256(wire).hexdigest()
+            assert parked.object_key == message.object_key
+            assert n.objects.read(message.object_key) == original_raw and len(n.requests) == calls
+            with n.canonical() as c:
+                assert c.execute("SELECT count(*) FROM evidence.items").fetchone() == (0,)
+            # Discord exposes reviewed reconnect, not an invented same-generation reverify.
+            n = successor(n)
+            assert n.selected.selected_channel_ids == (ENGINEERING,)
+            assert n.selected.authority.installation_generation == 4
+            calls = len(n.requests)
+            redriven = redrive_raw_message_v1(
+                delivery,
+                prior=parked,
+                expected_attempt_generation=1,
+                operator_id="discord-native-reviewer",
+                operator_reason="Reviewed successor; original generation remains retired",
+                max_attempt_generations=2,
+                objects=n.objects,
+                broker=parked_broker,
+                normalizer=raw_registration.normalizer,
+            )
+            assert redriven.outcome == "parked" and redriven.attempt_generation == 2
+            assert len(consumer.commits) == 1
+            assert [o.kind.value for o in parked_broker.messages] == ["dlq", "dlq", "control"]
+            assert (
+                deserialize_normalization_dlq_v1(
+                    parked_broker.messages[1].payload
+                ).raw_message_digest
+                == parked.raw_message_digest
+            )
+            assert n.objects.read(message.object_key) == original_raw and len(n.requests) == calls
+            n.state.register_resource(
+                n.resource.model_copy(update={"installation_generation": 4}),
+                now=NOW + timedelta(minutes=2),
+            )
+            assert (
+                replace(n.worker, selection=n.selected).process_one(now=NOW + timedelta(minutes=2))
+                is not None
+            )
+        (rest,) = normalize(n.raw_broker.messages[-1])
         assert ingest(rest).outcome == "EVIDENCE_STORED_PENDING_GROUNDING"
         assert b.prethink.process_one()["ready"] == 1
         with n.authority() as c:
             (evidence_id,) = c.execute("SELECT evidence_id FROM evidence.items").fetchone()
         assert b.reader.get("tenant-atlas", evidence_id, b.principal) is not None
 
-        owner = gateway(n)
+        live_start = 120 if authority_interruption else 0
+        if authority_interruption:
+            owner = source_worker(n)
+            owner.start(now=NOW + timedelta(seconds=live_start))
+            attach(owner, at=live_start)
+            ready_packet = gateway_ready(
+                _trace=["synthetic-ready-trace"],
+                **{f"opaque_ready_metadata_{i}": {"unused": i} for i in range(9)},
+            )
+            dispatch(owner, ready_packet, live_start + 0.1)
+            ready_message = deserialize_raw_capture_message(n.raw_broker.messages[-1])
+            ready_bytes = json.dumps(ready_packet, separators=(",", ":")).encode()
+            assert n.objects.read(ready_message.object_key) == ready_bytes
+            assert ready_message.object_content_digest == hashlib.sha256(ready_bytes).hexdigest()
+        else:
+            owner = gateway(n)
         (ready,) = normalize(n.raw_broker.messages[-1])
+        assert ready.kind.value == "control"
         assert ingest(ready).outcome == "CONTROL_COMPLETE"
+        with n.canonical() as c:
+            assert c.execute("SELECT count(*) FROM evidence.items").fetchone() == (1,)
         full_body = _message(timestamp=(NOW - timedelta(hours=1)).isoformat(), guild_id=GUILD)
-        dispatch(owner, {"op": 0, "s": 2, "t": "MESSAGE_CREATE", "d": full_body}, 0.2)
+        dispatch(owner, {"op": 0, "s": 2, "t": "MESSAGE_CREATE", "d": full_body}, live_start + 0.2)
         (full,) = normalize(n.raw_broker.messages[-1])
         assert ingest(full).outcome == "EVIDENCE_STORED_PENDING_GROUNDING"
         b.prethink.process_one()
@@ -204,7 +371,7 @@ def test_current_discord_root_raw_and_evidence_dispatch_three_ingresses_to_nativ
                     "channel_id": ENGINEERING,
                 },
             },
-            0.3,
+            live_start + 0.3,
         )
         (partial,) = normalize(n.raw_broker.messages[-1])
         assert ingest(partial).outcome == "CONTROL_COMPLETE"
@@ -213,7 +380,7 @@ def test_current_discord_root_raw_and_evidence_dispatch_three_ingresses_to_nativ
         n.responses.append(
             (200, {"Content-Type": "application/json"}, json.dumps(full_body).encode())
         )
-        assert hydration(n).process_one(now=NOW + timedelta(seconds=0.35)) is not None
+        assert hydration(n).process_one(now=NOW + timedelta(seconds=live_start + 0.35)) is not None
         (hydrated,) = normalize(n.raw_broker.messages[-1])
         assert ingest(hydrated).outcome == "EVIDENCE_STORED_PENDING_GROUNDING"
         b.prethink.process_one()
@@ -231,7 +398,7 @@ def test_current_discord_root_raw_and_evidence_dispatch_three_ingresses_to_nativ
                     "channel_id": ENGINEERING,
                 },
             },
-            0.4,
+            live_start + 0.4,
         )
         (deleted,) = normalize(n.raw_broker.messages[-1])
         assert ingest(deleted).outcome == "CONTROL_COMPLETE"
@@ -262,4 +429,4 @@ def test_current_discord_root_raw_and_evidence_dispatch_three_ingresses_to_nativ
             ("evidence", n.roles["identity-repair-redrive"]),
             ("evidence", n.roles["evidence-coordinator"]),
         }
-        owner.close(now=NOW + timedelta(seconds=1))
+        owner.close(now=NOW + timedelta(seconds=live_start + 1))

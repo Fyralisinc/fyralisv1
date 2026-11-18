@@ -852,12 +852,27 @@ class DiscordActivationBindingProviderV1:
         if self._load_current() != current:
             raise PermissionError("Discord native selection changed before registration")
         self._state.register_installation(installation, now=observed_at)
-        if self._gateway_managed and any(
-            resource.lane is AcquisitionLaneV1.LIVE
-            and resource.resource_id != f"discord-gateway-guild:{current.authority.guild_id}"
-            for resource in self._state.registered_resources(installation)
-        ):
-            raise PermissionError("Gateway composition requires reviewed REST LIVE retirement")
+        if self._gateway_managed:
+            # Hydration jobs share the LIVE lane with the Gateway. They are not
+            # legacy REST polling, and must survive reconstruction after an edit.
+            from fyralis.app.discord_gateway_hydration_runtime import DiscordHydrationTargetV1
+
+            for live_resource in self._state.registered_resources(installation):
+                if (
+                    live_resource.lane is not AcquisitionLaneV1.LIVE
+                    or live_resource.resource_id
+                    == f"discord-gateway-guild:{current.authority.guild_id}"
+                ):
+                    continue
+                try:
+                    target = DiscordHydrationTargetV1.from_resource(live_resource.resource_id)
+                except ValueError:
+                    raise PermissionError(
+                        "Gateway composition requires reviewed REST LIVE retirement"
+                    ) from None
+                current.require_channel(
+                    guild_id=current.authority.guild_id, channel_id=target.channel_id
+                )
         backfills: list[AcquisitionResourceV1] = []
         for channel in current.selected_channel_ids:
             for lane in (

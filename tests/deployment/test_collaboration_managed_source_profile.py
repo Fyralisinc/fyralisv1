@@ -64,9 +64,17 @@ def test_nine_role_candidate_preserves_apps_and_separates_three_static_source_cr
         spec = pod(docs, role)
         for c in spec["containers"] + spec.get("initContainers", []):
             assert c["image"] == (
-                "fyralis-collaboration-qualification:v40"
-                if role in {"onboarding", "poll", "raw", "evidence"}
-                else "fyralis-collaboration-qualification:v31"
+                "fyralis-collaboration-qualification:v47"
+                if role == "poll"
+                else (
+                    "fyralis-collaboration-qualification:v48"
+                    if role == "raw"
+                    else (
+                        "fyralis-collaboration-qualification:v46"
+                        if role in {"onboarding", "evidence", "prethink"}
+                        else "fyralis-collaboration-qualification:v31"
+                    )
+                )
             )
         env = {v["name"]: v for v in spec["containers"][0]["env"]}
         assert env["FYRALIS_THINK_ENABLED"]["value"] == "false"

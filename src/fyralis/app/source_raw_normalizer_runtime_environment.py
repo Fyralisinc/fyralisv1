@@ -306,7 +306,16 @@ def compose_environment_source_raw_normalizer_role_process(
             normalizer = discord_normalizers.get(message.ingress_kind)
             if normalizer is None:
                 raise ValueError("Discord ingress is not registered")
-            return normalizer(message, raw_page, delivery)
+            try:
+                return normalizer(message, raw_page, delivery)
+            except PermissionError as error:
+                # Preserve the original delivery in the existing DLQ while this
+                # source is fenced; it must not stop the shared raw worker.
+                from fyralis.connectors import NormalizationDlqReasonV1, NormalizationRejected
+
+                raise NormalizationRejected(
+                    NormalizationDlqReasonV1.NORMALIZATION_REJECTED
+                ) from error
 
         registrations.append(
             RawNormalizerRegistrationV1(

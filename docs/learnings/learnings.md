@@ -1,5 +1,70 @@
 # Engineering learnings
 
+## LRN-20261118-RAW-RETRY-POSITION — Keep rebalance servicing in the native poll loop
+
+An outer catch around a failed raw normalizer can poll N+1 while N remains uncommitted. A private
+payload hold can stop servicing native assignment callbacks/max-poll. For the evidenced one-at-a-
+time raw worker, seeking its sole exact pending position and repolling is smaller: validate
+ownership/offset/wire on both sides of seek and never acknowledge the pending attempt. Prove
+this using the actual manual adapter and worker/runtime together, then an isolated native broker;
+a fake consumer's seek implementation alone does not establish native redelivery behavior.
+
+Keep the exception scope at source normalization. SourceHttpUnavailable from object, publisher
+or commit ports must not accidentally become successful idle work. Treat adapter/fixture failures
+separately from live provider failures; preserve the original RED and correction receipts.
+
+## LRN-20261118-DISCORD-COLD-RESOURCE-INVENTORY — Restart after the live path adds state
+
+A direct Gateway-runtime restart fixture bypassed the managed provider's REST/bootstrap guard.
+Real MESSAGE_UPDATE added a hydration resource to the same LIVE lane; cold composition wrongly
+classified every non-Gateway LIVE resource as legacy REST polling. Exercise fresh actual provider
+construction after custodied live updates, inventory every resource issuer, and retain negative
+legacy/malformed/unselected cases. Checkpoint retention alone does not prove restart succeeds.
+
+A generic retry catch around RawNormalizerWorker would poll a new Kafka record rather than retain
+the failed bytes; commit ordering and rebalance ownership require separate proof. Observed pod
+restart/no-ACK/eventual delivery is evidence of that recovery mode, not qualified in-process retry.
+Do not exchange a visible restart for an unsafe catch-and-continue.
+
+## LRN-20261118-DISCORD-PROCESS-IDENTITY — Test hashes across interpreter processes
+
+Sorting JSON object keys does not sort lists produced from sets. Same-process approval, normalizer
+and fixture checks missed four hashes for identical Discord grants across five hash seeds. Test
+JSON, authority/selection digests and same-wire normalized output under separate interpreters,
+plus native policy issuance in one process and current-authority reading in another. Fix the
+source-owned set serialization rather than weakening approval fences or pinning a hash seed.
+
+Current pod logs were empty after a restart; previous logs proved READY_FIELDS followed by a
+stale-writer confirmation failure. Preserve both log origins and correct the earlier loader guess.
+A prototype nested READY relaxation failed the existing privacy gate and was reverted before
+shipping. Repeated authority-denial crashes exposed both raw dispatch and queued Evidence/control
+callbacks; test each actual active boundary, with durable quarantine-before-ACK and transient faults.
+
+## LRN-20261118-DISCORD-FENCED-BOUNDARY — Test failure after real activation
+
+A source can finish REST capture, fail asynchronously before Gateway READY, and immediately lose
+current authority. Its raw consumer must park the original frame through its existing durable
+rejection path rather than kill shared ingestion. Test the actual factory/worker for every ingress;
+a normalizer-only PermissionError assertion proves denial but misses the process crash. Preserve
+pending/transport no-ACK behavior and stale-generation rejection when proving successor recovery.
+
+A background callback can fence correctly yet erase the cause when its owner is closed before the
+ordinary supervisor sees the exception. Record fixed safe facts at that callback before fencing;
+test an actual thread failure through close, with poisoned field/message/session/token sentinels.
+Do not guess a provider schema issue from absent READY or relax an identity guard to obtain green.
+Safe diagnostics and shared-worker recovery are separate from repairing the original live failure.
+
+## LRN-20261118-TELEGRAM-EXACT-RETRY — Keep one native request instead of resending
+
+The November17 late-correlation gap below is now corrected. Retain the exact canonical request
+and its native token across TIMEOUT, with at most one completed exact reply. An identical retry
+waits for that original reply; polling can retain it without adopting it as an update. Reject a
+different request before send/receive, then prove explicit correction to the original request.
+Never solve this by ignoring arbitrary correlation mismatches or treating native authority errors
+as healthy empty work. The real JSON client must participate in the native custody/current READY
+test; a scripted request port cannot prove request correlation. This remains volatile process
+state, not a claim of recovery after pre-custody hard death.
+
 ## LRN-20261117-TELEGRAM-TIMEOUT-BOUNDARY — Retry the native correlation contract too
 
 An adapter stub can raise a timeout and return the next scripted reply, while the real native

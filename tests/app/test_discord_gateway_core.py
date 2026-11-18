@@ -119,6 +119,40 @@ def test_gateway_ready_cross_application_is_rejected_before_custody():
     assert core.phase == "failed" and ws.closed == [1000]
 
 
+def test_gateway_ready_additive_metadata_preserves_original_bytes_without_work_items():
+    core, _, objects, broker, captures, _ = setup()
+    packet = ready(
+        _trace=["opaque provider metadata"],
+        **{f"provider_metadata_{i}": {"unused": i} for i in range(9)},
+    )
+    original = json.dumps(packet, separators=(",", ":")).encode()
+    assert core.receive(original, now=0.1, observed_at=NOW) == "captured"
+    assert core.phase == "active" and len(broker.messages) == 1
+    assert len(captures) == 1 and captures[0].record is None
+    assert objects.read(captures[0].custody.object_receipt.object_key) == original
+    assert receive(core, packet, 0.2) == "replayed"
+    assert len(broker.messages) == 1
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"application": {"id": "100000000000000099", "flags": 1 << 19}},
+        {"application": {"id": APP, "flags": 0}},
+        {"user": {"id": "100000000000000099", "bot": True}},
+        {"user": {"id": BOT, "bot": False}},
+        {"guilds": [{"id": "100000000000000099"}]},
+        {"v": 9},
+    ],
+)
+def test_gateway_additive_metadata_cannot_replace_authoritative_ready_fields(changes):
+    core, ws, objects, broker, captures, _ = setup()
+    with pytest.raises(SourceAuthenticationError):
+        receive(core, ready(_trace=["opaque"], ignored_authority={"valid": True}, **changes), 0.1)
+    assert objects.write_count == 0 and not broker.messages and not captures
+    assert core.phase == "failed" and ws.closed == [1000]
+
+
 def test_gateway_new_unselected_channel_is_filtered_before_custody():
     core, _, objects, broker, captures, _ = setup()
     assert receive(core, ready(), 0.1) == "captured"

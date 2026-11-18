@@ -1,5 +1,209 @@
 # Implementation journey
 
+## 2026-11-18 — Raw pending custody retries exactly; v48 live Resume completes
+
+Current position: raw v48 is deployed; poll v47, onboarding/Evidence/pre-Think v46 and four others
+v31 remain. All nine were ready at 07:52:16 UTC. Eight unaffected specs, Discord generation5 HEALTHY
+and selected scope, Telegram generation1/config/credential version are preserved. No schema/grant,
+credential, durable broker/group offset or cursor resets; Think/release remain false.
+
+The earlier semantic RED used actual raw worker/manual Kafka adapter/polling runtime. Source-only
+pending normalization now requests guarded native seek of the sole exact uncommitted delivery;
+normal polling services callbacks. Objects/publication/commit and unrelated exceptions still
+propagate; authority rejection retains original DLQ-before-ACK. App7 and adapter11 checks, four
+actual PostgreSQL original-custody correction gates, strict typing and Ruff pass. Production has
+one concrete consumer implementation and two composition roots; only the two affected retained
+native fixtures changed contract. No held payload, generic runtime catch, queue/config/budget or
+compatibility flag. Freeze: `raw-exact-uncommitted-retry-freeze-20261118T075237261632Z.json`.
+
+Frozen v48 actual isolated Kafka proof passes with identical wire attempts [0,0,1], no pending
+publication/ACK, commit1 before next normalization and final committed position2, plus native
+assignment/close-revoke callbacks. Confirmed publisher alone is in-memory; broker/consumer/runtime
+are actual. The cached-image broker used new tmpfs/internal network with no host ports, credentials
+or access to live topics; all temporary resources were removed and logs retained. Freeze:
+`isolated-kafka-raw-retry-v48-freeze-20261118T075007277426Z.json`.
+
+A subsequent controlled live poll restart retained the original generation5 session/seq6/cursor5.
+Its exact new RESUMED original capture completed control normalization; D3 remains authorized READY
+and current READY count2. The same raw48 pod, created before this check, stays ready with zero
+cumulative restarts. Receipt: `v48-real-resumed-control-and-raw-stability.json`. The initial observer
+incorrectly compared normalized status-image text to a short tag; its assertion and corrected
+mid-resume observation are preserved. No fabricated strict pre-resume baseline, direct live pending-
+branch, failure-rate or representative-load claim. The injected pending branch is proved separately.
+
+The scoped raw retry gap is closed; remaining broader load, credential/revocation lifecycle and
+cloud/provider approvals remain open in the matrix. Employee access/domain remain deferred.
+No all-source, design-partner/cloud-ready or full ingestion-backbone completion claim.
+
+## 2026-11-18 — Discord generation5 real restart and deletion qualify locally
+
+Current position: generation5 reviewed the same bot/server/single channel with no credential reset.
+Backfill exact raw→original normalization→canonical/current READY passed (073031 receipt). A human
+same-message D3 edit passed Gateway control/hydration/current READY (073232). With that hydration
+state present, managed poll restart retained the session, sequence3/cursor2 and native authority;
+the source stayed HEALTHY. Receipt: `discord-managed-restart-20261118T073243165402Z/receipt.json`.
+Fresh human D4 creation after restart passed MESSAGE_CREATE→canonical/current READY3 (073419),
+proving real delivery beyond a persisted healthy/checkpoint snapshot. No cursor/offset reset.
+
+Human deleted only D4. An exact two-object read-only custody/normalization observer matched its
+original positive CREATE proof and exact DELETE, verified CONTROL_COMPLETE, and proved native,
+get/get_many/visible_ids/route denial plus deleted item lifecycle; D3 stays current READY.
+Receipt: `discord-delete-readonly-20261118T073631995078Z/receipt.json`. The preceding propagation
+snapshot is preserved separately, not promoted to deletion proof. No tools wrote provider content.
+
+Before deletion, all three current routes had durable pending outbox entries, zero attempts,
+current-authority/readiness/ordinary claim eligibility and exact current-revision generation5
+admission matches. One grounding work originated in generation4 but was freshly attested under5;
+its old origin alone was not proof. Read-only receipt:
+`discord-g5-durable-prethink-readonly-20261118T073435109407Z.json`. No batch members/jobs/claims
+or model calls were created; Think/release remain false. The postdelete snapshot retains three
+audit/outbox rows but exactly two authorized READY/eligible routes; D4 is denied across native,
+grounding, route and readiness predicates. Receipt:
+`discord-g5-durable-prethink-readonly-20261118T073752194242Z.json`. Exact archived generation4
+authority matches its prior approved digest and is rejected by the actual current reader;
+generations1–4 are disconnected and generation5 stays HEALTHY (073918 reader-fence receipt).
+
+This closes the bounded local cold-restart defect, not all Discord/cloud/design-partner readiness.
+Raw pending-custody delivery still recovers by Kubernetes process restart; in-process retry and
+representative load remain unqualified. A proposal-only Kafka exact-offset recovery investigation
+must prove assignment/rebalance/commit safety before any implementation. Poll remains v47,
+onboarding/raw/Evidence/pre-Think v46, four other roles v31. Employee access/domain remain deferred.
+
+## 2026-11-18 — Discord real backfill/edit pass; cold restart remains open
+
+Current position: human-reviewed generation4 matched native authority hashes and reached HEALTHY.
+Real D1 bounded REST custody/original normalization/canonical/current READY passed with two current
+items. Human D2 same-message edit passed MESSAGE_UPDATE control and hydration through canonical
+current READY; exact original normalization and control completion verified. Receipts:
+`discord-deployed-readonly-20261118T065320380027Z/receipt.json` and
+`discord-deployed-readonly-20261118T065524068564Z/receipt.json`. The earlier D2 not-yet-qualified
+snapshot is preserved. These are bounded real local proofs, not all-source/cloud completion.
+
+Controlled managed poll restart retained the session, sequence4 and cursor version3, but moved
+HEALTHY → ACTION_REQUIRED. Failed bundle: `discord-managed-restart-20261118T065638930688Z`.
+The supervisor logged PermissionError; the cold provider builds REST acquisition before Gateway
+discovery and rejects its own durable hydration LIVE resource as legacy REST LIVE. The native
+cold-provider gate reproduced this exact guard (one RED, three negative controls passing).
+Typed hydration decoding plus selected-channel verification now passes all four cases; the final
+source positive gate also passes after a typing-only loop-variable rename. Poll-only v47 is
+deployed; all nine workloads are ready at 07:06:18 UTC, with eight other specs and Telegram
+scope/config/credentials preserved. Receipt: `discord-v47-rollout-20261118T070543288131Z/receipt.json`. No
+reactivation, cursor reset or changed authority was used. Durable batch eligibility observation
+stopped at the fence and remains unqualified; earlier authorized READY is not later staging proof.
+
+Raw also restarted twice on legitimate pending-custody SourceHttpUnavailable before recovering
+D2 without an early ACK. A proposal-only inventory records the in-process exact-delivery hold
+and pre-publication Kafka ownership/max-poll/rebalance gates; no retry source change was made.
+Generations1–3 are DISCONNECTED and excluded by native generation4; exact historical read/replay
+was not executed. Current roles are poll v47, onboarding/raw/Evidence/pre-Think v46 and four others v31.
+Generation4 stays fenced; the human was asked for reviewed generation5 using the same bot/server/
+channel. Real corrected restart and durable eligibility remain pending. Think/release remain
+false. Employee access/domain stay deferred.
+
+## 2026-11-18 — Discord connected; cross-process authority mismatch isolated
+
+Current position: generation3 reached HEALTHY, completed REST backfill and persisted initial
+Gateway cursor sequence1. Native/canonical observation still found zero normalized receipts,
+canonical/current items or readiness. An identical saved authority produced four hashes under
+five process hash seeds because granted_intents serialized a frozenset as an unordered list.
+Five synthetic gates pass with JSON-only sorted intent serialization. A seed1 native-policy /
+seed2 readonly-current handoff passes; the actual raw/Evidence/current READY factory gate passes
+both parameterizations. v46 is deployed to all five affected roles; all nine workloads are ready
+at 06:51:03 UTC. Four unaffected specs and Telegram generation1/scope/credentials remain unchanged.
+Receipt: `discord-v46-rollout-20261118T064844349537Z/receipt.json`. Generation3 was fenced using
+the ordinary durable require_action API; original native authority hashes, scope, captures and failed receipts remain.
+The human was asked for a fresh reviewed same-bot/server/channel successor. No current real
+Discord pre-Think proof yet; do not confuse the passing native factory proof with live delivery.
+
+Before that isolation, v45 deployed qualified READY top-level additive metadata handling, guarded
+confirmation after asynchronous fencing, first-activation REST bounds, and journaled Evidence
+callback authority denial. That historical pre-v46 role map was raw v43, onboarding v41 and
+other five v31; the current map is raw/Evidence/pre-Think/onboarding/poll v46 and four other
+roles v31. All nine were ready. v44 was never deployed: preflight caught the Evidence crash. Nested guild privacy remains strict; the failed prototype was reverted. Original
+generation1 startup cause is still unknown; generation2 cause is proven by previous-pod logs.
+Think/release remain false; employee access/domain deferred; no all-source/cloud completion claim.
+
+## 2026-11-18 — Discord activation fenced; raw recovered and safe diagnostics deployed
+
+Current position: the human completed generation1 canary/review/activation for one channel. REST
+backfill completed, then the source moved ACTIVE → ACTION_REQUIRED before durable Gateway READY.
+No Gateway/current READY proof exists. Its exact original startup cause was lost by an unlogged
+background callback, not established by the REST capture. The observer stopped before raw GET
+when authority became unavailable. The human has now been asked for **Reconnect and review** of
+the same bot/server/channel; no app reset/new message/scope expansion is required for that retry.
+
+The shared raw worker crashed because Discord PermissionError escaped its typed rejection boundary.
+Three named factory REDs were reproduced. Only the Discord dispatch now maps PermissionError to
+existing NORMALIZATION_REJECTED/DLQ.10 component checks preserve original-wire DLQ and pending/
+transport no-ACK behavior; one actual native factory gate proves ACTION_REQUIRED containment,
+reviewed successor completion and stale-original redrive remaining safely parked. The original
+old grant is never relabeled READY. A fixture chronology failure was preserved and corrected only
+in the new successor branch. Freeze: `discord-raw-authority-factory-freeze-20261118T051815665440Z.json`.
+
+Two diagnostic REDs then demonstrated that the actual Gateway thread callback lost the safe failure
+after fencing/close. The source core now distinguishes strict READY-field rejection without changing
+accepted inputs. Its callback logs only fixed class/code/phase, a field count and trace-presence
+boolean before the ordinary fence. Poisoned field/message/session/token values stay absent from
+logs; retryable/stale/stop paths remain quiet.23 scoped checks, typing and Ruff pass. Freeze:
+`discord-gateway-safe-diagnostics-freeze-20261118T052305.496793Z.json`. No provider retry occurred.
+
+v43 overlays exactly the raw factory/core/callback over immutable v42; source parity and offline
+imports pass. Raw was replaced first, followed by poll. Its initial55-second readiness wait expired
+with a Running, zero-restart, error-free pod; the unchanged pod then became ready without repair.
+Preserve that failed wait bundle and successful resume receipt
+`discord-v43-rollout-resume-20261118T052738318354Z/receipt.json`. All nine are ready: raw/poll v43,
+Evidence v42, onboarding v41, other five v31. Seven unaffected workload specs, Telegram's selected
+generation/config/credential version and Discord's fenced snapshot remain unchanged. No schema,
+grant, credential, budget, cursor/topic/offset reset or automatic reactivation. Think/release stay off.
+
+Latest matrix: `design-partner-source-readiness-20261118-prethink-v43.json`; proof:
+`discord-fenced-activation-recovery-proof-20261118.json`. Real Gateway cause/updates/current READY
+and connected recovery remain open until the reviewed retry. Update plan/decision/TODO/learnings,
+report and the local profile plus its one changed manifest contract. No full Discord/all-source/
+cloud readiness or merge closure. Telegram late-reply repair remains deployed and unchanged.
+
+## 2026-11-18 — Telegram late replies repaired; Discord Gateway deployed awaiting reviewed content
+
+Current position: raw/Evidence/poll run frozen v42, onboarding v41, five other roles remain v31.
+All nine were ready at the final consumer-first rollout checkpoint. Think/release remain false.
+Telegram generation1, its single selected channel, config and credential version survived both
+rollouts. Discord has no reviewed content lifecycle/native policy row yet and remains inert.
+The human was asked to select one authorized disposable text channel, post D1, run its disabled
+canary, review and activate through the UI. No Discord Identify or content qualification is claimed.
+
+The two original native JSON-client REDs were reproduced, then corrected by retaining one
+outstanding canonical request/token and one matching exact reply. Retry resumes the original
+request without another send; polling can retain its late reply. A changed command rejects before
+I/O and explicit correction completes. Foreign/future/null replies, existing framing/buffer limits
+and native authority errors stay fenced. Affected client/housekeeping/inventory/update checks pass
+(53); six fixed foreign/null rejection cases were rechecked after strengthening their assertion.
+Typing/Ruff pass. The actual JSON-client native custody test passes with exact source hashes,
+original delete-prefix denial and corrected survivor canonical/current READY. Its first proof
+preceded a typing-only rename; the same single gate was rerun for the final freeze. No broader
+suite was repeated. Native freeze: `telegram-update-timeout-native-freeze-20261118T041924274597Z.json`.
+
+v41 overlays only tdlib.py/adapter/update_slicing over immutable v40. v42 adds the frozen 15-file
+Discord composition plus pinned local websockets 17.4 wheel; full source/vendor parity and offline
+cold imports pass, and all three Telegram repair hashes remain unchanged. Rollout receipts:
+`telegram-v41-rollout-20261118T042411030423Z/receipt.json` and
+`discord-v42-rollout-20261118T042648542084Z/receipt.json`. Five unchanged roles are preserved; the
+Discord rollout also leaves onboarding unchanged. No schema/grant/policy/credential/cursor reset.
+The retained real T2 exact raw/normalization/canonical/current READY chain still passes with 7
+current authorized heads: `telegram-deployed-readonly-20261118T042650284787Z/receipt.json`.
+This is preserved real data, not a fresh provider revision or real network-timeout injection.
+
+Laptop restart had stopped the original PostgreSQL and dedicated live Kafka containers. Restored
+only those exact existing containers/storage and the documented loopback UI service; original
+workers recovered automatically. No broker substitution, forced source reconnect, token read,
+topic/offset reset or provider probe. Receipt `local-dependency-recovery-closeout-20261118T042640182784Z.json`.
+
+The Discord observer proves the no-lifecycle branch without raw credentials/GET or provider calls;
+actual content/Gateway/READY and restart/update/deletion qualification await human approval. Telegram
+pre-custody crash loss, unrepresentable events, history/inventory timing and real revocation/rotation
+remain open. Latest 17-source matrix: `design-partner-source-readiness-20261118-prethink-v42.json`;
+deployment proof: `telegram-discord-deployment-proof-20261118.json`. Update plan, decision, TODO,
+learning, local manifest/README and one affected manifest check. No all-source/cloud/merge closure.
+
 ## 2026-11-18 — Requested progress checkpoint for remote backup
 
 The user requested committing and pushing current progress on
@@ -42878,7 +43082,7 @@ remain the preservation target.
 Require exact user issue/locator identity through initial context, native release, authorized saved
 read and restart. Product now reuses existing source_reads before topical discovery for up to its
 existing three-source limit. Missing/ambiguous identity reports actionable failure and explicit
-correction completes. Four frozen15failures become positive release/replay/revocation/regrant
+correction completes. Four frozen 15failures become positive release/replay/revocation/regrant
 cases; frozen16passes65affected integration,103other current component/HTTP and9core checks, plus
 136UI checks. These sets overlap. Coverage v8binds the remaining13inventory rows, leaving91partial
 rows, not91complete components. Fresh explicit-ticket HTTP/browser answers use the correct root

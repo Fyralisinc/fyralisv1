@@ -1,0 +1,117 @@
+{
+  "schema_version": "telegram-discord-deployment-proof-v1",
+  "recorded_at": "2026-11-18T04:29:34.225784+00:00",
+  "requirement": "Recover Telegram exact late replies without resend; deploy frozen managed Discord through the shared pre-Think composition without authorizing unselected content.",
+  "telegram": {
+    "native_contract": "one_outstanding_canonical_request_token_and_matching_exact_reply",
+    "component_affected_checks_passed": 53,
+    "foreign_future_null_rejection_checks_passed": 6,
+    "native_correction_checks_passed": 1,
+    "proof_is_provider_free": true,
+    "native_freeze": "telegram-update-timeout-native-freeze-20261118T041924274597Z.json",
+    "root_proof": "telegram-late-reply-root-proof-20261118.json",
+    "v41_image_digest": "sha256:a5d7e97f58a00fc33758fecf2e319f9914bc9535b1a315827afeb50233801c85",
+    "rollout": {
+      "status": "consumer_first_v41_ready",
+      "observed_at": "2026-11-18T04:26:20.956862+00:00",
+      "image": "fyralis-collaboration-qualification:v41",
+      "digest": "sha256:a5d7e97f58a00fc33758fecf2e319f9914bc9535b1a315827afeb50233801c85",
+      "replaced_roles": [
+        "raw",
+        "evidence",
+        "onboarding",
+        "poll"
+      ],
+      "other_five_specs_unchanged": true,
+      "generation": 1,
+      "selected_scope_preserved": true,
+      "configuration_and_telegram_credential_version_preserved": true,
+      "schema_policy_or_cursor_reset": false,
+      "think_enabled": false,
+      "route_release_enabled": false
+    },
+    "retained_current_chain": {
+      "receipt": "telegram-deployed-readonly-20261118T042650284787Z/receipt.json",
+      "status": "qualified_current_ready_chain",
+      "current_authorized_READY": 7,
+      "fresh_provider_revision_or_real_network_timeout_injected": false
+    },
+    "post_v42_continuation": {
+      "receipt": "telegram-post-v42-continuation-20261118T043055231739Z.json",
+      "lifecycle": "healthy",
+      "scope_count": 1,
+      "completed_captures": 3286,
+      "latest_complete": "2026-11-18T04:30:53.950331Z",
+      "new_native_client_role_continues_after_final_rollout": true,
+      "not_fresh_revision_or_real_network_fault_injection": true
+    }
+  },
+  "discord": {
+    "image_digest": "sha256:d41f982ee070c453cdd735b84fa93bc882841e8e8aa5954565a756c8ec11635b",
+    "offline_build_freeze": "discord-v42-offline-build-freeze-20261118T042237.240932Z.json",
+    "source_overlay_files": 15,
+    "websockets": "17.4",
+    "rollout": {
+      "status": "consumer_first_v42_ready",
+      "observed_at": "2026-11-18T04:28:29.747050+00:00",
+      "image": "fyralis-collaboration-qualification:v42",
+      "digest": "sha256:d41f982ee070c453cdd735b84fa93bc882841e8e8aa5954565a756c8ec11635b",
+      "replaced_roles": [
+        "raw",
+        "evidence",
+        "poll"
+      ],
+      "other_six_specs_unchanged": true,
+      "generation": 1,
+      "selected_scope_preserved": true,
+      "configuration_and_telegram_credential_version_preserved": true,
+      "schema_policy_or_cursor_reset": false,
+      "think_enabled": false,
+      "route_release_enabled": false
+    },
+    "policy_preflight": "discord-policy-readonly-20261118T042159740573Z.json",
+    "no_registered_policy_or_lifecycle_at_preflight": true,
+    "inert_observer_receipt": "discord-deployed-readonly-20261118T042751800146Z/receipt.json",
+    "provider_identify_or_content_qualified": false,
+    "human_UI_activation_requested": true,
+    "approved_test_marker": "FYRALIS-DISCORD-LIVE-20261118-D1",
+    "qualification_pending": "human-approved scope, positive disabled canary, review/activation, actual backfill/Gateway update through custody/current READY and scoped lifecycle recovery"
+  },
+  "local_dependency_recovery": {
+    "receipt": "local-dependency-recovery-closeout-20261118T042640182784Z.json",
+    "same_database_and_dedicated_broker_storage_preserved": true,
+    "operator_bootstrap_read": false,
+    "loopback_UI_https_200": true
+  },
+  "role_images": {
+    "raw": "fyralis-collaboration-qualification:v42",
+    "evidence": "fyralis-collaboration-qualification:v42",
+    "poll": "fyralis-collaboration-qualification:v42",
+    "onboarding": "fyralis-collaboration-qualification:v41",
+    "prethink": "fyralis-collaboration-qualification:v31",
+    "webhook": "fyralis-collaboration-qualification:v31",
+    "notion-aggregate": "fyralis-collaboration-qualification:v31",
+    "document-routes": "fyralis-collaboration-qualification:v31",
+    "document-projection": "fyralis-collaboration-qualification:v31"
+  },
+  "schema_migration_role_policy_credential_scope_cursor_or_offset_reset": false,
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "all_source_pre_think_closed": false,
+  "remaining_telegram": [
+    "volatile pending updates before RawV3 are not crash durable",
+    "individually unrepresentable event correction",
+    "history/inventory aggregate-duration qualification",
+    "real provider revoke/reconnect/key rotation lifecycle"
+  ],
+  "human_deferred": [
+    "employee access",
+    "domain/Cloudflare"
+  ],
+  "artifact_note": "v42 actual file map includes frozen Gateway files; inherited v40 excluded_unwired_gateway_files in private source snapshot describes the historical base only, not v42 contents.",
+  "native_test_format_only_after_proof": {
+    "file": "tests/app/test_telegram_update_timeout_native_postgres.py",
+    "sha256": "8da541908b626e33b19de53cb026dc40b25c080902051e697ed5c1000e0e6052",
+    "change": "Ruff collapsed a constructor call; runtime source hashes and test semantics unchanged; executed-test hash retained in native freeze."
+  }
+}

@@ -1,5 +1,88 @@
 # Explicitly deferred work
 
+## 2026-11-18 — Exact raw pending retry closed within the observed boundary
+
+CLOSED scoped gate: source-normalizer pending custody no longer requires process exit. Guarded
+sole-exact native seek, ordinary repoll/rebalance servicing and original no-ACK semantics pass
+app7/adapter11, native original-custody correction4 and frozen isolated actual Kafka proof. Raw-only
+v48 deployment preserves all source authority/scope/credentials; a new real RESUMED completes while
+the same raw pod stays ready with zero cumulative restarts. No caught object/publisher/commit faults,
+held payload, offset reset or allowance increase. This supersedes the earlier raw-churn internal
+blocker within this boundary; preserve historical failed observations and proposal-only hold design.
+Remaining broader representative load/failure incidence, credential/revocation lifecycle and cloud/
+provider qualifications are not closed by one live event. Think/release stay off; employee access
+and domain/Cloudflare remain explicitly deferred. No all-source/design-partner completion claim.
+
+## 2026-11-18 — Discord bounded real cold recovery closed; raw retry remains open
+
+CLOSED bounded local: generation5 same-bot/channel backfill, D3 live edit/hydration, controlled
+managed restart with original session/checkpoint, fresh postrestart D4 creation and exact D4
+DELETE/control/current-read+route denial while D3 remains READY. Predelete durable route eligibility
+passes all three exact current revisions; no batch claim/creation or Think invocation is implied.
+OPEN operational gate: raw legitimate pending custody currently causes worker restart before
+successful no-ACK recovery. Qualify an exact-offset retry only with pre-publication ownership,
+rebalance/max-poll, shutdown and commit-order controls; do not install a catch-and-continue.
+Representative load, remaining bot/revocation lifecycle and cloud qualifications stay open.
+This is not an external-account-only or all-source/design-partner completion checkpoint.
+
+## 2026-11-18 — Real Discord restart after hydration is an internal blocker
+
+CLOSED bounded local: generation4 real backfill and human same-message live edit reach exact
+canonical/current READY. The failed restart exposed a cold provider rejecting its own typed
+hydration LIVE resource during REST bootstrap, despite retained session/sequence/checkpoint.
+CLOSED native correction: typed cold-provider construction after hydration passes with legacy/
+unselected/malformed LIVE rejection preserved; poll-only v47 is deployed, all nine ready. OPEN:
+human-reviewed generation5 and real corrected restart; the human has been asked to reuse the
+same bot/server/channel. Durable staging/batch eligibility stopped at the
+fence and remains open. Pending custody currently recovers by raw pod restart; exact in-process
+retry/no-next-offset behavior needs a named boundary proof before changing it. No new scope,
+allowance, credential, cursor/offset reset or automatic source reactivation is authorized by these
+gates. Existing employee/domain deferrals and Think/release-off remain unchanged.
+
+## 2026-11-18 — Discord cross-process identity gate and reviewed successor
+
+CLOSED scoped gates: generation2 READY top-level metadata mismatch, confirmation stale-writer
+race, delayed-activation backfill bound, and Evidence authority/control quarantine recovery.
+v45 previously deployed poll/Evidence fixes; generation3 reached HEALTHY with completed REST
+and initial Gateway captures. No real canonical/READY output exists. Cross-process intent
+serialization was reproduced across five hash seeds. Its JSON-only sorted-intent correction
+passes synthetic gates, the native process handoff and both actual factory parameterizations.
+v46 five-role rollout is complete with all nine workloads ready; four unaffected specs and
+Telegram generation1/scope/credentials remain preserved. The human was asked for fresh reviewed
+same-bot/server/channel activation; real successor canonical/READY and live recovery remain open.
+Generation3 was fenced through the existing lifecycle require_action API for this known authority
+consistency failure; no native hash was rewritten. Fresh reviewed successor/content/live/restart
+proof remain required. Preserve experimental generations1–3 and their rejected legacy replay;
+no compatibility aliases or synthetic production-readiness claims. Not an external account blocker.
+
+## 2026-11-18 — Real Discord startup failure requires reviewed diagnostic retry
+
+ACTIVE INTERNAL GATE: the first approved generation1 completed REST backfill but fenced before
+durable Gateway READY; exact cause was not recorded. v43 repairs the resulting shared raw crash
+and adds safe fatal diagnostics without changing source authorization. CLOSED scoped gates:
+fenced raw→typed DLQ, pending/transport propagation, reviewed successor/fresh READY versus stale
+original parking, safe background failure logging and all-nine workload recovery.
+
+The human was asked to reconnect/review the same bot/server/channel and rerun canary/approval/
+activation. Await that action; do not silently reset or reactivate generation1. Determine actual
+Gateway cause from the fixed diagnostic, then qualify real content/current READY, live updates/
+deletes and targeted restart/recovery. This is active work, not an external-account-only blocker
+or newly agreed deferral. Think/release remain false; employee access and domain remain deferred.
+
+## 2026-11-18 — Telegram correlation gate closed; Discord real content qualification active
+
+CLOSED: the two Telegram native-client late-reply REDs now pass, with original-token no-resend,
+exact polling reply retention and explicit wrong-command correction through native custody/
+Evidence/current READY. Frozen v41 is deployed and retained unchanged within v42. This supersedes
+the November17 unbuilt/RED status below; it does not close volatile pre-custody crash loss,
+unrepresentable events, history/inventory aggregate timing or real revoke/reconnect/rotation.
+
+CLOSED: Discord's frozen Gateway/root composition is built offline and deployed raw → Evidence →
+poll; onboarding remains v41. ACTIVE WORK: human UI approved channel/canary/review/activation and
+real backfill/Gateway/current READY/update/restart/deletion proof. No lifecycle/native policy row
+existed at preflight, so no legacy policy was mutated. Image and no_data observer proof are not
+real content qualification. Employee access/domain remain deferred; Think/release remain false.
+
 ## 2026-11-17 — Resumed next-source chat and HR closure
 
 Update-exchange continuation is now qualified in the unbuilt source core and one actual native

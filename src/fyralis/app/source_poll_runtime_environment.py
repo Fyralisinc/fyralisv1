@@ -1008,42 +1008,54 @@ def compose_environment_source_poll_role_process(
                     request_budget=budget,
                 )
 
-            observed_at = clock.now()
             backfill_days = _positive_integer(
                 environment,
                 "FYRALIS_DISCORD_BACKFILL_DAYS",
                 default=90,
                 maximum=365,
             )
-            discord_gateway_provider = DiscordManagedGatewayBindingProviderV1(
-                state=state,
-                connect=connect,
-                load_current=current_discord,
-                load_lifecycle=lambda value: store.load(
-                    connector_installation_id=value.authority.connector_installation_id,
-                    installation_generation=value.authority.installation_generation,
-                ),
-                resolve_token=discord_token,
-                new_client=discord_client,
-                credential_reference=discord_reference.secret_id,
-                objects=objects,
-                reader=objects,
-                broker=broker,
-                backfill_start=observed_at - timedelta(days=backfill_days),
-                backfill_end=observed_at,
-                owner_id=f"{owner_id}:discord",
-                limits=discord.http_limits,
-                api_base_url=discord.api_base_url,
-                now=clock.now,
-                confirm_projection=lambda selection: (
-                    confirm_discord_selection_projection_v1(
-                        discord, selection, store=store, tenant_id=runtime_config.tenant_id
+            discord_generation: int | None = None
+
+            def discord_bindings() -> Sequence[SourceAcquisitionBindingV1]:
+                nonlocal discord_gateway_provider, discord_generation
+                selection = current_discord()
+                if selection is not None and (
+                    discord_gateway_provider is None
+                    or discord_generation != selection.authority.installation_generation
+                ):
+                    if discord_gateway_provider is not None:
+                        discord_gateway_provider.close()
+                    observed_at = clock.now()
+                    discord_gateway_provider = DiscordManagedGatewayBindingProviderV1(
+                        state=state,
+                        connect=connect,
+                        load_current=current_discord,
+                        load_lifecycle=lambda value: store.load(
+                            connector_installation_id=value.authority.connector_installation_id,
+                            installation_generation=value.authority.installation_generation,
+                        ),
+                        resolve_token=discord_token,
+                        new_client=discord_client,
+                        credential_reference=discord_reference.secret_id,
+                        objects=objects,
+                        reader=objects,
+                        broker=broker,
+                        backfill_start=observed_at - timedelta(days=backfill_days),
+                        backfill_end=observed_at,
+                        owner_id=f"{owner_id}:discord",
+                        limits=discord.http_limits,
+                        api_base_url=discord.api_base_url,
+                        now=clock.now,
+                        confirm_projection=lambda selected: confirm_discord_selection_projection_v1(
+                            discord, selected, store=store, tenant_id=runtime_config.tenant_id
+                        ),
                     )
-                ),
-            )
+                    discord_generation = selection.authority.installation_generation
+                return () if discord_gateway_provider is None else discord_gateway_provider()
+
             providers.append(
                 _fenced_machine_provider_v1(
-                    discord_gateway_provider,
+                    discord_bindings,
                     store=store,
                     connector_installation_id=discord.authority.connector_installation_id,
                     minimum_generation=discord.authority.installation_generation,
