@@ -1,6 +1,13 @@
-import type { WAMessageKey } from "@whiskeysockets/baileys";
+import { jidNormalizedUser, type WAMessageKey } from "@whiskeysockets/baileys";
 
 import { normalizeUser, type GatewayMode } from "./config.js";
+
+export function resolvedPhoneSender(key: WAMessageKey): string | null {
+  for (const candidate of [key.participantPn, key.senderPn, key.participant, key.remoteJid]) {
+    if (candidate?.endsWith("@s.whatsapp.net")) return jidNormalizedUser(candidate);
+  }
+  return null;
+}
 
 export function isAdmittedDirectMessage(
   key: WAMessageKey,
@@ -17,7 +24,7 @@ export function isAdmittedDirectMessage(
   if (mode === "self-chat") return key.fromMe === true;
   if (key.fromMe) return false;
   if (mode === "company") return true;
-  const sender = key.participant ?? chat;
-  if (!sender.endsWith("@s.whatsapp.net")) return false;
+  const sender = resolvedPhoneSender(key);
+  if (!sender) return false;
   return allowedUsers.has(normalizeUser(sender.split("@")[0] ?? ""));
 }

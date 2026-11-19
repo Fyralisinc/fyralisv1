@@ -5,10 +5,11 @@ import { Pool, type PoolClient } from "pg";
 import type { GatewayConfig } from "./config.js";
 import { decryptState, encryptState } from "./crypto-state.js";
 import type {
-  WhatsAppAcknowledgementV1,
+  WhatsAppControlDeliveryV1,
   WhatsAppFailureV1,
   WhatsAppInboundMessageV1,
 } from "./contracts.js";
+import { controlDeliveryId } from "./contracts.js";
 
 export interface SessionSnapshot {
   encrypted: Buffer | null;
@@ -24,8 +25,8 @@ export interface InboundWork {
   state: "accepted" | "retry_wait" | "publish_pending" | "dlq_pending";
 }
 
-export interface AcknowledgementWork {
-  acknowledgement: WhatsAppAcknowledgementV1;
+export interface ControlDeliveryWork {
+  control: WhatsAppControlDeliveryV1;
   attemptCount: number;
 }
 
@@ -441,30 +442,35 @@ export class PostgresCustody {
     });
   }
 
-  async acceptAcknowledgement(
-    acknowledgement: WhatsAppAcknowledgementV1,
+  async acceptControlDelivery(
+    control: WhatsAppControlDeliveryV1,
     encoded: Buffer,
     receipt: KafkaReceipt,
   ): Promise<void> {
+    if (
+      control.tenant_id !== this.config.tenantId
+      || control.installation_id !== this.config.installationId
+      || control.installation_generation !== this.config.installationGeneration
+    ) throw new Error("WhatsApp control delivery installation differs");
     await this.#transaction(async (client) => {
       const inbound = await client.query<{ provider_message_id: string; chat_jid: string }>(
         `SELECT provider_message_id,chat_jid
          FROM connector_runtime.whatsapp_gateway_edge_inbox
          WHERE tenant_id=$1 AND installation_id=$2 AND installation_generation=$3
            AND event_id=$4 AND state='published'`,
-        [...this.#scopeValues(), acknowledgement.event_id],
+        [...this.#scopeValues(), control.event_id],
       );
       const source = inbound.rows[0];
       if (
         !source
-        || source.provider_message_id !== acknowledgement.provider_message_id
-        || source.chat_jid !== acknowledgement.chat_jid
-      ) throw new Error("WhatsApp acknowledgement has no matching durable inbound event");
+        || source.provider_message_id !== control.provider_message_id
+        || source.chat_jid !== control.chat_jid
+      ) throw new Error("WhatsApp control delivery has no matching durable inbound event");
       const digest = await import("node:crypto").then(({ createHash }) =>
         createHash("sha256").update(encoded).digest("hex"));
       const result = await client.query<{
         payload_digest: string;
-        acknowledgement_payload: WhatsAppAcknowledgementV1;
+        acknowledgement_payload: WhatsAppControlDeliveryV1;
       }>(
         `INSERT INTO connector_runtime.whatsapp_gateway_ack_deliveries (
            tenant_id,installation_id,installation_generation,acknowledgement_id,event_id,
@@ -475,10 +481,10 @@ export class PostgresCustody {
          RETURNING payload_digest,acknowledgement_payload`,
         [
           ...this.#scopeValues(),
-          acknowledgement.acknowledgement_id,
-          acknowledgement.event_id,
+          controlDeliveryId(control),
+          control.event_id,
           digest,
-          JSON.stringify(acknowledgement),
+          JSON.stringify(control),
           receipt.topic,
           receipt.partition,
           receipt.offset,
@@ -486,7 +492,7 @@ export class PostgresCustody {
       );
       const stored = result.rows[0];
       if (!stored || stored.payload_digest !== digest) {
-        throw new Error("WhatsApp acknowledgement duplicate differs");
+        throw new Error("WhatsApp control delivery duplicate differs");
       }
     });
   }
@@ -505,10 +511,10 @@ export class PostgresCustody {
     });
   }
 
-  async claimAcknowledgement(): Promise<AcknowledgementWork | null> {
+  async claimControlDelivery(): Promise<ControlDeliveryWork | null> {
     return this.#transaction(async (client) => {
       const result = await client.query<{
-        acknowledgement_payload: WhatsAppAcknowledgementV1;
+        acknowledgement_payload: WhatsAppControlDeliveryV1;
         attempt_count: number;
       }>(
         `WITH selected AS (
@@ -531,7 +537,7 @@ export class PostgresCustody {
       );
       const row = result.rows[0];
       return row ? {
-        acknowledgement: row.acknowledgement_payload,
+        control: row.acknowledgement_payload,
         attemptCount: Number(row.attempt_count),
       } : null;
     });

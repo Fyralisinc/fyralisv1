@@ -4667,16 +4667,25 @@ gate for the temporary legacy reader: every active installation has a reviewed e
 receipt and no deployment references a plaintext state directory. The human
 real-number self-chat run covering text, audio, video, file and metadata replies is complete. The
 tenant subsequently selected open external direct-message `company` mode; its executable admission
-tests and encrypted restarts pass. Run `WAEXT-20261119T143258Z` proves distinct-number text, audio,
-video and PDF intake, exact DB/Kafka/object evidence, sent provider replies, unchanged DLQ and the
-paired-self negative. The human explicitly did not perform the group negative in this run, so live
-group rejection remains open despite executable group-JID rejection coverage. Restricted bot-mode
-allowlist administration remains part of later identity/admission qualification.
+tests and encrypted restarts pass and the paired gateway is running, but run
+`WAEXT-20261119T143258Z` still needs distinct-number text/audio/video/file evidence plus paired-self
+and group negative controls. Restricted bot-mode allowlist administration remains part of later
+identity/admission qualification.
 
 Update 2026-11-19: the human resumed planning for intelligent **text** question answering through
-the WhatsApp gateway. The proposed implementation direction is recorded in
-`docs/plans/fyralis-v1-whatsapp-intelligent-question-answering-20261119.md`; implementation and live
-qualification have not started and require explicit follow-on authorization after the active
-durable-custody baseline is green. Media understanding, persistent chat context, general
-sender-to-principal administration/open-company Q&A, proactive messaging and production
-qualification remain explicitly deferred under the gates above.
+the WhatsApp gateway and subsequently authorized implementation in an isolated worktree. The
+provider-free text core in
+`docs/plans/fyralis-v1-whatsapp-intelligent-question-answering-20261119.md` is implemented: exact
+bot-only command admission, shared Product Ask ownership, durable event/request/reply custody and
+typed edge delivery now have focused executable proof. The old proposed/no-runtime status is
+closed. Bounded local activation is now complete: the paired gateway runs in restricted bot mode
+for one allowlisted sender, Product Ask uses signed-in Codex CLI authentication with a four-call
+durable allowance, and the F-77 fixture was seeded without inference. The old company-mode process
+was replaced deliberately; encrypted session custody was preserved. The authenticated LID→phone
+repair and resent known F-77 question now have one complete real-number observation: one physical
+call, completed Product Ask, published reply and confirmed first-attempt WhatsApp send. The first
+message was rejected before custody and spent zero calls; it remains preserved rather than replayed.
+Live clarification→explicit correction→answer still needs qualification. Media
+understanding, persistent chat context, general sender-to-principal administration/open-company
+Q&A, proactive messaging and production qualification remain explicitly deferred under the gates
+above.

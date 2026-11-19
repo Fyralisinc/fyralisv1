@@ -48,13 +48,25 @@ def database(since: datetime, run_id: str, text_token: str | None) -> list[dict[
                    message.acknowledgement_topic,message.acknowledgement_partition,
                    message.acknowledgement_offset,message.inbound_payload,
                    message.admission_mode,message.from_me,message.paired_account_digest,
-                   message.sender_identity_digest,delivery.state,delivery.provider_message_id
+                   message.sender_identity_digest,delivery.state,delivery.provider_message_id,
+                   question.status,question.command_disposition,
+                   question.product_ask_request_id,question.reply_topic,
+                   question.reply_partition,question.reply_offset,question.reply_payload,
+                   ask.status,ask.answer
             FROM connector_runtime.whatsapp_gateway_messages message
             LEFT JOIN connector_runtime.whatsapp_gateway_ack_deliveries delivery
               ON delivery.tenant_id=message.tenant_id
              AND delivery.installation_id=message.installation_id
              AND delivery.installation_generation=message.installation_generation
              AND delivery.event_id=message.event_id
+            LEFT JOIN connector_runtime.whatsapp_product_questions question
+              ON question.tenant_id=message.tenant_id
+             AND question.installation_id=message.installation_id
+             AND question.installation_generation=message.installation_generation
+             AND question.event_id=message.event_id
+            LEFT JOIN semantic_runs.product_ask_requests ask
+              ON ask.tenant_id=question.tenant_id
+             AND ask.request_id=question.product_ask_request_id
             WHERE message.tenant_id=%s AND message.installation_id=%s
               AND message.installation_generation=%s AND message.received_at >= %s
             ORDER BY message.received_at,message.event_id
@@ -65,12 +77,27 @@ def database(since: datetime, run_id: str, text_token: str | None) -> list[dict[
     for row in rows:
         payload = row[10]
         media = payload.get("media") if isinstance(payload, dict) else None
+        answer = row[25] if isinstance(row[25], dict) else {}
+        question = (
+            {
+                "link_state": row[17],
+                "command_disposition": row[18],
+                "product_ask_request_id": row[19],
+                "product_ask_state": row[24],
+                "reply_kind": (row[23].get("reply_kind") if isinstance(row[23], dict) else None),
+                "semantic_calls": answer.get("semantic_calls"),
+                "searches": answer.get("searches"),
+            }
+            if row[17] is not None
+            else None
+        )
         result.append(
             {
                 "event_id": row[0],
                 "kind": row[1],
                 "received_at": row[2].isoformat(),
                 "core_state": row[3],
+                "question": question,
                 "admission": {
                     "mode": row[11],
                     "from_me": row[12],
@@ -94,7 +121,11 @@ def database(since: datetime, run_id: str, text_token: str | None) -> list[dict[
                 ),
                 "kafka": {
                     "raw": {"topic": row[4], "partition": row[5], "offset": row[6]},
-                    "control": {"topic": row[7], "partition": row[8], "offset": row[9]},
+                    "control": {
+                        "topic": row[20] or row[7],
+                        "partition": row[21] if row[20] is not None else row[8],
+                        "offset": row[22] if row[20] is not None else row[9],
+                    },
                 },
                 "provider_delivery": {
                     "state": row[15],
@@ -171,12 +202,23 @@ def exact_kafka_matches(rows: list[dict[str, Any]]) -> None:
                 if label == "raw":
                     checks["raw_kind_match"] = decoded.get("message_kind") == row["kind"]
                 else:
-                    expected = hashlib.sha256(
-                        b"fyralis-whatsapp-ack-v1\x00" + row["event_id"].encode()
-                    ).hexdigest()
-                    checks["control_ack_identity_match"] = (
-                        decoded.get("acknowledgement_id") == expected
-                    )
+                    if row["question"] is not None:
+                        expected = hashlib.sha256(
+                            b"fyralis-whatsapp-reply-v1\x00" + row["event_id"].encode()
+                        ).hexdigest()
+                        checks["control_reply_identity_match"] = (
+                            decoded.get("schema_version") == "whatsapp-gateway-reply-v1"
+                            and decoded.get("reply_id") == expected
+                            and decoded.get("product_ask_request_id")
+                            == row["question"]["product_ask_request_id"]
+                        )
+                    else:
+                        expected = hashlib.sha256(
+                            b"fyralis-whatsapp-ack-v1\x00" + row["event_id"].encode()
+                        ).hexdigest()
+                        checks["control_ack_identity_match"] = (
+                            decoded.get("acknowledgement_id") == expected
+                        )
             row["kafka_exact_match"] = checks
     finally:
         consumer.close()

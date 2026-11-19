@@ -3,10 +3,13 @@
 This service links one tenant-owned WhatsApp account through Baileys. It accepts direct text,
 audio, video, image and document messages. Media bytes are streamed through a bounded local spool
 into private S3-compatible object storage; Kafka and PostgreSQL contain metadata and object
-pointers only. The Fyralis core replies with a metadata acknowledgement. Baileys auth and replay
-material are AES-256-GCM encrypted before PostgreSQL storage, scoped to one tenant/installation/
-generation, and guarded by a renewable single-owner lease. No Evidence, model, transcription,
-vision or document extraction path is active.
+pointers only. The control topic accepts two exact contracts: historical/media metadata
+acknowledgements (`whatsapp-gateway-acknowledgement-v1`) and final text-question results
+(`whatsapp-gateway-reply-v1`). Both are source-matched to the durable inbound event before Baileys
+sends the exact reply text to the originating chat. Baileys auth and replay material are
+AES-256-GCM encrypted before PostgreSQL storage, scoped to one tenant/installation/generation, and
+guarded by a renewable single-owner lease. Media transcription, vision and document extraction
+remain inactive.
 
 The encryption key remains external secret material. This local design proves encrypted custody,
 atomic database mutation and restart fencing; it does not qualify production key management,
@@ -46,8 +49,24 @@ target deployment, WhatsApp support policy, HA operation, retention or backup pr
 
    ```bash
    uv run --extra ingestion-runtime python scripts/setup_local_whatsapp_gateway.py
-   uv run --extra ingestion-runtime python scripts/run_whatsapp_gateway_core.py
+   uv run --extra ingestion-runtime python scripts/seed_whatsapp_question_demo.py
+   uv run --extra ingestion-runtime python -m scripts.run_whatsapp_gateway_core
    ```
+
+   This command remains metadata-only unless `FYRALIS_WHATSAPP_ASK_ENABLED=true`. To opt into
+   intelligent text Q&A, first select `FYRALIS_WHATSAPP_MODE=bot`, configure a nonempty
+   `FYRALIS_WHATSAPP_ALLOWED_USERS`, and fill every `FYRALIS_WHATSAPP_ASK_*` value in the example
+   environment. Intelligent Q&A uses the local Codex CLI session: run `codex login status` as the
+   same OS user and require it to report `Logged in using ChatGPT` before starting. No
+   `OPENAI_API_KEY` is read by this path. Use a new private, nonexistent receipts directory with
+   `FYRALIS_WHATSAPP_ASK_RESUME=false`; the process durably reserves each call before provider
+   contact. After a clean stop, restart only with the same database authority, installation,
+   principal, model, effort, timeout and allowance and set `FYRALIS_WHATSAPP_ASK_RESUME=true`.
+   Changed settings or incomplete call receipts fail closed. Do not delete or reset the receipts
+   directory to create a new allowance for an existing run.
+   The optional idempotent seed command authors the fictional F-77 release-readiness fact through
+   the native Evidence/Object/State APIs and spends no model calls. Omit it when testing only
+   existing company knowledge.
 
 5. In another terminal, start the TypeScript gateway:
 
@@ -65,11 +84,19 @@ target deployment, WhatsApp support policy, HA operation, retention or backup pr
    plaintext files. A conflicting legacy/encrypted snapshot fails closed.
 
    In the default `company` mode, message the paired company account from another number. Use `bot`
-   for an explicit E.164 sender allowlist or `self-chat` for paired-account diagnostics. Groups,
+   for an explicit E.164 sender allowlist or `self-chat` for paired-account diagnostics. Intelligent
+   `@ask-fyralis` text Q&A is intentionally enabled by the core only for the restricted `bot`
+   allowlist pilot; open `company` mode retains metadata-only behavior. Groups,
    broadcasts, newsletters, Status and unknown JID families are ignored. Company mode admits direct
    phone and LID chats; bot mode rejects unresolved LIDs rather than guessing their phone identity.
 
-6. Send one text, voice/audio, video and document message sequentially, waiting for each reply.
+6. From one number in `FYRALIS_WHATSAPP_ALLOWED_USERS`, send a self-contained command such as
+   `@ask-fyralis What is blocking the F-77 release?`. Fyralis removes the prefix, runs one durable
+   Product Ask request and returns the authorized answer, clarification or safe unavailable reply
+   to that same chat. Plain `hello` remains metadata-only, while a bare `@ask-fyralis` returns usage
+   guidance without a model call.
+
+7. Send one ordinary text, voice/audio, video and document message sequentially, waiting for each reply.
    Capture a run start, run ID, text token and DLQ baseline, then inspect exact run-correlated
    database/Kafka/object/provider-delivery evidence without printing JIDs, phone numbers, message
    bodies, filenames, provider IDs or object keys:
@@ -83,6 +110,9 @@ target deployment, WhatsApp support policy, HA operation, retention or backup pr
    ```
 
 The inspection JSON contains redacted run evidence and object-head equality booleans; media bytes
-remain in object storage. An outbound `ambiguous` state is never retried automatically. Logout
+remain in object storage. A final reply uses the same durable delivery fence as an acknowledgement:
+its exact payload digest is retained, `sending` is persisted before the provider call, and an
+outbound `ambiguous` state is never retried automatically. Unknown or mixed control schemas are
+dead-lettered. Logout
 cryptographically revokes the current session snapshot. Re-pairing requires a fresh installation
 generation; a revoked generation cannot silently become a new identity.

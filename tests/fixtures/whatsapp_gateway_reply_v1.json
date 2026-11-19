@@ -1,0 +1,14 @@
+{
+  "schema_version": "whatsapp-gateway-reply-v1",
+  "reply_id": "a3fb929cfd8f615fe0b1f11aaa0aba4e144454a482f834fe50498d5e88c80df6",
+  "event_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "tenant_id": "tenant",
+  "installation_id": "company-whatsapp",
+  "installation_generation": 1,
+  "provider_message_id": "provider-1",
+  "chat_jid": "15550000000@s.whatsapp.net",
+  "product_ask_request_id": "whatsapp-ask:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "reply_kind": "answer",
+  "reply_text": "F-77 is blocked by the missing supplier test report.\n\nSources:\n- [1] F-77 release readiness\n\nCoverage: Based on the authorized company sources available to Fyralis.",
+  "produced_at": "2026-11-19T00:00:00Z"
+}

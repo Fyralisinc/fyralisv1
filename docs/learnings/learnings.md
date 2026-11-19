@@ -1,5 +1,34 @@
 # Engineering learnings
 
+## LRN-20261119-WHATSAPP-LID-ALLOWLIST — Resolve authenticated aliases before phone admission
+
+Modern WhatsApp direct messages can use an opaque LID as the chat address while carrying a distinct
+authenticated phone JID in the decoded message key. A phone allowlist that checks only
+`participant` or `remoteJid` silently rejects its intended user; accepting the opaque LID itself
+would bypass phone authorization. Resolve only provider-supplied `senderPn`/`participantPn`, retain
+the LID for reply routing, and fail closed when no phone alias exists. Prove device-qualified phone
+JIDs normalize correctly and mismatched/unresolved LIDs remain denied.
+
+## LRN-20261119-APPLIED-MIGRATION-EVOLUTION — Correct an applied intermediate schema forward
+
+Parallel implementation can leave a local database with an intermediate checksum even before the
+worktree closes. If that SQL produced a valid but incomplete schema, preserve its exact bytes and
+checksum as the historical migration, then add a new migration that transforms both fresh replay
+and the existing database to the intended constraints. Replacing the old checksum or editing the
+migration ledger would erase deployment evidence. Prove both the in-place upgrade and a fresh
+apply/replay; either one alone misses a real failure mode.
+
+## LRN-20261119-MESSAGING-ASK-CUSTODY — Intent, answer truth and provider delivery need separate owners
+
+A messaging prefix is an admission command, not semantic question content. Persist the source event
+and its deterministic Product Ask identity before model work, but leave snapshots, citations,
+attempts and answer receipts in the existing Q&A owner. Reauthorize the released answer before it
+enters a transport outbox. The edge then source-matches that exact payload and owns `sending`,
+`sent` and `ambiguous` independently. Combining these facts in one status either loses semantic
+recovery or invites duplicate provider sends. Native mock-company qualification can author
+Evidence/Object/State once and prove a later question uses exactly one model call without spending
+preparatory calls or weakening production contracts.
+
 ## LRN-20261118-APP-CREATION — External creation needs recoverable intent
 
 A provider can create an app before the network response or Secret publication fails. Blind
@@ -15856,9 +15885,3 @@ Provider libraries can also bypass an injected structured logger and write ident
 through the global console. A redaction list on the application logger does not cover that channel.
 Silence the provider logger and its unbounded console diagnostics, render an operator-requested QR
 directly without persistence, and log only application-owned bounded lifecycle/error fields.
-
-Retry proof must include correction from the real operator configuration boundary. In the external
-run, stale object-store credential names left media safely encrypted in the edge inbox while bounded
-error classes and attempt counts exposed the fault. Stopping before exhaustion, correcting the
-credentials and completing those same event identities proved recovery; resending everything would
-have hidden whether custody/retry worked and risked user-visible duplicates.

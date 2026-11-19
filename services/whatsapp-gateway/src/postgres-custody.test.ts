@@ -9,7 +9,11 @@ import { BufferJSON, initAuthCreds } from "@whiskeysockets/baileys";
 
 import { DurableAuthState } from "./auth-state.js";
 import type { GatewayConfig } from "./config.js";
-import type { WhatsAppAcknowledgementV1, WhatsAppInboundMessageV1 } from "./contracts.js";
+import type {
+  WhatsAppAcknowledgementV1,
+  WhatsAppFinalReplyV1,
+  WhatsAppInboundMessageV1,
+} from "./contracts.js";
 import { PostgresCustody } from "./postgres-custody.js";
 
 const enabled = process.env.FYRALIS_WHATSAPP_POSTGRES_INTEGRATION === "1";
@@ -213,13 +217,13 @@ test("PostgreSQL edge work reaches DLQ and preserves ambiguous versus sent outco
         acknowledged_at: "2026-11-19T00:00:01Z",
       };
       const encoded = Buffer.from(JSON.stringify(acknowledgement));
-      await custody.acceptAcknowledgement(acknowledgement, encoded, {
+      await custody.acceptControlDelivery(acknowledgement, encoded, {
         topic: "fyralis.v1.control.whatsapp", partition: 1, offset: "3",
       });
-      assert.ok(await custody.claimAcknowledgement());
+      assert.ok(await custody.claimControlDelivery());
       await custody.markAcknowledgementSending(acknowledgement.acknowledgement_id);
       assert.equal(await custody.recoverAmbiguousAcknowledgements(), 1);
-      assert.equal(await custody.claimAcknowledgement(), null);
+      assert.equal(await custody.claimControlDelivery(), null);
 
       const sentInbound = { ...inbound("3".repeat(64), "provider-3"), installation_id: installationId };
       await custody.acceptInbound(Buffer.from("provider-wire-3"), sentInbound);
@@ -228,15 +232,48 @@ test("PostgreSQL edge work reaches DLQ and preserves ambiguous versus sent outco
       await custody.markInboundPublished(sentInbound.event_id, {
         topic: "fyralis.v1.raw.whatsapp", partition: 1, offset: "4",
       });
-      const sentAck = { ...acknowledgement, acknowledgement_id: "d".repeat(64),
-        event_id: sentInbound.event_id, provider_message_id: sentInbound.provider_message_id };
-      await custody.acceptAcknowledgement(sentAck, Buffer.from(JSON.stringify(sentAck)), {
+      const finalReply: WhatsAppFinalReplyV1 = {
+        schema_version: "whatsapp-gateway-reply-v1",
+        reply_id: "d".repeat(64),
+        event_id: sentInbound.event_id,
+        tenant_id: sentInbound.tenant_id,
+        installation_id: installationId,
+        installation_generation: 1,
+        provider_message_id: sentInbound.provider_message_id,
+        chat_jid: sentInbound.chat_jid,
+        product_ask_request_id: `whatsapp-ask:${sentInbound.event_id}`,
+        reply_kind: "answer",
+        reply_text: "grounded answer",
+        produced_at: "2026-11-19T00:00:02Z",
+      };
+      const finalEncoded = Buffer.from(JSON.stringify(finalReply));
+      await custody.acceptControlDelivery(finalReply, finalEncoded, {
         topic: "fyralis.v1.control.whatsapp", partition: 1, offset: "5",
       });
-      assert.ok(await custody.claimAcknowledgement());
-      await custody.markAcknowledgementSending(sentAck.acknowledgement_id);
-      await custody.markAcknowledgementSent(sentAck.acknowledgement_id, "outbound-provider-id");
+      await custody.acceptControlDelivery(finalReply, finalEncoded, {
+        topic: "fyralis.v1.control.whatsapp", partition: 1, offset: "5",
+      });
+      await assert.rejects(custody.acceptControlDelivery(
+        { ...finalReply, reply_text: "different" },
+        Buffer.from(JSON.stringify({ ...finalReply, reply_text: "different" })),
+        { topic: "fyralis.v1.control.whatsapp", partition: 1, offset: "6" },
+      ), /duplicate differs/);
+      await assert.rejects(custody.acceptControlDelivery(
+        { ...finalReply, reply_id: "e".repeat(64), chat_jid: "other@s.whatsapp.net" },
+        Buffer.from("{}"),
+        { topic: "fyralis.v1.control.whatsapp", partition: 1, offset: "7" },
+      ), /no matching durable inbound event/);
+      await assert.rejects(custody.acceptControlDelivery(
+        { ...finalReply, tenant_id: "other-tenant" },
+        finalEncoded,
+        { topic: "fyralis.v1.control.whatsapp", partition: 1, offset: "8" },
+      ), /installation differs/);
+      const finalWork = await custody.claimControlDelivery();
+      assert.equal(finalWork?.control.schema_version, "whatsapp-gateway-reply-v1");
+      await custody.markAcknowledgementSending(finalReply.reply_id);
+      await custody.markAcknowledgementSent(finalReply.reply_id, "outbound-provider-id");
       assert.deepEqual(await custody.sentProviderIds(), new Set(["outbound-provider-id"]));
+      assert.equal(await custody.claimControlDelivery(), null);
     } finally {
       const client = await custody.pool.connect();
       try {

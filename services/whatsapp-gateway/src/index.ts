@@ -15,9 +15,10 @@ import { Kafka, logLevel, type Consumer, type Producer } from "kafkajs";
 import pino from "pino";
 import qrcode from "qrcode-terminal";
 
-import { isAdmittedDirectMessage } from "./admission.js";
+import { isAdmittedDirectMessage, resolvedPhoneSender } from "./admission.js";
 import { DurableAuthState } from "./auth-state.js";
 import { loadConfig, type GatewayConfig } from "./config.js";
+import { deliverControl } from "./control-delivery.js";
 import "./kafka-codecs.js";
 import {
   ACK_TOPIC,
@@ -25,7 +26,7 @@ import {
   INBOUND_TOPIC,
   chatPartitionKey,
   inboundEventId,
-  parseAcknowledgement,
+  parseControlDelivery,
   sha256,
   type WhatsAppFailureV1,
   type WhatsAppInboundMessageV1,
@@ -154,16 +155,16 @@ class WhatsAppGateway {
           await this.#deadLetterControl(topic, partition, message.offset, Buffer.alloc(0));
         } else {
           try {
-            const acknowledgement = parseAcknowledgement(message.value);
-            if (acknowledgement.tenant_id === this.config.tenantId
-              && acknowledgement.installation_id === this.config.installationId
-              && acknowledgement.installation_generation === this.config.installationGeneration) {
-              await this.#custody.acceptAcknowledgement(acknowledgement, message.value,
+            const control = parseControlDelivery(message.value);
+            if (control.tenant_id === this.config.tenantId
+              && control.installation_id === this.config.installationId
+              && control.installation_generation === this.config.installationGeneration) {
+              await this.#custody.acceptControlDelivery(control, message.value,
                 { topic, partition, offset: message.offset });
             }
           } catch (error) {
             logger.warn({ error_name: safeErrorName(error), topic, partition, offset: message.offset },
-              "invalid acknowledgement moved to WhatsApp DLQ");
+            "invalid control delivery moved to WhatsApp DLQ");
             await this.#deadLetterControl(topic, partition, message.offset, message.value);
           }
         }
@@ -284,7 +285,8 @@ class WhatsAppGateway {
     const content = normalizeMessageContent(message.message);
     if (!content || !classify(content as unknown as Record<string, unknown>)) return null;
     const chatJid = jidNormalizedUser(message.key.remoteJid);
-    const senderJid = jidNormalizedUser(message.key.participant ?? message.key.remoteJid);
+    const senderJid = resolvedPhoneSender(message.key)
+      ?? jidNormalizedUser(message.key.participant ?? message.key.remoteJid);
     const pairedJid = socket.user?.id ? jidNormalizedUser(socket.user.id) : null;
     if (!pairedJid) throw new Error("paired WhatsApp identity is unavailable");
     const received = numberValue(message.messageTimestamp);
@@ -410,30 +412,24 @@ class WhatsAppGateway {
     this.#ackDraining = true;
     try {
       for (;;) {
-        const work = await this.#custody.claimAcknowledgement();
+        const work = await this.#custody.claimControlDelivery();
         if (!work) return;
-        const acknowledgement = work.acknowledgement;
+        const control = work.control;
         const socket = this.#socket;
-        if (!socket) {
-          await this.#custody.markAcknowledgementRetry(acknowledgement.acknowledgement_id,
-            "socket_unavailable_before_send");
+        const outcome = await deliverControl(control, socket, this.#custody);
+        if (outcome.state === "retry") {
           return;
         }
-        await this.#custody.markAcknowledgementSending(acknowledgement.acknowledgement_id);
-        try {
-          const sent = await socket.sendMessage(acknowledgement.chat_jid,
-            { text: acknowledgement.reply_text });
-          const providerId = sent?.key.id;
-          if (!providerId) throw new Error("WhatsApp acknowledgement lacks provider identity");
-          await this.#custody.markAcknowledgementSent(acknowledgement.acknowledgement_id, providerId);
-          this.#sentProviderIds.add(providerId);
-          logger.info({ acknowledgement_id: acknowledgement.acknowledgement_id }, "acknowledgement sent");
-        } catch (error) {
-          await this.#custody.markAcknowledgementAmbiguous(acknowledgement.acknowledgement_id,
-            "provider_send_outcome_unknown");
-          logger.error({ error_name: safeErrorName(error),
-            acknowledgement_id: acknowledgement.acknowledgement_id },
-            "acknowledgement send is ambiguous and will not be retried automatically");
+        const controlId = control.schema_version === "whatsapp-gateway-reply-v1"
+          ? control.reply_id : control.acknowledgement_id;
+        if (outcome.state === "sent") {
+          this.#sentProviderIds.add(outcome.providerMessageId);
+          logger.info({ control_id: controlId, schema_version: control.schema_version },
+            "control delivery sent");
+        } else {
+          logger.error({ error_name: safeErrorName(outcome.error), control_id: controlId,
+            schema_version: control.schema_version },
+            "control delivery send is ambiguous and will not be retried automatically");
         }
       }
     } finally {

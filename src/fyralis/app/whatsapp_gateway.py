@@ -1,4 +1,4 @@
-"""Metadata-only WhatsApp gateway intake and acknowledgement core."""
+"""WhatsApp intake, metadata acknowledgements and Product Ask command admission."""
 
 from __future__ import annotations
 
@@ -118,6 +118,70 @@ class WhatsAppGatewayAcknowledgementV1(Contract):
         if value.tzinfo is None or value.utcoffset() is None:
             raise ValueError("acknowledged_at must be timezone-aware")
         return value.astimezone(UTC)
+
+
+class WhatsAppGatewayReplyV1(Contract):
+    """Final, typed Product Ask reply consumed by the WhatsApp edge."""
+
+    schema_version: Literal["whatsapp-gateway-reply-v1"] = "whatsapp-gateway-reply-v1"
+    reply_id: Sha256
+    event_id: Sha256
+    tenant_id: NonBlank
+    installation_id: NonBlank
+    installation_generation: Annotated[int, Field(ge=1)]
+    provider_message_id: NonBlank
+    chat_jid: NonBlank
+    product_ask_request_id: Annotated[str, Field(min_length=1, max_length=160)]
+    reply_kind: Literal["answer", "clarification", "unavailable"]
+    reply_text: Annotated[str, Field(min_length=1, max_length=8_192)]
+    produced_at: datetime
+
+    @field_validator("produced_at")
+    @classmethod
+    def produced_is_utc(cls, value: datetime) -> datetime:
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("produced_at must be timezone-aware")
+        return value.astimezone(UTC)
+
+    @model_validator(mode="after")
+    def identities_match_event(self) -> WhatsAppGatewayReplyV1:
+        expected_reply_id = hashlib.sha256(
+            b"fyralis-whatsapp-reply-v1\x00" + self.event_id.encode("ascii")
+        ).hexdigest()
+        if self.reply_id != expected_reply_id:
+            raise ValueError("reply_id does not match the source event")
+        if self.product_ask_request_id != "whatsapp-ask:" + self.event_id:
+            raise ValueError("product_ask_request_id does not match the source event")
+        return self
+
+
+class WhatsAppAskCommandV1(Contract):
+    disposition: Literal["non_command", "usage", "oversized", "question"]
+    question: str | None = None
+
+    @model_validator(mode="after")
+    def disposition_matches_question(self) -> WhatsAppAskCommandV1:
+        if (self.disposition == "question") != (self.question is not None):
+            raise ValueError("only an admitted question carries question text")
+        return self
+
+
+def parse_whatsapp_ask_command_v1(text: str) -> WhatsAppAskCommandV1:
+    """Parse only an exact leading ASCII-case-insensitive ``@ask-fyralis`` token."""
+
+    candidate = text.lstrip()
+    token = "@ask-fyralis"
+    if candidate[: len(token)].lower() != token:
+        return WhatsAppAskCommandV1(disposition="non_command")
+    remainder = candidate[len(token) :]
+    if remainder and not remainder[0].isspace():
+        return WhatsAppAskCommandV1(disposition="non_command")
+    question = remainder.strip()
+    if not question:
+        return WhatsAppAskCommandV1(disposition="usage")
+    if len(question) > 4_000:
+        return WhatsAppAskCommandV1(disposition="oversized")
+    return WhatsAppAskCommandV1(disposition="question", question=question)
 
 
 class WhatsAppGatewayStoreV1:
@@ -375,11 +439,13 @@ class WhatsAppGatewayCoreV1:
         installation_id: str,
         installation_generation: int,
         clock: Callable[[], datetime],
+        question_bridge: Any | None = None,
     ) -> None:
         self.store, self.publisher, self.clock = store, publisher, clock
         self.tenant_id = tenant_id
         self.installation_id = installation_id
         self.installation_generation = installation_generation
+        self.question_bridge = question_bridge
 
     def process(self, delivery: RawDeliveryV1) -> DurableDeliveryReceiptV1:
         try:
@@ -402,6 +468,22 @@ class WhatsAppGatewayCoreV1:
             existing, published = self.store.prepare(message, delivery)
         except ValueError:
             return self._dead_letter(delivery, reason="invalid_contract")
+        if self.question_bridge is not None and existing is None:
+            command = self.question_bridge.accepts(message)
+            if command.disposition != "non_command":
+                try:
+                    self.question_bridge.accept(message, delivery, command)
+                except PermissionError:
+                    return self._dead_letter(delivery, reason="unauthorized")
+                except ValueError:
+                    return self._dead_letter(delivery, reason="invalid_contract")
+                return DurableDeliveryReceiptV1(
+                    stream_name=delivery.stream_name,
+                    partition=delivery.partition,
+                    offset=delivery.offset,
+                    message_digest=hashlib.sha256(delivery.message).hexdigest(),
+                    outcome="WORK_STORED_PENDING_EXECUTION",
+                )
         if existing is None:
             acknowledgement = acknowledgement_for_message_v1(message, now=self.clock())
             self.store.stage_acknowledgement(message, acknowledgement)
@@ -505,12 +587,15 @@ __all__ = [
     "WHATSAPP_ACK_TOPIC_V1",
     "WHATSAPP_DLQ_TOPIC_V1",
     "WHATSAPP_INBOUND_TOPIC_V1",
+    "WhatsAppAskCommandV1",
     "WhatsAppGatewayAcknowledgementV1",
     "WhatsAppGatewayCoreV1",
     "WhatsAppGatewayFailureV1",
     "WhatsAppGatewayInboundV1",
     "WhatsAppGatewayMediaV1",
+    "WhatsAppGatewayReplyV1",
     "WhatsAppGatewayStoreV1",
     "acknowledgement_for_message_v1",
     "decoded_database_message_v1",
+    "parse_whatsapp_ask_command_v1",
 ]

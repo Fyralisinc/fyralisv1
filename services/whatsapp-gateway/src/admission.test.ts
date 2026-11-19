@@ -37,4 +37,22 @@ test("company accepts direct LIDs while phone allowlists fail closed for unresol
     isAdmittedDirectMessage(key({ remoteJid: "123@lid" }), "bot", new Set(["123"]), new Set()),
     false,
   );
+  assert.equal(
+    isAdmittedDirectMessage(
+      key({ remoteJid: "123@lid", senderPn: "15550000001@s.whatsapp.net" }),
+      "bot",
+      new Set(["15550000001"]),
+      new Set(),
+    ),
+    true,
+  );
+  assert.equal(
+    isAdmittedDirectMessage(
+      key({ remoteJid: "123@lid", participantPn: "15550000002:7@s.whatsapp.net" }),
+      "bot",
+      new Set(["15550000002"]),
+      new Set(),
+    ),
+    true,
+  );
 });
