@@ -1,5 +1,159 @@
 # Implementation journey
 
+## 2026-11-19 — First allowlisted real-number intelligent reply completed
+
+Current position: after the authenticated LID→phone admission repair, the allowlisted Nepal sender
+resent `@ask-fyralis What is blocking the F-77 release?`. The edge durably accepted and published
+the text event, Product Ask completed in about 12.8 seconds using one `gpt-5.6-sol`/medium physical
+call, the question outbox reached `reply_published`, and the edge recorded provider delivery `sent`
+on its first attempt. The released 493-character answer contains both F-77 and the seeded missing
+security-sign-off blocker. The durable ledger moved from zero to one of four calls.
+
+Requirement→affected paths→proof: one allowlisted command traversed authenticated alias admission,
+encrypted edge custody, raw Kafka, the durable event→request link, Product Ask completion and release
+receipt, final control publication, source-matched edge custody and confirmed WhatsApp delivery.
+Database state is `question=reply_published`, `ask=completed`, `delivery=sent`; the final payload and
+provider receipt are both present. No replay, duplicate delivery or preparatory model call occurred.
+
+Lifecycle accounting: this observation changes no code, schema, configuration or allowance. It
+closes the first bounded known-answer real-number gate and preserves all provider-free receipts and
+the earlier rejected pre-custody observation. Clarification→explicit correction→answer, access-loss,
+ambiguous-send live behavior, broader answer quality and production reliability remain open.
+
+## 2026-11-19 — Allowlisted WhatsApp LIDs resolve through authenticated phone fields
+
+Current position: the first real allowlisted command received no reply and spent zero model calls.
+The paired session and both Kafka clients remained healthy, but no edge-inbox, raw-message or
+Product Ask row existed. Baileys delivered the direct chat under its LID address family; restricted
+bot admission rejected that address before custody even though the same authenticated message key
+carried its phone identity in `senderPn`/`participantPn`.
+
+Requirement→affected paths→proof: restricted bot admission must match an allowlisted phone only
+from a provider-authenticated phone JID and must continue rejecting genuinely unresolved LIDs.
+`resolvedPhoneSender` now checks Baileys's phone fields before legacy participant/chat phone JIDs;
+the accepted inbound envelope records that resolved phone identity while retaining the LID chat as
+the reply route. Focused tests prove an allowlisted `senderPn` and device-qualified `participantPn`
+pass, a mismatched or unresolved LID remains rejected, and all existing company/self/group/provider-
+reply boundaries remain intact. TypeScript build and 15 executable tests pass; three opt-in
+PostgreSQL tests remain skipped in this run. The edge restarted from encrypted custody, reconnected
+without QR and re-established its Kafka clients; the Python worker stayed active with zero calls
+spent.
+
+Lifecycle accounting: modified only admission identity resolution, accepted sender projection, its
+focused test and these operational records. Added no schema, compatibility path, provider call or
+allowance. Preserved unresolved-LID rejection, group/broadcast exclusion, the encrypted session,
+the original rejected event's absence and the four-call ledger. Because the rejected provider event
+was never custodied, automatic replay would be unsafe; a fresh user resend is still required for
+the real answer/delivery qualification.
+
+## 2026-11-19 — WhatsApp intelligent Q&A activated locally with Codex authentication
+
+Current position: the managed worktree now runs both live local processes. The encrypted Baileys
+session restored without re-pairing; the TypeScript edge is connected in restricted `bot` mode and
+admits only `+9779865408654`. The Python core consumes the local plaintext-loopback Kafka broker,
+has Product Ask enabled with principal `whatsapp-reader`, and invokes `gpt-5.6-sol` at medium effort
+through the same OS user's signed-in Codex CLI session. `OPENAI_API_KEY` is absent. The durable
+receipt ledger has a four-call physical ceiling and zero calls spent before the user query.
+
+Requirement→affected paths→proof: the startup composition now selects `CodexCliProvider` instead of
+the direct Responses transport while retaining `AskCalls` reservation, event and usage receipts.
+The fictional F-77 readiness fact was authored idempotently through native Evidence/Object/State
+APIs without inference. Migration 052 had already been applied locally in an intermediate form, so
+that exact checksum is preserved as historical SQL and additive migration 053 removes its duplicate
+foreign key and installs the final length, terminal-failure and reply-shape constraints. The actual
+database upgraded to the 249-file bundle; the same bundle applies and replays on a fresh disposable
+database. Focused migration, runtime, parser/worker and TypeScript build/tests pass. Both live
+processes now hold established Kafka connections and the edge reports connected/durable workers.
+
+Lifecycle accounting: added the idempotent demo seeder and corrective migration 053; modified the
+local runner/auth composition, runbook, environment guidance, migration lock and focused tests.
+Superseded the direct API-key requirement and the mutable form of migration 052. Preserved the
+paired session, encrypted custody, semantic journals, provider-delivery fences, historical 052
+checksum and all unrelated source runtimes. No temporary dual provider or schema path remains.
+The first real allowlisted question/reply, clarification/correction behavior, production secrets,
+HA, monitoring, retention and general sender-to-principal administration remain unqualified.
+
+## 2026-11-19 — WhatsApp text questions reuse Product Ask with durable reply custody
+
+Current position: restricted `bot` admission now recognizes only an exact leading
+`@ask-fyralis <question>` command. Ordinary text and every `company`-mode message retain the
+metadata-only path. Bare and oversized commands produce deterministic guidance without creating a
+Product Ask request or spending a model call. Admitted questions use the same
+`ProductQuestionCoordinator`, `PostgresProductRequests`, semantic QUESTION journal, trusted answer
+release and final authorization reader as HTTP Ask; there is no WhatsApp-specific truth engine.
+
+Requirement→affected paths→proof: the Python raw boundary first stores the inbound event and one
+generation-scoped event→Product Ask link, submits an idempotent request outside the Kafka delivery,
+and recovers `received`, `ask_submitted`, prepared/failure outbox and published states. A final
+`whatsapp-gateway-reply-v1` carries the exact authorized rendering to the original chat. The
+TypeScript edge source-matches that reply to durable inbound custody, records `sending` before
+Baileys and preserves restart/provider uncertainty as `ambiguous` without automatic resend.
+Provider-free PostgreSQL qualification authors Evidence/Object/State through native APIs before any
+question, then proves one WhatsApp event creates one Product Ask and one QUESTION run, uses one
+scripted semantic call with zero search, preserves canonical Evidence/Object/State/Memory counts,
+publishes the cited reply and makes duplicate delivery a no-op. A separate disposable-Kafka check
+proves the exact admitted raw payload and versioned final reply cross confirmed broker positions
+without byte changes. Focused Python and TypeScript contract, recovery, PostgreSQL, Kafka, type,
+format and migration-hash checks pass.
+
+Lifecycle accounting: added one coordinator, one additive connector-runtime 052 migration, one
+question link/worker, one final-reply contract and focused fixtures. Modified HTTP Ask to share the
+coordinator, the existing core runner to opt into bounded Ask, and edge control custody to decode
+typed replies. Superseded metadata acknowledgements only for admitted bot commands. Preserved
+migrations 050/051, historical acknowledgements, raw/control/DLQ topics, media custody, semantic
+journals, receipts and company-mode behavior. Deleted the obsolete colliding 052 draft and avoided a
+second runner/engine. General sender-to-principal administration, open-company Q&A, media
+understanding, multi-message context, production deployment and broad reliability remain deferred.
+
+No live claim is made. Existing source-checkout runtime state was not reconfigured or interrupted.
+This worktree has no `OPENAI_API_KEY`, bot allowlist or explicit finite live-model allowance, so no
+QR, paid model call or real-number intelligent reply was attempted.
+
+## 2026-11-19 — Secure WhatsApp custody and crash recovery replace local file state
+
+Current position: the local company-mode gateway now owns one encrypted, generation-scoped
+PostgreSQL session instead of Baileys multi-file auth. AES-256-GCM protects the auth snapshot and
+accepted provider messages before database custody; a CAS revision and renewable owner lease fence
+concurrent gateways. Logout destroys the snapshot and permanently revokes that generation. The
+first secure start imported 38 legacy auth files plus 15 legacy sent-reply identities, recorded a
+content-free inventory receipt, and removed the plaintext auth and acknowledgement files. The
+external 32-byte local key remains outside the repository in a mode-0600 operator file.
+
+Requirement→affected paths→proof: durable intake now stages encrypted provider bytes in an edge
+inbox, streams media through a mode-0700/0600 spool into immutable object custody, publishes raw
+Kafka only afterward, and records the confirmed broker receipt. Core stores semantic event identity,
+stages the exact acknowledgement before control publication, and reuses it after restart. The
+gateway durably accepts control records, records `sending` before Baileys, records `sent` with the
+provider identity, and converts restart-during-send to terminal `ambiguous` rather than duplicating a
+reply. Exhausted inbound work and malformed raw/control records reach the WhatsApp DLQ; foreign
+installation records complete as no-route; raw and control use the same per-chat partition key.
+Baileys/libsignal diagnostics are silent and gateway errors expose only bounded error classes.
+
+Ten TypeScript contract/crypto tests pass, as do three real-PostgreSQL tests covering ciphertext,
+owner fencing, revocation, one-time legacy migration/deletion/restart, retry exhaustion, DLQ and
+ambiguous-versus-sent outcomes. Eleven scoped Python core/topic/migration tests pass, including
+semantic replay at a new Kafka offset and `ack_pending` restart. Ruff, formatting, strict mypy,
+diff/whitespace checks and the pinned Node 24 container build pass. Migration 051 upgraded the live
+local database to the exact 247-file hash-locked bundle. The actual paired gateway restarted from
+encrypted custody alone three times and is currently connected with the core worker; no model,
+transcription, vision, document extraction, Evidence or paid provider path was invoked.
+
+Lifecycle accounting: added encrypted session/edge inbox/control delivery/sent-ID/legacy receipt
+tables, the custody/auth owners, retry/DLQ contracts and redacted run inspector. Modified admission
+provenance, per-chat publication, core acknowledgement state, configuration, local runbook and
+migration inventory. Superseded and deleted the JSON send-state owner and the live multi-file auth
+directory; preserved migration 050, its 15 historical message/ack receipts, every older migration
+and all unrelated source/intelligence paths. No compatibility writer remains; legacy import is a
+one-time reader whose removal gate is confirmation that no active installation still has plaintext
+state. Production KMS/secret injection, backup/restore, HA lease operation, retention/monitoring,
+supported WhatsApp policy, allowlist administration and target deployment remain separate gates.
+
+External-number live qualification is still open. Run `WAEXT-20261119T143258Z` has a zero-DLQ
+baseline and an identity-redacted inspector, but no new event has entered its window yet. Passing
+requires one distinct-number text token, audio, video and document to reach exact DB/Kafka/object/
+provider-delivery evidence, plus paired-self and group negative controls. Older self-chat rows and
+unattributed late events are not reused for that claim.
+
 ## 2026-11-19 — WhatsApp gateway phase-one core and local backbone qualified
 
 Current position: branch `codex/whatsapp-gateway-integration` contains an independently deployable

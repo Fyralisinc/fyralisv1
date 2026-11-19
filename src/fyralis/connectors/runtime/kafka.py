@@ -284,7 +284,10 @@ class KafkaConfirmedPublisher:
         )
 
     def publish_output_confirmed(
-        self, output: NormalizationOutputV1
+        self,
+        output: NormalizationOutputV1,
+        *,
+        partition_key: str | None = None,
     ) -> NormalizationPublishReceiptV1:
         required_stage = {
             "normalized_envelope": "normalized",
@@ -297,6 +300,7 @@ class KafkaConfirmedPublisher:
             stream_name=output.stream_name,
             message_key=output.message_key,
             message=output.payload,
+            partition_key=partition_key,
         )
         return NormalizationPublishReceiptV1(
             stream_name=topic,

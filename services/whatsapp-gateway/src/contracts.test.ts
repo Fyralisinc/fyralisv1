@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
 import kafkajs from "kafkajs";
 
-import { inboundEventId, parseAcknowledgement } from "./contracts.js";
+import { inboundEventId, parseAcknowledgement, parseControlDelivery } from "./contracts.js";
 import "./kafka-codecs.js";
 
 test("Kafka Zstandard codec decodes Fyralis core batches", async () => {
@@ -16,6 +17,7 @@ test("Kafka Zstandard codec decodes Fyralis core batches", async () => {
 
 test("event identity is deterministic and installation scoped", () => {
   const input = {
+    tenantId: "tenant-a",
     installationId: "company-wa",
     generation: 1,
     providerMessageId: "message-1",
@@ -24,6 +26,7 @@ test("event identity is deterministic and installation scoped", () => {
   };
   assert.equal(inboundEventId(input), inboundEventId(input));
   assert.notEqual(inboundEventId(input), inboundEventId({ ...input, generation: 2 }));
+  assert.notEqual(inboundEventId(input), inboundEventId({ ...input, tenantId: "tenant-b" }));
 });
 
 test("acknowledgement parser rejects an unversioned reply", () => {
@@ -44,4 +47,62 @@ test("acknowledgement parser accepts the exact v1 contract", () => {
     acknowledged_at: "2026-11-19T00:00:00Z",
   })));
   assert.equal(value.reply_text, "Received text message.");
+});
+
+test("final reply parser accepts the shared exact v1 fixture", async () => {
+  const encoded = await readFile(new URL(
+    "../../../tests/fixtures/whatsapp_gateway_reply_v1.json",
+    import.meta.url,
+  ));
+  const value = parseControlDelivery(encoded);
+  assert.equal(value.schema_version, "whatsapp-gateway-reply-v1");
+  assert.equal(value.reply_kind, "answer");
+  assert.equal(value.product_ask_request_id, `whatsapp-ask:${"b".repeat(64)}`);
+});
+
+test("control parser rejects unknown and mixed schemas", async () => {
+  const fixture = JSON.parse((await readFile(new URL(
+    "../../../tests/fixtures/whatsapp_gateway_reply_v1.json",
+    import.meta.url,
+  ))).toString("utf8")) as Record<string, unknown>;
+  assert.throws(() => parseControlDelivery(Buffer.from(JSON.stringify({
+    ...fixture,
+    schema_version: "whatsapp-gateway-reply-v2",
+  }))), /unsupported control schema/);
+  assert.throws(() => parseControlDelivery(Buffer.from(JSON.stringify({
+    ...fixture,
+    acknowledgement_id: "c".repeat(64),
+  }))), /invalid control fields/);
+  assert.throws(() => parseControlDelivery(Buffer.from(JSON.stringify({
+    ...fixture,
+    reply_text: "x".repeat(8193),
+  }))), /invalid reply_text/);
+  assert.throws(() => parseControlDelivery(Buffer.from(JSON.stringify({
+    ...fixture,
+    product_ask_request_id: `whatsapp-ask:${"c".repeat(64)}`,
+  }))), /invalid product_ask_request_id/);
+  assert.throws(() => parseControlDelivery(Buffer.from(JSON.stringify({
+    ...fixture,
+    reply_id: "c".repeat(64),
+  }))), /invalid reply_id/);
+  assert.throws(() => parseControlDelivery(Buffer.from(JSON.stringify({
+    ...fixture,
+    produced_at: "2026-11-19T00:00:00",
+  }))), /invalid produced_at/);
+});
+
+test("final reply length boundary counts Unicode characters without truncation", async () => {
+  const fixture = JSON.parse((await readFile(new URL(
+    "../../../tests/fixtures/whatsapp_gateway_reply_v1.json",
+    import.meta.url,
+  ))).toString("utf8")) as Record<string, unknown>;
+  const exact = parseControlDelivery(Buffer.from(JSON.stringify({
+    ...fixture,
+    reply_text: "🙂".repeat(8192),
+  })));
+  assert.equal(Array.from(exact.reply_text).length, 8192);
+  assert.throws(() => parseControlDelivery(Buffer.from(JSON.stringify({
+    ...fixture,
+    reply_text: "🙂".repeat(8193),
+  }))), /invalid reply_text/);
 });

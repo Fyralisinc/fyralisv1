@@ -1,6 +1,6 @@
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
-import { mkdir, open, rm } from "node:fs/promises";
+import { chmod, mkdir, open, rm } from "node:fs/promises";
 import { basename, resolve } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { Transform, type Readable } from "node:stream";
@@ -33,8 +33,10 @@ export class WhatsAppObjectStore {
 
   async put(stream: Readable, description: MediaDescription): Promise<WhatsAppMediaV1> {
     await mkdir(this.config.spoolDirectory, { recursive: true, mode: 0o700 });
-    const temporary = resolve(this.config.spoolDirectory, `${description.eventId}.part`);
-    if (basename(temporary) !== `${description.eventId}.part`) throw new Error("invalid spool path");
+    await chmod(this.config.spoolDirectory, 0o700);
+    const temporaryName = `${description.eventId}-${randomBytes(8).toString("hex")}.part`;
+    const temporary = resolve(this.config.spoolDirectory, temporaryName);
+    if (basename(temporary) !== temporaryName) throw new Error("invalid spool path");
     const hash = createHash("sha256");
     let byteCount = 0;
     const meter = new Transform({
@@ -78,7 +80,11 @@ export class WhatsAppObjectStore {
           Bucket: this.config.s3Bucket,
           Key: objectKey,
         }));
-        if (existing.Metadata?.sha256 !== digest || existing.ContentLength !== byteCount) {
+        if (
+          existing.Metadata?.sha256 !== digest
+          || existing.ContentLength !== byteCount
+          || existing.ContentType !== description.mimeType
+        ) {
           throw new Error("existing WhatsApp media object differs");
         }
       } finally {

@@ -276,6 +276,7 @@ class DurableDeliveryReceiptV1(Contract):
         "CONTROL_COMPLETE",
         "AUTHORITY_TRANSITION_COMPLETE",
         "DOCUMENT_PROJECTED",
+        "WORK_STORED_PENDING_EXECUTION",
         "QUARANTINED",
     ]
 

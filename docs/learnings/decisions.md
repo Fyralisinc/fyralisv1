@@ -1,5 +1,38 @@
 # Decision record
 
+## DEC-20261119-WHATSAPP-PRODUCT-ASK — Explicit bot command, shared Ask owner and two durable outboxes
+
+Status: accepted for the provider-free text core and bounded local activation; real-number reply
+and production qualification remain open.
+
+Recognize intelligent WhatsApp work only when restricted `bot` admission has already accepted the
+sender and the text begins with the exact case-insensitive token `@ask-fyralis` followed by
+whitespace. Strip the command before Product Ask. Non-command text never enters intelligence; bare
+or oversized commands receive deterministic zero-call guidance. Do not enable Q&A in open
+`company` mode until sender-to-principal administration is explicitly designed and qualified.
+For a direct LID chat, bot admission may resolve the allowlisted phone only from Baileys's
+authenticated `senderPn`/`participantPn` fields on that message. Preserve the LID as the reply
+route, record the resolved phone as sender identity, and reject the message when those phone fields
+are absent or do not match; never infer a number from the LID itself.
+
+Both HTTP and WhatsApp construct plain questions through `ProductQuestionCoordinator` and retain
+`semantic_runs.product_ask_requests` plus the native semantic journal as the request/model authority.
+The connector-runtime link owns only event→request identity, principal/body digests and exact reply
+publication. The existing edge control table separately owns provider delivery and ambiguity. Re-read
+the completed answer through Product Ask immediately before staging the reply; access loss produces
+only a generic unavailable response. Persist one exact final reply, never a thinking message or
+truncated answer, and do not blindly retry an ambiguous provider send.
+
+For this local activation, use the signed-in Codex CLI transport rather than an API-key Responses
+transport. Preserve the same finite `AskCalls` owner and exact-settings restart receipt;
+authentication selection must not bypass call reservation or semantic journals. The user-authorized
+pilot is bounded to four physical calls, `gpt-5.6-sol`/medium and the one explicit E.164 sender.
+This is a local operator choice, not a production authentication or allowance default.
+
+Preserve the checksum of the already-applied intermediate migration 052 and correct its duplicate
+foreign key and incomplete terminal constraints only through migration 053. Applied migration
+identity is evidence and must not be rewritten merely because the final worktree schema evolved.
+
 ## DEC-20261118-SLACK-APP-MANAGEMENT — Explicit one-shot creation authority
 
 Accepted after the user's explicit request; supersedes the no-configuration-token choice in
@@ -22431,3 +22464,30 @@ Preserve ambiguous outbound WhatsApp sends as `sending` instead of blindly retry
 duplicate reply. Multi-file Baileys auth is acceptable only for this local phase. Replacing it with
 production secret custody requires a versioned installation lifecycle and recovery proof; do not
 silently share or copy one tenant's paired session.
+
+## DEC-20261119-WHATSAPP-DURABLE-CUSTODY — Encrypted generation owner with semantic edge recovery
+
+Status: accepted for provider-free and local encrypted-restart operation; external-number and
+production qualification remain open.
+
+Store one versioned AES-256-GCM auth snapshot per tenant, installation and generation in
+PostgreSQL. Keep the encryption key outside PostgreSQL and bind every envelope to that exact scope
+and purpose with authenticated associated data. Mutate auth through an optimistic revision while a
+renewable database lease gives one gateway sole ownership. A provider logout revokes the generation,
+deletes the snapshot and requires a separately configured successor; never silently re-pair a
+revoked generation. Import legacy multi-file auth and JSON reply state only when it exactly agrees
+with durable custody, record a content-free receipt, and delete plaintext only after durable import.
+
+Treat provider receipt, object custody, raw Kafka publication, core acknowledgement publication and
+Baileys delivery as separate facts. Accept provider bytes into an encrypted semantic inbox before
+media work. Preserve the exact metadata payload across raw retries and the exact acknowledgement
+across core retries. Make duplicate identity content-sensitive even when Kafka offsets differ. Use
+one per-chat partition key on raw and control topics. Poison records must publish a deterministic
+WhatsApp DLQ record and complete their source offset; records for another installation complete as
+no-route rather than stalling a shared topic.
+
+Persist `sending` before the provider call. A process restart or provider error after that boundary
+is `ambiguous` and is never automatically retried; only a confirmed provider message identity is
+`sent`. Provider libraries do not own operator logging: suppress their arbitrary payload diagnostics
+and emit only bounded gateway lifecycle/error metadata. This decision does not select production
+KMS, backup/restore, HA, retention, monitoring or official WhatsApp support policy.

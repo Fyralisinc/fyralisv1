@@ -1,5 +1,34 @@
 # Engineering learnings
 
+## LRN-20261119-WHATSAPP-LID-ALLOWLIST — Resolve authenticated aliases before phone admission
+
+Modern WhatsApp direct messages can use an opaque LID as the chat address while carrying a distinct
+authenticated phone JID in the decoded message key. A phone allowlist that checks only
+`participant` or `remoteJid` silently rejects its intended user; accepting the opaque LID itself
+would bypass phone authorization. Resolve only provider-supplied `senderPn`/`participantPn`, retain
+the LID for reply routing, and fail closed when no phone alias exists. Prove device-qualified phone
+JIDs normalize correctly and mismatched/unresolved LIDs remain denied.
+
+## LRN-20261119-APPLIED-MIGRATION-EVOLUTION — Correct an applied intermediate schema forward
+
+Parallel implementation can leave a local database with an intermediate checksum even before the
+worktree closes. If that SQL produced a valid but incomplete schema, preserve its exact bytes and
+checksum as the historical migration, then add a new migration that transforms both fresh replay
+and the existing database to the intended constraints. Replacing the old checksum or editing the
+migration ledger would erase deployment evidence. Prove both the in-place upgrade and a fresh
+apply/replay; either one alone misses a real failure mode.
+
+## LRN-20261119-MESSAGING-ASK-CUSTODY — Intent, answer truth and provider delivery need separate owners
+
+A messaging prefix is an admission command, not semantic question content. Persist the source event
+and its deterministic Product Ask identity before model work, but leave snapshots, citations,
+attempts and answer receipts in the existing Q&A owner. Reauthorize the released answer before it
+enters a transport outbox. The edge then source-matches that exact payload and owns `sending`,
+`sent` and `ambiguous` independently. Combining these facts in one status either loses semantic
+recovery or invites duplicate provider sends. Native mock-company qualification can author
+Evidence/Object/State once and prove a later question uses exactly one model call without spending
+preparatory calls or weakening production contracts.
+
 ## LRN-20261118-APP-CREATION — External creation needs recoverable intent
 
 A provider can create an app before the network response or Secret publication fails. Blind
@@ -15846,5 +15875,13 @@ After an ambiguous failure, do not automatically retry: that can duplicate a use
 Provider-free queue/database/object proof establishes the internal boundary, while QR pairing and
 real sends remain a separate live-provider qualification. Broker compression is also a cross-language
 contract: Python's confirmed publisher emitted Zstd batches that KafkaJS could produce alongside but
-could not consume until its optional codec was registered. Round-trip every configured broker codec
-in the non-native client and keep the container's native-addon build dependencies explicit.
+could not consume until its codec was registered. Round-trip every configured broker codec in the
+non-native client and execute that test on the pinned image runtime. A third-party Zstd native addon
+passed ordinary tests yet segfaulted when the real consumer loaded it under the deployment Node
+runtime; prefer the runtime's standard-library codec when available and keep any older-runtime
+fallback outside that path.
+
+Provider libraries can also bypass an injected structured logger and write identifiers or payloads
+through the global console. A redaction list on the application logger does not cover that channel.
+Silence the provider logger and its unbounded console diagnostics, render an operator-requested QR
+directly without persistence, and log only application-owned bounded lifecycle/error fields.

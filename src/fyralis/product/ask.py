@@ -15,9 +15,10 @@ from pydantic import Field, ValidationError, model_validator
 from fyralis.answering import QuestionAnsweringError, QuestionAnsweringService, QuestionRequest
 from fyralis.answering.service import render_citation
 from fyralis.execution import WorkConflict, WorkNotFound, WorkRequest, WorkService
-from fyralis.foundation import Contract, ObjectId, PrincipalContext, RunId
+from fyralis.foundation import Contract, ObjectId, PrincipalContext
 from fyralis.objects import ObjectReader
-from fyralis.semantic_loop import SemanticExecutionConfig, strip_citations
+from fyralis.product.questions import ProductQuestionCoordinator
+from fyralis.semantic_loop import strip_citations
 from fyralis.semantic_loop.question_intent import first_person_question
 
 _MAX_BODY_BYTES = 16_384
@@ -35,9 +36,15 @@ class ProductAskAction(Contract):
 
 
 class ProductAskRequest(Contract):
-    message_text: str | None = Field(default=None, min_length=1, max_length=4000, exclude_if=lambda v: v is None)
-    message_context: str | None = Field(default=None, max_length=2200, exclude_if=lambda v: v is None)
-    goal_version_id: str | None = Field(default=None, min_length=1, max_length=200, exclude_if=lambda v: v is None)
+    message_text: str | None = Field(
+        default=None, min_length=1, max_length=4000, exclude_if=lambda v: v is None
+    )
+    message_context: str | None = Field(
+        default=None, max_length=2200, exclude_if=lambda v: v is None
+    )
+    goal_version_id: str | None = Field(
+        default=None, min_length=1, max_length=200, exclude_if=lambda v: v is None
+    )
     work_id: str | None = Field(
         default=None, min_length=1, max_length=200, exclude_if=lambda v: v is None
     )
@@ -171,6 +178,7 @@ class ProductAskHttpApp:
         self._record_reader = record_reader
         self._conversation = conversation
         self._work = work
+        self._questions = ProductQuestionCoordinator(answering)
         self._tasks: dict[str, asyncio.Task[Any]] = {}
         self._run_slots = asyncio.Semaphore(4)
 
@@ -215,12 +223,18 @@ class ProductAskHttpApp:
                         await self._send(send, 400, {"error": "invalid_report_retry"})
                         return
                     version = retry.get("goal_version_id")
-                    if version is not None and (not isinstance(version, str) or not 1 <= len(version) <= 200):
+                    if version is not None and (
+                        not isinstance(version, str) or not 1 <= len(version) <= 200
+                    ):
                         await self._send(send, 400, {"error": "invalid_report_retry"})
                         return
                     row = await asyncio.to_thread(
-                        store.retry_message, self._answering, principal, request_id[:-7],
-                        self._conversation.apply, version,
+                        store.retry_message,
+                        self._answering,
+                        principal,
+                        request_id[:-7],
+                        self._conversation.apply,
+                        version,
                     )
                     await self._request_response(send, principal, row)
                     return
@@ -252,9 +266,18 @@ class ProductAskHttpApp:
                     await self._send(send, 503, {"error": "work_unavailable"})
                     return
                 frame = await asyncio.to_thread(self._work.submit, principal, ask.work)
-                await self._send(send, 202, {"conversation_id": "work:" + frame.request.command_id,
-                    "mode": "work", "query": ask.message_text or ask.question, "goal_id": ask.goal_id,
-                    "work": frame.model_dump(mode="json"), "semantic_calls": 0})
+                await self._send(
+                    send,
+                    202,
+                    {
+                        "conversation_id": "work:" + frame.request.command_id,
+                        "mode": "work",
+                        "query": ask.message_text or ask.question,
+                        "goal_id": ask.goal_id,
+                        "work": frame.model_dump(mode="json"),
+                        "semantic_calls": 0,
+                    },
+                )
                 return
             if ask.message_text is not None and self._conversation is None:
                 await self._send(send, 422, {"error": "conversation_unavailable"})
@@ -389,7 +412,8 @@ class ProductAskHttpApp:
                 if ask.goal_id and current_work.request.goal_id != ask.goal_id:
                     raise ValueError("The selected work belongs to a different Goal")
                 work_context = (
-                    "Selected native work (read under current access; this context authorizes no action):\n"
+                    "Selected native work (read under current access; this context "
+                    "authorizes no action):\n"
                     + json.dumps(
                         {
                             "work_id": current_work.request.command_id,
@@ -407,50 +431,32 @@ class ProductAskHttpApp:
                 )
             workflow_authoring = getattr(self._conversation, "workflow_authoring", None)
             if workflow_authoring is not None and message_context:
-                message_context = await asyncio.to_thread(workflow_authoring.authorized_context, principal, message_context)
-            question_request = QuestionRequest(
-                tenant_id=principal.tenant_id,
-                principal=principal,
-                question_run_id=RunId(conversation_id),
+                message_context = await asyncio.to_thread(
+                    workflow_authoring.authorized_context, principal, message_context
+                )
+            question_request = self._questions.request(
+                principal,
+                request_id=conversation_id,
                 question=ask.question,
                 user_message=ask.message_text,
-                state_candidate_version_ids=(
-                    (ask.state_entry_version_id,) if ask.state_entry_version_id else ()
-                ),
+                state_entry_version_id=ask.state_entry_version_id,
                 message_context=message_context,
                 message_work_id=ask.work_id,
                 message_goal_version_id=ask.goal_version_id,
                 actor_context=actor_context or None,
                 actor_object_id=self._actor if actor_context else None,
                 goal_id=ask.goal_id,
-                # Actor orientation must not become a hard Evidence object filter:
-                # questions about a named subject may have no binding to the asker.
-                context_object_ids=(),
-                config=SemanticExecutionConfig(
-                    provider_id=self._answering.product_config.provider_id,
-                    model_version=self._answering.product_config.model_version,
-                    product_question=True,
-                    prompt_version="product-ask-v25-recent-company-recall",
-                    bootstrap_max_characters=36_000,
-                    search_max_results=12,
-                    search_max_characters=8_000,
-                    max_search_rounds=1,
-                    max_questions_per_search=1,
-                    max_protocol_corrections=1,
-                    max_semantic_repairs=1,
-                ),
             )
             store = self._answering.product_requests
             if store is not None:
-                snapshot = await asyncio.to_thread(
-                    self._answering.freeze_product_request, question_request
-                )
-                question_request = question_request.model_copy(update={"snapshot": snapshot})
                 digest = hashlib.sha256(
                     ask.model_copy(update={"request_id": None}).model_dump_json().encode()
                 ).hexdigest()
                 row = await asyncio.to_thread(
-                    store.submit, question_request, digest, ask.state_entry_version_id
+                    self._questions.submit,
+                    question_request,
+                    body_digest=digest,
+                    state_entry_version_id=ask.state_entry_version_id,
                 )
                 fresh_answer = None
                 if row["status"] in {"pending", "running"}:
@@ -466,13 +472,27 @@ class ProductAskHttpApp:
                 question_request,
                 state_entry_version_id=ask.state_entry_version_id,
             )
-            effects = (await asyncio.to_thread(self._conversation.apply, question_request, answer)
-                       if self._conversation is not None and question_request.user_message else None)
+            effects = (
+                await asyncio.to_thread(self._conversation.apply, question_request, answer)
+                if self._conversation is not None and question_request.user_message
+                else None
+            )
             await self._send(
                 send,
                 200,
                 {
-                    **({"message_receipt": effects, **{k: effects[k] for k in ("proposed_action", "visual_result") if k in effects}} if effects else {}),
+                    **(
+                        {
+                            "message_receipt": effects,
+                            **{
+                                k: effects[k]
+                                for k in ("proposed_action", "visual_result")
+                                if k in effects
+                            },
+                        }
+                        if effects
+                        else {}
+                    ),
                     "conversation_id": conversation_id,
                     "mode": "quick_answer",
                     "query": ask.message_text or ask.question,
@@ -504,9 +524,16 @@ class ProductAskHttpApp:
         """Push only a final admitted response; disconnect never cancels durable work."""
         store = self._answering.product_requests
         assert store is not None
-        await send({"type": "http.response.start", "status": 200, "headers": [
-            (b"content-type", b"text/event-stream"), (b"cache-control", b"no-store"),
-        ]})
+        await send(
+            {
+                "type": "http.response.start",
+                "status": 200,
+                "headers": [
+                    (b"content-type", b"text/event-stream"),
+                    (b"cache-control", b"no-store"),
+                ],
+            }
+        )
         fresh_answer = None
         try:
             while row["status"] in {"pending", "running"}:
@@ -520,8 +547,9 @@ class ProductAskHttpApp:
                 if task.done() and not task.cancelled():
                     fresh_answer = task.result()
                 if row["status"] in {"pending", "running"}:
-                    await send({"type": "http.response.body", "body": b": waiting\n\n",
-                                "more_body": True})
+                    await send(
+                        {"type": "http.response.body", "body": b": waiting\n\n", "more_body": True}
+                    )
                     if task.done():
                         await asyncio.sleep(0.25)
             messages = []
@@ -554,14 +582,22 @@ class ProductAskHttpApp:
                 await authorize_selected_work()
                 started = time.perf_counter()
                 direct = await asyncio.to_thread(
-                    store.run, self._answering, principal, request_id, lookup_only=True,
-                    **({"finalize": self._conversation.apply} if self._conversation is not None else {}),
+                    self._questions.run,
+                    principal,
+                    request_id,
+                    lookup_only=True,
+                    **(
+                        {"finalize": self._conversation.apply}
+                        if self._conversation is not None
+                        else {}
+                    ),
                 )
                 lookup_ms = (time.perf_counter() - started) * 1000
                 if direct is not None:
                     logging.getLogger(__name__).info(
                         "ask_timing request=%s lookup_ms=%.3f queue_ms=0 origin=stored",
-                        request_id, lookup_ms,
+                        request_id,
+                        lookup_ms,
                     )
                     return direct
                 queued = time.perf_counter()
@@ -569,11 +605,19 @@ class ProductAskHttpApp:
                     await authorize_selected_work()
                     logging.getLogger(__name__).info(
                         "ask_timing request=%s lookup_ms=%.3f queue_ms=%.3f origin=generated",
-                        request_id, lookup_ms, (time.perf_counter() - queued) * 1000,
+                        request_id,
+                        lookup_ms,
+                        (time.perf_counter() - queued) * 1000,
                     )
                     return await asyncio.to_thread(
-                        store.run, self._answering, principal, request_id,
-                        **({"finalize": self._conversation.apply} if self._conversation is not None else {}),
+                        self._questions.run,
+                        principal,
+                        request_id,
+                        **(
+                            {"finalize": self._conversation.apply}
+                            if self._conversation is not None
+                            else {}
+                        ),
                     )
 
             task = asyncio.create_task(run())
@@ -605,9 +649,7 @@ class ProductAskHttpApp:
             except WorkNotFound as error:
                 raise PermissionError("Work context is unavailable") from error
         try:
-            answer = fresh_answer or await asyncio.to_thread(
-                store.answer, self._answering, principal, row
-            )
+            answer = fresh_answer or await asyncio.to_thread(self._questions.answer, principal, row)
         except QuestionAnsweringError:
             # Historical reply signatures remain strict. Independently reauthorize only
             # the current operational receipt, never the unavailable prose or its sources.
@@ -663,16 +705,28 @@ class ProductAskHttpApp:
             if answer.state_entry_version_id is None:
                 # Reauthorization above checks the original signed answer. Format only
                 # this API projection, retaining historical rows, hashes and citations.
-                clean = tuple(s.model_copy(update={"text": strip_citations(
-                    s.text, issued_references=tuple(c.handle.token for c in s.citations),
-                )}) for s in segments)
+                clean = tuple(
+                    s.model_copy(
+                        update={
+                            "text": strip_citations(
+                                s.text,
+                                issued_references=tuple(c.handle.token for c in s.citations),
+                            )
+                        }
+                    )
+                    for s in segments
+                )
                 if clean != segments:
                     segments = clean
-                    rendered = "\n".join([
-                        *(s.text + "".join(render_citation(c) for c in s.citations)
-                          for s in segments),
-                        answer.coverage_statement,
-                    ])
+                    rendered = "\n".join(
+                        [
+                            *(
+                                s.text + "".join(render_citation(c) for c in s.citations)
+                                for s in segments
+                            ),
+                            answer.coverage_statement,
+                        ]
+                    )
             payload.update(
                 {
                     "answer": rendered,
@@ -680,9 +734,8 @@ class ProductAskHttpApp:
                     "coverage_statement": answer.coverage_statement,
                     "matched_question": answer.matched_question,
                     "state_entry_version_id": answer.state_entry_version_id,
-                    "answer_origin": answer.answer_origin or (
-                        "synthesis" if row["release_receipt"] is not None else None
-                    ),
+                    "answer_origin": answer.answer_origin
+                    or ("synthesis" if row["release_receipt"] is not None else None),
                     "semantic_calls": answer.semantic_calls,
                     "searches": answer.searches,
                     "replayed": answer.replayed,
@@ -692,9 +745,13 @@ class ProductAskHttpApp:
         if request.user_message is not None and answer is not None:
             payload["answer_as_of"] = answer.snapshot.frozen_at.isoformat()
         if row.get("message_receipt") and self._conversation is not None:
-            effects = await asyncio.to_thread(self._conversation.read, principal, row["message_receipt"])
+            effects = await asyncio.to_thread(
+                self._conversation.read, principal, row["message_receipt"]
+            )
             payload["message_receipt"] = effects
-            payload.update({k: effects[k] for k in ("proposed_action", "visual_result") if k in effects})
+            payload.update(
+                {k: effects[k] for k in ("proposed_action", "visual_result") if k in effects}
+            )
         elif row["status"] == "failed":
             payload["error"] = "answer_unavailable"
         if selected_work is not None:

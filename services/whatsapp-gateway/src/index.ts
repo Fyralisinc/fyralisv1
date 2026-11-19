@@ -1,41 +1,64 @@
-import { mkdir, rm } from "node:fs/promises";
-import { resolve } from "node:path";
 import type { Readable } from "node:stream";
 
 import makeWASocket, {
   Browsers,
+  BufferJSON,
   DisconnectReason,
   downloadMediaMessage,
   getContentType,
+  jidNormalizedUser,
   normalizeMessageContent,
-  useMultiFileAuthState,
   type WAMessage,
   type WASocket,
 } from "@whiskeysockets/baileys";
 import { Kafka, logLevel, type Consumer, type Producer } from "kafkajs";
 import pino from "pino";
-import { toFile } from "qrcode";
 import qrcode from "qrcode-terminal";
 
-import { isAdmittedDirectMessage } from "./admission.js";
+import { isAdmittedDirectMessage, resolvedPhoneSender } from "./admission.js";
+import { DurableAuthState } from "./auth-state.js";
 import { loadConfig, type GatewayConfig } from "./config.js";
+import { deliverControl } from "./control-delivery.js";
 import "./kafka-codecs.js";
 import {
   ACK_TOPIC,
+  DLQ_TOPIC,
   INBOUND_TOPIC,
+  chatPartitionKey,
   inboundEventId,
-  parseAcknowledgement,
+  parseControlDelivery,
   sha256,
+  type WhatsAppFailureV1,
   type WhatsAppInboundMessageV1,
   type WhatsAppMessageKind,
 } from "./contracts.js";
+import { identityDigest } from "./crypto-state.js";
 import { WhatsAppObjectStore } from "./object-store.js";
-import { SendState } from "./send-state.js";
+import { PostgresCustody, type InboundWork } from "./postgres-custody.js";
 
 const logger = pino({
   level: process.env.FYRALIS_WHATSAPP_LOG_LEVEL ?? "info",
-  redact: ["qr", "*.mediaKey", "*.message"],
+  redact: [
+    "qr", "*.mediaKey", "*.message", "*.auth_snapshot", "*.encrypted_provider_message",
+    "*.chat_jid", "*.sender_jid", "*.provider_message_id",
+  ],
 });
+const providerLogger = pino({ level: "silent" });
+
+// Baileys and its libsignal dependency can write arbitrary provider payloads and
+// identifiers through both their logger and the global console. Keep those
+// diagnostics out of operator logs; this gateway emits only its own bounded,
+// redacted lifecycle events.
+const suppressProviderConsole = (..._values: unknown[]): void => {};
+console.debug = suppressProviderConsole;
+console.info = suppressProviderConsole;
+console.log = suppressProviderConsole;
+console.warn = suppressProviderConsole;
+console.error = suppressProviderConsole;
+
+function safeErrorName(error: unknown): string {
+  return error instanceof Error ? error.name : "NonErrorFailure";
+}
 
 function numberValue(value: unknown): number | undefined {
   if (value === null || value === undefined) return undefined;
@@ -72,10 +95,7 @@ function classify(content: Record<string, unknown>): {
     return text ? { kind: "text", type, node, text } : null;
   }
   const kinds: Record<string, WhatsAppMessageKind> = {
-    audioMessage: "audio",
-    videoMessage: "video",
-    documentMessage: "file",
-    imageMessage: "file",
+    audioMessage: "audio", videoMessage: "video", documentMessage: "file", imageMessage: "file",
   };
   const kind = kinds[type];
   if (!kind) return null;
@@ -83,197 +103,243 @@ function classify(content: Record<string, unknown>): {
   return node ? { kind, type, node } : null;
 }
 
+function errorCode(stage: "capture" | "publish", error: unknown): string {
+  if (stage === "publish") return "raw_kafka_unavailable";
+  if (error instanceof Error && error.message.includes("configured maximum")) return "media_size_rejected";
+  return "media_or_object_unavailable";
+}
+
 class WhatsAppGateway {
   readonly #objects: WhatsAppObjectStore;
-  readonly #state: SendState;
+  readonly #custody: PostgresCustody;
   readonly #kafka: Kafka;
   readonly #producer: Producer;
   readonly #consumer: Consumer;
+  #auth: DurableAuthState | null = null;
   #socket: WASocket | null = null;
   #stopping = false;
+  #revoked = false;
+  #sentProviderIds = new Set<string>();
   #inboundTail: Promise<void> = Promise.resolve();
+  #inboundDraining = false;
+  #ackDraining = false;
+  #workTimer: NodeJS.Timeout | null = null;
+  #leaseTimer: NodeJS.Timeout | null = null;
   readonly #firstConnection: Promise<void>;
   #resolveFirstConnection: (() => void) | undefined;
 
   constructor(readonly config: GatewayConfig) {
     this.#objects = new WhatsAppObjectStore(config);
-    this.#state = new SendState(config.stateDirectory);
-    this.#kafka = new Kafka({
-      clientId: config.kafkaClientId,
-      brokers: config.kafkaBrokers,
-      logLevel: logLevel.ERROR,
-    });
+    this.#custody = new PostgresCustody(config);
+    this.#kafka = new Kafka({ clientId: config.kafkaClientId, brokers: config.kafkaBrokers,
+      logLevel: logLevel.ERROR });
     this.#producer = this.#kafka.producer({ idempotent: true, maxInFlightRequests: 5 });
-    this.#consumer = this.#kafka.consumer({
-      groupId: `${config.kafkaClientId}-ack-v1`,
-      allowAutoTopicCreation: false,
-    });
-    this.#firstConnection = new Promise((resolve) => {
-      this.#resolveFirstConnection = resolve;
-    });
+    this.#consumer = this.#kafka.consumer({ groupId: `${config.kafkaClientId}-ack-v1`,
+      allowAutoTopicCreation: false });
+    this.#firstConnection = new Promise((resolve) => { this.#resolveFirstConnection = resolve; });
   }
 
   async start(): Promise<void> {
-    await Promise.all([
-      mkdir(this.config.authDirectory, { recursive: true, mode: 0o700 }),
-      this.#state.load(),
-      this.#producer.connect(),
-      this.#consumer.connect(),
-    ]);
+    this.#auth = await DurableAuthState.open(this.config, this.#custody);
+    this.#sentProviderIds = await this.#custody.sentProviderIds();
+    const ambiguous = await this.#custody.recoverAmbiguousAcknowledgements();
+    if (ambiguous) logger.error({ ambiguous_count: ambiguous }, "outbound sends require reconciliation");
+    await Promise.all([this.#producer.connect(), this.#consumer.connect()]);
     await this.#connectWhatsApp();
     await this.#firstConnection;
-    logger.info({ topic: ACK_TOPIC }, "starting acknowledgement consumer");
     await this.#consumer.subscribe({ topic: ACK_TOPIC, fromBeginning: true });
-    logger.info({ topic: ACK_TOPIC }, "acknowledgement consumer subscribed");
     await this.#consumer.run({
       autoCommit: false,
       eachMessage: async ({ topic, partition, message }) => {
-        try {
-          if (!message.value) throw new Error("empty acknowledgement");
-          const acknowledgement = parseAcknowledgement(message.value);
-          if (
-            acknowledgement.tenant_id !== this.config.tenantId
-            || acknowledgement.installation_id !== this.config.installationId
-            || acknowledgement.installation_generation !== this.config.installationGeneration
-          ) {
-            throw new Error("acknowledgement installation differs");
+        if (!message.value) {
+          await this.#deadLetterControl(topic, partition, message.offset, Buffer.alloc(0));
+        } else {
+          try {
+            const control = parseControlDelivery(message.value);
+            if (control.tenant_id === this.config.tenantId
+              && control.installation_id === this.config.installationId
+              && control.installation_generation === this.config.installationGeneration) {
+              await this.#custody.acceptControlDelivery(control, message.value,
+                { topic, partition, offset: message.offset });
+            }
+          } catch (error) {
+            logger.warn({ error_name: safeErrorName(error), topic, partition, offset: message.offset },
+            "invalid control delivery moved to WhatsApp DLQ");
+            await this.#deadLetterControl(topic, partition, message.offset, message.value);
           }
-          const status = this.#state.status(acknowledgement.acknowledgement_id);
-          if (status === "sending") {
-            logger.error({ acknowledgement_id: acknowledgement.acknowledgement_id },
-              "acknowledgement outcome requires reconciliation");
-          } else if (status !== "sent") {
-            const socket = this.#socket;
-            if (!socket) throw new Error("WhatsApp socket is not connected");
-            await this.#state.markSending(acknowledgement.acknowledgement_id);
-            const sent = await socket.sendMessage(acknowledgement.chat_jid, {
-              text: acknowledgement.reply_text,
-            });
-            const providerId = sent?.key.id;
-            if (!providerId) throw new Error("WhatsApp acknowledgement lacks provider identity");
-            await this.#state.markSent(acknowledgement.acknowledgement_id, providerId);
-            logger.info({
-              acknowledgement_id: acknowledgement.acknowledgement_id,
-              provider_message_id: providerId,
-            }, "acknowledgement sent");
-          }
-          await this.#consumer.commitOffsets([{
-            topic,
-            partition,
-            offset: (BigInt(message.offset) + 1n).toString(),
-          }]);
-        } catch (error) {
-          logger.error({ err: error, topic, partition, offset: message.offset },
-            "acknowledgement delivery failed");
-          throw error;
         }
+        await this.#consumer.commitOffsets([{ topic, partition,
+          offset: (BigInt(message.offset) + 1n).toString() }]);
+        void this.#drainAcknowledgements();
       },
     });
-    logger.info({ topic: ACK_TOPIC }, "acknowledgement consumer running");
+    this.#workTimer = setInterval(() => {
+      void this.#drainInbound();
+      void this.#drainAcknowledgements();
+    }, 1_000);
+    this.#workTimer.unref();
+    this.#leaseTimer = setInterval(() => void this.#renewLease(),
+      Math.max(1_000, Math.floor(this.config.leaseSeconds * 1_000 / 3)));
+    this.#leaseTimer.unref();
+    await this.#drainInbound();
+    await this.#drainAcknowledgements();
+    logger.info({ inbound_topic: INBOUND_TOPIC, control_topic: ACK_TOPIC },
+      "WhatsApp durable workers running");
+  }
+
+  async #renewLease(): Promise<void> {
+    try {
+      if (!await this.#custody.renewSession()) throw new Error("owner lease was fenced");
+    } catch (error) {
+      logger.fatal({ error_name: safeErrorName(error) }, "WhatsApp owner lease lost");
+      await this.stop();
+      process.exitCode = 1;
+    }
+  }
+
+  #failClosed(error: unknown, message: string): void {
+    if (this.#stopping) return;
+    logger.fatal({ error_name: safeErrorName(error) }, message);
+    process.exitCode = 1;
+    void this.stop().catch((stopError: unknown) => logger.fatal(
+      { error_name: safeErrorName(stopError) }, "WhatsApp fail-closed shutdown failed"));
   }
 
   async #connectWhatsApp(): Promise<void> {
-    const pairingQrPath = resolve(this.config.stateDirectory, "pairing-qr.png");
-    const { state, saveCreds } = await useMultiFileAuthState(this.config.authDirectory);
+    const auth = this.#auth;
+    if (!auth) throw new Error("durable WhatsApp auth is unavailable");
     const socket = makeWASocket({
-      auth: state,
+      auth: auth.state,
       browser: Browsers.ubuntu("Fyralis WhatsApp Gateway"),
-      logger: logger.child({ subsystem: "baileys" }),
-      printQRInTerminal: false,
+      logger: providerLogger,
       syncFullHistory: false,
       markOnlineOnConnect: false,
       generateHighQualityLinkPreview: false,
     });
     this.#socket = socket;
-    socket.ev.on("creds.update", saveCreds);
+    socket.ev.on("creds.update", () => void auth.saveCreds().catch((error: unknown) =>
+      this.#failClosed(error, "durable WhatsApp credential write failed")));
     socket.ev.on("connection.update", (update) => {
       if (update.qr) {
         process.stdout.write("\nScan this QR in WhatsApp → Linked devices → Link a device:\n\n");
-        qrcode.generate(update.qr, { small: true });
-        void toFile(pairingQrPath, update.qr, { width: 480, margin: 2 })
-          .then(() => logger.info({ pairing_qr_path: pairingQrPath }, "pairing QR image ready"))
-          .catch((error: unknown) => logger.error({ err: error }, "pairing QR image failed"));
+        qrcode.generate(update.qr, { small: true }, (rendered) => {
+          process.stdout.write(`${rendered}\n`);
+        });
       }
       if (update.connection === "open") {
-        void rm(pairingQrPath, { force: true });
-        this.#resolveFirstConnection?.();
-        this.#resolveFirstConnection = undefined;
-        logger.info({ installation_id: this.config.installationId }, "WhatsApp gateway connected");
+        const pairedJid = socket.user?.id ? jidNormalizedUser(socket.user.id) : null;
+        if (!pairedJid) {
+          socket.end(new Error("connected WhatsApp socket lacks paired identity"));
+          return;
+        }
+        void this.#custody.markActive(identityDigest(pairedJid, this.config.custodyKey))
+          .then(() => {
+            this.#resolveFirstConnection?.();
+            this.#resolveFirstConnection = undefined;
+            logger.info({ installation_id: this.config.installationId }, "WhatsApp gateway connected");
+          }).catch((error: unknown) =>
+            this.#failClosed(error, "WhatsApp active-session custody failed"));
       }
       if (update.connection === "close" && !this.#stopping) {
         if (this.#socket === socket) this.#socket = null;
         const status = (update.lastDisconnect?.error as { output?: { statusCode?: number } })
           ?.output?.statusCode;
         if (status === DisconnectReason.loggedOut) {
-          logger.error("WhatsApp linked device was logged out; pair again after retiring auth state");
+          void this.#handleLogout();
           return;
         }
         logger.warn({ status }, "WhatsApp connection closed; reconnecting");
-        this.#connectWhatsApp().catch((error: unknown) => logger.error({ err: error }, "reconnect failed"));
+        this.#connectWhatsApp().catch((error: unknown) => logger.error(
+          { error_name: safeErrorName(error) }, "reconnect failed"));
       }
     });
     socket.ev.on("messages.upsert", ({ messages, type }) => {
       if (type !== "notify") return;
       for (const message of messages) {
-        this.#inboundTail = this.#inboundTail
-          .then(() => this.#capture(message, socket))
-          .catch((error: unknown) => logger.error({ err: error }, "inbound message capture failed"));
+        this.#inboundTail = this.#inboundTail.then(() => this.#accept(message, socket))
+          .catch((error: unknown) =>
+            this.#failClosed(error, "inbound WhatsApp custody failed"));
       }
     });
   }
 
-  #admitted(message: WAMessage): boolean {
-    return isAdmittedDirectMessage(
-      message.key,
-      this.config.mode,
-      this.config.allowedUsers,
-      this.#state.sentProviderIds(),
-    );
+  async #handleLogout(): Promise<void> {
+    this.#revoked = true;
+    try {
+      await this.#custody.revoke();
+      logger.error("WhatsApp linked device logged out; generation revoked, create a successor to pair again");
+      await this.stop();
+      process.exitCode = 1;
+    } catch (error) {
+      logger.fatal({ error_name: safeErrorName(error) }, "WhatsApp logout revocation failed");
+    }
   }
 
-  async #capture(message: WAMessage, socket: WASocket): Promise<void> {
-    if (!this.#admitted(message) || !message.message || !message.key.id || !message.key.remoteJid) {
-      return;
-    }
+  #admitted(message: WAMessage): boolean {
+    return isAdmittedDirectMessage(message.key, this.config.mode, this.config.allowedUsers,
+      this.#sentProviderIds);
+  }
+
+  #baseInbound(message: WAMessage, socket: WASocket): WhatsAppInboundMessageV1 | null {
+    if (!this.#admitted(message) || !message.message || !message.key.id || !message.key.remoteJid) return null;
     const content = normalizeMessageContent(message.message);
-    if (!content) return;
-    const classified = classify(content as unknown as Record<string, unknown>);
-    if (!classified) return;
-    const senderJid = message.key.participant ?? message.key.remoteJid;
-    const eventId = inboundEventId({
-      installationId: this.config.installationId,
-      generation: this.config.installationGeneration,
-      providerMessageId: message.key.id,
-      chatJid: message.key.remoteJid,
-      senderJid,
-    });
+    if (!content || !classify(content as unknown as Record<string, unknown>)) return null;
+    const chatJid = jidNormalizedUser(message.key.remoteJid);
+    const senderJid = resolvedPhoneSender(message.key)
+      ?? jidNormalizedUser(message.key.participant ?? message.key.remoteJid);
+    const pairedJid = socket.user?.id ? jidNormalizedUser(socket.user.id) : null;
+    if (!pairedJid) throw new Error("paired WhatsApp identity is unavailable");
     const received = numberValue(message.messageTimestamp);
-    const inbound: WhatsAppInboundMessageV1 = {
+    return {
       schema_version: "whatsapp-gateway-inbound-v1",
-      event_id: eventId,
+      event_id: inboundEventId({ tenantId: this.config.tenantId,
+        installationId: this.config.installationId, generation: this.config.installationGeneration,
+        providerMessageId: message.key.id, chatJid, senderJid }),
       tenant_id: this.config.tenantId,
       installation_id: this.config.installationId,
       installation_generation: this.config.installationGeneration,
       provider_message_id: message.key.id,
-      chat_jid: message.key.remoteJid,
+      chat_jid: chatJid,
       sender_jid: senderJid,
-      received_at: new Date((received ?? Math.floor(Date.now() / 1000)) * 1000).toISOString(),
-      message_kind: classified.kind,
+      admission_mode: this.config.mode,
+      from_me: message.key.fromMe === true,
+      paired_account_digest: identityDigest(pairedJid, this.config.custodyKey),
+      sender_identity_digest: identityDigest(senderJid, this.config.custodyKey),
+      received_at: new Date((received ?? Math.floor(Date.now() / 1_000)) * 1_000).toISOString(),
+      message_kind: "text",
     };
+  }
+
+  async #accept(message: WAMessage, socket: WASocket): Promise<void> {
+    const inbound = this.#baseInbound(message, socket);
+    if (!inbound) return;
+    await this.#custody.acceptInbound(Buffer.from(JSON.stringify(message, BufferJSON.replacer), "utf8"), inbound);
+    logger.info({ event_id: inbound.event_id }, "inbound message durably accepted");
+    void this.#drainInbound();
+  }
+
+  async #captureWork(work: InboundWork, socket: WASocket): Promise<WhatsAppInboundMessageV1> {
+    if (work.payload) return work.payload;
+    const message = JSON.parse(work.encryptedMessage.toString("utf8"), BufferJSON.reviver) as WAMessage;
+    const inbound = this.#baseInbound(message, socket);
+    if (!inbound || inbound.event_id !== work.eventId || !message.message) {
+      throw new Error("durable inbound message no longer satisfies its admission contract");
+    }
+    const content = normalizeMessageContent(message.message);
+    if (!content) throw new Error("durable inbound content is unavailable");
+    const classified = classify(content as unknown as Record<string, unknown>);
+    if (!classified) throw new Error("durable inbound content is unsupported");
+    inbound.message_kind = classified.kind;
     if (classified.text) inbound.text = classified.text;
     const caption = textValue(classified.node?.caption);
     if (caption) inbound.caption = caption;
     if (classified.kind !== "text") {
-      const downloaded = await downloadMediaMessage(
-        message,
-        "stream",
-        {},
-        { logger: logger.child({ subsystem: "media" }), reuploadRequest: socket.updateMediaMessage },
-      );
+      const downloaded = await downloadMediaMessage(message, "stream", {},
+        { logger: providerLogger, reuploadRequest: socket.updateMediaMessage });
       if (Buffer.isBuffer(downloaded)) throw new Error("Baileys returned buffered media");
       const node = classified.node ?? {};
       const description: Parameters<WhatsAppObjectStore["put"]>[1] = {
-        eventId,
+        eventId: inbound.event_id,
         mimeType: textValue(node.mimetype, 512) ?? "application/octet-stream",
       };
       const fileName = textValue(node.fileName, 1024);
@@ -286,28 +352,133 @@ class WhatsAppGateway {
       if (height !== undefined) description.height = height;
       inbound.media = await this.#objects.put(downloaded as Readable, description);
     }
-    const encoded = Buffer.from(JSON.stringify(inbound));
-    await this.#producer.send({
-      topic: INBOUND_TOPIC,
-      acks: -1,
-      messages: [{
-        key: eventId,
-        value: encoded,
-        headers: { "content-sha256": sha256(encoded) },
-      }],
-    });
-    logger.info({ event_id: eventId, message_kind: inbound.message_kind }, "inbound message published");
+    await this.#custody.markPublishPending(work.eventId, inbound);
+    return inbound;
+  }
+
+  async #drainInbound(): Promise<void> {
+    if (this.#inboundDraining || this.#stopping) return;
+    this.#inboundDraining = true;
+    try {
+      for (;;) {
+        const work = await this.#custody.claimInbound();
+        if (!work) return;
+        if (work.state === "dlq_pending") {
+          try {
+            const failure = this.#custody.failureForInbound(work);
+            const receipt = await this.#publish(DLQ_TOPIC, failure.failure_id,
+              Buffer.from(JSON.stringify(failure)));
+            await this.#custody.markInboundDeadLettered(work.eventId, receipt);
+          } catch (error) {
+            logger.error({ error_name: safeErrorName(error), event_id: work.eventId },
+              "WhatsApp inbound DLQ publication failed");
+            return;
+          }
+          continue;
+        }
+        let payload = work.payload;
+        try {
+          const socket = this.#socket;
+          if (!socket) throw new Error("WhatsApp socket is disconnected");
+          payload = await this.#captureWork(work, socket);
+        } catch (error) {
+          await this.#custody.markInboundFailure(work.eventId, errorCode("capture", error));
+          logger.warn({ error_name: safeErrorName(error), event_id: work.eventId },
+            "WhatsApp inbound capture deferred");
+          continue;
+        }
+        try {
+          const encoded = Buffer.from(JSON.stringify(payload));
+          const receipt = await this.#publish(INBOUND_TOPIC,
+            chatPartitionKey({ tenantId: payload.tenant_id, installationId: payload.installation_id,
+              generation: payload.installation_generation, chatJid: payload.chat_jid }), encoded,
+            { "content-sha256": sha256(encoded), "event-id": payload.event_id });
+          await this.#custody.markInboundPublished(work.eventId, receipt);
+          logger.info({ event_id: work.eventId, message_kind: payload.message_kind },
+            "inbound message published");
+        } catch (error) {
+          await this.#custody.markInboundFailure(work.eventId, errorCode("publish", error));
+          logger.warn({ error_name: safeErrorName(error), event_id: work.eventId },
+            "WhatsApp raw publication deferred");
+        }
+      }
+    } finally {
+      this.#inboundDraining = false;
+    }
+  }
+
+  async #drainAcknowledgements(): Promise<void> {
+    if (this.#ackDraining || this.#stopping) return;
+    this.#ackDraining = true;
+    try {
+      for (;;) {
+        const work = await this.#custody.claimControlDelivery();
+        if (!work) return;
+        const control = work.control;
+        const socket = this.#socket;
+        const outcome = await deliverControl(control, socket, this.#custody);
+        if (outcome.state === "retry") {
+          return;
+        }
+        const controlId = control.schema_version === "whatsapp-gateway-reply-v1"
+          ? control.reply_id : control.acknowledgement_id;
+        if (outcome.state === "sent") {
+          this.#sentProviderIds.add(outcome.providerMessageId);
+          logger.info({ control_id: controlId, schema_version: control.schema_version },
+            "control delivery sent");
+        } else {
+          logger.error({ error_name: safeErrorName(outcome.error), control_id: controlId,
+            schema_version: control.schema_version },
+            "control delivery send is ambiguous and will not be retried automatically");
+        }
+      }
+    } finally {
+      this.#ackDraining = false;
+    }
+  }
+
+  async #deadLetterControl(topic: string, partition: number, offset: string, value: Buffer): Promise<void> {
+    const workId = sha256([topic, String(partition), offset, sha256(value)].join("\0"));
+    const failure: WhatsAppFailureV1 = {
+      schema_version: "whatsapp-gateway-failure-v1",
+      failure_id: sha256(`fyralis-whatsapp-failure-v1\0${workId}\0control_delivery`),
+      tenant_id: this.config.tenantId,
+      installation_id: this.config.installationId,
+      installation_generation: this.config.installationGeneration,
+      stage: "control_delivery",
+      work_id: workId,
+      reason: "invalid_contract",
+      attempt_count: 1,
+      failed_at: new Date().toISOString(),
+      source_topic: topic,
+      source_partition: partition,
+      source_offset: Number(offset),
+    };
+    await this.#publish(DLQ_TOPIC, failure.failure_id, Buffer.from(JSON.stringify(failure)));
+  }
+
+  async #publish(topic: string, key: string, value: Buffer, headers?: Record<string, string>):
+  Promise<{ topic: string; partition: number; offset: string }> {
+    const result = await this.#producer.send({ topic, acks: -1,
+      messages: [{ key, value, ...(headers ? { headers } : {}) }] });
+    const receipt = result[0];
+    if (!receipt || typeof receipt.baseOffset !== "string" || receipt.baseOffset === "-1") {
+      throw new Error("Kafka did not confirm WhatsApp publication");
+    }
+    return { topic, partition: receipt.partition, offset: receipt.baseOffset };
   }
 
   async stop(): Promise<void> {
+    if (this.#stopping) return;
     this.#stopping = true;
+    if (this.#workTimer) clearInterval(this.#workTimer);
+    if (this.#leaseTimer) clearInterval(this.#leaseTimer);
     this.#socket?.end(undefined);
     await this.#inboundTail;
-    await Promise.allSettled([
-      this.#consumer.disconnect(),
-      this.#producer.disconnect(),
-      this.#objects.close(),
-    ]);
+    await this.#auth?.close();
+    await Promise.allSettled([this.#consumer.disconnect(), this.#producer.disconnect(), this.#objects.close()]);
+    if (!this.#revoked) await this.#custody.release();
+    await this.#custody.close();
   }
 }
 
@@ -315,13 +486,13 @@ const gateway = new WhatsAppGateway(loadConfig());
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => {
     gateway.stop().then(() => process.exit(0), (error: unknown) => {
-      logger.error({ err: error }, "gateway shutdown failed");
+      logger.error({ error_name: safeErrorName(error) }, "gateway shutdown failed");
       process.exit(1);
     });
   });
 }
 
 gateway.start().catch((error: unknown) => {
-  logger.error({ err: error }, "gateway startup failed");
+  logger.error({ error_name: safeErrorName(error) }, "gateway startup failed");
   process.exitCode = 1;
 });
