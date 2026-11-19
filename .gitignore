@@ -7,6 +7,7 @@ __pycache__/
 .coverage
 htmlcov/
 dist/
+node_modules/
 *.egg-info/
 .fyralis-trial/
 .fyralis-local/
@@ -14,6 +15,8 @@ fyralis-company-trial/
 credentials.gpg
 .demo-runs/
 deploy/local/ingestion/.env
+.fyralis-whatsapp/
+.fyralis-whatsapp.env
 .env.openai
 
 # Desktop metadata is not source.

@@ -1,0 +1,188 @@
+from __future__ import annotations
+
+import hashlib
+from datetime import UTC, datetime
+from typing import Any, cast
+
+import pytest
+from pydantic import ValidationError
+
+from fyralis.app.whatsapp_gateway import (
+    WHATSAPP_ACK_TOPIC_V1,
+    WHATSAPP_INBOUND_TOPIC_V1,
+    WhatsAppGatewayCoreV1,
+    WhatsAppGatewayInboundV1,
+    WhatsAppGatewayMediaV1,
+    acknowledgement_for_message_v1,
+)
+from fyralis.connectors.runtime import RawDeliveryV1
+from fyralis.connectors.runtime.types import (
+    NormalizationOutputKindV1,
+    NormalizationPublishReceiptV1,
+)
+
+NOW = datetime(2026, 11, 19, 12, tzinfo=UTC)
+
+
+def text_message() -> WhatsAppGatewayInboundV1:
+    return WhatsAppGatewayInboundV1(
+        event_id="a" * 64,
+        tenant_id="tenant-a",
+        installation_id="company-whatsapp",
+        installation_generation=1,
+        provider_message_id="provider-message-1",
+        chat_jid="15550000000@s.whatsapp.net",
+        sender_jid="15550000000@s.whatsapp.net",
+        received_at=NOW,
+        message_kind="text",
+        text="Hello Fyralis",
+    )
+
+
+def media_message(kind: str = "audio") -> WhatsAppGatewayInboundV1:
+    return WhatsAppGatewayInboundV1(
+        event_id="b" * 64,
+        tenant_id="tenant-a",
+        installation_id="company-whatsapp",
+        installation_generation=1,
+        provider_message_id="provider-message-2",
+        chat_jid="15550000000@s.whatsapp.net",
+        sender_jid="15550000000@s.whatsapp.net",
+        received_at=NOW,
+        message_kind=cast(Any, kind),
+        media=WhatsAppGatewayMediaV1(
+            object_key="whatsapp/v1/tenant-a/company-whatsapp/generation-1/event/digest",
+            sha256="c" * 64,
+            byte_count=1_048_576,
+            mime_type="audio/ogg; codecs=opus",
+            file_name="question.ogg",
+            duration_seconds=12,
+        ),
+    )
+
+
+def test_contract_separates_text_from_object_backed_media() -> None:
+    assert text_message().media is None
+    assert media_message().text is None
+    with pytest.raises(ValidationError, match="require an object"):
+        media_message().model_copy(update={"media": None}).model_validate(
+            media_message().model_copy(update={"media": None}).model_dump(), strict=True
+        )
+    with pytest.raises(ValidationError, match="require text"):
+        WhatsAppGatewayInboundV1.model_validate(
+            text_message().model_copy(update={"text": None}).model_dump(), strict=True
+        )
+
+
+def test_acknowledgement_reports_only_text_and_media_metadata() -> None:
+    text = acknowledgement_for_message_v1(text_message(), now=NOW)
+    assert "characters=13" in text.reply_text
+    assert "Hello Fyralis" not in text.reply_text
+
+    media = acknowledgement_for_message_v1(media_message(), now=NOW)
+    assert "bytes=1048576" in media.reply_text
+    assert "sha256=" + "c" * 64 in media.reply_text
+    assert "object_key=whatsapp/v1/" in media.reply_text
+    assert media.acknowledgement_id == hashlib.sha256(
+        b"fyralis-whatsapp-ack-v1\x00" + ("b" * 64).encode()
+    ).hexdigest()
+
+
+class Store:
+    def __init__(self, existing=None):
+        self.existing = existing
+        self.prepared = []
+        self.recorded = []
+
+    def prepare(self, message, delivery):
+        self.prepared.append((message, delivery))
+        return self.existing
+
+    def record_acknowledgement(self, message, acknowledgement, receipt):
+        self.recorded.append((message, acknowledgement, receipt))
+
+
+class Publisher:
+    def __init__(self):
+        self.outputs = []
+
+    def publish_output_confirmed(self, output):
+        self.outputs.append(output)
+        return NormalizationPublishReceiptV1(
+            stream_name=output.stream_name,
+            partition=1,
+            offset=4,
+            kind=output.kind,
+            message_key=output.message_key,
+            message_digest=hashlib.sha256(output.payload).hexdigest(),
+        )
+
+
+def test_core_persists_then_publishes_metadata_acknowledgement() -> None:
+    message = media_message()
+    delivery = RawDeliveryV1(
+        stream_name=WHATSAPP_INBOUND_TOPIC_V1,
+        partition=2,
+        offset=3,
+        message=message.model_dump_json().encode(),
+    )
+    store, publisher = Store(), Publisher()
+    core = WhatsAppGatewayCoreV1(
+        cast(Any, store),
+        cast(Any, publisher),
+        tenant_id="tenant-a",
+        installation_id="company-whatsapp",
+        installation_generation=1,
+        clock=lambda: NOW,
+    )
+
+    receipt = core.process(delivery)
+
+    assert store.prepared == [(message, delivery)]
+    assert len(store.recorded) == len(publisher.outputs) == 1
+    assert publisher.outputs[0].stream_name == WHATSAPP_ACK_TOPIC_V1
+    assert publisher.outputs[0].kind is NormalizationOutputKindV1.CONTROL
+    assert receipt.outcome == "CONTROL_COMPLETE"
+    assert receipt.offset == 3
+
+
+def test_core_recovery_does_not_republish_a_recorded_acknowledgement() -> None:
+    message = text_message()
+    existing = acknowledgement_for_message_v1(message, now=NOW)
+    store, publisher = Store(existing), Publisher()
+    core = WhatsAppGatewayCoreV1(
+        cast(Any, store),
+        cast(Any, publisher),
+        tenant_id="tenant-a",
+        installation_id="company-whatsapp",
+        installation_generation=1,
+        clock=lambda: NOW,
+    )
+    delivery = RawDeliveryV1(
+        stream_name=WHATSAPP_INBOUND_TOPIC_V1,
+        partition=0,
+        offset=0,
+        message=message.model_dump_json().encode(),
+    )
+
+    assert core.process(delivery).outcome == "CONTROL_COMPLETE"
+    assert publisher.outputs == []
+    assert store.recorded == []
+
+
+def test_core_rejects_another_installation_before_persistence() -> None:
+    message = text_message().model_copy(update={"installation_id": "other"})
+    delivery = RawDeliveryV1(
+        stream_name=WHATSAPP_INBOUND_TOPIC_V1,
+        partition=0,
+        offset=0,
+        message=message.model_dump_json().encode(),
+    )
+    store, publisher = Store(), Publisher()
+    core = WhatsAppGatewayCoreV1(
+        cast(Any, store), cast(Any, publisher), tenant_id="tenant-a",
+        installation_id="company-whatsapp", installation_generation=1, clock=lambda: NOW,
+    )
+    with pytest.raises(PermissionError, match="outside"):
+        core.process(delivery)
+    assert store.prepared == [] and publisher.outputs == []

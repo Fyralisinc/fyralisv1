@@ -15833,3 +15833,18 @@ Probe the running owner's real readiness callback instead of repeatedly bootstra
 application or trusting a ready file. Prove live failure/recovery status and shutdown, then measure
 it under current acquisition. Four fast local samples are evidence for that window, not a general
 reliability/SLO claim. Preserve diagnostics and keep target-cloud composition unqualified.
+
+## LRN-20261119-WHATSAPP-MEDIA-CUSTODY — Custody precedes queue publication; send ambiguity is durable
+
+Messaging gateways combine a replayable internal queue with a provider send API that may succeed
+without returning a conclusive response. Stream media into bounded temporary storage while hashing,
+finish immutable object custody, then publish only its pointer and verified metadata. Publishing the
+pointer first creates a durable message whose bytes may never exist.
+
+For replies, persist `sending` before calling the provider and `sent` with the returned provider ID.
+After an ambiguous failure, do not automatically retry: that can duplicate a user-visible message.
+Provider-free queue/database/object proof establishes the internal boundary, while QR pairing and
+real sends remain a separate live-provider qualification. Broker compression is also a cross-language
+contract: Python's confirmed publisher emitted Zstd batches that KafkaJS could produce alongside but
+could not consume until its optional codec was registered. Round-trip every configured broker codec
+in the non-native client and keep the container's native-addon build dependencies explicit.

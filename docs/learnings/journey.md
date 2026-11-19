@@ -1,5 +1,51 @@
 # Implementation journey
 
+## 2026-11-19 — WhatsApp gateway phase-one core and local backbone qualified
+
+Current position: branch `codex/whatsapp-gateway-integration` contains an independently deployable
+TypeScript/Baileys gateway inside the Fyralis monorepo, plus the Python Fyralis-core consumer. A
+tenant pairs its own number by QR. Direct text, audio, video and file messages publish through
+`fyralis.v1.raw.whatsapp`; media bytes are streamed to object storage before publication. Fyralis
+stores the exact metadata envelope and Kafka positions, publishes a metadata-only acknowledgement
+on `fyralis.v1.control.whatsapp`, and the gateway sends that acknowledgement to the originating
+chat. No media interpretation, canonical Evidence publication or intelligence path is enabled.
+
+Requirement→paths→proof: Baileys intake, bounded media spooling/object custody, Kafka contracts,
+PostgreSQL durability, acknowledgement recovery and send-state fencing cover all requested phase-one
+paths. The local pinned Kafka/PostgreSQL/S3-compatible stack first processed synthetic text, audio,
+video and file events: four DB rows reached `acknowledged`, three object heads matched byte count/
+digest/content type, and all four raw plus control envelopes were observable in Kafka. Five Python
+contract/core tests, six affected topic/local-stack tests, four TypeScript tests, compilation,
+strict mypy, Ruff and the gateway container build pass. The migration bundle applied all 246 files;
+the focused migration hash check passed. The full release guard still reports unrelated existing
+Helm README donor-reference findings, and two existing wheel tests require a missing `.venv/bin/uv`.
+
+Added now: one TypeScript service/container, raw/control/DLQ topics, one metadata table/migration,
+one Python worker, local PostgreSQL wiring and setup/inspection scripts. Modified: topic inventory,
+local compose and release migration lock. Superseded/retired/deleted: none. Preserved: every existing
+source, canonical/intelligence path, migration and proof artifact. The obsolete local MinIO container
+that held port 9000 was stopped, not deleted; its volume remains recoverable.
+
+Live local qualification: the human paired one tenant-owned Android number and sent real text,
+5-second video, 3-second Opus audio and a 471,590-byte PDF. Four raw events reached Kafka and four
+DB rows reached `acknowledged`; the 1,001,141-byte video, 7,318-byte audio and PDF object heads match
+their recorded SHA-256/size/content type. Four control records returned through Kafka and Baileys;
+durable send state records all as `sent`, with zero control-topic consumer lag. Messages from another
+number were excluded by the selected self-chat admission mode. This proves one live local paired
+session, not general reliability. The run exposed KafkaJS's absent built-in Zstd decoder; the gateway
+now registers and round-trip tests the codec required by Fyralis core's confirmed publisher.
+
+Remaining qualification: production session-secret custody, tenant/user allowlist administration,
+group policy, intelligent answers, media transcription/vision/extraction, target-cluster deployment
+and WhatsApp/Baileys operational reliability remain explicit later gates.
+
+The tenant then required the paired account to behave as a company gateway rather than a self-chat
+tool. Add default `company` admission for external direct messages, preserve restricted allowlist
+and diagnostic modes, and ignore the paired account's own traffic. Seven TypeScript tests now cover
+company/allowlist/self-chat admission, group/broadcast/newsletter/reply rejection, contracts and
+Zstd. The already-paired live gateway is running in company mode without another QR scan; a fresh
+second-number message remains the positive live gate for this new admission branch.
+
 ## 2026-11-18 — Slack app-management creation deployed to fresh UI v51
 
 Current position: fresh onboarding v51 is healthy at https://127.0.0.1:8791/sources. New Slack

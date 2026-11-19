@@ -217,7 +217,7 @@ def test_kafka_configuration_is_strict_and_security_is_fail_closed() -> None:
 
 def test_topic_catalog_is_exact_source_isolated_and_rejects_unknown_values() -> None:
     topics = all_ingestion_topics_v1()
-    assert len(topics) == len(set(topics)) == 68
+    assert len(topics) == len(set(topics)) == 71
     assert RAW_TOPIC in topics
     assert ingestion_topic_v1("raw", "aws") == "fyralis.v1.raw.aws"
     assert ingestion_topic_v1("raw", "discord") == "fyralis.v1.raw.discord"
@@ -238,6 +238,9 @@ def test_topic_catalog_is_exact_source_isolated_and_rejects_unknown_values() -> 
     assert ingestion_topic_v1("normalized", "telegram") == "fyralis.v1.normalized.telegram"
     assert ingestion_topic_v1("raw", "miro") == "fyralis.v1.raw.miro"
     assert ingestion_topic_v1("raw", "signal") == "fyralis.v1.raw.signal"
+    assert ingestion_topic_v1("raw", "whatsapp") == "fyralis.v1.raw.whatsapp"
+    with pytest.raises(ValueError, match="stage is not active"):
+        ingestion_topic_v1("normalized", "whatsapp")
     assert ingestion_topic_v1("normalized", "signal") == "fyralis.v1.normalized.signal"
     assert ingestion_topic_v1("normalized", "aws") == "fyralis.v1.normalized.aws"
     assert ingestion_topic_v1("normalized", "ashby") == "fyralis.v1.normalized.ashby"

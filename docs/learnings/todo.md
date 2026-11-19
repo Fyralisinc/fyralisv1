@@ -4647,3 +4647,23 @@ registration, then run the same raw-to-normalized-to-canonical proof.
 Preserve V1/V2 readers and historical receipts; no rewrite or deletion of old custody is authorized.
 After those two reference sources pass, extend the activation binding and source-owned completion
 predicate to the remaining activated sources. This is active follow-on work, not a human deferral.
+
+## 2026-11-19 — WhatsApp gateway work deliberately deferred beyond phase one
+
+Owner: WhatsApp gateway/integration. The authorized first phase ends at tenant-owned QR pairing,
+direct text/audio/video/file intake, object-backed media metadata, Kafka delivery, durable Fyralis
+metadata and a metadata-only WhatsApp acknowledgement. Do not infer employee identity, group or
+broadcast admission, intelligent answers, transcription, vision, document extraction, canonical
+Evidence, cross-channel memory or proactive messaging from this phase.
+
+Before production, replace local multi-file Baileys auth and acknowledgement state with encrypted,
+tenant-scoped secret/durable custody; define disconnect/re-pair/successor-generation behavior;
+prove allowlist/identity administration and revocation; add target deployment, monitoring, retention,
+rate/size policy, backup/restore and supported WhatsApp operational review. Removal gate for local
+file state: every active installation uses the reviewed production custody path, restart and
+ambiguous-send recovery pass, and no deployment references the local state directory. The human
+real-number self-chat run covering text, audio, video, file and metadata replies is complete. The
+tenant subsequently selected open external direct-message `company` mode; its executable admission
+tests pass and the paired gateway is running, but a freshly resent second-number message still must
+prove positive live intake and reply. Restricted bot-mode allowlist administration remains part of
+later identity/admission qualification.

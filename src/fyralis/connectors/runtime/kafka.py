@@ -36,6 +36,7 @@ _SOURCES = (
     "signal",
     "slack",
     "telegram",
+    "whatsapp",
 )
 _STAGES = ("raw", "normalized", "control", "dlq")
 _SOURCE_STAGES = {
@@ -56,6 +57,7 @@ _SOURCE_STAGES = {
     "signal": frozenset(_STAGES),
     "slack": frozenset(_STAGES),
     "telegram": frozenset(_STAGES),
+    "whatsapp": frozenset({"raw", "control", "dlq"}),
 }
 _TOPIC_PREFIX = "fyralis.v1."
 

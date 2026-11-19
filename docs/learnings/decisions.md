@@ -22408,3 +22408,26 @@ seconds while dependencies were healthy. Replace both active code Kubernetes exe
 private HTTP calling RoleProcess.probe(READY), without duplicating settings/credential/SDK logic or
 raising timeouts. Remove code ready-file production; preserve other role markers/operator CLI.
 No public Service/route is added. Production signed-release/Helm composition is still an open gate.
+
+## DEC-20261119-WHATSAPP-GATEWAY-V1 — Tenant-paired edge service with metadata-only core custody
+
+Status: accepted for phase one; live WhatsApp and production qualification remain open.
+
+Keep the Baileys/TypeScript gateway in the Fyralis monorepo but package it as an independent
+container. A tenant pairs its own WhatsApp number; Fyralis does not supply a shared number. Use one
+installation generation as the authority fence. Admit direct chats only: `company` mode accepts
+external direct messages and is the normal tenant experience, restricted `bot` mode requires an
+explicit sender allowlist, and `self-chat` is diagnostic. Every mode rejects groups, broadcasts,
+newsletters and Status traffic. The paired company's own messages are ignored in company/bot mode.
+
+The gateway must finish object-store custody before publishing any audio, video or file metadata.
+Kafka carries versioned metadata envelopes only: raw inbound on `fyralis.v1.raw.whatsapp`, core
+acknowledgements on `fyralis.v1.control.whatsapp`, and rejected transport work on the source DLQ.
+PostgreSQL stores the inbound envelope, broker positions and exact acknowledgement publication
+receipt; it never stores media bytes. Fyralis core produces only a metadata acknowledgement and
+does not route these messages into Evidence, Think or model execution.
+
+Preserve ambiguous outbound WhatsApp sends as `sending` instead of blindly retrying and risking a
+duplicate reply. Multi-file Baileys auth is acceptable only for this local phase. Replacing it with
+production secret custody requires a versioned installation lifecycle and recovery proof; do not
+silently share or copy one tenant's paired session.
