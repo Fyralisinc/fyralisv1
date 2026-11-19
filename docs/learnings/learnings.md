@@ -15846,5 +15846,19 @@ After an ambiguous failure, do not automatically retry: that can duplicate a use
 Provider-free queue/database/object proof establishes the internal boundary, while QR pairing and
 real sends remain a separate live-provider qualification. Broker compression is also a cross-language
 contract: Python's confirmed publisher emitted Zstd batches that KafkaJS could produce alongside but
-could not consume until its optional codec was registered. Round-trip every configured broker codec
-in the non-native client and keep the container's native-addon build dependencies explicit.
+could not consume until its codec was registered. Round-trip every configured broker codec in the
+non-native client and execute that test on the pinned image runtime. A third-party Zstd native addon
+passed ordinary tests yet segfaulted when the real consumer loaded it under the deployment Node
+runtime; prefer the runtime's standard-library codec when available and keep any older-runtime
+fallback outside that path.
+
+Provider libraries can also bypass an injected structured logger and write identifiers or payloads
+through the global console. A redaction list on the application logger does not cover that channel.
+Silence the provider logger and its unbounded console diagnostics, render an operator-requested QR
+directly without persistence, and log only application-owned bounded lifecycle/error fields.
+
+Retry proof must include correction from the real operator configuration boundary. In the external
+run, stale object-store credential names left media safely encrypted in the edge inbox while bounded
+error classes and attempt counts exposed the fault. Stopping before exhaustion, correcting the
+credentials and completing those same event identities proved recovery; resending everything would
+have hidden whether custody/retry worked and risked user-visible duplicates.

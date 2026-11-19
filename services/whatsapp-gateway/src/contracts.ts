@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 
 export const INBOUND_TOPIC = "fyralis.v1.raw.whatsapp";
 export const ACK_TOPIC = "fyralis.v1.control.whatsapp";
+export const DLQ_TOPIC = "fyralis.v1.dlq.whatsapp";
 
 export type WhatsAppMessageKind = "text" | "audio" | "video" | "file";
 
@@ -25,6 +26,10 @@ export interface WhatsAppInboundMessageV1 {
   provider_message_id: string;
   chat_jid: string;
   sender_jid: string;
+  admission_mode: "company" | "bot" | "self-chat";
+  from_me: boolean;
+  paired_account_digest: string;
+  sender_identity_digest: string;
   received_at: string;
   message_kind: WhatsAppMessageKind;
   text?: string;
@@ -45,11 +50,28 @@ export interface WhatsAppAcknowledgementV1 {
   acknowledged_at: string;
 }
 
+export interface WhatsAppFailureV1 {
+  schema_version: "whatsapp-gateway-failure-v1";
+  failure_id: string;
+  tenant_id: string;
+  installation_id: string;
+  installation_generation: number;
+  stage: "inbound_capture" | "raw_delivery" | "control_delivery";
+  work_id: string;
+  reason: "invalid_contract" | "unauthorized" | "retry_exhausted";
+  attempt_count: number;
+  failed_at: string;
+  source_topic?: string;
+  source_partition?: number;
+  source_offset?: number;
+}
+
 export function sha256(value: string | Buffer): string {
   return createHash("sha256").update(value).digest("hex");
 }
 
 export function inboundEventId(input: {
+  tenantId: string;
   installationId: string;
   generation: number;
   providerMessageId: string;
@@ -59,6 +81,7 @@ export function inboundEventId(input: {
   return sha256(
     [
       "fyralis-whatsapp-event-v1",
+      input.tenantId,
       input.installationId,
       String(input.generation),
       input.providerMessageId,
@@ -66,6 +89,21 @@ export function inboundEventId(input: {
       input.senderJid,
     ].join("\0"),
   );
+}
+
+export function chatPartitionKey(input: {
+  tenantId: string;
+  installationId: string;
+  generation: number;
+  chatJid: string;
+}): string {
+  return sha256([
+    "fyralis-whatsapp-chat-v1",
+    input.tenantId,
+    input.installationId,
+    String(input.generation),
+    input.chatJid,
+  ].join("\0"));
 }
 
 function requiredString(value: unknown, field: string, maximum = 8192): string {

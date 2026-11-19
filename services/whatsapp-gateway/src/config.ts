@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 
 export type GatewayMode = "company" | "bot" | "self-chat";
@@ -8,8 +9,11 @@ export interface GatewayConfig {
   installationGeneration: number;
   mode: GatewayMode;
   allowedUsers: ReadonlySet<string>;
-  authDirectory: string;
-  stateDirectory: string;
+  databaseUrl: string;
+  custodyKey: Buffer;
+  custodyKeyId: string;
+  legacyAuthDirectory: string;
+  legacyAcknowledgementPath: string;
   spoolDirectory: string;
   kafkaBrokers: string[];
   kafkaClientId: string;
@@ -19,6 +23,8 @@ export interface GatewayConfig {
   s3ForcePathStyle: boolean;
   s3AllowInsecureHttp: boolean;
   maximumMediaBytes: number;
+  maximumRetryAttempts: number;
+  leaseSeconds: number;
 }
 
 function required(name: string): string {
@@ -32,6 +38,18 @@ function positiveInteger(name: string, fallback: number): number {
   const value = raw ? Number(raw) : fallback;
   if (!Number.isSafeInteger(value) || value < 1) throw new Error(`${name} must be positive`);
   return value;
+}
+
+function custodyKey(): Buffer {
+  const encoded = required("FYRALIS_WHATSAPP_CUSTODY_KEY");
+  if (!/^[A-Za-z0-9+/]{43}=$/.test(encoded)) {
+    throw new Error("FYRALIS_WHATSAPP_CUSTODY_KEY must be one Base64-encoded 32-byte key");
+  }
+  const decoded = Buffer.from(encoded, "base64");
+  if (decoded.length !== 32 || decoded.toString("base64") !== encoded) {
+    throw new Error("FYRALIS_WHATSAPP_CUSTODY_KEY must be one Base64-encoded 32-byte key");
+  }
+  return decoded;
 }
 
 function boolean(name: string, fallback: boolean): boolean {
@@ -66,25 +84,43 @@ export function loadConfig(): GatewayConfig {
     throw new Error("bot mode requires FYRALIS_WHATSAPP_ALLOWED_USERS");
   }
   const root = resolve(process.env.FYRALIS_WHATSAPP_STATE_ROOT ?? ".fyralis-whatsapp");
+  const tenantId = required("FYRALIS_TENANT_ID");
+  const installationId = required("FYRALIS_WHATSAPP_INSTALLATION_ID");
+  const generation = positiveInteger("FYRALIS_WHATSAPP_INSTALLATION_GENERATION", 1);
+  const scopeDigest = createHash("sha256")
+    .update([tenantId, installationId, String(generation)].join("\0"))
+    .digest("hex");
+  const maximumMediaBytes = positiveInteger(
+    "FYRALIS_WHATSAPP_MAXIMUM_MEDIA_BYTES",
+    268_435_456,
+  );
+  if (maximumMediaBytes > 268_435_456) {
+    throw new Error("FYRALIS_WHATSAPP_MAXIMUM_MEDIA_BYTES cannot exceed 268435456");
+  }
   const config: GatewayConfig = {
-    tenantId: required("FYRALIS_TENANT_ID"),
-    installationId: required("FYRALIS_WHATSAPP_INSTALLATION_ID"),
-    installationGeneration: positiveInteger("FYRALIS_WHATSAPP_INSTALLATION_GENERATION", 1),
+    tenantId,
+    installationId,
+    installationGeneration: generation,
     mode,
     allowedUsers: allowed,
-    authDirectory: resolve(root, "auth"),
-    stateDirectory: resolve(root, "state"),
-    spoolDirectory: resolve(root, "spool"),
+    databaseUrl: required("FYRALIS_DATABASE_URL"),
+    custodyKey: custodyKey(),
+    custodyKeyId: required("FYRALIS_WHATSAPP_CUSTODY_KEY_ID"),
+    legacyAuthDirectory: resolve(root, "auth"),
+    legacyAcknowledgementPath: resolve(root, "state", "acknowledgements.json"),
+    spoolDirectory: resolve(root, "spool", scopeDigest),
     kafkaBrokers: required("FYRALIS_KAFKA_BOOTSTRAP_SERVERS")
       .split(",")
       .map((item) => item.trim())
       .filter(Boolean),
-    kafkaClientId: `fyralis-whatsapp-${required("FYRALIS_WHATSAPP_INSTALLATION_ID")}`,
+    kafkaClientId: `fyralis-whatsapp-${installationId}`,
     s3Bucket: required("FYRALIS_WHATSAPP_S3_BUCKET"),
     s3Region: process.env.AWS_DEFAULT_REGION?.trim() || "us-east-1",
     s3ForcePathStyle: boolean("FYRALIS_WHATSAPP_S3_FORCE_PATH_STYLE", true),
     s3AllowInsecureHttp: allowInsecure,
-    maximumMediaBytes: positiveInteger("FYRALIS_WHATSAPP_MAXIMUM_MEDIA_BYTES", 268_435_456),
+    maximumMediaBytes,
+    maximumRetryAttempts: positiveInteger("FYRALIS_WHATSAPP_MAXIMUM_RETRY_ATTEMPTS", 10),
+    leaseSeconds: positiveInteger("FYRALIS_WHATSAPP_LEASE_SECONDS", 30),
   };
   if (endpoint) config.s3Endpoint = endpoint;
   return config;

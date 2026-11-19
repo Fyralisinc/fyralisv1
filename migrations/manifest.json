@@ -103,7 +103,8 @@
         "connector_runtime/047_figma_grafana_native_current_authority.sql",
         "connector_runtime/048_figma_folder_inventory.sql",
         "connector_runtime/049_chat_hr_native_current_authority.sql",
-        "connector_runtime/050_whatsapp_gateway_messages.sql"
+        "connector_runtime/050_whatsapp_gateway_messages.sql",
+        "connector_runtime/051_whatsapp_gateway_durable_custody.sql"
       ]
     },
     {

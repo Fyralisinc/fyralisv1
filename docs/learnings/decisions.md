@@ -22431,3 +22431,30 @@ Preserve ambiguous outbound WhatsApp sends as `sending` instead of blindly retry
 duplicate reply. Multi-file Baileys auth is acceptable only for this local phase. Replacing it with
 production secret custody requires a versioned installation lifecycle and recovery proof; do not
 silently share or copy one tenant's paired session.
+
+## DEC-20261119-WHATSAPP-DURABLE-CUSTODY — Encrypted generation owner with semantic edge recovery
+
+Status: accepted for provider-free, encrypted-restart and external-number local operation;
+production qualification remains open and the group negative was not exercised live.
+
+Store one versioned AES-256-GCM auth snapshot per tenant, installation and generation in
+PostgreSQL. Keep the encryption key outside PostgreSQL and bind every envelope to that exact scope
+and purpose with authenticated associated data. Mutate auth through an optimistic revision while a
+renewable database lease gives one gateway sole ownership. A provider logout revokes the generation,
+deletes the snapshot and requires a separately configured successor; never silently re-pair a
+revoked generation. Import legacy multi-file auth and JSON reply state only when it exactly agrees
+with durable custody, record a content-free receipt, and delete plaintext only after durable import.
+
+Treat provider receipt, object custody, raw Kafka publication, core acknowledgement publication and
+Baileys delivery as separate facts. Accept provider bytes into an encrypted semantic inbox before
+media work. Preserve the exact metadata payload across raw retries and the exact acknowledgement
+across core retries. Make duplicate identity content-sensitive even when Kafka offsets differ. Use
+one per-chat partition key on raw and control topics. Poison records must publish a deterministic
+WhatsApp DLQ record and complete their source offset; records for another installation complete as
+no-route rather than stalling a shared topic.
+
+Persist `sending` before the provider call. A process restart or provider error after that boundary
+is `ambiguous` and is never automatically retried; only a confirmed provider message identity is
+`sent`. Provider libraries do not own operator logging: suppress their arbitrary payload diagnostics
+and emit only bounded gateway lifecycle/error metadata. This decision does not select production
+KMS, backup/restore, HA, retention, monitoring or official WhatsApp support policy.

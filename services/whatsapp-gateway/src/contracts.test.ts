@@ -16,6 +16,7 @@ test("Kafka Zstandard codec decodes Fyralis core batches", async () => {
 
 test("event identity is deterministic and installation scoped", () => {
   const input = {
+    tenantId: "tenant-a",
     installationId: "company-wa",
     generation: 1,
     providerMessageId: "message-1",
@@ -24,6 +25,7 @@ test("event identity is deterministic and installation scoped", () => {
   };
   assert.equal(inboundEventId(input), inboundEventId(input));
   assert.notEqual(inboundEventId(input), inboundEventId({ ...input, generation: 2 }));
+  assert.notEqual(inboundEventId(input), inboundEventId({ ...input, tenantId: "tenant-b" }));
 });
 
 test("acknowledgement parser rejects an unversioned reply", () => {

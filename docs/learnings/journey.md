@@ -1,5 +1,65 @@
 # Implementation journey
 
+## 2026-11-19 — Secure WhatsApp custody and crash recovery replace local file state
+
+Current position: the local company-mode gateway now owns one encrypted, generation-scoped
+PostgreSQL session instead of Baileys multi-file auth. AES-256-GCM protects the auth snapshot and
+accepted provider messages before database custody; a CAS revision and renewable owner lease fence
+concurrent gateways. Logout destroys the snapshot and permanently revokes that generation. The
+first secure start imported 38 legacy auth files plus 15 legacy sent-reply identities, recorded a
+content-free inventory receipt, and removed the plaintext auth and acknowledgement files. The
+external 32-byte local key remains outside the repository in a mode-0600 operator file.
+
+Requirement→affected paths→proof: durable intake now stages encrypted provider bytes in an edge
+inbox, streams media through a mode-0700/0600 spool into immutable object custody, publishes raw
+Kafka only afterward, and records the confirmed broker receipt. Core stores semantic event identity,
+stages the exact acknowledgement before control publication, and reuses it after restart. The
+gateway durably accepts control records, records `sending` before Baileys, records `sent` with the
+provider identity, and converts restart-during-send to terminal `ambiguous` rather than duplicating a
+reply. Exhausted inbound work and malformed raw/control records reach the WhatsApp DLQ; foreign
+installation records complete as no-route; raw and control use the same per-chat partition key.
+Baileys/libsignal diagnostics are silent and gateway errors expose only bounded error classes.
+One pre-fix diagnostic startup emitted provider/contact identifiers to the transient terminal through
+Baileys' child logger; no auth material, QR, custody key or repository log file was written. The
+final runtime suppresses both that logger and libsignal's direct console channel.
+
+Ten TypeScript contract/crypto tests pass, as do three real-PostgreSQL tests covering ciphertext,
+owner fencing, revocation, one-time legacy migration/deletion/restart, retry exhaustion, DLQ and
+ambiguous-versus-sent outcomes. Eleven scoped Python core/topic/migration tests pass, including
+semantic replay at a new Kafka offset and `ack_pending` restart. Ruff, formatting, strict mypy,
+diff/whitespace checks and the pinned Node 24 container build pass. Migration 051 upgraded the live
+local database to the exact 247-file hash-locked bundle. The actual paired gateway restarted from
+encrypted custody alone three times and is currently connected with the core worker; no model,
+transcription, vision, document extraction, Evidence or paid provider path was invoked.
+
+Lifecycle accounting: added encrypted session/edge inbox/control delivery/sent-ID/legacy receipt
+tables, the custody/auth owners, retry/DLQ contracts and redacted run inspector. Modified admission
+provenance, per-chat publication, core acknowledgement state, configuration, local runbook and
+migration inventory. Superseded and deleted the JSON send-state owner and the live multi-file auth
+directory; preserved migration 050, its 15 historical message/ack receipts, every older migration
+and all unrelated source/intelligence paths. No compatibility writer remains; legacy import is a
+one-time reader whose removal gate is confirmation that no active installation still has plaintext
+state. Production KMS/secret injection, backup/restore, HA lease operation, retention/monitoring,
+supported WhatsApp policy, allowlist administration and target deployment remain separate gates.
+
+External-number local qualification now passes for run `WAEXT-20261119T143258Z`. One distinct
+external sender produced the exact text token, one audio, one video and two intentionally distinct
+PDF sends (the operator resent the document before the delayed original was observed). All five
+edge rows are `published`, core rows are `ack_published`, provider deliveries are `sent`, and exact
+raw/control Kafka event and acknowledgement identities match. All four media object heads match
+recorded byte count, SHA-256 and content type; DLQ stayed at its zero baseline. Sender and paired
+fingerprints differ for every event. The paired-self negative received no reply and produced zero
+admitted `from_me` rows. The requested group negative was not performed, so live group rejection
+remains unverified even though executable admission tests reject group JIDs.
+
+The run also proved the intended correction path rather than only happy-path containment. Audio and
+video first reached encrypted edge custody but object capture reported bounded
+`CredentialsProviderError` after the local gateway was started with obsolete MinIO credential names
+against RustFS. At attempt 8/10 the worker was stopped, restarted with the actual object-store
+credentials, and resumed the same encrypted events through object custody, Kafka, core and provider
+reply without a resend or duplicate delivery. The delayed original PDF and later human resend have
+different event identities and both completed normally.
+
 ## 2026-11-19 — WhatsApp gateway phase-one core and local backbone qualified
 
 Current position: branch `codex/whatsapp-gateway-integration` contains an independently deployable

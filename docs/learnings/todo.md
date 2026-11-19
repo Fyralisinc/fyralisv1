@@ -4656,14 +4656,27 @@ metadata and a metadata-only WhatsApp acknowledgement. Do not infer employee ide
 broadcast admission, intelligent answers, transcription, vision, document extraction, canonical
 Evidence, cross-channel memory or proactive messaging from this phase.
 
-Before production, replace local multi-file Baileys auth and acknowledgement state with encrypted,
-tenant-scoped secret/durable custody; define disconnect/re-pair/successor-generation behavior;
-prove allowlist/identity administration and revocation; add target deployment, monitoring, retention,
-rate/size policy, backup/restore and supported WhatsApp operational review. Removal gate for local
-file state: every active installation uses the reviewed production custody path, restart and
-ambiguous-send recovery pass, and no deployment references the local state directory. The human
+Update 2026-11-19: local multi-file Baileys auth and acknowledgement state are replaced by
+encrypted, tenant/generation-scoped PostgreSQL custody with a one-owner lease, CAS auth writes,
+terminal logout revocation, successor-generation requirement and durable ambiguous-send recovery.
+The actual local plaintext files were imported and removed; provider-free migration/restart gates
+pass. Before production, prove allowlist/identity administration and revocation through its native
+operator boundary; add reviewed KMS/secret injection, target deployment, monitoring, retention,
+rate/size policy, backup/restore, HA ownership and supported WhatsApp operational review. Removal
+gate for the temporary legacy reader: every active installation has a reviewed encrypted migration
+receipt and no deployment references a plaintext state directory. The human
 real-number self-chat run covering text, audio, video, file and metadata replies is complete. The
 tenant subsequently selected open external direct-message `company` mode; its executable admission
-tests pass and the paired gateway is running, but a freshly resent second-number message still must
-prove positive live intake and reply. Restricted bot-mode allowlist administration remains part of
-later identity/admission qualification.
+tests and encrypted restarts pass. Run `WAEXT-20261119T143258Z` proves distinct-number text, audio,
+video and PDF intake, exact DB/Kafka/object evidence, sent provider replies, unchanged DLQ and the
+paired-self negative. The human explicitly did not perform the group negative in this run, so live
+group rejection remains open despite executable group-JID rejection coverage. Restricted bot-mode
+allowlist administration remains part of later identity/admission qualification.
+
+Update 2026-11-19: the human resumed planning for intelligent **text** question answering through
+the WhatsApp gateway. The proposed implementation direction is recorded in
+`docs/plans/fyralis-v1-whatsapp-intelligent-question-answering-20261119.md`; implementation and live
+qualification have not started and require explicit follow-on authorization after the active
+durable-custody baseline is green. Media understanding, persistent chat context, general
+sender-to-principal administration/open-company Q&A, proactive messaging and production
+qualification remain explicitly deferred under the gates above.

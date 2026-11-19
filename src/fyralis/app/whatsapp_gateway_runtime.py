@@ -13,6 +13,7 @@ import psycopg
 
 from fyralis.app.whatsapp_gateway import (
     WHATSAPP_ACK_TOPIC_V1,
+    WHATSAPP_DLQ_TOPIC_V1,
     WHATSAPP_INBOUND_TOPIC_V1,
     WhatsAppGatewayCoreV1,
     WhatsAppGatewayStoreV1,
@@ -94,7 +95,7 @@ def compose_environment_whatsapp_gateway_core_v1() -> tuple[
 
 def main() -> None:
     core, consumer, publisher = compose_environment_whatsapp_gateway_core_v1()
-    publisher.check_ready(topics=(WHATSAPP_ACK_TOPIC_V1,))
+    publisher.check_ready(topics=(WHATSAPP_ACK_TOPIC_V1, WHATSAPP_DLQ_TOPIC_V1))
     consumer.check_ready()
     stop = Event()
 

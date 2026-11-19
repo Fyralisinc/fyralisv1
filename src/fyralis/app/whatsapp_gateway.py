@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
 
 from psycopg import Connection
 from psycopg.types.json import Jsonb
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, ValidationError, field_validator, model_validator
 
 from fyralis.connectors.runtime import (
     DurableDeliveryReceiptV1,
@@ -23,6 +24,7 @@ from fyralis.foundation import Contract
 
 WHATSAPP_INBOUND_TOPIC_V1 = "fyralis.v1.raw.whatsapp"
 WHATSAPP_ACK_TOPIC_V1 = "fyralis.v1.control.whatsapp"
+WHATSAPP_DLQ_TOPIC_V1 = "fyralis.v1.dlq.whatsapp"
 Sha256 = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 NonBlank = Annotated[str, Field(min_length=1, max_length=8_192, pattern=r"\S")]
 ConnectionFactory = Callable[[], Connection[tuple[Any, ...]]]
@@ -48,6 +50,10 @@ class WhatsAppGatewayInboundV1(Contract):
     provider_message_id: Annotated[str, Field(min_length=1, max_length=512, pattern=r"\S")]
     chat_jid: Annotated[str, Field(min_length=1, max_length=512, pattern=r"^[^\s@]+@[^\s@]+$")]
     sender_jid: Annotated[str, Field(min_length=1, max_length=512, pattern=r"^[^\s@]+@[^\s@]+$")]
+    admission_mode: Literal["company", "bot", "self-chat"]
+    from_me: bool
+    paired_account_digest: Sha256
+    sender_identity_digest: Sha256
     received_at: datetime
     message_kind: Literal["text", "audio", "video", "file"]
     text: Annotated[str, Field(min_length=1, max_length=4_096)] | None = None
@@ -68,7 +74,28 @@ class WhatsAppGatewayInboundV1(Contract):
                 raise ValueError("text messages require text and no media")
         elif self.media is None or self.text is not None:
             raise ValueError("media messages require an object and no text body")
+        if self.admission_mode == "self-chat":
+            if not self.from_me or self.sender_identity_digest != self.paired_account_digest:
+                raise ValueError("self-chat provenance differs from the paired account")
+        elif self.from_me or self.sender_identity_digest == self.paired_account_digest:
+            raise ValueError("external admission provenance matches the paired account")
         return self
+
+
+class WhatsAppGatewayFailureV1(Contract):
+    schema_version: Literal["whatsapp-gateway-failure-v1"] = "whatsapp-gateway-failure-v1"
+    failure_id: Sha256
+    tenant_id: NonBlank
+    installation_id: NonBlank
+    installation_generation: Annotated[int, Field(ge=1)]
+    stage: Literal["inbound_capture", "raw_delivery", "control_delivery"]
+    work_id: Sha256
+    reason: Literal["invalid_contract", "unauthorized", "retry_exhausted"]
+    attempt_count: Annotated[int, Field(ge=1)]
+    failed_at: datetime
+    source_topic: NonBlank | None = None
+    source_partition: Annotated[int, Field(ge=0)] | None = None
+    source_offset: Annotated[int, Field(ge=0)] | None = None
 
 
 class WhatsAppGatewayAcknowledgementV1(Contract):
@@ -108,7 +135,7 @@ class WhatsAppGatewayStoreV1:
 
     def prepare(
         self, message: WhatsAppGatewayInboundV1, delivery: RawDeliveryV1
-    ) -> WhatsAppGatewayAcknowledgementV1 | None:
+    ) -> tuple[WhatsAppGatewayAcknowledgementV1 | None, bool]:
         if message.tenant_id != self._tenant_id:
             raise PermissionError("WhatsApp message tenant differs")
         if delivery.stream_name != WHATSAPP_INBOUND_TOPIC_V1:
@@ -123,10 +150,11 @@ class WhatsAppGatewayStoreV1:
                 """
                 INSERT INTO connector_runtime.whatsapp_gateway_messages (
                     tenant_id,installation_id,installation_generation,event_id,
-                    provider_message_id,chat_jid,sender_jid,received_at,message_kind,
+                    provider_message_id,chat_jid,sender_jid,admission_mode,from_me,
+                    paired_account_digest,sender_identity_digest,received_at,message_kind,
                     inbound_topic,inbound_partition,inbound_offset,inbound_digest,
                     inbound_payload,status
-                ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'received')
+                ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'received')
                 ON CONFLICT (tenant_id,installation_id,installation_generation,event_id)
                 DO NOTHING
                 """,
@@ -138,6 +166,10 @@ class WhatsAppGatewayStoreV1:
                     message.provider_message_id,
                     message.chat_jid,
                     message.sender_jid,
+                    message.admission_mode,
+                    message.from_me,
+                    message.paired_account_digest,
+                    message.sender_identity_digest,
                     message.received_at,
                     message.message_kind,
                     delivery.stream_name,
@@ -149,8 +181,7 @@ class WhatsAppGatewayStoreV1:
             )
             row = connection.execute(
                 """
-                SELECT inbound_topic,inbound_partition,inbound_offset,inbound_digest,
-                       inbound_payload,status,acknowledgement_payload
+                SELECT inbound_topic,inbound_digest,inbound_payload,status,acknowledgement_payload
                 FROM connector_runtime.whatsapp_gateway_messages
                 WHERE tenant_id=%s AND installation_id=%s
                   AND installation_generation=%s AND event_id=%s
@@ -163,19 +194,75 @@ class WhatsAppGatewayStoreV1:
                     message.event_id,
                 ),
             ).fetchone()
-            if row is None or row[:5] != (
+            if row is None or row[:3] != (
                 delivery.stream_name,
-                delivery.partition,
-                delivery.offset,
                 digest,
                 payload,
             ):
                 raise ValueError("WhatsApp duplicate differs from durable inbound metadata")
-            if row[5] == "acknowledged":
-                return WhatsAppGatewayAcknowledgementV1.model_validate(row[6], strict=True)
-            if row[5] != "received" or row[6] is not None:
+            if row[3] == "ack_published":
+                return (
+                    WhatsAppGatewayAcknowledgementV1.model_validate_json(
+                        json.dumps(row[4]), strict=True
+                    ),
+                    True,
+                )
+            if row[3] == "ack_pending":
+                return (
+                    WhatsAppGatewayAcknowledgementV1.model_validate_json(
+                        json.dumps(row[4]), strict=True
+                    ),
+                    False,
+                )
+            if row[3] != "received" or row[4] is not None:
                 raise ValueError("WhatsApp message status is invalid")
-            return None
+            return None, False
+
+    def stage_acknowledgement(
+        self,
+        message: WhatsAppGatewayInboundV1,
+        acknowledgement: WhatsAppGatewayAcknowledgementV1,
+    ) -> None:
+        payload = acknowledgement.model_dump(mode="json")
+        with self._connect() as connection, connection.transaction():
+            connection.execute(
+                "SELECT set_config('fyralis.tenant_id', %s, true)", (self._tenant_id,)
+            )
+            row = connection.execute(
+                """
+                SELECT status,acknowledgement_payload
+                FROM connector_runtime.whatsapp_gateway_messages
+                WHERE tenant_id=%s AND installation_id=%s
+                  AND installation_generation=%s AND event_id=%s
+                FOR UPDATE
+                """,
+                (
+                    message.tenant_id,
+                    message.installation_id,
+                    message.installation_generation,
+                    message.event_id,
+                ),
+            ).fetchone()
+            if row == ("received", None):
+                connection.execute(
+                    """
+                    UPDATE connector_runtime.whatsapp_gateway_messages
+                    SET status='ack_pending',acknowledgement_payload=%s
+                    WHERE tenant_id=%s AND installation_id=%s
+                      AND installation_generation=%s AND event_id=%s
+                    """,
+                    (
+                        Jsonb(payload),
+                        message.tenant_id,
+                        message.installation_id,
+                        message.installation_generation,
+                        message.event_id,
+                    ),
+                )
+                return
+            if row in (("ack_pending", payload), ("ack_published", payload)):
+                return
+            raise ValueError("WhatsApp acknowledgement staging conflicts with durable state")
 
     def record_acknowledgement(
         self,
@@ -212,16 +299,16 @@ class WhatsAppGatewayStoreV1:
             payload = acknowledgement.model_dump(mode="json")
             if row is None:
                 raise ValueError("WhatsApp inbound metadata is unavailable")
-            if row[0] == "acknowledged":
+            if row[0] == "ack_published":
                 if row[1] != payload:
                     raise ValueError("stored WhatsApp acknowledgement differs")
                 return
-            if row != ("received", None):
+            if row != ("ack_pending", payload):
                 raise ValueError("WhatsApp message cannot be acknowledged")
             connection.execute(
                 """
                 UPDATE connector_runtime.whatsapp_gateway_messages
-                SET status='acknowledged', acknowledgement_payload=%s,
+                SET status='ack_published', acknowledgement_payload=%s,
                     acknowledgement_topic=%s, acknowledgement_partition=%s,
                     acknowledgement_offset=%s, acknowledged_at=%s
                 WHERE tenant_id=%s AND installation_id=%s
@@ -295,23 +382,42 @@ class WhatsAppGatewayCoreV1:
         self.installation_generation = installation_generation
 
     def process(self, delivery: RawDeliveryV1) -> DurableDeliveryReceiptV1:
-        message = WhatsAppGatewayInboundV1.model_validate_json(delivery.message, strict=True)
+        try:
+            message = WhatsAppGatewayInboundV1.model_validate_json(delivery.message, strict=True)
+        except ValidationError:
+            return self._dead_letter(delivery, reason="invalid_contract")
         if (
             message.tenant_id != self.tenant_id
             or message.installation_id != self.installation_id
             or message.installation_generation != self.installation_generation
         ):
-            raise PermissionError("WhatsApp message is outside the configured installation")
-        existing = self.store.prepare(message, delivery)
+            return DurableDeliveryReceiptV1(
+                stream_name=delivery.stream_name,
+                partition=delivery.partition,
+                offset=delivery.offset,
+                message_digest=hashlib.sha256(delivery.message).hexdigest(),
+                outcome="NO_ROUTE_COMPLETE",
+            )
+        try:
+            existing, published = self.store.prepare(message, delivery)
+        except ValueError:
+            return self._dead_letter(delivery, reason="invalid_contract")
         if existing is None:
             acknowledgement = acknowledgement_for_message_v1(message, now=self.clock())
+            self.store.stage_acknowledgement(message, acknowledgement)
+        else:
+            acknowledgement = existing
+        if not published:
             output = NormalizationOutputV1(
                 stream_name=WHATSAPP_ACK_TOPIC_V1,
                 kind=NormalizationOutputKindV1.CONTROL,
                 message_key=acknowledgement.acknowledgement_id,
                 payload=acknowledgement.model_dump_json().encode(),
             )
-            receipt = self.publisher.publish_output_confirmed(output)
+            receipt = self.publisher.publish_output_confirmed(
+                output,
+                partition_key=_chat_partition_key(message),
+            )
             self.store.record_acknowledgement(message, acknowledgement, receipt)
         return DurableDeliveryReceiptV1(
             stream_name=delivery.stream_name,
@@ -320,6 +426,63 @@ class WhatsAppGatewayCoreV1:
             message_digest=hashlib.sha256(delivery.message).hexdigest(),
             outcome="CONTROL_COMPLETE",
         )
+
+    def _dead_letter(
+        self,
+        delivery: RawDeliveryV1,
+        *,
+        reason: Literal["invalid_contract", "unauthorized", "retry_exhausted"],
+    ) -> DurableDeliveryReceiptV1:
+        digest = hashlib.sha256(delivery.message).hexdigest()
+        work_id = hashlib.sha256(
+            f"{delivery.stream_name}\0{delivery.partition}\0{delivery.offset}\0{digest}".encode()
+        ).hexdigest()
+        failure_id = hashlib.sha256(
+            f"fyralis-whatsapp-failure-v1\0{work_id}\0raw_delivery".encode()
+        ).hexdigest()
+        failure = WhatsAppGatewayFailureV1(
+            failure_id=failure_id,
+            tenant_id=self.tenant_id,
+            installation_id=self.installation_id,
+            installation_generation=self.installation_generation,
+            stage="raw_delivery",
+            work_id=work_id,
+            reason=reason,
+            attempt_count=1,
+            failed_at=self.clock(),
+            source_topic=delivery.stream_name,
+            source_partition=delivery.partition,
+            source_offset=delivery.offset,
+        )
+        self.publisher.publish_output_confirmed(
+            NormalizationOutputV1(
+                stream_name=WHATSAPP_DLQ_TOPIC_V1,
+                kind=NormalizationOutputKindV1.DLQ,
+                message_key=failure.failure_id,
+                payload=failure.model_dump_json().encode(),
+            )
+        )
+        return DurableDeliveryReceiptV1(
+            stream_name=delivery.stream_name,
+            partition=delivery.partition,
+            offset=delivery.offset,
+            message_digest=digest,
+            outcome="QUARANTINED",
+        )
+
+
+def _chat_partition_key(message: WhatsAppGatewayInboundV1) -> str:
+    return hashlib.sha256(
+        "\0".join(
+            (
+                "fyralis-whatsapp-chat-v1",
+                message.tenant_id,
+                message.installation_id,
+                str(message.installation_generation),
+                message.chat_jid,
+            )
+        ).encode()
+    ).hexdigest()
 
 
 def decoded_database_message_v1(row: tuple[Any, ...]) -> dict[str, Any]:
@@ -340,9 +503,11 @@ def decoded_database_message_v1(row: tuple[Any, ...]) -> dict[str, Any]:
 
 __all__ = [
     "WHATSAPP_ACK_TOPIC_V1",
+    "WHATSAPP_DLQ_TOPIC_V1",
     "WHATSAPP_INBOUND_TOPIC_V1",
     "WhatsAppGatewayAcknowledgementV1",
     "WhatsAppGatewayCoreV1",
+    "WhatsAppGatewayFailureV1",
     "WhatsAppGatewayInboundV1",
     "WhatsAppGatewayMediaV1",
     "WhatsAppGatewayStoreV1",
