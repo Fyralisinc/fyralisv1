@@ -26,7 +26,7 @@ from fyralis.connectors.runtime.types import (
     NormalizationOutputKindV1,
     NormalizationPublishReceiptV1,
 )
-from fyralis.foundation import PrincipalContext, PrincipalId, TenantId
+from fyralis.foundation import EvidenceId, PrincipalContext, PrincipalId, TenantId
 from fyralis.product import ProductQuestionCoordinator
 from fyralis.semantic_loop import SemanticExecutionConfig
 
@@ -217,6 +217,7 @@ def test_shared_coordinator_keeps_the_product_ask_question_contract() -> None:
         PRINCIPAL,
         request_id="whatsapp-ask:" + "a" * 64,
         question="What blocks F-77?",
+        context_evidence_ids=(EvidenceId("media-evidence-1"),),
     )
 
     assert request.question == "What blocks F-77?"
@@ -230,6 +231,7 @@ def test_shared_coordinator_keeps_the_product_ask_question_contract() -> None:
     assert request.config.max_questions_per_search == 1
     assert request.config.max_protocol_corrections == 1
     assert request.config.max_semantic_repairs == 1
+    assert request.context_evidence_ids == (EvidenceId("media-evidence-1"),)
 
 
 class ReceivedRecoveryStore:

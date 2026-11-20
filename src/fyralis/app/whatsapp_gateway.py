@@ -440,12 +440,14 @@ class WhatsAppGatewayCoreV1:
         installation_generation: int,
         clock: Callable[[], datetime],
         question_bridge: Any | None = None,
+        media_bridge: Any | None = None,
     ) -> None:
         self.store, self.publisher, self.clock = store, publisher, clock
         self.tenant_id = tenant_id
         self.installation_id = installation_id
         self.installation_generation = installation_generation
         self.question_bridge = question_bridge
+        self.media_bridge = media_bridge
 
     def process(self, delivery: RawDeliveryV1) -> DurableDeliveryReceiptV1:
         try:
@@ -468,6 +470,20 @@ class WhatsAppGatewayCoreV1:
             existing, published = self.store.prepare(message, delivery)
         except ValueError:
             return self._dead_letter(delivery, reason="invalid_contract")
+        if message.media is not None and self.media_bridge is not None and existing is None:
+            try:
+                self.media_bridge.accept(message, delivery)
+            except PermissionError:
+                return self._dead_letter(delivery, reason="unauthorized")
+            except ValueError:
+                return self._dead_letter(delivery, reason="invalid_contract")
+            return DurableDeliveryReceiptV1(
+                stream_name=delivery.stream_name,
+                partition=delivery.partition,
+                offset=delivery.offset,
+                message_digest=hashlib.sha256(delivery.message).hexdigest(),
+                outcome="WORK_STORED_PENDING_EXECUTION",
+            )
         if self.question_bridge is not None and existing is None:
             command = self.question_bridge.accepts(message)
             if command.disposition != "non_command":

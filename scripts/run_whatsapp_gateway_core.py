@@ -10,6 +10,7 @@ import psycopg
 
 from fyralis.app import compose_runtime
 from fyralis.app.whatsapp_gateway_runtime import (
+    attach_environment_whatsapp_media_v1,
     compose_environment_whatsapp_question_gateway_v1,
     main,
     run_whatsapp_gateway_core_v1,
@@ -108,11 +109,15 @@ def run_questions() -> NoReturn:
         core, consumer, publisher, worker = compose_environment_whatsapp_question_gateway_v1(
             runtime.answering
         )
+        media_worker = attach_environment_whatsapp_media_v1(
+            core, publisher, questions=worker.questions
+        )
         run_whatsapp_gateway_core_v1(
             core,
             consumer,
             publisher,
             question_worker=worker,
+            media_worker=media_worker,
         )
     finally:
         calls.close()

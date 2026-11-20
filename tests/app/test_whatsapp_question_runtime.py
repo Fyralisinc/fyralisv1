@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import pytest
 
+from fyralis.app.whatsapp_gateway_runtime import attach_environment_whatsapp_media_v1
 from scripts.run_whatsapp_gateway_core import run_questions
 
 
@@ -32,3 +33,25 @@ def test_question_runner_requires_allowlist_principal_but_not_api_key(
     monkeypatch.delenv("FYRALIS_DATABASE_URL", raising=False)
     with pytest.raises(ValueError, match="FYRALIS_DATABASE_URL"):
         run_questions()
+
+
+def test_media_ask_composition_rejects_a_different_media_principal(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    values = {
+        "FYRALIS_WHATSAPP_MEDIA_ENABLED": "true",
+        "FYRALIS_TENANT_ID": "tenant-a",
+        "FYRALIS_WHATSAPP_INSTALLATION_ID": "company-whatsapp",
+        "FYRALIS_WHATSAPP_INSTALLATION_GENERATION": "1",
+        "FYRALIS_DATABASE_URL": "postgresql://unused",
+        "FYRALIS_WHATSAPP_MEDIA_PRINCIPAL_ID": "media-reader",
+        "FYRALIS_WHATSAPP_MEDIA_POLICY_VERSION": "1",
+        "FYRALIS_WHATSAPP_ASK_PRINCIPAL_ID": "ask-reader",
+        "FYRALIS_WHATSAPP_ASK_POLICY_VERSION": "1",
+    }
+    for name, value in values.items():
+        monkeypatch.setenv(name, value)
+    with pytest.raises(ValueError, match="one exact shared principal"):
+        attach_environment_whatsapp_media_v1(
+            object(), object(), questions=object()  # type: ignore[arg-type]
+        )

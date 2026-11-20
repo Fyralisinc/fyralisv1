@@ -1,5 +1,40 @@
 # Decision record
 
+## DEC-20261120-WHATSAPP-MEDIA — Attachment-triggered processing and stored-source replies
+
+Status: accepted, provider-free implemented and locally activated for ordinary media and explicit-
+caption media-backed Ask. One bounded paired-number text, audio, JPEG and PDF ordinary-media
+exchange completed with stored-Evidence replies. The prepared media-backed Ask runtime has spent
+zero new calls; actual paired-number Ask delivery, broader real-reader fidelity and production
+qualification remain open.
+
+Every admitted WhatsApp event with supported media enters one durable media job regardless of
+whether its caption invokes `@ask-fyralis`. Audio, PNG/JPEG/WebP images and bounded PDFs are the
+first scope; video is an explicit terminal unsupported outcome. Preserve exact edge custody, then
+verify and recustody supported originals through the standard raw media path. Persist the typed
+interpretation and publish native Evidence before any success reply.
+
+An ordinary media reply must be rendered from a current authorized reread of the persisted
+Evidence, never directly from provider output or an in-memory interpretation. An explicit Ask
+caption runs only after media publication and includes those exact Evidence IDs in Product Ask's
+`context_evidence_ids`; media failure cannot silently fall back to a text-only Ask. Captions do not
+enter the perception prompt or grant execution authority. Preserve one control delivery per source
+event, existing Product Ask/release authority and provider-send ambiguity fences. The complete
+implementation and proof contract is
+`docs/plans/fyralis-v1-whatsapp-multimodal-processing-20261120.md`.
+
+The initial ordinary-media-only slice is superseded by the authorized provider-free media-Ask
+binding. A valid explicit caption can enter Product Ask only after publication and an authorized
+reread of the exact stored media Evidence; the media job owns the durable Ask link and the existing
+Product Ask journal/release path remains the model and answer authority. Enabling media alone still
+does not enable Ask. Activation requires the separately configured Ask runtime, an audited finite
+unused Ask ledger and sufficient explicitly granted visual headroom. For the authorized four-
+message matrix, the historical 1/4 Ask ledger stays immutable; a separate unused eight-call ledger
+supplies four primary calls plus at most four bounded corrections, and one audited +2 grant supplies
+the image/PDF visual headroom without changing the two existing reservations. Starting the exact-
+settings runtime does not spend either allowance. Actual model/media-provider contact still
+requires a new admitted user message and remains separately observable.
+
 ## DEC-20261119-WHATSAPP-PRODUCT-ASK — Explicit bot command, shared Ask owner and two durable outboxes
 
 Status: accepted for the provider-free text core and bounded local activation; real-number reply

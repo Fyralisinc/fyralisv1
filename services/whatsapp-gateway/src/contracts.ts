@@ -65,7 +65,27 @@ export interface WhatsAppFinalReplyV1 {
   produced_at: string;
 }
 
-export type WhatsAppControlDeliveryV1 = WhatsAppAcknowledgementV1 | WhatsAppFinalReplyV1;
+export interface WhatsAppMediaReplyV1 {
+  schema_version: "whatsapp-gateway-media-reply-v1";
+  reply_id: string;
+  media_job_id: string;
+  event_id: string;
+  tenant_id: string;
+  installation_id: string;
+  installation_generation: number;
+  provider_message_id: string;
+  chat_jid: string;
+  reply_kind: "stored_reading" | "unsupported" | "unavailable";
+  media_kind: "audio" | "image" | "pdf" | "video" | "unknown";
+  evidence_ids: string[];
+  reply_text: string;
+  produced_at: string;
+}
+
+export type WhatsAppControlDeliveryV1 =
+  | WhatsAppAcknowledgementV1
+  | WhatsAppFinalReplyV1
+  | WhatsAppMediaReplyV1;
 
 export interface WhatsAppFailureV1 {
   schema_version: "whatsapp-gateway-failure-v1";
@@ -173,6 +193,12 @@ const FINAL_REPLY_FIELDS = [
   "reply_kind", "reply_text", "produced_at",
 ] as const;
 
+const MEDIA_REPLY_FIELDS = [
+  "schema_version", "reply_id", "media_job_id", "event_id", "tenant_id", "installation_id",
+  "installation_generation", "provider_message_id", "chat_jid", "reply_kind", "media_kind",
+  "evidence_ids", "reply_text", "produced_at",
+] as const;
+
 export function parseControlDelivery(value: Buffer): WhatsAppControlDeliveryV1 {
   const decoded: unknown = JSON.parse(value.toString("utf8"));
   if (typeof decoded !== "object" || decoded === null || Array.isArray(decoded)) {
@@ -230,12 +256,57 @@ export function parseControlDelivery(value: Buffer): WhatsAppControlDeliveryV1 {
       produced_at: timezoneAwareTimestamp(item.produced_at, "produced_at"),
     };
   }
+  if (item.schema_version === "whatsapp-gateway-media-reply-v1") {
+    exactFields(item, MEDIA_REPLY_FIELDS);
+    const eventId = sha256String(item.event_id, "event_id");
+    const replyId = sha256String(item.reply_id, "reply_id");
+    const expectedReplyId = sha256(Buffer.concat([
+      Buffer.from("fyralis-whatsapp-media-reply-v1\0"), Buffer.from(eventId, "ascii"),
+    ]));
+    if (replyId !== expectedReplyId) throw new Error("invalid reply_id");
+    const mediaJobId = sha256String(item.media_job_id, "media_job_id");
+    const expectedJobId = sha256(Buffer.concat([
+      Buffer.from("fyralis-whatsapp-media-job-v1\0"), Buffer.from(eventId, "ascii"),
+    ]));
+    if (mediaJobId !== expectedJobId) throw new Error("invalid media_job_id");
+    const replyKind = item.reply_kind;
+    if (replyKind !== "stored_reading" && replyKind !== "unsupported" && replyKind !== "unavailable") {
+      throw new Error("invalid reply_kind");
+    }
+    const mediaKind = item.media_kind;
+    if (!["audio", "image", "pdf", "video", "unknown"].includes(String(mediaKind))) {
+      throw new Error("invalid media_kind");
+    }
+    if (!Array.isArray(item.evidence_ids) || item.evidence_ids.length > 272
+        || item.evidence_ids.some((id) => typeof id !== "string")) {
+      throw new Error("invalid evidence_ids");
+    }
+    const evidenceIds = item.evidence_ids.map((id) => requiredString(id, "evidence_id", 200));
+    if (new Set(evidenceIds).size !== evidenceIds.length) throw new Error("invalid evidence_ids");
+    if ((replyKind === "stored_reading") !== (evidenceIds.length > 0)) {
+      throw new Error("invalid evidence_ids for reply_kind");
+    }
+    return {
+      schema_version: "whatsapp-gateway-media-reply-v1", reply_id: replyId,
+      media_job_id: mediaJobId, event_id: eventId,
+      tenant_id: requiredString(item.tenant_id, "tenant_id", 200),
+      installation_id: requiredString(item.installation_id, "installation_id", 200),
+      installation_generation: generation(item),
+      provider_message_id: requiredString(item.provider_message_id, "provider_message_id", 512),
+      chat_jid: requiredString(item.chat_jid, "chat_jid", 512), reply_kind: replyKind,
+      media_kind: mediaKind as WhatsAppMediaReplyV1["media_kind"], evidence_ids: evidenceIds,
+      reply_text: requiredString(item.reply_text, "reply_text", 8192),
+      produced_at: timezoneAwareTimestamp(item.produced_at, "produced_at"),
+    };
+  }
   throw new Error("unsupported control schema");
 }
 
 export function controlDeliveryId(control: WhatsAppControlDeliveryV1): string {
   return control.schema_version === "whatsapp-gateway-reply-v1"
     ? control.reply_id
+    : control.schema_version === "whatsapp-gateway-media-reply-v1"
+      ? control.reply_id
     : control.acknowledgement_id;
 }
 

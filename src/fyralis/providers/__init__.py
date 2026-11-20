@@ -15,6 +15,8 @@ from fyralis.providers.identity_batch import (
 )
 from fyralis.providers.identity_wire import compact_identity_context
 from fyralis.providers.openai_embeddings import OpenAIEmbeddingError, OpenAIEmbeddingTransport
+from fyralis.providers.codex_media import CliMediaResult, CodexMediaTransport
+from fyralis.providers.local_speech import LocalSpeechTransport, SpeechReading
 
 __all__ = [
     "CodexWorkModel",
@@ -26,10 +28,13 @@ __all__ = [
     "CodexCliProviderError",
     "CodexCliTimeout",
     "CodexCliUnavailable",
+    "CliMediaResult",
+    "CodexMediaTransport",
     "CompanyTrialProvider",
     "IdentityBatchDecisions",
     "IdentityBatchLookup",
     "IdentityWireBatchDecisions",
+    "LocalSpeechTransport",
     "ModelCallRecord",
     "ModelPricing",
     "OpenAIEmbeddingError",
@@ -38,6 +43,7 @@ __all__ = [
     "PromptComponentSizes",
     "RenderedPromptLimitExceeded",
     "ScriptedProvider",
+    "SpeechReading",
     "compact_identity_context",
 ]
 

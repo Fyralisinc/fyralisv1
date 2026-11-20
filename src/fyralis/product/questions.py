@@ -6,7 +6,7 @@ from collections.abc import Callable
 from typing import Any, cast
 
 from fyralis.answering import GroundedAnswer, QuestionAnsweringService, QuestionRequest
-from fyralis.foundation import ObjectId, PrincipalContext, RunId
+from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext, RunId
 from fyralis.semantic_loop import SemanticExecutionConfig
 
 
@@ -34,6 +34,7 @@ class ProductQuestionCoordinator:
         actor_context: str | None = None,
         actor_object_id: ObjectId | None = None,
         goal_id: str | None = None,
+        context_evidence_ids: tuple[EvidenceId, ...] = (),
     ) -> QuestionRequest:
         return QuestionRequest(
             tenant_id=principal.tenant_id,
@@ -52,6 +53,7 @@ class ProductQuestionCoordinator:
             goal_id=goal_id,
             # Actor orientation must not become a hard Evidence object filter.
             context_object_ids=(),
+            context_evidence_ids=context_evidence_ids,
             config=SemanticExecutionConfig(
                 provider_id=self.answering.product_config.provider_id,
                 model_version=self.answering.product_config.model_version,

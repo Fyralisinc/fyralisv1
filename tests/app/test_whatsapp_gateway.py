@@ -164,6 +164,44 @@ def test_core_persists_then_publishes_metadata_acknowledgement() -> None:
     assert receipt.offset == 3
 
 
+def test_enabled_media_path_precedes_acknowledgement_and_question_routing() -> None:
+    message = media_message("video")
+    delivery = RawDeliveryV1(
+        stream_name=WHATSAPP_INBOUND_TOPIC_V1,
+        partition=2,
+        offset=4,
+        message=message.model_dump_json().encode(),
+    )
+    store, publisher = Store(), Publisher()
+
+    class MediaBridge:
+        def __init__(self):
+            self.accepted = []
+
+        def accept(self, accepted, source_delivery):
+            self.accepted.append((accepted, source_delivery))
+
+    class QuestionBridge:
+        def accepts(self, _message):
+            raise AssertionError("media reached text Ask routing")
+
+    media = MediaBridge()
+    core = WhatsAppGatewayCoreV1(
+        cast(Any, store),
+        cast(Any, publisher),
+        tenant_id="tenant-a",
+        installation_id="company-whatsapp",
+        installation_generation=1,
+        clock=lambda: NOW,
+        media_bridge=media,
+        question_bridge=QuestionBridge(),
+    )
+
+    assert core.process(delivery).outcome == "WORK_STORED_PENDING_EXECUTION"
+    assert media.accepted == [(message, delivery)]
+    assert store.staged == [] and publisher.outputs == []
+
+
 def test_core_recovery_does_not_republish_a_recorded_acknowledgement() -> None:
     message = text_message()
     existing = acknowledgement_for_message_v1(message, now=NOW)

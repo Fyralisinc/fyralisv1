@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
@@ -59,6 +60,26 @@ test("final reply parser accepts the shared exact v1 fixture", async () => {
   assert.equal(value.reply_kind, "answer");
   assert.equal(value.product_ask_request_id, `whatsapp-ask:${"b".repeat(64)}`);
 });
+
+test("media reply parser binds stored Evidence to the source event", () => {
+  const eventId = "b".repeat(64);
+  const replyId = "fyralis-whatsapp-media-reply-v1\0" + eventId;
+  const jobId = "fyralis-whatsapp-media-job-v1\0" + eventId;
+  const value = parseControlDelivery(Buffer.from(JSON.stringify({
+    schema_version: "whatsapp-gateway-media-reply-v1",
+    reply_id: (awaitHash(replyId)), media_job_id: (awaitHash(jobId)), event_id: eventId,
+    tenant_id: "tenant-a", installation_id: "company-wa", installation_generation: 1,
+    provider_message_id: "provider-1", chat_jid: "15550000000@s.whatsapp.net",
+    reply_kind: "stored_reading", media_kind: "pdf", evidence_ids: ["evidence-1"],
+    reply_text: "Stored reading", produced_at: "2026-11-20T00:00:00Z",
+  })));
+  assert.equal(value.schema_version, "whatsapp-gateway-media-reply-v1");
+  assert.deepEqual(value.evidence_ids, ["evidence-1"]);
+});
+
+function awaitHash(value: string): string {
+  return createHash("sha256").update(value).digest("hex");
+}
 
 test("control parser rejects unknown and mixed schemas", async () => {
   const fixture = JSON.parse((await readFile(new URL(

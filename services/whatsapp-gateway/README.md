@@ -3,13 +3,14 @@
 This service links one tenant-owned WhatsApp account through Baileys. It accepts direct text,
 audio, video, image and document messages. Media bytes are streamed through a bounded local spool
 into private S3-compatible object storage; Kafka and PostgreSQL contain metadata and object
-pointers only. The control topic accepts two exact contracts: historical/media metadata
-acknowledgements (`whatsapp-gateway-acknowledgement-v1`) and final text-question results
-(`whatsapp-gateway-reply-v1`). Both are source-matched to the durable inbound event before Baileys
+pointers only. The control topic accepts three exact contracts: historical metadata
+acknowledgements (`whatsapp-gateway-acknowledgement-v1`), final text-question results
+(`whatsapp-gateway-reply-v1`) and stored-Evidence media results
+(`whatsapp-gateway-media-reply-v1`). All are source-matched to the durable inbound event before Baileys
 sends the exact reply text to the originating chat. Baileys auth and replay material are
 AES-256-GCM encrypted before PostgreSQL storage, scoped to one tenant/installation/generation, and
-guarded by a renewable single-owner lease. Media transcription, vision and document extraction
-remain inactive.
+guarded by a renewable single-owner lease. Media processing is opt-in: audio, PNG/JPEG/WebP images
+and bounded PDFs are supported; video is a terminal unsupported outcome.
 
 The encryption key remains external secret material. This local design proves encrypted custody,
 atomic database mutation and restart fencing; it does not qualify production key management,
@@ -64,6 +65,26 @@ target deployment, WhatsApp support policy, HA operation, retention or backup pr
    principal, model, effort, timeout and allowance and set `FYRALIS_WHATSAPP_ASK_RESUME=true`.
    Changed settings or incomplete call receipts fail closed. Do not delete or reset the receipts
    directory to create a new allowance for an existing run.
+   Audio/image/PDF processing is a separate opt-in. Set
+   `FYRALIS_WHATSAPP_MEDIA_ENABLED=true`, the `FYRALIS_WHATSAPP_MEDIA_PRINCIPAL_ID`, compartments
+   and policy version, and a finite positive `FYRALIS_WHATSAPP_MEDIA_MAX_VISUAL_CALLS` equal to the
+   current durable ceiling.
+   Also set `FYRALIS_WHATSAPP_MEDIA_MODEL`, `FYRALIS_WHATSAPP_MEDIA_REASONING_EFFORT`,
+   `FYRALIS_WHATSAPP_MEDIA_TIMEOUT_SECONDS`, the absolute `CODEX_CLI_PATH`, and the absolute
+   pre-provisioned `FYRALIS_WHATSAPP_MEDIA_SPEECH_MODEL_PATH`. Runtime weight downloads are not
+   allowed. Never edit or reset the durable media allowance. Additional headroom requires a
+   separately authorized, idempotent audited grant. Media alone does not enable Product Ask. When
+   Ask is separately enabled in restricted `bot` mode and both workers use the exact same
+   principal, a valid explicit caption runs the existing Product Ask path only after the exact
+   attachment Evidence has been published and authorized-reread.
+
+   Prepare the pinned local speech weights explicitly before enabling media, using an authorized
+   native-proof receipt, then set the printed directory as the speech model path:
+
+   ```bash
+   uv run --extra media-ingestion python scripts/prepare_local_speech.py \
+     --native-proof /absolute/private/path/media-native-proof.json --download
+   ```
    The optional idempotent seed command authors the fictional F-77 release-readiness fact through
    the native Evidence/Object/State APIs and spends no model calls. Omit it when testing only
    existing company knowledge.
@@ -96,7 +117,14 @@ target deployment, WhatsApp support policy, HA operation, retention or backup pr
    to that same chat. Plain `hello` remains metadata-only, while a bare `@ask-fyralis` returns usage
    guidance without a model call.
 
-7. Send one ordinary text, voice/audio, video and document message sequentially, waiting for each reply.
+   For a media-backed question, attach supported media and place the same command in its caption.
+   An audio question that needs a caption must be sent as a document rather than as a native voice
+   note. The caption is parsed only as an explicit command; it is not supplied to speech or vision.
+
+7. Send one ordinary text, voice/audio, image, PDF and video message sequentially, waiting for each
+   reply. Supported media is published as native Evidence and its reply is rendered only after an
+   authorized reread of those exact stored Evidence IDs. Video receives an actionable unsupported
+   reply and spends no visual allowance.
    Capture a run start, run ID, text token and DLQ baseline, then inspect exact run-correlated
    database/Kafka/object/provider-delivery evidence without printing JIDs, phone numbers, message
    bodies, filenames, provider IDs or object keys:

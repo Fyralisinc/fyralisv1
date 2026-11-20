@@ -1,5 +1,39 @@
 # Explicitly deferred work
 
+## 2026-11-20 — WhatsApp media-backed Ask implementation and preparation complete; exchange open
+
+CLOSED scoped implementation deferral after explicit authorization: supported attachments with a
+valid leading `@ask-fyralis` caption now publish native Evidence first, authorize/reread the exact
+persisted IDs, freeze them into Product Ask `context_evidence_ids`, recover through the existing Ask
+journal and release one existing final Ask reply. Provider-free audio/image/PDF fixtures prove the
+answer is absent from the caption, exact Evidence-ID propagation and one submission/release/control
+publication. The Project Juniper text-control seed uses native Evidence/Object/State APIs and does
+not precreate a Product Ask row. Ordinary-media jobs, Evidence, reply receipts and text-only Ask are
+preserved.
+
+CLOSED preparation: migration 055 is applied in the exact 251-file bundle; the Project Juniper fact
+is natively seeded with no Product Ask row; an audited +2 grant changed only the current visual
+ceiling from 2 to 4 while reservations remain 2; a separately named mode-0600 eight-call Product
+Ask ledger has zero calls and no call receipts; and the paired edge/core are connected with zero
+raw/control lag and no pending work. The historical spent 1/4 Ask ledger is preserved unchanged.
+
+OPEN user-triggered qualification: send the prepared plain-text, audio-document, image and PDF
+messages under those ceilings, then record exact media job Evidence IDs, frozen Product Ask
+snapshots, call usage, final reply outboxes and provider delivery receipts. Do not claim live source
+reading, intelligent answer quality or paired-number delivery until those new messages complete.
+Owner: WhatsApp/Product Ask integration.
+
+## 2026-11-20 — WhatsApp video processing deferred from the first multimodal slice
+
+User explicitly selected audio, images and PDFs as the first WhatsApp multimodal qualification
+scope. Real video streams remain unsupported and must receive an actionable terminal reply without
+speech/vision or Product Ask spend; do not report a captured video as processed. Audio-only
+MP4/M4A is eligible only when byte inspection proves there is no video stream. Owner: multimodal
+ingestion maintainer. Resume only with an accepted bounded design for frame selection, audio
+extraction, temporal provenance and call/compute budgets plus actual video fixtures. Original
+WhatsApp custody, rejected-event receipts and the remote branch's no-video boundary remain
+preserved. See `docs/plans/fyralis-v1-whatsapp-multimodal-processing-20261120.md`.
+
 ## 2026-11-18 — App-creation automation closed locally; live acceptance open
 
 CLOSED scoped implementation: Slack one-token create→credential custody/recovery, primary UI,

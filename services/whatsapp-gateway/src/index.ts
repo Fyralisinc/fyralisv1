@@ -25,6 +25,7 @@ import {
   DLQ_TOPIC,
   INBOUND_TOPIC,
   chatPartitionKey,
+  controlDeliveryId,
   inboundEventId,
   parseControlDelivery,
   sha256,
@@ -420,8 +421,7 @@ class WhatsAppGateway {
         if (outcome.state === "retry") {
           return;
         }
-        const controlId = control.schema_version === "whatsapp-gateway-reply-v1"
-          ? control.reply_id : control.acknowledgement_id;
+        const controlId = controlDeliveryId(control);
         if (outcome.state === "sent") {
           this.#sentProviderIds.add(outcome.providerMessageId);
           logger.info({ control_id: controlId, schema_version: control.schema_version },

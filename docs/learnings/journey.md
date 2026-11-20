@@ -1,5 +1,107 @@
 # Implementation journey
 
+## 2026-11-20 — Media-backed WhatsApp Ask is implemented and the paired runtime is ready
+
+Current position: an explicit `@ask-fyralis` caption on supported audio, image or bounded PDF now
+enters Product Ask only after the attachment has completed the existing capture, interpretation and
+native Evidence publication path. The worker authorizes and rereads the exact persisted media
+Evidence IDs, freezes them as `QuestionRequest.context_evidence_ids`, records the deterministic
+event-to-Ask identity on the media job, recovers `ask_submitted`, rereads the released Product Ask
+answer and publishes the existing final Ask reply contract. Media failure never falls back to a
+text-only Ask. Bare or oversized captions retain a stored-media preview plus zero-call guidance.
+
+Requirement→affected paths→proof: `ProductQuestionCoordinator` now accepts optional exact context
+Evidence IDs; migration 055 adds caption disposition, Ask identity/digest and `ask_submitted` to the
+existing media journal plus an explicit auditable visual-allowance grant record; the current Python
+worker and composition reuse the existing Product Ask journal, release authorization and final
+reply. Provider-free fixture gates cover a locally synthesized audio document, PNG and two-page PDF
+whose answers exist only in the attachments and never in their captions. All three prove one exact
+authorized Evidence-ID tuple reaches Product Ask, one submission recovers to one stored answer and
+one control publication. Fresh PostgreSQL checks prove the media job's published IDs equal the
+frozen Product Ask request IDs, recovery does not resubmit, the native Project Juniper seed is
+idempotent and no Product Ask answer is precomputed. Five focused PostgreSQL tests pass. The wider
+scoped Python run has 72 passing checks; two unrelated wheel-packaging cases cannot start because
+this checkout has no `.venv/bin/uv`, while the migration hash-lock gate itself passes. TypeScript
+build and 16 executable tests pass with three opt-in PostgreSQL cases skipped; Ruff, strict mypy and
+diff/whitespace checks pass. No model, speech reader, vision provider or WhatsApp test message was
+used by this preparation.
+
+Lifecycle accounting: added migration 055, the media-Ask worker transition, optional coordinator
+context, focused provider-free fixtures/proofs, a deterministic inert fixture builder and the
+idempotent native Project Juniper seed script. Modified the shared runtime composition and existing
+control union; added no second Ask engine or media reply architecture. Superseded ordinary-media
+treatment only for a valid Ask caption when both media and Ask are explicitly configured. Preserved
+ordinary media, text-only Ask, existing receipts, the spent 1/4 historical Ask ledger, its original
+2/2 visual reservations, Evidence authority and provider-send ambiguity fences. The local database
+now has the exact 251-migration bundle and native Juniper fact, with no Juniper Product Ask request.
+Audited grant `89d9f6e875a040d0ae986c43b272b8136fb12b02623c0823d5be35b1fad77398`
+raises only this installation generation's visual ceiling from 2 to 4 while reservations remain 2.
+A separate mode-0600 eight-call Ask ledger exists with zero physical calls and no call receipts.
+The paired edge and Python core are connected in restricted bot mode with zero Kafka lag, zero
+pending media/question work and zero new calls. Only the later four user-sent messages may enter
+real source reading and Product Ask; actual answers/delivery, video, production HA/monitoring/
+retention and broader failure incidence remain unqualified.
+
+## 2026-11-20 — Paired-number text, audio, image and PDF replies completed from stored Evidence
+
+Current position: the previously allowlisted external WhatsApp number sent one ordinary text,
+one Ogg/Opus voice note, one JPEG and one six-page PDF to the paired number while Ask was disabled
+and ordinary media processing was enabled. The text event received its existing durable metadata
+acknowledgement. All three media jobs reached `reply_published`; the edge recorded one-attempt
+provider delivery `sent` with a provider message ID for every reply. The audio produced one native
+document Evidence item, the image three and the PDF six. Every persisted Evidence content item was
+present exactly in its corresponding stored reply (1/1, 3/3 and 6/6), proving that the visible
+payload came from the authorized persistent Evidence read rather than the in-memory interpretation.
+
+Requirement→affected paths→proof: the four external events crossed authenticated Baileys admission,
+encrypted edge custody, raw Kafka and the Python gateway. Media additionally crossed verified
+WhatsApp-object read, standard `raw/v3` recustody, local speech or bounded CLI vision,
+`MediaInterpretation`, native Evidence publication, authorized Evidence reread, exact durable media
+outbox, control Kafka and source-matched Baileys delivery. Media states are 3/3
+`reply_published`; delivery states are 3/3 `sent`; the installation's two immutable visual
+reservations are exactly 2/2 for the JPEG and PDF. There are zero media-event links to Product Ask.
+No Think or media-backed Ask ran.
+
+Lifecycle accounting: this live observation adds no code, schema, allowance or compatibility path.
+It closes the requested bounded paired-number transport/storage proof for ordinary text, audio,
+image and PDF while preserving the provider-free recovery evidence and original receipts. The
+single voice sample's lexical accuracy, broader source-reading fidelity, access-revocation and
+ambiguous-send live behavior, media-backed Ask, video, production HA/monitoring/retention and
+failure incidence remain unqualified.
+
+## 2026-11-20 — Ordinary WhatsApp media reaches stored Evidence before reply
+
+Current position: the paired local WhatsApp installation now has an opt-in ordinary-media worker
+for audio, PNG/JPEG/WebP images and PDFs of at most eight pages and 12 MB. Every newly admitted
+attachment creates one durable connector job before offset completion, verifies the exact encrypted-
+edge object binding, recustodies the original under `raw/v3`, persists a typed machine reading,
+publishes native Evidence and prepares the final control payload only from a current authorized
+reread of the exact persisted Evidence IDs. Video, empty/corrupt, oversized, unreadable and
+allowance-exhausted inputs have actionable terminal replies. Media captions do not enter Product
+Ask in this slice, and no Think or media-backed Ask run was implemented or executed.
+
+Requirement→affected paths→proof: migration 054 owns the media job and immutable installation-
+generation visual-call allowance; the Python gateway routes media before acknowledgement/Ask,
+the worker fences provider contact with a durable `interpreting` state, and the TypeScript edge
+decodes/source-matches the new `whatsapp-gateway-media-reply-v1` control before its existing
+provider-send ambiguity fence. Provider-free component/object/recovery checks pass, including a
+fresh PostgreSQL run proving job restart, one reserved scripted visual call, native Evidence
+publication, exact durable Evidence-ID equality, current-authority reread and one persisted typed
+outbox. The focused TypeScript build/tests pass with its three opt-in PostgreSQL cases skipped;
+the live local database upgraded to the 250-file hash-locked bundle. No model or WhatsApp send was
+used by these proofs.
+
+Lifecycle accounting: added the reusable media inspector/capture/document adapters, pinned local
+speech and read-only CLI vision transports, explicit speech-weight preparation, one media job and
+allowance migration, the stored-Evidence renderer/control contract and focused tests. Modified the
+existing core/runtime, edge control union, dependency lock, migration inventory and operator
+configuration. Superseded metadata-only acknowledgements only for newly admitted media while the
+media feature is enabled. Preserved text acknowledgement, text-only Ask, raw/control/DLQ topics,
+encrypted session custody, existing receipts/migrations and provider-send fences. Added no second
+media architecture or compatibility writer. Actual paired-number audio/image/PDF replies and
+real-reader fidelity remain open until a fresh authorized sender action; media-backed Ask, video,
+production HA/monitoring/retention and broader failure-incidence qualification remain deferred.
+
 ## 2026-11-19 — First allowlisted real-number intelligent reply completed
 
 Current position: after the authenticated LID→phone admission repair, the allowlisted Nepal sender

@@ -520,6 +520,7 @@ from fyralis.connectors.miro import (
     run_canary_v2 as run_miro_canary_v2,
 )
 from fyralis.connectors.normalization import SyntheticRawEvent, normalize_synthetic
+from fyralis.connectors.media import capture_media, inspect_media, media_document
 from fyralis.connectors.notion import (
     NotionAcquisitionError,
     NotionAttachmentDispositionV1,
@@ -1215,6 +1216,7 @@ __all__ = [
     "capture_google_calendar_acl_page_v1",
     "capture_google_calendar_event_page_v1",
     "capture_google_calendar_list_page_v1",
+    "capture_media",
     "capture_grafana_raw_page_v1",
     "capture_grafana_webhook_v1",
     "capture_next_aws",
@@ -1279,9 +1281,11 @@ __all__ = [
     "grafana_authority_digest_v1",
     "grafana_resource_lifecycle_mutation_v1",
     "hibob_authority_digest",
+    "inspect_media",
     "ingestion_topic_v1",
     "load_notion_v3_capture_receipts",
     "load_tdlib_native_pin_v1",
+    "media_document",
     "mint_github_installation_token_v1",
     "mint_github_repository_discovery_token_v1",
     "miro_authority_digest",
