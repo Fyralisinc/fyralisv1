@@ -104,3 +104,5 @@ The R2 installed launcher rejected missing Work qualification before opening a d
 ## Replacement qualification
 
 R2 failed full Work qualification in reviewed method revision and failed the Goal phase inventory. The replacement restores the shared capability-reference import, carries Work through exact terminal reads and fresh evidence inspection, and proves that the native recovery enters `verify` and closes the original assignment after independently reading the one approved write. The release preparation and both sequenced gates check runtime names early. Work runs its composed-publication screen first and returns nonzero on failure. Goal runs the lifecycle inventory before critical and broad shards. The original R2 archive and its failure receipts retain their original scope.
+
+The preserved capability-request witness now compares the completed frame and the exact effect log after a terminal tick. It continues through commitment and fulfillment. The separate stale-active test still requires a refresh denial with zero model calls. The consolidation manifest pins the new test file bytes with the other learning assertions intact.
