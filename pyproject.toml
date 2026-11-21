@@ -25,6 +25,7 @@ dependencies = [
   "referencing>=0.37,<1",
   "uvicorn>=0.35,<1",
   "wasmtime>=49,<50",
+  "websockets==17.4",
   "tree-sitter==0.25.2",
   "tree-sitter-python==0.25.0",
   "tree-sitter-rust==0.24.2",
@@ -49,7 +50,6 @@ code-embeddings = [
 ingestion-runtime = [
   "boto3==1.40.61",
   "confluent-kafka==2.14.2",
-  "websockets==17.4",
 ]
 
 [project.scripts]

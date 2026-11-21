@@ -13,7 +13,7 @@ FOLLOWUP = (
 )
 HISTORY = (
     "Unchecked dock note for B-042: 16 tons. The writer did not specify which unit "
-    "'tons' referred to."
+    "'tons' referred to. The separate handover target is OPS-100."
 )
 CORRECTION = (
     "Noora reviewed receiving note R-093 for CementCo B-042: 15.5 metric tonnes "
@@ -36,6 +36,7 @@ BASELINE = (
 )
 HISTORY_ANSWER = (
     "The unchecked B-042 dock note says “16 tons”. It leaves the type of ton unspecified."
+    " The original dock note also mentions the separate handover target, OPS-100."
 )
 CORRECTION_ANSWER = (
     "Noora reported 15.5 metric tonnes checked against 17.0 metric tonnes billed. The "

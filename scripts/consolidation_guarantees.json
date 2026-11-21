@@ -8338,7 +8338,7 @@
         {
           "target": "tests/app/test_native_lookup_scope_recovery.py::test_native_named_state_scope_reaches_goal_inquiry_original_and_cold_recovery",
           "gate": "test-assimilation-native-failfast",
-          "body_sha256": "6de20d9f89c7a071f4b29ea36cde9e7a991ccd0dab97b84d649f322f760d8027",
+          "body_sha256": "d1f231d5bba98bf2177820c46875d27d9436cced435ef0559e133bd527f96417",
           "assertions": [
             "len(prior_entries) == 10",
             "SharedIdentityBatchRunner(app, Model(resumed=True), CONFIG).run(viewer, (trigger.evidence_id,)).acknowledged",
@@ -37164,8 +37164,8 @@
             },
             {
               "path": "src/fyralis/answering/product_requests.py",
-              "sha256": "71e7d92c461784e78bc78fe7a0fffa9535337b1e8bbeb09b7da3684534b8199a",
-              "review": "artifacts/pilot-final-check-20261102/preservation-review.json",
+              "sha256": "487b1750196dd7521e42cd699d38bcdb803fe70c0544c3846733fd18f397043e",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -37175,8 +37175,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -37258,8 +37258,8 @@
             },
             {
               "path": "src/fyralis/answering/product_requests.py",
-              "sha256": "71e7d92c461784e78bc78fe7a0fffa9535337b1e8bbeb09b7da3684534b8199a",
-              "review": "artifacts/pilot-final-check-20261102/preservation-review.json",
+              "sha256": "487b1750196dd7521e42cd699d38bcdb803fe70c0544c3846733fd18f397043e",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -37269,8 +37269,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -37389,8 +37389,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -37454,8 +37454,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -37520,8 +37520,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -37582,8 +37582,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -37748,8 +37748,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -37819,8 +37819,8 @@
             },
             {
               "path": "tests/support/pilot_cli_journey.py",
-              "sha256": "230f319f9267f5179a62837e4cf1a75246f800f850a8f42416d2f9b023c4bb90",
-              "review": "artifacts/generalization-audit-20261104/preservation-review.json"
+              "sha256": "356e617bc3c68da980870521def41b3efbe7bea8a7a3f6d303e153cb244bf6b2",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
           "fixture_mapping": [
@@ -37886,8 +37886,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -37957,8 +37957,8 @@
             },
             {
               "path": "tests/support/pilot_cli_journey.py",
-              "sha256": "230f319f9267f5179a62837e4cf1a75246f800f850a8f42416d2f9b023c4bb90",
-              "review": "artifacts/generalization-audit-20261104/preservation-review.json"
+              "sha256": "356e617bc3c68da980870521def41b3efbe7bea8a7a3f6d303e153cb244bf6b2",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
           "fixture_mapping": [
@@ -38019,8 +38019,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -38090,8 +38090,8 @@
             },
             {
               "path": "tests/support/pilot_cli_journey.py",
-              "sha256": "230f319f9267f5179a62837e4cf1a75246f800f850a8f42416d2f9b023c4bb90",
-              "review": "artifacts/generalization-audit-20261104/preservation-review.json"
+              "sha256": "356e617bc3c68da980870521def41b3efbe7bea8a7a3f6d303e153cb244bf6b2",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
           "fixture_mapping": [
@@ -38180,8 +38180,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -38251,8 +38251,8 @@
             },
             {
               "path": "tests/support/pilot_cli_journey.py",
-              "sha256": "230f319f9267f5179a62837e4cf1a75246f800f850a8f42416d2f9b023c4bb90",
-              "review": "artifacts/generalization-audit-20261104/preservation-review.json"
+              "sha256": "356e617bc3c68da980870521def41b3efbe7bea8a7a3f6d303e153cb244bf6b2",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
           "fixture_mapping": [
@@ -38320,8 +38320,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -38391,8 +38391,8 @@
             },
             {
               "path": "tests/support/pilot_cli_journey.py",
-              "sha256": "230f319f9267f5179a62837e4cf1a75246f800f850a8f42416d2f9b023c4bb90",
-              "review": "artifacts/generalization-audit-20261104/preservation-review.json"
+              "sha256": "356e617bc3c68da980870521def41b3efbe7bea8a7a3f6d303e153cb244bf6b2",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
           "fixture_mapping": [
@@ -38479,8 +38479,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -38550,8 +38550,8 @@
             },
             {
               "path": "tests/support/pilot_cli_journey.py",
-              "sha256": "230f319f9267f5179a62837e4cf1a75246f800f850a8f42416d2f9b023c4bb90",
-              "review": "artifacts/generalization-audit-20261104/preservation-review.json"
+              "sha256": "356e617bc3c68da980870521def41b3efbe7bea8a7a3f6d303e153cb244bf6b2",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
           "fixture_mapping": [
@@ -38632,8 +38632,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -38703,8 +38703,8 @@
             },
             {
               "path": "tests/support/pilot_cli_journey.py",
-              "sha256": "230f319f9267f5179a62837e4cf1a75246f800f850a8f42416d2f9b023c4bb90",
-              "review": "artifacts/generalization-audit-20261104/preservation-review.json"
+              "sha256": "356e617bc3c68da980870521def41b3efbe7bea8a7a3f6d303e153cb244bf6b2",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
           "fixture_mapping": [
@@ -38772,8 +38772,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -38843,8 +38843,8 @@
             },
             {
               "path": "tests/support/pilot_cli_journey.py",
-              "sha256": "230f319f9267f5179a62837e4cf1a75246f800f850a8f42416d2f9b023c4bb90",
-              "review": "artifacts/generalization-audit-20261104/preservation-review.json"
+              "sha256": "356e617bc3c68da980870521def41b3efbe7bea8a7a3f6d303e153cb244bf6b2",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
           "fixture_mapping": [
@@ -38897,8 +38897,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -38968,8 +38968,8 @@
             },
             {
               "path": "tests/support/pilot_cli_journey.py",
-              "sha256": "230f319f9267f5179a62837e4cf1a75246f800f850a8f42416d2f9b023c4bb90",
-              "review": "artifacts/generalization-audit-20261104/preservation-review.json"
+              "sha256": "356e617bc3c68da980870521def41b3efbe7bea8a7a3f6d303e153cb244bf6b2",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
           "fixture_mapping": [
@@ -39034,8 +39034,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -39105,8 +39105,8 @@
             },
             {
               "path": "tests/support/pilot_cli_journey.py",
-              "sha256": "230f319f9267f5179a62837e4cf1a75246f800f850a8f42416d2f9b023c4bb90",
-              "review": "artifacts/generalization-audit-20261104/preservation-review.json"
+              "sha256": "356e617bc3c68da980870521def41b3efbe7bea8a7a3f6d303e153cb244bf6b2",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
           "fixture_mapping": [
@@ -39176,8 +39176,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -39247,8 +39247,8 @@
             },
             {
               "path": "tests/support/pilot_cli_journey.py",
-              "sha256": "230f319f9267f5179a62837e4cf1a75246f800f850a8f42416d2f9b023c4bb90",
-              "review": "artifacts/generalization-audit-20261104/preservation-review.json"
+              "sha256": "356e617bc3c68da980870521def41b3efbe7bea8a7a3f6d303e153cb244bf6b2",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
           "fixture_mapping": [
@@ -39301,8 +39301,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -39372,8 +39372,8 @@
             },
             {
               "path": "tests/support/pilot_cli_journey.py",
-              "sha256": "230f319f9267f5179a62837e4cf1a75246f800f850a8f42416d2f9b023c4bb90",
-              "review": "artifacts/generalization-audit-20261104/preservation-review.json"
+              "sha256": "356e617bc3c68da980870521def41b3efbe7bea8a7a3f6d303e153cb244bf6b2",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
           "fixture_mapping": [
@@ -39390,11 +39390,10 @@
         {
           "target": "tests/app/test_pilot_cadence_migration.py::test_cadence_upgrade_preserves_old_jobs_checksums_and_other_constraints",
           "gate": "test-pilot-native-qualification",
-          "body_sha256": "00f67ab1fe758805fa395d7dd7cbbba4a8d258100740d64d2288a3055ea6543d",
+          "body_sha256": "413f24b79bae37cc51b4da86b499d07522a428b1a20fddafbd0346f6c6392581",
           "assertions": [
-            "extension.startswith('semantic_runs/105_')",
             "semantic['migrations'][-1] == 'semantic_runs/104_learning_execution_profile.sql'",
-            "current_bundle.migration_count == old_bundle.migration_count + 1",
+            "current_bundle.file_digests.keys() - old_bundle.file_digests.keys() == upgrade_paths",
             "historical['status'] == 'completed' and historical['through_batch_count'] == 5",
             "len(model.discovery_requests) == 1",
             "old_bundle.file_digests[relative] == current_bundle.file_digests[relative] == checksum",
@@ -39402,7 +39401,7 @@
             "'through_batch_count >= 5' in before_constraints[PREFIX_CHECK][0]",
             "jobs(connection) == before_jobs",
             "set(before_receipts) < set(after_receipts)",
-            "len(after_receipts) == len(before_receipts) + 1",
+            "{json.loads(row)['migration_id'] for row, in set(after_receipts) - set(before_receipts)} == upgrade_paths",
             "connection.execute(\"SELECT count(*) FROM fyralis_migrations.applied_migrations WHERE component='semantic_runs' AND migration_id=%s\", (extension,)).fetchone() == (1,)",
             "after_constraints[PREFIX_CHECK] == (before_constraints[PREFIX_CHECK][0].replace('>= 5', '>= 1'), True)",
             "{name: value for name, value in before_constraints.items() if name != PREFIX_CHECK} == {name: value for name, value in after_constraints.items() if name != PREFIX_CHECK}",
@@ -39417,8 +39416,8 @@
           "fixture_files": [
             {
               "path": "tests/app/test_pilot_cadence_migration.py",
-              "sha256": "5eaec537c475e5c00ef1023e28c47a03d248be66e196b398f0a6c3c994d9c6d8",
-              "review": "artifacts/pilot-parallel-qualification-20261101/preservation-review.json"
+              "sha256": "d15e2fd94f458c21f4661ad6223400c9691ab4d45099b9a0b9af4cfdfa957f85",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "migrations/manifest.json",
@@ -40088,8 +40087,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -40182,8 +40181,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -40275,8 +40274,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -40369,8 +40368,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -40459,8 +40458,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -40550,8 +40549,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -40641,8 +40640,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -40730,8 +40729,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -40821,8 +40820,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -40913,8 +40912,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -41006,8 +41005,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -41104,8 +41103,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -41193,8 +41192,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -41283,8 +41282,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -41372,8 +41371,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -41466,8 +41465,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -41561,8 +41560,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -41654,8 +41653,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -41756,8 +41755,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -41856,8 +41855,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -41968,8 +41967,8 @@
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -41996,8 +41995,8 @@
             },
             {
               "path": "tests/support/pilot_cli_journey.py",
-              "sha256": "230f319f9267f5179a62837e4cf1a75246f800f850a8f42416d2f9b023c4bb90",
-              "review": "artifacts/generalization-audit-20261104/preservation-review.json"
+              "sha256": "356e617bc3c68da980870521def41b3efbe7bea8a7a3f6d303e153cb244bf6b2",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/support/goal_ask_correction_loop.py",
@@ -43539,19 +43538,19 @@
           "fixture_files": [
             {
               "path": "tests/product/test_goal_conversation_history.py",
-              "sha256": "6454282ab23817b4d8612ef5cf40bc30d248e4d42851bca67de3b7517fe98baa",
-              "review": "artifacts/pilot-final-check-20261102/preservation-review.json"
+              "sha256": "a2308172f6041f3843c0ec73fa35323b41d8b867551ba65f5ec758ebce195560",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/answering/product_requests.py",
-              "sha256": "71e7d92c461784e78bc78fe7a0fffa9535337b1e8bbeb09b7da3684534b8199a",
-              "review": "artifacts/pilot-final-check-20261102/preservation-review.json",
+              "sha256": "487b1750196dd7521e42cd699d38bcdb803fe70c0544c3846733fd18f397043e",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
@@ -43575,7 +43574,7 @@
             {
               "path": "tests/product/test_goal_conversation_history.py",
               "symbol": "application",
-              "body_sha256": "492e99af41e5548a09244bc88e50cbca515b7df78cea8ab43cdd12bcf5b21a51"
+              "body_sha256": "b8fd1621dd8fdaa7fe36cfe325a35cb78d611ea3a07a8b925af51ee3fe8671c2"
             }
           ]
         },
@@ -43590,19 +43589,19 @@
           "fixture_files": [
             {
               "path": "tests/product/test_goal_conversation_history.py",
-              "sha256": "6454282ab23817b4d8612ef5cf40bc30d248e4d42851bca67de3b7517fe98baa",
-              "review": "artifacts/pilot-final-check-20261102/preservation-review.json"
+              "sha256": "a2308172f6041f3843c0ec73fa35323b41d8b867551ba65f5ec758ebce195560",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/answering/product_requests.py",
-              "sha256": "71e7d92c461784e78bc78fe7a0fffa9535337b1e8bbeb09b7da3684534b8199a",
-              "review": "artifacts/pilot-final-check-20261102/preservation-review.json",
+              "sha256": "487b1750196dd7521e42cd699d38bcdb803fe70c0544c3846733fd18f397043e",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             }
           ],
@@ -43610,7 +43609,7 @@
             {
               "path": "tests/product/test_goal_conversation_history.py",
               "symbol": "application",
-              "body_sha256": "492e99af41e5548a09244bc88e50cbca515b7df78cea8ab43cdd12bcf5b21a51"
+              "body_sha256": "b8fd1621dd8fdaa7fe36cfe325a35cb78d611ea3a07a8b925af51ee3fe8671c2"
             }
           ]
         },
@@ -43627,19 +43626,19 @@
           "fixture_files": [
             {
               "path": "tests/product/test_goal_conversation_history.py",
-              "sha256": "6454282ab23817b4d8612ef5cf40bc30d248e4d42851bca67de3b7517fe98baa",
-              "review": "artifacts/pilot-final-check-20261102/preservation-review.json"
+              "sha256": "a2308172f6041f3843c0ec73fa35323b41d8b867551ba65f5ec758ebce195560",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/answering/product_requests.py",
-              "sha256": "71e7d92c461784e78bc78fe7a0fffa9535337b1e8bbeb09b7da3684534b8199a",
-              "review": "artifacts/pilot-final-check-20261102/preservation-review.json",
+              "sha256": "487b1750196dd7521e42cd699d38bcdb803fe70c0544c3846733fd18f397043e",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             }
           ],
@@ -43647,7 +43646,7 @@
             {
               "path": "tests/product/test_goal_conversation_history.py",
               "symbol": "application",
-              "body_sha256": "492e99af41e5548a09244bc88e50cbca515b7df78cea8ab43cdd12bcf5b21a51"
+              "body_sha256": "b8fd1621dd8fdaa7fe36cfe325a35cb78d611ea3a07a8b925af51ee3fe8671c2"
             }
           ]
         },
@@ -43663,19 +43662,19 @@
           "fixture_files": [
             {
               "path": "tests/product/test_goal_conversation_history.py",
-              "sha256": "6454282ab23817b4d8612ef5cf40bc30d248e4d42851bca67de3b7517fe98baa",
-              "review": "artifacts/pilot-final-check-20261102/preservation-review.json"
+              "sha256": "a2308172f6041f3843c0ec73fa35323b41d8b867551ba65f5ec758ebce195560",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/answering/product_requests.py",
-              "sha256": "71e7d92c461784e78bc78fe7a0fffa9535337b1e8bbeb09b7da3684534b8199a",
-              "review": "artifacts/pilot-final-check-20261102/preservation-review.json",
+              "sha256": "487b1750196dd7521e42cd699d38bcdb803fe70c0544c3846733fd18f397043e",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             },
             {
               "path": "src/fyralis/product/ask.py",
-              "sha256": "a93efc72406d71b1fa114d25ca18046a38e0520abd9756b533868ce17e89de78",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json",
+              "sha256": "6be7b2cf2f5480efe4554895ebd3b53b6ac4e3d0b5c5fc584e93fec99bfdb0cf",
+              "review": "docs/reports/pilot-consolidation-20261120.md",
               "contextual_report_review": "docs/reports/artifacts/work-context-20261110/preservation-review.json"
             }
           ],
@@ -43683,7 +43682,7 @@
             {
               "path": "tests/product/test_goal_conversation_history.py",
               "symbol": "application",
-              "body_sha256": "492e99af41e5548a09244bc88e50cbca515b7df78cea8ab43cdd12bcf5b21a51"
+              "body_sha256": "b8fd1621dd8fdaa7fe36cfe325a35cb78d611ea3a07a8b925af51ee3fe8671c2"
             }
           ]
         }
@@ -46399,8 +46398,8 @@
             },
             {
               "path": "tests/support/pilot_cli_journey.py",
-              "sha256": "230f319f9267f5179a62837e4cf1a75246f800f850a8f42416d2f9b023c4bb90",
-              "review": "artifacts/generalization-audit-20261104/preservation-review.json"
+              "sha256": "356e617bc3c68da980870521def41b3efbe7bea8a7a3f6d303e153cb244bf6b2",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
           "fixture_mapping": [
@@ -46447,8 +46446,8 @@
             },
             {
               "path": "tests/support/pilot_cli_journey.py",
-              "sha256": "230f319f9267f5179a62837e4cf1a75246f800f850a8f42416d2f9b023c4bb90",
-              "review": "artifacts/generalization-audit-20261104/preservation-review.json"
+              "sha256": "356e617bc3c68da980870521def41b3efbe7bea8a7a3f6d303e153cb244bf6b2",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
           "fixture_mapping": [
@@ -46496,8 +46495,8 @@
             },
             {
               "path": "tests/support/pilot_cli_journey.py",
-              "sha256": "230f319f9267f5179a62837e4cf1a75246f800f850a8f42416d2f9b023c4bb90",
-              "review": "artifacts/generalization-audit-20261104/preservation-review.json"
+              "sha256": "356e617bc3c68da980870521def41b3efbe7bea8a7a3f6d303e153cb244bf6b2",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
           "fixture_mapping": [
@@ -46544,8 +46543,8 @@
             },
             {
               "path": "tests/support/pilot_cli_journey.py",
-              "sha256": "230f319f9267f5179a62837e4cf1a75246f800f850a8f42416d2f9b023c4bb90",
-              "review": "artifacts/generalization-audit-20261104/preservation-review.json"
+              "sha256": "356e617bc3c68da980870521def41b3efbe7bea8a7a3f6d303e153cb244bf6b2",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
           "fixture_mapping": [
@@ -46591,8 +46590,8 @@
             },
             {
               "path": "tests/support/pilot_cli_journey.py",
-              "sha256": "230f319f9267f5179a62837e4cf1a75246f800f850a8f42416d2f9b023c4bb90",
-              "review": "artifacts/generalization-audit-20261104/preservation-review.json"
+              "sha256": "356e617bc3c68da980870521def41b3efbe7bea8a7a3f6d303e153cb244bf6b2",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
           "fixture_mapping": [
@@ -46642,8 +46641,8 @@
             },
             {
               "path": "tests/support/pilot_cli_journey.py",
-              "sha256": "230f319f9267f5179a62837e4cf1a75246f800f850a8f42416d2f9b023c4bb90",
-              "review": "artifacts/generalization-audit-20261104/preservation-review.json"
+              "sha256": "356e617bc3c68da980870521def41b3efbe7bea8a7a3f6d303e153cb244bf6b2",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
           "fixture_mapping": [
@@ -46691,8 +46690,8 @@
             },
             {
               "path": "tests/support/pilot_cli_journey.py",
-              "sha256": "230f319f9267f5179a62837e4cf1a75246f800f850a8f42416d2f9b023c4bb90",
-              "review": "artifacts/generalization-audit-20261104/preservation-review.json"
+              "sha256": "356e617bc3c68da980870521def41b3efbe7bea8a7a3f6d303e153cb244bf6b2",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
           "fixture_mapping": [

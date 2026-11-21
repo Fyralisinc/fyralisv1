@@ -1,5 +1,9 @@
 # Decision record
 
+## 2026-11-21 — Derive Ask source intent from the current message
+
+The shared intent reader and saved-thread producer use the same history boundaries. Preserve authorized history for reasoning and keep exact original reads tied to a new request for that source. Preserve earlier stored requests and both saved-history formats. [Pilot verification](../reports/pilot-consolidation-20261120.md)
+
 ## 2026-11-20 — Preserve both the founder conversation and the executable assignment
 
 Use the captured manufacturing working tree as the integration base. Preserve the founder’s private conversation and visual design, the current Work team’s proofs and exact commands, and native channel custody. Qualify the combined package through its ordinary host. Keep the earlier Learning-boundary experiment and its failed inquiry-premise receipt at their original revision. [Inputs and evidence](../reports/pilot-consolidation-20261120.md)

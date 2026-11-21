@@ -3,9 +3,18 @@
 import re
 import unicodedata
 
+NATIVE_CONVERSATION_HISTORY = "\n\nNative conversation history ("
+EARLIER_SAVED_CONVERSATION = "\n\nEarlier saved conversation ("
+
+
+def without_conversation_history(question: str) -> str:
+    return question.partition(NATIVE_CONVERSATION_HISTORY)[0].partition(
+        EARLIER_SAVED_CONVERSATION
+    )[0]
+
 
 def _raw_question(question: str) -> str:
-    current = question.partition("\n\nReading context (")[0]
+    current = without_conversation_history(question).partition("\n\nReading context (")[0]
     return current.partition("\nSelected pursuit (orientation, not independent Evidence):\n")[0]
 
 
@@ -21,6 +30,7 @@ def broader_state_requested(question: str) -> bool:
 
 def state_retrieval_question(question: str) -> str:
     """Retain a follow-up's user referents without searching old assistant claims."""
+    question = without_conversation_history(question)
     raw = _raw_question(question)
     refers_back = bool(re.search(
         r"\b(?:those|these|them|above|earlier|previous|that|this|it)\b", raw, re.I,

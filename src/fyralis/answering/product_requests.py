@@ -24,6 +24,7 @@ from fyralis.answering.types import (
 )
 from fyralis.foundation import ObjectId, PrincipalContext
 from fyralis.retrieval import RetrievalError
+from fyralis.semantic_loop.question_intent import without_conversation_history
 
 ConnectionFactory = Callable[[], Connection[Any]]
 
@@ -205,7 +206,7 @@ class PostgresProductRequests:
                 raise ProductRequestConflict('The preceding reply is still pending')
             request = row['question_request']
             parts.append('Founder: '+(request.get('display_message') or request.get('user_message') or request['question']))
-            original=request['question'].split('\n\nNative conversation history (',1)[0].split('\n\nEarlier saved conversation (',1)[0]
+            original = without_conversation_history(request['question'])
             message=request.get('display_message') or request.get('user_message')
             if message and original.startswith(message+'\n\nReading context ('):
                 parts.append('Earlier quoted selection (not independent evidence): '+original[len(message):])

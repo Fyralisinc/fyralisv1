@@ -52,7 +52,11 @@ def application(*, allowed=True, version="goal-version", authenticated=True):
 
         def read(self, principal, request_id):
             events.append(("saved-read", request_id))
-            return {"status": "completed", "request_id": request_id}
+            return {
+                "status": "completed",
+                "request_id": request_id,
+                "question_request": {"goal_id": "goal-a"},
+            }
 
         def answer(self, *args):
             raise QuestionNotAnswered("Saved inputs withdrawn")

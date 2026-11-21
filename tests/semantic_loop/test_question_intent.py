@@ -3,8 +3,12 @@
 import pytest
 
 from fyralis.semantic_loop.question_intent import (
+    EARLIER_SAVED_CONVERSATION,
+    NATIVE_CONVERSATION_HISTORY,
     comparison_question,
+    explicit_source_read,
     requires_originals,
+    source_references,
     state_retrieval_question,
 )
 
@@ -79,3 +83,19 @@ def test_source_followup_retrieves_user_subjects_without_prior_assistant_claims(
     assert state_retrieval_question(retrieved) == retrieved
     selected = question + "\nSelected pursuit (orientation, not independent Evidence):\n{}"
     assert state_retrieval_question(selected) == selected
+
+
+@pytest.mark.parametrize("boundary", (NATIVE_CONVERSATION_HISTORY, EARLIER_SAVED_CONVERSATION))
+def test_quoted_history_cannot_choose_the_current_source(boundary):
+    history = boundary + "quoted):\nAssistant: The original record for OPS-100 remains open."
+    correction = "What did Noora correct?"
+    delegation = "Complete this goal."
+    for current in (correction, delegation):
+        question = current + history
+        assert not explicit_source_read(question)
+        assert source_references(question) == ()
+        assert state_retrieval_question(question) == current
+
+    exact = "Read OPS-200" + history
+    assert explicit_source_read(exact)
+    assert source_references(exact) == ("OPS-200",)

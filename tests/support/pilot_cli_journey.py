@@ -25,6 +25,7 @@ from tests.providers.test_native_goal_hardening import VisibleView
 from tests.retrieval.conftest import bind_objects, commit_evidence, principal, register_object
 from tests.support.app_identity_ingestion import NoModel
 from tests.support.app_shared_identity_batch import CONFIG
+from tests.support.draft_edit_choices import assess_fixture_support
 from tests.support.goal_ask_correction_loop import CORRECTION, SECRET, UPDATE, protected
 from tests.support.goal_context_pages import collect_context
 from tests.support.native_mcp import client
@@ -76,6 +77,7 @@ class WireAuthor(ProductAskCliProvider):
             packet = _packet(prompt, "QUESTION_RECORDS_JSON\n")
             self.packets.append({"kind": "product", "packet": packet, "schema": schema})
             value = self.product(packet)
+            self.encode_product_segments(value, schema)
         elif "BELIEF_RECONCILIATION_REQUEST_JSON_BEGIN\n" in prompt:
             packet = _packet(
                 prompt,
@@ -97,6 +99,21 @@ class WireAuthor(ProductAskCliProvider):
                     asyncio.run, self.goals(command, kwargs["child_environment"])
                 ).result(timeout=timeout)
         return self.finish_transport(command, value, schema, kwargs)
+
+    @staticmethod
+    def encode_product_segments(reply, schema):
+        # Preserve fixture-authored meaning under both historical and current Ask wires.
+        options = schema["properties"]["calls"]["items"]["anyOf"]
+        fields = next(
+            option["properties"]["segments"]["items"]["properties"]
+            for option in options
+            if option["properties"]["tool"].get("const") == "answer"
+        )
+        if "claim" in fields:
+            for call in reply["calls"]:
+                if call["tool"] == "answer":
+                    for segment in call["segments"]:
+                        segment.update(claim=segment.pop("text"), conditions=[], uncertainty=[])
 
     def finish_transport(self, command, value, schema, kwargs):
         """One scripted transport owner for response validation and known usage."""
@@ -215,14 +232,8 @@ class WireAuthor(ProductAskCliProvider):
             }
             tools = {tool.name for tool in (await sdk.list_tools()).tools}
             assert "stage_state_changes" in tools and "submit_core_goal_participation" not in tools
-            staged = (
-                await sdk.call_tool(
-                    "stage_state_changes",
-                    {
-                        "submission": proposal,
-                    },
-                )
-            ).structured_content
+            response = await sdk.call_tool("stage_state_changes", {"submission": proposal})
+            staged = (await assess_fixture_support(sdk, response)).structured_content
             self.phases.append({"kind": "source", "result": staged})
             assert staged.get("settled"), staged
             return {"result": {"done": True}}

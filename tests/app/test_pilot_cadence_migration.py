@@ -30,10 +30,16 @@ def test_cadence_upgrade_preserves_old_jobs_checksums_and_other_constraints(
     current_bundle = load_migration_bundle(current_root)
     old_manifest = json.loads((current_root / "manifest.json").read_text())
     semantic = next(c for c in old_manifest["components"] if c["name"] == "semantic_runs")
-    extension = semantic["migrations"][-1]
-    assert extension.startswith("semantic_runs/105_")
-    semantic["migrations"].remove(extension)
+    extension = "semantic_runs/105_configured_learning_cadence.sql"
+    cutoff = semantic["migrations"].index(extension)
+    upgrade_paths = set(semantic["migrations"][cutoff:])
+    semantic["migrations"] = semantic["migrations"][:cutoff]
     assert semantic["migrations"][-1] == "semantic_runs/104_learning_execution_profile.sql"
+    # The consolidation RLS reconciliation refers to tables introduced after pre-105.
+    security = next(c for c in old_manifest["components"] if c["name"] == "security")
+    reconciliation = "security/023_pilot_consolidation_rls.sql"
+    security["migrations"].remove(reconciliation)
+    upgrade_paths.add(reconciliation)
     old_root = tmp_path / "pre-105-migrations"
     old_root.mkdir()
     for component in old_manifest["components"]:
@@ -43,7 +49,7 @@ def test_cadence_upgrade_preserves_old_jobs_checksums_and_other_constraints(
             shutil.copyfile(current_root / relative, destination)
     (old_root / "manifest.json").write_text(json.dumps(old_manifest, indent=2) + "\n")
     old_bundle = load_migration_bundle(old_root)
-    assert current_bundle.migration_count == old_bundle.migration_count + 1
+    assert current_bundle.file_digests.keys() - old_bundle.file_digests.keys() == upgrade_paths
     for relative, checksum in HISTORICAL_SQL.items():
         assert old_bundle.file_digests[relative] == current_bundle.file_digests[relative] == (
             checksum
@@ -98,7 +104,9 @@ def test_cadence_upgrade_preserves_old_jobs_checksums_and_other_constraints(
         after_constraints = constraints(connection)
         assert jobs(connection) == before_jobs
         assert set(before_receipts) < set(after_receipts)
-        assert len(after_receipts) == len(before_receipts) + 1
+        assert {
+            json.loads(row)["migration_id"] for (row,) in set(after_receipts) - set(before_receipts)
+        } == upgrade_paths
         assert connection.execute(
             "SELECT count(*) FROM fyralis_migrations.applied_migrations "
             "WHERE component='semantic_runs' AND migration_id=%s", (extension,),

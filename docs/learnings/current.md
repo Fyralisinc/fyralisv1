@@ -1,5 +1,9 @@
 # Current implementation context
 
+## Current pilot position — 2026-11-21 — Repair core integration boundaries
+
+Ask separates both forms of saved conversation from the active request before exact source selection. The packaged acceptance fixture includes the earlier Jira reference that blocked follow-up and Goal delegation. Default wheel startup declares the WebSocket dependency that the connector already imports. [Source attribution and acceptance evidence](../reports/pilot-consolidation-20261120.md)
+
 ## Current pilot position — 2026-11-20 — Repair Work and Goal release qualification
 
 The replacement pilot restores reviewed method revision and component publication, aligns Work recovery tests with current authorization and source receipts, and links the Goal verification phase to its actual interrupted-readback test. The builder and both native gate runners check runtime names before expensive work. The replacement package passed the focused repair checks and the installed two-person rehearsal. Full activation qualification is open. [Pilot integration](../reports/pilot-consolidation-20261120.md)

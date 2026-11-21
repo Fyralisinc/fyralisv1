@@ -1,5 +1,9 @@
 # Implementation journey
 
+## Current pilot position — 2026-11-21 — Trace and repair core pilot failures
+
+Compared the immutable manufacturing, founder, Work and source-onboarding inputs to the assembled release. Reproduced the conversation lookup and default-wheel failures, corrected their owners and updated stale native witnesses with retained assertions. [Core investigation](../reports/pilot-consolidation-20261120.md)
+
 ## Current pilot position — 2026-11-20 — Requalify Work and Goal
 
 The reviewed publisher and its native reuse and component tests are repaired. The Goal matrix resolves its verification-only continuation to a selected native test. [Pilot integration](../reports/pilot-consolidation-20261120.md)
