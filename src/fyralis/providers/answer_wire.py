@@ -9,6 +9,7 @@ from fyralis.providers.wire_references import IssuedReferenceError
 from fyralis.semantic_loop import (
     INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION,
     RunMode,
+    SemanticModelProtocolError,
     SemanticTurnRequest,
 )
 
@@ -47,7 +48,10 @@ def segment_schema(request: SemanticTurnRequest, evidence_tokens: list[str]) -> 
     if current(request):
         properties["basis"] = {
             "type": "array",
-            "items": {"type": "string", "enum": sorted(set((*versions, *evidence_tokens)))},
+            "items": {"type": "string", "enum": sorted(set((
+                *(() if request.question_state_answers and not request.question_state_composition
+                  else versions), *evidence_tokens,
+            )))},
         }
     else:
         properties.update({
@@ -58,8 +62,16 @@ def segment_schema(request: SemanticTurnRequest, evidence_tokens: list[str]) -> 
                 "type": "array", "items": {"type": "string", "enum": evidence_tokens},
             },
         })
-    return {"type": "object", "additionalProperties": False,
-            "properties": properties, "required": list(properties)}
+    finding = {"type": "object", "additionalProperties": False,
+               "properties": properties, "required": list(properties)}
+    if request.question_state_answers and versions:
+        return {"anyOf": [
+            {"type": "object", "additionalProperties": False,
+             "properties": {"state_answer": {"type": "string", "enum": versions}},
+             "required": ["state_answer"]},
+            finding,
+        ]}
+    return finding
 
 
 def compile_segment(
@@ -67,6 +79,27 @@ def compile_segment(
 ) -> dict[str, Any]:
     if not current(request):
         return value
+    states = {
+        entry.entry_version_id: entry
+        for state in request.object_local_states for entry in state.entries
+        if entry.entry_version_id is not None
+    }
+    if request.question_state_answers and "state_answer" in value:
+        if set(value) != {"state_answer"}:
+            raise SemanticModelProtocolError(("answer:state_answer_accepts_only_issued_id",))
+        reference = value["state_answer"]
+        if not isinstance(reference, str) or reference not in states:
+            raise IssuedReferenceError("segments.state_answer", "State", reference,
+                                       tuple(sorted(states)))
+        entry = states[reference]
+        return {
+            "text": entry.statement, "factual": True,
+            "state_entry_version_ids": [reference],
+            "citation_handles": [handle.token for handle in entry.supporting_evidence_handles],
+        }
+    if (request.question_state_answers and not request.question_state_composition
+            and any(ref in states for ref in value.get("basis", []))):
+        raise SemanticModelProtocolError(("answer:use_state_answer_for_learned_facts",))
     if request.question_findings:
         import json
 
@@ -80,11 +113,6 @@ def compile_segment(
     if set(value) != {"text", "factual", "basis"}:
         raise ValueError("answer_segment_requires_text_factual_basis")
     basis = value["basis"]
-    states = {
-        entry.entry_version_id: entry
-        for state in request.object_local_states for entry in state.entries
-        if entry.entry_version_id is not None
-    }
     eligible = tuple(sorted(set((*states, *evidence))))
     if not isinstance(basis, list) or any(not isinstance(ref, str) for ref in basis):
         raise IssuedReferenceError("segments.basis", "Evidence", basis, eligible)

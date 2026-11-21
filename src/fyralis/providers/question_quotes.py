@@ -171,6 +171,17 @@ def expand(request: SemanticTurnRequest, response: SemanticTurnResponse) -> Sema
             continue
         segments = []
         for segment in call.segments:
+            if request.question_state_answers and segment.state_entry_version_ids and (
+                not request.question_state_composition
+                or (len(segment.state_entry_version_ids) == 1 and any(
+                    entry.entry_version_id == segment.state_entry_version_ids[0]
+                    and entry.statement == segment.text
+                    for owner in request.object_local_states for entry in owner.entries
+                ))
+            ):
+                # Selected State is already canonical text, not authored quote syntax.
+                segments.append(segment)
+                continue
             cited = {handle.token for handle in segment.citation_handles}
 
             def replace(match: re.Match[str], cited: set[str] = cited) -> str:

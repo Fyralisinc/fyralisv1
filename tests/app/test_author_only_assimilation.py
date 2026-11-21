@@ -344,7 +344,7 @@ def test_native_author_only_publication_and_cold_replay(
     saved = runner.sessions.load(tenant, result.batch.batch_id)
     assert saved["request"]["contract"] == "shared-identity-batch-v35-single-admission"
     assert (saved["request"]["native_author_contract"]
-            == "native-subject-state-v11-evidence-interpretation")
+            == "native-subject-state-v14-state-normalization")
     assert "core_goal_participation_contract" not in saved["request"]
     assert "core_participation_review" not in saved["recovery"]["state_draft"]
     before = _rows(connection_factory)

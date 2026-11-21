@@ -6,9 +6,13 @@ Historical review text is adapted here as policy, never as a runtime schema.
 
 from fyralis.providers.goal_wire import SELECTION_GUIDANCE
 from fyralis.providers.state_source_support import GUIDANCE as SUPPORT_GUIDANCE
-from fyralis.semantic_loop import INQUIRY_SELECTION_GUIDANCE, SOURCE_CLAIM_PRECISION_GUIDANCE
+from fyralis.semantic_loop import (
+    INQUIRY_SELECTION_GUIDANCE,
+    SOURCE_CLAIM_PRECISION_GUIDANCE,
+    STATE_ANSWER_GRANULARITY_GUIDANCE,
+)
 
-VERSION = "native-subject-state-v11-evidence-interpretation"
+VERSION = "native-subject-state-v14-state-normalization"
 
 SUBJECT_GUIDANCE = SOURCE_CLAIM_PRECISION_GUIDANCE + SUPPORT_GUIDANCE + """\
 Choose the subject of the claim before choosing its State target. A channel, document, ticket,
@@ -128,26 +132,29 @@ uncertainty without leaving duplicate current claims or deleting history.
 
 ## Maintain State by question
 
-Choose the maintained question before choosing the operation. Compare the full existing answer,
-not just its label. Reuse its identity for the same question; add only a materially different
-unrepresented question. Do not silently split a broad existing question or replace it with a
-related predicate.
+Choose the resulting useful company questions before selecting operations. Apply this standard to
+existing entries as well as new ones. Reuse an already focused question's identity when its answer
+changes. A legacy source-summary question is not exempt from normalization merely because it is
+historically true: use complete replacements and explicit closure under the shared rule below.
+Do not silently narrow an existing question or leave a broad container beside its replacements.
 
-A new question is an independently maintainable fact, responsibility, relationship, mechanism,
-or condition—not a source, timestamp, topic container, or isolated clause. Separate different
-responsibilities or work scopes; keep one claim's participants, timing, conditions, and
-qualifications together. Mutable status, target dates, or assignments normally change the
-answer, not the identity of the question. Explicit episode scope can distinguish a historical
-question.
+Each question maintains a useful fact, responsibility, relationship, mechanism, outcome or
+condition, rather than a source, timestamp or topic container. Keep one answer's participants,
+conditions, timing and qualifications together; do not atomize its clauses. Mutable status, dates
+or assignments normally change its answer, not its identity. Preserve meaningful historical
+scope and outcomes, while keeping incidental narration in Evidence and immutable versions.
 
 For an affected question:
 - **Change:** write the complete resulting answer. Retain applicable predecessor meaning,
   replace corrected meaning, and remove only withdrawn or no-longer-applicable components.
+  During normalization, retain the material meaning across the resulting answers; retaining an
+  old source-summary paragraph is not required to preserve that meaning or its lineage.
   Inheriting citations does not preserve omitted prose.
 - **Support:** add genuinely independent support only when it supports the whole unchanged
   answer at its warranted scope. Do not paraphrase the answer. Repeated delivery or another
   connector is not independent corroboration.
 - **Close:** close when an active answer is no longer appropriate or its assertion is withdrawn.
+  A completely replaced source-summary container can close even though its facts remain true.
   Completion can instead be a new answer to the same question; preserve useful outcomes and
   history.
 - **Unchanged:** emit nothing unless the runtime explicitly requires a review decision for that
@@ -275,6 +282,8 @@ supported repair path. Reconsider related operations only when the correction af
 Never alter a correct meaning merely to satisfy a mechanical error, and do not assume an
 uncommitted proposal already changed the company.
 """
+
+SEMANTIC_POLICY += "\n" + STATE_ANSWER_GRANULARITY_GUIDANCE
 
 INVESTIGATION_POLICY = (
     INQUIRY_SELECTION_GUIDANCE

@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from fyralis.app.shared_identity_batch import (
     _authored_context_snapshot,
     _authored_context_values,
+    _feedback_context_snapshot,
     _new_unreviewed_goals,
     _new_unreviewed_investigations,
     _new_unreviewed_state,
@@ -79,6 +80,21 @@ def test_exact_state_version_changes_require_review_but_basis_navigation_does_no
     legacy = _authored_context_values(["capacity"])
     assert _new_unreviewed_state(original, output, legacy,
                                  state_versions={"capacity": "capacity-v1"})
+
+
+def test_feedback_carries_only_delivered_bodies_and_the_exact_state_version():
+    turn, _, _, _ = _case()
+    feedback = {
+        "new_state": [{"belief": {"token": "capacity"}}],
+        "new_goals": [], "new_investigations": [],
+    }
+    snapshot = _feedback_context_snapshot(turn, feedback)
+    assert snapshot == {"state": _authored_context_snapshot(turn)["state"],
+                        "goals": {}, "investigations": {}}
+    assert snapshot["state"]["capacity"]["entry_version_id"] == "capacity-v1"
+    assert _feedback_context_snapshot(turn, {**feedback, "new_state": []}) == {
+        "state": {}, "goals": {}, "investigations": {},
+    }
 
 
 def test_goal_versions_are_precise_and_company_catalog_overlap_is_not_review():

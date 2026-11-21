@@ -1,0 +1,270 @@
+[
+  {
+    "upload_id": "89b505b4ba63f553e13432dd064012b485768eedc468e979389ae182334317af",
+    "source_locator": "fyralis://media/uploads/89b505b4ba63f553e13432dd064012b485768eedc468e979389ae182334317af/original",
+    "inspection": {
+      "kind": "pdf",
+      "extension": "pdf",
+      "mime_type": "application/pdf",
+      "unit_count": 2,
+      "audio_seconds": null,
+      "content_digest": "a4d3ddd1fdc6462894d96c509486de2ef528dc3c5fc58583424f966b1dd877b8",
+      "content_length": 92378
+    },
+    "reading": {
+      "units": [
+        {
+          "coverage": "complete",
+          "position": {
+            "kind": "page",
+            "page": 1
+          },
+          "fragments": [
+            {
+              "kind": "text",
+              "text": "SYNTHETIC - Quarry Supply\nINVOICE B-042   10 Nov 2026"
+            },
+            {
+              "kind": "table",
+              "text": "Item | Quantity | Rate | Amount\nLimestone | 17.0 metric tonnes | USD 40 | USD 680\nFreight | 1 trip | USD 90 | USD 90\nTOTAL DUE | | | USD 770"
+            },
+            {
+              "kind": "text",
+              "text": "Delivery date: 12 Nov 2026 -> 14 Nov 2026\nPayment status: NOT RECORDED\nGoods receipt: record separately\nThis invoice is NOT dispatch or payment approval."
+            }
+          ],
+          "limitations": []
+        },
+        {
+          "coverage": "complete",
+          "position": {
+            "kind": "page",
+            "page": 2
+          },
+          "fragments": [
+            {
+              "kind": "text",
+              "text": "SYNTHETIC - Invoice B-042 attachment\nCommercial note - page 2\nThe invoice describes billed goods only.\nIt does not certify actual unloaded quantity.\nReceive and reconcile delivery records separately.\nPayment and dispatch approval are NOT recorded here.\nThis is a scan of the same bill packet, not a second witness."
+            }
+          ],
+          "limitations": []
+        }
+      ],
+      "usage": {
+        "model": "gpt-6-sol",
+        "pdf_pages": 2,
+        "request_id": "01a1fc47-5a47-7762-9f8d-97111de3513c",
+        "image_count": 0,
+        "input_tokens": 19482,
+        "audio_seconds": 0.0,
+        "output_tokens": 326,
+        "reported_model": "gpt-6-sol"
+      },
+      "processor": "codex-cli-media-v1",
+      "profile_digest": "c26c32d7bb07866fa70d520d794f769644a590469376a332acca20383ca007fd",
+      "occurrence_digest": "8a3883c8c3aa8bb11bf915e27fe63f037704cb0bb2b96aefbfab3f85455027c4"
+    }
+  },
+  {
+    "upload_id": "corrected-upload-0",
+    "source_locator": "fyralis://media/uploads/corrected-upload-0/original",
+    "inspection": {
+      "kind": "audio",
+      "extension": "wav",
+      "mime_type": "audio/wav",
+      "unit_count": 1,
+      "audio_seconds": 25.63062500000002,
+      "content_digest": "06e52346bc13eb23ad0b072e2d6a546fb429a889ee43a4a48a9e373cfe6a20f5",
+      "content_length": 820224
+    },
+    "reading": {
+      "units": [
+        {
+          "coverage": "limited",
+          "position": {
+            "kind": "whole",
+            "page": null
+          },
+          "fragments": [
+            {
+              "kind": "text",
+              "text": "Correction for cement Co Bill V042, my earlier 16 was unchecked. I checked receiving Node R093, it says 15.5 metric tons, not 16. The checker is Nura, spelled N-O-O-R-A the bill is 17 metric tons, keep the discrepancy open and the bill on hold. Payment and dispatch approval are not recorded, I still don't know the incident line."
+            }
+          ],
+          "limitations": [
+            "Local machine transcript in detected language en; names, numbers, speaker identity and timing are unverified. Uploader/work context does not establish speaker or incident scope.",
+            "0 segments marked unclear; confidence does not guarantee accuracy."
+          ]
+        }
+      ],
+      "usage": {
+        "model": "local:Systran/faster-whisper-small@536b0662742c02347bc0e980a01041f333bce120",
+        "pdf_pages": 0,
+        "request_id": null,
+        "image_count": 0,
+        "input_tokens": 0,
+        "audio_seconds": 25.63062500000002,
+        "output_tokens": 0,
+        "reported_model": null
+      },
+      "processor": "local-faster-whisper-v1",
+      "profile_digest": "4347867ad6f611232ef4a882a66713d776564dc3e5aabe8307be765f5b51c66d",
+      "occurrence_digest": "21e3d194238553f77bbbf655efbb0f3d4694de4a1f8501576f4ca531cbb54c11"
+    }
+  },
+  {
+    "upload_id": "corrected-upload-1",
+    "source_locator": "fyralis://media/uploads/corrected-upload-1/original",
+    "inspection": {
+      "kind": "image",
+      "extension": "png",
+      "mime_type": "image/png",
+      "unit_count": 1,
+      "audio_seconds": null,
+      "content_digest": "abeb4ded3bad22bcdd6c0b8fe23f4630a3837a1184b93d6d536cef7b4df42bcd",
+      "content_length": 214870
+    },
+    "reading": {
+      "units": [
+        {
+          "coverage": "complete",
+          "position": {
+            "kind": "whole",
+            "page": null
+          },
+          "fragments": [
+            {
+              "kind": "text",
+              "text": "SYNTHETIC - Receiving binder\nRECEIVING NOTE R-093 / INVOICE B-042"
+            },
+            {
+              "kind": "text",
+              "text": "Checked net receipt: 15.5 metric tonnes\nChecked by: Noora\nBill quantity: 17.0 metric tonnes"
+            },
+            {
+              "kind": "text",
+              "text": "Discrepancy remains OPEN; bill on HOLD.\nDispatch approval: NOT RECORDED\nPayment: NOT RECORDED\nThis note does not establish the incident line."
+            }
+          ],
+          "limitations": []
+        }
+      ],
+      "usage": {
+        "model": "gpt-6-sol",
+        "pdf_pages": 0,
+        "request_id": "01a1fc4b-a7ca-7f40-9e54-4d24673bb64c",
+        "image_count": 1,
+        "input_tokens": 17551,
+        "audio_seconds": 0.0,
+        "output_tokens": 203,
+        "reported_model": "gpt-6-sol"
+      },
+      "processor": "codex-cli-media-v1",
+      "profile_digest": "c26c32d7bb07866fa70d520d794f769644a590469376a332acca20383ca007fd",
+      "occurrence_digest": "7a20378d261e3adc1e84e623d4b752ad83f32773e02e8bfaff5c6988a4617612"
+    }
+  },
+  {
+    "upload_id": "first-upload-0",
+    "source_locator": "fyralis://media/uploads/first-upload-0/original",
+    "inspection": {
+      "kind": "audio",
+      "extension": "wav",
+      "mime_type": "audio/wav",
+      "unit_count": 1,
+      "audio_seconds": 21.987812500000015,
+      "content_digest": "8b014f65f73d4a6bc69c24406e46ae418661a810108b3a4e165df74e89bb4551",
+      "content_length": 703654
+    },
+    "reading": {
+      "units": [
+        {
+          "coverage": "limited",
+          "position": {
+            "kind": "whole",
+            "page": null
+          },
+          "fragments": [
+            {
+              "kind": "text",
+              "text": "This is my ad cement curve. I usually work on packing line 4, but I don't know which line this delivery was for. For bill B042, I thought 16 tons were unladen. That number is unchecked. It is not approved and it is not paid, nor needs to check the receiving note. I have not confirmed the quantity."
+            }
+          ],
+          "limitations": [
+            "Local machine transcript in detected language en; names, numbers, speaker identity and timing are unverified. Uploader/work context does not establish speaker or incident scope.",
+            "0 segments marked unclear; confidence does not guarantee accuracy."
+          ]
+        }
+      ],
+      "usage": {
+        "model": "local:Systran/faster-whisper-small@536b0662742c02347bc0e980a01041f333bce120",
+        "pdf_pages": 0,
+        "request_id": null,
+        "image_count": 0,
+        "input_tokens": 0,
+        "audio_seconds": 21.987812500000015,
+        "output_tokens": 0,
+        "reported_model": null
+      },
+      "processor": "local-faster-whisper-v1",
+      "profile_digest": "4347867ad6f611232ef4a882a66713d776564dc3e5aabe8307be765f5b51c66d",
+      "occurrence_digest": "ad88f110e383a57fbe413d70472b9c94b7598c11e8c2922c6b4012f18fec6113"
+    }
+  },
+  {
+    "upload_id": "first-upload-1",
+    "source_locator": "fyralis://media/uploads/first-upload-1/original",
+    "inspection": {
+      "kind": "image",
+      "extension": "png",
+      "mime_type": "image/png",
+      "unit_count": 1,
+      "audio_seconds": null,
+      "content_digest": "8b96cbd372dfb51408eb3e5f7b1f5004fc54a44bcbf784d6eb9aea5563176f79",
+      "content_length": 319019
+    },
+    "reading": {
+      "units": [
+        {
+          "coverage": "complete",
+          "position": {
+            "kind": "whole",
+            "page": null
+          },
+          "fragments": [
+            {
+              "kind": "text",
+              "text": "SYNTHETIC - Quarry Supply\nINVOICE B-042    10 Nov 2026"
+            },
+            {
+              "kind": "table",
+              "text": "Item | Quantity | Rate | Amount\nLimestone | 17.0 metric tonnes | USD 40 | USD 680\nFreight | 1 trip | USD 90 | USD 90\nTOTAL DUE | | | USD 770"
+            },
+            {
+              "kind": "text",
+              "text": "Delivery date: 12 Nov 2026 -> 14 Nov 2026\nPayment status: NOT RECORDED\nGoods receipt: record separately\nThis invoice is NOT dispatch or payment approval."
+            },
+            {
+              "kind": "observation",
+              "text": "Printed invoice on a single sheet. No visible handwriting or cancellations."
+            }
+          ],
+          "limitations": []
+        }
+      ],
+      "usage": {
+        "model": "gpt-6-sol",
+        "pdf_pages": 0,
+        "request_id": "01a1fc43-57b5-7bb2-8a69-42985e0ce191",
+        "image_count": 1,
+        "input_tokens": 17600,
+        "audio_seconds": 0.0,
+        "output_tokens": 263,
+        "reported_model": "gpt-6-sol"
+      },
+      "processor": "codex-cli-media-v1",
+      "profile_digest": "c26c32d7bb07866fa70d520d794f769644a590469376a332acca20383ca007fd",
+      "occurrence_digest": "68a7993a78847917a8a24e1a608eb1cb8349b7531eae30c5e4a4f985c688e3fe"
+    }
+  }
+]

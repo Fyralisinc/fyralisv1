@@ -1,0 +1,10 @@
+{
+  "attempts": 2,
+  "full_inquiry_feedback_received": true,
+  "unchanged_inquiry_required_no_write": true,
+  "fingerprint_recorded": {
+    "ih_c14181821fc44769147320d5": "adafe2905a34401132e709c26d704eb3c737c08396214f1029f3fd0c2afd2959"
+  },
+  "old_id_only_fields_absent": true,
+  "state_published": true
+}

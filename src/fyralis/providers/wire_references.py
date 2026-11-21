@@ -4,7 +4,7 @@ from typing import Literal
 
 from fyralis.foundation import RunHandle
 
-ReferenceKind = Literal["Evidence", "Object", "Person"]
+ReferenceKind = Literal["Evidence", "Object", "Person", "State"]
 
 
 class IssuedReferenceError(ValueError):

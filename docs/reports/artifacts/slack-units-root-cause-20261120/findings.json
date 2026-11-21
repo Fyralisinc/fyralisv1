@@ -1,0 +1,68 @@
+{
+  "branch": "codex/multimodal-ingestion-20261111",
+  "provider_contacts": 0,
+  "database_connections": 0,
+  "runtime_changed": false,
+  "saved_slack": {
+    "origin": "slack",
+    "owner": null,
+    "question": null,
+    "worker": {
+      "status": "completed",
+      "items": []
+    },
+    "media": "published",
+    "understanding": "pending"
+  },
+  "saved_repairs": {
+    "contacts": [
+      6,
+      7,
+      8
+    ],
+    "all_drafts_settled": true,
+    "all_initial_activated_inquiries_empty": true,
+    "full_inquiry_delivered_in_feedback": true,
+    "last_two_requests_identical": true,
+    "terminal_failure": "_AtomicJointRepairExhausted"
+  },
+  "pure_context_guard": {
+    "feedback_body_absent_from_turn_still_rejected": true,
+    "same_exact_content_in_review_map_accepted": true,
+    "later_content_change_still_rejected": true,
+    "limit": "Existing pure guard only; no native publication/recovery fix is implemented or qualified."
+  },
+  "saved_ask": {
+    "preservation_rule_present": true,
+    "input_old_unit": "16 tons",
+    "output_old_unit": "16 tonnes",
+    "rewritten_in_first_draft": true
+  },
+  "pure_ask_decoder": {
+    "valid_citation_accepts_rewritten_unit": true,
+    "faithful_existing_finding_also_accepted": true,
+    "limit": "Decoder containment, not semantic verification or proof of prompt efficacy."
+  },
+  "sha256": {
+    ".fyralis-local/plant-media-qualification-20261120/qualified/live-01/slack-capture.json": "8a6a363395230c0be52232b85f4fdfc1e40c34e060c87e618982f5f6dd5851d4",
+    ".fyralis-local/plant-media-qualification-20261120/qualified/live-01/slack-team-worker.json": "8c6c43a6ff4b3ccd9222ec4376682519e0fe161f987b67b01d204e302b7ba6e3",
+    ".fyralis-local/plant-media-qualification-20261120/qualified/live-01/slack-team-status.json": "a739f6d30098840cbfbe71ae9d68a228ca66529c6624fc3c3107102dda614023",
+    ".fyralis-local/plant-media-qualification-20261120/qualified/live-01/failure.json": "2e30a1b1bcb5635a308e5842756cef404bbbda56a6a9cd91505799ce82b5c7cf",
+    ".fyralis-local/plant-media-qualification-20261120/qualified/live-01/calls/events.jsonl": "5e9350b10c43864f7c71a1a5ebdfb160944755f4b4760b358db45f3d6ef623ec",
+    ".fyralis-local/plant-media-qualification-20261120/qualified/live-01/calls/call-0006-request.json": "2b704f4c99620d2b8f46710f39c62241cf6507bf9969a745268a7c92b38601af",
+    ".fyralis-local/plant-media-qualification-20261120/qualified/live-01/calls/call-0007-request.json": "560fac89f7d4846ec9fff44cfe997c0a51391a0f77b47a64581feff7a220add2",
+    ".fyralis-local/plant-media-qualification-20261120/qualified/live-01/calls/call-0008-request.json": "560fac89f7d4846ec9fff44cfe997c0a51391a0f77b47a64581feff7a220add2",
+    ".fyralis-local/plant-media-qualification-20261120/qualified/correction-01/calls/call-0005-request.json": "8ce0f12485c812788e32f02a00a99bb246e62a1049b21bdbf199e01854a03ea9",
+    ".fyralis-local/plant-media-qualification-20261120/qualified/correction-01/calls/call-0005-response.json": "3fe84972487813404a4610e059b44f2ba0a425ece19b304149f3e50e1846e341"
+  },
+  "source_sha256": {
+    "src/fyralis/app/slack_media.py": "a10bd00e9206e48c2b4d8ccaa587e31fb21491a754549a82e6af6df6bc66c59e",
+    "src/fyralis/app/media_worker.py": "91fb99f66a1cea1768eb71068c71dcba0106490128687d6621c165f5066382c1",
+    "src/fyralis/app/human_inquiry_worker.py": "35be71a976cb3ff79f2ac767f46a14a50c1e389bd486e3f473ee51d6b69e0288",
+    "src/fyralis/app/shared_identity_batch.py": "d4b92a2a4676c9f399e3fcbedc2dd8462acffdf3b5ab3ba37062e554d18efc3e",
+    "src/fyralis/providers/codex_cli.py": "612fdb62b211320f771cdee4b92526e18d7ef968d651f6f43b10f6e913579fb2",
+    "src/fyralis/providers/product_ask_cli.py": "fbed3e8f6bcf6db971f9f7ff700893f1f89b9c81c938b57186583da544d7f5e0",
+    "src/fyralis/providers/answer_wire.py": "6f4d380e0cde90dc240e7607417183c75a2ae5cd1e2ceefdba509c8fc2daf831",
+    "src/fyralis/semantic_loop/prompts.py": "a5e8610f11e9dc64fb8993938add6f1c9baca891a5d0c514a9ffefbb9f32fd7a"
+  }
+}

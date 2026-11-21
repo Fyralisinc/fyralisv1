@@ -1,0 +1,79 @@
+{
+  "branch": "codex/multimodal-ingestion-20261111",
+  "native_cases": 42,
+  "native_passed": true,
+  "negative_admission_checks": {
+    "passed": true,
+    "denials": [
+      "missing",
+      "failed",
+      "stale",
+      "foreign",
+      "authority-absent",
+      "authority-false",
+      "authority-foreign"
+    ],
+    "model_contacts": 0
+  },
+  "live_limits": {
+    "calls": 12,
+    "wall_seconds": 900,
+    "input_tokens": 2000000,
+    "input_bytes": 20000000
+  },
+  "usage": {
+    "cached_input_tokens": 1643136,
+    "in_flight_calls": 0,
+    "input_tokens": 1927713,
+    "mcp_response_bytes": 864273,
+    "output_bytes": 5396,
+    "output_tokens": 16987,
+    "physical_calls": 8,
+    "prompt_bytes": 500841,
+    "reasoning_output_tokens": 4378,
+    "reported_input_calls": 8,
+    "reported_turns": 8,
+    "reserved_input_tokens": 0,
+    "response_schema_bytes": 7242,
+    "unknown_input_calls": 0
+  },
+  "elapsed_seconds": 439.31599925000046,
+  "live_slack_learning_and_correction_complete": true,
+  "all_three_critical_semantic_cases_pass": true,
+  "original_study_receipt_completed": false,
+  "original_cold_read": "Held after fixture added an unrelated pending source; original receipt and failure preserved.",
+  "recorded_live_wording_cold_replay": {
+    "completed": true,
+    "provider_processes": 0,
+    "recorded_answers": 3,
+    "exact_wording": true,
+    "cold_fresh_process": true,
+    "coverage_change_reproduced": true,
+    "limit": "Independent native fixture with reissued references, not recovery of the retired live DB."
+  },
+  "live_baseline": "Saved pre-failure State/inquiry reconstructed through existing native fixture writers; not fresh autonomous onboarding.",
+  "perception": "Exact prior media readings reused under checked original hashes; no fresh perception model contacts.",
+  "no_reviewer_or_new_product_architecture": true,
+  "all_allowances_closed": true,
+  "four_owned_databases_absent": true,
+  "scoped_typing": "No new diagnostic: 3 changed modules clean; shared coordinator retains exactly one baseline-proven unrelated optional-key diagnostic.",
+  "runtime_sha256": {
+    "src/fyralis/app/human_inquiry_worker.py": "5e6606db518397b079ddc669efe162363ae0ee697cc6f89a5f4b38ae2edea164",
+    "src/fyralis/app/shared_identity_batch.py": "b7cbf062ca898d7fdda74f242051fb733d903b9fc2e8b20a87862823f7537833",
+    "src/fyralis/providers/product_ask_cli.py": "e6a440a5aa77d89e05949458701c6cae480258d59481c8328add8d03d10ee618",
+    "src/fyralis/product/ask.py": "42f73161ac941ce76ee0e1e93139cd8dc66b90f28dc7ca86c8f214d50051efb8"
+  },
+  "proof_files": {
+    ".fyralis-local/slack-units-fix-20261120/native-proof.json": "aafbc96c0311407a5ac9a7d5678473633e1df1bde9f379bad92f24412541fc51",
+    ".fyralis-local/slack-units-fix-20261120/authority.json": "2341ae8bf0ad4f9398a9a8194a131587a02eb3070dcfaaaa82dafd35d2e28442",
+    ".fyralis-local/slack-units-fix-20261120/preflight.json": "038f0c8fbcd00ee02a7e15886fdb5c9afedd189d97101e201f02375472230635",
+    ".fyralis-local/slack-units-fix-20261120/closed.json": "c9411563946e668ca7360c653fb694f4c61fa85e454ba39a3008254d1a4f4478",
+    ".fyralis-local/slack-units-fix-20261120/study.py": "48a858b5536502e63f6f9cd8976019188988e75c189db5ea681f7cd0c3d72f6a",
+    ".fyralis-local/slack-units-fix-20261120/replay_cold.py": "025d1cf425e0adb94f7d2278692eae343b2d1dee19db4bbea11f00be1e39962c",
+    ".fyralis-local/slack-units-fix-20261120/acceptance.json": "ae1c12e88d7ce982865bc0f0e5b1a0561879e2c088bb054f2e7b93f8582fa057",
+    ".fyralis-local/slack-units-fix-20261120/live-01/receipt.json": "d17ef857808406448d3b5a0e7e2942f1e1d2f7e2aacf6e3a5c9c77daeb315f8e",
+    ".fyralis-local/slack-units-fix-20261120/recorded-cold/completion.json": "3eee2dd47d2fc38afed327a78835844ff8913fe6480b4d51884fc3ec3af7790e",
+    ".fyralis-local/slack-units-fix-20261120/live-01/slack-workflow-custody.json": "b87df84c16101bb2bd8703eb3faf6e50a542da399f60683b9f768a99f1ec586b",
+    ".fyralis-local/slack-units-fix-20261120/live-01/correction-workflow-custody.json": "9ac63d12b1145c202c1cdd6232f8554459a8b93211a1baa895f412a184b1c4a4"
+  }
+}

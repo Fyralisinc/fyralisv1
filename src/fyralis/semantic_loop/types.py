@@ -1062,6 +1062,8 @@ class SavedGoalContext(Contract):
 class SemanticTurnRequest(Contract):
     # Versioned product authoring contract. Frozen older questions keep their wire.
     question_findings: bool = Field(default=False, exclude_if=lambda value: not value)
+    question_state_answers: bool = Field(default=False, exclude_if=lambda value: not value)
+    question_state_composition: bool = Field(default=False, exclude_if=lambda value: not value)
     question_user_message: str | None = Field(default=None, exclude_if=lambda v: v is None)
     question_work_available: bool = Field(default=False, exclude_if=lambda v: not v)
     question_work_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
@@ -1189,6 +1191,10 @@ class SemanticTurnRequest(Contract):
             self.mode != RunMode.QUESTION or self.max_input_characters is None
         ):
             raise ValueError("qualified findings require a bounded question turn")
+        if self.question_state_answers and not self.question_findings:
+            raise ValueError("State answer assembly requires the bounded finding contract")
+        if self.question_state_composition and not self.question_state_answers:
+            raise ValueError("State composition requires bounded State answer assembly")
         if self.prior_searches != tuple(item.request for item in self.search_results):
             raise ValueError("prior Search requests must match supplied Search results")
         if tuple(item.ordinal for item in self.search_results) != tuple(
@@ -1641,7 +1647,7 @@ class SemanticExecutionConfig(Contract):
     )
     provider_id: NonEmpty = "scripted"
     model_version: NonEmpty = "scripted-v1"
-    prompt_version: NonEmpty = "semantic-state-backed-answering-v90-evidence-interpretation"
+    prompt_version: NonEmpty = "semantic-state-backed-answering-v93-state-normalization"
     protocol_version: NonEmpty = "capability-calls-v38"
     retrieval_version: NonEmpty = "deterministic-algebra-v2"
     investigation_frontier_version: NonEmpty = "investigation-frontier-v2"

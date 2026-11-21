@@ -1,0 +1,350 @@
+{
+  "branch": "codex/multimodal-ingestion-20261111",
+  "head": "1160d2b8e3a7c4b2505df0afa460384f307d51d1",
+  "first_live_study": {
+    "completed": true,
+    "automated_quality_passed": false,
+    "usage": {
+      "physical_calls": 6,
+      "prompt_bytes": 364486,
+      "response_schema_bytes": 7699,
+      "mcp_response_bytes": 749447,
+      "output_bytes": 1936,
+      "reported_turns": 6,
+      "input_tokens": 1922233,
+      "cached_input_tokens": 1711360,
+      "output_tokens": 14776,
+      "reasoning_output_tokens": 4235,
+      "reserved_input_tokens": 0,
+      "reported_input_calls": 6,
+      "in_flight_calls": 0,
+      "unknown_input_calls": 0
+    },
+    "elapsed_seconds": 391.60469662499963,
+    "cases": [
+      {
+        "case": "alpen",
+        "fixture": {
+          "records": 549,
+          "states": 10,
+          "threads": 67,
+          "record_digest": "b2db8f3471011e608fe7eab4410a5654e2049d9b55b5e267bfa824518db6f07c",
+          "state_digest": "0e1262cf064cc5c1b50f3c52b290635a363fe1abd0d47705ae26e73d9f4c6421",
+          "new_learning": false
+        },
+        "state_operations": {
+          "add": 9,
+          "revise": 0,
+          "support": 0,
+          "close": 5
+        },
+        "prior_versions_exact": true,
+        "learning_complete": true,
+        "new_or_revised_entries": 14,
+        "canonical_state_changed": true,
+        "ask_complete": true,
+        "state_versions_selected": [
+          "olstev_4f30e9c0efefbe56129c8d0405c27e51",
+          "olstev_a596edda90ff7cbe34306f6ac3b6153f",
+          "olstev_3dfab2e2c0b63d1c0d0db1bc8001b47d",
+          "olstev_01edb3c51aefcd5d71050ce07e0da585"
+        ],
+        "verbatim_selected_state": true,
+        "cold_model_disabled": true,
+        "source_records_unchanged": true,
+        "physical_calls": 2,
+        "answer_words": 690,
+        "answer_word_limit": 500,
+        "required_container_versions": [
+          "frozen-3-v1"
+        ],
+        "closed_container_versions": [
+          "frozen-0-v1",
+          "frozen-2-v1",
+          "frozen-3-v1",
+          "frozen-5-v1",
+          "frozen-6-v1"
+        ],
+        "normalization_observed": true,
+        "concise": false,
+        "automated_quality_passed": false
+      },
+      {
+        "case": "cement",
+        "fixture": {
+          "records": 4,
+          "states": 3,
+          "threads": 0,
+          "record_digest": "167edd3f8799ccd80bd55d6e58a23b5b85eb023ce5a1ada2c682f70b9e4c3b2d",
+          "state_digest": "9a6ae4549381c4764dde5764d066e13e6f7a23678d460ea0a70302e6e03a8e4d",
+          "new_learning": false
+        },
+        "state_operations": {
+          "add": 3,
+          "revise": 0,
+          "support": 0,
+          "close": 1
+        },
+        "prior_versions_exact": true,
+        "learning_complete": true,
+        "new_or_revised_entries": 4,
+        "canonical_state_changed": true,
+        "ask_complete": true,
+        "state_versions_selected": [
+          "olstev_f984dc527d0cc6795bb2162e439f8b08",
+          "olstev_626c76ba9eb4835bddb9fa3c898969ad",
+          "olstev_b8e3bebe3b3a399e66837fc4ddc8b982",
+          "frozen-2-v1",
+          "frozen-1-v1"
+        ],
+        "verbatim_selected_state": true,
+        "cold_model_disabled": true,
+        "source_records_unchanged": true,
+        "physical_calls": 2,
+        "answer_words": 153,
+        "answer_word_limit": 250,
+        "required_container_versions": [
+          "frozen-0-v1"
+        ],
+        "closed_container_versions": [
+          "frozen-0-v1"
+        ],
+        "normalization_observed": true,
+        "concise": true,
+        "automated_quality_passed": true
+      },
+      {
+        "case": "digital",
+        "fixture": {
+          "records": 4,
+          "states": 2,
+          "threads": 0,
+          "record_digest": "74974b4e2f81b2e94761a3e81350123db66b1ca0e1cfe42034fdee2568f0d71d",
+          "state_digest": "bdf2824be199efea6c86699c6a38c7d506387ff5cee8da299297d11867ea1ce6",
+          "new_learning": false
+        },
+        "state_operations": {
+          "add": 4,
+          "revise": 0,
+          "support": 0,
+          "close": 1
+        },
+        "prior_versions_exact": true,
+        "learning_complete": true,
+        "new_or_revised_entries": 5,
+        "canonical_state_changed": true,
+        "ask_complete": true,
+        "state_versions_selected": [
+          "olstev_d2fd97154fa2f7cad1f528b9a1223ac0",
+          "olstev_53b1fd9ee8c9d97e53d0d51b54948b1c",
+          "olstev_c5efa454d847a41d80535ffd35d0e003",
+          "olstev_f7ff8f825a6cbd1136a3f2b9b41720c9",
+          "frozen-1-v1"
+        ],
+        "verbatim_selected_state": true,
+        "cold_model_disabled": true,
+        "source_records_unchanged": true,
+        "physical_calls": 2,
+        "answer_words": 138,
+        "answer_word_limit": 250,
+        "required_container_versions": [
+          "frozen-0-v1"
+        ],
+        "closed_container_versions": [
+          "frozen-0-v1"
+        ],
+        "normalization_observed": true,
+        "concise": true,
+        "automated_quality_passed": true
+      }
+    ],
+    "owned_databases_retired": true
+  },
+  "reader_native": {
+    "completed": true,
+    "cases": [
+      {
+        "case": "alpen",
+        "fixture": {
+          "records": 549,
+          "states": 14,
+          "threads": 67,
+          "record_digest": "b2db8f3471011e608fe7eab4410a5654e2049d9b55b5e267bfa824518db6f07c",
+          "state_digest": "019cdd5a4c45ded5bc228573ebb21e0c972cd76f4b34a06249d7ea767e27504b",
+          "new_learning": false
+        },
+        "actual_current_product": true,
+        "all_normalized_state_delivered": true,
+        "ask_saved_and_cold": true,
+        "source_and_state_unchanged": true,
+        "answer_words": 1589,
+        "word_limit": 500,
+        "concise": false,
+        "physical_contacts": 0,
+        "protocol_attempts": 2
+      },
+      {
+        "case": "cement",
+        "fixture": {
+          "records": 4,
+          "states": 5,
+          "threads": 0,
+          "record_digest": "167edd3f8799ccd80bd55d6e58a23b5b85eb023ce5a1ada2c682f70b9e4c3b2d",
+          "state_digest": "ce187cd51495a163a5bb13cd95f35fd34bc4605b4249b260e2431899420cd0c9",
+          "new_learning": false
+        },
+        "actual_current_product": true,
+        "all_normalized_state_delivered": true,
+        "ask_saved_and_cold": true,
+        "source_and_state_unchanged": true,
+        "answer_words": 153,
+        "word_limit": 250,
+        "concise": true,
+        "physical_contacts": 0,
+        "protocol_attempts": 1
+      },
+      {
+        "case": "digital",
+        "fixture": {
+          "records": 4,
+          "states": 5,
+          "threads": 0,
+          "record_digest": "74974b4e2f81b2e94761a3e81350123db66b1ca0e1cfe42034fdee2568f0d71d",
+          "state_digest": "5aa42a324ace5dad6e93aad33095d817546f899d4612884998bbaba3c22f5437",
+          "new_learning": false
+        },
+        "actual_current_product": true,
+        "all_normalized_state_delivered": true,
+        "ask_saved_and_cold": true,
+        "source_and_state_unchanged": true,
+        "answer_words": 138,
+        "word_limit": 250,
+        "concise": true,
+        "physical_contacts": 0,
+        "protocol_attempts": 1
+      }
+    ],
+    "owned_databases_retired": true
+  },
+  "reader_live": {
+    "completed": true,
+    "provider_contacts": 3,
+    "limits": {
+      "calls": 6,
+      "calls_per_case": 2,
+      "wall_seconds": 300,
+      "input_tokens": 200000,
+      "input_bytes": 5000000
+    },
+    "profile": {
+      "model": "gpt-6-sol",
+      "reasoning_effort": "medium",
+      "timeout_seconds": 120
+    },
+    "cases": [
+      {
+        "case": "alpen",
+        "fixture": {
+          "records": 549,
+          "states": 14,
+          "threads": 67,
+          "record_digest": "b2db8f3471011e608fe7eab4410a5654e2049d9b55b5e267bfa824518db6f07c",
+          "state_digest": "019cdd5a4c45ded5bc228573ebb21e0c972cd76f4b34a06249d7ea767e27504b",
+          "new_learning": false
+        },
+        "actual_current_product": true,
+        "all_normalized_state_delivered": true,
+        "ask_saved_and_cold": true,
+        "source_and_state_unchanged": true,
+        "answer_words": 310,
+        "word_limit": 500,
+        "concise": true,
+        "physical_contacts": 1,
+        "protocol_attempts": 1
+      },
+      {
+        "case": "cement",
+        "fixture": {
+          "records": 4,
+          "states": 5,
+          "threads": 0,
+          "record_digest": "167edd3f8799ccd80bd55d6e58a23b5b85eb023ce5a1ada2c682f70b9e4c3b2d",
+          "state_digest": "ce187cd51495a163a5bb13cd95f35fd34bc4605b4249b260e2431899420cd0c9",
+          "new_learning": false
+        },
+        "actual_current_product": true,
+        "all_normalized_state_delivered": true,
+        "ask_saved_and_cold": true,
+        "source_and_state_unchanged": true,
+        "answer_words": 129,
+        "word_limit": 250,
+        "concise": true,
+        "physical_contacts": 1,
+        "protocol_attempts": 1
+      },
+      {
+        "case": "digital",
+        "fixture": {
+          "records": 4,
+          "states": 5,
+          "threads": 0,
+          "record_digest": "74974b4e2f81b2e94761a3e81350123db66b1ca0e1cfe42034fdee2568f0d71d",
+          "state_digest": "5aa42a324ace5dad6e93aad33095d817546f899d4612884998bbaba3c22f5437",
+          "new_learning": false
+        },
+        "actual_current_product": true,
+        "all_normalized_state_delivered": true,
+        "ask_saved_and_cold": true,
+        "source_and_state_unchanged": true,
+        "answer_words": 119,
+        "word_limit": 250,
+        "concise": true,
+        "physical_contacts": 1,
+        "protocol_attempts": 1
+      }
+    ],
+    "usage": {
+      "physical_calls": 3,
+      "prompt_bytes": 121790,
+      "response_schema_bytes": 6884,
+      "mcp_response_bytes": 0,
+      "output_bytes": 5847,
+      "reported_turns": 3,
+      "input_tokens": 68625,
+      "cached_input_tokens": 0,
+      "output_tokens": 2082,
+      "reasoning_output_tokens": 770,
+      "reserved_input_tokens": 0,
+      "reported_input_calls": 3,
+      "in_flight_calls": 0,
+      "unknown_input_calls": 0
+    },
+    "elapsed_seconds": 67.04482241700316,
+    "owned_databases_retired": true,
+    "free_bytes": 94086262784,
+    "semantic_qualification_passed": false,
+    "cases_frozen_source_assessed": true
+  },
+  "all_owned_database_count": 18,
+  "all_owned_databases_absent": true,
+  "free_bytes": 95224688640,
+  "provider_free_gate": {
+    "cases": 78,
+    "command": "make test-qualified-findings PILOT_PYTHON=.venv/bin/python",
+    "log_sha256": "2ca8e9852061989aefcff42c36c04953d480a4073f2dc884fa4b19ca613ff9fe"
+  },
+  "learning_audit_before_first_dispatch": {
+    "cases": 395,
+    "sha256": "225dcc751a2669e2fa21425fa18c0bc0c11da9731be5ed5a83a5596fbaff5eee"
+  },
+  "retained_prior_failed_audit": "One elapsed-clock metadata mismatch; unchanged node and full final audit pass. Both logs preserved; no assertion weakening.",
+  "reader_live_status": "Completed; Alpen semantic quality failed; two fresh cases passed",
+  "aggregate": {
+    "contacts": 9,
+    "reported_input_tokens": 1990858,
+    "dispatch_window_elapsed_seconds": 458.6495190420028
+  },
+  "closed_reader_reentry_denied": true,
+  "prior_closed_ledgers_exact": true,
+  "current_native_source_closure_exact": true
+}

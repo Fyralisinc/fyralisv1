@@ -1,0 +1,32 @@
+{
+  "overall_end_to_end_passed": false,
+  "method": "Executing-agent comparison of frozen source expectations, actual machine readings, native current State, saved Ask and cold read. No reviewer/model scoring.",
+  "reading": {
+    "noisy_audio": "Two offline transcriptions preserve quantities, negation and uncertainty but mishear identifiers/company/name wording despite zero flagged unclear segments.",
+    "photo": "Skewed/shadowed/compressed invoice photo correctly retains 17.0 metric tonnes, rate40/amount680/freight90/total770, date12->14, no receipt/payment/approval.",
+    "scanned_pdf": "Both image-only pages read through visual CLI; figures/units and negative authority limits retained. No embedded text-layer shortcut.",
+    "receiving_image": "R-093/B-042,15.5metrictonnes,Noora,17.0bill,openhold and no recorded payment/approval retained."
+  },
+  "native_understanding": {
+    "upload_first": "Complete native intake/review, distinct invoice and unchecked voice accounts; usual Line4 does not locate incident.",
+    "configured_team_slack": "FAIL: PDF interpreted/published but understanding remains pending; owner-scoped human worker selects no event.",
+    "explicit_slack_source_worker": "FAIL: native intake exhausts two new_context_requires_review repairs after existing inquiry appears in context; no blind retry.",
+    "upload_correction": "PASS through configured team:16tons made historical,15.5metrictonnes current source reading,Noora clarified,17.0bill/openhold/unknownline/payment/approval retained."
+  },
+  "ask": {
+    "status": "Completed actual product Ask and saved/cold read.",
+    "important_current_meaning": "Retains corrected15.5 vs17.0 and derived1.5 difference,Noora,hold,unknownline/approval/payment.",
+    "precision_failure": "Rewrites historical unchecked16 tons as16 tonnes, silently resolving the original ambiguous unit. No current quantity error is implied by that historical defect.",
+    "coverage": "Truthfully incomplete due pending/failed Slack intake.",
+    "mode": "Question wording triggered original-reading mode; this qualifies actual cited source-reading Ask, not direct synthesis from State."
+  },
+  "inquiry_limit": "Printed SYNTHETIC labels led the model to ask whether the episode was real or illustrative. That is a fixture-induced scope ambiguity, not representative evidence of real-employee burden or useful plant elicitation.",
+  "cold": {
+    "passed": true,
+    "fresh_process": true,
+    "models_disabled": true,
+    "original_five_blobs_and_state_exact": true,
+    "helper_repairs": "Path value type and strict PrincipalContext JSON decoding; preserved original failures, no model rerun."
+  },
+  "disposition": "No runtime fixes or architecture added. Media reading and explicit upload correction/State/source-Ask/cold are demonstrated on one synthetic episode. Team Slack wiring, native context-review recovery, historical unit precision, direct State-based Ask on this episode, real recordings/phones/live Slack and production readiness remain unqualified."
+}

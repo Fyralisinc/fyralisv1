@@ -15,11 +15,11 @@ from fyralis.semantic_loop.types import (
     merge_context_evidence,
 )
 
-PROMPT_VERSION = "semantic-state-backed-answering-v90-evidence-interpretation"
+PROMPT_VERSION = "semantic-state-backed-answering-v93-state-normalization"
 PROTOCOL_VERSION = "capability-calls-v38"
-STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v128-evidence-interpretation"
+STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v131-state-normalization"
 STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v55"
-INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v150-evidence-interpretation"
+INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION = "semantic-object-state-only-v153-state-normalization"
 INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION = "capability-calls-v56"
 
 
@@ -75,6 +75,60 @@ between genuinely ambiguous meanings without support. Preserve that distinction 
 clarification only when it is consequential and the evidence step is worthwhile. Later explicit
 evidence can settle it. Do not ask a person to reconfirm an unambiguous standard meaning or leave
 it as an unresolved research need solely because the original source has not been inspected.
+"""
+
+
+STATE_ANSWER_GRANULARITY_GUIDANCE = """\
+REUSABLE QUALIFIED ANSWERS
+Each maintained State answer is a complete answer the product can publish unchanged. Give the
+supported position directly, with attribution, applicable scope, rationale and material uncertainty.
+Keep prerequisites, sequences, alternatives and limits with the claim they qualify. Preserve a
+settled decision even when a broader policy is unsettled. Do not create an entry for every clause.
+
+NORMALIZE EXISTING AND NEW STATE
+Choose the resulting company questions before mapping old entry identities to operations.
+Use the same standard for existing and new entries: one useful company question, not a summary of
+what a meeting, thread or document said about several questions. A source can inform several
+answers; an answer can have several sources. Group meanings by what answers the company question,
+not by speaker, source or timestamp. Preserve useful mechanisms, outcomes and historical knowledge.
+
+When a relevant writable old entry is a source-summary container, normalize it in this pass,
+even if its assertions remain true and the new Evidence adds no fact. Do not just append another
+paragraph to it. A still-true source-summary container can be superseded as a representation;
+that does not withdraw its facts. Preserve all still-supported material meaning
+across the resulting answers,
+not the old paragraph's question wording, chronological order or repeated reports. Preserve source
+scope, conflicting views, conditions, useful rationale and outcomes. Incidental narration remains
+in original Evidence and immutable prior versions. Normalization is not a cosmetic paraphrase.
+
+A useful historical question stays answered: an outcome, measurement or mechanism with its as-of
+scope is knowledge. A source-by-source recital is not required to preserve that knowledge. Do not
+turn a past result into a current one, erase distinct historical results, or split qualifications
+away from the claim they limit. Age or length alone is not a reason to close an answer.
+
+RECONCILE THE ACTIVE ANSWER SET
+The initial State view is selective, not proof that a question is unrepresented. Before adding
+on a known subject, use available State lookup and batch relevant Search questions to recover
+related answers, including broad containers. Read the full matching answers before deciding.
+- Already focused, same question: REVISE the issued entry with the complete resulting answer
+  when its meaning changes. Reuse its identity; a paraphrase does not create a new question.
+  Compact unnecessary narration if needed to make that same answer reusable, without losing
+  material meaning. Do not churn an already focused answer for cosmetic wording.
+- Composite/source container: ADD the independent replacements and CLOSE the old composite
+  in the same proposal, reusing existing focused questions where available. Map every useful
+  predecessor component to a resulting answer before closing. The close reason identifies the
+  replacement questions; closure retires the container, not the historical truth. Do not leave
+  the old container active beside its replacements or narrow its identity silently on revision.
+  If supported complete replacement is impossible, retain it and the precise remaining limit.
+- Genuinely unrepresented question: ADD it. Do not duplicate an answer already represented.
+
+Respect issued scopes: normalization does not grant write authority. A read-only answer stays
+read-only; recover relevant originals through the normal authorized path for a later writable
+pass rather than relocating its facts to another owner. If reads or authority are insufficient,
+do not claim complete normalization. Do not guess missing meaning from a truncated preview.
+Check the resulting active answers before submitting: focused questions, complete qualifications,
+no accidental duplicates, and no lost useful meaning. Use the existing revise/add/close lifecycle;
+no new history status, unsupported facts or separate summary/reviewer step is needed.
 """
 
 
@@ -578,7 +632,9 @@ CONSTRUCT THE RESULTING UNDERSTANDING
 
 For each affected question, decide what changed before writing its complete resulting answer.
 Retain supported predecessor components; replace only superseded, ended, corrected or unsupported
-meaning; add only supported new meaning. Compare each predecessor component and then the complete
+meaning; add only supported new meaning. For normalization, preserve those components across the
+resulting complete answers rather than preserving a source-summary container. Compare each
+predecessor component and then the complete
 result against the new Evidence. Partial progress establishes only that progress. Silence neither
 cancels a proposed term nor confirms it. A corrected value can replace the old value while unchanged
 workload, conditions and limits remain. Keep disagreements and remaining applicability gaps compact
@@ -591,7 +647,8 @@ OPERATIONS
   and source-scope standard. A useful source-limited report can qualify at its attributed strength.
 - REVISE when the warranted complete answer changes in meaning, applicability, time, certainty,
   attribution or operative status. Correcting a misleading implication or changed applicability is
-  semantic change; purely stylistic clarification is not.
+  semantic change; purely stylistic clarification is not. Normalizing a legacy source-summary
+  container into useful company questions is permitted without inventing changed facts.
 - SUPPORT only when newly issued independent Evidence materially corroborates the whole unchanged
   answer. It must match the whole unchanged answer, including its qualifications and time scope.
   Independence concerns observation or attestation origin, not connector, author or record count;
@@ -600,7 +657,9 @@ OPERATIONS
 - KEEP only after evaluating a required unchanged entry against the new Evidence. Its reason
   assesses the stored answer and must not supply a missing historical or uncertainty qualification.
 - CLOSE only when that entry's own question no longer needs an active answer or its assertion is
-  withdrawn. Completion or absence may instead be the useful current answer. Do not erase outcomes
+  withdrawn. A completely replaced source-summary container no longer needs its own active
+  answer; its useful meaning survives in the replacements. Completion or absence may instead be
+  the useful current answer. Do not erase outcomes
   or keep obsolete blockers merely to preserve history.
 
 For REVISE, support_mode=replace means the supplied Evidence establishes the complete new answer.
@@ -835,6 +894,8 @@ because a later review occurred, or turn that historical entry into a latest-rev
 KEEP a supported explicit as-of answer unchanged; REVISE only a clause whose meaning or necessary
 scope changes, retaining the historical measurement. CLOSE only when the entry's own question
 has ceased to apply or its assertion is withdrawn, not simply because another period now exists.
+These rules preserve historical knowledge, not an incidental source-summary container. A complete
+normalization may replace such a container while retaining each useful time-scoped answer.
 """
 
 
@@ -942,6 +1003,7 @@ def trusted_instructions(
                     else _SEARCH
                 ).rstrip()
             )
+        sections.append(STATE_ANSWER_GRANULARITY_GUIDANCE.rstrip())
         if historical_state_present:
             sections.append(_HISTORICAL_STATE.rstrip())
         if SemanticToolName.OPEN_INVESTIGATION in tools:

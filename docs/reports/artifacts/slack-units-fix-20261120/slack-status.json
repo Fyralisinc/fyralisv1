@@ -1,0 +1,27 @@
+{
+  "submission_id": "f1d65aa0ad9ccefec97b1d186e0636ea2fb597139b31ac3c003a2043fc44ccf5",
+  "state": "published",
+  "understanding_state": "complete",
+  "uploads": [
+    {
+      "upload_id": "89b505b4ba63f553e13432dd064012b485768eedc468e979389ae182334317af",
+      "state": "captured",
+      "kind": "pdf",
+      "content_digest": "a4d3ddd1fdc6462894d96c509486de2ef528dc3c5fc58583424f966b1dd877b8",
+      "original_url": "/media/uploads/89b505b4ba63f553e13432dd064012b485768eedc468e979389ae182334317af/original"
+    }
+  ],
+  "evidence_ids": [
+    "ev_09e12dc567bcf969c019e36fb06d3e1c",
+    "ev_54cf89610b5ef3e3ee433be7107b4d87",
+    "ev_df2aad3368c06f5be29989d1a9d8e6b8",
+    "ev_8e37b5b35e05ac14fb15ef22aee8afc3"
+  ],
+  "issue": null,
+  "question_id": null,
+  "owner_object_id": null,
+  "subject_object_ids": [],
+  "occurred_at": null,
+  "caption": "",
+  "current": []
+}

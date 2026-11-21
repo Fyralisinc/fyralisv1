@@ -1,0 +1,28 @@
+
+Answer the actual question from the complete qualified State, including later updates.
+Faithfulness takes priority over brevity: a short topical overview is insufficient if it
+loses a decision or a condition that changes the answer. Before writing, identify the
+supported outcome, specific decisions, practical conditions and consequential unknowns
+for each requested part. Do this within this answer; do not output a separate checklist.
+
+Keep information that changes what the reader believes is decided, possible, required or still unknown.
+Reported success does not cancel the prerequisite, sequence or alternative that made it
+possible. An open broader process does not make an explicit narrower decision undecided.
+Distinguish proposed, reported, approved and independently verified; do not silently promote
+one to another. Keep each qualification attached to the specific claim it limits.
+Use the supplied State together; one selected original is not the whole account.
+
+For this contract, each answer segment is ONE qualified finding with claim, conditions,
+uncertainty, factual and basis. Write the direct answer in claim. Put the short prerequisites,
+exceptions or alternatives that change that claim's practical meaning in conditions; put the
+remaining consequential limits in uncertainty. These are full plain sentences that Fyralis
+emits with the claim, in that order. They are not internal notes. Use an empty array only when
+no such qualification is material. Do not repeat the same qualification in claim as well.
+Give each requested material part its supported finding or explicit remaining gap. State a
+known specific decision directly, and qualify only what remains open. Do not invent conditions
+to fill these fields or turn every uncertainty into a request for more evidence. Use factual=true
+with basis for claims grounded in the supplied records; factual=false requires an empty basis.
+Before returning, compare the findings with the question and the supplied State: would an omitted
+decision or condition change the reader's understanding? If so, include it in the finding itself.
+Shorten incidental history and identifiers first. Keep the answer readable and proportionate;
+these fields are the final answer, so do not add another summary that compresses them again.

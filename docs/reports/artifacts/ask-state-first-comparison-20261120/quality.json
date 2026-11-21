@@ -1,0 +1,35 @@
+{
+  "overall_passed": false,
+  "assessment": "Manual comparison with frozen rubric; no reviewer or keyword score. Same materiality threshold for both arms.",
+  "cases": [
+    {
+      "case": "alpen",
+      "baseline": "Fail: pinning decision and bulk-reset prerequisite/alternative omitted.",
+      "state": "Fail: draft still omits the same material facts; no released answer after nonfactual-with-State-basis rejection. Case contact limit blocks correction before spending.",
+      "state_semantic_draft_only": true
+    },
+    {
+      "case": "aster",
+      "baseline": "Pass",
+      "state": "Pass",
+      "reasons": [
+        "Both dispatch requirements and internal-inspection exception retained.",
+        "Heat-specific selection stays settled; open wider policy and unconfirmed installation stay scoped.",
+        "R17 AND preview and at-most-three-record alternative retained; no physical restart inference.",
+        "Pilot seven-coil report and internal 120-label measurement kept distinct."
+      ]
+    },
+    {
+      "case": "nacre",
+      "baseline": "Pass",
+      "state": "Pass",
+      "reasons": [
+        "Per-customer manifest choice remains settled despite open framework.",
+        "Checksum AND acknowledgement plus distinct staging/quarantine exceptions retained.",
+        "Deduplication AND approved preview plus one-document alternative retained; simulation not live recovery.",
+        "Playbook publication independent of customer cutover approval; pilot limits retained."
+      ]
+    }
+  ],
+  "interpretation": "One matched pair per case. State-only input did not close Alpen omissions; both arms worked on the two new synthetic cases. No statistical reliability or exclusive cognitive-cause claim."
+}

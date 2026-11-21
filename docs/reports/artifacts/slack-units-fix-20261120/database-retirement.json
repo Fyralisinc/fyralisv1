@@ -1,0 +1,39 @@
+{
+  "owned": [
+    {
+      "database": "fyralis_human_live_eb598fb9279b",
+      "oid": 680045408,
+      "label": "Model-free exact configured Slack/upload composition",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_5744c4139d4d",
+      "oid": 680050405,
+      "label": "Model-free exact configured Slack/upload composition",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_cb426a38a235",
+      "oid": 680055413,
+      "label": "Bounded live Slack/context/correction/Ask regression; no company DB copy",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_696fc926dd8b",
+      "oid": 680075383,
+      "label": "Recorded real-answer Ask persistence/restart and coverage control; zero model calls",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    }
+  ],
+  "final_absent": true,
+  "retained_owned_copies": [],
+  "free_bytes": 88029143040
+}

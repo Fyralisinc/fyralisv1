@@ -73,7 +73,7 @@ def test_previous_v35_native_v4_replays_complete_but_preserves_pending_old_wire(
 
 
 def test_current_author_policy_names_the_host_owned_wire_boundary():
-    assert VERSION == "native-subject-state-v11-evidence-interpretation"
+    assert VERSION == "native-subject-state-v14-state-normalization"
     assert "retains unchanged draft siblings" in SEMANTIC_POLICY
     assert "Do not reconstruct sibling lists" in SEMANTIC_POLICY
     assert "draft digests" in SEMANTIC_POLICY

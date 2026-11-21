@@ -1,0 +1,110 @@
+{
+  "branch": "codex/multimodal-ingestion-20261111",
+  "prompt_identity": "product-ask-v37-independent-answers",
+  "limits": {
+    "calls": 4,
+    "calls_per_case": 2,
+    "wall_seconds": 300,
+    "input_tokens": 150000,
+    "input_bytes": 3000000
+  },
+  "profile": {
+    "model": "gpt-6-sol",
+    "reasoning_effort": "medium",
+    "timeout_seconds": 120
+  },
+  "usage": {
+    "physical_calls": 4,
+    "prompt_bytes": 168237,
+    "response_schema_bytes": 10364,
+    "mcp_response_bytes": 0,
+    "output_bytes": 13936,
+    "reported_turns": 4,
+    "input_tokens": 96715,
+    "cached_input_tokens": 0,
+    "output_tokens": 4062,
+    "reasoning_output_tokens": 988,
+    "reserved_input_tokens": 0,
+    "reported_input_calls": 4,
+    "in_flight_calls": 0,
+    "unknown_input_calls": 0
+  },
+  "elapsed_seconds": 108.85518595799658,
+  "aggregate_task_usage": {
+    "physical_calls": 10,
+    "input_tokens": 227522
+  },
+  "controls": [
+    {
+      "case": "alpen",
+      "arm": "first",
+      "actual_current_http_ask": true,
+      "all_frozen_state_delivered": true,
+      "draft_to_canonical_prose_exact": true,
+      "source_and_state_unchanged": true,
+      "saved_and_fresh_process_cold_exact": true,
+      "raw_dispatched_schema_sha256": "92845ecba8a8250c49f16ceee15fb5814ddb81ea4c23666f744c7daec5954b68"
+    },
+    {
+      "case": "alpen",
+      "arm": "repeat",
+      "actual_current_http_ask": true,
+      "all_frozen_state_delivered": true,
+      "draft_to_canonical_prose_exact": true,
+      "source_and_state_unchanged": true,
+      "saved_and_fresh_process_cold_exact": true,
+      "raw_dispatched_schema_sha256": "9af43577bedcb75f1b81666d2e66170ea413531237dcbf4298a84fcab9d80f06"
+    },
+    {
+      "case": "beacon",
+      "arm": "current",
+      "actual_current_http_ask": true,
+      "all_frozen_state_delivered": true,
+      "draft_to_canonical_prose_exact": true,
+      "source_and_state_unchanged": true,
+      "saved_and_fresh_process_cold_exact": true,
+      "raw_dispatched_schema_sha256": "b311eccd89cd2e5346bc603edc3b16fd0c45ee7c1b1957584d84e10daa12d163"
+    },
+    {
+      "case": "peregrine",
+      "arm": "current",
+      "actual_current_http_ask": true,
+      "all_frozen_state_delivered": true,
+      "draft_to_canonical_prose_exact": true,
+      "source_and_state_unchanged": true,
+      "saved_and_fresh_process_cold_exact": true,
+      "raw_dispatched_schema_sha256": "dce10f2f44dc207f0105e83af0b2524b596be24cbdfbef9cfeebf014552bd1eb"
+    }
+  ],
+  "alpen_repeat_question_records_state_and_ordered_schema_fixed": true,
+  "no_product_schema_change": true,
+  "no_reviewer_or_new_architecture": true,
+  "source_change_scope_exact": true,
+  "changed_source_files": [
+    "scripts/consolidation_guarantees.json",
+    "src/fyralis/product/ask.py",
+    "src/fyralis/providers/product_ask_cli.py",
+    "tests/product/test_qualified_findings_loop.py",
+    "tests/providers/test_ask_meaning_prompt.py"
+  ],
+  "owned_database_count_entire_task": 12,
+  "all_owned_databases_absent": true,
+  "free_bytes": 90357125120,
+  "prior_protected_ledgers_exact": true,
+  "closed_reentry_denied": true,
+  "current_source_closure_exact": true,
+  "source_signature_sha256": "6184bf0a0e0953b110c46c4180dd57aff81bd9fe23c6b53e5acb1752ca68da4f",
+  "proof_logs": {
+    "failing-regression.log": "40bf0c636f42809c99902960867e11acee9cdb9c85a3ce0971feb8aa73376a09",
+    "focused.log": "700bc0322b00f8e8db3ce495047983b54ab27ab59ed1fedac05f3aeba47dae24",
+    "preservation-gate.log": "a73f2dbbdbcfd158fa3277b869784cbf85f3ab9c6dc74b3a188d8bb21a416bb3",
+    "lint-review.json": "6defe90cceca887ed951c6a0536ab28f3c2fb92b3fc996837dce259b59929640",
+    "native.log": "6e895271c7c968e45880742028282ad51cc0a1b0398d9c1a8693236296339ae1",
+    "preflight.log": "510eb9e04c09ba48ec500f6c94ef182979cdedb9b2b8624e8998b60c4d982bd6",
+    "authority-denial.json": "0e9551235eea135125f0707cf993f4a9809c553d43b168d9dc42560ca9d620ba",
+    "live.log": "cbda8aa00d9eabbd10cddeaf9283f12cf6de5eedbf2500d555c133c1c14b78ab",
+    "closed.json": "3012fbc0eaeea11631fccb7881cba0108f597fcf679c2af68619073b2677f8a7"
+  },
+  "focused_regressions": 6,
+  "full_current_suite_rerun": false
+}

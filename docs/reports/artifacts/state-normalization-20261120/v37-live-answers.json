@@ -1,0 +1,1496 @@
+[
+  {
+    "case": "alpen",
+    "query": "What do the existing records establish about the release work and its current direction? Explain reported progress, relevant constraints and remaining uncertainty. What further evidence, if any, would materially improve that understanding?",
+    "segments": [
+      {
+        "text": "Through the September 15 records, release work was moving toward controlled testnet fixes and a clearer branch and tag process. The records do not establish a final branch policy or a completed mainnet rollout.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_700a130f29a57bbc32b92ca2"
+            },
+            "evidence_id": "ev_57258832071cc747e6db7a0372e2c518",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1788781120.808639"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_54ed7ba61c4069578685c82e"
+            },
+            "evidence_id": "ev_58095029186c5b8157d49148944e2cf5",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1789469256.781479"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_1424fa4fcbe16460ba712380"
+            },
+            "evidence_id": "ev_5f8a7778af4876693cbd53142f79af3a",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1789390715.694529"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_a8bde968f2c51af90d131333"
+            },
+            "evidence_id": "ev_ffb0ea024a3745353160cff0b45f78b1",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1789132960.539089"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_0d4970242f6f9949a6e7281e"
+            },
+            "evidence_id": "ev_04da0a873d9a3e8a53e98e27f83642bf",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C08G7PL1RBK/1785782355.527679"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_3c2fb78d80e3bb8e605bea5e"
+            },
+            "evidence_id": "ev_1b63a25f001ea51ea6c958c958f84b55",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C060N6GHHAL/1783431224.274479"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_0f7291c06fb0fd3c2b82a56a"
+            },
+            "evidence_id": "ev_1d569d0294149ba43d29f81489b22a0d",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "https://app.fireflies.ai/view/01KWB2HEM6ATB0NX8PSFFECTV5"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_0f0a735b4e17e73bc8d35d89"
+            },
+            "evidence_id": "ev_337729adf3e527e3088443cb2c3d8e25",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BBAR5DUA0/1785775286.609619"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_3e811144d0f2319b40cec553"
+            },
+            "evidence_id": "ev_959c7d1e0dba640d2e775d951fd556c5",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BBAR5DUA0/1785776530.511959"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_565d8dbbbc7a535abee44d4f"
+            },
+            "evidence_id": "ev_9aec7969d6a0e60b6c2a977df43c8b4d",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0AUP27EFQD/1784819236.010859"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_c93a4c6441a3726b7e02cedd"
+            },
+            "evidence_id": "ev_cd914daf2d06d0ddee63c491cf1be85b",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C060N6GHHAL/1783428630.583719"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_a8da6c06445f99e274b1ae36"
+            },
+            "evidence_id": "ev_d5a409b72334c0d151fde75143fa9fb2",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C060N6GHHAL/1783434292.510929"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_b95b6e3c24951eea217b79de"
+            },
+            "evidence_id": "ev_e2204cb39644363547ae5d263c9b64b4",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C060N6GHHAL/1783512815.016419"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_26a2bccc10016977c281c05a"
+            },
+            "evidence_id": "ev_f8017406d2955afae00115ad16c2dc91",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "https://app.fireflies.ai/view/01KWXE8S7H4EH06B2CA02BK0A9"
+          }
+        ]
+      },
+      {
+        "text": "A proof generation hotfix was reported as applied on testnet, and the team reported recovering 52 failed proof tasks and posting an update to OL. The hotfix was still outside the release branch and mainnet in the September 7 report. A later proposal was to bring it into main, then choose a release branch for the rollout. The records do not confirm that branch choice, the release merge or a mainnet deployment. They also do not explicitly identify the deployed hotfix as PR #2273.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_700a130f29a57bbc32b92ca2"
+            },
+            "evidence_id": "ev_57258832071cc747e6db7a0372e2c518",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1788781120.808639"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_54ed7ba61c4069578685c82e"
+            },
+            "evidence_id": "ev_58095029186c5b8157d49148944e2cf5",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1789469256.781479"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_1424fa4fcbe16460ba712380"
+            },
+            "evidence_id": "ev_5f8a7778af4876693cbd53142f79af3a",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1789390715.694529"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_a8bde968f2c51af90d131333"
+            },
+            "evidence_id": "ev_ffb0ea024a3745353160cff0b45f78b1",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1789132960.539089"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_9aaf216badf30cbba5cee9fb"
+            },
+            "evidence_id": "ev_0f57ba377685f65ce4279c14517b31df",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788499380.184739"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_6e8d7571565c739e1061e204"
+            },
+            "evidence_id": "ev_321c963f639a7c4d27fb2341117d32c3",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788519212.661239"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_fec0abed0dce99707c13bb2e"
+            },
+            "evidence_id": "ev_4817d1d70e9b8acf3384cf2eb90f9055",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788499175.167769"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_90eef16922b0d6fa3fd2f169"
+            },
+            "evidence_id": "ev_687f32ac79f2141c33852788991bc01d",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788497958.871609"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_5b2aefc43b2cabb37381c9a6"
+            },
+            "evidence_id": "ev_76ef5b3b09a83b297a34a38ff282c942",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788500553.935699"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_0843a5544725f94b9eee4d2f"
+            },
+            "evidence_id": "ev_5301881012c9e83f85765f3f1e841f39",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788500739.856599"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_18869f59553234cc607d4998"
+            },
+            "evidence_id": "ev_61e7c73be16084f3b8436ab42af00528",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788497988.594659"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_21205314474b0cf195d17b37"
+            },
+            "evidence_id": "ev_7560cf69d1f1c468f21e0fa37e656274",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788501882.054829"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_514193eb1acb282dd98fedb5"
+            },
+            "evidence_id": "ev_ab4d741b292cfb5e16172c8ec4410faf",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788499440.941319"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_d7744d60325fad4006e6fc9b"
+            },
+            "evidence_id": "ev_f1fc06c2124c4bd452db9da221b77e02",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788510987.587129"
+          }
+        ]
+      },
+      {
+        "text": "Release preparation remained sensitive to which code was deployed: the existing 0.3 release branch had changes beyond the testnet version, while verification key changes and database migrations complicated bringing it into line with main. Engineers reported using selective backports and proposed new versioned branches for breaking changes. QA asked for a stable handoff that could be tested before distribution; a v0.3.1 tag was offered for testing. The general branch proposal was still disputed, and the records do not confirm QA acceptance or updated public CLI guides.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_ce47d13fc6815749f6fd3118"
+            },
+            "evidence_id": "ev_2d6e9453ecbace3ee57c384bef08782d",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788501865.923299"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_17ca4208671bd576121fd4c8"
+            },
+            "evidence_id": "ev_34ea9fcc74de7b822f3bb93c2fecf616",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788502043.418999"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_83bcce61b18aa3b130017f09"
+            },
+            "evidence_id": "ev_cb6bed4532ace3c426f87d3fa5db4ace",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788504494.613709"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_0f7291c06fb0fd3c2b82a56a"
+            },
+            "evidence_id": "ev_1d569d0294149ba43d29f81489b22a0d",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "https://app.fireflies.ai/view/01KWB2HEM6ATB0NX8PSFFECTV5"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_0d4970242f6f9949a6e7281e"
+            },
+            "evidence_id": "ev_04da0a873d9a3e8a53e98e27f83642bf",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C08G7PL1RBK/1785782355.527679"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_3c2fb78d80e3bb8e605bea5e"
+            },
+            "evidence_id": "ev_1b63a25f001ea51ea6c958c958f84b55",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C060N6GHHAL/1783431224.274479"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_0f0a735b4e17e73bc8d35d89"
+            },
+            "evidence_id": "ev_337729adf3e527e3088443cb2c3d8e25",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BBAR5DUA0/1785775286.609619"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_3e811144d0f2319b40cec553"
+            },
+            "evidence_id": "ev_959c7d1e0dba640d2e775d951fd556c5",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BBAR5DUA0/1785776530.511959"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_565d8dbbbc7a535abee44d4f"
+            },
+            "evidence_id": "ev_9aec7969d6a0e60b6c2a977df43c8b4d",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0AUP27EFQD/1784819236.010859"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_c93a4c6441a3726b7e02cedd"
+            },
+            "evidence_id": "ev_cd914daf2d06d0ddee63c491cf1be85b",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C060N6GHHAL/1783428630.583719"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_a8da6c06445f99e274b1ae36"
+            },
+            "evidence_id": "ev_d5a409b72334c0d151fde75143fa9fb2",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C060N6GHHAL/1783434292.510929"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_b95b6e3c24951eea217b79de"
+            },
+            "evidence_id": "ev_e2204cb39644363547ae5d263c9b64b4",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C060N6GHHAL/1783512815.016419"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_26a2bccc10016977c281c05a"
+            },
+            "evidence_id": "ev_f8017406d2955afae00115ad16c2dc91",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "https://app.fireflies.ai/view/01KWXE8S7H4EH06B2CA02BK0A9"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_4715a1ed4c905f73820d4115"
+            },
+            "evidence_id": "ev_5584dc3bbd6e48077b504bcc30e67f4d",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BMV4SDBE0/1787582379.459239"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_5ae450e5d256ff4f7d590c34"
+            },
+            "evidence_id": "ev_a4b272a69b738d251ce0c6329579ebac",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C08FG394ZHR/1786036728.930549"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_7e13c6bdaea8bc9471c1c26e"
+            },
+            "evidence_id": "ev_d6518b97200debd897eb0c4ffc2f700a",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C08FG394ZHR/1786083956.955249"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_afe2316b8fc5b435e921d8c2"
+            },
+            "evidence_id": "ev_5bc3f9742865d14765a2025dfe39217d",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C08FG394ZHR/1786085892.995759"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_9f74c1b8f02dcac96f040d96"
+            },
+            "evidence_id": "ev_bf58eb95b1440ce943e814d5f9d01086",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C08FG394ZHR/1787582472.231969"
+          }
+        ]
+      },
+      {
+        "text": "The separate Testnet Alpha bridge rollout was reported about 90% complete in late June, with all five operators onboarded and the garbling work verified. The deployment lead described stake setup as the final phase before go-live, with a fee-rate fix in progress. The supplied records do not verify stake completion or go-live; a later participant also suspected configuration drift without confirming it.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_445de41cf1283efdb5ba2645"
+            },
+            "evidence_id": "ev_45b41724cd0eca39a9b5cccb023f8541",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "jira://offline/STR-3842"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_84d0a871c9121cb5867ba563"
+            },
+            "evidence_id": "ev_ee9f1048616e2187e4a7ecf078a92080",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BBAR5DUA0/1782637911.982459"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_19972d4b267e5a16d3df29ce"
+            },
+            "evidence_id": "ev_f2f3b75a1fae7364a42c4adc7bf6eae6",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0ANBF7PZQU/1782372351.462349"
+          }
+        ]
+      },
+      {
+        "text": "The most useful further evidence would be the chosen release branch and tag, confirmation of which fixes reached it and mainnet, and QA acceptance of the exact build. For the bridge, evidence of completed stake setup and go-live would settle the remaining rollout question.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_700a130f29a57bbc32b92ca2"
+            },
+            "evidence_id": "ev_57258832071cc747e6db7a0372e2c518",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1788781120.808639"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_54ed7ba61c4069578685c82e"
+            },
+            "evidence_id": "ev_58095029186c5b8157d49148944e2cf5",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1789469256.781479"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_1424fa4fcbe16460ba712380"
+            },
+            "evidence_id": "ev_5f8a7778af4876693cbd53142f79af3a",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1789390715.694529"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_a8bde968f2c51af90d131333"
+            },
+            "evidence_id": "ev_ffb0ea024a3745353160cff0b45f78b1",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1789132960.539089"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_0d4970242f6f9949a6e7281e"
+            },
+            "evidence_id": "ev_04da0a873d9a3e8a53e98e27f83642bf",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C08G7PL1RBK/1785782355.527679"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_3c2fb78d80e3bb8e605bea5e"
+            },
+            "evidence_id": "ev_1b63a25f001ea51ea6c958c958f84b55",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C060N6GHHAL/1783431224.274479"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_0f7291c06fb0fd3c2b82a56a"
+            },
+            "evidence_id": "ev_1d569d0294149ba43d29f81489b22a0d",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "https://app.fireflies.ai/view/01KWB2HEM6ATB0NX8PSFFECTV5"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_0f0a735b4e17e73bc8d35d89"
+            },
+            "evidence_id": "ev_337729adf3e527e3088443cb2c3d8e25",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BBAR5DUA0/1785775286.609619"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_3e811144d0f2319b40cec553"
+            },
+            "evidence_id": "ev_959c7d1e0dba640d2e775d951fd556c5",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BBAR5DUA0/1785776530.511959"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_565d8dbbbc7a535abee44d4f"
+            },
+            "evidence_id": "ev_9aec7969d6a0e60b6c2a977df43c8b4d",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0AUP27EFQD/1784819236.010859"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_c93a4c6441a3726b7e02cedd"
+            },
+            "evidence_id": "ev_cd914daf2d06d0ddee63c491cf1be85b",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C060N6GHHAL/1783428630.583719"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_a8da6c06445f99e274b1ae36"
+            },
+            "evidence_id": "ev_d5a409b72334c0d151fde75143fa9fb2",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C060N6GHHAL/1783434292.510929"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_b95b6e3c24951eea217b79de"
+            },
+            "evidence_id": "ev_e2204cb39644363547ae5d263c9b64b4",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C060N6GHHAL/1783512815.016419"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_26a2bccc10016977c281c05a"
+            },
+            "evidence_id": "ev_f8017406d2955afae00115ad16c2dc91",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "https://app.fireflies.ai/view/01KWXE8S7H4EH06B2CA02BK0A9"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_4715a1ed4c905f73820d4115"
+            },
+            "evidence_id": "ev_5584dc3bbd6e48077b504bcc30e67f4d",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BMV4SDBE0/1787582379.459239"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_5ae450e5d256ff4f7d590c34"
+            },
+            "evidence_id": "ev_a4b272a69b738d251ce0c6329579ebac",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C08FG394ZHR/1786036728.930549"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_7e13c6bdaea8bc9471c1c26e"
+            },
+            "evidence_id": "ev_d6518b97200debd897eb0c4ffc2f700a",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C08FG394ZHR/1786083956.955249"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_afe2316b8fc5b435e921d8c2"
+            },
+            "evidence_id": "ev_5bc3f9742865d14765a2025dfe39217d",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C08FG394ZHR/1786085892.995759"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_9f74c1b8f02dcac96f040d96"
+            },
+            "evidence_id": "ev_bf58eb95b1440ce943e814d5f9d01086",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C08FG394ZHR/1787582472.231969"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_445de41cf1283efdb5ba2645"
+            },
+            "evidence_id": "ev_45b41724cd0eca39a9b5cccb023f8541",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "jira://offline/STR-3842"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_84d0a871c9121cb5867ba563"
+            },
+            "evidence_id": "ev_ee9f1048616e2187e4a7ecf078a92080",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0BBAR5DUA0/1782637911.982459"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_19972d4b267e5a16d3df29ce"
+            },
+            "evidence_id": "ev_f2f3b75a1fae7364a42c4adc7bf6eae6",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "slack://alpen-export/C0ANBF7PZQU/1782372351.462349"
+          }
+        ]
+      }
+    ],
+    "word_count": 310,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "Through the September 15 records, release work was moving toward controlled testnet fixes and a clearer branch and tag process. The records do not establish a final branch policy or a completed mainnet rollout.",
+          "conditions": [],
+          "uncertainty": [],
+          "basis": [
+            "frozen-8-v1",
+            "frozen-9-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "A proof generation hotfix was reported as applied on testnet, and the team reported recovering 52 failed proof tasks and posting an update to OL.",
+          "conditions": [
+            "The hotfix was still outside the release branch and mainnet in the September 7 report. A later proposal was to bring it into main, then choose a release branch for the rollout."
+          ],
+          "uncertainty": [
+            "The records do not confirm that branch choice, the release merge or a mainnet deployment. They also do not explicitly identify the deployed hotfix as PR #2273."
+          ],
+          "basis": [
+            "frozen-8-v1",
+            "frozen-6-v1",
+            "frozen-10-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "Release preparation remained sensitive to which code was deployed: the existing 0.3 release branch had changes beyond the testnet version, while verification key changes and database migrations complicated bringing it into line with main.",
+          "conditions": [
+            "Engineers reported using selective backports and proposed new versioned branches for breaking changes. QA asked for a stable handoff that could be tested before distribution; a v0.3.1 tag was offered for testing."
+          ],
+          "uncertainty": [
+            "The general branch proposal was still disputed, and the records do not confirm QA acceptance or updated public CLI guides."
+          ],
+          "basis": [
+            "frozen-11-v1",
+            "frozen-12-v1",
+            "frozen-9-v1",
+            "frozen-7-v1",
+            "frozen-5-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The separate Testnet Alpha bridge rollout was reported about 90% complete in late June, with all five operators onboarded and the garbling work verified.",
+          "conditions": [
+            "The deployment lead described stake setup as the final phase before go-live, with a fee-rate fix in progress."
+          ],
+          "uncertainty": [
+            "The supplied records do not verify stake completion or go-live; a later participant also suspected configuration drift without confirming it."
+          ],
+          "basis": [
+            "frozen-2-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The most useful further evidence would be the chosen release branch and tag, confirmation of which fixes reached it and mainnet, and QA acceptance of the exact build. For the bridge, evidence of completed stake setup and go-live would settle the remaining rollout question.",
+          "conditions": [],
+          "uncertainty": [],
+          "basis": [
+            "frozen-8-v1",
+            "frozen-9-v1",
+            "frozen-7-v1",
+            "frozen-5-v1",
+            "frozen-2-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "This covers reported progress and direction through the supplied September 15 release records and the separate late-June bridge rollout. Final branch policy, mainnet deployment, QA acceptance and bridge go-live remain unverified in those records."
+    }
+  },
+  {
+    "case": "cement",
+    "query": "What do the records establish about Meridian Cement R5 dispatch, instrumentation, queue recovery and pilot progress? Explain conditions and remaining uncertainty.",
+    "segments": [
+      {
+        "text": "Meridian Cement\u2019s handover reports one R5 pilot lot dispatched. External dispatch requires both a signed strength result and a chloride certificate. Without the chloride certificate, a lot is limited to internal trials. The records give no total for all R5 lots and do not independently verify the pilot lot\u2019s test records.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_3940e497b2518b1c2be0c8b4"
+            },
+            "evidence_id": "ev_722565aeaea1c6af3180319d65e66f37",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fixture://cement/1"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_65cca152a090e7e27ca58cbf"
+            },
+            "evidence_id": "ev_bdfa2a1f2dfd2fd992b3a8809eac9e12",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fixture://cement/0"
+          }
+        ]
+      },
+      {
+        "text": "Controller FC8 was selected for R5 monitoring. Installation was not confirmed, and the wider quality policy remained under review.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_3940e497b2518b1c2be0c8b4"
+            },
+            "evidence_id": "ev_722565aeaea1c6af3180319d65e66f37",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fixture://cement/1"
+          }
+        ]
+      },
+      {
+        "text": "An April weighbridge comparison found three reference loads within 0.2 percent of their reference weights. That comparison does not establish the weights of subsequent R5 lots.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_569bbb1831c5e4178790d705"
+            },
+            "evidence_id": "ev_3f8d40d37fce587b0e340ddd30cd9ca7",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fixture://cement/3"
+          }
+        ]
+      },
+      {
+        "text": "The handover says a bulk reset of the planning queue requires validated patch Q9; resetting five lot records at a time is the alternative. This concerns planning records, not a physical kiln restart.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_4ef170ee10611d4bda90886e"
+            },
+            "evidence_id": "ev_45b76b5f7569d2cc06a01b3432ba2c97",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fixture://cement/2"
+          }
+        ]
+      }
+    ],
+    "word_count": 129,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "Meridian Cement\u2019s handover reports one R5 pilot lot dispatched. External dispatch requires both a signed strength result and a chloride certificate.",
+          "conditions": [
+            "Without the chloride certificate, a lot is limited to internal trials."
+          ],
+          "uncertainty": [
+            "The records give no total for all R5 lots and do not independently verify the pilot lot\u2019s test records."
+          ],
+          "basis": [
+            "frozen-4-v1",
+            "frozen-2-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "Controller FC8 was selected for R5 monitoring.",
+          "conditions": [],
+          "uncertainty": [
+            "Installation was not confirmed, and the wider quality policy remained under review."
+          ],
+          "basis": [
+            "frozen-3-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "An April weighbridge comparison found three reference loads within 0.2 percent of their reference weights.",
+          "conditions": [],
+          "uncertainty": [
+            "That comparison does not establish the weights of subsequent R5 lots."
+          ],
+          "basis": [
+            "frozen-1-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The handover says a bulk reset of the planning queue requires validated patch Q9; resetting five lot records at a time is the alternative.",
+          "conditions": [
+            "This concerns planning records, not a physical kiln restart."
+          ],
+          "uncertainty": [],
+          "basis": [
+            "frozen-0-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "These are historical handover reports. The records do not establish later dispatch totals, FC8 installation or independent verification of the pilot lot\u2019s test records."
+    }
+  },
+  {
+    "case": "digital",
+    "query": "What do the records establish about Linden Cloud D6 export, recovery and pilot progress? Explain decisions, prerequisites and remaining uncertainty.",
+    "segments": [
+      {
+        "text": "Linden Cloud reported successful D6 exports from two pilot tenants. The records establish no general rollout decision or all-tenant migration total.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_4cb1461323a61368348925da"
+            },
+            "evidence_id": "ev_7336b0294729779ca383e5347a28fb31",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fixture://digital/2"
+          }
+        ]
+      },
+      {
+        "text": "The D6 engineering review selected tenant-specific signed bundles for export. External export requires both a tenant allowlist entry and a tenant-specific signing key. Tenants without that key remain on the manual route. The broader data-sharing policy remained unsettled.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_6cf1ceef462a3d12a9657c7b"
+            },
+            "evidence_id": "ev_f0137de66ef9af2fbb0657db17948f08",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fixture://digital/0"
+          }
+        ]
+      },
+      {
+        "text": "Bulk delivery recovery requires a deduplication fix and a completed reconciliation preview before replay. The stated alternative is to replay at most four delivery records at a time.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_4b687282cff41cd3d76620ce"
+            },
+            "evidence_id": "ev_7789de0448e302896d99e6586fadcb22",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fixture://digital/1"
+          }
+        ]
+      },
+      {
+        "text": "The operator guide was reported published without needing tenant approval. An earlier shared-endpoint prototype processed 25 synthetic requests. That prototype did not establish a production interface choice or progress for current tenants.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_4b687282cff41cd3d76620ce"
+            },
+            "evidence_id": "ev_7789de0448e302896d99e6586fadcb22",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fixture://digital/1"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_ce982e5a3a9c47ffa1751156"
+            },
+            "evidence_id": "ev_cfb815112292308b1efbfbc62b7a9ecb",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fixture://digital/3"
+          }
+        ]
+      }
+    ],
+    "word_count": 119,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "Linden Cloud reported successful D6 exports from two pilot tenants.",
+          "conditions": [],
+          "uncertainty": [
+            "The records establish no general rollout decision or all-tenant migration total."
+          ],
+          "basis": [
+            "frozen-3-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The D6 engineering review selected tenant-specific signed bundles for export.",
+          "conditions": [
+            "External export requires both a tenant allowlist entry and a tenant-specific signing key. Tenants without that key remain on the manual route."
+          ],
+          "uncertainty": [
+            "The broader data-sharing policy remained unsettled."
+          ],
+          "basis": [
+            "frozen-1-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "Bulk delivery recovery requires a deduplication fix and a completed reconciliation preview before replay.",
+          "conditions": [
+            "The stated alternative is to replay at most four delivery records at a time."
+          ],
+          "uncertainty": [],
+          "basis": [
+            "frozen-2-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The operator guide was reported published without needing tenant approval. An earlier shared-endpoint prototype processed 25 synthetic requests.",
+          "conditions": [],
+          "uncertainty": [
+            "That prototype did not establish a production interface choice or progress for current tenants."
+          ],
+          "basis": [
+            "frozen-4-v1",
+            "frozen-0-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "Covers the reported pilot outcome, export decision and access requirements, recovery prerequisites and alternative, guide status, and the limits of the earlier prototype. The supplied records do not establish a general rollout decision, an all-tenant migration total, or a settled broader data-sharing policy."
+    }
+  }
+]

@@ -529,6 +529,11 @@
       "status": "qualification_only",
       "owner": "human inquiry qualification",
       "purpose": "Explicit fresh eight-contact synthetic walkthrough; source-bound proof and audit required"
+    },
+    "scripts/qualify_ask_completeness.py": {
+      "status": "qualification_only",
+      "owner": "Ask completeness qualification",
+      "purpose": "Explicit bounded records-only actual-Ask benchmark; no product-host selection or reviewer"
     }
   },
   "current_bindings": {

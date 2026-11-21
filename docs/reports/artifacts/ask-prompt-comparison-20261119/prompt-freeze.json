@@ -1,0 +1,5 @@
+{
+  "baseline": "14ace213a4ec802ac6c89be6ef85b774aa9f7bf3fba855978260a0389c62ad2a",
+  "candidate": "32904a330dec48daa0d78d5ce36c7c42ca214978590b278175a70d24f8c1be77",
+  "rule": "Frozen before creating transfer cases; no tuning after model outputs."
+}

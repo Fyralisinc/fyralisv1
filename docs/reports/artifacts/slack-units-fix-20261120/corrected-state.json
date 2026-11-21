@@ -1,0 +1,184 @@
+{
+  "company": {
+    "owner_object_id": "obj_a6994f2fac606c3d47f5efbc215d51ac",
+    "subject_object_id": "obj_a6994f2fac606c3d47f5efbc215d51ac",
+    "subject_name": "CementCo",
+    "context": {
+      "owner_object_id": "obj_a6994f2fac606c3d47f5efbc215d51ac",
+      "subject_object_id": null,
+      "since": null,
+      "offset": 0
+    },
+    "entries": [],
+    "practices": [],
+    "inquiries": [],
+    "next_offset": null,
+    "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+  },
+  "subjects": [
+    {
+      "owner_object_id": "obj_a6994f2fac606c3d47f5efbc215d51ac",
+      "subject_object_id": "obj_337b782b5f3af73567bd70314effa4f4",
+      "subject_name": "Receiving Note R-093",
+      "context": {
+        "owner_object_id": "obj_a6994f2fac606c3d47f5efbc215d51ac",
+        "subject_object_id": "obj_337b782b5f3af73567bd70314effa4f4",
+        "since": null,
+        "offset": 0
+      },
+      "entries": [
+        {
+          "entry_version_id": "olstev_d139628d79fa3dc64d9a845a6bd93aa7",
+          "statement": "The fallible machine reading of the separately supplied 'SYNTHETIC - Receiving binder' note labeled Receiving Note R-093 / Invoice B-042 reports a checked net receipt of 15.5 metric tonnes, checked by Noora, against a bill quantity of 17.0 metric tonnes: a derived difference of 1.5 metric tonnes. It marks the discrepancy OPEN and the bill on HOLD. Maya identifies the image as her corrected B-042 receiving-note account, superseding her earlier unchecked 16-ton thought. This reports the note's contents, not independent verification that an operational delivery occurred, that the check was performed as printed, or which incident line was involved; the note itself does not establish the line.",
+          "formation": "observed",
+          "updated_at": "2026-11-21T10:53:04.795123+05:45",
+          "effective_at": "2026-11-21T10:50:38.053892+05:45",
+          "evidence_ids": [
+            "ev_bc5d213b4eeda9a9457e5695e8ea2dcb",
+            "ev_1e74518e9be80d1d8ad831a140bdf354",
+            "ev_19cdaab79c7064ef0f815dc7aad57acc"
+          ]
+        }
+      ],
+      "practices": [],
+      "inquiries": [],
+      "next_offset": null,
+      "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+    },
+    {
+      "owner_object_id": "obj_a6994f2fac606c3d47f5efbc215d51ac",
+      "subject_object_id": "obj_4d38c8989fc49017948bb2b1d57d7b2f",
+      "subject_name": "Invoice B-042",
+      "context": {
+        "owner_object_id": "obj_a6994f2fac606c3d47f5efbc215d51ac",
+        "subject_object_id": "obj_4d38c8989fc49017948bb2b1d57d7b2f",
+        "since": null,
+        "offset": 0
+      },
+      "entries": [
+        {
+          "entry_version_id": "olstev_ec465c678a315282ccc6214abaeaedff",
+          "statement": "The machine reading of B-042 shows payment status 'NOT RECORDED'; its sheet says it is not dispatch or payment approval, and its commercial note says payment and dispatch approval are not recorded there. The separate machine reading of Receiving Note R-093 also says payment and dispatch approval are 'NOT RECORDED' and reports the bill on HOLD while a quantity discrepancy remains OPEN. Maya's corrected voice is rendered as saying payment and dispatch approval are not recorded; her earlier unverified wording that the bill was not approved or paid is superseded. These records show no recorded payment or dispatch approval in the supplied packet; they do not establish whether either occurred elsewhere.",
+          "formation": "observed",
+          "updated_at": "2026-11-21T10:53:04.795123+05:45",
+          "effective_at": "2026-11-21T10:50:38.053892+05:45",
+          "evidence_ids": [
+            "ev_19cdaab79c7064ef0f815dc7aad57acc",
+            "ev_bc5d213b4eeda9a9457e5695e8ea2dcb",
+            "ev_1e74518e9be80d1d8ad831a140bdf354",
+            "ev_7c61d4c7d1558fedbe66736ea3780957",
+            "ev_8e37b5b35e05ac14fb15ef22aee8afc3",
+            "ev_a1203bbaa5fc8449af79fd0bd18fef86",
+            "ev_df2aad3368c06f5be29989d1a9d8e6b8"
+          ]
+        },
+        {
+          "entry_version_id": "olstev_a76d06c9d61db69e2764dae091c84526",
+          "statement": "The machine reading of Invoice B-042 changes the delivery date from 12 to 14 Nov 2026 and directs goods receipt to be recorded separately. Its commercial note says the invoice describes billed goods only, does not certify actual unloaded quantity, and calls for separate receipt and delivery-record reconciliation. Maya identifies her earlier voice and photo as concerning B-042, then explicitly supersedes her unchecked account with a new voice and distinct receiving-note image. Her earlier reported thought that '16 tons were unladen' remains historical and unverified, not the current receipt figure. The invoice's billed 17.0 metric tonnes and Maya's usual packing line 4 do not establish actual receipt or the incident line; the separate machine-read Receiving Note R-093 reports a checked net receipt but does not establish whether this was an operational delivery rather than a synthetic example.",
+          "formation": "observed",
+          "updated_at": "2026-11-21T10:53:04.795123+05:45",
+          "effective_at": "2026-11-21T10:50:38.053892+05:45",
+          "evidence_ids": [
+            "ev_19cdaab79c7064ef0f815dc7aad57acc",
+            "ev_bc5d213b4eeda9a9457e5695e8ea2dcb",
+            "ev_1e74518e9be80d1d8ad831a140bdf354",
+            "ev_7c61d4c7d1558fedbe66736ea3780957",
+            "ev_8e37b5b35e05ac14fb15ef22aee8afc3",
+            "ev_a1203bbaa5fc8449af79fd0bd18fef86",
+            "ev_df2aad3368c06f5be29989d1a9d8e6b8"
+          ]
+        },
+        {
+          "entry_version_id": "olstev_ea28140567e706681500627ec939678a",
+          "statement": "The machine reading of the sheet labeled 'SYNTHETIC - Quarry Supply' identifies Invoice B-042 dated 10 Nov 2026. It lists limestone, 17.0 metric tonnes at USD 40 for USD 680; freight, one trip at USD 90; and total due USD 770. These are billed entries, not independently verified receipt or a determination that payment is due.",
+          "formation": "observed",
+          "updated_at": "2026-11-21T10:49:17.757259+05:45",
+          "effective_at": "2026-11-20T22:45:00+05:45",
+          "evidence_ids": [
+            "ev_54cf89610b5ef3e3ee433be7107b4d87",
+            "ev_09e12dc567bcf969c019e36fb06d3e1c",
+            "ev_7c61d4c7d1558fedbe66736ea3780957"
+          ]
+        }
+      ],
+      "practices": [],
+      "inquiries": [
+        {
+          "investigation_id": "inv_0120fbb0e80a15341d5df668cbb8034b",
+          "status": "open",
+          "question": "For the B-042 case Maya identified, what do the original voice/photo and corresponding receiving record establish about the received quantity and delivery line, if any?",
+          "working_state": "Working explanation (provisional):\nMaya's explicit correction supersedes her unchecked 16-ton B-042 thought. The fallible voice renders '15.5 metric tons' and 'Nura, spelled N-O-O-R-A'; the distinct machine-read Receiving Note R-093 renders checked net 15.5 metric tonnes by Noora, versus 17.0 billed, an OPEN discrepancy and bill on HOLD. Agreement between readings is useful but both remain machine readings of Maya-supplied media, and the note's SYNTHETIC label means neither proves an operational delivery or completed check. The invoice says its billed quantity is not actual receipt and calls for separate reconciliation. Maya's stated practice of comparing supplier bills to delivery records remains a bounded reported practice, not a written or approved procedure. The original question is partially answered about what the note reports but remains unresolved about whether an operational delivery occurred and which incident line, if any. Search returned the same source set with truncation and no identifying delivery log or later correction; absence is not established. A focused clarification of whether B-042/R-093 represents an actual delivery or example would change the account. There is no evidence here that payment or dispatch approval occurred elsewhere, and NOT RECORDED is only packet scope.\n\nPublication assessment:\nThe corrected note and voice materially revise the quantity part of the existing B-042 inquiry: the current attributed note reading is 15.5 metric tonnes, not the superseded unchecked 16-ton thought. Both media readings are fallible and the synthetic label leaves two materially different accounts: an operational delivery with a reported discrepancy, or an example showing how such a discrepancy would be recorded. The invoice explicitly says receipt is separate, and neither note nor voice identifies the line. Source search retrieved the original readings and correction but no decisive episode identifier or later confirmation; its result was truncated, so absence of such a record is not established. Clarifying the occurrence first would determine whether the open discrepancy and hold describe actual CementCo work; a subsequent delivery record could establish any line. The scoped question remains unresolved.\n\nRead coverage (bounded):\nThe issued corrected State and retrieved source readings support a partial account; source search was truncated and no exhaustive delivery-log or later-status review was completed.",
+          "next_needed": "Establish whether B-042 / R-093 concerns an actual CementCo delivery or a synthetic example; if actual, identify the incident line from a corresponding delivery record or firsthand account."
+        }
+      ],
+      "next_offset": null,
+      "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+    },
+    {
+      "owner_object_id": "obj_a6994f2fac606c3d47f5efbc215d51ac",
+      "subject_object_id": "obj_57efeeea3a253bbf9b60f90b8935ea95",
+      "subject_name": "Maya",
+      "context": {
+        "owner_object_id": "obj_a6994f2fac606c3d47f5efbc215d51ac",
+        "subject_object_id": "obj_57efeeea3a253bbf9b60f90b8935ea95",
+        "since": null,
+        "offset": 0
+      },
+      "entries": [
+        {
+          "entry_version_id": "olstev_87129c7ac1a10931d80ec94be1f871d6",
+          "statement": "Maya says she handles CementCo supplier-bill checks against delivery records. She identifies the B-042 voice and photo as her account and explicitly replaces her earlier unchecked account with a new voice and a distinct receiving-note image. This is her attributed practice and correction, not evidence of a written or approved procedure or proof that a particular operational delivery check was completed.",
+          "formation": "observed",
+          "updated_at": "2026-11-21T10:53:04.795123+05:45",
+          "effective_at": "2026-11-21T10:50:38.053892+05:45",
+          "evidence_ids": [
+            "ev_a75999776a39e6ea2ce2e739209d9d11",
+            "ev_1e74518e9be80d1d8ad831a140bdf354"
+          ]
+        }
+      ],
+      "practices": [
+        {
+          "capability_id": "capability:748e62c2911b25e2b733641dbef4b8cb759832c8",
+          "version": 2,
+          "name": "Compare supplier bills with delivery records",
+          "outcome": "A supplier-bill comparison against delivery records, with reported differences available for follow-up",
+          "conditions": [],
+          "exclusions": [
+            "Does not itself establish receipt, payment, dispatch approval, or an approved procedure"
+          ],
+          "unknowns": [
+            "Whether Maya performed this check for an operational B-042 delivery",
+            "Whether B-042 / R-093 concerns an actual delivery and which incident line, if any"
+          ],
+          "steps": [
+            {
+              "key": "compare",
+              "action": "Check a supplier bill against delivery records",
+              "role": "Maya",
+              "inputs": [
+                "Supplier bill",
+                "Delivery records"
+              ],
+              "outputs": [
+                "Checked comparison"
+              ],
+              "component": null,
+              "support": [
+                {
+                  "entry_version_id": "olstev_87129c7ac1a10931d80ec94be1f871d6"
+                }
+              ]
+            }
+          ],
+          "handoffs": [],
+          "episodes": [],
+          "needs_review": false
+        }
+      ],
+      "inquiries": [],
+      "next_offset": null,
+      "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+    }
+  ]
+}

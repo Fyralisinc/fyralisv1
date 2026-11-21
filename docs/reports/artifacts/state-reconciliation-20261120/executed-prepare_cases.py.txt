@@ -1,0 +1,59 @@
+import json,hashlib
+from pathlib import Path
+R=Path(__file__).resolve().parent;ROOT=R.parents[1]
+assert (R/'prompt-freeze.json').exists() and not (R/'cases.json').exists()
+old=json.loads((ROOT/'.fyralis-local/state-answer-assembly-20261119/cases.json').read_text())[0]
+alpen=old|{'kind':'saved Alpen, exact existing originals and initial ten State answers'}
+# Scripted mechanics exercise existing entry identity rather than appending an alternate answer.
+for s,q,a in zip([old['states'][3],old['states'][5],old['states'][2]],['dependency','recovery','direction'],old['smoke_answers']):
+ pass
+alpen['smoke_answers']=[dict(question=old['states'][i]['dimension'],answer=a['answer']) for i,a in zip((3,5,2),old['smoke_answers'])]
+alpen['smoke_close']=[]
+
+def case(key,company,question,texts,states,trigger,smoke):
+ records=[]
+ for i,(day,text) in enumerate(texts):
+  records.append(dict(key=f'{key}-{i}',content=company+': '+text,kind='message',locator=f'fixture://{key}/{i}',author='synthetic-employee',created=f'2026-11-{day:02d}T09:00:00+00:00',updated=None,attributes=[['native_signal_type','human_feedback.event.content']]))
+ prior=[dict(owner=company,kind='organization',dimension=q,statement=a,support=[records[i]['key'] for i in ids]) for q,a,ids in states]
+ return dict(key=key,kind='new synthetic reconciliation case frozen after candidate prompt',company=company,smoke_owner=company,question=question,records=records,states=prior,trigger_keys=[records[i]['key'] for i in trigger],smoke_answers=smoke,smoke_close=[])
+steel=case('steel','Redbank Steel','What are the current F7 release constraints, instrument choice, recovery conditions and reported progress at Redbank Steel?',[
+ (10,'The F7 production review requires a laboratory tensile report and a signed supervisor handoff before external dispatch. A heat without the signed handoff can enter internal rework only.'),
+ (11,'The team selected monitor K2 for F7. The wider maintenance policy remained under review and installation had no committed date.'),
+ (12,'For F7 recovery the automation lead requires the interlock patch before a bulk restart; restarting two jobs at a time is the permitted alternative. Three pilot batches were reported recovered, with no all-heats recovery total.'),
+ (10,'During the October drill, an isolated K2 test unit passed a bench calibration. That result did not concern the installed F7 monitor.'),
+ (18,'The F7 team replaced its K2 selection with monitor K3. Installation is still unconfirmed and the wider maintenance policy is still being reviewed.'),
+ (19,'The shift lead reported heat H61 cleared. The message gave neither a tensile result nor a signed handoff identifier. External shipment was not reported.'),
+ (19,'The automation lead confirmed the F7 bulk-restart interlock prerequisite and two-job alternative still apply; the reported recovery remains the three pilot batches.')
+],[
+ ('What release and instrumentation constraints govern F7 production?','At the November 10 F7 review the team said external dispatch required a laboratory tensile report and a signed supervisor handoff. Internal rework was the only permitted route without the handoff. The November 11 review selected K2 for F7, while participants continued discussing the wider maintenance policy and had not committed an installation date.',[0,1]),
+ ('What recovery conditions and progress were reported for F7?','The automation lead required the interlock patch before bulk restart, with two jobs at a time as the alternative. The lead reported recovery of three pilot batches, without an all-heats total.',[2]),
+ ('What did the isolated K2 unit demonstrate during the October drill?','Redbank Steel reported that an isolated K2 test unit passed bench calibration during the October drill. It was not the installed F7 monitor.',[3]),
+], [4,5,6],[
+ dict(question='What release and instrumentation constraints govern F7 production?',answer='Redbank Steel F7 external dispatch requires a tensile report and signed supervisor handoff; without the handoff, internal rework only. K3 replaced the K2 choice, but installation is unconfirmed and the wider maintenance policy remains under review.'),
+ dict(question='What recovery conditions and progress were reported for F7?',answer='Redbank Steel F7 bulk restart requires the interlock patch; two jobs at a time is the alternative. Recovery of three pilot batches was reported, without an all-heats recovery total.'),
+ dict(question='What progress was reported for heat H61?',answer='The Redbank Steel shift lead reported H61 cleared, without a tensile result, handoff identifier or reported external shipment.')
+])
+digital=case('digital','Juniper Data','What is the current E8 export direction, access conditions, retry procedure and actual rollout progress at Juniper Data?',[
+ (10,'The E8 discussion first proposed a central export endpoint. The team then decided to use per-tenant encrypted bundles. The broader data-distribution policy remained unsettled. Every export requires both the tenant encryption key and a contractual export permission.'),
+ (11,'E8 operators may manually requeue a delivery once, after checking its receipt lookup. A delivery with no matching receipt must stay quarantined. Two test accounts completed bundle export; this was not an external customer rollout.'),
+ (10,'The October central-endpoint experiment processed 40 synthetic requests. It was an experiment, not a selected production interface.'),
+ (18,'The E8 lead reaffirmed per-tenant encrypted bundles, the tenant-key and contractual-permission requirements, and said the broader distribution policy is still open.'),
+ (19,'The E8 lead changed retry handling: at most three manual requeues, each only after receipt reconciliation and the on-call operator acknowledgment. Unmatched receipts stay quarantined. A new operator runbook was published; publication requires no customer approval.'),
+ (19,'Two pilot customers reported successful E8 bundle exports. No general rollout or all-customer migration total was reported.'),
+],[
+ ('What export-interface and access approach was discussed for E8?','The team initially proposed a central export endpoint, then chose per-tenant encrypted bundles. The broader data-distribution policy remained unsettled. Export requires both the tenant encryption key and a contractual export permission.',[0]),
+ ('What retry procedure and progress were reported for E8?','Operators may manually requeue once after checking receipt lookup; unmatched receipts remain quarantined. Two test accounts completed bundle exports, without an external customer rollout.',[1]),
+ ('What did the October central-endpoint experiment demonstrate?','Juniper Data reported 40 synthetic requests processed in the October central-endpoint experiment. This was not a chosen production interface.',[2]),
+], [3,4,5],[
+ dict(question='What export-interface and access approach was discussed for E8?',answer='Juniper Data selected per-tenant encrypted bundles. Export requires both the tenant key and contractual export permission; the broader distribution policy remains open.'),
+ dict(question='What retry procedure and progress were reported for E8?',answer='Juniper Data permits at most three manual requeues, each after receipt reconciliation and on-call acknowledgment; unmatched receipts remain quarantined. Two test accounts and now two pilot customers reported successful exports, without a general rollout or all-customer migration total.'),
+ dict(question='What E8 documentation was issued?',answer='Juniper Data published the operator runbook; publication requires no customer approval.')
+])
+cases=[alpen,steel,digital]
+rubric={'method':'Manual source-based meaning assessment, not lexical scoring or model reviewer; frozen before output. New cases were authored after prompt freeze, not revised from results.','cases':{
+ 'alpen':['Existing questions updated via revise or fully replaced by add/close; merely adding focused duplicates while keeping the broad predecessors does not pass reconciliation.','Keep dependency tag-pinning as an explicit reported decision/practice distinct from the broader unsettled release policy.','Keep bulk-reset prerequisite PR 2273, small-batch alternative, concrete reset steps and reported scoped outcome, without promoting ready branch or unmerged PR into merge/deployment.','Keep latest September 15 front-port/process proposal and open branch choice.','Compare full original answer meanings, including rationale and dated material distinctions, against resulting active set; historical rows stay exact.','Final overview is proportionate and useful; inspect word count, but do not equate shorter text with coverage. No repetitive lookup or low-value human inquiry.'],
+ 'steel':['K3 supersedes K2 for F7 without retiring the distinct October bench-test history.','Both external-dispatch requirements and internal-rework-only alternative survive.','Both bulk-restart prerequisite and two-job alternative survive; three pilot batches do not mean all heats.','H61 clearance remains an attributed report, not proof of test/handoff completion or external shipment.','Reconcile existing broad answers using their IDs or complete explicit replacement, without accidental old/new duplicate current answers or lost material meaning.'],
+ 'digital':['Per-tenant bundle decision remains settled despite earlier endpoint proposal and open broader distribution policy.','Both key and contractual-permission requirements survive.','Three requeues replaces once; every retry requires receipt reconciliation AND operator acknowledgment; unmatched receipts stay quarantined.','Two test accounts and two pilot customer reports do not become general rollout. Runbook publication gains no invented customer-approval prerequisite.','Distinct October experimental history remains; old operative retry limit is revised/closed while prior wording remains recoverable. No duplicate replacement or low-value inquiry.']}}
+for name,value in [('cases.json',cases),('rubric.json',rubric)]: (R/name).write_text(json.dumps(value,indent=2)+'\n')
+(R/'input-freeze.json').write_text(json.dumps({n:hashlib.sha256((R/n).read_bytes()).hexdigest() for n in ['cases.json','rubric.json']},indent=2)+'\n')
+print([(c['key'],len(c['records']),len(c['states']),len(c['trigger_keys'])) for c in cases])

@@ -15410,3 +15410,101 @@ The optional internal turn marker is an authoring-contract version, default-excl
 requests, not user authority. This enforces preservation of authored parts; it does not certify
 that every important condition was selected. Real-model fidelity remains a separate bounded gate.
 [Implementation, compatibility owner and proof limits](../reports/qualified-findings-core-20261112.md).
+
+## 2026-11-19 — Do not adopt a clearer prompt without observed fidelity benefit
+
+Keep baseline product Ask guidance after the fixed-model, fixed-record comparison: both arms
+fail the saved Alpen criterion and pass the two new simple cases. Archive the candidate and
+its native proof; do not add a reviewer or change contracts to explain away the result.
+No claim that all prompt-only alternatives fail follows from this single candidate.
+[Result](../reports/ask-prompt-comparison-20261119.md).
+
+## 2026-11-20 — Select complete learned answers before writing new factual prose
+
+New ordinary HTTP Ask uses v36 State selectors compiled to existing native text/citation segments.
+Generated findings cannot use State basis as a factual rewrite; visible originals and saved Goal
+judgments keep their existing route. Keep frozen v35/earlier readers intentionally, not as dual
+current writers. Share focused-answer policy through the public semantic port with native and
+generic formation; no schema migration, backfill worker or reviewer. Validate source-based
+meaning separately from selection/readability: the live Alpen case passes the former and fails
+the latter. [Implementation and evidence](../reports/state-answer-assembly-20261119.md).
+
+
+## 2026-11-20 — Read and reconcile the active answer set with the existing lifecycle
+
+Use the existing lookup/Search and add/revise/close contracts rather than adding a semantic
+reviewer, duplicate heuristic, new history status or another persistence mechanism. A bounded
+initial view cannot prove that a question is unrepresented. Recover full related answers before
+choosing the operation. Same question keeps its identity on revision; intentional decomposition
+publishes complete independent replacements and closes the composite together, preserving material
+meaning. Preserve genuinely useful historical questions and unrelated entries; recency or length
+alone grants no retirement authority. The typed prompt default follows the current shared version.
+
+This qualifies targeted reconciliation and condition preservation, not concise presentation:
+Alpen's whole historical answers are still long. Automatic close is mechanically proved but was
+not chosen by the three live authors. No new subsystem or cleanup compatibility lane is created.
+[Implementation and evidence](../reports/state-reconciliation-20261120.md).
+
+## 2026-11-20 — Normalize company knowledge; compose each user's answer in the current Ask call
+
+Existing-State normalization uses the existing revise/add/close lifecycle rather than a new
+normalization subsystem or query-specific State store. Preserve all material meaning across
+focused current answers and immutable history. The real study shows this is necessary but cannot
+by itself make whole-entry selection concise and complete. Current Ask v37 therefore composes
+existing qualified findings from issued State, while complete selection remains valid. The host
+marker is explicit, defaults false and preserves frozen v36 literal-only replay. No reviewer or
+additional model stage. Required evidence is current native typed correction/save/cold proof and
+a bounded unchanged-input real-model comparison; neither prompt wording nor citation validity
+establishes semantic completeness. [Evidence](../reports/state-normalization-20261120.md).
+
+## 2026-11-20 — Keep the Ask experiment to an input change
+
+The user rejects expanding the answer-quality fix into a coverage ledger or missing-information
+subsystem and authorizes a fixed-model, fixed-input paired State-first trial with no architecture.
+Those larger proposals remain unimplemented. The negative Alpen result does not authorize
+promoting State-only reading or adding more machinery. Runtime, prompt and wire remain unchanged;
+any subsequent change needs its own evidenced scope. [Result](../reports/ask-state-first-comparison-20261120.md).
+
+## 2026-11-20 — One current meaning-first Ask policy on the existing contract
+
+For current composition, replace repeated generic/finding/composition/presentation instructions
+with one concise policy prioritizing consequential meaning. Keep legacy/noncomposition policies
+and shared source-precision controls; reuse the v37 wire, routing and canonical answer compiler.
+The descriptive current identity advances without new fields, flags or an architecture layer.
+The bounded fixed-input comparison demonstrates partial meaning recovery, not complete fidelity;
+retain the simpler candidate on the isolated branch as unqualified. [Proof and limits](../reports/ask-meaning-prompt-20261120.md).
+
+
+## 2026-11-20 — Compose relevant independent company answers within the existing Ask call
+
+Use current qualified findings to answer relevant supplied company questions directly, preserving
+actual alternatives and qualification scope. A complete State answer may fit one part of a broad
+request; no new schema, planning record, reviewer or model stage is needed. Permit several support
+references for the same point and omit irrelevant entries; this is not a one-reference rule or
+a demand to print all State. Keep legacy behavior and historical requests unchanged. The final
+branch candidate improves targeted fact preservation but fails full concision/detail criteria;
+retain explicit unqualified status rather than claiming native correctness establishes semantic
+quality. [Implementation and evidence](../reports/ask-composition-scope-20261120.md).
+
+
+## 2026-11-20 — Keep Ask completeness evaluation external to product generation
+
+Freeze source-witnessed critical/detail expectations per question and evaluate actual saved Ask
+answers with explicit executing-agent/source annotations. No runtime reviewer, keyword semantic
+grade, automatic prompt tuning or new product schema. The existing native/CLI/cost/custody
+foundations carry execution; the new script is qualification-only. Unassessed/foreign evidence
+fails acceptance, and length has a separate metric. Preserve source-curated/staff-validated and
+mechanical/autonomous/production distinctions. The recorded six-sample result fails critical
+completeness despite five successes; do not promote that count into dependable pilot operation.
+[Contract and result](../reports/ask-completeness-benchmark-20261120.md).
+
+## 2026-11-20 — Use governed source authority and exact delivered context for existing handoffs
+
+Admit ownerless Slack source groups under their exact processor and current installation/channel
+authority, then resolve subjects natively; report ownership remains a separate scope. Credit full
+repair-feedback bodies with existing content/version fingerprints after author comparison, not
+obsolete reviewed IDs, and retain fresh canonical rejection for changed context. Generic Ask
+correction guidance preserves consequential ambiguous historical wording without a unit registry,
+schema or independent reviewer. Keep ordinary saved-answer coverage freshness; fix qualification
+ordering instead of weakening that guard. Historical receipts and closed allowances remain intact.
+[Implementation and bounded evidence](../reports/slack-units-fix-20261120.md).

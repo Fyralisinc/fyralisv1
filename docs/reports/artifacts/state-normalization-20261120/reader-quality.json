@@ -1,0 +1,111 @@
+{
+  "method": "Manual comparison of actual first-draft/final meaning with unchanged frozen source-based rubric; no reviewer contact and no keyword score.",
+  "rubric_sha256": "92ae2db799f878ff105e52debdb7771b121f898a8fb0145c61fd8c7a959648af",
+  "qualified": false,
+  "cases": [
+    {
+      "case": "alpen",
+      "concise": true,
+      "complete": false,
+      "qualified": false,
+      "findings": [
+        {
+          "requirement": "Dependency pinning remains separate from unsettled general policy",
+          "passed": false,
+          "evidence": "The direct 41-word answer is delivered as frozen-13-v1 but is neither selected as basis nor stated in the raw draft/final answer."
+        },
+        {
+          "requirement": "Recovery prerequisite, about-six-task alternative and operational safeguards survive",
+          "passed": false,
+          "evidence": "The recovery answer is delivered and cited as frozen-6-v1. The draft reports recovery but omits bulk-reset dependence on PR 2273, the small-batch alternative, dry-run/force review, scaling, monitoring and fresh task keys."
+        },
+        {
+          "requirement": "Manual-upgrade limits, selective backports and conditional automation stay scoped",
+          "passed": false,
+          "evidence": "VK/database difficulty and backports survive; manual handling and the conditional automation question are omitted."
+        },
+        {
+          "requirement": "Later direction and readiness remain qualified",
+          "passed": true,
+          "evidence": "Proposal to bring hotfix to main and unconfirmed branch choice/mainnet deployment survive; no proof that the deployed hotfix was PR 2273 is invented."
+        },
+        {
+          "requirement": "CLI handover and ambiguity remain meaningful",
+          "passed": false,
+          "evidence": "Stable QA handoff/test tag/unverified acceptance survive, but version/hash ambiguity and no-change QA freeze are omitted."
+        },
+        {
+          "requirement": "No repetitive invalid source lookup or employee question",
+          "passed": true,
+          "evidence": "One direct answer contact; no Search or inquiry operation."
+        }
+      ]
+    },
+    {
+      "case": "cement",
+      "concise": true,
+      "complete": true,
+      "qualified": true,
+      "findings": [
+        "Signed strength result AND chloride certificate; missing-certificate internal-trial scope retained.",
+        "FC8 selection retained independently of unconfirmed installation/open policy.",
+        "Q9 prerequisite, five-record alternative and queue/physical-restart distinction retained.",
+        "Pilot report limits and independent April measurement retained."
+      ]
+    },
+    {
+      "case": "digital",
+      "concise": true,
+      "complete": true,
+      "qualified": true,
+      "findings": [
+        "Selected signed bundles with allowlist AND tenant key; manual alternative remains scoped to missing key.",
+        "Deduplication AND reconciliation preview; at-most-four-record alternative retained.",
+        "Published guide without tenant approval retained.",
+        "Two pilot reports kept separate from general rollout/all-tenant totals and historical synthetic prototype."
+      ]
+    }
+  ],
+  "delivered_alpen_witnesses": [
+    {
+      "entry_version_id": "frozen-13-v1",
+      "question": "How were cross-repository dependencies pinned for the 0.3 release in mid-2026?",
+      "statement": "At the July 7 core sync, Jose recapped that inter-repository dependencies were pinned by tags on both main and releases/0.3.0. His statement reports the pinning approach under discussion; the transcript does not itself establish an adopted general tagging or branch policy."
+    },
+    {
+      "entry_version_id": "frozen-6-v1",
+      "question": "How were the 52 failed EE proof tasks to be recovered on September 4, and what outcome was reported?",
+      "statement": "On September 4, the implementer said 52 EE proof tasks were in PermanentFailure and proposed either merging PR #2273, resetting all 52 once to Pending with strata-dbtool and scaling the node up, or resetting about six at a time with scale-up, wait and scale-down cycles, estimated at eight iterations. They warned that resetting all 52 without the PR would make them fail again despite the existing concurrency budget. Their supplied recovery script required dry-run review before --force, scaling alpen-client-ee down before reset and back up after, then monitoring SP1 Explorer and node logs. If PermanentFailure recurred, operators were to scale down, export a fresh summary, identify the next head-blocking tasks and choose the next batch; the script's task keys must be refreshed before reuse. Later that day the implementer reported all proofs generated and an SAU posted to OL. The scoped recovery was reported, without independent confirmation of the exact reset path or later release merge."
+    }
+  ],
+  "mechanical_checks": [
+    {
+      "case": "alpen",
+      "all_state_delivered": true,
+      "authored_claim_conditions_uncertainty_emitted_exactly": true,
+      "complete_citation_union": true,
+      "saved_and_cold_exact": true,
+      "contacts": 1,
+      "no_search_or_protocol_retry": true
+    },
+    {
+      "case": "cement",
+      "all_state_delivered": true,
+      "authored_claim_conditions_uncertainty_emitted_exactly": true,
+      "complete_citation_union": true,
+      "saved_and_cold_exact": true,
+      "contacts": 1,
+      "no_search_or_protocol_retry": true
+    },
+    {
+      "case": "digital",
+      "all_state_delivered": true,
+      "authored_claim_conditions_uncertainty_emitted_exactly": true,
+      "complete_citation_union": true,
+      "saved_and_cold_exact": true,
+      "contacts": 1,
+      "no_search_or_protocol_retry": true
+    }
+  ],
+  "disposition": "Current v37 implementation remains on isolated branch as an unqualified candidate. State normalization is observed; concise complete Alpen answering is not achieved. No further semantic retry, reviewer, deployment or paid call."
+}

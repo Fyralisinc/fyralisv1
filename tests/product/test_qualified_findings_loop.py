@@ -7,6 +7,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 from fyralis.app import compose_runtime
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import FrozenClock
@@ -19,11 +21,13 @@ from tests.retrieval.conftest import principal, register_object
 from tests.support.semantic_loop_state_discovery import seed
 
 
+@pytest.mark.parametrize("compose_state", [False, True], ids=["selection", "composition"])
 def test_current_product_corrects_an_old_answer_shape_and_cold_reads_complete_findings(
     connection_factory,
     postgres_database_url,
     tenant,
     instant,
+    compose_state,
 ):
     ledger = EvidenceLedger(connection_factory, clock=FrozenClock(instant))
     objects = ObjectRegistry(connection_factory, ledger, clock=FrozenClock(instant))
@@ -35,8 +39,17 @@ def test_current_product_corrects_an_old_answer_shape_and_cold_reads_complete_fi
         tenant,
         owner,
         "Recovery was reported complete. Bulk reset requires the concurrency fix; "
-        "small batches are the alternative. Release deployment remains unverified.",
+        "small batches are the alternative. Release deployment remains unverified. "
+        "The records do not identify which recovery route was used.",
     )
+    dependencies = register_object(
+        objects, tenant, "Release dependency approach", "qualified-dependencies"
+    )
+    dependency_answer = (
+        "The team reported pinning release dependencies by tags. "
+        "The wider release policy remains open."
+    )
+    seed(connection_factory, ledger, objects, tenant, dependencies, dependency_answer)
     viewer = principal(tenant)
     attempts = []
 
@@ -47,6 +60,11 @@ def test_current_product_corrects_an_old_answer_shape_and_cold_reads_complete_fi
         entries = [e for target in wire["object_local_states"] for e in target["entries"]]
         assert any("small batches" in e["statement"] for e in entries)
         version = next(e["entry_version_id"] for e in entries if "small batches" in e["statement"])
+        dependency_version = next(
+            e["entry_version_id"] for e in entries if e["statement"] == dependency_answer
+        )
+        assert "one independently useful answer to a relevant part" in prompt
+        assert "it need not answer the whole question" in prompt
         attempts.append(wire)
         if len(attempts) == 1:
             segment = {
@@ -58,23 +76,36 @@ def test_current_product_corrects_an_old_answer_shape_and_cold_reads_complete_fi
             assert wire["protocol_issues"], (
                 "The author must receive actionable missing-field feedback"
             )
-            assert any("conditions" in str(issue) for issue in wire["protocol_issues"])
-            segment = {
-                "claim": "Recovery was reported complete.",
-                "conditions": [
-                    "Bulk reset requires the concurrency fix; small batches are the alternative."
-                ],
-                "uncertainty": ["Release deployment remains unverified."],
-                "factual": True,
-                "basis": [version],
-            }
+            assert any("claim" in str(issue) for issue in wire["protocol_issues"])
+            segment = (
+                {
+                    "claim": "Recovery was reported complete.",
+                    "conditions": [
+                        "Bulk reset requires the concurrency fix; "
+                        "small batches are the alternative."
+                    ],
+                    "uncertainty": [
+                        "Release deployment remains unverified.",
+                        "The records do not identify which recovery route was used.",
+                    ],
+                    "factual": True,
+                    "basis": [version],
+                }
+                if compose_state
+                else {"state_answer": version}
+            )
+        segments = [segment]
+        if len(attempts) > 1:
+            # One complete answer can cover a relevant part of a broader request.
+            # Its open general policy must not erase its narrower reported practice.
+            segments.append({"state_answer": dependency_version})
         Path(command[command.index("--output-last-message") + 1]).write_text(
             json.dumps(
                 {
                     "calls": [
                         {
                             "tool": "answer",
-                            "segments": [segment],
+                            "segments": segments,
                             "coverage_statement": "Recorded scope.",
                         }
                     ],
@@ -102,7 +133,7 @@ def test_current_product_corrects_an_old_answer_shape_and_cold_reads_complete_fi
             "POST",
             {
                 "request_id": "qualified-current",
-                "question": "What is known about recovery and its conditions?",
+                "question": "What is known about release work, recovery and dependencies?",
                 "mode": "quick_answer",
             },
         )
@@ -114,14 +145,18 @@ def test_current_product_corrects_an_old_answer_shape_and_cold_reads_complete_fi
         assert len(attempts) == 2
         expected = (
             "Recovery was reported complete. Bulk reset requires the concurrency fix; "
-            "small batches are the alternative. Release deployment remains unverified."
+            "small batches are the alternative. Release deployment remains unverified. "
+            "The records do not identify which recovery route was used."
         )
         assert answer["segments"][0]["text"] == expected
         assert answer["segments"][0]["citations"]
+        assert len(answer["segments"]) == 2
+        assert answer["segments"][1]["text"] == dependency_answer
+        assert answer["segments"][1]["citations"]
         row = app.answering.product_requests.read(viewer, answer["conversation_id"])
         assert (
             row["question_request"]["config"]["prompt_version"]
-            == "product-ask-v35-qualified-findings"
+            == "product-ask-v37-source-wording"
         )
         return answer
 

@@ -169,7 +169,11 @@ from fyralis.semantic_loop.prompts import (
     sanitize_object_local_state,
     trusted_instructions,
 )
-from fyralis.semantic_loop.question_intent import _raw_question, comparison_question
+from fyralis.semantic_loop.question_intent import (
+    _raw_question,
+    comparison_question,
+    requires_originals,
+)
 from fyralis.semantic_loop.state_discovery import discovery_operation
 from fyralis.semantic_loop.state_entry_routing import (
     AuthorizedStateEntryCandidate,
@@ -453,7 +457,8 @@ class SemanticLoop:
             source_reads = source_references(question)
             if (not source_reads and request.config.product_question
                     and request.config.prompt_version.startswith(
-                        ("product-ask-v33-", "product-ask-v34-", "product-ask-v35-")
+                        ("product-ask-v33-", "product-ask-v34-",
+                         "product-ask-v35-", "product-ask-v36-", "product-ask-v37-")
                     )
                     and not broader_state_requested(question)):
                 source_reads = source_references(state_retrieval_question(question))
@@ -472,7 +477,9 @@ class SemanticLoop:
             goal_state_limits = (
                 {"max_objects": 12, "max_entries": 32, "max_characters": 24_000}
                 if request.config.product_question and (
-                    request.config.prompt_version.startswith("product-ask-v35-")
+                    request.config.prompt_version.startswith(
+                        ("product-ask-v35-", "product-ask-v36-", "product-ask-v37-")
+                    )
                     or comparison_question(request.context.trigger.question or "")
                     or recent_company_question(request.context.trigger.question or "")
                 )
@@ -2671,8 +2678,26 @@ class SemanticLoop:
                 )
             ),
             question_user_message=request.question_user_message,
-            question_findings=(request.config.product_question and
-                               request.config.prompt_version.startswith("product-ask-v35-")),
+            question_findings=(
+                request.config.product_question
+                and request.config.prompt_version.startswith(
+                    ("product-ask-v35-", "product-ask-v36-", "product-ask-v37-")
+                )
+            ),
+            question_state_answers=(
+                request.config.product_question
+                and request.config.prompt_version.startswith(("product-ask-v36-", "product-ask-v37-"))
+                and not requires_originals(
+                    request.question_user_message or request.context.trigger.question or ""
+                )
+            ),
+            question_state_composition=(
+                request.config.product_question
+                and request.config.prompt_version.startswith("product-ask-v37-")
+                and not requires_originals(
+                    request.question_user_message or request.context.trigger.question or ""
+                )
+            ),
             question_work_available=request.question_work_available,
             question_work_id=request.question_work_id,
             question_workflow_controls=request.question_workflow_controls,
@@ -4420,7 +4445,7 @@ class SemanticLoop:
         source_reference_recovery = bool(
             request.mode == RunMode.QUESTION and request.config.product_question
             and request.config.prompt_version.startswith((
-                "product-ask-v33-", "product-ask-v34-", "product-ask-v35-",
+                "product-ask-v33-", "product-ask-v34-", "product-ask-v35-", "product-ask-v36-", "product-ask-v37-",
             ))
         )
         if source_reference_recovery:

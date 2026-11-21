@@ -159,9 +159,12 @@ class _AtomicJointRepairExhausted(ValueError):
 
 
 class _AtomicJointRejected(ValueError):
-    def __init__(self, feedback: dict[str, Any]) -> None:
+    def __init__(
+        self, feedback: dict[str, Any], *, feedback_context: dict[str, Any] | None = None,
+    ) -> None:
         super().__init__(str(feedback.get("error", "joint decision rejected")))
         self.feedback = feedback
+        self.feedback_context = feedback_context or {}
 
 
 def _ungrounded_goal_owner_rows(
@@ -470,6 +473,20 @@ def _authored_context_values(value: Any) -> dict[str, Any]:
     # list proves only that an ID was exposed, so it cannot authorize silently
     # overwriting a later version. Relevant entries undergo bounded fresh review.
     return value if isinstance(value, dict) else dict.fromkeys(value or ())
+
+
+def _feedback_context_snapshot(
+    turn: SemanticTurnRequest, feedback: dict[str, Any],
+) -> dict[str, Any]:
+    """Fingerprint only the full bodies this rejection actually delivers to the author."""
+    snapshot = _authored_context_snapshot(turn)
+    tokens = {
+        "state": {item["belief"]["token"] for item in feedback["new_state"]},
+        "goals": {item["handle"]["token"] for item in feedback["new_goals"]},
+        "investigations": {item["handle"]["token"] for item in feedback["new_investigations"]},
+    }
+    return {kind: {token: value for token, value in values.items() if token in tokens[kind]}
+            for kind, values in snapshot.items()}
 
 
 def _new_unreviewed_state(
@@ -1767,21 +1784,6 @@ class SharedIdentityBatchRunner:
         for attempt in range(max_attempts):
             draft = session.state_draft or {}
             completed_attempts = int(draft.get("attempt", 0))
-            reviewed_state_ids = set(draft.get("reviewed_state_ids", []))
-            reviewed_goal_ids = set(draft.get("reviewed_goal_ids", []))
-            reviewed_investigation_ids = set(draft.get("reviewed_investigation_ids", []))
-            prior_feedback = draft.get("feedback") or {}
-            if prior_feedback.get("code") == "new_context_requires_review":
-                reviewed_state_ids.update(
-                    item["belief"]["token"] for item in prior_feedback.get("new_state", [])
-                )
-                reviewed_goal_ids.update(
-                    item["handle"]["token"] for item in prior_feedback.get("new_goals", [])
-                )
-                reviewed_investigation_ids.update(
-                    item["handle"]["token"]
-                    for item in prior_feedback.get("new_investigations", [])
-                )
             if (
                 draft.get("atomic_joint_status") == "rejected"
                 and completed_attempts >= max_attempts
@@ -1948,6 +1950,15 @@ class SharedIdentityBatchRunner:
                 if not isinstance(proposal, dict):
                     raise ValueError("atomic joint provider returned no proposal")
                 authored_turn = session._delivered_turn or session.turn()
+                delivered = _authored_context_snapshot(authored_turn)
+                authored_context = {
+                    kind: {
+                        **_authored_context_values(draft.get("authored_context", {}).get(kind)),
+                        **draft.get("feedback_context", {}).get(kind, {}),
+                        **values,
+                    }
+                    for kind, values in delivered.items()
+                }
                 session.state_draft = {
                     **({"source_review": _saved_source_review(session.state_draft)}
                        if _saved_source_review(session.state_draft) is not None else {}),
@@ -1955,17 +1966,13 @@ class SharedIdentityBatchRunner:
                     "attempt": attempt + 1,
                     "proposal": proposal,
                     "selector_digest": selector_digest,
-                    "reviewed_state_ids": sorted(reviewed_state_ids),
-                    "reviewed_goal_ids": sorted(reviewed_goal_ids),
-                    "reviewed_investigation_ids": sorted(reviewed_investigation_ids),
-                    "authored_context": _authored_context_snapshot(authored_turn),
+                    "authored_context": authored_context,
                 }
                 session.save_recovery()
             session.fence()  # Refuse a changed registry before canonical admission.
             authored_context = (session.state_draft or {}).get("authored_context") or {}
-            # Feedback announcing an ID is not an author review of its current
-            # version/content. Only the saved authored view grants that comparison.
-            # Legacy IDs remain in old receipts but become unknown proofs here.
+            # Initial/tool context and full rejection feedback share one exact
+            # authored view. Legacy IDs alone do not prove content/version delivery.
             seen_state = _authored_context_values(authored_context.get("state"))
             seen_goals = _authored_context_values(authored_context.get("goals"))
             seen_investigations = _authored_context_values(authored_context.get("investigations"))
@@ -1997,17 +2004,6 @@ class SharedIdentityBatchRunner:
                 )
                 session.issued_passages = passages
                 session.restore_prefix()
-                if error.feedback.get("code") == "new_context_requires_review":
-                    reviewed_state_ids.update(
-                        item["belief"]["token"] for item in error.feedback.get("new_state", [])
-                    )
-                    reviewed_goal_ids.update(
-                        item["handle"]["token"] for item in error.feedback.get("new_goals", [])
-                    )
-                    reviewed_investigation_ids.update(
-                        item["handle"]["token"]
-                        for item in error.feedback.get("new_investigations", [])
-                    )
                 session.state_draft = {
                     **({"source_review": _saved_source_review(session.state_draft)}
                        if _saved_source_review(session.state_draft) is not None else {}),
@@ -2016,9 +2012,8 @@ class SharedIdentityBatchRunner:
                     "proposal": proposal,
                     "selector_digest": selector_digest,
                     "feedback": error.feedback,
-                    "reviewed_state_ids": sorted(reviewed_state_ids),
-                    "reviewed_goal_ids": sorted(reviewed_goal_ids),
-                    "reviewed_investigation_ids": sorted(reviewed_investigation_ids),
+                    "authored_context": authored_context,
+                    "feedback_context": error.feedback_context,
                 }
                 session.save_recovery()
                 if attempt + 1 == max_attempts:
@@ -2210,15 +2205,16 @@ class SharedIdentityBatchRunner:
                     after_identity, output, seen_investigations,
                 )
                 if new_state or new_goals or new_investigations:
+                    feedback = {
+                        "code": "new_context_requires_review",
+                        "path": "response",
+                        "new_state": new_state,
+                        "new_goals": new_goals,
+                        "new_investigations": new_investigations,
+                        "allowed_tools": list(after_identity.allowed_tools),
+                    }
                     raise _AtomicJointRejected(
-                        {
-                            "code": "new_context_requires_review",
-                            "path": "response",
-                            "new_state": new_state,
-                            "new_goals": new_goals,
-                            "new_investigations": new_investigations,
-                            "allowed_tools": list(after_identity.allowed_tools),
-                        }
+                        feedback, feedback_context=_feedback_context_snapshot(turn, feedback),
                     )
                 response = compile_reconciliation(reconciliation_request(turn), output)
             except _AtomicJointRejected:

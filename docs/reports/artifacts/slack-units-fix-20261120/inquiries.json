@@ -1,0 +1,28 @@
+[
+  {
+    "question_id": "capability-review:f66048bb88fd7b9322e6f629c457c9bf:seed:1:e6c5c5d48a74",
+    "investigation_id": "inv_0120fbb0e80a15341d5df668cbb8034b",
+    "question": "You said your new voice and receiving-note image replace the earlier unchecked B-042 account. Was the B-042/R-093 pair about an actual delivery or an example?",
+    "resolution_need": "Establish whether B-042 / R-093 concerns an actual CementCo delivery or a synthetic example; if actual, identify the incident line from a corresponding delivery record or firsthand account.",
+    "human_question": {
+      "question": "You said your new voice and receiving-note image replace the earlier unchecked B-042 account. Was the B-042/R-093 pair about an actual delivery or an example?",
+      "condition": "Establish whether B-042 / R-093 concerns an actual CementCo delivery or a synthetic example; if actual, identify the incident line from a corresponding delivery record or firsthand account.",
+      "recipient_object_id": "obj_57efeeea3a253bbf9b60f90b8935ea95",
+      "routing_reason": "Maya identified the B-042 correction as her own and supplied the distinct receiving-note image, so she can reasonably clarify what occurrence she meant; she is not presumed to know the incident line.",
+      "routing_observations": [
+        {
+          "entry_version_id": "olstev_87129c7ac1a10931d80ec94be1f871d6",
+          "quote": "Maya says she handles CementCo supplier-bill checks against delivery records. She identifies the B-042 voice and photo as her account and explicitly replaces her earlier unchecked account with a new voice and a distinct receiving-note image."
+        }
+      ],
+      "value": {
+        "expected_understanding": "Whether the reported B-042/R-093 discrepancy describes an operational delivery or a constructed example, beyond the readings already available.",
+        "why_it_matters": "That distinction determines whether the reported 1.5 metric tonne difference and bill hold belong in an actual CementCo episode or only illustrate a checking practice.",
+        "why_ask_now": "The available corrected media and focused source search do not identify the occurrence; Maya volunteered the correction and can likely answer this one scope question with little effort."
+      }
+    },
+    "state": "open",
+    "revision": 1,
+    "next_eligible_at": "2026-11-21T10:54:09.319861+05:45"
+  }
+]

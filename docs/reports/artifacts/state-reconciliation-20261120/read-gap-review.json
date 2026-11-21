@@ -1,0 +1,16 @@
+{
+  "reason": "Saved first Learning request lacks the old July composite; the only event delivering it is the later Ask request. Initial selected State cannot establish absence. Shared guidance must require available State reads/Search before adding overlapping questions.",
+  "files": {
+    "src/fyralis/semantic_loop/prompts.py": {
+      "before_sha256": "2d573abe83439127542bcae65a0c1fa0b183ebf2d3e9a95fe7c59c5a8c939712",
+      "after_sha256": "5f5d7618d9161895be540c6c3d6d529211ade3a77924e6b8b8eeed282dca4485"
+    },
+    "tests/product/test_state_reconciliation_loop.py": {
+      "before_sha256": "8c4b483894a830ffe827511e84c4b1c70d5426e9d14e10e410eb9ac5251d2af2",
+      "after_sha256": "721a283ebfe9ddb023aa1940d75b93700b44607481bdae029933556f833d23cb"
+    }
+  },
+  "all_old_assertions_retained": true,
+  "new_native_prompt_assertions": 3,
+  "new_runtime_contracts": []
+}

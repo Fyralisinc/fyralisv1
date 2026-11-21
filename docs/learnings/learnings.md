@@ -14216,3 +14216,195 @@ separate; do not add more mandatory fields or a critic solely because a previous
 Also distinguish the bounded nonfactual/cited-answer correction from source-read errors. Preserve
 the failed semantic result and stop the closed study rather than coach a passing answer.
 [Bounded source-based comparison](../reports/qualified-findings-live-20261112.md).
+
+## 2026-11-19 — Clearer wording is a hypothesis, not a semantic acceptance gate
+
+A prompt-only paired study can isolate wording from context/schema changes. Here both prompts
+pass two simple new cases, while both omit material details in the long real Alpen account.
+The candidate additionally turns branch readiness into use. Successful delivery, citations,
+save/cold replay and a same-call self-check do not establish semantic fidelity. This result
+does not prove another prompt cannot help or that an independent reviewer is necessary.
+[Executed comparison](../reports/ask-prompt-comparison-20261119.md).
+
+## 2026-11-20 — Exact answer reuse fixes rewriting loss, not the choice of answers
+
+The model can cite the right entry and omit its important clause. Selecting that complete State
+answer makes preservation mechanical and retains the old admission/storage boundaries. In a
+real comparison, the key Alpen clauses survive, but the model still chooses old long histories
+over newly issued focused answers. New data forms compact answers that work well in both
+transfer cases; do not claim legacy focus is solved. Native assimilation has its own policy, so
+prove prompt delivery at the actual CLI actor. Directly type-check the new answer producers:
+indirect consumer coverage missed a diagnostic Literal mismatch.
+[Evidence and limits](../reports/state-answer-assembly-20261119.md).
+
+
+## 2026-11-20 — Inspect the decision-time State view, not only downstream answers
+
+The old July composite was present in Ask but absent from the earlier Learning input. A diagnosis
+that only inspects final retrieval can misattribute a missing prior read to bad lifecycle logic.
+Bind the actual author request/tool deltas to its proposed operations, then check same-entry
+lineage, current membership and final selected versions. Prompt presence and correct citations
+alone do not prove discovery or meaning; exercise native lookup/publication and live cases.
+
+Reconciliation can improve understanding without improving brevity. The live author correctly
+revised and selected the old Alpen questions while adding supported causal detail; the answer
+grew to 1,481 words. Report that remaining presentation failure separately instead of relabeling
+it a full quality pass. An internal investigation is also different from an issued human question;
+source-based materiality does not establish firsthand usefulness. [Evidence](../reports/state-reconciliation-20261120.md).
+
+## 2026-11-20 — Focused knowledge and a focused answer are different operations
+
+The real author replaced broad containers and delivered every new focused answer to Ask, yet
+whole-entry selection omitted a shorter material decision and recovery conditions while copying
+longer policy discussion. Successful normalization and valid citations did not prove useful final
+understanding. Test representation replacement separately from question-specific selection and
+composition, using the actual emitted answer. Reuse the existing qualified finding boundary so
+conditions authored in the same call survive compilation; keep autonomous completeness as an
+explicit live requirement. Never relabel a failed final answer as success because learning,
+persistence or cold reading passed. [Failure and correction](../reports/state-normalization-20261120.md).
+
+## 2026-11-20 — Normalized State plus same-call composition still needs semantic qualification
+
+The fresh Ask-only test delivered the actual normalized State, but the first raw Alpen draft
+omitted an explicit pinning decision and operational recovery conditions. Its emitted conditions,
+citations, persistence and cold reading were exact. State normalization reduces source-container
+bias; it does not establish the model will select every consequential fact for a broad question.
+The two fresh-case successes and shorter Alpen prose must not override this failed case. Keep
+unchanged semantic requirements, raw drafts and delivered witnesses alongside mechanical proof.
+[Assessment](../reports/artifacts/state-normalization-20261120/reader-quality.json).
+
+## 2026-11-20 — A concision repair can reopen a previously closed meaning boundary
+
+v36 forbade rewriting learned State; v37 allowed it again to shorten long normalized answers.
+Empty qualification arrays and correct citations then admitted the same selected-condition loss.
+Representation normalization is not a semantic answer-coverage contract. Separate whole-answer
+omission from condition loss; restoration of literal selection repairs only the latter. Preserve
+both negative witnesses when changing that boundary. Source-heavy input is measured, but its
+causal influence requires a matched ablation. Audit acceptance oracles too: a broad overview
+needs consequential conditions, not every operational instruction.
+[Current-code counterexamples](../reports/state-normalization-root-cause-20261120.md).
+
+## 2026-11-20 — State-only input is not established as the answer-fidelity remedy
+
+In a paired fixed-model trial, Alpen still omits the delivered pinning decision and recovery
+condition/alternative without raw histories. Two new synthetic cases work with both inputs.
+Reduced context size is measurable; semantic improvement is not established. Keep the failed
+candidate draft distinct from a released answer when the protocol correction budget is exhausted.
+Visibility changes belong at the native owner so provider, Search and correction agree about
+what the model received; a provider-only projection failed that continuation preflight.
+[Controlled result](../reports/ask-state-first-comparison-20261120.md).
+
+## 2026-11-20 — A shorter prompt can improve selection without closing completeness
+
+With model/State/records/wire fixed, a shorter meaning-first Ask policy recovers the explicit
+cross-repository tagging and CLI version/hash/QA details omitted by its baseline. It still omits
+the recovery dependency/alternative and grows to 548 words. This establishes a prompt influence
+on that pair, not a sole cognitive cause, full semantic repair or general reliability. Preserve
+the frozen word/materiality criteria and report partial improvement. No architecture or reviewer
+is justified automatically by the remaining failure. [Comparison](../reports/ask-meaning-prompt-20261120.md).
+
+## 2026-11-20 — Known methods and an unknown execution choice need separate treatment
+
+The recovery fix is a condition of the bulk route; small batches are an alternative. A report of
+success does not identify the route used. The broad Ask answer discarded known options while
+retaining unknown execution; a focused question and then a generic known-options/unknown-choice
+rule each restored the options without changing State. This supports a small Ask framing fix,
+not another knowledge/schema subsystem. Keep the historical options conditional and attributed;
+do not turn one branch's prerequisite into a prerequisite of recovery overall. Single-arm
+controls establish a useful observed effect, not universal reliability or native publication.
+[Controlled first drafts](../reports/recovery-options-diagnostic-20261120.md).
+
+
+## 2026-11-20 — Parsed-schema equality does not qualify byte-exact model replay
+
+AskCalls sorts receipt keys recursively. Reconstructing a model schema from its parsed receipt
+changes property order relative to the native insertion-ordered schema, even though dictionaries
+compare equal. The earlier successful wording diagnostic therefore did not prove production
+transfer. Capture exact schema bytes at dispatch and check the declared intervention, as the
+order-only runner now does. Do not alter historical receipts or silently promote a schema order.
+Two actual sorted-order answers still omit recovery methods; a native-order repeat varies.
+This identifies a concrete test confound, not an exclusive cognitive cause or an effective fix.
+One promising replay, native correction and exact save/cold behavior do not qualify reliable
+selection/composition. Preserve failed final quality and frozen criteria alongside successes.
+[Actual product qualification](../reports/ask-known-options-20261120.md).
+
+
+## 2026-11-20 — Independent-answer reuse can preserve facts while increasing answer length
+
+The same-call composition change recovers known options and narrower pinning reports in final
+Alpen outputs, but one output drops an approximate quantity and both expand to 602/733 words.
+Fresh holdouts retain conditions and scoped unknowns yet exceed 250 words. Allowing complete
+answers for relevant parts works mechanically and can encourage useful literal reuse; it does
+not ensure concise overall composition or eliminate recap duplication. Preserve frozen meaning
+and length criteria separately, raw authored/canonical equality and failed first candidates.
+A prompt-only observed improvement does not establish a sole hidden cause or broad reliability;
+valid citations and native correction remain distinct from autonomous semantic quality.
+[Executed comparison and final holdouts](../reports/ask-composition-scope-20261120.md).
+
+
+## 2026-11-20 — Measure whole-answer selection separately from selected-answer composition
+
+With identical broad-question data and ordered schema, the 788-word Alpen answer selects the
+pinning and bridge State; its 498-word repeat selects neither. The earlier cited-but-compressed
+loss remains a different mechanism. This is observed variation, not proof that brevity causes
+omission. Focused questions preserve critical meaning, and fresh synthetic holdouts work, while
+the broad case remains inconsistent. Keep critical meaning, details, unsupported conclusions
+and length separate, with source witnesses frozen before output. Counts over repeated/shared
+evidence are not independent reliability trials. Source-curated gold needs staff validation before
+a pilot reliability claim. Register every new qualification composition root before fixture work;
+keep static admission inside the paid runner. [Benchmark](../reports/ask-completeness-benchmark-20261120.md).
+
+
+## 2026-11-20 — Reject plausible input/profile fixes and distinguish scope from source truth
+
+A question index that exists only for comparisons is a real wiring distinction, not proof it
+caused broad-answer omissions. Adding it still loses a cited pinning report; sol/high does too.
+Do not replace one failed prompt hypothesis with an unqualified layout/profile explanation.
+Whole-answer selection and selected-meaning preservation are separate gaps; returning to literal
+selection alone repairs only the latter and previously produced verbosity. Scope belongs to the
+request/Goal, not whatever paragraphs the writer happens to generate. Source witnesses establish
+truth, not mandatory relevance for every broad query; keep original frozen scores while making
+that provisional judgment explicit. Qualify the actual intended model profile: benchmark sol/medium
+and preview-host luna/xhigh defaults are different, and neither identifies an active pilot profile.
+[Controlled investigation](../reports/ask-selection-root-cause-20261120.md).
+
+
+## 2026-11-20 — Qualify reading, worker composition, meaning and cold custody separately
+
+Good media reading did not imply automatic company understanding: team Slack published a PDF
+but its owner-scoped human worker selected no event, and explicit source intake then exhausted
+new-context review repairs. Successful upload correction/State/Ask cannot relabel that path a
+pass. No uncertain speech segments were flagged despite name/identifier errors; retain global
+fallibility and let explicit source corrections improve understanding. Ask may preserve current
+quantities while silently rewriting an ambiguous historical unit. Check both current and historical
+meaning. Literal SYNTHETIC labels can create inquiry-scope ambiguity; record synthetic provenance
+outside model-visible business records when representative worker behavior is the objective.
+Reuse actual helper APIs: gates require their declared native subtype, raw stores need Path, and
+strict principal JSON must be decoded through model_validate_json. Prove full team construction
+and cold-input decoding before paid dispatch. An original-reading question can select source mode;
+do not call that direct State-synthesis qualification. Preserve failure receipts and use separate
+supplementary completion proof, never overwrite closed failed ledgers.
+[Actual case and distinctions](../reports/plant-media-qualification-20261120.md).
+
+## 2026-11-20 — Delivered repair content must enter the same versioned view admission checks
+
+Do not track repair feedback as reviewed IDs while publication consumes content fingerprints.
+Full bodies delivered in feedback are part of the author's input just as initial/tool context is;
+carry their exact view across rollback/restart and reject genuinely newer content. Requiring an
+unchanged inquiry to be written or redundantly looked up disguises the delivery-accounting bug.
+Test production owner scopes: a source-origin exception in media reading must have a coherent
+governed intake path before identity resolution. Preserve current read/write authority separately.
+Prompt-presence and scripted unit tests prove neither live historical-wording fidelity nor
+semantic citation support. A correction changes the current account, not an earlier ambiguous
+term's meaning. [Concrete saved case and pure probes](../reports/slack-units-root-cause-20261120.md).
+
+## 2026-11-20 — Qualify configured handoffs and freeze inputs before cold-answer proof
+
+Keep scoped source intake and feedback-to-publication correction in the paid-dispatch gate;
+unscoped fixtures and fingerprint-function tests omit their composed failure boundaries. An
+unchanged inquiry needs comparison, not a forced write. Freeze all benchmark sources before reply
+issuance or cold-read each case before introducing later pending inputs. Ordinary saved Ask
+intentionally holds when current processing coverage changes. Preserve the failed receipt and
+reproduce the precise exception before changing policy. Separate live semantic qualification from
+independent native replay of recorded wording with reissued references.
+[Executed case and limits](../reports/slack-units-fix-20261120.md).

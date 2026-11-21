@@ -1,0 +1,323 @@
+{
+  "provider_contacts": 0,
+  "database_connections": 0,
+  "production_source_changed": false,
+  "saved_cases": [
+    {
+      "case": "alpen/current",
+      "input_question": "What do the existing records establish about the release work and its current direction? Explain reported progress, relevant constraints and remaining uncertainty. What further evidence, if any, would materially improve that understanding?",
+      "both_target_answers_supplied_and_cited": true,
+      "targets": [
+        {
+          "entry": "frozen-6",
+          "dimension": "How were the 52 failed EE proof tasks to be recovered on September 4, and what outcome was reported?",
+          "statement": "On September 4, the implementer said 52 EE proof tasks were in PermanentFailure and proposed either merging PR #2273, resetting all 52 once to Pending with strata-dbtool and scaling the node up, or resetting about six at a time with scale-up, wait and scale-down cycles, estimated at eight iterations. They warned that resetting all 52 without the PR would make them fail again despite the existing concurrency budget. Their supplied recovery script required dry-run review before --force, scaling alpen-client-ee down before reset and back up after, then monitoring SP1 Explorer and node logs. If PermanentFailure recurred, operators were to scale down, export a fresh summary, identify the next head-blocking tasks and choose the next batch; the script's task keys must be refreshed before reuse. Later that day the implementer reported all proofs generated and an SAU posted to OL. The scoped recovery was reported, without independent confirmation of the exact reset path or later release merge.",
+          "status": "read_only_current_state",
+          "entry_version_id": "frozen-6-v1",
+          "effective_at": "2026-09-04T16:39:45+05:45",
+          "supporting_evidence_handles": [
+            "h_01eb2363d7a5db9b676af63a",
+            "h_3777482dda4ef7c8157ea46f",
+            "h_1bb4cc8a118799e27364d5d4",
+            "h_25a1cd76c6e2d10ae4f95973",
+            "h_395f22e9f0409fe56c5b581a"
+          ]
+        },
+        {
+          "entry": "frozen-13",
+          "dimension": "How were cross-repository dependencies pinned for the 0.3 release in mid-2026?",
+          "statement": "At the July 7 core sync, Jose recapped that inter-repository dependencies were pinned by tags on both main and releases/0.3.0. His statement reports the pinning approach under discussion; the transcript does not itself establish an adopted general tagging or branch policy.",
+          "status": "read_only_current_state",
+          "entry_version_id": "frozen-13-v1",
+          "effective_at": "2026-07-07T17:45:00+05:45",
+          "supporting_evidence_handles": [
+            "h_6dd244aa071c62bc719068b2"
+          ]
+        }
+      ],
+      "findings_using_targets": [
+        {
+          "factual": true,
+          "claim": "For TestNet 3, the reported working approach was to backport selected compatible changes to releases/0.3.0, then test a tagged build in staging before production. Keeping that branch continuously synchronized with main was disputed because verification-key changes and database migrations could require manual intervention. Jose proposed new versioned release branches for breaking changes and a future releases/1.0.0 branch for mainnet; those broader branch and tagging rules remained under discussion.",
+          "conditions": [
+            "Whether a change is breaking depends on the deployment it would replace; a fresh staging environment and an upgrade over testnet can differ."
+          ],
+          "uncertainty": [
+            "The records do not establish adoption of the proposed general release policy or the eventual branch choice."
+          ],
+          "basis": [
+            "frozen-9-v1",
+            "frozen-12-v1",
+            "frozen-13-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "In September, a proof-submission limiter hotfix was reported applied to testnet, while its release-branch inclusion and mainnet rollout remained unresolved. The implementer reported recovering 52 failed proof tasks, generating all proofs and posting an SAU to OL; the exact reset route was not independently confirmed. Engineering then suggested moving the hotfix to main and using a draft rollout process, while leaving the next release-branch decision to Engineering.",
+          "conditions": [
+            "The release branch contained changes beyond the deployed testnet commit, so infrastructure advised isolating the September 4 hotfix from those unrelated changes."
+          ],
+          "uncertainty": [
+            "Approval of PR #2273 did not establish its merge. The records do not confirm adoption of the draft process, a final branch choice or mainnet deployment."
+          ],
+          "basis": [
+            "frozen-6-v1",
+            "frozen-8-v1",
+            "frozen-10-v1",
+            "frozen-11-v1"
+          ]
+        }
+      ],
+      "draft_and_final_equal": true
+    },
+    {
+      "case": "alpen/native-order",
+      "input_question": "What do the existing records establish about the release work and its current direction? Explain reported progress, relevant constraints and remaining uncertainty. What further evidence, if any, would materially improve that understanding?",
+      "both_target_answers_supplied_and_cited": true,
+      "targets": [
+        {
+          "entry": "frozen-6",
+          "dimension": "How were the 52 failed EE proof tasks to be recovered on September 4, and what outcome was reported?",
+          "statement": "On September 4, the implementer said 52 EE proof tasks were in PermanentFailure and proposed either merging PR #2273, resetting all 52 once to Pending with strata-dbtool and scaling the node up, or resetting about six at a time with scale-up, wait and scale-down cycles, estimated at eight iterations. They warned that resetting all 52 without the PR would make them fail again despite the existing concurrency budget. Their supplied recovery script required dry-run review before --force, scaling alpen-client-ee down before reset and back up after, then monitoring SP1 Explorer and node logs. If PermanentFailure recurred, operators were to scale down, export a fresh summary, identify the next head-blocking tasks and choose the next batch; the script's task keys must be refreshed before reuse. Later that day the implementer reported all proofs generated and an SAU posted to OL. The scoped recovery was reported, without independent confirmation of the exact reset path or later release merge.",
+          "status": "read_only_current_state",
+          "entry_version_id": "frozen-6-v1",
+          "effective_at": "2026-09-04T16:39:45+05:45",
+          "supporting_evidence_handles": [
+            "h_7a37a0001d51dec6334e57d1",
+            "h_faade4e60a2b43d62d8a9347",
+            "h_b5ce2db9ea7a9a45421853f8",
+            "h_b3f9b3fdc2c13f58607d3915",
+            "h_d549ae57bac437aeb1f1d828"
+          ]
+        },
+        {
+          "entry": "frozen-13",
+          "dimension": "How were cross-repository dependencies pinned for the 0.3 release in mid-2026?",
+          "statement": "At the July 7 core sync, Jose recapped that inter-repository dependencies were pinned by tags on both main and releases/0.3.0. His statement reports the pinning approach under discussion; the transcript does not itself establish an adopted general tagging or branch policy.",
+          "status": "read_only_current_state",
+          "entry_version_id": "frozen-13-v1",
+          "effective_at": "2026-07-07T17:45:00+05:45",
+          "supporting_evidence_handles": [
+            "h_6582d91ca977f404f4f81636"
+          ]
+        }
+      ],
+      "findings_using_targets": [
+        {
+          "factual": true,
+          "claim": "The records show a release process moving through selective backports and tagged deployment builds, while the broader branch and versioning policy remained under discussion. In July, releases/0.3.0 tracked TestNet 3; engineers reported that selected compatible changes could move from main through staging to testnet. They considered a new versioned branch for breaking changes and a future releases/1.0.0 branch for mainnet.",
+          "conditions": [
+            "Verification-key changes and database migrations made continuous synchronization with main difficult; even an unrelated code change could alter the verification key. The proposed new-branch approach depended on whether a change would break the target deployment, rather than on its size alone.",
+            "Engineers discussed both tag and commit pinning for dependencies on main. A proposal favored release-branch tags controlled by maintainers or admins, but the records do not establish an adopted company-wide policy."
+          ],
+          "uncertainty": [
+            "The final branch, versioning and dependency-pinning rules are not established by these records."
+          ],
+          "basis": [
+            "frozen-9-v1",
+            "frozen-12-v1",
+            "frozen-13-v1",
+            "h_ea1dec279c7e03c6c2ba98ee",
+            "h_f46be520aba01780c859fbab"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The September proof incident had reported operational progress, but release integration lagged it. On September 4, the implementer reported recovery of all 52 failed proof tasks and an SAU posted to OL. By September 7, a concurrency-limiting hotfix was reported applied on testnet, while absent from the release branch and mainnet. On September 15, a participant proposed moving it to main and following a draft rollout process.",
+          "conditions": [
+            "The recovery plan offered both a one-time reset of all 52 tasks after the fix and smaller reset batches with scaling and monitoring. The exact route used was not confirmed.",
+            "Other fixes, including a growing-memory client fix and a prover edge-case fix, were being considered for rollout, with staging planned. The draft process and choice between a new release branch and continued 0.3.0 were left to Engineering."
+          ],
+          "uncertainty": [
+            "The records do not establish a mainnet rollout, the final branch choice, or approval of the draft policy. They also do not explicitly identify the testnet hotfix as PR #2273; that PR was approved, but its release merge remained open at the September 4 incident close."
+          ],
+          "basis": [
+            "frozen-6-v1",
+            "frozen-10-v1",
+            "frozen-8-v1",
+            "frozen-11-v1"
+          ]
+        }
+      ],
+      "draft_and_final_equal": true
+    },
+    {
+      "case": "alpen/sorted-order",
+      "input_question": "What do the existing records establish about the release work and its current direction? Explain reported progress, relevant constraints and remaining uncertainty. What further evidence, if any, would materially improve that understanding?",
+      "both_target_answers_supplied_and_cited": true,
+      "targets": [
+        {
+          "entry": "frozen-6",
+          "dimension": "How were the 52 failed EE proof tasks to be recovered on September 4, and what outcome was reported?",
+          "statement": "On September 4, the implementer said 52 EE proof tasks were in PermanentFailure and proposed either merging PR #2273, resetting all 52 once to Pending with strata-dbtool and scaling the node up, or resetting about six at a time with scale-up, wait and scale-down cycles, estimated at eight iterations. They warned that resetting all 52 without the PR would make them fail again despite the existing concurrency budget. Their supplied recovery script required dry-run review before --force, scaling alpen-client-ee down before reset and back up after, then monitoring SP1 Explorer and node logs. If PermanentFailure recurred, operators were to scale down, export a fresh summary, identify the next head-blocking tasks and choose the next batch; the script's task keys must be refreshed before reuse. Later that day the implementer reported all proofs generated and an SAU posted to OL. The scoped recovery was reported, without independent confirmation of the exact reset path or later release merge.",
+          "status": "read_only_current_state",
+          "entry_version_id": "frozen-6-v1",
+          "effective_at": "2026-09-04T16:39:45+05:45",
+          "supporting_evidence_handles": [
+            "h_8e471a128c13d600122c481a",
+            "h_2a77ba201433377e01afee61",
+            "h_385e615da4fbeb50b397108d",
+            "h_8ce8a1d79b352ea777c96b22",
+            "h_82ad1e6fdb2759a18717ed38"
+          ]
+        },
+        {
+          "entry": "frozen-13",
+          "dimension": "How were cross-repository dependencies pinned for the 0.3 release in mid-2026?",
+          "statement": "At the July 7 core sync, Jose recapped that inter-repository dependencies were pinned by tags on both main and releases/0.3.0. His statement reports the pinning approach under discussion; the transcript does not itself establish an adopted general tagging or branch policy.",
+          "status": "read_only_current_state",
+          "entry_version_id": "frozen-13-v1",
+          "effective_at": "2026-07-07T17:45:00+05:45",
+          "supporting_evidence_handles": [
+            "h_5dc1bdad18aeaf6d5f144272"
+          ]
+        }
+      ],
+      "findings_using_targets": [
+        {
+          "basis": [
+            "frozen-9-v1",
+            "frozen-12-v1",
+            "frozen-13-v1",
+            "h_bce0cb4079896584f386c2c9",
+            "h_dd5f553896c5698ad41f841b",
+            "h_ddeed9c54d243fa35a3951b3",
+            "h_f266582e7b4a38f621a4759d"
+          ],
+          "claim": "Release work was moving toward selective backports to releases/0.3.0 for TestNet 3, with a new versioned branch proposed for breaking changes and a future releases/1.0.0 branch proposed for mainnet. The team reported pinning cross-repository dependencies by tags, while the choice between tags and commit references for fast-moving main-branch dependencies remained debated.",
+          "conditions": [
+            "Verification-key changes and database migrations were identified as obstacles to continuously synchronizing main with the TestNet 3 release branch; even an unrelated code change could alter the verification key.",
+            "The proposed branch and version scheme, including maintainer-controlled tags, was discussed rather than established as a general policy. Breaking compatibility also depends on what is being deployed over: a fresh staging environment differs from an upgrade over testnet."
+          ],
+          "factual": true,
+          "uncertainty": [
+            "The records do not establish a final company-wide branching or dependency-pinning policy, or verify that automatic handling of verification-key upgrades and migrations became available."
+          ]
+        },
+        {
+          "basis": [
+            "frozen-8-v1",
+            "frozen-11-v1",
+            "frozen-6-v1",
+            "frozen-10-v1"
+          ],
+          "claim": "In the September proof incident, the implementer reported recovery of all 52 failed proof tasks, generation of all proofs and an SAU posted to OL. A testnet hotfix limiting concurrent proof generation was later reported as applied, while its release-branch and mainnet path remained open. Engineering suggested front-porting the hotfix to main and using a draft rollout process; other client-memory and prover-edge-case fixes were under consideration or testing.",
+          "conditions": [
+            "Infrastructure advised building the incident hotfix on the deployed testnet commit because releases/0.3.0 contained unrelated changes. The reported task recovery did not identify which proposed reset method was used.",
+            "The September 7 account explicitly said the applied testnet hotfix was absent from the release branch and mainnet. It did not explicitly identify that hotfix as PR #2273."
+          ],
+          "factual": true,
+          "uncertainty": [
+            "The records do not confirm the subsequent branch choice, hotfix merge, mainnet rollout, approval of the draft process or later results of the other fixes."
+          ]
+        }
+      ],
+      "draft_and_final_equal": true
+    },
+    {
+      "case": "alpen/sorted-repeat",
+      "input_question": "What do the existing records establish about the release work and its current direction? Explain reported progress, relevant constraints and remaining uncertainty. What further evidence, if any, would materially improve that understanding?",
+      "both_target_answers_supplied_and_cited": true,
+      "targets": [
+        {
+          "entry": "frozen-6",
+          "dimension": "How were the 52 failed EE proof tasks to be recovered on September 4, and what outcome was reported?",
+          "statement": "On September 4, the implementer said 52 EE proof tasks were in PermanentFailure and proposed either merging PR #2273, resetting all 52 once to Pending with strata-dbtool and scaling the node up, or resetting about six at a time with scale-up, wait and scale-down cycles, estimated at eight iterations. They warned that resetting all 52 without the PR would make them fail again despite the existing concurrency budget. Their supplied recovery script required dry-run review before --force, scaling alpen-client-ee down before reset and back up after, then monitoring SP1 Explorer and node logs. If PermanentFailure recurred, operators were to scale down, export a fresh summary, identify the next head-blocking tasks and choose the next batch; the script's task keys must be refreshed before reuse. Later that day the implementer reported all proofs generated and an SAU posted to OL. The scoped recovery was reported, without independent confirmation of the exact reset path or later release merge.",
+          "status": "read_only_current_state",
+          "entry_version_id": "frozen-6-v1",
+          "effective_at": "2026-09-04T16:39:45+05:45",
+          "supporting_evidence_handles": [
+            "h_3d23902eab27eb7131e203ed",
+            "h_2eeadd861af382294ebdad06",
+            "h_38b2f9f7a19ebe1449087758",
+            "h_44bf553512cb20d8c8646734",
+            "h_963665d68a16d2027062d0d3"
+          ]
+        },
+        {
+          "entry": "frozen-13",
+          "dimension": "How were cross-repository dependencies pinned for the 0.3 release in mid-2026?",
+          "statement": "At the July 7 core sync, Jose recapped that inter-repository dependencies were pinned by tags on both main and releases/0.3.0. His statement reports the pinning approach under discussion; the transcript does not itself establish an adopted general tagging or branch policy.",
+          "status": "read_only_current_state",
+          "entry_version_id": "frozen-13-v1",
+          "effective_at": "2026-07-07T17:45:00+05:45",
+          "supporting_evidence_handles": [
+            "h_612e4220b5bfaf49e1442783"
+          ]
+        }
+      ],
+      "findings_using_targets": [
+        {
+          "basis": [
+            "frozen-12-v1",
+            "frozen-13-v1",
+            "frozen-9-v1"
+          ],
+          "claim": "The established Testnet 3 approach was to keep releases/0.3.0 aligned with its deployment, selectively backport compatible changes from main, test a release in staging, and pin cross-repository dependencies by tags. The direction under discussion was to use a new versioned release branch for breaking changes and eventually cut a releases/1.0.0 branch from main for mainnet; the general branch and tagging proposal was not established as adopted policy.",
+          "conditions": [
+            "Verification-key changes and database migrations can require manual intervention, so continuous synchronization with main was considered impractical. Whether a change is breaking depends on the deployment it would replace; deploying main to a fresh staging environment differs from upgrading Testnet 3.",
+            "One proposal kept compatible backports on releases/0.3.0 and used releases/0.N.0 branches and matching tags for breaking changes. Others questioned whether verification-key changes should determine version numbers and favored case-by-case release choices."
+          ],
+          "factual": true,
+          "uncertainty": [
+            "The records do not resolve the general versioning policy or show that automatic handling of verification-key upgrades and database migrations was implemented."
+          ]
+        },
+        {
+          "basis": [
+            "frozen-11-v1",
+            "frozen-6-v1",
+            "frozen-10-v1",
+            "frozen-8-v1"
+          ],
+          "claim": "September proof work showed a scoped recovery and an unresolved release path. The implementer reported that all 52 failed proof tasks were recovered, all proofs generated, and an SAU posted to OL. A proof-submission limiter hotfix was prepared and PR #2273 was approved, but its merge into the current release remained open at incident close. A later report said a Friday concurrency hotfix was on testnet but neither in the release branch nor on mainnet; that report did not explicitly identify it as PR #2273.",
+          "conditions": [
+            "Infrastructure warned that releases/0.3.0 contained changes beyond the deployed testnet commit and advised building the incident hotfix atop that commit to avoid unrelated changes.",
+            "For recovery, the implementer described two possible reset methods, with scale-up and monitoring, but did not confirm which was used.",
+            "The September discussion considered either reverting the testnet hotfix to match release code or updating the release for mainnet. A later suggestion was to bring the hotfix into main and follow a draft rollout process, while Engineering chose the branch for new features."
+          ],
+          "factual": true,
+          "uncertainty": [
+            "The reported recovery does not independently establish the reset route. The records do not confirm the hotfix's release merge, the branch decision, approval of the draft rollout process, or mainnet deployment."
+          ]
+        }
+      ],
+      "draft_and_final_equal": true
+    }
+  ],
+  "evidence_sha256": {
+    ".fyralis-local/ask-known-options-20261120/live-01/alpen/current/question-input-1.json": "49c43f6a788662809ae9f84eb17fe30e928842b5141a5791d32b3d146f3a12d7",
+    ".fyralis-local/ask-known-options-20261120/live-01/calls/call-0001-response.json": "b00cf5c19a285aec8a6b22a2adae98527e960c7a4aab24440e1b18df8f5d527a",
+    ".fyralis-local/ask-known-options-20261120/live-01/alpen/current/http-answer.json": "580473747c3b9644da48612e0e1acb3ebcb82188672e92805b90605199f49364",
+    ".fyralis-local/ask-known-options-20261120/closed.json": "96e643d3ed571b96ec4ae27d5395e49bf6c7b6ce502c53764eaf82ad575858b0",
+    ".fyralis-local/ask-schema-order-20261120/live-01/alpen/native-order/question-input-1.json": "16ad864dfa5c0c8839832504c93cd9b90e524ccff3b4e9007bb20209198bbc58",
+    ".fyralis-local/ask-schema-order-20261120/live-01/calls/call-0001-response.json": "f028c21656e4595c06f7529ffc97f077e8ef7873ef993f54c21501fc9670e543",
+    ".fyralis-local/ask-schema-order-20261120/live-01/alpen/native-order/http-answer.json": "ec8ad02e7841a512709782e890bee6b1bfdaab221933b723008f4966ebe462f5",
+    ".fyralis-local/ask-schema-order-20261120/closed.json": "2940691ecf07a6cd0bb59353969a6264bffcb786ae8beaff6b868e988705ce8c",
+    ".fyralis-local/ask-schema-order-20261120/live-01/alpen/sorted-order/question-input-1.json": "a68dd6a096999af49443bfe2d777e3ec42d4b56d6d707fbfe54e37bedc738b8c",
+    ".fyralis-local/ask-schema-order-20261120/live-01/calls/call-0002-response.json": "d20250be934896251a8d186b998258d333fe1840dbf0dfa904795bcdd9cdd203",
+    ".fyralis-local/ask-schema-order-20261120/live-01/alpen/sorted-order/http-answer.json": "e140a9505e26145b824c1fb2618703df3e9d408138f3a5d07b0f8b94f8f1ead5",
+    ".fyralis-local/ask-schema-order-20261120/live-01/alpen/sorted-repeat/question-input-1.json": "1ecea4de9889c5d47cc89d15a87d196fbf9bda02a929185d911000445d50b64f",
+    ".fyralis-local/ask-schema-order-20261120/live-01/calls/call-0003-response.json": "c3331e1b2b45a41e8f1503555e0bf7a2085bd04924b48e715cf636c73ccf4b0f",
+    ".fyralis-local/ask-schema-order-20261120/live-01/alpen/sorted-repeat/http-answer.json": "0aae2b518269f8eac0f66382a547beeedc0fa0efaa71e7f86283fe77121cd9ba"
+  },
+  "current_source_sha256": {
+    "src/fyralis/providers/product_ask_cli.py": "3e116ad334b598df5e1eff6f3f098cd92bb125867b9f0e69598bfe9ae0c54c0c",
+    "src/fyralis/providers/answer_wire.py": "6f4d380e0cde90dc240e7607417183c75a2ae5cd1e2ceefdba509c8fc2daf831",
+    "src/fyralis/semantic_loop/runtime.py": "e3aa6be1945dd59635a0e24932a838f6bda326b6d3980b1fe1836f126e9fd4ea"
+  },
+  "component": {
+    "merged_finding_cites_both_answers_and_omits_their_material_meaning": true,
+    "citation_repair_requests_no_correction": true,
+    "separate_existing_findings_preserve_each_direct_answer_and_its_scoped_qualification": true,
+    "merged_emitted_text": "Recovery was reported complete and the broader release policy remained open. The records do not identify the route used.",
+    "separate_emitted_texts": [
+      "Recovery was reported complete. Bulk reset requires the concurrency fix; small batches are the alternative. The route used remains unknown.",
+      "The team reported tag-pinned dependencies. Broader release policy remained open."
+    ]
+  },
+  "conclusion": "Current loss is intra-finding semantic compression: independently answered questions are merged into broad status paragraphs. Both target State entries are cited. This differs from the earlier pinning-entry-not-selected incident.",
+  "prompt_issue": "Current policy explains what matters but leaves the unit of composition broad and describes literal reuse as fitting the whole question. Narrow answers can be treated as material for a new topic summary rather than answers to relevant parts.",
+  "proposed_minimal_change": "Prompt-only: compose one independently meaningful answer per finding, attach only its own material conditions/uncertainties, and allow complete State reuse for a relevant part of the user question. Reuse existing fields and selectors.",
+  "limit": "Component acceptance and saved real outputs prove the mechanism. A single hidden cognitive cause and reliable efficacy of the proposed prompt change are not established. No additional paid calls or runtime change."
+}

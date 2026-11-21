@@ -562,7 +562,7 @@ class ProductAskHttpApp:
                     self._question_config.model_copy(
                         update={
                             "product_question": True,
-                            "prompt_version": "product-ask-v35-qualified-findings",
+                            "prompt_version": "product-ask-v37-source-wording",
                         }
                     )
                     if self._question_config is not None
@@ -570,7 +570,7 @@ class ProductAskHttpApp:
                         provider_id=self._answering.product_config.provider_id,
                         model_version=self._answering.product_config.model_version,
                         product_question=True,
-                        prompt_version="product-ask-v35-qualified-findings",
+                        prompt_version="product-ask-v37-source-wording",
                         bootstrap_max_characters=36_000,
                         search_max_results=24,
                         search_max_characters=16_000,

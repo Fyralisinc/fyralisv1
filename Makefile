@@ -1362,7 +1362,18 @@ test-state-source-support: consolidation-check architecture contracts
 
 .PHONY: test-qualified-findings
 test-qualified-findings: consolidation-check
+	PYTHONPATH=src:. $(PILOT_PYTHON) -m mypy \
+	  src/fyralis/providers/answer_wire.py \
+	  src/fyralis/providers/product_ask_cli.py \
+	  src/fyralis/providers/native_joint_policy.py
 	PYTHONPATH=src:. $(PILOT_PYTHON) -m pytest -q \
+	  tests/providers/test_state_answer_assembly.py \
+	  tests/providers/test_state_composition.py \
+	  tests/providers/test_ask_meaning_prompt.py \
+	  tests/providers/test_ask_correction_wording.py \
+	  tests/product/test_state_answer_loop.py \
+	  tests/product/test_state_reconciliation_loop.py \
+	  tests/product/test_state_normalization_loop.py \
 	  tests/providers/test_answer_findings.py \
 	  tests/answering/test_product_finding_context.py \
 	  tests/product/test_qualified_findings_loop.py \

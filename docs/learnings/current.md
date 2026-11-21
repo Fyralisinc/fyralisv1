@@ -1,5 +1,210 @@
 # Current implementation context
 
+## Current position — 2026-11-20 — Repair scoped Slack, exact feedback delivery and Ask wording
+
+Governed Slack groups now pass scoped intake under their exact processor/current source authority.
+Atomic authoring accounts for full feedback bodies using existing content/version fingerprints;
+unused active reviewed-ID fields are removed. Generic Ask correction guidance preserves earlier
+ambiguous wording; current prompt is product-ask-v37-source-wording.42 native checks/seven admission
+denials pass; eight CLI contacts/1,927,713input tokens preserve the target distinctions in both Ask
+modes and an unseen workers/processes case. Live Slack publishes after one context correction with
+no forced inquiry write. Original cold check holds after the fixture changes coverage; preserve
+its failed receipt. Separate zero-model replay cold-reads all three actual answer texts and
+reproduces the precise coverage guard. Four owned DBs absent; old ledgers/pauses exact. Controlled
+saved baseline/readings, no reviewer/new architecture or broad plant-readiness claim.
+[Implementation, exact evidence and limits](../reports/slack-units-fix-20261120.md).
+
+## Current position — 2026-11-20 — Trace Slack admission, feedback review and historical-unit loss
+
+Saved live receipts/current code identify distinct boundaries: governed Slack media permits an
+ownerless source, but scoped human-intake SQL excludes it; late identity activation delivers an
+inquiry in repair feedback, but authored-context fingerprints exclude that delivery, repeating
+the same rejection after settled drafts. Ask receives unchecked historical16tons and existing
+precision guidance, then authors16tonnes; State/storage do not perform that rewrite. Zero-model/
+DB probes reproduce context fingerprint and typed-decoder limits. Small corrections can reuse
+current governed intake, exact-context recovery and generic correction guidance; no runtime edit,
+reviewer or qualification claim. [Root causes, prior-test gaps and acceptance](../reports/slack-units-root-cause-20261120.md).
+
+## Current position — 2026-11-20 — Noisy media reads/correction work; full Slack qualification fails
+
+Realistic synthetic noisy voice, skewed bill photo, image-only two-page PDF and receiving-note
+correction use existing upload, governed loopback Slack, local speech, visual CLI, native State
+and actual Ask. Figures/negation/scope survive reading; speech still corrupts names/identifiers.
+Upload correction makes 16 historical and retains 15.5 versus17.0, Noora, hold and unknown line/
+approval/payment in State and source-reading Ask; fresh-process State/Ask/five-original reads
+are exact. Current team Slack publishes media but leaves ownerless intake pending; explicit
+source intake exhausts context-review repairs. Ask also rewrites historical ambiguous tons to
+tonnes. No product patch/architecture/reviewer. Current native and 395-check audit pass; 13 CLI
+contacts / 2,500,959 input tokens / 801.3s aggregate dispatch, all allowances closed and five owned
+DBs absent. Literal SYNTHETIC labels limit inquiry-value interpretation. Direct State-based Ask,
+real phones/live Slack/noisy multilingual speech and overall plant readiness remain unqualified.
+[Exact test, failures and proof](../reports/plant-media-qualification-20261120.md).
+
+## Current position — 2026-11-20 — Selection and cited-meaning gaps survive index/effort controls
+
+The benchmark repeat received 14 answers but selected neither pinning nor bridge. Current
+composition can also cite a State answer while omitting its direct conclusion. Existing support
+repair checks only chosen references; the prompt does not make intended overview coverage a
+request-owned obligation. Three index-only controls and two effort controls complete actual
+Ask/save/cold with identical underlying data/policy/ordered schema: adding the existing index
+still loses pinning once, and sol/high loses it once too. Neither is a reliable fix. Five contacts /
+156,474 input tokens across closed bounded windows; four owned native/live copies absent; no
+product source/profile/prompt or company-data change. Scope-relative materiality remains staff
+unvalidated, especially the separate June bridge criterion. Smallest coherent next correction
+uses explicit requested company questions and compact complete-State assembly through existing
+foundations; not another reminder, index switch or literal-selection-only rollback. It remains
+unqualified. [Exact trace, controls and limits](../reports/ask-selection-root-cause-20261120.md).
+
+## Current position — 2026-11-20 — Frozen Ask benchmark finds inconsistent broad-answer selection
+
+The new qualification-only runner and source-witnessed benchmark freeze five questions/six
+samples over saved Alpen and two fresh synthetic companies. Actual current Ask meets critical
+criteria in five samples (35/37 critical checks); the 498-word repeated overview omits the supplied
+pinning and bridge answers that its 788-word counterpart selects. Focused recovery/pinning and
+QA questions retain critical meaning; fresh holdouts do too. Only two/six meet length targets.
+No unsupported claims are found in executing-agent/source assessment; gold is not staff validated.
+Native correction/save/cold, five contract checks, inventory/preservation and source/authority
+denial gates pass. Six CLI contacts / 170,740 input tokens / 159.9s, allowance closed, all nine
+owned native/live fixtures absent. Product prompt/runtime, original data and pauses unchanged;
+no reviewer/new product architecture. Dependable completeness remains unqualified.
+[Benchmark, exact results and rerun](../reports/ask-completeness-benchmark-20261120.md).
+
+## Current position — 2026-11-20 — Ask composition preserves target facts; concision still fails
+
+Current `product-ask-v37-independent-answers` asks for direct independent answers to relevant
+company questions, actual choices/requirements, scoped uncertainty and complete selection for
+one relevant part. No schema/architecture/reviewer change. Six focused prompt/HTTP correction/
+save/cold tests and exact-source native/source/authority gates pass. The initial six-contact
+pair remains mixed; one final four-contact refinement check recovers recovery options and tag
+pinning in both Alpen drafts, with the roughly-six-task detail only in the repeat. Both fresh
+final holdouts preserve material meaning. All final answers exceed frozen word bounds (Alpen
+602/733, steel 302, digital 260); full quality remains unqualified. Ten aggregate CLI contacts /
+227,522 input tokens, both bounded ledgers closed, all twelve owned fixtures absent. Existing
+records/pauses/independent source work remain exact. [Change, exact proof and remaining gap](../reports/ask-composition-scope-20261120.md).
+
+## Current position — 2026-11-20 — Both missing Alpen answers are cited, then compressed away
+
+Read-only tracing corrects the current diagnosis: all four latest Alpen outputs cite both the
+recovery and pinning State entries. The narrower answers disappear inside broad findings backed
+by three/four independent answers; their general uncertainty remains. Draft/final text is exact.
+A zero-model/DB current-decoder probe accepts the lossy merged finding with complete citations
+and separately preserves faithful existing findings. The smallest candidate is clearer same-call
+composition around independently useful sub-answers, with qualification scope preserved and
+complete selection allowed for one relevant part. No fields/reviewer/architecture/source change;
+prompt efficacy remains unproved. [Trace, earlier-fix limits and proposed correction](../reports/ask-finding-scope-20261120.md).
+
+## Current position — 2026-11-20 — Known-options prompt implemented; actual Alpen quality still fails
+
+Current Ask uses the exact generic known-options/unknown-execution wording and existing v37
+contract. Five focused prompt/HTTP regressions, native correction/save/cold and preservation
+checks pass. Actual CLI Ask still omits Alpen's recovery alternatives/prerequisite and narrower
+pinning report; two newly frozen broad-question cases retain meaning but exceed length bounds.
+The earlier successful diagnostic replay sorted schema properties; exact production transfer
+was therefore not established by parsed-schema equality. Three separately approved order-only
+actual-Ask controls do not fix this: both sorted outputs omit recovery methods; production order
+varies, and all controls exceed 500 words. Six aggregate contacts / 157,421 input tokens, both
+ledgers closed, all eight owned fixtures absent. No reviewer, product schema change, new
+architecture or production claim. Prompt implementation is complete; concise complete Alpen
+understanding remains open. [Exact change, evidence and limits](../reports/ask-known-options-20261120.md).
+
+## Current position — 2026-11-20 — Separate known recovery options from the unknown route used
+
+Originals and delivered State establish two proposed recovery routes: bulk after PR #2273, or
+small batches. Only bulk requires that fix; the later completion report does not identify the
+route used. Ask preserves completion/unknown path but omits the known choices. Its finding mixes
+recovery with later rollout facts. Alpen's broad question also differs from the explicitly scoped
+transfer questions; the successful Nacre answer disproves a blanket claim that outcome/options
+cannot share an entry. The approved three-control diagnostic completes: broad/current omits the
+options; focused/current and broad/generic-options-rule both retain them with unknown route
+explicit. Three contacts / 102,797 reported input tokens / 65.8s, same State/records/model/schema.
+No product change, reviewer, database or native publication. Allowance closed; first-draft framing
+fix is supported on this case, with native/transfer qualification remaining. [Exact evidence and unresolved causal test](../reports/recovery-options-diagnostic-20261120.md).
+
+## Current position — 2026-11-20 — Shorter Ask prompt improves facts; Alpen still partial
+
+Current composition uses one shorter meaning-first policy, with the existing v37 wire and
+`product-ask-v37-concise-meaning` identity. No reviewer or architecture added. The 80-case affected
+gate and paired native correction/save/cold proof pass. Six fixed-model CLI contacts / 134,435
+reported input tokens / 149.2s hold records, State, question input and schema fixed. Alpen regains
+reported dependency tagging and CLI/QA ambiguity but still omits the bulk-reset condition and
+small-batch alternative; 548 words also exceed the frozen 500 bound. Both fixed transfer cases
+pass both arms. Simpler prompt remains an unqualified branch candidate; complete concise Alpen
+understanding is open. All six owned copies are absent, allowance closed, old evidence/pauses
+preserved. [Change and exact proof](../reports/ask-meaning-prompt-20261120.md).
+
+## Current position — 2026-11-20 — State-only input does not fix Alpen
+
+The requested input-only CLI comparison keeps model/prompt/records/State fixed and adds no runtime
+architecture. Six contacts / 124,201 reported input tokens finish in the original 252.3s window.
+Both arms retain required meaning on newly frozen Aster Steel/Nacre Labs cases. Alpen's baseline
+omits pinning/recovery conditions; its State-only draft does too and fails nonfactual/State-basis
+validation. The case cap blocks correction before spending. All five released answers cold-read
+exactly; failed-status custody and immutable inputs pass. All six distinct owned copies are absent,
+both subledgers are closed and old evidence/pauses remain untouched. No input policy is promoted.
+Coverage-ledger/missing-detector proposals remain unimplemented; keep the agreed simple scope.
+[Exact comparison and limitations](../reports/ask-state-first-comparison-20261120.md).
+
+## Current position — 2026-11-20 — Audit locates two answer-contract gaps
+
+Saved Alpen confirms one supplied answer is skipped and another is cited with its conditions
+omitted. v37 permits the latter rewrite, reopening v36's selected-meaning boundary; v36 alone
+still permits the former omission. A zero-model/DB compiler probe reproduces both. Ordinary Ask
+also retains ten raw originals (39,266 JSON characters) beside normalized State (16,482); their
+causal influence is untested. The proposed remedy uses compact qualified State, knowledge-first
+reading and explicit selection coverage in the same Ask contact, with no reviewer/new store.
+No runtime change or new paid run. Broad-overview acceptance must retain consequential meaning
+without requiring the full runbook. [Evidence, limits and smallest next test](../reports/state-normalization-root-cause-20261120.md).
+
+## Current position — 2026-11-20 — State normalizes; focused reader native proof passes
+
+Shared native/generic formation now requires normalization of relevant writable source-summary
+containers using existing add/revise/close. Live Alpen closes five broad entries and adds nine
+focused answers; two fresh cases also normalize and retain qualifications. Six contacts settle
+within bounds, but v36 still chooses long complete entries: Alpen uses 690 words and omits
+delivered recovery/pinning facts. Preserve that failed quality result. Current Ask v37 now reuses
+qualified findings to compose a concise answer from normalized State, retaining literal selection
+and frozen v36 replay. The 78-case focused gate and native correction/save/cold loops pass.
+The approved source-bound Ask-only comparison completes in three contacts / 67.0s / 68,625
+reported input tokens: Alpen falls to 310 words but still omits delivered pinning/recovery facts;
+fresh cement/software pass in 129/119 words. Authored conditions compile/save/cold-read exactly.
+Current v37 remains an unqualified candidate; concise complete Alpen understanding is still open.
+All 18 owned fixtures are absent; both allowances and prior ledgers/pauses remain closed.
+No reviewer or production claim. [Evidence and remaining gate](../reports/state-normalization-20261120.md).
+
+## Current position — 2026-11-20 — State reconciliation qualifies; Alpen presentation remains verbose
+
+The shared author policy now recovers matching State from selective context before choosing
+revise/add/close. The saved failure's July composite was absent from Learning, not merely ignored.
+Live Alpen revises two existing questions and Ask uses their replacement versions; fresh steel
+and software cases revise the applicable questions while retaining conditions and separate history.
+Six settled CLI contacts / 253.0s / 1,040,897 reported input tokens; no reviewer or employee contact.
+Native correction/add/close/publication/save/cold gates and the required exact-source audit pass.
+One grounded steel inquiry remains internal; firsthand usefulness is unvalidated. All owned copies
+are absent and the allowance is closed. Alpen's answer remains 1,481 words: concision and production
+readiness are not qualified. [Proof and precise limits](../reports/state-reconciliation-20261120.md).
+
+## Current position — 2026-11-20 — Complete State assembly retains meaning; Alpen focus remains open
+
+Current HTTP Ask v36 selects complete State versions; trusted compilation preserves their full
+wording and citations. Shared native/generic formation guidance keeps independently maintained
+answers and their conditions together. The real records-only native Learning → Ask → cold loop
+completes on Alpen and two new cases in six contacts / 252.4s / 1,003,516 reported input tokens,
+with no reviewer or human question. Critical meaning survives in all three. Cement/software
+answers use new qualified State in 100/159 words; Alpen selects old broad entries despite receiving
+two new focused answers and remains too verbose at 1,375 words. Final focused gate/type checks and
+model-free loops pass; live ledger is closed and owned fixtures are absent. No production claim.
+[Implementation, exact proof and limits](../reports/state-answer-assembly-20261119.md).
+
+## Current position — 2026-11-19 — Clearer prompt fails controlled Alpen comparison; baseline retained
+
+A prompt-only paired CLI study holds model, records, schemas and limits fixed, with no reviewer.
+Both versions retain conditions/decisions in two new synthetic cases; both still omit Alpen
+recovery conditions and the explicit pinning decision. The candidate also promotes branch
+readiness into use, so it was not adopted. Runtime/tests/preservation manifest are byte-exact
+to the branch base. Six settled contacts / 118.4s / 136,224 reported input tokens; all save/cold
+reads pass, all owned fixtures are absent, allowance closed. The fidelity gap remains open.
+[Comparison and exact disposition](../reports/ask-prompt-comparison-20261119.md).
+
 ## Current position — 2026-11-12 — Live v35 improves current direction; semantic retention still partial
 
 The approved saved-Alpen comparison completes in two CLI contacts / 55.7s / 72,856 reported input

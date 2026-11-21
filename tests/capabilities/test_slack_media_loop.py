@@ -46,8 +46,9 @@ from tests.retrieval.conftest import register_object
 
 
 @pytest.mark.parametrize("withdrawal", ["generation", "channel"])
+@pytest.mark.parametrize("scoped", [False, True])
 def test_slack_voice_acquisition_learning_original_withdrawal_restore_and_restart(
-    connection_factory, tmp_path, withdrawal
+    connection_factory, tmp_path, withdrawal, scoped
 ):
     data = audio()
     timestamp = "1790869700.000000"
@@ -229,7 +230,31 @@ def test_slack_voice_acquisition_learning_original_withdrawal_restore_and_restar
         SharedIdentityBatchRunner(app, intake, app.config),
         authorized=True,
         dispatch_gate=HumanInquiryDispatchGate(proof, root),
+        owner_object_ids=frozenset({company.object_id}) if scoped else None,
     )
+    # The source has no preselected owner. Only its exact processing identity may
+    # continue, even when the worker is installed with a company-report scope.
+    assert worker.run_once(principal.model_copy(update={"policy_version": 2}))["items"] == []
+    if scoped:
+        from fyralis.app.authorization import AuthorizationCoordinator, InstallationAuthorizationV1
+
+        def pending_authority(version, active):
+            AuthorizationCoordinator(connection_factory).record_installation(
+                InstallationAuthorizationV1(
+                    tenant_id=principal.tenant_id,
+                    source_instance_id=authority.source_instance_id,
+                    connector_installation_id=authority.connector_installation_id,
+                    installation_generation=authority.installation_generation,
+                    authority_version=version,
+                    active=active,
+                )
+            )
+
+        pending_authority(4, False)
+        with pytest.raises(PermissionError):
+            worker.run_once(principal)
+        assert intake.calls == 0
+        pending_authority(5, True)
     done = worker.run_once(principal)
     assert done["items"][0]["status"] == "complete"
     assert "compatibility check" in str(learning.contexts[-1].source_read_pages)
@@ -255,11 +280,11 @@ def test_slack_voice_acquisition_learning_original_withdrawal_restore_and_restar
             )
         )
 
-    set_authority(4, False)
+    set_authority(6 if scoped else 4, False)
     assert app.evidence.get(principal.tenant_id, original, principal) is None
     with pytest.raises(PermissionError):
         app.media.original(principal, identifier)
-    set_authority(5, True)
+    set_authority(7 if scoped else 5, True)
     assert app.media.original(principal, identifier)[1] == data
     assert worker.run_once(principal)["items"] == [] and len(calls) == 1
 
@@ -405,7 +430,7 @@ def test_slack_voice_acquisition_learning_original_withdrawal_restore_and_restar
                 source_instance_id=authority.source_instance_id,
                 connector_installation_id=authority.connector_installation_id,
                 installation_generation=authority.installation_generation + 1,
-                authority_version=6,
+                authority_version=8 if scoped else 6,
                 active=True,
             )
         )

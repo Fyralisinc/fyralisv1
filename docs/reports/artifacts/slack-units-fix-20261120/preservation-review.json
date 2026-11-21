@@ -1,0 +1,37 @@
+{
+  "all_prior_guarantees_preserved": true,
+  "assertion_change": "Only current Ask prompt identity; no behavioral assertion removed.",
+  "review": "Additive Ask wording and gate tests; exact feedback fingerprints replace unused active reviewed-ID bookkeeping. Canonical authority/version/publication/replay controls remain. No writer runs during staging.",
+  "mapping": [
+    {
+      "input": "Makefile",
+      "previous": "a0d01b18a984fdbe8d88978b233547a92cf0c0f6a234300f83bfdf8b7b284bb8",
+      "current": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4"
+    },
+    {
+      "input": "src/fyralis/providers/product_ask_cli.py",
+      "previous": "fbed3e8f6bcf6db971f9f7ff700893f1f89b9c81c938b57186583da544d7f5e0",
+      "current": "e6a440a5aa77d89e05949458701c6cae480258d59481c8328add8d03d10ee618"
+    },
+    {
+      "input": "tests/app/test_inquiry_update_handoff.py",
+      "previous": "a2e72ce3675d7a0b1991066abc99cab2d638cd445c88ba92bbbfb65704db4c54",
+      "current": "75c137916e6bc603ea05a76f0ed9e90dbaee1fb18a359e82e4426cc146c63dd8"
+    },
+    {
+      "input": "src/fyralis/product/ask.py",
+      "previous": "d6ad9cc9bdbf9507925e9176342a1488ebf68b4e2e6388a780588e2673183a0d",
+      "current": "42f73161ac941ce76ee0e1e93139cd8dc66b90f28dc7ca86c8f214d50051efb8"
+    },
+    {
+      "input": "src/fyralis/app/shared_identity_batch.py",
+      "previous": "d4b92a2a4676c9f399e3fcbedc2dd8462acffdf3b5ab3ba37062e554d18efc3e",
+      "current": "b7cbf062ca898d7fdda74f242051fb733d903b9fc2e8b20a87862823f7537833"
+    },
+    {
+      "target": "tests/product/test_qualified_findings_loop.py::test_current_product_corrects_an_old_answer_shape_and_cold_reads_complete_findings",
+      "change": "Current Ask prompt identity only; all substantive assertions retained."
+    }
+  ],
+  "reviewed_occurrences": 284
+}
