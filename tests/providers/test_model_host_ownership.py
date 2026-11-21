@@ -184,11 +184,47 @@ def test_structured_presentation_keeps_authored_claims_and_extra_prose_separate(
         coverage_statement="Only the selected dated record",
         goal_next=GoalNextAnswer(status="ready", recommendation=question),
     ).outcome()
-    rendered = _project_structured_goal_grounding(answer)
+    rendered = _project_structured_goal_grounding(answer, {})
     assert rendered.segments[0] == extra
     assert rendered.segments[-1].text == question.rationale
     assert rendered.segments[-1].citation_handles == (source,)
-    assert _project_structured_goal_grounding(rendered) == rendered
+    assert _project_structured_goal_grounding(rendered, {}) == rendered
+
+
+def test_goal_next_host_rationale_compiles_full_selected_state_citations():
+    from fyralis.foundation import HandleKind, RunHandle
+    from fyralis.semantic_loop import AnswerCall, AnswerSegment
+    from fyralis.semantic_loop.goal_gap_admission import _project_structured_goal_grounding
+    from fyralis.semantic_loop.goal_next import GoalNextAction, GoalNextAnswer
+
+    direct = RunHandle(kind=HandleKind.EVIDENCE, token="original-policy")
+    state_source = RunHandle(kind=HandleKind.EVIDENCE, token="original-qa-correction")
+    statement = AnswerSegment(text="The policy is on record.", factual=True, citation_handles=(direct,))
+    recommendation = GoalNextAction(
+        statement="Read the current configuration.",
+        intended_effect="Confirm whether the approved write is necessary.",
+        rationale="The policy and corrected cohort record establish a bounded read.",
+        constraints="Use the authorized scope.",
+        subject_handles=(),
+        state_entry_version_ids=("corrected-cohort",),
+        capability_entry_version_ids=(),
+        basis_evidence=(direct,),
+        no_expectation_reason="Only the current configuration is being read.",
+    )
+    answer = AnswerCall(
+        segments=(statement,),
+        coverage_statement="Available policy and cohort evidence.",
+        goal_next=GoalNextAnswer(status="ready", recommendation=recommendation),
+    ).outcome()
+    support = {"corrected-cohort": frozenset({state_source})}
+    rendered = _project_structured_goal_grounding(answer, support)
+    prose, rationale = rendered.segments
+    assert prose == statement
+    assert rationale.text == recommendation.rationale
+    assert rationale.state_entry_version_ids == ("corrected-cohort",)
+    assert rationale.citation_handles == (direct, state_source)
+    assert rendered.goal_next == answer.goal_next
+    assert _project_structured_goal_grounding(rendered, support) == rendered
 
 
 def test_outcome_renders_each_authored_layer_with_only_its_selected_support():
@@ -224,7 +260,7 @@ def test_outcome_renders_each_authored_layer_with_only_its_selected_support():
         coverage_statement="Only the supplied dated source.",
         goal_outcome=outcome,
     ).outcome()
-    rendered = _project_structured_goal_grounding(answer)
+    rendered = _project_structured_goal_grounding(answer, {})
     assert rendered.segments[0] == extra
     assert [s.text for s in rendered.segments[1:]] == [
         "Execution (unknown): Execution remains unconfirmed.",
@@ -235,7 +271,7 @@ def test_outcome_renders_each_authored_layer_with_only_its_selected_support():
         "Review: continue_observing. A later original report is needed.",
     ]
     assert all(s.citation_handles == (source,) for s in rendered.segments[1:])
-    assert _project_structured_goal_grounding(rendered) == rendered
+    assert _project_structured_goal_grounding(rendered, {}) == rendered
 
 
 def test_goal_review_readers_advance_cursors_only_after_successful_read():

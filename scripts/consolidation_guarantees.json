@@ -12921,7 +12921,8 @@
           "fixture_files": [
             {
               "path": "tests/providers/test_model_host_ownership.py",
-              "sha256": "5b7a69f2026b10b6c56c0e5d9701d58773da0f73a47ef23047b706a3051b4f94"
+              "sha256": "e789712b15fb8872858aefccab4ab508ff20f9c45b45a3e63de8b2078f4957b5",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "scripts/qualify_learning_saved_flow.py",
@@ -13003,7 +13004,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/goal_gap_admission.py",
-              "sha256": "c51ac75dd1491a74764c18375f58bbe05759d29723aa34f8a93628056d9b1580"
+              "sha256": "938ae04bb208bc43c1e7d7c3a3442401b0b3c6ec5b77623e468cee5d603577bf",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/goal_outcomes.py",
@@ -13028,7 +13030,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -13080,7 +13082,8 @@
           "fixture_files": [
             {
               "path": "tests/providers/test_model_host_ownership.py",
-              "sha256": "5b7a69f2026b10b6c56c0e5d9701d58773da0f73a47ef23047b706a3051b4f94"
+              "sha256": "e789712b15fb8872858aefccab4ab508ff20f9c45b45a3e63de8b2078f4957b5",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
         },
@@ -13097,7 +13100,8 @@
           "fixture_files": [
             {
               "path": "tests/providers/test_model_host_ownership.py",
-              "sha256": "5b7a69f2026b10b6c56c0e5d9701d58773da0f73a47ef23047b706a3051b4f94"
+              "sha256": "e789712b15fb8872858aefccab4ab508ff20f9c45b45a3e63de8b2078f4957b5",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
         },
@@ -13114,7 +13118,8 @@
           "fixture_files": [
             {
               "path": "tests/providers/test_model_host_ownership.py",
-              "sha256": "5b7a69f2026b10b6c56c0e5d9701d58773da0f73a47ef23047b706a3051b4f94"
+              "sha256": "e789712b15fb8872858aefccab4ab508ff20f9c45b45a3e63de8b2078f4957b5",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
           "review": "docs/reports/artifacts/pilot-consolidation-20261120/preservation.json"
@@ -13135,14 +13140,15 @@
           "fixture_files": [
             {
               "path": "tests/providers/test_model_host_ownership.py",
-              "sha256": "5b7a69f2026b10b6c56c0e5d9701d58773da0f73a47ef23047b706a3051b4f94"
+              "sha256": "e789712b15fb8872858aefccab4ab508ff20f9c45b45a3e63de8b2078f4957b5",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
         },
         {
           "target": "tests/providers/test_model_host_ownership.py::test_structured_presentation_keeps_authored_claims_and_extra_prose_separate",
           "gate": "test-model-host-ownership",
-          "body_sha256": "0045fa6ccad725da7e3e736542f2f7909d9ad35bbb133bc1d417e9c11b6a5b38",
+          "body_sha256": "847cb8a19e136f6a19ec4c41c7feebb2373653b31a44d9d939d428d35393380d",
           "assertions": [
             "rendered.segments[0] == extra",
             "rendered.segments[-1].text == question.rationale",
@@ -13153,14 +13159,15 @@
           "fixture_files": [
             {
               "path": "tests/providers/test_model_host_ownership.py",
-              "sha256": "5b7a69f2026b10b6c56c0e5d9701d58773da0f73a47ef23047b706a3051b4f94"
+              "sha256": "e789712b15fb8872858aefccab4ab508ff20f9c45b45a3e63de8b2078f4957b5",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
         },
         {
           "target": "tests/providers/test_model_host_ownership.py::test_outcome_renders_each_authored_layer_with_only_its_selected_support",
           "gate": "test-model-host-ownership",
-          "body_sha256": "e3c333f76fe71cfc42571c8e8af1c97c950fe421214bb1f2bed09b1c683b071c",
+          "body_sha256": "aeacffa67382b6824e22fdade0274964085116e43b9d18a6dc09231652d3a675",
           "assertions": [
             "rendered.segments[0] == extra",
             "[s.text for s in rendered.segments[1:]] == ['Execution (unknown): Execution remains unconfirmed.', 'Immediate effect (inconclusive): The immediate effect remains unconfirmed.', 'Parent effect (inconclusive): The parent benefit remains unconfirmed.', 'Observation limits: Only the dated source is available. No independent causal attribution is established.', 'Review: continue_observing. A later original report is needed.']",
@@ -13171,7 +13178,8 @@
           "fixture_files": [
             {
               "path": "tests/providers/test_model_host_ownership.py",
-              "sha256": "5b7a69f2026b10b6c56c0e5d9701d58773da0f73a47ef23047b706a3051b4f94"
+              "sha256": "e789712b15fb8872858aefccab4ab508ff20f9c45b45a3e63de8b2078f4957b5",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
         },
@@ -13186,7 +13194,8 @@
           "fixture_files": [
             {
               "path": "tests/providers/test_model_host_ownership.py",
-              "sha256": "5b7a69f2026b10b6c56c0e5d9701d58773da0f73a47ef23047b706a3051b4f94"
+              "sha256": "e789712b15fb8872858aefccab4ab508ff20f9c45b45a3e63de8b2078f4957b5",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
         },
@@ -13206,7 +13215,8 @@
           "fixture_files": [
             {
               "path": "tests/providers/test_model_host_ownership.py",
-              "sha256": "5b7a69f2026b10b6c56c0e5d9701d58773da0f73a47ef23047b706a3051b4f94"
+              "sha256": "e789712b15fb8872858aefccab4ab508ff20f9c45b45a3e63de8b2078f4957b5",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
         },
@@ -13223,7 +13233,8 @@
           "fixture_files": [
             {
               "path": "tests/providers/test_model_host_ownership.py",
-              "sha256": "5b7a69f2026b10b6c56c0e5d9701d58773da0f73a47ef23047b706a3051b4f94"
+              "sha256": "e789712b15fb8872858aefccab4ab508ff20f9c45b45a3e63de8b2078f4957b5",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
         },
@@ -13586,7 +13597,8 @@
           "fixture_files": [
             {
               "path": "tests/providers/test_model_host_ownership.py",
-              "sha256": "5b7a69f2026b10b6c56c0e5d9701d58773da0f73a47ef23047b706a3051b4f94"
+              "sha256": "e789712b15fb8872858aefccab4ab508ff20f9c45b45a3e63de8b2078f4957b5",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
         },
@@ -15776,8 +15788,8 @@
           "fixture_files": [
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
         },
@@ -15798,8 +15810,8 @@
           "fixture_files": [
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
         },
@@ -15819,8 +15831,8 @@
           "fixture_files": [
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
         },
@@ -15883,7 +15895,8 @@
           "fixture_files": [
             {
               "path": "tests/providers/test_model_host_ownership.py",
-              "sha256": "5b7a69f2026b10b6c56c0e5d9701d58773da0f73a47ef23047b706a3051b4f94"
+              "sha256": "e789712b15fb8872858aefccab4ab508ff20f9c45b45a3e63de8b2078f4957b5",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
         },
@@ -17979,7 +17992,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -18088,7 +18101,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -18199,7 +18212,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -18312,7 +18325,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -18451,7 +18464,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -18594,7 +18607,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -18718,7 +18731,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -18833,7 +18846,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -18942,7 +18955,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -19048,7 +19061,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -19158,7 +19171,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -19266,7 +19279,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -19377,7 +19390,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -19486,7 +19499,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -19595,7 +19608,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -19715,7 +19728,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -19824,7 +19837,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -19967,7 +19980,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -20102,7 +20115,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -20211,7 +20224,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -20323,7 +20336,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -20432,7 +20445,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -20550,7 +20563,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -20665,7 +20678,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -20779,7 +20792,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -20985,7 +20998,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -21196,8 +21209,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -21270,7 +21283,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -21481,8 +21494,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -21550,7 +21563,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -21761,8 +21774,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -21835,7 +21848,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -22046,8 +22059,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -22130,7 +22143,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -22341,8 +22354,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -22415,7 +22428,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -22626,8 +22639,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -22700,7 +22713,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -22911,8 +22924,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -22981,7 +22994,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -23192,8 +23205,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -23262,7 +23275,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -23473,8 +23486,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -23565,7 +23578,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -23776,8 +23789,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -23862,7 +23875,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -24073,8 +24086,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -24148,7 +24161,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -24359,8 +24372,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -24429,7 +24442,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -24640,8 +24653,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -24709,7 +24722,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -24920,8 +24933,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -25006,7 +25019,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -25217,8 +25230,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -25286,7 +25299,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -25497,8 +25510,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -25570,7 +25583,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -25781,8 +25794,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -25863,7 +25876,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -26074,8 +26087,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -26147,7 +26160,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -26358,8 +26371,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -26438,7 +26451,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -26649,8 +26662,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -26729,7 +26742,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -26940,8 +26953,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -27019,7 +27032,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -27230,8 +27243,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -27306,7 +27319,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -27517,8 +27530,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -27587,7 +27600,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -27798,8 +27811,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -27868,7 +27881,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -28079,8 +28092,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -28161,7 +28174,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -28372,8 +28385,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -28444,7 +28457,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -28655,8 +28668,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -28722,7 +28735,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -28933,8 +28946,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -29025,7 +29038,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -29236,8 +29249,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -29315,7 +29328,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -29526,8 +29539,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -29603,7 +29616,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -29814,8 +29827,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -29893,7 +29906,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -30104,8 +30117,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -30177,7 +30190,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -30388,8 +30401,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -30459,7 +30472,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -30670,8 +30683,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -30740,7 +30753,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -30951,8 +30964,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -31052,7 +31065,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -31263,8 +31276,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -31337,7 +31350,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -31548,8 +31561,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -31631,7 +31644,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -31842,8 +31855,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -31912,7 +31925,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -32123,8 +32136,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -32196,7 +32209,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -32407,8 +32420,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -32478,7 +32491,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -32689,8 +32702,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -32773,7 +32786,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -32984,8 +32997,8 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "d9ddb02a44c051cba9bccd7b9b1f009e67e41de2b1d84abd0a37588793176fec",
-              "review": "artifacts/host-operation-work-core-fix-20261101/preservation-review.json"
+              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_current_inquiries.py",
@@ -33235,7 +33248,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -33358,7 +33371,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -33483,7 +33496,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -33604,7 +33617,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -33729,7 +33742,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -33850,7 +33863,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -33971,7 +33984,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -34094,7 +34107,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -34216,7 +34229,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -34355,7 +34368,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -34505,7 +34518,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -34552,7 +34565,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -34610,7 +34623,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -34657,7 +34670,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -34716,7 +34729,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -34763,7 +34776,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -34819,7 +34832,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -34866,7 +34879,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -34924,7 +34937,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -34971,7 +34984,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -35027,7 +35040,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -35074,7 +35087,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -35134,7 +35147,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -35181,7 +35194,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -35239,7 +35252,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -35286,7 +35299,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -35347,7 +35360,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -35394,7 +35407,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -35495,7 +35508,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -35542,7 +35555,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -35913,7 +35926,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -35974,7 +35987,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -36055,7 +36068,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -36124,7 +36137,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -36185,7 +36198,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -36313,7 +36326,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -36392,7 +36405,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -36475,7 +36488,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -36570,7 +36583,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -36620,7 +36633,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -36671,7 +36684,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -36739,7 +36752,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -36800,7 +36813,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -36867,7 +36880,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -36915,7 +36928,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -36964,7 +36977,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -37011,7 +37024,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -37057,7 +37070,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -37104,7 +37117,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -37160,7 +37173,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -37202,7 +37215,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -37254,7 +37267,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -37296,7 +37309,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -37390,7 +37403,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -37416,7 +37429,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -37455,7 +37468,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -37481,7 +37494,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -37521,7 +37534,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -37547,7 +37560,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -37583,7 +37596,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -37609,7 +37622,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -37732,7 +37745,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -37775,7 +37788,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -37870,7 +37883,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -37913,7 +37926,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -38003,7 +38016,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -38046,7 +38059,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -38164,7 +38177,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -38207,7 +38220,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -38304,7 +38317,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -38347,7 +38360,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -38463,7 +38476,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -38506,7 +38519,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -38616,7 +38629,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -38659,7 +38672,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -38756,7 +38769,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -38799,7 +38812,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -38881,7 +38894,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -38924,7 +38937,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -39018,7 +39031,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -39061,7 +39074,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -39160,7 +39173,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -39203,7 +39216,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -39285,7 +39298,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -39328,7 +39341,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -40093,7 +40106,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -40187,7 +40200,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -40280,7 +40293,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -40374,7 +40387,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -40464,7 +40477,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -40555,7 +40568,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -40646,7 +40659,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -40735,7 +40748,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -40826,7 +40839,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -40918,7 +40931,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -41011,7 +41024,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -41109,7 +41122,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -41198,7 +41211,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -41288,7 +41301,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -41377,7 +41390,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -41471,7 +41484,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -41566,7 +41579,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -41659,7 +41672,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -41761,7 +41774,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -41861,7 +41874,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -41973,7 +41986,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -42768,7 +42781,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
@@ -42796,7 +42809,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
@@ -43182,7 +43195,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -43197,7 +43210,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -43263,7 +43276,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -43278,7 +43291,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -43342,7 +43355,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -43357,7 +43370,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -43390,7 +43403,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
@@ -43447,7 +43460,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -43499,7 +43512,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -45501,7 +45514,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -45563,7 +45576,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -45622,7 +45635,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -45684,7 +45697,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -45745,7 +45758,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -46786,7 +46799,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
@@ -46814,7 +46827,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
@@ -46842,7 +46855,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
@@ -46875,7 +46888,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
@@ -46903,7 +46916,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
@@ -46932,7 +46945,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
@@ -46960,7 +46973,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
@@ -46989,7 +47002,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
@@ -47077,7 +47090,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
@@ -47153,7 +47166,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -47194,7 +47207,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -47233,7 +47246,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -47321,7 +47334,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -47365,7 +47378,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -47410,7 +47423,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -47455,7 +47468,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -47499,7 +47512,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -47543,7 +47556,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -47587,7 +47600,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -47633,7 +47646,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -47676,7 +47689,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -47720,7 +47733,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -47763,7 +47776,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -47807,7 +47820,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -47862,7 +47875,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -47909,7 +47922,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -47949,7 +47962,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -47989,7 +48002,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -48104,7 +48117,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -48141,7 +48154,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -48182,7 +48195,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -48224,7 +48237,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -48262,7 +48275,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -48300,7 +48313,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -48337,7 +48350,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -48376,7 +48389,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -48417,7 +48430,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -48457,7 +48470,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -48502,7 +48515,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -48549,7 +48562,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -48595,7 +48608,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -48637,7 +48650,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -48680,7 +48693,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -48722,7 +48735,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -48773,7 +48786,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
@@ -48810,7 +48823,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
@@ -48848,7 +48861,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
@@ -48886,7 +48899,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
@@ -48918,7 +48931,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -48960,7 +48973,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -49008,7 +49021,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
@@ -49062,7 +49075,7 @@
             },
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
@@ -49216,7 +49229,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -49272,7 +49285,7 @@
           "fixture_files": [
             {
               "path": "Makefile",
-              "sha256": "7c4caa7d5ff5093cf16496bf7ff7cd9fb3b782158d474babb037ef09ab242bf3",
+              "sha256": "3ce12d2aebbd0b9b377535821eb964b66e45282c9cebd4738d667ea72cdaf9da",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -50099,7 +50112,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -50131,7 +50144,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -50162,7 +50175,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -50195,7 +50208,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -50233,7 +50246,7 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "sha256": "853ad849909183855cb719766cde697da8cbcb37724cbb36bf79f41fa6933947",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {

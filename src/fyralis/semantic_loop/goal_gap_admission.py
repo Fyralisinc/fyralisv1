@@ -46,7 +46,10 @@ def project_goal_gap_grounding(answer: AnswerOutcome) -> AnswerOutcome:
     )
 
 
-def _project_structured_goal_grounding(answer: AnswerOutcome) -> AnswerOutcome:
+def _project_structured_goal_grounding(
+    answer: AnswerOutcome,
+    state_support: dict[str, frozenset[RunHandle]],
+) -> AnswerOutcome:
     """Render only authored structured claims with their own chosen support."""
     claims = []
     if answer.goal_next is not None and answer.goal_next.recommendation is not None:
@@ -64,7 +67,12 @@ def _project_structured_goal_grounding(answer: AnswerOutcome) -> AnswerOutcome:
                 )
             )
         )
-        claims.append((item.rationale, item.basis_evidence, versions))
+        originals = sorted(
+            {handle for version in versions for handle in state_support.get(version, ())},
+            key=str,
+        )
+        basis = tuple(dict.fromkeys((*item.basis_evidence, *originals)))
+        claims.append((item.rationale, basis, versions))
     if answer.goal_outcome is not None:
         outcome = answer.goal_outcome
         claims.extend((text, basis, ()) for text, basis in outcome.grounded_claims)

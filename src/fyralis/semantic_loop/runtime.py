@@ -3788,12 +3788,13 @@ class SemanticLoop:
                 validate_goal_outcome(answer.goal_outcome, turn)
             except ValueError as error:
                 raise _repair_needed(calls, (1,), str(error), repair_tools) from error
+            support_by_entry = _question_state_support_by_entry(request, state)
             if request.config.prompt_version.endswith(
                 (":goal-next-v16", ":goal-next-v20", ":goal-next-v21", ":goal-outcome-v2")
             ):
                 from .goal_gap_admission import _project_structured_goal_grounding
 
-                answer = _project_structured_goal_grounding(answer)
+                answer = _project_structured_goal_grounding(answer, support_by_entry)
             state_evidence_by_handle = _question_state_evidence_by_handle(request, state)
             issued = {
                 *(item.handle for item in state.exposure.evidence),
@@ -3915,7 +3916,6 @@ class SemanticLoop:
                     raise _repair_needed(
                         calls, (1,), "goal_next_state_basis_not_declared", repair_tools
                     )
-            support_by_entry = _question_state_support_by_entry(request, state)
             directly_visible = set(turn.model_evidence_handles)
             for segment in answer.segments:
                 if not set(segment.state_entry_version_ids) <= support_by_entry.keys():
