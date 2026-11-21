@@ -1,5 +1,9 @@
 # Implementation journey
 
+## Current pilot position — 2026-11-21 — Check R8 operator activation
+
+Qualified the packaged browser journey through exact approval, interruption, restored access, one write, independent readback, and cold reopen. The formal Goal gate exposed a mismatched native external-reply fixture. Stopped its remaining shards after the failure and verified that the released proof consumer rejects the exact current failed receipt. Work finished its required matrix and exposed a separate capability-request assessment fixture that supplies a host-owned field. All three private test clusters were retired. [Activation evidence](../reports/pilot-consolidation-20261120.md)
+
 ## Current pilot position — 2026-11-21 — Carry the full Goal catalog through Work
 
 R7's native reproduction measured 129,701 characters for the Goal selection prompt and schema. Goal Next v21 shares exact input and output schemas and their definitions. On R8 the full 30-tool selection fit in 96,074 characters. The installed rehearsal exercised separate signed operators, exact approval, one local write, independent cohort measurement, and cold reopen. The source-bound real-model run repeated the same boundaries in nine contacts, closed the allowance, and retired its synthetic database. [Pilot verification and receipts](../reports/pilot-consolidation-20261120.md)

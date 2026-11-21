@@ -1,5 +1,9 @@
 # Explicitly deferred work
 
+## 2026-11-21 — Restore the native Goal reply and Work assessment proofs for activation
+
+The R8 Goal activation gate fails because the correlated external-reply fixture never establishes a native wait. A successor qualification needs the normal pre-wait reply route and authorized correlation through reassessment. It also needs a native Work capability-request assessment that completes under host-owned target binding and proceeds through launch, correction, report acceptance, and replay. The focused real-model Work result and the packaged browser result retain their original scope. [Activation evidence](../reports/pilot-consolidation-20261120.md)
+
 ## 2026-11-21 — Goal selection and focused Work verification complete
 
 R8 closes the full-catalog Goal selection overflow and passes the focused real-model Work check through exact approval, independent readback, and cold reopen. Formal Work and Goal activation receipts and hosted deployment remain open. [Evidence](../reports/pilot-consolidation-20261120.md)

@@ -1,5 +1,9 @@
 # Current implementation context
 
+## Current pilot position — 2026-11-21 — R8 activation blocked by Work and Goal gates
+
+R8 passed the packaged browser journey and public contract checks. Its current native Goal proof failed at the external-reply wait. The fixture expects to register correlation after entering the wait, but the Goal Work runner requires an installed reply resolver to enter the wait. The installed release rejects this current failed proof. The Work activation matrix also failed its capability-request assessment when its fixture supplied a host-owned target and the API returned HTTP 500. [Activation evidence](../reports/pilot-consolidation-20261120.md)
+
 ## Current pilot position — 2026-11-21 — Fit the full Goal selection catalog
 
 Packaged R8 shares exact tool schemas in new Goal Next v21 offers. The installed full 30-tool offer fits the original limit. The provider-free check carried the Goal through separate approval, independent verification, and a fresh-process reopen. One bounded real-model run repeated the approved write and independent measure, reduced failures from 18 to 0 in the fixed cohort, and reopened the same achieved Goal and completed Work. Current operator activation receipts are still open. [Pilot verification and receipts](../reports/pilot-consolidation-20261120.md)
