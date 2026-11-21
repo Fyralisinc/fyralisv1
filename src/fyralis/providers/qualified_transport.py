@@ -38,6 +38,53 @@ NETWORK_POLICY = (
     '(version 1)(allow default)(deny network*)(allow network-outbound (remote ip "localhost:*"))'
 )
 PROVIDER = "fyralis_qualification"
+_MAX_JSON_PADDING = 1024
+
+
+class _StructuredStreamProgress:
+    """Detect sustained JSON padding in Responses SSE output, across chunk boundaries."""
+
+    def __init__(self) -> None:
+        self.partial_line = b""
+        self.in_string = False
+        self.escaped = False
+        self.padding = 0
+
+    def stalled(self, data: bytes) -> bool:
+        *lines, self.partial_line = (self.partial_line + data).split(b"\n")
+        for line in lines:
+            if not line.startswith(b"data: "):
+                continue
+            try:
+                event = json.loads(line[6:])
+            except (ValueError, UnicodeError):
+                continue
+            if not isinstance(event, dict):
+                continue
+            if event.get("type") == "response.output_text.done":
+                self.in_string, self.escaped, self.padding = False, False, 0
+                continue
+            if event.get("type") != "response.output_text.delta":
+                continue
+            delta = event.get("delta")
+            if not isinstance(delta, str):
+                continue
+            for char in delta:
+                if self.in_string:
+                    if self.escaped:
+                        self.escaped = False
+                    elif char == "\\":
+                        self.escaped = True
+                    elif char == '"':
+                        self.in_string = False
+                elif char in " \t\r\n":
+                    self.padding += 1
+                    if self.padding >= _MAX_JSON_PADDING:
+                        return True
+                else:
+                    self.padding = 0
+                    self.in_string = char == '"'
+        return False
 
 
 class GatewayAllowance(Protocol):
@@ -144,9 +191,16 @@ class ModelGateway:
                         self.end_headers()
                         self.wfile.write(catalog)
                     return
-                if inference and json.loads(raw).get("model") != owner.allowance.model:
+                request = json.loads(raw)
+                if request.get("model") != owner.allowance.model:
                     self.send_error(403, "Model differs from frozen configuration")
                     return
+                progress = None
+                if request.get("stream") is True:
+                    text = request.get("text")
+                    fmt = text.get("format") if isinstance(text, dict) else None
+                    if isinstance(fmt, dict) and fmt.get("type") == "json_schema":
+                        progress = _StructuredStreamProgress()
                 try:
                     contact = owner.allowance.reserve(lane, inference, raw)
                 except PursuitDispatchDenied as error:
@@ -212,6 +266,9 @@ class ModelGateway:
                         if not data:
                             break
                         response_raw.extend(data)
+                        if progress is not None and progress.stalled(data):
+                            failure = "StructuredOutputStalled"
+                            break
                         if client_open:
                             try:
                                 self.wfile.write(data)

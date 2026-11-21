@@ -383,6 +383,94 @@ def test_client_disconnect_drains_one_upstream_and_settles_before_gateway_close(
     assert receipts[0][1] == 200
 
 
+def test_qualified_gateway_stops_stalled_json_without_settling_unknown_usage(monkeypatch):
+    import http.client
+    from datetime import UTC, datetime, timedelta
+    from types import SimpleNamespace
+
+    from fyralis.providers.pursuit_dispatch import PursuitDispatch, PursuitGatewayAllowance
+    from fyralis.providers.qualified_transport import ModelGateway
+
+    def delta(text):
+        return b"data: " + json.dumps({
+            "type": "response.output_text.delta", "delta": text,
+        }).encode() + b"\n\n"
+
+    def complete():
+        return b'data: {"type":"response.completed","response":{"id":"r1",' \
+            b'"status":"completed","usage":{"input_tokens":3,"output_tokens":4}}}\n\n'
+
+    stalled_delta = delta(" \t" * 300)
+    replies = [
+        [delta('{"text":"kept' + " " * 1300 + 'inside"}'), complete()],
+        [delta('{"basis_evidence":["issued"]') + stalled_delta[:31], stalled_delta[31:],
+         stalled_delta, delta(',"late":"too late"}'), complete()],
+    ]
+    reserves, settlements, contacts, reads = [], [], [], []
+
+    class Upstream:
+        def __init__(self, host, timeout):
+            assert host == "capture.invalid"
+
+        def request(self, method, path, **kwargs):
+            contacts.append((method, path))
+            self.chunks = iter(replies.pop(0))
+
+        def getresponse(self):
+            def read(size):
+                chunk = next(self.chunks, b"")
+                reads.append(chunk)
+                return chunk
+
+            return SimpleNamespace(status=200, getheaders=lambda: [], read1=read)
+
+        def close(self):
+            pass
+
+    scope = PursuitDispatch(
+        pursuit_id="structured-output-test",
+        reserve=lambda key, kind: reserves.append((key, kind)),
+        settle=lambda key, known, receipt: settlements.append((key, known, receipt)),
+        allowance=lambda: SimpleNamespace(deadline=datetime.now(UTC) + timedelta(seconds=60)),
+        provider_free=False,
+        require_live_gate=lambda: None,
+    )
+    allowance = PursuitGatewayAllowance(
+        scope, model="capture-model", call_timeout=5, record_response=lambda key, raw: None,
+    )
+    monkeypatch.setattr(http.client, "HTTPSConnection", Upstream)
+    gateway = ModelGateway(allowance, upstream=("capture.invalid", "/v1"))
+
+    def dispatch():
+        connection = http.client.HTTPConnection(*gateway.server.server_address, timeout=5)
+        try:
+            connection.request("POST", "/ask/v1/responses", json.dumps({
+                "model": "capture-model", "stream": True, "text": {
+                    "format": {"type": "json_schema"},
+                },
+            }))
+            response = connection.getresponse()
+            return response.status, response.read()
+        finally:
+            connection.close()
+
+    try:
+        assert dispatch() == (200, delta('{"text":"kept' + " " * 1300 + 'inside"}') + complete())
+        assert settlements[0][1] is True
+        assert settlements[0][2]["usage"] == {"input_tokens": 3, "output_tokens": 4}
+        status, body = dispatch()
+        assert status == 200 and b"too late" not in body
+        assert len(reserves) == len(settlements) == len(contacts) == 2
+        assert settlements[1][0] == reserves[1][0] and settlements[1][1] is False
+        assert settlements[1][2]["failure"] == "StructuredOutputStalled"
+        assert settlements[1][2]["usage"] is None
+        assert not any(b"too late" in chunk for chunk in reads)
+        assert dispatch()[0] == 403
+        assert len(reserves) == len(contacts) == 2
+    finally:
+        gateway.close()
+
+
 def test_exact_human_exception_retains_unknown_and_all_original_charges(tmp_path):
     import hashlib
 

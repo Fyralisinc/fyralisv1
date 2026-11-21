@@ -351,6 +351,22 @@ test-pilot-native-qualification: consolidation-check
 	  tests/app/test_learning_intent_host_progress.py::test_actual_pilot_preserves_pending_publication_and_learns_new_batches \
 	  tests/app/test_learning_pending_recovery_contract.py::test_cli_watch_continues_only_acknowledged_publication_waiters
 
+# Native handoffs before the connected real-model trial. A packaged checkout can
+# select the installed Python source and write a JUnit receipt for its runner.
+PILOT_CORE_SOURCE ?= src
+PILOT_CORE_PYTEST_ARGS ?=
+.PHONY: test-pilot-core-handoffs
+test-pilot-core-handoffs: consolidation-check
+	PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH="$(PILOT_CORE_SOURCE):." \
+	  $(PILOT_PYTHON) -m pytest -x --tb=short -o "pythonpath=$(PILOT_CORE_SOURCE) ." $(PILOT_CORE_PYTEST_ARGS) \
+	  tests/execution/test_unfamiliar_company_work_qualification.py::test_qualified_gateway_stops_stalled_json_without_settling_unknown_usage \
+	  tests/product/test_goal_execution_check.py::test_compact_provider_reassessment_closes_from_current_evidence_on_original_link \
+	  tests/app/test_assimilation_learning_handoff.py::test_real_assimilation_completion_reaches_cadence_learning_and_authorized_replay \
+	  tests/system/test_connected_company_flow.py::test_source_learning_goal_ask_share_one_native_company_and_recover \
+	  tests/execution/test_goal_completion.py::test_goal_chat_admits_one_native_pursuit_and_reuses_it \
+	  tests/providers/test_goal_next_answer.py::test_full_goal_next_catalog_fits_with_exact_shared_tool_schemas \
+	  tests/product/test_goal_work_loop_journey.py::test_atomic_handoff_lost_launch_response_reuses_same_work
+
 .PHONY: test-product-context-budget
 test-product-context-budget: consolidation-check
 	PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src:. uv run pytest -x --tb=short \

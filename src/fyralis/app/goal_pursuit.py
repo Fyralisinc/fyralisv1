@@ -687,8 +687,12 @@ class GoalPursuitCoordinator:
             goal_id=goal_id,
             goal_version=goal_version,
             assessment_only=state.assessment_only,
+            # Supplied originals support a bounded verdict before the first Work.
+            # Next owns selecting and authorizing the intervention.
             execution_check=bool(
-                state.observation_ids or state.inherited_work_id or state.assessment_only or goal.success_criteria
+                state.observation_ids or state.inherited_work_id or state.assessment_only
+                or goal.success_criteria
+                or any(source.role == "observation" for source in sources.values())
             ),
             success_criteria=goal.success_criteria,
             sources=tuple(sources.values()),
