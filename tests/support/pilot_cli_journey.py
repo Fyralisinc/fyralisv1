@@ -104,12 +104,12 @@ class WireAuthor(ProductAskCliProvider):
     def encode_product_segments(reply, schema):
         # Preserve fixture-authored meaning under both historical and current Ask wires.
         options = schema["properties"]["calls"]["items"]["anyOf"]
-        fields = next(
-            option["properties"]["segments"]["items"]["properties"]
+        segments = next(
+            option["properties"]["segments"]["items"]
             for option in options
             if option["properties"]["tool"].get("const") == "answer"
         )
-        if "claim" in fields:
+        if any("claim" in variant["properties"] for variant in segments.get("anyOf", [segments])):
             for call in reply["calls"]:
                 if call["tool"] == "answer":
                     for segment in call["segments"]:
