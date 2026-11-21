@@ -1171,7 +1171,7 @@ class GoalNextService:
                 config=SemanticExecutionConfig.model_validate(
                     packet_config.model_dump() | {
                         "goal_gap": False,
-                        "prompt_version": self._config.prompt_version + ":goal-next-v20",
+                        "prompt_version": self._config.prompt_version + ":goal-next-v21",
                         "max_search_rounds": min(self._config.max_search_rounds, 1),
                     }
                 ),

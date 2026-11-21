@@ -3788,7 +3788,9 @@ class SemanticLoop:
                 validate_goal_outcome(answer.goal_outcome, turn)
             except ValueError as error:
                 raise _repair_needed(calls, (1,), str(error), repair_tools) from error
-            if request.config.prompt_version.endswith((":goal-next-v16", ":goal-next-v20", ":goal-outcome-v2")):
+            if request.config.prompt_version.endswith(
+                (":goal-next-v16", ":goal-next-v20", ":goal-next-v21", ":goal-outcome-v2")
+            ):
                 from .goal_gap_admission import _project_structured_goal_grounding
 
                 answer = _project_structured_goal_grounding(answer)
@@ -5710,6 +5712,7 @@ def _bounded_goal_question(request: SemanticRunRequest) -> bool:
                     ":goal-next-v15",
                     ":goal-next-v16",
                     ":goal-next-v20",
+                    ":goal-next-v21",
                 )
             )
         )

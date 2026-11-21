@@ -972,7 +972,9 @@ def trusted_instructions(
                 sections.insert(0, PURSUIT_GAP_GROUNDING)
             elif config.prompt_version.endswith(":goal-gap-v14") and not legacy_work_goal:
                 sections.insert(0, CURRENT_GAP_GROUNDING)
-        if config is not None and config.prompt_version.endswith(":goal-next-v20"):
+        if config is not None and config.prompt_version.endswith(":goal-next-v21"):
+            sections.insert(0, "Host structured Goal grounding: v2 (goal-next-v21).")
+        elif config is not None and config.prompt_version.endswith(":goal-next-v20"):
             sections.insert(0, "Host structured Goal grounding: v2 (goal-next-v20).")
         elif config is not None and config.prompt_version.endswith(
             (":goal-next-v16", ":goal-outcome-v2")

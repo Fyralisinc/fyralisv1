@@ -12934,8 +12934,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/goal_outcomes.py",
@@ -12962,8 +12962,8 @@
             },
             {
               "path": "src/fyralis/providers/goal_next_wire.py",
-              "sha256": "5b55d47035cba867240ca67d991d8e8ca627b5f32b32063b640f756d583515ae",
-              "review": "artifacts/source-only-pilot-20261031/goal-preservation-review.json"
+              "sha256": "3932d1aa639106180a733f23fd2521036526cf75f159c319b0fe596825437dff",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/providers/goal_outcome_wire.py",
@@ -13023,13 +13023,13 @@
             },
             {
               "path": "src/fyralis/semantic_loop/prompts.py",
-              "sha256": "d0497e23338b68599b92ba75d9d3f190f3152b49a75357011c8d21fc7b736b48",
-              "review": "docs/reports/artifacts/state-normalization-20261120/preservation-review.json"
+              "sha256": "990081e22f066e8c55cd8f2cf6b0cec91aed907656df469492d5858d7df8e205",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
@@ -17962,8 +17962,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/compose.py",
@@ -18071,8 +18071,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/compose.py",
@@ -18182,8 +18182,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/compose.py",
@@ -18295,8 +18295,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/compose.py",
@@ -18434,8 +18434,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/compose.py",
@@ -18577,8 +18577,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/compose.py",
@@ -18701,8 +18701,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/compose.py",
@@ -18816,8 +18816,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/compose.py",
@@ -18925,8 +18925,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/compose.py",
@@ -19031,8 +19031,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/compose.py",
@@ -19141,8 +19141,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/compose.py",
@@ -19249,8 +19249,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/compose.py",
@@ -19360,8 +19360,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/compose.py",
@@ -19469,8 +19469,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/compose.py",
@@ -19578,8 +19578,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/compose.py",
@@ -19698,8 +19698,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/compose.py",
@@ -19807,8 +19807,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/compose.py",
@@ -19950,8 +19950,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/compose.py",
@@ -20085,8 +20085,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/compose.py",
@@ -20194,8 +20194,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/compose.py",
@@ -20306,8 +20306,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/compose.py",
@@ -20415,8 +20415,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/compose.py",
@@ -20533,8 +20533,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/compose.py",
@@ -20648,8 +20648,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/compose.py",
@@ -20762,8 +20762,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/compose.py",
@@ -20999,8 +20999,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -21284,8 +21284,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -21564,8 +21564,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -21849,8 +21849,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -22144,8 +22144,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -22429,8 +22429,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -22714,8 +22714,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -22995,8 +22995,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -23276,8 +23276,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -23579,8 +23579,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -23876,8 +23876,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -24162,8 +24162,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -24443,8 +24443,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -24723,8 +24723,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -25020,8 +25020,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -25300,8 +25300,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -25584,8 +25584,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -25877,8 +25877,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -26161,8 +26161,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -26452,8 +26452,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -26743,8 +26743,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -27033,8 +27033,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -27320,8 +27320,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -27601,8 +27601,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -27882,8 +27882,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -28175,8 +28175,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -28458,8 +28458,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -28736,8 +28736,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -29039,8 +29039,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -29329,8 +29329,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -29617,8 +29617,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -29907,8 +29907,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -30191,8 +30191,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -30473,8 +30473,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -30754,8 +30754,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -31066,8 +31066,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -31351,8 +31351,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -31645,8 +31645,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -31926,8 +31926,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -32210,8 +32210,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -32492,8 +32492,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -32787,8 +32787,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/learning_worker.py",
@@ -33225,8 +33225,8 @@
             },
             {
               "path": "src/fyralis/providers/goal_next_wire.py",
-              "sha256": "5b55d47035cba867240ca67d991d8e8ca627b5f32b32063b640f756d583515ae",
-              "review": "artifacts/source-only-pilot-20261031/goal-preservation-review.json"
+              "sha256": "3932d1aa639106180a733f23fd2521036526cf75f159c319b0fe596825437dff",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/providers/wire_references.py",
@@ -33264,7 +33264,8 @@
             },
             {
               "path": "tests/providers/test_goal_next_answer.py",
-              "sha256": "bd1a88a49b66daf0a5414dc90cae9923d9cece572a37e256461ceeea0809c90f"
+              "sha256": "cdf5274756f2ed0eb02630d37956a7718d70f91a2a3bde481d0c88589f171184",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/providers/test_goal_source_prerequisites.py",
@@ -33347,8 +33348,8 @@
             },
             {
               "path": "src/fyralis/providers/goal_next_wire.py",
-              "sha256": "5b55d47035cba867240ca67d991d8e8ca627b5f32b32063b640f756d583515ae",
-              "review": "artifacts/source-only-pilot-20261031/goal-preservation-review.json"
+              "sha256": "3932d1aa639106180a733f23fd2521036526cf75f159c319b0fe596825437dff",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/providers/wire_references.py",
@@ -33386,7 +33387,8 @@
             },
             {
               "path": "tests/providers/test_goal_next_answer.py",
-              "sha256": "bd1a88a49b66daf0a5414dc90cae9923d9cece572a37e256461ceeea0809c90f"
+              "sha256": "cdf5274756f2ed0eb02630d37956a7718d70f91a2a3bde481d0c88589f171184",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/providers/test_goal_source_prerequisites.py",
@@ -33471,8 +33473,8 @@
             },
             {
               "path": "src/fyralis/providers/goal_next_wire.py",
-              "sha256": "5b55d47035cba867240ca67d991d8e8ca627b5f32b32063b640f756d583515ae",
-              "review": "artifacts/source-only-pilot-20261031/goal-preservation-review.json"
+              "sha256": "3932d1aa639106180a733f23fd2521036526cf75f159c319b0fe596825437dff",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/providers/wire_references.py",
@@ -33510,7 +33512,8 @@
             },
             {
               "path": "tests/providers/test_goal_next_answer.py",
-              "sha256": "bd1a88a49b66daf0a5414dc90cae9923d9cece572a37e256461ceeea0809c90f"
+              "sha256": "cdf5274756f2ed0eb02630d37956a7718d70f91a2a3bde481d0c88589f171184",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/providers/test_goal_source_prerequisites.py",
@@ -33591,8 +33594,8 @@
             },
             {
               "path": "src/fyralis/providers/goal_next_wire.py",
-              "sha256": "5b55d47035cba867240ca67d991d8e8ca627b5f32b32063b640f756d583515ae",
-              "review": "artifacts/source-only-pilot-20261031/goal-preservation-review.json"
+              "sha256": "3932d1aa639106180a733f23fd2521036526cf75f159c319b0fe596825437dff",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/providers/wire_references.py",
@@ -33630,7 +33633,8 @@
             },
             {
               "path": "tests/providers/test_goal_next_answer.py",
-              "sha256": "bd1a88a49b66daf0a5414dc90cae9923d9cece572a37e256461ceeea0809c90f"
+              "sha256": "cdf5274756f2ed0eb02630d37956a7718d70f91a2a3bde481d0c88589f171184",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/providers/test_goal_source_prerequisites.py",
@@ -33715,8 +33719,8 @@
             },
             {
               "path": "src/fyralis/providers/goal_next_wire.py",
-              "sha256": "5b55d47035cba867240ca67d991d8e8ca627b5f32b32063b640f756d583515ae",
-              "review": "artifacts/source-only-pilot-20261031/goal-preservation-review.json"
+              "sha256": "3932d1aa639106180a733f23fd2521036526cf75f159c319b0fe596825437dff",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/providers/wire_references.py",
@@ -33754,7 +33758,8 @@
             },
             {
               "path": "tests/providers/test_goal_next_answer.py",
-              "sha256": "bd1a88a49b66daf0a5414dc90cae9923d9cece572a37e256461ceeea0809c90f"
+              "sha256": "cdf5274756f2ed0eb02630d37956a7718d70f91a2a3bde481d0c88589f171184",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/providers/test_goal_source_prerequisites.py",
@@ -33835,8 +33840,8 @@
             },
             {
               "path": "src/fyralis/providers/goal_next_wire.py",
-              "sha256": "5b55d47035cba867240ca67d991d8e8ca627b5f32b32063b640f756d583515ae",
-              "review": "artifacts/source-only-pilot-20261031/goal-preservation-review.json"
+              "sha256": "3932d1aa639106180a733f23fd2521036526cf75f159c319b0fe596825437dff",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/providers/wire_references.py",
@@ -33874,7 +33879,8 @@
             },
             {
               "path": "tests/providers/test_goal_next_answer.py",
-              "sha256": "bd1a88a49b66daf0a5414dc90cae9923d9cece572a37e256461ceeea0809c90f"
+              "sha256": "cdf5274756f2ed0eb02630d37956a7718d70f91a2a3bde481d0c88589f171184",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/providers/test_goal_source_prerequisites.py",
@@ -33955,8 +33961,8 @@
             },
             {
               "path": "src/fyralis/providers/goal_next_wire.py",
-              "sha256": "5b55d47035cba867240ca67d991d8e8ca627b5f32b32063b640f756d583515ae",
-              "review": "artifacts/source-only-pilot-20261031/goal-preservation-review.json"
+              "sha256": "3932d1aa639106180a733f23fd2521036526cf75f159c319b0fe596825437dff",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/providers/wire_references.py",
@@ -33994,7 +34000,8 @@
             },
             {
               "path": "tests/providers/test_goal_next_answer.py",
-              "sha256": "bd1a88a49b66daf0a5414dc90cae9923d9cece572a37e256461ceeea0809c90f"
+              "sha256": "cdf5274756f2ed0eb02630d37956a7718d70f91a2a3bde481d0c88589f171184",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/providers/test_goal_source_prerequisites.py",
@@ -34077,8 +34084,8 @@
             },
             {
               "path": "src/fyralis/providers/goal_next_wire.py",
-              "sha256": "5b55d47035cba867240ca67d991d8e8ca627b5f32b32063b640f756d583515ae",
-              "review": "artifacts/source-only-pilot-20261031/goal-preservation-review.json"
+              "sha256": "3932d1aa639106180a733f23fd2521036526cf75f159c319b0fe596825437dff",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/providers/wire_references.py",
@@ -34116,7 +34123,8 @@
             },
             {
               "path": "tests/providers/test_goal_next_answer.py",
-              "sha256": "bd1a88a49b66daf0a5414dc90cae9923d9cece572a37e256461ceeea0809c90f"
+              "sha256": "cdf5274756f2ed0eb02630d37956a7718d70f91a2a3bde481d0c88589f171184",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/providers/test_goal_source_prerequisites.py",
@@ -34198,8 +34206,8 @@
             },
             {
               "path": "src/fyralis/providers/goal_next_wire.py",
-              "sha256": "5b55d47035cba867240ca67d991d8e8ca627b5f32b32063b640f756d583515ae",
-              "review": "artifacts/source-only-pilot-20261031/goal-preservation-review.json"
+              "sha256": "3932d1aa639106180a733f23fd2521036526cf75f159c319b0fe596825437dff",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/providers/wire_references.py",
@@ -34237,7 +34245,8 @@
             },
             {
               "path": "tests/providers/test_goal_next_answer.py",
-              "sha256": "bd1a88a49b66daf0a5414dc90cae9923d9cece572a37e256461ceeea0809c90f"
+              "sha256": "cdf5274756f2ed0eb02630d37956a7718d70f91a2a3bde481d0c88589f171184",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/providers/test_goal_source_prerequisites.py",
@@ -34336,8 +34345,8 @@
             },
             {
               "path": "src/fyralis/providers/goal_next_wire.py",
-              "sha256": "5b55d47035cba867240ca67d991d8e8ca627b5f32b32063b640f756d583515ae",
-              "review": "artifacts/source-only-pilot-20261031/goal-preservation-review.json"
+              "sha256": "3932d1aa639106180a733f23fd2521036526cf75f159c319b0fe596825437dff",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/providers/wire_references.py",
@@ -34375,7 +34384,8 @@
             },
             {
               "path": "tests/providers/test_goal_next_answer.py",
-              "sha256": "bd1a88a49b66daf0a5414dc90cae9923d9cece572a37e256461ceeea0809c90f"
+              "sha256": "cdf5274756f2ed0eb02630d37956a7718d70f91a2a3bde481d0c88589f171184",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/providers/test_goal_source_prerequisites.py",
@@ -34542,8 +34552,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
@@ -34647,8 +34657,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
@@ -34753,8 +34763,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
@@ -34856,8 +34866,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
@@ -34961,8 +34971,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
@@ -35064,8 +35074,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
@@ -35171,8 +35181,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
@@ -35276,8 +35286,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
@@ -35384,8 +35394,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
@@ -35532,8 +35542,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/scientific_learning.py",
@@ -35834,7 +35844,8 @@
             },
             {
               "path": "src/fyralis/providers/goal_next_wire.py",
-              "sha256": "5b55d47035cba867240ca67d991d8e8ca627b5f32b32063b640f756d583515ae"
+              "sha256": "3932d1aa639106180a733f23fd2521036526cf75f159c319b0fe596825437dff",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
         }
@@ -35902,8 +35913,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_goal_next_maintenance.py",
@@ -35963,8 +35974,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_goal_next_maintenance.py",
@@ -36044,8 +36055,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_goal_next_maintenance.py",
@@ -36113,8 +36124,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_goal_next_maintenance.py",
@@ -36174,8 +36185,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_goal_next_maintenance.py",
@@ -36302,8 +36313,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/app/test_atomic_joint_validator.py",
@@ -36381,8 +36392,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/app/test_atomic_joint_validator.py",
@@ -36464,8 +36475,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/app/test_atomic_joint_validator.py",
@@ -36559,8 +36570,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/retrieval/conftest.py",
@@ -36609,8 +36620,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/retrieval/conftest.py",
@@ -36660,8 +36671,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/retrieval/conftest.py",
@@ -36728,8 +36739,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_goal_next_maintenance.py",
@@ -36789,8 +36800,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_goal_next_maintenance.py",
@@ -36856,8 +36867,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_goal_gap_store.py",
@@ -36904,8 +36915,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_goal_gap_store.py",
@@ -36953,8 +36964,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_goal_gap_store.py",
@@ -37000,8 +37011,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_goal_gap_store.py",
@@ -37046,8 +37057,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_goal_gap_store.py",
@@ -37093,8 +37104,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/goals/test_goal_gap_store.py",
@@ -37191,8 +37202,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/answering/test_product_comparison_packet.py",
@@ -37285,8 +37296,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/answering/test_product_comparison_packet.py",
@@ -37405,8 +37416,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
@@ -37470,8 +37481,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
@@ -37536,8 +37547,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
@@ -37598,8 +37609,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
@@ -37764,8 +37775,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/answering/test_product_context_budget.py",
@@ -37902,8 +37913,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/answering/test_product_context_budget.py",
@@ -38035,8 +38046,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/answering/test_product_context_budget.py",
@@ -38196,8 +38207,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/answering/test_product_context_budget.py",
@@ -38336,8 +38347,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/answering/test_product_context_budget.py",
@@ -38495,8 +38506,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/answering/test_product_context_budget.py",
@@ -38648,8 +38659,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/answering/test_product_context_budget.py",
@@ -38788,8 +38799,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/answering/test_product_context_budget.py",
@@ -38913,8 +38924,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/answering/test_product_context_budget.py",
@@ -39050,8 +39061,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/answering/test_product_context_budget.py",
@@ -39192,8 +39203,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/answering/test_product_context_budget.py",
@@ -39317,8 +39328,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "tests/answering/test_product_context_budget.py",
@@ -40082,8 +40093,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/product/ask.py",
@@ -40176,8 +40187,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/product/ask.py",
@@ -40269,8 +40280,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/product/ask.py",
@@ -40363,8 +40374,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/product/ask.py",
@@ -40453,8 +40464,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/product/ask.py",
@@ -40544,8 +40555,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/product/ask.py",
@@ -40635,8 +40646,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/product/ask.py",
@@ -40724,8 +40735,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/product/ask.py",
@@ -40815,8 +40826,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/product/ask.py",
@@ -40907,8 +40918,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/product/ask.py",
@@ -41000,8 +41011,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/product/ask.py",
@@ -41098,8 +41109,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/product/ask.py",
@@ -41187,8 +41198,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/product/ask.py",
@@ -41277,8 +41288,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/product/ask.py",
@@ -41366,8 +41377,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/product/ask.py",
@@ -41460,8 +41471,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/product/ask.py",
@@ -41555,8 +41566,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/product/ask.py",
@@ -41648,8 +41659,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/product/ask.py",
@@ -41750,8 +41761,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/product/ask.py",
@@ -41850,8 +41861,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/product/ask.py",
@@ -41962,8 +41973,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/product/ask.py",
@@ -42094,8 +42105,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/goal_next_acceptance.py",
@@ -42145,8 +42156,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/goal_next_acceptance.py",
@@ -42195,8 +42206,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/goal_next_acceptance.py",
@@ -42250,8 +42261,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/goal_next_acceptance.py",
@@ -42298,8 +42309,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/goal_next_acceptance.py",
@@ -42345,8 +42356,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/goal_next_acceptance.py",
@@ -42393,8 +42404,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/goal_next_acceptance.py",
@@ -42440,8 +42451,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/goal_next_acceptance.py",
@@ -42491,8 +42502,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/goal_next_acceptance.py",
@@ -42757,8 +42768,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
         },
@@ -42785,8 +42796,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
         }
@@ -42994,8 +43005,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
           "review": "docs/reports/artifacts/pilot-consolidation-20261120/preservation.json"
@@ -43045,8 +43056,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
         },
@@ -43088,8 +43099,8 @@
             },
             {
               "path": "src/fyralis/app/goal_next.py",
-              "sha256": "09b258495f346d393bfa27978c8d5ba586274f7bf644baca65026aa288a98f0c",
-              "review": "artifacts/goal-pilot-release-20261102/preservation-review.json"
+              "sha256": "d06dc869e6008a3ec98894ec7e9b9714894007ae17640c6ba527b1d0dbe1f134",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
         }
@@ -43171,8 +43182,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/tools.py",
@@ -43181,8 +43192,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/prompts.py",
-              "sha256": "d0497e23338b68599b92ba75d9d3f190f3152b49a75357011c8d21fc7b736b48",
-              "review": "docs/reports/artifacts/state-normalization-20261120/preservation-review.json"
+              "sha256": "990081e22f066e8c55cd8f2cf6b0cec91aed907656df469492d5858d7df8e205",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "Makefile",
@@ -43252,8 +43263,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/tools.py",
@@ -43262,8 +43273,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/prompts.py",
-              "sha256": "d0497e23338b68599b92ba75d9d3f190f3152b49a75357011c8d21fc7b736b48",
-              "review": "docs/reports/artifacts/state-normalization-20261120/preservation-review.json"
+              "sha256": "990081e22f066e8c55cd8f2cf6b0cec91aed907656df469492d5858d7df8e205",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "Makefile",
@@ -43331,8 +43342,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/tools.py",
@@ -43341,8 +43352,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/prompts.py",
-              "sha256": "d0497e23338b68599b92ba75d9d3f190f3152b49a75357011c8d21fc7b736b48",
-              "review": "docs/reports/artifacts/state-normalization-20261120/preservation-review.json"
+              "sha256": "990081e22f066e8c55cd8f2cf6b0cec91aed907656df469492d5858d7df8e205",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "Makefile",
@@ -43436,13 +43447,13 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/prompts.py",
-              "sha256": "d0497e23338b68599b92ba75d9d3f190f3152b49a75357011c8d21fc7b736b48",
-              "review": "docs/reports/artifacts/state-normalization-20261120/preservation-review.json"
+              "sha256": "990081e22f066e8c55cd8f2cf6b0cec91aed907656df469492d5858d7df8e205",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
@@ -43488,13 +43499,13 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/prompts.py",
-              "sha256": "d0497e23338b68599b92ba75d9d3f190f3152b49a75357011c8d21fc7b736b48",
-              "review": "docs/reports/artifacts/state-normalization-20261120/preservation-review.json"
+              "sha256": "990081e22f066e8c55cd8f2cf6b0cec91aed907656df469492d5858d7df8e205",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
@@ -46327,7 +46338,8 @@
             },
             {
               "path": "src/fyralis/providers/goal_next_wire.py",
-              "sha256": "5b55d47035cba867240ca67d991d8e8ca627b5f32b32063b640f756d583515ae"
+              "sha256": "3932d1aa639106180a733f23fd2521036526cf75f159c319b0fe596825437dff",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/providers/answer_wire.py",
@@ -50087,8 +50099,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
@@ -50119,8 +50131,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
@@ -50150,8 +50162,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
@@ -50183,8 +50195,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
@@ -50221,8 +50233,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
-              "sha256": "9158b1ff11437749dd71da24a4a8d4d38d0747590ef7f288738dcc9bc8833150",
-              "review": "docs/reports/artifacts/state-normalization-20261120/reader-preservation-review.json"
+              "sha256": "32e78525887ac674b25b7a9e85a48c0a76923308d2e5cb994021a1ec07fc1c74",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/types.py",
@@ -50340,8 +50352,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/prompts.py",
-              "sha256": "d0497e23338b68599b92ba75d9d3f190f3152b49a75357011c8d21fc7b736b48",
-              "review": "docs/reports/artifacts/state-normalization-20261120/preservation-review.json"
+              "sha256": "990081e22f066e8c55cd8f2cf6b0cec91aed907656df469492d5858d7df8e205",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
           "review": "docs/reports/artifacts/state-reconciliation-20261120/read-gap-review.json"
@@ -50386,8 +50398,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/prompts.py",
-              "sha256": "d0497e23338b68599b92ba75d9d3f190f3152b49a75357011c8d21fc7b736b48",
-              "review": "docs/reports/artifacts/state-normalization-20261120/preservation-review.json"
+              "sha256": "990081e22f066e8c55cd8f2cf6b0cec91aed907656df469492d5858d7df8e205",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
           "review": "docs/reports/artifacts/state-reconciliation-20261120/read-gap-review.json"
@@ -50423,8 +50435,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/prompts.py",
-              "sha256": "d0497e23338b68599b92ba75d9d3f190f3152b49a75357011c8d21fc7b736b48",
-              "review": "docs/reports/artifacts/state-normalization-20261120/preservation-review.json"
+              "sha256": "990081e22f066e8c55cd8f2cf6b0cec91aed907656df469492d5858d7df8e205",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
         },
@@ -50457,8 +50469,8 @@
             },
             {
               "path": "src/fyralis/semantic_loop/prompts.py",
-              "sha256": "d0497e23338b68599b92ba75d9d3f190f3152b49a75357011c8d21fc7b736b48",
-              "review": "docs/reports/artifacts/state-normalization-20261120/preservation-review.json"
+              "sha256": "990081e22f066e8c55cd8f2cf6b0cec91aed907656df469492d5858d7df8e205",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
         },

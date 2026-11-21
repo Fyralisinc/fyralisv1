@@ -205,6 +205,12 @@ _V15_GUIDANCE = _base_guidance("goal-next-v15", pursuit=False)
 _LEGACY_GUIDANCE = _base_guidance("goal-next-v19", pursuit=True)
 _V16_GUIDANCE = _structured_guidance(_base_guidance("goal-next-v16", pursuit=False))
 GUIDANCE = _structured_guidance(_base_guidance("goal-next-v20", pursuit=True))
+_V21_GUIDANCE = _structured_guidance(_base_guidance("goal-next-v21", pursuit=True))
+_SCHEMA_CATALOG_GUIDANCE = """
+Each tool's input_schema_ref and output_schema_ref name entries in operations.schema_catalog.
+The tool schema's top-level $defs maps local definition names to entries in the same catalog.
+Resolve #/$defs/Name through that map when identifying input or output JSON Pointers.
+"""
 
 
 def guidance(request: "SemanticTurnRequest") -> str:
@@ -212,7 +218,11 @@ def guidance(request: "SemanticTurnRequest") -> str:
         return _FROZEN_V19_GUIDANCE
     if (request.prompt_version or "").endswith(":goal-next-v15"):
         return _V15_GUIDANCE
-    if request.instructions.startswith("Host structured Goal grounding: v2 (goal-next-v20).\n"):
+    if (request.prompt_version or "").endswith(":goal-next-v21"):
+        result = _V21_GUIDANCE
+        if request.goal_next_context is not None and request.goal_next_context.operations is not None:
+            result += _SCHEMA_CATALOG_GUIDANCE
+    elif request.instructions.startswith("Host structured Goal grounding: v2 (goal-next-v20).\n"):
         result = GUIDANCE
     elif request.instructions.startswith("Host structured Goal grounding: v1.\n"):
         result = _V16_GUIDANCE
@@ -293,6 +303,8 @@ def model_context(request: "SemanticTurnRequest") -> dict[str, Any]:
     if frozen_goal_next_v19(request):
         return context.model_dump(mode="json")
     result = context.model_dump(mode="json", exclude={"execution_bindings"})
+    if (request.prompt_version or "").endswith(":goal-next-v21") and context.operations is not None:
+        _share_tool_schemas(result["operations"])
     choices = execution_choices(request)
     if choices:
         result["execution_choices"] = [
@@ -300,6 +312,34 @@ def model_context(request: "SemanticTurnRequest") -> dict[str, Any]:
             for token, binding in choices.items()
         ]
     return result
+
+
+def _share_tool_schemas(operations: dict[str, Any]) -> None:
+    """Share exact schemas and named definitions in the serialized offer."""
+    schemas: dict[str, dict[str, Any]] = {}
+    identifiers: dict[str, str] = {}
+
+    def intern(schema: dict[str, Any]) -> str:
+        key = json.dumps(schema, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        if key not in identifiers:
+            identifier = str(len(schemas) + 1)
+            identifiers[key] = identifier
+            schemas[identifier] = schema
+        return identifiers[key]
+
+    for tool in operations["tools"]:
+        for name in ("input_schema", "output_schema"):
+            schema = tool.pop(name, None)
+            if schema is None:
+                continue
+            if "$defs" in schema:
+                schema["$defs"] = {
+                    local_name: intern(definition)
+                    for local_name, definition in schema["$defs"].items()
+                }
+            tool[name + "_ref"] = intern(schema)
+    if schemas:
+        operations["schema_catalog"] = schemas
 
 
 def schema(
