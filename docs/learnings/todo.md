@@ -1,5 +1,9 @@
 # Explicitly deferred work
 
+## 2026-11-21 — Goal selection and focused Work verification complete
+
+R8 closes the full-catalog Goal selection overflow and passes the focused real-model Work check through exact approval, independent readback, and cold reopen. Formal Work and Goal activation receipts and hosted deployment remain open. [Evidence](../reports/pilot-consolidation-20261120.md)
+
 ## 2026-11-21 — Pilot core follow-up
 
 R6 closes the reproduced conversation-source leak and default-wheel startup defect through installed native proof. R7 closes the ranked merged-Search overflow and preserves retrieval of an omitted original. Remaining broad staging and Learning failures need separate adjudication. Goal selection with the wide operator tool catalog exceeds its 100,000-character request limit before Work starts. Autonomous Work on the connected case, full source-bound operator activation and hosted deployment remain open. [Core repair and proof](../reports/pilot-consolidation-20261120.md)

@@ -1,5 +1,9 @@
 # Engineering learnings
 
+## 2026-11-21 — Measure full planning offers at the model boundary
+
+Repeating complete tool schemas and their named definitions can fill a Goal selection request before evidence is considered. The full installed tool catalog belongs in the acceptance check. Share exact wire copies and verify reconstruction while keeping native execution contracts in the durable request.
+
 ## 2026-11-21 — Budget optional discovery context after ranked State
 
 An omitted State entry's metadata has a real wire cost. Including every omitted hint during each fit probe can displace a high-ranked prerequisite even when its complete body and citation schema fit. Test both ranked prerequisites and a usable authorized fallback when an omitted entry has a long reference list.

@@ -1,5 +1,9 @@
 # Current implementation context
 
+## Current pilot position — 2026-11-21 — Fit the full Goal selection catalog
+
+Packaged R8 shares exact tool schemas in new Goal Next v21 offers. The installed full 30-tool offer fits the original limit. The provider-free check carried the Goal through separate approval, independent verification, and a fresh-process reopen. One bounded real-model run repeated the approved write and independent measure, reduced failures from 18 to 0 in the fixed cohort, and reopened the same achieved Goal and completed Work. Current operator activation receipts are still open. [Pilot verification and receipts](../reports/pilot-consolidation-20261120.md)
+
 ## Current pilot position — 2026-11-21 — Preserve ranked Ask context at the prompt limit
 
 R7 preserves whole ranked State and budgets optional discovery hints afterward. The installed manufacturing Ask and Goal-to-Work path passed through exact approval, independent readback and cold reopen. Native operator checks passed. One real-model run published State and an investigation, answered the correction with original citations and admitted and assessed the Goal. Selection stopped before Work because the full installed tool catalog exceeded the request limit. Production activation requires current Work and Goal qualification receipts. [Pilot verification and receipts](../reports/pilot-consolidation-20261120.md)

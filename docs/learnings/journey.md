@@ -1,5 +1,9 @@
 # Implementation journey
 
+## Current pilot position — 2026-11-21 — Carry the full Goal catalog through Work
+
+R7's native reproduction measured 129,701 characters for the Goal selection prompt and schema. Goal Next v21 shares exact input and output schemas and their definitions. On R8 the full 30-tool selection fit in 96,074 characters. The installed rehearsal exercised separate signed operators, exact approval, one local write, independent cohort measurement, and cold reopen. The source-bound real-model run repeated the same boundaries in nine contacts, closed the allowance, and retired its synthetic database. [Pilot verification and receipts](../reports/pilot-consolidation-20261120.md)
+
 ## Current pilot position — 2026-11-21 — Repack Ask context and verify native operator controls
 
 The merged-Search witness reproduced a lost acceptance prerequisite before dispatch. The prompt builder now selects ranked whole State before inserting omission hints, and a long hint can still disclose one authorized original reference. R7 verified both opaque-ID variants, exact original read and replay, irreducible request correction, two-person approval, independent verification, cold reopen, and startup rejection of missing or foreign proof. Real-model verification reached Goal assessment before the selection input exceeded capacity. A source-bound replay isolated 61,624 characters of tool schemas inside the next-step packet. [Pilot verification and receipts](../reports/pilot-consolidation-20261120.md)

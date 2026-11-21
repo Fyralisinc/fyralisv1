@@ -1,5 +1,9 @@
 # Decision record
 
+## 2026-11-21 — Share tool schema copies in Goal selection
+
+The Goal Next v21 prompt supplies catalog references for duplicate tool schemas and named definitions. It retains all offered tools and exact schema semantics at the existing request limit. Durable Goal and execution contracts keep full schemas, with prior issued prompt versions preserved for their existing requests. [Pilot verification and receipts](../reports/pilot-consolidation-20261120.md)
+
 ## 2026-11-21 — Derive Ask source intent from the current message
 
 The shared intent reader and saved-thread producer use the same history boundaries. Preserve authorized history for reasoning and keep exact original reads tied to a new request for that source. Preserve earlier stored requests and both saved-history formats. [Pilot verification](../reports/pilot-consolidation-20261120.md)
