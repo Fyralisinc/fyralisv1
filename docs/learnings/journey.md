@@ -1,5 +1,13 @@
 # Implementation journey
 
+## Current pilot position — 2026-11-21 — Prove the complete R13 backend
+
+Repaired the typed Goal assessment prompt, packed Goal selection under its existing limit, bound closure to declared criteria and completed host-generated citations from the selected State. The source-bound provider-free checks passed. One real-model run on R13 completed all five systems, exact separate approval, one write, independent 18→0 readback and a cold reopen. The allowance settled and the private database was retired. [Backend proof](../reports/pilot-consolidation-20261120.md#november-21-r13-goal-selection-state-citations)
+
+## Current pilot position — 2026-11-21 — Verify the connected R9 backend
+
+Added a focused handoff gate and ran it against the installed R9. The single model run reached Goal assessment on the same company and records. The final contact emitted 16,770 whitespace characters after unfinished JSON and reached the original deadline without a completion receipt. The allowance closed, the synthetic database was retired, and no Work started. Reproduced the stream in the native gateway, then verified early termination, a successful ordinary stream, and preserved accounting. [Checks and receipts](../reports/pilot-consolidation-20261120.md#november-21-r9-connected-backend)
+
 ## Current pilot position — 2026-11-21 — Check R8 operator activation
 
 Qualified the packaged browser journey through exact approval, interruption, restored access, one write, independent readback, and cold reopen. The formal Goal gate exposed a mismatched native external-reply fixture. Stopped its remaining shards after the failure and verified that the released proof consumer rejects the exact current failed receipt. Work finished its required matrix and exposed a separate capability-request assessment fixture that supplies a host-owned field. All three private test clusters were retired. [Activation evidence](../reports/pilot-consolidation-20261120.md)

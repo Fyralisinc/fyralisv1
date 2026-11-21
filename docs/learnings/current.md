@@ -1,5 +1,13 @@
 # Current implementation context
 
+## Current pilot position — 2026-11-21 — R13 core pilot verified with a real model
+
+One connected run on the packaged backend published Assimilation State, validated a durable Learning capability, answered the correction with both originals and admitted the explicit Goal. It carried all 30 tools into Work, required a separate reviewer, applied one local write, independently measured 0 failures in the same 100 cases and reopened the achieved Goal and completed Work. Verification was local and synthetic. [Backend proof](../reports/pilot-consolidation-20261120.md#november-21-r13-goal-selection-state-citations)
+
+## Current pilot position — 2026-11-21 — Verify the connected R9 backend
+
+Five provider-free handoff checks passed on the packaged R9. Its single connected model run published State and a Learning investigation, answered the corrected count with both originals, and admitted the explicit Goal. Goal assessment stalled in the provider stream before it issued Work. The checkout now detects that stall early and holds unsettled usage. Live Work approval and independent readback on this connected case remain unverified. [Checks and receipts](../reports/pilot-consolidation-20261120.md#november-21-r9-connected-backend)
+
 ## Current pilot position — 2026-11-21 — R8 activation blocked by Work and Goal gates
 
 R8 passed the packaged browser journey and public contract checks. Its current native Goal proof failed at the external-reply wait. The fixture expects to register correlation after entering the wait, but the Goal Work runner requires an installed reply resolver to enter the wait. The installed release rejects this current failed proof. The Work activation matrix also failed its capability-request assessment when its fixture supplied a host-owned target and the API returned HTTP 500. [Activation evidence](../reports/pilot-consolidation-20261120.md)

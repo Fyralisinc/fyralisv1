@@ -1,5 +1,13 @@
 # Engineering learnings
 
+## 2026-11-21 — Verify the native result of a handoff
+
+A Learning case can publish a grounded capability while continuing an existing inquiry. Verify the exact durable output and source batch through current reads. A host-rendered rationale also needs the complete originals for its selected State. The host can bind them directly using the same authorized snapshot that release validates. [Backend proof](../reports/pilot-consolidation-20261120.md#november-21-r13-goal-selection-state-citations)
+
+## 2026-11-21 — Count meaningful progress in structured provider output
+
+A stream can continue delivering data after its JSON stops progressing. Count sustained whitespace outside strings at the qualified gateway, preserve legitimately quoted content, and record the cause before the wall-clock deadline. Keep incomplete usage unsettled. Pair this transport regression with the native checks for the actual handoffs before spending a model call. [Checks and receipts](../reports/pilot-consolidation-20261120.md#november-21-r9-connected-backend)
+
 ## 2026-11-21 — Measure full planning offers at the model boundary
 
 Repeating complete tool schemas and their named definitions can fill a Goal selection request before evidence is considered. The full installed tool catalog belongs in the acceptance check. Share exact wire copies and verify reconstruction while keeping native execution contracts in the durable request.

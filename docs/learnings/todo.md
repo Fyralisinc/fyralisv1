@@ -1,5 +1,13 @@
 # Explicitly deferred work
 
+## 2026-11-21 — Connected core pilot verification complete on R13
+
+The local synthetic case completed from Assimilation through Work approval, independent readback and canonical Goal closure with a real model on one package. Formal production activation and hosted operation remain outside this verification. [Backend proof](../reports/pilot-consolidation-20261120.md#november-21-r13-goal-selection-state-citations)
+
+## 2026-11-21 — Connected core verification stopped at Goal assessment
+
+R9 verified Assimilation through explicit Goal admission in one model run. The connected case still needs a settled Goal assessment, Work approval and independent readback on a packaged build with the new stream guard. The one authorized run is closed. [Checks and receipts](../reports/pilot-consolidation-20261120.md#november-21-r9-connected-backend)
+
 ## 2026-11-21 — Restore the native Goal reply and Work assessment proofs for activation
 
 The R8 Goal activation gate fails because the correlated external-reply fixture never establishes a native wait. A successor qualification needs the normal pre-wait reply route and authorized correlation through reassessment. It also needs a native Work capability-request assessment that completes under host-owned target binding and proceeds through launch, correction, report acceptance, and replay. The focused real-model Work result and the packaged browser result retain their original scope. [Activation evidence](../reports/pilot-consolidation-20261120.md)

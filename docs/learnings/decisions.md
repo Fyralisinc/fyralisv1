@@ -1,5 +1,13 @@
 # Decision record
 
+## 2026-11-21 — Bind Goal evidence and completion to their owners
+
+Use the typed Goal Next guide for the executing tool offer. The host renders canonical State citations onto the rationale for the selected recommendation. Canonical Goal closure requires the current verdict and independent evidence for the owner’s declared outcome and criteria. Advisory unknowns remain visible in assessments. [Backend proof](../reports/pilot-consolidation-20261120.md#november-21-r13-goal-selection-state-citations)
+
+## 2026-11-21 — Use a cited verdict when a pursuit has current originals
+
+Use the existing compact execution-check contract for a Goal pursuit that already has supplied observations, including its first assessment before Work. The Product Ask adapter renders the matching Goal Gap instructions. Wider assessments can still discover missing evidence. Next retains the full operation catalog and owns action selection. The stored request chooses its own issued wire for replay.
+
 ## 2026-11-21 — Share tool schema copies in Goal selection
 
 The Goal Next v21 prompt supplies catalog references for duplicate tool schemas and named definitions. It retains all offered tools and exact schema semantics at the existing request limit. Durable Goal and execution contracts keep full schemas, with prior issued prompt versions preserved for their existing requests. [Pilot verification and receipts](../reports/pilot-consolidation-20261120.md)

@@ -13153,7 +13153,7 @@
             "rendered.segments[0] == extra",
             "rendered.segments[-1].text == question.rationale",
             "rendered.segments[-1].citation_handles == (source,)",
-            "_project_structured_goal_grounding(rendered) == rendered"
+            "_project_structured_goal_grounding(rendered, {}) == rendered"
           ],
           "raises": [],
           "fixture_files": [
@@ -13172,7 +13172,7 @@
             "rendered.segments[0] == extra",
             "[s.text for s in rendered.segments[1:]] == ['Execution (unknown): Execution remains unconfirmed.', 'Immediate effect (inconclusive): The immediate effect remains unconfirmed.', 'Parent effect (inconclusive): The parent benefit remains unconfirmed.', 'Observation limits: Only the dated source is available. No independent causal attribution is established.', 'Review: continue_observing. A later original report is needed.']",
             "all((s.citation_handles == (source,) for s in rendered.segments[1:]))",
-            "_project_structured_goal_grounding(rendered) == rendered"
+            "_project_structured_goal_grounding(rendered, {}) == rendered"
           ],
           "raises": [],
           "fixture_files": [
@@ -15788,7 +15788,7 @@
           "fixture_files": [
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
@@ -15810,7 +15810,7 @@
           "fixture_files": [
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
@@ -15831,7 +15831,7 @@
           "fixture_files": [
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
@@ -21209,7 +21209,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -21494,7 +21494,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -21774,7 +21774,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -22059,7 +22059,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -22354,7 +22354,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -22639,7 +22639,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -22924,7 +22924,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -23205,7 +23205,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -23486,7 +23486,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -23789,7 +23789,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -24086,7 +24086,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -24372,7 +24372,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -24653,7 +24653,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -24933,7 +24933,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -25230,7 +25230,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -25510,7 +25510,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -25794,7 +25794,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -26087,7 +26087,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -26371,7 +26371,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -26662,7 +26662,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -26953,7 +26953,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -27243,7 +27243,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -27530,7 +27530,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -27811,7 +27811,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -28092,7 +28092,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -28385,7 +28385,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -28668,7 +28668,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -28946,7 +28946,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -29249,7 +29249,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -29539,7 +29539,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -29827,7 +29827,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -30117,7 +30117,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -30401,7 +30401,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -30683,7 +30683,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -30964,7 +30964,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -31276,7 +31276,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -31561,7 +31561,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -31855,7 +31855,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -32136,7 +32136,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -32420,7 +32420,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -32702,7 +32702,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
@@ -32997,7 +32997,7 @@
             },
             {
               "path": "tests/goals/test_goal_next_core.py",
-              "sha256": "c1aa23b01e0b4662c27b38bef94e13631006499e1ed642132b1f658d7b2d9602",
+              "sha256": "69022a1d21615126e3026f945da351b7f16d9107d27bf178c30681f15657bb92",
               "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {

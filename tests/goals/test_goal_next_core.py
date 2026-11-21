@@ -241,30 +241,30 @@ def test_structured_next_grounding_is_projected_without_repeating_model_citation
 
 def test_structured_next_releases_with_selected_state_and_its_original(next_core):
     from fyralis.semantic_loop.goal_next import GoalNextAction
-    from tests.goals.test_goal_connection_flow import publish_state
 
-    app, model, reader, goal, gap, service = next_core
-    owner = app.objects.get(reader.tenant_id, goal.owner_object_id, reader)
-    assert owner is not None
-    state_source = publish_state(
-        app, reader, owner, "Atlas has a prepared export certificate application.", 1,
-    )
+    _app, model, reader, goal, gap, service = next_core
     assessed = gap.refresh(reader, goal.goal_id, "state-backed-next-gap")
+    selected = []
 
     def select_state(turn, source, _proposal):
         entry = next(
             entry for state in turn.object_local_states for entry in state.entries
-            if entry.entry_version_id == "certificate-v1"
+            if entry.entry_version_id and entry.supporting_evidence_handles
         )
+        direct = next(
+            handle for handle in turn.model_evidence_handles
+            if handle not in entry.supporting_evidence_handles
+        )
+        selected.append((direct, entry.supporting_evidence_handles))
         return GoalNextAnswer(status="ready", recommendation=GoalNextAction(
-            statement="Submit the prepared Atlas export certificate application.",
+            statement="Submit the Atlas export certificate application.",
             intended_effect="Move the application into issuance review.",
-            rationale="The application is prepared and issuance is still needed.",
+            rationale="The issued State and original readiness record support submission.",
             constraints="Use the existing approved application route.",
             subject_handles=(),
             state_entry_version_ids=(entry.entry_version_id,),
             capability_entry_version_ids=(),
-            basis_evidence=(source.handle,),
+            basis_evidence=(direct,),
             no_expectation_reason="Issuance depends on the authority's separate decision.",
         ))
 
@@ -276,10 +276,11 @@ def test_structured_next_releases_with_selected_state_and_its_original(next_core
             expected_gap_assessment_id=assessed.assessment_id,
         ),
     )
-    assert result.status == "completed" and result.answer is not None
+    assert result.status == "completed" and result.answer is not None, result.failure_code
     action = result.answer.goal_next.recommendation
     rationale, = [segment for segment in result.answer.segments if segment.text == action.rationale]
-    assert state_source.evidence_id in {citation.evidence_id for citation in rationale.citations}
+    (direct, support), = selected
+    assert set(citation.handle for citation in rationale.citations) == {direct, *support}
     assert all(request.phase != "semantic_repair" for request in model.requests)
     assert service.read(reader, goal.goal_id, result.run_id).answer == result.answer
 
