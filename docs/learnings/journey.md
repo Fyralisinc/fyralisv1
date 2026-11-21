@@ -1,5 +1,9 @@
 # Implementation journey
 
+## Current pilot position — 2026-11-21 — Repack Ask context and verify native operator controls
+
+The merged-Search witness reproduced a lost acceptance prerequisite before dispatch. The prompt builder now selects ranked whole State before inserting omission hints, and a long hint can still disclose one authorized original reference. R7 verified both opaque-ID variants, exact original read and replay, irreducible request correction, two-person approval, independent verification, cold reopen, and startup rejection of missing or foreign proof. Real-model verification reached Goal assessment before the selection input exceeded capacity. A source-bound replay isolated 61,624 characters of tool schemas inside the next-step packet. [Pilot verification and receipts](../reports/pilot-consolidation-20261120.md)
+
 ## Current pilot position — 2026-11-21 — Trace and repair core pilot failures
 
 Compared the immutable manufacturing, founder, Work and source-onboarding inputs to the assembled release. Reproduced the conversation lookup and default-wheel failures, corrected their owners and updated stale native witnesses with retained assertions. [Core investigation](../reports/pilot-consolidation-20261120.md)

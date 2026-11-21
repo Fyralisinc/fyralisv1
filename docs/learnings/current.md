@@ -1,5 +1,9 @@
 # Current implementation context
 
+## Current pilot position — 2026-11-21 — Preserve ranked Ask context at the prompt limit
+
+R7 preserves whole ranked State and budgets optional discovery hints afterward. The installed manufacturing Ask and Goal-to-Work path passed through exact approval, independent readback and cold reopen. Native operator checks passed. One real-model run published State and an investigation, answered the correction with original citations and admitted and assessed the Goal. Selection stopped before Work because the full installed tool catalog exceeded the request limit. Production activation requires current Work and Goal qualification receipts. [Pilot verification and receipts](../reports/pilot-consolidation-20261120.md)
+
 ## Current pilot position — 2026-11-21 — Repair core integration boundaries
 
 Ask separates both forms of saved conversation from the active request before exact source selection. R6 passed the native manufacturing correction, delegation, exact approval, independent verification and cold reopen. The base wheel starts in a fresh default environment. Installed cross-system checks passed. Large merged-Search packing and full activation remain open. [Source attribution and acceptance evidence](../reports/pilot-consolidation-20261120.md)

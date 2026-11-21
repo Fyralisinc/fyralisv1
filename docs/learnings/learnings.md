@@ -1,5 +1,9 @@
 # Engineering learnings
 
+## 2026-11-21 — Budget optional discovery context after ranked State
+
+An omitted State entry's metadata has a real wire cost. Including every omitted hint during each fit probe can displace a high-ranked prerequisite even when its complete body and citation schema fit. Test both ranked prerequisites and a usable authorized fallback when an omitted entry has a long reference list.
+
 ## 2026-11-21 — Use realistic answer history and default installs in package proof
 
 A standalone answer and a controlled multi-turn handoff can both pass while a realistic earlier answer introduces an issue key that changes the follow-up's lookup. Include a grounded unrelated reference in the handoff witness. A wheel smoke environment that adds connector extras can hide a missing base import dependency. Verify the ordinary installed command in a default dependency environment. [Pilot investigation](../reports/pilot-consolidation-20261120.md)
