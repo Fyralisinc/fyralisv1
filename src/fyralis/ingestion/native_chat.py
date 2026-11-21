@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+import json
+from collections.abc import Callable
+from typing import Any
+
 from fyralis.evidence import EvidenceCandidate, SourceDescriptor, stable_payload_digest
 from fyralis.foundation import AccessLabel
 from fyralis.ingestion.api import AdapterRejectionReasonV1, RejectedNormalizedEnvelopeV1
@@ -74,8 +78,7 @@ def adapt_native_chat_snapshot_v1(
         return _rejected(AdapterRejectionReasonV1.PRIMARY_OBJECT_CLAIM_MISMATCH)
     if (
         payload.access_assertion.tenant_id != expected_access.tenant_id
-        or payload.access_assertion.required_compartments
-        != expected_access.required_compartments
+        or payload.access_assertion.required_compartments != expected_access.required_compartments
     ):
         return _rejected(AdapterRejectionReasonV1.ACCESS_ASSERTION_MISMATCH)
 
@@ -96,6 +99,72 @@ def adapt_native_chat_snapshot_v1(
         if key in attributes and attributes[key] != value:
             return _rejected(AdapterRejectionReasonV1.PRIMARY_OBJECT_CLAIM_MISMATCH)
         attributes[key] = value
+
+    telegram_v2 = (
+        installation.source_type == "telegram"
+        and snapshot.producer_versions.normalizer_version == "telegram-native-v2"
+    )
+    if installation.source_type == "telegram" and (
+        telegram_v2 != (claim.reference_namespace == "telegram.dialog.identity.v2")
+    ):
+        return _rejected(AdapterRejectionReasonV1.PRIMARY_OBJECT_CLAIM_MISMATCH)
+    if telegram_v2:
+        from fyralis.connectors.telegram.managed import (
+            TELEGRAM_MANAGED_CUSTODY_ATTRIBUTES_V2,
+            telegram_managed_revision_key_v2,
+            telegram_managed_source_item_key_v2,
+        )
+
+        try:
+            account = int(attributes["telegram_account_user_id"])
+            chat = int(attributes["telegram_chat_id"])
+            message = int(attributes["telegram_message_id"])
+            sender = int(attributes["telegram_sender_id"])
+            sender_kind = attributes["telegram_sender_kind"]
+            sender_bot = attributes["telegram_sender_is_bot"]
+            reference = json.dumps([account, chat], separators=(",", ":"))
+            if (
+                account <= 0
+                or chat == 0
+                or message <= 0
+                or attributes["telegram_account_user_id"] != str(account)
+                or attributes["telegram_chat_id"] != str(chat)
+                or attributes["telegram_message_id"] != str(message)
+                or attributes["telegram_sender_id"] != str(sender)
+                or sender_kind not in {"user", "chat"}
+                or sender_bot not in {"true", "false"}
+                or sender == 0
+                or (sender_kind == "user" and sender < 0)
+                or (sender_kind == "chat" and sender_bot != "false")
+                or attributes.get("telegram_installation_generation")
+                != str(installation.installation_generation)
+                or attributes.get("telegram_connector_installation_id")
+                != installation.connector_installation_id
+                or claim.reference_value != reference
+                or payload.source_item_key
+                != telegram_managed_source_item_key_v2(account, chat, message)
+                or payload.revision_key != telegram_managed_revision_key_v2(payload)
+                or payload.source_locator != f"telegram://{account}/{chat}/messages/{message}"
+                or payload.author_locator
+                != (
+                    f"telegram://{account}/{chat}/messages/{message}"
+                    f"#sender={sender_kind}:{sender}&is_bot={sender_bot}"
+                )
+            ):
+                return _rejected(AdapterRejectionReasonV1.AUTHORITY_ASSERTION_MISMATCH)
+        except (KeyError, ValueError):
+            return _rejected(AdapterRejectionReasonV1.AUTHORITY_ASSERTION_MISMATCH)
+        attributes = {
+            key: value
+            for key, value in attributes.items()
+            if key not in TELEGRAM_MANAGED_CUSTODY_ATTRIBUTES_V2
+        }
+    if (
+        installation.source_type == "discord"
+        and snapshot.producer_versions.normalizer_version == "discord-native-v2"
+        and claim.reference_namespace == "discord.channel.identity.v1"
+    ):
+        attributes.pop("discord_authority_digest", None)
 
     candidate = EvidenceCandidate(
         tenant_id=installation.tenant_id,
@@ -131,8 +200,46 @@ def adapt_native_chat_snapshot_v1(
         primary_object_claim=claim,
         command_id=str(command.command_id),
         command_basis_digest=command.command_basis_digest,
+        custody_fence_compartments=expected_access.required_compartments
+        if telegram_v2
+        else frozenset(),
     )
 
 
 def _rejected(reason: AdapterRejectionReasonV1) -> RejectedNormalizedEnvelopeV1:
     return RejectedNormalizedEnvelopeV1(reason=reason)
+
+
+def reconcile_telegram_managed_revision_v2(
+    connect: Callable[[], Any], adapted: AdaptedEvidenceCommandV1
+) -> AdaptedEvidenceCommandV1:
+    """Reuse immutable observation order/provenance; link a genuinely new source revision."""
+    candidate = adapted.candidate
+    with connect() as connection:
+        stored = connection.execute(
+            "SELECT revision_order,predecessor_revision_key FROM evidence.items "
+            "WHERE tenant_id=%s AND source_instance_id=%s AND source_item_key=%s "
+            "AND revision_key=%s",
+            (
+                candidate.tenant_id,
+                candidate.source_instance_id,
+                candidate.source_item_key,
+                candidate.revision_key,
+            ),
+        ).fetchone()
+        head = connection.execute(
+            "SELECT current_head_revision_key FROM evidence.source_items WHERE tenant_id=%s "
+            "AND source_instance_id=%s AND source_item_key=%s",
+            (candidate.tenant_id, candidate.source_instance_id, candidate.source_item_key),
+        ).fetchone()
+    candidate = candidate.model_copy(
+        update={
+            "revision_order": stored[0] if stored is not None else candidate.revision_order,
+            "predecessor_revision_key": stored[1]
+            if stored is not None
+            else (None if head is None else head[0]),
+        }
+    )
+    return adapted.model_copy(
+        update={"candidate": candidate, "candidate_digest": stable_payload_digest(candidate)}
+    )

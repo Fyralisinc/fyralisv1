@@ -10,8 +10,23 @@ from collections.abc import Mapping, Sequence
 
 from pydantic import ValidationError
 
-from .errors import TelegramProcessRuntimeError
-from .tdlib_owner import TelegramTDLibOwnerHandshakeV1
+from .errors import TelegramOwnerDiagnosticError, TelegramProcessRuntimeError
+from .tdlib_owner import TelegramTDLibOwnerDiagnosticV2, TelegramTDLibOwnerHandshakeV1
+
+
+def _raise_owner_diagnostic(raw: bytes) -> None:
+    if len(raw) > 1024:
+        return
+    try:
+        frame = TelegramTDLibOwnerDiagnosticV2.model_validate_json(raw, strict=True)
+    except ValidationError:
+        return
+    raise TelegramOwnerDiagnosticError(
+        phase=frame.phase,
+        failure_code=frame.failure_code,
+        native_error_code=frame.native_error_code,
+        buffer_counts=frame.buffer_counts,
+    ) from None
 
 
 class TelegramOfficialOwnerProcessTransportV1:
@@ -74,6 +89,7 @@ class TelegramOfficialOwnerProcessTransportV1:
                 timeout_milliseconds=startup_timeout_milliseconds,
                 maximum_bytes=max_response_bytes,
             )
+            _raise_owner_diagnostic(raw)
             handshake = TelegramTDLibOwnerHandshakeV1.model_validate_json(raw, strict=True)
             if (
                 handshake.source_commit != expected_source_commit
@@ -124,6 +140,7 @@ class TelegramOfficialOwnerProcessTransportV1:
                 maximum_bytes=self._max_response_bytes,
             )
             self._request_count += 1
+            _raise_owner_diagnostic(response)
             return response
 
     def close(self) -> None:

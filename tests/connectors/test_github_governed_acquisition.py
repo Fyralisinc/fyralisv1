@@ -23,6 +23,7 @@ from fyralis.connectors.runtime import (
     AcquisitionLaneV1,
     InMemoryRawBroker,
     InMemoryRawObjectStore,
+    NormalizationOutputKindV1,
     PostgresAcquisitionState,
     RawCaptureMessageV2,
     RawCaptureMessageV3,
@@ -535,3 +536,25 @@ def test_work_page_registers_pull_review_resource_before_cursor_advance(
             ("tenant-synthetic", "github:synthetic"),
         ).fetchall()
     assert ("repository/501/pull_reviews/94",) in rows
+
+
+def test_current_empty_page_completes_as_a_control_instead_of_dlq() -> None:
+    raw = b"[]"
+
+    outputs = normalize_github_resource_page_v3(
+        _message_v3(raw),
+        raw,
+        _delivery(),
+        authority=trusted(),
+        producer_versions=versions(),
+    )
+
+    assert len(outputs) == 1
+    assert outputs[0].kind is NormalizationOutputKindV1.CONTROL
+    assert outputs[0].stream_name == "fyralis.v1.control.github"
+    assert json.loads(outputs[0].payload) == {
+        "capture_id": "1" * 32,
+        "reason": "empty_provider_page",
+        "resource_id": "repository/501/work_items/none",
+        "schema_version": "github-resource-normalization-control-v1",
+    }

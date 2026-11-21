@@ -23,6 +23,9 @@ _DIAGNOSTIC_HEARTBEAT_SECONDS = 15
 
 
 def _default_codex_executable() -> str:
+    configured = os.environ.get("CODEX_CLI_PATH", "").strip()
+    if configured:
+        return configured
     for location in (
         "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex",
         "/Applications/ChatGPT.app/Contents/Resources/codex",

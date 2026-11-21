@@ -1,0 +1,44 @@
+{
+  "actual_nonowner_native_cases_passed": 3,
+  "audited_on": "2026-11-15",
+  "current_credential_found_in_final_private_test_output": false,
+  "employee_serving_endpoint_composed": false,
+  "external_blockers": [
+    "User confirmed no disposable second employee accounts; real removal/revocation/regrant not qualified.",
+    "Owned public ingress/domain/Cloudflare human-deferred; real Slack Events API delivery remains unqualified."
+  ],
+  "live_employee_permission_or_token_changes": 0,
+  "local_database_diagnostic_credential_rotated": true,
+  "managed_deployments_controls_checked": 5,
+  "max_explicit_ids_per_read": 8,
+  "max_provider_gets_per_verification": 4,
+  "native_cases": [
+    "jira_issue",
+    "jira_comment",
+    "slack_public_top_level_message"
+  ],
+  "native_database_role": "identity-repair-redrive (existing nonowner component role; production select-only serving role not qualified)",
+  "new_database_schema_or_grants": false,
+  "positive_access_cache": false,
+  "proof_boundaries": [
+    "Server-owned employee identity and exact provider-subject/realm binding; no request-supplied principal or service-token fallback.",
+    "Existing V3 custody/canonical/grounding seeds under real PostgreSQL and tenant RLS; actual concrete provider verifier against scripted HTTP, not live providers.",
+    "Allow, employee A token revocation/visibility removal, employee B unaffected, explicit A correction through same native reader, unchanged service READY/routes/auth heads.",
+    "Metadata-only checks precede content; identity/provider/native authority rechecked after reads; wrong tenant/source/realm/generation/approval denied.",
+    "Native pause and newer-generation fencing; oversized requests rejected before identity/DB/provider work."
+  ],
+  "provider_and_runtime_role_credentials_changed": false,
+  "provider_http_unit_cases_passed": 59,
+  "real_provider_calls_in_tests": 0,
+  "remaining_internal": [
+    "Compose authenticated employee sessions and verified provider-account linking with managed per-user OAuth custody/refresh/revocation/reconnect.",
+    "Route every employee-serving retrieval/read surface through verified current access; qualify least-privilege select-only serving role.",
+    "Extend and qualify private/DM/files/thread replies and representative Jira issue/comment security; no full employee-isolation or production readiness claim."
+  ],
+  "report": "docs/reports/jira-slack-employee-access-20261115.md",
+  "route_release_enabled": false,
+  "schema_version": "employee-current-access-core-proof-v1",
+  "status": "provider_free_core_qualified_unwired",
+  "think_enabled": false,
+  "verification_before_and_after_native_read": true
+}

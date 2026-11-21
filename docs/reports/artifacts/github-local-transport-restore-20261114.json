@@ -1,0 +1,13 @@
+{
+  "scope": "bounded_local_live_transport_bytes_restore_not_managed_cluster_dr",
+  "backup_directory": "/home/sarthak/.local/share/fyralis-qualification/recovery-20261114/transports-47d68a75f41e",
+  "restored_bucket": "fyralis-github-restored-47d68a75f41e",
+  "records_exported_and_restored_at_original_offsets": 1216,
+  "objects_exported_restored_and_digest_verified": 272,
+  "raw_object_bytes": 1952987,
+  "source_retention_low_offsets_all_zero": true,
+  "consumer_group_offsets_restored": false,
+  "topic_configuration_restored": false,
+  "original_object_version_ids_preserved": false,
+  "records_archive_sha256": "01b4d679159af91f4fcd2365c4b56f52071a265d8b27e39b98130f194b4fd4f9"
+}

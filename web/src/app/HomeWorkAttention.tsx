@@ -3,6 +3,7 @@ import { useInfiniteQuery, useQueries } from "@tanstack/react-query";
 import { workApi } from "../api/work";
 import { operationApi } from "../api/capabilityRequests";
 import { ForwardIcon } from "./GoalVisuals";
+import { useAssignments } from "./WorkAssignment";
 
 export type DeliveryAttentionTarget = { providerId: string; requestId: string };
 export function HomeWorkAttention({
@@ -23,6 +24,12 @@ export function HomeWorkAttention({
   onCountChange?: (count: number) => void;
 }) {
   const [visible, setVisible] = useState(3);
+  const assignments = useAssignments(active && workAvailable && !!actor);
+  const interrupted = assignments.isError || !workAvailable || !actor
+    ? []
+    : assignments.data?.pages.flatMap((page) => page.items).filter(
+        (item) => item.next_action === "resume_verification",
+      ) ?? [];
   // Native Work.list is tenant AND principal scoped, not the set of all readable shared jobs.
   const waiting = useInfiniteQuery({
     queryKey: ["work-attention", actor, "waiting"],
@@ -60,7 +67,8 @@ export function HomeWorkAttention({
         .filter(
           (work) =>
             ["waiting", "needs_attention"].includes(work.status) &&
-            work.wait?.reason === "human_decision",
+            work.wait?.reason === "human_decision" &&
+            !work.wait.native_decision_id,
         )
         .map((work) => [work.request.command_id, work]),
     ).values(),
@@ -93,13 +101,13 @@ export function HomeWorkAttention({
         : [];
     });
   });
-  const reads = [...(workAvailable ? workReads : []), ...requests];
+  const reads = [...(workAvailable ? [assignments, ...workReads] : []), ...requests];
   const failed = reads.some((read) => read.isError);
   const pending = reads.some((read) => read.isLoading);
   const limited = requests.some(
     (read) => (read.data?.items.length ?? 0) >= 100,
   );
-  const count = works.length + deliveries.length;
+  const count = interrupted.length + works.length + deliveries.length;
   useEffect(() => {
     onCountChange?.(count);
   }, [count, onCountChange]);
@@ -143,7 +151,22 @@ export function HomeWorkAttention({
           provider. Older requests may need review in Delivery requests.
         </p>
       )}
-      {works.slice(0, visible).map((work) => (
+      {interrupted.slice(0, visible).map((assignment) => (
+        <article className="home-action-card home-attention-goal" key={assignment.assignment_id}>
+          <button className="home-goal-entry" data-home-goal-entry
+            onClick={() => onOpenWork(assignment.assignment_id)}>
+            <span className="home-goal-entry-copy">
+              <strong>{assignment.title}</strong>
+              <span className="home-attention-reason">
+                The approved change is saved. Verification was interrupted.
+              </span>
+              <small>Fyralis work</small>
+            </span>
+            <span className="home-goal-open">Open work <ForwardIcon /></span>
+          </button>
+        </article>
+      ))}
+      {works.slice(0, Math.max(0, visible - interrupted.length)).map((work) => (
         <article
           className="home-action-card home-attention-goal"
           key={work.request.command_id}
@@ -151,7 +174,11 @@ export function HomeWorkAttention({
           <button
             className="home-goal-entry"
             data-home-goal-entry
-            onClick={() => onOpenWork(work.request.command_id)}
+            onClick={() =>
+              onOpenWork(
+                work.request.goal_step?.pursuit_id ?? work.request.command_id,
+              )
+            }
           >
             <span className="home-goal-entry-copy">
               <strong>{work.request.outcome}</strong>
@@ -167,7 +194,7 @@ export function HomeWorkAttention({
         </article>
       ))}
       {deliveries
-        .slice(0, Math.max(0, visible - works.length))
+        .slice(0, Math.max(0, visible - interrupted.length - works.length))
         .map(({ request, providerId, question, action }) => (
           <article
             className="home-action-card home-attention-goal"
@@ -196,12 +223,12 @@ export function HomeWorkAttention({
           Show {Math.min(3, count - visible)} more work items
         </button>
       )}
-      {workReads.some((read) => read.hasNextPage) && (
+      {[assignments, ...workReads].some((read) => read.hasNextPage) && (
         <button
           className="home-more"
-          disabled={workReads.some((read) => read.isFetchingNextPage)}
+          disabled={[assignments, ...workReads].some((read) => read.isFetchingNextPage)}
           onClick={() =>
-            workReads
+            [assignments, ...workReads]
               .filter((read) => read.hasNextPage)
               .forEach((read) => void read.fetchNextPage())
           }

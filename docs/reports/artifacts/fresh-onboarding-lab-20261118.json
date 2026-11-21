@@ -1,0 +1,126 @@
+{
+  "status": "passed",
+  "observed_at": "2026-11-18T10:43:02.677305+00:00",
+  "origin": "https://127.0.0.1:8791",
+  "namespace": "fyralis-fresh-onboarding",
+  "ready_roles": 9,
+  "old_deployment_specs_unchanged": {
+    "local-qualification": true,
+    "fyralis-github": true
+  },
+  "old_lifecycle_snapshots_unchanged_since_v49": true,
+  "empty_provider_secret_slots": 23,
+  "fresh_database_counts": {
+    "connector_runtime.source_connection_snapshots": 0,
+    "connector_runtime.ingestion_installations": 0,
+    "connector_runtime.raw_capture_attempts": 0,
+    "evidence.items": 0
+  },
+  "human_bootstrap_read_or_consumed": false,
+  "provider_authorizations": 0,
+  "automatic_activations": 0,
+  "source_ingestion_tests_run": false,
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "public_ingress_configured": false,
+  "ui": {
+    "status": "passed",
+    "origin": "https://127.0.0.1:8791",
+    "sources": {
+      "github": {
+        "status": "Needs setup",
+        "generation": 1,
+        "setup_http": 200,
+        "connect_card": true
+      },
+      "jira": {
+        "status": "Needs setup",
+        "generation": 1,
+        "setup_http": 200,
+        "connect_card": true
+      },
+      "slack": {
+        "status": "Needs setup",
+        "generation": 1,
+        "setup_http": 200,
+        "connect_card": true
+      },
+      "notion": {
+        "status": "Needs setup",
+        "generation": 1,
+        "setup_http": 200,
+        "connect_card": true
+      },
+      "discord": {
+        "status": "Needs setup",
+        "generation": 1,
+        "setup_http": 200,
+        "connect_card": true
+      },
+      "telegram": {
+        "status": "Needs setup",
+        "generation": 1,
+        "setup_http": 200,
+        "connect_card": true
+      },
+      "miro": {
+        "status": "Needs setup",
+        "generation": 1,
+        "setup_http": 200,
+        "connect_card": true
+      },
+      "fireflies": {
+        "status": "Needs setup",
+        "generation": 1,
+        "setup_http": 200,
+        "connect_card": true
+      },
+      "grafana": {
+        "status": "Needs setup",
+        "generation": 1,
+        "setup_http": 200,
+        "connect_card": true
+      },
+      "figma": {
+        "status": "Needs setup",
+        "generation": 1,
+        "setup_http": 200,
+        "connect_card": true
+      },
+      "ashby": {
+        "status": "Needs setup",
+        "generation": 1,
+        "setup_http": 200,
+        "connect_card": true
+      },
+      "hibob": {
+        "status": "Needs setup",
+        "generation": 1,
+        "setup_http": 200,
+        "connect_card": true
+      }
+    },
+    "human_bootstrap_read_or_consumed": false,
+    "provider_calls": 0,
+    "provider_secret_writes": 0,
+    "activation": false,
+    "rendered_pages_retained": 12
+  },
+  "checks": {
+    "focused_deployment_tests_passed": 3,
+    "ruff": "clean",
+    "strict_mypy": "2 scripts clean",
+    "source_ingestion_tests_run": false
+  },
+  "script_hashes": {
+    "scripts/prepare_local_fresh_onboarding.py": "a691d3296331616743b1ba58dd6d0ff47dfeb525259d739e1e98952d4ba6829a",
+    "scripts/run_local_collaboration_port_forward.py": "5444bc9154a4454c8f7f9061fef93b0c452bf4eb813c94c5d045ddc107578e11",
+    "tests/deployment/test_fresh_onboarding_lab.py": "24d36377e54686ff73eea306c20e212d1556507778d7005f9f7374eabe06f5ab"
+  },
+  "private_evidence_root": "/home/sarthak/fyralis-live-qualification/fresh-onboarding-20261118",
+  "ui_update": {
+    "onboarding_image": "fyralis-collaboration-qualification:v50",
+    "other_eight_worker_specs": "unchanged v49",
+    "proof": "onboarding-ui-polish-20261118-v50.json"
+  }
+}

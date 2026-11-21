@@ -59,6 +59,7 @@ from fyralis.connectors.figma import (
     FigmaDiscoveredFolderV1,
     FigmaFolderDiscoveryV1,
     FigmaReadV1,
+    FigmaWebhookClientV1,
     activate_figma_v1,
     discover_figma_folders_v1,
     read_figma_canary_v1,
@@ -129,21 +130,28 @@ from fyralis.connectors.fireflies_documents import (
 )
 from fyralis.connectors.github import (
     GitHubActorReferenceV1,
+    GitHubAppInstallationDiscoveryConfigV1,
     GitHubAppPrivateKeyV1,
     GitHubAppTokenExchangeConfigV1,
     GitHubCloudAcquisitionConfigV1,
+    GitHubDiscoveredAppInstallationV1,
     GitHubDiscoveredRepositoryV1,
     GitHubDiscoveryResultV1,
     GitHubInstallationAuthorityV1,
     GitHubPrimaryRepositoryClaimV1,
     GitHubPullCodeContextCustodyReceiptV1,
     GitHubPullFileStatusV1,
+    GitHubRepositoryDiscoveryTokenConfigV1,
     GitHubSecretReferenceV1,
     GitHubWorkRecordV1,
+    discover_github_app_installation_v1,
+    discover_github_installation_repositories_v1,
     discover_github_repositories_v1,
     mint_github_installation_token_v1,
+    mint_github_repository_discovery_token_v1,
     normalize_github_resource_page_v3,
     replay_github_pull_code_context_v1,
+    uninstall_github_app_v1,
 )
 from fyralis.connectors.github.mcp_code import GitHubMcpCodeSourceReceiptV1
 from fyralis.connectors.gmail import (
@@ -286,6 +294,7 @@ from fyralis.connectors.google_drive import (
     GoogleDriveCurrentFileSelectionV1,
     GoogleDriveCustodiedPageV1,
     GoogleDriveCustodiedPermissionPageV1,
+    GoogleDriveDirectoryBindingV1,
     GoogleDriveDiscoveredFileV1,
     GoogleDriveDocumentAdaptationV1,
     GoogleDriveDocumentAuthorizationError,
@@ -304,6 +313,7 @@ from fyralis.connectors.google_drive import (
     GoogleDriveMixedContentLimitsV1,
     GoogleDriveMixedContentNormalizationV1,
     GoogleDriveMixedNormalizationStatusV1,
+    GoogleDriveOnboardingTemplateV1,
     GoogleDrivePdfLimitsV1,
     GoogleDrivePdfParseStatusV1,
     GoogleDrivePdfParseV1,
@@ -358,6 +368,7 @@ from fyralis.connectors.google_workspace.composition import (
     google_workspace_directory_dwd_client_v1,
 )
 from fyralis.connectors.google_workspace.dwd import (
+    GOOGLE_DIRECTORY_GROUP_READONLY_SCOPE,
     GOOGLE_DIRECTORY_USER_READONLY_SCOPE,
     GOOGLE_DRIVE_READONLY_SCOPE,
     GoogleWorkspaceDwdAuthorityV1,
@@ -451,6 +462,12 @@ from fyralis.connectors.hibob import (
     normalize_people,
     trusted_hibob_authority_v1,
 )
+from fyralis.connectors.hibob import (
+    discover_employee_ids as discover_hibob_employee_ids,
+)
+from fyralis.connectors.hibob import (
+    discover_fields as discover_hibob_fields,
+)
 from fyralis.connectors.hibob.native import (
     authority_digest as hibob_authority_digest,
 )
@@ -469,6 +486,7 @@ from fyralis.connectors.http import (
 )
 from fyralis.connectors.jira import (
     JiraAcquisitionError,
+    JiraAuthModeV1,
     JiraCloudCaptureClientV1,
     JiraCloudCaptureLimitsV1,
     JiraCloudCaptureSummaryV1,
@@ -501,7 +519,11 @@ from fyralis.connectors.miro import (
 from fyralis.connectors.miro import (
     run_canary as run_miro_canary,
 )
+from fyralis.connectors.miro import (
+    run_canary_v2 as run_miro_canary_v2,
+)
 from fyralis.connectors.normalization import SyntheticRawEvent, normalize_synthetic
+from fyralis.connectors.media import capture_media, inspect_media, media_document
 from fyralis.connectors.notion import (
     NotionAcquisitionError,
     NotionAttachmentDispositionV1,
@@ -688,7 +710,10 @@ from fyralis.connectors.slack import (
     slack_acquisition_installation_v1,
     slack_incremental_public_resources_v1,
     slack_initial_public_resources_v1,
+    slack_request_type_v1,
     verify_slack_event_v1,
+    verify_slack_request_signature_v1,
+    verify_slack_url_challenge_v1,
 )
 from fyralis.connectors.telegram import (
     TelegramAccountIdentityV1,
@@ -704,6 +729,7 @@ from fyralis.connectors.telegram import (
     TelegramOfficialOwnerProcessTransportV1,
     TelegramOnboardingAuthorityV1,
     TelegramOnboardingClientV1,
+    TelegramProcessTransportV1,
     TelegramSelectedDialogV1,
     finalize_telegram_installation_v1,
     load_tdlib_native_pin_v1,
@@ -734,6 +760,7 @@ __all__ = [
     "GOOGLE_CALENDAR_EVENTS_READONLY_SCOPE",
     "GOOGLE_CALENDAR_LIST_READONLY_SCOPE",
     "GOOGLE_CALENDAR_READONLY_SCOPES",
+    "GOOGLE_DIRECTORY_GROUP_READONLY_SCOPE",
     "GOOGLE_DIRECTORY_USER_READONLY_SCOPE",
     "GOOGLE_DRIVE_READONLY_SCOPE",
     "GRAFANA_ALERT_NAMESPACE_V1",
@@ -774,6 +801,7 @@ __all__ = [
     "FigmaDiscoveredFolderV1",
     "FigmaFolderDiscoveryV1",
     "FigmaReadV1",
+    "FigmaWebhookClientV1",
     "FirefliesAccessOrExistenceUnknown",
     "FirefliesAccessPolicyV1",
     "FirefliesAcquisitionError",
@@ -817,9 +845,11 @@ __all__ = [
     "FirefliesWebhookDispositionV1",
     "FirefliesWebhookEventV2",
     "GitHubActorReferenceV1",
+    "GitHubAppInstallationDiscoveryConfigV1",
     "GitHubAppPrivateKeyV1",
     "GitHubAppTokenExchangeConfigV1",
     "GitHubCloudAcquisitionConfigV1",
+    "GitHubDiscoveredAppInstallationV1",
     "GitHubDiscoveredRepositoryV1",
     "GitHubDiscoveryResultV1",
     "GitHubInstallationAuthorityV1",
@@ -827,6 +857,7 @@ __all__ = [
     "GitHubPrimaryRepositoryClaimV1",
     "GitHubPullCodeContextCustodyReceiptV1",
     "GitHubPullFileStatusV1",
+    "GitHubRepositoryDiscoveryTokenConfigV1",
     "GitHubSecretReferenceV1",
     "GitHubWorkRecordV1",
     "GmailAcquisitionError",
@@ -928,6 +959,7 @@ __all__ = [
     "GoogleDriveCurrentFileSelectionV1",
     "GoogleDriveCustodiedPageV1",
     "GoogleDriveCustodiedPermissionPageV1",
+    "GoogleDriveDirectoryBindingV1",
     "GoogleDriveDiscoveredFileV1",
     "GoogleDriveDocumentAdaptationV1",
     "GoogleDriveDocumentAuthorizationError",
@@ -946,6 +978,7 @@ __all__ = [
     "GoogleDriveMixedContentLimitsV1",
     "GoogleDriveMixedContentNormalizationV1",
     "GoogleDriveMixedNormalizationStatusV1",
+    "GoogleDriveOnboardingTemplateV1",
     "GoogleDrivePdfLimitsV1",
     "GoogleDrivePdfParseStatusV1",
     "GoogleDrivePdfParseV1",
@@ -1026,6 +1059,7 @@ __all__ = [
     "InMemoryRawBroker",
     "InMemoryRawObjectStore",
     "JiraAcquisitionError",
+    "JiraAuthModeV1",
     "JiraCloudCaptureClientV1",
     "JiraCloudCaptureLimitsV1",
     "JiraCloudCaptureSummaryV1",
@@ -1151,6 +1185,7 @@ __all__ = [
     "TelegramOfficialOwnerProcessTransportV1",
     "TelegramOnboardingAuthorityV1",
     "TelegramOnboardingClientV1",
+    "TelegramProcessTransportV1",
     "TelegramSelectedDialogV1",
     "TrialFileCustody",
     "TrialObservationSpool",
@@ -1187,6 +1222,7 @@ __all__ = [
     "capture_google_calendar_acl_page_v1",
     "capture_google_calendar_event_page_v1",
     "capture_google_calendar_list_page_v1",
+    "capture_media",
     "capture_grafana_raw_page_v1",
     "capture_grafana_webhook_v1",
     "capture_media",
@@ -1219,7 +1255,11 @@ __all__ = [
     "deserialize_raw_capture_message_v2",
     "deserialize_raw_capture_message_v3",
     "discover_figma_folders_v1",
+    "discover_github_app_installation_v1",
+    "discover_github_installation_repositories_v1",
     "discover_github_repositories_v1",
+    "discover_hibob_employee_ids",
+    "discover_hibob_fields",
     "finalize_telegram_installation_v1",
     "fireflies_acquisition_installation_v1",
     "fireflies_authority_digest_v1",
@@ -1248,12 +1288,14 @@ __all__ = [
     "grafana_authority_digest_v1",
     "grafana_resource_lifecycle_mutation_v1",
     "hibob_authority_digest",
+    "inspect_media",
     "ingestion_topic_v1",
     "inspect_media",
     "load_notion_v3_capture_receipts",
     "load_tdlib_native_pin_v1",
     "media_document",
     "mint_github_installation_token_v1",
+    "mint_github_repository_discovery_token_v1",
     "miro_authority_digest",
     "normalize_document",
     "normalize_fireflies_transcript_capture_v1",
@@ -1311,10 +1353,12 @@ __all__ = [
     "restrictive_notion_data_source_authority_delta_v1",
     "retrieve_grafana_context_v1",
     "run_miro_canary",
+    "run_miro_canary_v2",
     "select_telegram_dialogs_v1",
     "slack_acquisition_installation_v1",
     "slack_incremental_public_resources_v1",
     "slack_initial_public_resources_v1",
+    "slack_request_type_v1",
     "telegram_authority_digest_v1",
     "trusted_ashby_authority_v1",
     "trusted_aws_authority_v1",
@@ -1322,6 +1366,7 @@ __all__ = [
     "trusted_grafana_authority_v1",
     "trusted_hibob_authority_v1",
     "trusted_miro_authority_v1",
+    "uninstall_github_app_v1",
     "validate_bounded_native_control_v1",
     "validate_fireflies_api_url",
     "validate_gmail_api_url",
@@ -1331,6 +1376,8 @@ __all__ = [
     "verify_grafana_webhook_v1",
     "verify_hibob_metadata",
     "verify_slack_event_v1",
+    "verify_slack_request_signature_v1",
+    "verify_slack_url_challenge_v1",
     "wake_gmail_mailbox_v1",
 ]
 
@@ -1519,3 +1566,74 @@ from fyralis.connectors.telegram.types import (
 )
 
 __all__ += ['TelegramProcessCommandV1', 'TelegramProcessMethodV1', 'TelegramRawPageResponseV1', 'telegram_process_command_bytes_v1']
+
+from fyralis.connectors.fireflies.postgres import (
+    FirefliesTranscriptCustodyStoreV1,
+)
+
+from fyralis.connectors.github.webhooks import (
+    GitHubWebhookControlV1,
+    custody_github_webhook_v1,
+)
+
+from fyralis.connectors.http import (
+    SourceHttpError,
+)
+
+from fyralis.connectors.jira.types import (
+    jira_cloud_http_route,
+)
+
+from fyralis.connectors.notion.managed_types import (
+    ManagedNotionInstallationConfigV2,
+)
+
+from fyralis.connectors.runtime import (
+    TrialCustodyError,
+)
+
+from fyralis.connectors.telegram.custody import (
+    telegram_raw_page_bundle_v1,
+)
+
+from fyralis.connectors.telegram.errors import (
+    TelegramOwnerDiagnosticError,
+    TelegramOwnerFailureCodeV1,
+    TelegramOwnerPhaseV1,
+)
+
+from fyralis.connectors.telegram.history_policy import (
+    TELEGRAM_MANAGED_HISTORY_ITEMS_PER_CHAT_V1,
+)
+
+from fyralis.connectors.telegram.managed import (
+    TelegramManagedControlV2,
+)
+
+from fyralis.connectors.telegram.normalization import (
+    normalize_telegram_raw_page_v1,
+)
+
+from fyralis.connectors.telegram.types import (
+    TelegramAccountResponseV1,
+    TelegramAuthorizationResponseV1,
+)
+
+__all__ += [
+    "FirefliesTranscriptCustodyStoreV1",
+    "GitHubWebhookControlV1",
+    "custody_github_webhook_v1",
+    "ManagedNotionInstallationConfigV2",
+    "SourceHttpError",
+    "TELEGRAM_MANAGED_HISTORY_ITEMS_PER_CHAT_V1",
+    "TelegramAccountResponseV1",
+    "TelegramAuthorizationResponseV1",
+    "TelegramManagedControlV2",
+    "TelegramOwnerDiagnosticError",
+    "TelegramOwnerFailureCodeV1",
+    "TelegramOwnerPhaseV1",
+    "TrialCustodyError",
+    "jira_cloud_http_route",
+    "normalize_telegram_raw_page_v1",
+    "telegram_raw_page_bundle_v1",
+]

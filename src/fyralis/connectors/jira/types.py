@@ -220,7 +220,7 @@ class JiraAcquisitionLimitsV1(Contract):
 
 
 class JiraInstallationConfigV1(Contract):
-    """Provider-free Jira acquisition configuration, restricted to literal loopback IPs."""
+    """Jira acquisition authority for either local qualification or Jira Cloud OAuth."""
 
     tenant_id: TenantId
     source_instance_id: SourceInstanceId
@@ -228,10 +228,15 @@ class JiraInstallationConfigV1(Contract):
     installation_generation: PositiveInteger
     enabled: bool = False
     base_url: NonBlank
+    cloud_id: Annotated[
+        str, Field(min_length=1, max_length=256, pattern=r"^[A-Za-z0-9-]+$")
+    ] = "legacy-basic"
     account_email: Annotated[str, Field(pattern=r"^[^\s:@]+@[^\s:@]+$")] | None = None
     auth_mode: JiraAuthModeV1
     credential_reference: JiraSecretReferenceV1
-    allowed_project_ids: Annotated[frozenset[JiraProjectId], Field(min_length=1, max_length=100)]
+    allowed_project_ids: Annotated[
+        frozenset[JiraProjectId], Field(min_length=1, max_length=10_000)
+    ]
     limits: JiraAcquisitionLimitsV1
 
     @field_validator("tenant_id", "source_instance_id", "connector_installation_id")
@@ -242,9 +247,9 @@ class JiraInstallationConfigV1(Contract):
             raise ValueError("identity cannot be blank")
         return normalized
 
-    @field_validator("base_url")
-    @classmethod
-    def local_base_url_only(cls, value: str) -> str:
+    @model_validator(mode="after")
+    def provider_authority_is_exact(self) -> "JiraInstallationConfigV1":
+        value = self.base_url
         parsed = urlsplit(value)
         if (
             parsed.scheme not in {"http", "https"}
@@ -254,16 +259,35 @@ class JiraInstallationConfigV1(Contract):
             or parsed.query
             or parsed.fragment
             or parsed.path not in {"", "/"}
-            or parsed.port is None
         ):
-            raise ValueError("local Jira base URL must be an unambiguous HTTP(S) origin")
+            raise ValueError("Jira base URL must be an unambiguous HTTP(S) origin")
+        if parsed.hostname == "api.atlassian.com":
+            if (
+                parsed.scheme != "https"
+                or parsed.port is not None
+                or self.auth_mode is not JiraAuthModeV1.OAUTH_BEARER
+                or self.cloud_id == "legacy-basic"
+            ):
+                raise ValueError(
+                    "Jira Cloud acquisition requires OAuth and an explicit cloud ID"
+                )
+            return self
+        if parsed.port is None:
+            raise ValueError("local Jira base URL must include an explicit port")
         try:
             address = ipaddress.ip_address(parsed.hostname)
         except ValueError as error:
             raise ValueError("local Jira base URL must use a literal loopback IP") from error
         if not address.is_loopback:
             raise ValueError("local Jira base URL must use a loopback address")
-        return value.rstrip("/")
+        return self
+
+    def provider_path(self, path: str) -> str:
+        if not path.startswith("/"):
+            raise ValueError("Jira provider path must be absolute")
+        if urlsplit(self.base_url).hostname == "api.atlassian.com":
+            return f"/ex/jira/{self.cloud_id}{path}"
+        return path
 
     def validate_backfill_start(self, value: datetime, *, now: datetime) -> datetime:
         if value.tzinfo is None or now.tzinfo is None:

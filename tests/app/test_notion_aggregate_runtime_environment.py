@@ -31,6 +31,7 @@ def _role_environment(*, enabled: bool) -> dict[str, str]:
 
 def _runtime_environment() -> dict[str, str]:
     return {
+        "FYRALIS_TENANT_ID": "tenant-notion-runtime",
         "FYRALIS_RAW_KAFKA_BOOTSTRAP_SERVERS": "kafka.internal:9093",
         "FYRALIS_RAW_KAFKA_SECURITY_PROTOCOL": "SASL_SSL",
         "FYRALIS_RAW_KAFKA_SASL_USERNAME": "notion-aggregate",
@@ -224,3 +225,32 @@ def test_enabled_environment_binds_configuration_and_lazy_secret_callbacks(
     assert observed["clock"] is clock
     assert observed["raw_transport_password"]() == "synthetic-raw-secret"
     assert observed["database_url"]() == "postgresql://synthetic@db/fyralis"
+
+
+def test_aggregate_derives_tenant_from_existing_server_configuration(tmp_path):
+    from fyralis.app.source_onboarding import write_private_contract
+    from fyralis.app.source_onboarding_runtime import SourceOnboardingRuntimeConfigV1
+    from tests.app.test_source_onboarding_slack_notion_runtime import configuration
+
+    config_path = tmp_path / "onboarding.json"
+    write_private_contract(
+        config_path,
+        SourceOnboardingRuntimeConfigV1(
+            tenant_id="tenant-derived",
+            origin="https://onboarding.invalid",
+            slack_notion=configuration(tmp_path),
+        ),
+    )
+    environment = _runtime_environment()
+    environment.pop("FYRALIS_TENANT_ID")
+    environment["FYRALIS_SOURCE_ONBOARDING_CONFIG"] = str(config_path)
+    assert load_notion_aggregate_runtime_configuration(environment).tenant_id == "tenant-derived"
+    environment["FYRALIS_TENANT_ID"] = "tenant-derived"
+    assert load_notion_aggregate_runtime_configuration(environment).tenant_id == "tenant-derived"
+    environment["FYRALIS_TENANT_ID"] = "tenant-foreign"
+    with pytest.raises(ValueError, match="differs from server"):
+        load_notion_aggregate_runtime_configuration(environment)
+    environment.pop("FYRALIS_SOURCE_ONBOARDING_CONFIG")
+    environment.pop("FYRALIS_TENANT_ID")
+    with pytest.raises(ValueError, match="FYRALIS_TENANT_ID"):
+        load_notion_aggregate_runtime_configuration(environment)

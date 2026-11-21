@@ -16,7 +16,9 @@ def _environment(role: RuntimeRole, *, enabled: bool) -> dict[str, str]:
         "FYRALIS_ROLE": role.value,
         "FYRALIS_RELEASE_VERSION": "0.1.0",
         "FYRALIS_ROLE_ENABLED": "true" if enabled else "false",
-        "FYRALIS_SOURCE_INTAKE_ENABLED": "false",
+        "FYRALIS_SOURCE_INTAKE_ENABLED": (
+            "true" if enabled and role is RuntimeRole.POLL_BACKFILL else "false"
+        ),
         "FYRALIS_ROUTE_RELEASE_ENABLED": "false",
         "FYRALIS_THINK_ENABLED": "false",
         "FYRALIS_DATABASE_CONNECTIONS_PER_POD": str(ROLE_SPECS[role].database_connections_per_pod),
@@ -29,7 +31,11 @@ def _never_idle() -> None:
 
 @pytest.mark.parametrize(
     "role",
-    (RuntimeRole.RAW_NORMALIZER, RuntimeRole.EVIDENCE_COORDINATOR),
+    (
+        RuntimeRole.POLL_BACKFILL,
+        RuntimeRole.RAW_NORMALIZER,
+        RuntimeRole.EVIDENCE_COORDINATOR,
+    ),
 )
 def test_enabled_ingestion_role_runs_until_requested_shutdown(role: RuntimeRole) -> None:
     processed: list[int] = []
@@ -120,7 +126,7 @@ def test_ingestion_runtime_binding_rejects_non_ingestion_roles() -> None:
     def callback() -> None:
         return None
 
-    with pytest.raises(ValueError, match="raw-normalizer or evidence-coordinator"):
+    with pytest.raises(ValueError, match="poll-backfill, raw-normalizer"):
         compose_ingestion_role_process(
             RuntimeRole.ASSIMILATION,
             _environment(RuntimeRole.ASSIMILATION, enabled=True),

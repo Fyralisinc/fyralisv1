@@ -3,13 +3,14 @@ import hashlib
 import json
 from collections.abc import Callable, Iterator, Mapping
 from concurrent.futures import ThreadPoolExecutor
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import SecretStr
 
 from fyralis.connectors.http import (
     SourceHttpClient,
     SourceHttpError,
+    SourceHttpUnavailable,
     SourceJsonResponseV1,
     SourceMalformedResponse,
     SourceRuntimeCredentialV1,
@@ -20,7 +21,7 @@ from fyralis.connectors.runtime import (
     TrialFileCustody,
 )
 
-from .errors import JiraAcquisitionError
+from .errors import JiraAcquisitionError, JiraAcquisitionUnavailable
 from .types import (
     JiraAuthModeV1,
     JiraCloudCaptureLimitsV1,
@@ -101,6 +102,7 @@ class JiraCloudCaptureClientV1:
         limits: JiraCloudCaptureLimitsV1 | None = None,
         provider_free_base_url: str | None = None,
         sleep: Callable[[float], None] | None = None,
+        credential_refresh: Callable[[], SourceRuntimeCredentialV1] | None = None,
     ) -> None:
         self._configuration = configuration
         self._limits = limits or JiraCloudCaptureLimitsV1()
@@ -118,7 +120,7 @@ class JiraCloudCaptureClientV1:
         if sleep is not None:
             kwargs["sleep"] = sleep
         runtime_credential = credential
-        authorization_scheme = "Bearer"
+        authorization_scheme: Literal["Bearer", "Basic"] = "Bearer"
         if configuration.auth_mode is JiraAuthModeV1.BASIC_API_TOKEN:
             if configuration.account_email is None:
                 raise ValueError("Jira Basic compatibility mode requires an account email")
@@ -133,18 +135,29 @@ class JiraCloudCaptureClientV1:
             limits=configuration.http_limits,
             authorization_scheme=authorization_scheme,
             request_budget=self._limits.max_requests,
+            credential_refresh=credential_refresh,
             **kwargs,
         )
 
     def _get(self, path: str, query: Mapping[str, str | int] | None = None) -> SourceJsonResponseV1:
         try:
             return self._http.get(f"{self._path_prefix}{path}", query=query)
+        except SourceHttpUnavailable as error:
+            raise JiraAcquisitionUnavailable(
+                "Jira provider is temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise JiraAcquisitionError(str(error)) from error
 
     def _post(self, path: str, payload: Mapping[str, object]) -> SourceJsonResponseV1:
         try:
             return self._http.post_json(f"{self._path_prefix}{path}", payload)
+        except SourceHttpUnavailable as error:
+            raise JiraAcquisitionUnavailable(
+                "Jira provider is temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise JiraAcquisitionError(str(error)) from error
 

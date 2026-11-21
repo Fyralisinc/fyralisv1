@@ -11,6 +11,9 @@ export function CheckIcon({ status }: { status: CheckStatus }) {
       fill="none"
       stroke="currentColor"
       strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      focusable="false"
       aria-hidden="true"
     >
       <circle cx="12" cy="12" r="9" />
@@ -44,7 +47,6 @@ export function GoalCheckMap({
   panelId: (id: string) => string;
   onSelect: (condition: GapRead["conditions"][number]) => void;
 }) {
-  const allUnconfirmed = conditions.every((item) => item.status === "unknown");
   return (
     <div
       className="goal-check-picker"
@@ -59,7 +61,7 @@ export function GoalCheckMap({
             : condition.status === "blocked"
               ? "Blocked"
               : condition.status === "unknown"
-                ? "To verify"
+                ? ""
                 : "Still needed";
         const requested = requestedIds.has(condition.condition_id);
         const replied = repliedIds.has(condition.condition_id);
@@ -69,29 +71,40 @@ export function GoalCheckMap({
             type="button"
             data-status={condition.status}
             aria-pressed={selectedId === condition.condition_id}
+            aria-label={[
+              replied ? "Reply saved" : requested ? "Input requested" : state,
+              condition.label,
+            ]
+              .filter(Boolean)
+              .join(" ")}
             aria-controls={panelId(condition.condition_id)}
             aria-description={
-              replied || requested || allUnconfirmed ? state : undefined
+              state ? `${state}. ${condition.summary}` : condition.summary
             }
             onClick={() => onSelect(condition)}
           >
             <span className="goal-picker-state">
-              <CheckIcon status={condition.status} />
-              <small
-                className={
-                  allUnconfirmed && !requested
-                    ? "goal-picker-repeated-state"
-                    : undefined
-                }
-              >
-                {replied
-                  ? "Reply saved"
-                  : requested
-                    ? "Input requested"
-                    : state}
-              </small>
+              {condition.status !== "unknown" && (
+                <CheckIcon status={condition.status} />
+              )}
             </span>
-            <strong>{condition.label}</strong>
+            <span className="goal-picker-content">
+              <strong>{condition.label}</strong>
+              {(replied || requested || state) && (
+                <small className="goal-picker-label">
+                  {replied
+                    ? "Reply saved"
+                    : requested
+                      ? "Input requested"
+                      : state}
+                </small>
+              )}
+              {selectedId !== condition.condition_id && (
+                <span className="goal-picker-summary" aria-hidden="true">
+                  {condition.summary}
+                </span>
+              )}
+            </span>
           </button>
         );
       })}
@@ -113,7 +126,7 @@ export function CheckProgress({
     (condition) => condition.status === "unknown",
   );
   const count = unconfirmed
-    ? `${conditions.length} ${conditions.length === 1 ? "check" : "checks"} unconfirmed`
+    ? `${conditions.length} ${conditions.length === 1 ? "requirement" : "requirements"}`
     : `${met} of ${conditions.length} checks met`;
   const label = `${historical ? "Earlier assessment · " : ""}${count}`;
   return (
@@ -125,9 +138,7 @@ export function CheckProgress({
       role="img"
       aria-label={label}
     >
-      {unconfirmed ? (
-        <CheckIcon status="unknown" />
-      ) : (
+      {!unconfirmed && (
         <span className="goal-check-track" aria-hidden="true">
           {[...conditions]
             .sort(
@@ -152,6 +163,9 @@ export function ForwardIcon({ down = false }: { down?: boolean }) {
       fill="none"
       stroke="currentColor"
       strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      focusable="false"
       aria-hidden="true"
     >
       <path d="m9 6 6 6-6 6" />

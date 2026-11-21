@@ -9,6 +9,10 @@ from pathlib import Path
 
 from pydantic import SecretStr, ValidationError
 
+from fyralis.connectors.telegram.errors import TelegramOwnerPhaseV1
+from fyralis.connectors.telegram.history_policy import (
+    TELEGRAM_MANAGED_HISTORY_ITEMS_PER_CHAT_V1,
+)
 from fyralis.connectors.telegram.tdlib import (
     TDLibJsonBindingV1,
     TDLibJsonClientV1,
@@ -18,6 +22,7 @@ from fyralis.connectors.telegram.tdlib_adapter import TelegramTDLibProcessAdapte
 from fyralis.connectors.telegram.tdlib_owner import (
     TelegramTDLibOwnerHandshakeV1,
     serve_tdlib_owner_v1,
+    write_owner_diagnostic_v2,
 )
 from fyralis.connectors.telegram.tdlib_session import (
     TDLibSessionBootstrapConfigV1,
@@ -60,6 +65,7 @@ def _secret(name: str) -> SecretStr:
 
 
 def main() -> int:
+    phase = TelegramOwnerPhaseV1.CONFIGURATION
     try:
         args = _arguments()
         configuration = _configuration(args.configuration)
@@ -67,12 +73,16 @@ def main() -> int:
         api_id_raw = _secret(configuration.api_id_reference.variable_name).get_secret_value()
         if not api_id_raw.isdigit():
             raise ValueError("Telegram API ID reference is invalid")
+        phase = TelegramOwnerPhaseV1.NATIVE_BINDING
         binding = TDLibJsonBindingV1(args.library, pin)
         client = TDLibJsonClientV1(
             binding,
             max_response_bytes=configuration.limits.max_process_response_bytes,
             max_buffered_updates=configuration.limits.max_updates_per_batch,
+            discard_non_work_updates=True,
+            inventory_only=isinstance(configuration, TelegramOnboardingAuthorityV1),
         )
+        phase = TelegramOwnerPhaseV1.SESSION_BOOTSTRAP
         paths = prepare_tdlib_session_root_v1(args.session_root)
         bootstrap_tdlib_session_v1(
             client,
@@ -86,7 +96,11 @@ def main() -> int:
             ),
             paths,
         )
-        adapter = TelegramTDLibProcessAdapterV1(client, configuration)
+        adapter = TelegramTDLibProcessAdapterV1(
+            client,
+            configuration,
+            max_history_items_per_chat=TELEGRAM_MANAGED_HISTORY_ITEMS_PER_CHAT_V1,
+        )
         serve_tdlib_owner_v1(
             adapter,
             sys.stdin.buffer,
@@ -101,8 +115,8 @@ def main() -> int:
             max_request_bytes=configuration.limits.max_process_response_bytes,
         )
         return 0
-    except Exception:
-        print("Telegram TDLib owner exited safely", file=sys.stderr)
+    except Exception as error:
+        write_owner_diagnostic_v2(sys.stdout.buffer, error, phase=phase)
         return 1
 
 

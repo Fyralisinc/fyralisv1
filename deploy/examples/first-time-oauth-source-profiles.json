@@ -1,0 +1,69 @@
+{
+  "tenant_id": "tenant-example",
+  "origin": "https://connect.example.org",
+  "jira": {
+    "connector_installation_id": "jira-example",
+    "source_instance_id": "jira-example",
+    "installation_generation": 1,
+    "canary_item_limit": 3,
+    "credential_variable_name": "FYRALIS_COMPANY_JIRA_TOKEN",
+    "publisher_app": {
+      "secret_target": {
+        "namespace": "fyralis",
+        "secret_name": "jira-publisher-app",
+        "secret_key": "credential"
+      },
+      "secret_mount_root": "/var/run/secrets/fyralis/sources/jira-publisher-app",
+      "state_directory": "/state/provider-apps/jira-publisher-app"
+    },
+    "secret_namespace": "fyralis",
+    "secret_name": "jira-token",
+    "secret_key": "credential",
+    "secret_mount_root": "/var/run/secrets/fyralis/sources/jira-token",
+    "disabled_configuration_path": "/state/jira/disabled.json",
+    "activation_directory": "/state/jira/active"
+  },
+  "slack_notion": {
+    "installation_generation": 1,
+    "canary_item_limit": 3,
+    "slack_token": {
+      "secret_namespace": "fyralis",
+      "secret_name": "slack-token",
+      "secret_key": "credential",
+      "secret_mount_root": "/var/run/secrets/fyralis/sources/slack-token"
+    },
+    "slack_signing_secret": {
+      "secret_namespace": "fyralis",
+      "secret_name": "slack-signing-secret",
+      "secret_key": "credential",
+      "secret_mount_root": "/var/run/secrets/fyralis/sources/slack-signing-secret"
+    },
+    "notion_token": {
+      "secret_namespace": "fyralis",
+      "secret_name": "notion-token",
+      "secret_key": "credential",
+      "secret_mount_root": "/var/run/secrets/fyralis/sources/notion-token"
+    },
+    "slack_app": {
+      "secret_target": {
+        "namespace": "fyralis",
+        "secret_name": "slack-app",
+        "secret_key": "credential"
+      },
+      "secret_mount_root": "/var/run/secrets/fyralis/sources/slack-app",
+      "state_directory": "/state/provider-apps/slack-app"
+    },
+    "notion_app": {
+      "secret_target": {
+        "namespace": "fyralis",
+        "secret_name": "notion-app",
+        "secret_key": "credential"
+      },
+      "secret_mount_root": "/var/run/secrets/fyralis/sources/notion-app",
+      "state_directory": "/state/provider-apps/notion-app"
+    },
+    "disabled_configuration_directory": "/state/collaboration/disabled",
+    "activation_directory": "/state/collaboration/active",
+    "slack_oldest_timestamp": "1793491200.000000"
+  }
+}

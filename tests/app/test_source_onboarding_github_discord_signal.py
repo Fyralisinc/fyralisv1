@@ -127,14 +127,34 @@ def test_github_app_scope_stays_disabled_through_canary_review_and_restart() -> 
     restored = SourceConnectionLifecycleV1.restore(
         snapshot=lifecycle.snapshot, receipts=lifecycle.receipts
     )
-    GitHubSourceOnboardingBridgeV1(
+    uninstall_attempts = 0
+    retired: list[bool] = []
+
+    def uninstall(authority: GitHubInstallationAuthorityV1) -> None:
+        nonlocal uninstall_attempts
+        uninstall_attempts += 1
+        assert authority == stored[True]
+        if uninstall_attempts == 1:
+            raise TrialOnboardingError("synthetic uninstall failure")
+
+    restarted = GitHubSourceOnboardingBridgeV1(
         lifecycle=restored,
         authority_template=_github_authority(),
         verify_installation=_github_inventory,
         run_bounded_canary=canary,
         persist_authority=lambda value: stored.__setitem__(value.enabled, value),
         load_authority=stored.__getitem__,
+        uninstall_installation=uninstall,
+        retire_credentials=lambda: retired.append(True),
     )
+    with pytest.raises(TrialOnboardingError, match="uninstall failure"):
+        restarted.disconnect(installation_generation=4)
+    assert restored.snapshot.state is SourceConnectionStateV1.ACTION_REQUIRED
+    restarted.disconnect(installation_generation=4)
+    assert restored.snapshot.state is SourceConnectionStateV1.DISCONNECTED
+    assert retired == [True]
+    restarted.disconnect(installation_generation=4)
+    assert retired == [True, True]
 
 
 def _discord_authority() -> DiscordNativeAuthorityV1:

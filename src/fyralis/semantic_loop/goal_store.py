@@ -471,6 +471,8 @@ class PostgresGoalStore:
         *,
         expected_publication_sequence: int,
         catalog_versions: tuple[GoalVersion, ...] = (),
+        explicit_criteria: bool = False,
+        verified_criteria: bool = False,
     ) -> GoalReceipt:
         if tenant_id != principal.tenant_id:
             raise GoalStoreConflict("Goal Principal and tenant must match")
@@ -555,6 +557,15 @@ class PostgresGoalStore:
                     raise GoalStoreConflict(
                         "New Goal owner must be a visible current representative"
                     )
+                if previous is not None and previous.success_criteria:
+                    if op.close_reason == "achieved" and op.operation == "close" and not verified_criteria:
+                        raise GoalStoreConflict("Achievement requires verification of every declared Goal criterion")
+                    if op.desired_state != previous.desired_state and not explicit_criteria:
+                        raise GoalStoreConflict("Changing a Goal with declared criteria requires an explicit revision")
+                if op.success_criteria and (
+                    previous is None or op.success_criteria != previous.success_criteria
+                ) and not explicit_criteria:
+                    raise GoalStoreConflict("Goal criteria require an authenticated declaration")
                 if previous and not _visible_versions(cursor, tenant_id, principal, (previous,)):
                     raise GoalStoreConflict("Goal predecessor is no longer accessible or grounded")
                 checked = _visible_versions(cursor, tenant_id, principal, (op,))
@@ -616,7 +627,10 @@ class PostgresGoalStore:
                     ).hexdigest()[:32]
                 )
                 version = GoalVersion(
-                    **op.model_dump(),
+                    **op.model_dump(exclude={"success_criteria"}),
+                    success_criteria=op.success_criteria or (
+                        previous.success_criteria if previous is not None else ()
+                    ),
                     tenant_id=tenant_id,
                     semantic_run_id=semantic_run_id,
                     version=op.expected_version + 1,

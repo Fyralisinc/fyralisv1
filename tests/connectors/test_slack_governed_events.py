@@ -22,7 +22,9 @@ from fyralis.connectors.slack import (
     SlackTrustedChannelV1,
     capture_verified_slack_event_v1,
     normalize_slack_message_event_v1,
+    slack_request_type_v1,
     verify_slack_event_v1,
+    verify_slack_url_challenge_v1,
 )
 from fyralis.foundation import AccessLabel
 from fyralis.ingestion import (
@@ -108,6 +110,45 @@ def test_event_signature_exact_bytes_timestamp_and_authority_are_required() -> N
             body=outside,
             signing_secret=SECRET,
             now=NOW,
+        )
+
+
+def test_signed_url_verification_is_bounded_and_does_not_need_workspace_authority() -> None:
+    body = json.dumps(
+        {
+            "token": "deprecated-but-present",
+            "challenge": "challenge-123",
+            "type": "url_verification",
+        },
+        separators=(",", ":"),
+    ).encode()
+
+    assert slack_request_type_v1(body) == "url_verification"
+    assert (
+        verify_slack_url_challenge_v1(
+            headers=_headers(body), body=body, signing_secret=SECRET, now=NOW
+        )
+        == "challenge-123"
+    )
+    with pytest.raises(SlackAcquisitionError, match="signature"):
+        verify_slack_url_challenge_v1(
+            headers=_headers(body),
+            body=body + b" ",
+            signing_secret=SECRET,
+            now=NOW,
+        )
+    widened = json.dumps(
+        {
+            "token": "deprecated-but-present",
+            "challenge": "challenge-123",
+            "type": "url_verification",
+            "extra": True,
+        },
+        separators=(",", ":"),
+    ).encode()
+    with pytest.raises(SlackAcquisitionError, match="body"):
+        verify_slack_url_challenge_v1(
+            headers=_headers(widened), body=widened, signing_secret=SECRET, now=NOW
         )
 
 
@@ -224,6 +265,46 @@ def test_edit_event_normalizes_snapshot_and_delete_event_normalizes_transition()
     assert deletion.payload.source_item_key == "C-ALLOWED:1790869700.000000"
     assert deletion.payload.transition_kind is ItemLifecycleTransitionKindV1.DELETED
     assert deletion.payload.authority_version == 1790869900100000
+
+
+def test_created_message_event_enters_custody_and_normalizes_without_waiting_for_poll() -> None:
+    authority = _authority()
+    body = _fixture("event_message_created.json")
+    broker = InMemoryRawBroker()
+    capture_verified_slack_event_v1(
+        authority,
+        headers=_headers(body),
+        body=body,
+        signing_secret=SECRET,
+        now=NOW,
+        current_authority=lambda: authority,
+        objects=InMemoryRawObjectStore(),
+        broker=broker,
+    )
+    message = deserialize_raw_capture_message_v3(broker.messages[0])
+    output = normalize_slack_message_event_v1(
+        message,
+        body,
+        RawDeliveryV1(
+            stream_name="fyralis.v1.raw.slack",
+            partition=1,
+            offset=19,
+            message=broker.messages[0],
+        ),
+        authority=authority,
+        producer_versions=ProducerVersionsV1(
+            connector_version="slack-governed-v1",
+            parser_version="slack-event-v1",
+            normalizer_version="slack-event-v1",
+        ),
+        normalized_at=NOW,
+    )
+    envelope = deserialize_normalized_envelope(output.payload).root
+
+    assert isinstance(envelope, EvidenceSnapshotEnvelopeV1)
+    assert envelope.payload.source_item_key == "C-ALLOWED:1790869600.000000"
+    assert envelope.payload.revision_key == "1790869600.000000"
+    assert envelope.payload.content.endswith("New synthetic release decision.")
 
 
 def test_event_fixtures_are_immutable_and_sanitized() -> None:

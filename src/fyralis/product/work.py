@@ -3,7 +3,7 @@
 import asyncio
 from collections.abc import Awaitable, Callable, Mapping
 from typing import Any, Literal
-from urllib.parse import unquote
+from urllib.parse import parse_qs, unquote
 
 from pydantic import Field, ValidationError, model_validator
 
@@ -15,8 +15,10 @@ from fyralis.execution import (
     WorkRequest,
     WorkService,
 )
+from fyralis.execution.decisions import DecisionReply
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.product.ask import ProductAskHttpApp
+from fyralis.product.work_assignments import list_assignments, read_assignment
 from fyralis.tools import ToolInvocation, ToolRejected
 
 
@@ -26,6 +28,7 @@ class WorkControl(Contract):
     kind: Literal["cancel", "resume", "reply", "steer", "reconcile"]
     message: str = Field(default="", max_length=4000)
     wait_key: str | None = Field(default=None, max_length=200)
+    decision: DecisionReply | None = None
 
 
 MAX_WORK_TOOL_COMMAND_BYTES = 1_048_576
@@ -77,6 +80,26 @@ class ProductWorkHttpApp:
         try:
             path = str(scope.get("path", ""))
             method = scope.get("method")
+            if method == "GET" and path == "/work/assignments":
+                query = parse_qs(bytes(scope.get("query_string", b"")).decode())
+                page = await asyncio.to_thread(
+                    list_assignments,
+                    self.service.goal_pursuit_service,
+                    principal,
+                    query.get("goal_id", [None])[0],
+                    query.get("cursor", [None])[0],
+                )
+                await reply(send, 200, page.model_dump(mode="json"))
+                return
+            if method == "GET" and path.startswith("/work/assignments/"):
+                result = await asyncio.to_thread(
+                    read_assignment,
+                    self.service.goal_pursuit_service,
+                    principal,
+                    unquote(path.removeprefix("/work/assignments/")),
+                )
+                await reply(send, 200, result.model_dump(mode="json"))
+                return
             if path == "/work/context" and method == "GET":
                 if self.context is None:
                     raise PermissionError("Company work context is unavailable")
@@ -129,6 +152,10 @@ class ProductWorkHttpApp:
                 invocation = ToolInvocation.model_validate(
                     tool_command.model_dump(exclude={"reconcile"})
                 )
+                if invocation.command_id.startswith("work:"):
+                    raise ValueError(
+                        "Work-owned operations must use their guarded native lifecycle"
+                    )
                 result = await asyncio.to_thread(
                     self.service.runner.dispatcher.invoke,
                     principal,
@@ -138,8 +165,6 @@ class ProductWorkHttpApp:
                 await reply(send, 200, {"result": result.model_dump(mode="json")})
                 return
             if path == "/work" and method == "GET":
-                from urllib.parse import parse_qs
-
                 query = parse_qs(bytes(scope.get("query_string", b"")).decode())
                 page = await asyncio.to_thread(
                     self.service.list,
@@ -162,6 +187,12 @@ class ProductWorkHttpApp:
                 preparation: PreparationCommand | PreparationFeedback = (
                     PreparationCommand.model_validate_json(body)
                 )
+                if isinstance(preparation, PreparationCommand) and preparation.context.kind == "goal_completion":
+                    try:
+                        await asyncio.to_thread(self.service.read, principal, preparation.command_id)
+                    except WorkNotFound:
+                        await reply(send, 409, {"error": "legacy_goal_recovery_only"})
+                        return
                 if self.service.prepare_intent_command is not None and isinstance(
                     preparation, PreparationCommand
                 ):
@@ -203,9 +234,11 @@ class ProductWorkHttpApp:
                         await reply(send, 413, {"error": "request_too_large"})
                         return
                     command = WorkControl.model_validate_json(body)
-                    frame = await asyncio.to_thread(
-                        self.service.control, principal, work_id, **command.model_dump()
+                    result = await asyncio.to_thread(
+                        self.service.control_response, principal, work_id, **command.model_dump()
                     )
+                    await reply(send, 200, result.model_dump(mode="json"))
+                    return
                 else:
                     await reply(send, 405, {"error": "method_not_allowed"})
                     return

@@ -94,6 +94,10 @@ class SemanticInputDenied(SemanticRunConflict):
     """A saved semantic dependency is no longer available to its principal."""
 
 
+class SemanticQuestionInputsChanged(SemanticRunConflict):
+    """Saved inputs remain authorized but their mutable current state changed."""
+
+
 class SemanticJournalError(SemanticRunError):
     pass
 

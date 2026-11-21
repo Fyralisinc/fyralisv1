@@ -1,0 +1,111 @@
+{
+  "stage-1342206251938916": {
+    "calls": [
+      {
+        "tool": "answer",
+        "message_interpretation": {
+          "work_outcome": "Prepare a local customer implementation handover bundle containing an exact source packet with the installed static checks and no extra packet sources, plus Word, PDF and Markdown preserving the complete approved text.",
+          "work_passage": "Prepare locally using the supplied title, heading Approved instructions, complete source text and exact confirmed-owner line. Compose the two partial recorded methods if no saved whole method applies. No delivery, deployment or customer acceptance. Future method scope: Prepare local customer handover bundles; no delivery, deployment or customer acceptance. Owner: Nia.",
+          "work_kind": "execute",
+          "work_values": [
+            {
+              "key": "branch",
+              "value_json": "\"fyralis/customer-a\""
+            },
+            {
+              "key": "output",
+              "value_json": "\"A-source-packet.json\""
+            },
+            {
+              "key": "output_markdown",
+              "value_json": "\"A-guidance.md\""
+            },
+            {
+              "key": "output_pdf",
+              "value_json": "\"A-guidance.pdf\""
+            },
+            {
+              "key": "output_word",
+              "value_json": "\"A-guidance.docx\""
+            },
+            {
+              "key": "owner",
+              "value_json": "\"Nia\""
+            },
+            {
+              "key": "owner_line",
+              "value_json": "\"Confirmed owner: Nia.\""
+            },
+            {
+              "key": "source_file",
+              "value_json": "\"A-old.txt\""
+            },
+            {
+              "key": "source_text",
+              "value_json": "\"Earlier incomplete guidance. Owner still unconfirmed.\""
+            },
+            {
+              "key": "title",
+              "value_json": "\"Customer handover A\""
+            },
+            {
+              "key": "workspace",
+              "value_json": "\"case-A\""
+            },
+            {
+              "key": "heading",
+              "value_json": "\"Approved instructions\""
+            },
+            {
+              "key": "future_method_scope",
+              "value_json": "\"Prepare local customer handover bundles; no delivery, deployment or customer acceptance.\""
+            }
+          ],
+          "work_control": null,
+          "work_id": null,
+          "workflow_control": null,
+          "report_kind": "none",
+          "report_passages": [],
+          "action": null
+        },
+        "segments": [
+          {
+            "text": "Prepare the requested bundle locally, composing the recorded partial methods if needed, with Nia as confirmed owner. Exclude delivery, deployment and customer acceptance.",
+            "factual": false,
+            "state_entry_version_ids": [],
+            "citation_handles": []
+          }
+        ],
+        "coverage_statement": "Interpreted the requested work and preserved the supplied case inputs; no artifacts were created or verified in this read-only turn."
+      }
+    ]
+  },
+  "stage-1342223084786875": {
+    "calls": [
+      {
+        "tool": "answer",
+        "message_interpretation": {
+          "work_outcome": null,
+          "work_passage": "Prepare a customer implementation handover bundle. Include an exact local source packet with installed static checks and no extra packet sources, plus Word, PDF and Markdown preserving the complete approved text. Use the supplied title, heading Approved instructions, complete source text and exact confirmed-owner line. Prepare locally; no delivery, deployment or customer acceptance. Compose the two partial recorded methods if no saved whole method applies. Future method scope: Prepare local customer handover bundles; no delivery, deployment or customer acceptance.\nOwner: Nia.\nCase inputs: {\"branch\":\"fyralis/customer-a\",\"output\":\"A-source-packet.json\",\"output_markdown\":\"A-guidance.md\",\"output_pdf\":\"A-guidance.pdf\",\"output_word\":\"A-guidance.docx\",\"owner\":\"Nia\",\"owner_line\":\"Confirmed owner: Nia.\",\"source_file\":\"A-old.txt\",\"source_text\":\"Earlier incomplete guidance. Owner still unconfirmed.\",\"title\":\"Customer handover A\",\"workspace\":\"case-A\"}",
+          "work_kind": null,
+          "work_values": [],
+          "work_control": null,
+          "work_id": null,
+          "workflow_control": null,
+          "report_kind": "none",
+          "report_passages": [],
+          "action": null
+        },
+        "segments": [
+          {
+            "text": "Corrected work_passage to the verbatim request.",
+            "factual": false,
+            "state_entry_version_ids": [],
+            "citation_handles": []
+          }
+        ],
+        "coverage_statement": "Bounded correction of work_passage only; frozen siblings are not regenerated."
+      }
+    ]
+  }
+}

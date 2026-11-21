@@ -41,6 +41,10 @@ class TelegramSourceOnboardingBridgeError(ValueError):
     """Safe failure while reflecting Telegram onboarding evidence."""
 
 
+class TelegramPendingQrCancellationUnavailable(TelegramSourceOnboardingBridgeError):
+    """The pending login changed; check it instead of resetting authorization."""
+
+
 class TelegramSourceOnboardingBridgeV1:
     """Reflect existing TDLib onboarding evidence into one exact generic generation."""
 
@@ -54,6 +58,8 @@ class TelegramSourceOnboardingBridgeV1:
         run_bounded_canary: TelegramBoundedCanary,
         prepared_installation_path: Path,
         active_installation_path: Path,
+        validate_current: Callable[[], None] | None = None,
+        restore_existing_artifacts: bool = True,
     ) -> None:
         generic = lifecycle.snapshot
         telegram = service.snapshot()
@@ -68,6 +74,7 @@ class TelegramSourceOnboardingBridgeV1:
         if not isinstance(session_secret_reference, SourceSecretReferenceV1):
             raise TypeError("Telegram onboarding requires an opaque session secret reference")
         self._authority = authority
+        self._validate_current = validate_current or (lambda: None)
         self._service = service
         self._lifecycle = lifecycle
         self._session_secret_reference = session_secret_reference
@@ -78,7 +85,8 @@ class TelegramSourceOnboardingBridgeV1:
         self._prepared_authority_refreshed = False
         self._activation_artifact_pending = False
         self._previewed_scope_ids: tuple[str, ...] | None = None
-        self._restore_prepared_installation()
+        if restore_existing_artifacts:
+            self._restore_prepared_installation()
 
     @property
     def snapshot(self) -> TelegramOnboardingSnapshotV1:
@@ -108,6 +116,28 @@ class TelegramSourceOnboardingBridgeV1:
     ) -> TelegramOnboardingSnapshotV1:
         self._require_generation(installation_generation)
         return self._service.connect_with_phone(phone_number)
+
+    def cancel_pending_qr(self, *, installation_generation: int) -> TelegramOnboardingSnapshotV1:
+        self._require_generation(installation_generation)
+        if (
+            self._lifecycle.snapshot.state is not SourceConnectionStateV1.SETUP
+            or self._lifecycle.snapshot.authority_reference is not None
+            or self._lifecycle.snapshot.selected_scope_ids
+            or self._prepared_installation_path.exists()
+            or self._active_installation_path.exists()
+            or any(
+                receipt.to_state is SourceConnectionStateV1.AUTHORITY_VERIFIED
+                for receipt in self._lifecycle.receipts
+            )
+            or self._service.snapshot().authorization_state
+            is not TelegramAuthorizationStateKindV1.WAIT_OTHER_DEVICE_CONFIRMATION
+        ):
+            raise TelegramPendingQrCancellationUnavailable("Check the current Telegram connection")
+        cancelled = self._service.cancel_pending_qr()
+        self._require_generation(installation_generation)
+        if cancelled.authorization_state is not TelegramAuthorizationStateKindV1.CLOSED:
+            raise TelegramPendingQrCancellationUnavailable("Check the current Telegram connection")
+        return self._service.refresh()
 
     def submit_code(
         self,
@@ -393,6 +423,7 @@ class TelegramSourceOnboardingBridgeV1:
         return active
 
     def _require_generation(self, installation_generation: int) -> None:
+        self._validate_current()
         if (
             type(installation_generation) is not int
             or installation_generation != self._authority.installation_generation
@@ -405,6 +436,7 @@ class TelegramSourceOnboardingBridgeV1:
 
 __all__ = [
     "TelegramBoundedCanary",
+    "TelegramPendingQrCancellationUnavailable",
     "TelegramSourceOnboardingBridgeError",
     "TelegramSourceOnboardingBridgeV1",
 ]

@@ -13,6 +13,7 @@ from fyralis.providers.codex_transport import CodexCliConfig
 from fyralis.providers.workflow_authoring import (
     CodexWorkflowAuthoringModel,
     WorkflowAuthoringRequest,
+    WorkflowResourceReference,
     WorkflowSelectionCandidate,
     WorkflowSelectionRequest,
     WorkflowTeachingExample,
@@ -185,6 +186,127 @@ def test_generic_proposal_transports_real_inputs_then_explicit_correction_with_n
         "explanation",
         "values_json",
     ]
+
+
+def test_handoff_planner_receives_existing_native_custody_and_execution_context():
+    from fyralis.connectors.operations.document_handoff import document_handoff_bindings
+
+    binding = document_handoff_bindings("local", object(), read_work=lambda p, key: None)[0]
+    tool = ToolDescription(
+        tool=binding.ref,
+        description=binding.description,
+        effect=binding.effect,
+        connection_id="local",
+        input_schema_json=json.dumps(binding.input_type.model_json_schema()),
+        output_schema_json=json.dumps(binding.output_type.model_json_schema()),
+    )
+    native = WorkflowAuthoringRequest(
+        draft_id="native-draft-1",
+        provider_object_id="company:local",
+        instruction="Save a source-preserving handoff. Owner: demo operator.",
+        tools=(tool,),
+    )
+    calls = []
+    model = model_with_responses(
+        [
+            wire(
+                None,
+                kind="needs_input",
+                draft_json=None,
+                question="Which original file should I preserve?",
+            )
+        ],
+        calls,
+    )
+    assert model.propose(native).question == "Which original file should I preserve?"
+    prompt = calls[0]["prompt"]
+    payload = json.loads(prompt.split("WORKFLOW_AUTHORING_REQUEST_JSON\n", 1)[1])
+    assert payload["instruction"] == native.instruction and payload["values"] == {}
+    assert "work_id" in json.loads(payload["tools"][0]["input_schema_json"])["required"]
+    assert "current Work frame" in prompt
+    assert "authenticated workflow instruction" in prompt
+    assert "does not require a separate custody-writing tool" in prompt
+    assert "runtime execution context" in prompt
+    assert "Do not create a case slot for the generated Work ID" in prompt
+    assert len(calls) == 1 and calls[0]["schema"]["additionalProperties"] is False
+
+
+def test_reference_selector_feedback_is_actionable_and_explicit_correction_completes():
+    wrong = draft_json()
+    wrong["preparation"]["slot_arguments"] = [
+        {
+            "target_step": "prepare",
+            "target_tool": {"tool_id": "document.render", "version": 1},
+            "argument_pointer": "/resource_id",
+            "source": {"kind": "slot", "slot": "source"},
+        }
+    ]
+    corrected = json.loads(json.dumps(wrong))
+    corrected["preparation"]["slot_arguments"][0]["source"]["field"] = "native_id"
+    calls = []
+    model = model_with_responses([wire(wrong), wire(corrected)], calls)
+    with pytest.raises(ValueError) as fault:
+        model.propose(request())
+    message = str(fault.value)
+    assert "reference slot 'source'" in message and "native_id" in message
+    assert "input_value=" not in message and "errors.pydantic.dev" not in message
+    result = model.propose(request(compiler_feedback=(message,)))
+    assert result.draft.preparation.slot_arguments[0].source.field == "native_id"
+    assert "native_id" in calls[1]["prompt"] and len(calls) == 2
+
+
+def test_goal_oneoff_guidance_names_the_existing_issued_source_contract():
+    calls = []
+    model = model_with_responses([wire(draft_json())], calls)
+    model.propose(request())
+    prompt = calls[0]["prompt"]
+    assert "For a Goal one-off (next_context supplied)" in prompt
+    assert "copy instruction exactly into outcome.description" in prompt
+    assert "current request's draft_id" in prompt
+    assert "examples[].reference" in prompt
+    assert '"instruction", "employee_message" and "next_context" are not issued' in prompt
+    assert "use the new request's draft_id" in prompt
+    # No new field or alias contract is needed by ordinary authoring consumers.
+    assert "allowed_source_references" not in request().model_dump(mode="json")
+
+
+def test_authoring_and_next_share_actual_oneoff_composition_limits():
+    calls = []
+    model_with_responses([wire(draft_json())], calls).propose(request())
+    prompt = calls[0]["prompt"]
+    assert "fixed steps and dependencies, not runtime if/else or skip guards" in prompt
+    assert "A post-write check cannot enforce a pre-write skip requirement" in prompt
+    assert "do not silently remove an explicit requirement" in prompt
+
+
+def test_oneoff_can_plan_content_that_work_will_write_after_reading():
+    calls = []
+    model_with_responses([wire(draft_json())], calls).propose(request())
+    prompt = calls[0]["prompt"]
+    assert "leave model-authored content inputs unbound" in prompt
+    assert "invocation.arguments_json after the evidence step" in prompt
+    assert "Keep resource identities, revisions and approvals grounded" in prompt
+
+
+def test_authoring_discloses_exact_reference_type_only_in_the_offered_tool_scope():
+    offered = request().tools[0].model_copy(update={"resource_ids": ("17",)})
+    reference = WorkflowResourceReference(
+        connection_id=offered.connection_id, reference_kind="project_record",
+        native_id="17", name="Supplier intake",
+    )
+    values = request().model_dump() | {"tools": (offered,), "resource_references": (reference,)}
+    authored = WorkflowAuthoringRequest.model_validate(values)
+    calls = []
+    model_with_responses([wire(draft_json())], calls).propose(authored)
+    prompt = calls[0]["prompt"]
+    payload = json.loads(prompt.split("\nWORKFLOW_AUTHORING_REQUEST_JSON\n", 1)[1])
+    assert payload["resource_references"] == [reference.model_dump()]
+    assert "same reference slot for tool arguments and checks" in prompt
+    for change in ({"native_id": "18"}, {"connection_id": "unissued"}):
+        with pytest.raises(ValidationError, match="disclosed tools and grants"):
+            WorkflowAuthoringRequest.model_validate(
+                values | {"resource_references": (reference.model_copy(update=change),)}
+            )
 
 
 @pytest.mark.parametrize(

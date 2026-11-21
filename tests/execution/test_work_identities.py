@@ -7,6 +7,7 @@ from datetime import timedelta
 
 import pytest
 
+from fyralis.execution.context import build_work_context
 from fyralis.execution import (
     PostgresWorkStore,
     WorkConflict,
@@ -18,7 +19,7 @@ from fyralis.foundation import FrozenClock, PrincipalId
 from fyralis.providers import CodexWorkModel
 from fyralis.providers.codex_transport import CodexCliConfig
 from fyralis.providers.work import _decode, _work_schema
-from fyralis.tools import PostgresActionExecutor, ToolRejected
+from fyralis.tools import PostgresActionExecutor, ToolRejected, confirmed_readback
 from tests.execution.test_runner import frame
 from tests.execution.test_work import work_database as work_database
 from tests.tools.test_actions import action_database as action_database
@@ -68,7 +69,7 @@ def service(connect, state, binding, model):
 
 def test_reserved_context_replay_keeps_identity_and_next_reservation_changes_it():
     d, _, _ = setup()
-    context = WorkContext(frame=frame().model_copy(update={"model_calls": 1}), tools=d.discover(P))
+    context = build_work_context(frame=frame().model_copy(update={"model_calls": 1}), tools=d.discover(P))
     assert "correctable_commands" not in context.model_dump(mode="json")
     assert WorkContext.model_validate_json(context.model_dump_json()) == context
     raw = json.dumps({"decision": invoke()}).encode()
@@ -95,6 +96,7 @@ def test_reserved_context_replay_keeps_identity_and_next_reservation_changes_it(
                 "step_key": None,
                 "wait": {
                     "reason": "external_event",
+                    "originating_action_id": None,
                     "question": "Await the provider reply",
                     "expires_at": (NOW + timedelta(minutes=5)).isoformat(),
                 },
@@ -194,7 +196,7 @@ def test_native_uncertain_write_reconciles_original_identity_after_cold_restart(
         remote[ctx.command_id] = Output(text="F-1:2")
         raise TimeoutError("lost acknowledgement")
 
-    binding = replace(binding, invoke=lost, reconcile=lambda c, a: remote.get(c.command_id))
+    binding = replace(binding, invoke=lost, reconcile=confirmed_readback(lambda c, a: remote.get(c.command_id)))
     contacts = []
 
     def actor(context, schema):
@@ -242,6 +244,7 @@ def test_native_wait_episode_keys_replay_and_stale_reply_controls(work_database)
                 "wait": {
                     "reason": "human_decision",
                     "question": "Confirm the reviewer",
+                    "originating_action_id": None,
                     "expires_at": (NOW + timedelta(minutes=5)).isoformat(),
                 },
             }

@@ -15,13 +15,14 @@
 }
 .app-shell .inspector .founder-brief.goal-cohesion .brief-header {
   margin-block: 8px 16px;
+  scroll-margin-block-start: 16px;
 }
 /* Outcome and situation lead; each check joins its recorded work and exact action. */
 .app-shell .inspector .goal-cohesion .goal-description {
-  max-width: 75ch;
+  max-width: 72ch;
   margin: 10px 0 8px;
   color: var(--ink);
-  font-size: var(--type-section-title);
+  font-size: var(--type-reading);
   font-weight: 400;
   line-height: 1.5;
   text-wrap: pretty;
@@ -31,45 +32,15 @@
   color: inherit;
   margin: 0;
 }
-.app-shell .inspector .goal-cohesion .goal-description-scope > summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  color: var(--accent);
-  font-size: 13px;
-  cursor: pointer;
-  list-style: none;
+.app-shell .inspector .goal-cohesion .goal-description > h2 {
+  margin: 0 0 6px;
+  font-size: var(--type-section-title);
+  font-weight: 600;
 }
-.app-shell
-  .inspector
-  .goal-cohesion
-  .goal-description-scope
-  .goal-forward-icon {
-  width: 14px;
-  height: 14px;
+.app-shell .inspector .goal-cohesion .goal-description > .goal-reading-points {
+  margin-block: 4px 0;
 }
-.app-shell
-  .inspector
-  .goal-cohesion
-  .goal-description-scope[open]
-  .goal-forward-icon {
-  transform: rotate(-90deg);
-}
-.app-shell
-  .inspector
-  .goal-cohesion
-  .goal-description-scope
-  > .goal-reading-points {
-  font-size: 16px;
-  line-height: 1.65;
-  color: var(--ink);
-  margin: 4px 0 12px;
-}
-.app-shell .inspector .goal-cohesion .brief-goal-standing {
-  min-height: 24px;
-  margin: 0;
-}
+
 .app-shell .workspace.home-goal-focus .inspector.goal-overview-workspace {
   max-width: 1072px;
   padding-top: 12px;
@@ -113,9 +84,10 @@
 }
 .app-shell .inspector .goal-cohesion .brief-position-label {
   margin: 0;
-  font-size: var(--type-control);
+  font-size: var(--type-section-title);
   font-weight: 600;
-  color: var(--muted);
+  color: var(--ink);
+  line-height: 1.4;
 }
 .app-shell
   .inspector
@@ -130,20 +102,6 @@
   flex: 1 1 auto;
 }
 
-.app-shell .inspector .goal-cohesion .brief-position-qualification {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-}
-.app-shell .inspector .goal-cohesion .goal-position-icon {
-  display: flex;
-  align-items: center;
-}
-.app-shell .inspector .goal-cohesion .goal-position-icon .goal-check-icon {
-  width: 21px;
-  height: 21px;
-}
 .app-shell .inspector .goal-cohesion .brief-position .brief-status {
   margin: 0;
   padding: 0;
@@ -187,19 +145,12 @@
   p {
   margin: 0;
   flex-basis: 100%;
-  max-width: 75ch;
+  max-width: 72ch;
   font-size: 16px;
   font-weight: 400;
   line-height: 1.6;
   letter-spacing: 0;
   color: var(--ink);
-}
-.app-shell
-  .inspector
-  .goal-cohesion
-  .brief-position
-  > .brief-position-qualification {
-  order: 0;
 }
 .app-shell .inspector .goal-cohesion .brief-position > .brief-reassurance {
   order: 1;
@@ -210,6 +161,11 @@
 }
 .app-shell .inspector .goal-cohesion .brief-position > .brief-answer {
   order: 3;
+}
+.app-shell .inspector .goal-cohesion .brief-position > .brief-check-coverage {
+  order: 4;
+  flex-basis: 100%;
+  margin: 0;
 }
 .app-shell .inspector .goal-cohesion .brief-assessment-reading {
   margin-top: 20px;
@@ -552,8 +508,7 @@
   color: inherit;
   font: inherit;
 }
-.app-shell .inspector .goal-assessment-details > summary,
-.app-shell .inspector .goal-more-tools > summary {
+.app-shell .inspector .goal-assessment-details > summary {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -574,7 +529,7 @@
   transform: rotate(180deg);
 }
 .app-shell .inspector .goal-assessment-details section {
-  max-width: 75ch;
+  max-width: 72ch;
   padding: 8px 0 16px;
 }
 .app-shell .inspector .goal-assessment-details .answer-segment p {
@@ -586,48 +541,22 @@
   font-size: var(--type-meta);
   color: var(--muted);
 }
-.app-shell .inspector .goal-more-tools {
-  border-top: 1px solid var(--line);
-  padding-block: 8px;
-}
-.app-shell .inspector .goal-tool-list {
-  display: grid;
-  gap: 0;
-  padding: 4px 0 8px;
-}
-.app-shell .inspector .goal-tool-list > button {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 20px;
-  gap: 4px 16px;
-  padding: 12px 0;
-  min-height: 64px;
-  border: 0;
-  border-radius: 0;
-  color: var(--ink);
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-}
-.app-shell .inspector .goal-tool-list > button + button {
-  border-top: 1px solid var(--line);
-}
-.app-shell .inspector .goal-tool-list > button:hover {
-  color: var(--accent);
-}
-.app-shell .inspector .goal-tool-list > button > span {
-  font-size: var(--type-control);
-  font-weight: 550;
-}
-.app-shell .inspector .goal-tool-list > button > small {
-  grid-row: 2;
+/* Saved choices belong beside the next action, without another tools container. */
+.app-shell .inspector .goal-saved-approaches {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-block: 12px;
   font-size: var(--type-meta);
   color: var(--muted);
-  line-height: 1.5;
 }
-.app-shell .inspector .goal-tool-list > button > svg {
-  grid-column: 2;
-  grid-row: 1 / 3;
-  align-self: center;
+.app-shell .inspector .goal-saved-approaches > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--accent);
 }
 .app-shell .inspector .goal-cohesion .goal-check-workspace {
   display: grid;
@@ -665,7 +594,7 @@
   display: none;
 }
 .app-shell .inspector .goal-cohesion .brief-historical-caption {
-  font-size: 12px;
+  font-size: var(--type-meta);
   color: var(--muted);
 }
 @media (max-width: 700px) {
@@ -767,7 +696,7 @@
     border-radius: 12px 12px 0 0;
   }
   .app-shell .inspector .goal-cohesion .goal-picker-state small {
-    font-size: 12px;
+    font-size: var(--type-meta);
   }
 }
 .app-shell .inspector .goal-cohesion .brief-check-list {
@@ -832,7 +761,7 @@
 .app-shell .inspector .goal-cohesion .goal-wide-requests .brief-decision-scope {
   display: block;
   margin-bottom: 6px;
-  font-size: 12px;
+  font-size: var(--type-meta);
   font-weight: 500;
 }
 .app-shell
@@ -918,7 +847,7 @@
 }
 .app-shell .inspector .goal-cohesion [data-work-status] {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-meta);
   white-space: nowrap;
 }
 .app-shell .inspector .goal-cohesion [data-work-status="moving"] {
@@ -1079,9 +1008,6 @@
   border-radius: 6px;
   color: var(--accent);
   background: transparent;
-  font:
-    600 16px Georgia,
-    serif;
 }
 .app-shell
   .inspector
@@ -1098,7 +1024,6 @@
     pointer-events: none;
   }
   .goal-title-line:hover > .goal-explain-control,
-  .brief-position-qualification:hover > .goal-explain-control,
   .brief-section-top:hover > .goal-explain-control,
   .goal-wide-requests .brief-request-row:hover > .goal-explain-control,
   .goal-thread-check:hover .goal-explain-control,
@@ -1260,4 +1185,224 @@
     grid-column: 3;
     grid-row: 1 / 3;
   }
+}
+
+/* Situation first; recorded requirements and personal input share one working region. */
+.app-shell .inspector .goal-cohesion .brief-position > .goal-position-date {
+  flex-basis: 100%;
+  order: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.app-shell .inspector .goal-cohesion .goal-completion-involvement {
+  margin: -6px 0 4px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.app-shell
+  .inspector
+  .goal-cohesion
+  .goal-completion-involvement[data-personal="true"] {
+  color: var(--accent);
+  font-weight: 600;
+}
+.app-shell
+  .inspector
+  .goal-cohesion
+  .brief-check-list
+  > .brief-position-support {
+  margin: 0 0 12px;
+}
+.app-shell .inspector .goal-cohesion .goal-picker-content {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+.app-shell .inspector .goal-cohesion .goal-picker-summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.app-shell .inspector .goal-cohesion .goal-picker-state {
+  width: 24px;
+  flex-shrink: 0;
+}
+
+.app-shell
+  .inspector
+  .goal-cohesion
+  .goal-check-picker
+  button:has(.goal-picker-content) {
+  min-height: 92px;
+}
+
+.app-shell .inspector .goal-cohesion .goal-picker-label {
+  color: var(--muted);
+  font-size: var(--type-meta);
+  font-weight: 400;
+  line-height: 1.4;
+}
+.app-shell
+  .inspector
+  .goal-cohesion
+  .goal-check-picker
+  button[aria-label^="Input requested"]
+  .goal-picker-label {
+  color: var(--accent);
+  font-weight: 600;
+}
+.app-shell
+  .inspector
+  .goal-working-view
+  .brief-condition-follow-up.brief-secondary {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--accent);
+}
+.app-shell
+  .inspector
+  .goal-working-view
+  .brief-condition-follow-up.brief-secondary:hover {
+  background: var(--accent-soft);
+}
+.requirement-update {
+  margin-top: 18px;
+}
+.requirement-update > button {
+  min-height: 44px;
+}
+.requirement-update form {
+  display: grid;
+  gap: 12px;
+  padding-top: 4px;
+}
+.requirement-update form > label {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.requirement-update textarea {
+  width: 100%;
+  min-height: 112px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+  line-height: 1.6;
+  resize: vertical;
+  font-size: var(--type-reading);
+}
+.requirement-update-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.requirement-update-receipt {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.requirement-update-receipt > p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.requirement-update-receipt > small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.requirement-update-receipt > button {
+  justify-self: start;
+  min-height: 44px;
+}
+.requirement-update form > label {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+/* Goal metadata stays available without competing with the situation. */
+.goal-assessed-context { position: relative; display: inline-block; }
+.app-shell .inspector .goal-cohesion .goal-assessed-heading {
+  display: inline; min-height: 0; padding: 0; border: 0; border-radius: 2px;
+  background: transparent; color: inherit; font: inherit; text-align: start;
+  cursor: help;
+}
+.goal-assessed-tooltip {
+  position: absolute; z-index: 5; inset-block-start: calc(100% + 8px); inset-inline-start: 0;
+  width: max-content; max-width: min(270px, 80vw); padding: 8px 12px;
+  border-radius: 8px; background: var(--ink); color: var(--surface, #fff);
+  font-size: 13px; font-weight: 400; line-height: 1.5;
+}
+.goal-assessed-tooltip[hidden] { display: none; }
+.app-shell .goal-detail-toolbar .goal-conversation-history {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; min-width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 8px; background: transparent; color: var(--muted);
+}
+.app-shell .goal-detail-toolbar .goal-conversation-history:hover {
+  background: var(--surface); color: var(--ink);
+}
+.app-shell .inspector .goal-cohesion .goal-assessment-details > .goal-supporting-details {
+  margin-block-start: 24px; border: 0; padding: 0;
+}
+.app-shell .goal-delegate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.app-shell .goal-delegate > div {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.app-shell .goal-delegate h3 {
+  margin: 0 0 4px;
+  font-size: var(--type-section-title);
+  font-weight: 600;
+}
+
+.app-shell .goal-delegate p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--type-control);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.app-shell .goal-delegate .brief-primary {
+  min-height: 44px;
+}
+
+.app-shell .goal-delegate .goal-delegate-message {
+  flex-basis: 100%;
+  color: var(--ink);
+}
+
+.app-shell .brief-optional-next .goal-delegate {
+  border: 0;
+  border-block-start: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  padding-inline: 0;
 }

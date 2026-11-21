@@ -1,3 +1,4 @@
+import { ProductIcon, FyralisMark } from "./ProductIcon";
 import { useEffect, useRef } from "react";
 import { useGoalDraft } from "./GoalDrafts";
 import type { CompanyProjection, GoalImpact } from "../model";
@@ -298,7 +299,7 @@ export function GoalUpdates({
                     className="feed-goal"
                     onClick={() => onOpenGoal(item.goals[0])}
                   >
-                    Open goal →
+                    Open goal <ProductIcon name="forward" size={16} />
                   </button>
                 )}
                 {onAsk && (
@@ -312,12 +313,12 @@ export function GoalUpdates({
                       })
                     }
                   >
-                    ✦ Ask about this
+                    <FyralisMark size={16} /> Ask about this
                   </button>
                 )}
                 {onOpenEvidence && item.sources.length > 0 && (
                   <button onClick={() => onOpenEvidence(item.sources[0])}>
-                    Read source ↗
+                    Read source <ProductIcon name="external" size={16} />
                   </button>
                 )}
                 {onOpenEvidence && item.sources.length > 1 && (
@@ -328,7 +329,7 @@ export function GoalUpdates({
                     </summary>
                     {item.sources.slice(1).map((id, i) => (
                       <button key={id} onClick={() => onOpenEvidence(id)}>
-                        Source {i + 2} ↗
+                        Source {i + 2} <ProductIcon name="external" size={16} />
                       </button>
                     ))}
                   </details>
@@ -398,7 +399,7 @@ export function GoalUpdates({
               </small>
               {capability.evidence_ids.map((id, n) => (
                 <button key={id} onClick={() => onOpenEvidence?.(id)}>
-                  Read capability source {n + 1} ↗
+                  Read capability source {n + 1} <ProductIcon name="external" size={16} />
                 </button>
               ))}
             </article>

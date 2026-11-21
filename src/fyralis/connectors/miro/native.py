@@ -6,6 +6,7 @@ import hashlib
 import json
 import time
 from collections.abc import Callable
+from datetime import UTC, datetime
 from typing import Annotated, Literal, Protocol
 
 from pydantic import AwareDatetime, Field, SecretStr, model_validator
@@ -13,8 +14,10 @@ from pydantic import AwareDatetime, Field, SecretStr, model_validator
 from fyralis.connectors.http import (
     SourceHttpClient,
     SourceHttpLimitsV1,
+    SourceHttpUnavailable,
     SourceRuntimeCredentialV1,
 )
+from fyralis.connectors.miro.errors import MiroAcquisitionUnavailable
 from fyralis.connectors.runtime.custody import RawBroker, RawObjectStore, capture_raw_page_v3
 from fyralis.connectors.runtime.normalization import RawObjectReader
 from fyralis.connectors.runtime.s3 import RawObjectMissing
@@ -146,6 +149,7 @@ class MiroReadOnlyClientV1:
         token: SecretStr,
         *,
         sleep: Callable[[float], None] = time.sleep,
+        credential_refresh: Callable[[], SourceRuntimeCredentialV1] | None = None,
     ) -> None:
         if not token.get_secret_value() or any(c.isspace() for c in token.get_secret_value()):
             raise MiroRejected("Miro token is malformed")
@@ -157,6 +161,7 @@ class MiroReadOnlyClientV1:
             limits=authority.http_limits,
             request_budget=authority.maximum_pages * authority.http_limits.max_attempts,
             sleep=sleep,
+            credential_refresh=credential_refresh,
         )
 
     def read(self, checkpoint: MiroCheckpointV1) -> bytes:
@@ -180,7 +185,13 @@ class MiroReadOnlyClientV1:
                 query = {"limit": self.authority.page_size}
                 if checkpoint.cursor is not None:
                     query["cursor"] = checkpoint.cursor
-        return self._http.get(path, query=query).raw
+        try:
+            return self._http.get(path, query=query).raw
+        except SourceHttpUnavailable as error:
+            raise MiroAcquisitionUnavailable(
+                "Miro read retry limit exhausted",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
 
 
 def build_runtime_client(
@@ -289,7 +300,7 @@ class _Page(Contract):
 
 
 def _command(authority: MiroInstallationV1, checkpoint: MiroCheckpointV1) -> RawCaptureCommandV3:
-    identity = hashlib.sha256(_canonical(checkpoint.model_dump(mode="json"))).hexdigest()
+    identity = miro_checkpoint_resource_id_v1(checkpoint)
     return RawCaptureCommandV3(
         tenant_id=authority.tenant_id,
         source_instance_id=authority.source_instance_id,
@@ -302,6 +313,10 @@ def _command(authority: MiroInstallationV1, checkpoint: MiroCheckpointV1) -> Raw
         resource_id=identity,
         stream_name="fyralis.v1.raw.miro",
     )
+
+
+def miro_checkpoint_resource_id_v1(checkpoint: MiroCheckpointV1) -> str:
+    return hashlib.sha256(_canonical(checkpoint.model_dump(mode="json"))).hexdigest()
 
 
 def replay_control(
@@ -433,10 +448,12 @@ def capture_next(
     if (not authority.enabled and not canary) or client.authority_digest != digest:
         raise MiroRejected("Miro installation disabled or client authority mismatch")
     if canary and (
-        authority.enabled or authority.maximum_pages > 10 or len(authority.selected_board_ids) != 1
+        authority.enabled
+        or authority.maximum_pages > 1000
+        or not 1 <= len(authority.selected_board_ids) <= 100
     ):
         raise MiroRejected(
-            "Miro canary requires disabled authority, one board and at most ten pages"
+            "Miro canary requires disabled explicit board scope within production bounds"
         )
     if authority_digest(current_authority()) != digest:
         raise MiroRejected("Miro current authority changed")
@@ -487,14 +504,27 @@ def _candidate_records(
     *,
     board_id: str,
 ) -> tuple[tuple[str, str, str], ...]:
+    return miro_snapshot_content_v1(raw, kind=checkpoint.kind, board_id=board_id)
+
+
+def miro_snapshot_content_v1(
+    raw: bytes,
+    *,
+    kind: Kind,
+    board_id: str,
+) -> tuple[tuple[str, str, str], ...]:
+    """Pure content projection used by native normalization and disabled previews.
+
+    This parser supplies no authority, checkpoint progress, publication or eligibility.
+    """
     payload = _json(raw)
-    if checkpoint.kind == "board":
+    if kind == "board":
         board_id = _id(payload.get("id"))
         name = payload.get("name")
         if not isinstance(name, str) or not name.strip() or len(name) > 4096:
             return ()
         return ((f"miro:board:{board_id}", board_id, f"Miro board\nName: {name}"),)
-    if checkpoint.kind != "items":
+    if kind != "items":
         return ()
     data = payload.get("data")
     if not isinstance(data, list):
@@ -529,6 +559,7 @@ def _evidence_output(
     *,
     message: RawCaptureMessageV3,
     delivery: RawDeliveryV1,
+    modified_at: datetime | None = None,
 ) -> NormalizationOutputV1:
     if not authority.enabled or checkpoint.kind not in {"board", "items"}:
         raise MiroRejected("Miro canonical candidates require active selected-board authority")
@@ -543,7 +574,16 @@ def _evidence_output(
             }
         )
     ).hexdigest()
-    revision_key = f"miro-native-v1:{semantic_digest}"
+    provider_order = (
+        None
+        if modified_at is None
+        else int(modified_at.timestamp()) * 1_000_000 + modified_at.microsecond
+    )
+    revision_key = (
+        f"miro-native-v1:{semantic_digest}"
+        if provider_order is None
+        else f"miro-native-v2:{provider_order}:{semantic_digest}"
+    )
     installation = TrustedSourceAuthorityV1(
         active=True,
         tenant_id=authority.tenant_id,
@@ -582,7 +622,9 @@ def _evidence_output(
             producer_versions=ProducerVersionsV1(
                 connector_version="miro-native-v1",
                 parser_version="miro-rest-v1",
-                normalizer_version="miro-evidence-v1",
+                normalizer_version="miro-evidence-v1"
+                if modified_at is None
+                else "miro-evidence-v2",
             ),
             command_domain=APPEND_COMMAND_DOMAIN_V1,
             command_id_assertion=str(command.command_id),
@@ -592,12 +634,12 @@ def _evidence_output(
                 source_item_key=source_item_key,
                 revision_key=revision_key,
                 predecessor_revision_key=None,
-                revision_order=None,
+                revision_order=provider_order,
                 revision_capability=FULL_SNAPSHOT_TOTAL_ORDER_V1,
                 kind=DOCUMENT_EVIDENCE_KIND_V1,
                 content=content,
                 source_created_at=None,
-                source_updated_at=None,
+                source_updated_at=modified_at,
                 author_locator=None,
                 source_locator=f"https://miro.com/app/board/{board_id}/",
                 access_assertion=AccessAssertionV1(
@@ -637,6 +679,26 @@ class MiroRawNormalizerV1:
         self.authority = authority
         self.checkpoint = checkpoint
 
+    def _snapshot_output(
+        self,
+        source_item_key: str,
+        resource_id: str,
+        content: str,
+        *,
+        message: RawCaptureMessageV3,
+        delivery: RawDeliveryV1,
+        raw_page: bytes,
+    ) -> NormalizationOutputV1:
+        return _evidence_output(
+            self.authority,
+            self.checkpoint,
+            source_item_key,
+            resource_id,
+            content,
+            message=message,
+            delivery=delivery,
+        )
+
     def __call__(
         self,
         message: RawCaptureMessage,
@@ -657,14 +719,13 @@ class MiroRawNormalizerV1:
             raise MiroRejected("Miro normalization object mismatch")
         candidates = (
             tuple(
-                _evidence_output(
-                    self.authority,
-                    self.checkpoint,
+                self._snapshot_output(
                     source_item_key,
                     resource_id,
                     content,
                     message=message,
                     delivery=delivery,
+                    raw_page=raw_page,
                 )
                 for source_item_key, resource_id, content in _candidate_records(
                     self.checkpoint,
@@ -678,13 +739,80 @@ class MiroRawNormalizerV1:
         return (*candidates, control_output(result.control))
 
 
+def _provider_modified_at_v2(
+    raw: bytes,
+    checkpoint: MiroCheckpointV1,
+    resource_id: str,
+) -> datetime:
+    return miro_provider_modified_at_v2(raw, kind=checkpoint.kind, resource_id=resource_id)
+
+
+def miro_provider_modified_at_v2(raw: bytes, *, kind: Kind, resource_id: str) -> datetime:
+    """Pure provider revision parsing shared by current snapshots and disabled previews."""
+    # REST Board and item models carry optional modifiedAt. Absence cannot establish total order.
+    # https://github.com/miroapp/api-clients/tree/main/packages/miro-api/model
+    payload = _json(raw)
+    if kind == "board":
+        record = payload
+    else:
+        records = payload.get("data")
+        if not isinstance(records, list):
+            raise MiroRejected("Miro V2 snapshot requires its exact item response")
+        matches = [
+            item for item in records if isinstance(item, dict) and item.get("id") == resource_id
+        ]
+        if len(matches) != 1:
+            raise MiroRejected("Miro V2 snapshot item identity is ambiguous")
+        record = matches[0]
+    value = record.get("modifiedAt")
+    try:
+        if not isinstance(value, str) or "T" not in value:
+            raise ValueError("provider timestamp required")
+        modified = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if modified.tzinfo is None or modified.utcoffset() is None:
+            raise ValueError("provider timezone required")
+    except ValueError:
+        raise MiroRejected(
+            "Miro snapshot needs a valid provider modifiedAt. Review this board/item response "
+            "and retry a fresh canary; acquisition time is not a provider revision."
+        ) from None
+    return modified.astimezone(UTC)
+
+
+class MiroRawNormalizerV2(MiroRawNormalizerV1):
+    """Current writer: provider-ordered snapshots; explicit V1 remains historical replay only."""
+
+    def _snapshot_output(
+        self,
+        source_item_key: str,
+        resource_id: str,
+        content: str,
+        *,
+        message: RawCaptureMessageV3,
+        delivery: RawDeliveryV1,
+        raw_page: bytes,
+    ) -> NormalizationOutputV1:
+        return _evidence_output(
+            self.authority,
+            self.checkpoint,
+            source_item_key,
+            resource_id,
+            content,
+            message=message,
+            delivery=delivery,
+            modified_at=miro_provider_modified_at_v2(
+                raw_page, kind=self.checkpoint.kind, resource_id=resource_id
+            ),
+        )
+
+
 class MiroCanaryReceiptV1(Contract):
     authority_digest: Digest
     completed_checkpoint: MiroCheckpointV1
     raw_digests: tuple[Digest, ...]
 
 
-def run_canary(
+def _run_canary(
     authority: MiroInstallationV1,
     checkpoint: MiroCheckpointV1,
     *,
@@ -694,6 +822,7 @@ def run_canary(
     broker: RawBroker,
     checkpoints: MiroCheckpointStore,
     current_authority: Callable[[], MiroInstallationV1],
+    validate_versions: bool,
 ) -> MiroCanaryReceiptV1:
     if checkpoint.kind != "context":
         raise MiroRejected("Miro canary must start with token verification")
@@ -710,6 +839,12 @@ def run_canary(
             current_authority=current_authority,
             canary=True,
         )
+        if validate_versions and checkpoint.kind in {"board", "items"}:
+            raw = reader.read(result.custody.object_receipt.object_key)
+            for _, resource_id, _ in _candidate_records(
+                checkpoint, raw, board_id=authority.selected_board_ids[checkpoint.board_index]
+            ):
+                _provider_modified_at_v2(raw, checkpoint, resource_id)
         digests.append(result.custody.page_digest)
         checkpoint = result.checkpoint
         if checkpoint.kind == "done":
@@ -721,11 +856,60 @@ def run_canary(
     )
 
 
+def run_canary(
+    authority: MiroInstallationV1,
+    checkpoint: MiroCheckpointV1,
+    *,
+    client: MiroReadPort,
+    objects: RawObjectStore,
+    reader: RawObjectReader,
+    broker: RawBroker,
+    checkpoints: MiroCheckpointStore,
+    current_authority: Callable[[], MiroInstallationV1],
+) -> MiroCanaryReceiptV1:
+    return _run_canary(
+        authority,
+        checkpoint,
+        client=client,
+        objects=objects,
+        reader=reader,
+        broker=broker,
+        checkpoints=checkpoints,
+        current_authority=current_authority,
+        validate_versions=False,
+    )
+
+
+def run_canary_v2(
+    authority: MiroInstallationV1,
+    checkpoint: MiroCheckpointV1,
+    *,
+    client: MiroReadPort,
+    objects: RawObjectStore,
+    reader: RawObjectReader,
+    broker: RawBroker,
+    checkpoints: MiroCheckpointStore,
+    current_authority: Callable[[], MiroInstallationV1],
+) -> MiroCanaryReceiptV1:
+    return _run_canary(
+        authority,
+        checkpoint,
+        client=client,
+        objects=objects,
+        reader=reader,
+        broker=broker,
+        checkpoints=checkpoints,
+        current_authority=current_authority,
+        validate_versions=True,
+    )
+
+
 def activate(
     authority: MiroInstallationV1,
     receipt: MiroCanaryReceiptV1,
     *,
     explicitly_approved: bool,
+    production_maximum_pages: int = 1000,
 ) -> MiroInstallationV1:
     if (
         not explicitly_approved
@@ -737,7 +921,9 @@ def activate(
         or len(receipt.raw_digests) < 4
     ):
         raise MiroRejected("Miro activation needs explicit approval and matching completed canary")
-    return authority.model_copy(update={"enabled": True})
+    if not 11 <= production_maximum_pages <= 1000:
+        raise MiroRejected("Miro production page bound must exceed the canary and remain bounded")
+    return authority.model_copy(update={"enabled": True, "maximum_pages": production_maximum_pages})
 
 
 def reject_webhook() -> None:

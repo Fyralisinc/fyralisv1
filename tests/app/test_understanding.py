@@ -1,6 +1,7 @@
 """The current-understanding page reads native data without reasoning."""
 
 import asyncio
+import json
 
 import httpx2 as httpx
 from pydantic import SecretStr
@@ -127,12 +128,16 @@ def test_contextual_ask_cited_answer_and_saved_scope_withdrawal(
         connection_factory, model, semantic_config=CONFIG, clock=FrozenClock(instant)
     )
     owners = frozenset({first.object_id})
+    from unittest.mock import Mock
+
+    conversation = Mock(workflow_authoring=None, reply_target=None)
     http = ProductAskHttpApp(
         runtime.answering,
         authenticate=lambda _: viewer,
         object_reader=runtime.objects,
         understanding_reader=lambda p, c: read_understanding(runtime, p, c, owners),
         understanding_owner_object_ids=owners,
+        conversation=conversation,
     )
 
     async def exercise():
@@ -162,7 +167,14 @@ def test_contextual_ask_cited_answer_and_saved_scope_withdrawal(
             )
             calls = model.calls
             identifier = response.json()["conversation_id"]
+            followup = {
+                "request_id": "thread-subject-followup", "thread_id": "subject-followup",
+                "parent_request_id": identifier, "mode": "quick_answer",
+                "question": "What does the operator check?", "message_text": "What does the operator check?",
+            }
             http._understanding_owners = frozenset()
+            denied = await client.post("/ask", json=followup)
+            assert denied.status_code == 403, denied.text
             assert (await client.get("/ask/" + identifier)).status_code == 403
             assert model.calls == calls
             http._understanding_owners = owners
@@ -170,6 +182,21 @@ def test_contextual_ask_cited_answer_and_saved_scope_withdrawal(
             assert restored.status_code == 200, restored.text
             assert restored.json()["segments"] == response.json()["segments"]
             assert model.calls == calls
+            continued = await client.post("/ask", json=followup)
+            assert continued.status_code in {200, 202}, continued.text
+            if continued.status_code == 202:
+                events = await client.get("/ask/" + continued.json()["conversation_id"] + "/events")
+                continued_body = json.loads(events.text.split("data: ")[-1])
+            else:
+                continued_body = continued.json()
+            assert continued_body["status"] == "completed", continued_body
+            http._understanding_owners = frozenset()
+            followup.update(request_id="second-thread-followup", parent_request_id=continued_body["conversation_id"])
+            calls = model.calls
+            denied = await client.post("/ask", json=followup)
+            assert denied.status_code == 403, denied.text
+            assert model.calls == calls
+            conversation.apply.assert_not_called()
 
     asyncio.run(exercise())
 

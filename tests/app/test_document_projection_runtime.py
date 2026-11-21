@@ -88,9 +88,7 @@ def test_document_transport_seals_and_decodes_exact_source_contract(source: str)
         envelope = deserialize_normalized_envelope(output.payload)
         assert isinstance(envelope.root, DocumentProjectionEnvelopeV1)
         decoded = decode_document_projection_v1(envelope.root)
-        assert decoded.model_dump(mode="json") == json.loads(
-            envelope.payload.projection_json
-        )
+        assert decoded.model_dump(mode="json") == json.loads(envelope.payload.projection_json)
     if source == "fireflies":
         assert any(
             isinstance(
@@ -237,4 +235,54 @@ def test_projection_worker_rejects_stale_authority_before_projection_or_commit()
                     ),
                 )
             ).document_projections(),
+        ).process_one()
+
+
+@pytest.mark.parametrize("fault", ["topic", "version", "contract"])
+def test_invalid_document_never_reaches_retirement_hook_or_commit(fault):
+    raw, message, normalizer = _normalizer("gmail")
+    (output,) = normalizer(
+        message,
+        raw,
+        RawDeliveryV1(
+            stream_name="fyralis.v1.raw.gmail", partition=0, offset=0, message=b"fixture"
+        ),
+    )
+    delivery = RawDeliveryV1(
+        stream_name=(
+            "fyralis.v1.normalized.google_calendar"
+            if fault == "topic"
+            else "fyralis.v1.normalized.gmail"
+        ),
+        partition=0,
+        offset=1,
+        message=output.payload,
+    )
+
+    def forbidden(*args):
+        raise AssertionError("invalid source contract must not retire/project/commit")
+
+    class Consumer:
+        def poll(self):
+            return delivery
+
+        commit_durable = forbidden
+
+    registration = DocumentProjectionRegistrationV1(
+        source="gmail",
+        accepted_normalizer_version="wrong" if fault == "version" else "gmail-document-v1",
+        projection_contracts=frozenset(
+            {"google_calendar.event.document.v1"}
+            if fault == "contract"
+            else {"gmail.message.document.v1"}
+        ),
+        authority_check=forbidden,
+        projector=forbidden,
+        retire_delivery=forbidden,
+    )
+    from fyralis.app.document_projection_worker import StaticDocumentProjectionRegistryV1
+
+    with pytest.raises(ValueError):
+        DocumentProjectionWorkerV1(
+            consumer=Consumer(), registry=StaticDocumentProjectionRegistryV1((registration,))
         ).process_one()

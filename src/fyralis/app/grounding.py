@@ -61,6 +61,22 @@ class _GroundingEvidenceReader:
     ) -> tuple[Evidence, ...]:
         return self._ledger.through_sequence(tenant_id, maximum_sequence, principal)
 
+    def get_many(
+        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
+    ) -> tuple[Evidence, ...]:
+        return tuple(
+            item
+            for evidence_id in dict.fromkeys(evidence_ids)
+            if (item := self.get(tenant_id, evidence_id, principal)) is not None
+        )
+
+    def visible_ids(
+        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
+    ) -> frozenset[EvidenceId]:
+        return frozenset(
+            item.evidence_id for item in self.get_many(tenant_id, evidence_ids, principal)
+        )
+
 
 @dataclass(frozen=True)
 class GroundingWorkLease:
@@ -76,6 +92,7 @@ class GroundingWorkLease:
     arrival_access_assertion: dict[str, object]
     content: str
     author_locator: str | None
+    source_item_key: str | None = None
 
 
 @dataclass(frozen=True)
@@ -108,9 +125,15 @@ class ExactGroundingWorker:
         clock: Clock | None = None,
         max_attempts: int = _MAX_ATTEMPTS,
         max_workers: int = 4,
+        tenant_id: TenantId | None = None,
+        source_instance_id: SourceInstanceId | None = None,
     ) -> None:
         if max_attempts < 1 or max_workers < 1:
             raise ValueError("max_attempts and max_workers must be positive")
+        if (tenant_id is None) != (source_instance_id is None):
+            raise ValueError("grounding scope requires both tenant and source")
+        self._tenant_scope = tenant_id
+        self._source_scope = source_instance_id
         self._connect = connect
         self._clock = clock or SystemClock()
         self._objects = ObjectRegistry(
@@ -147,6 +170,8 @@ class ExactGroundingWorker:
                             )
                           )
                       AND work.attempt_number < %s
+                      AND (%s::text IS NULL OR work.tenant_id=%s)
+                      AND (%s::text IS NULL OR work.source_instance_id=%s)
                     ORDER BY work.created_at, work.tenant_id, work.grounding_work_id
                     FOR UPDATE SKIP LOCKED
                     LIMIT %s
@@ -162,14 +187,25 @@ class ExactGroundingWorker:
                       AND work.grounding_work_id = claimable.grounding_work_id
                     RETURNING work.*
                 )
-                SELECT claimed.*, item.content, item.author_locator
+                SELECT claimed.*, item.content, item.author_locator, item.source_item_key
                 FROM claimed
                 JOIN evidence.items AS item
                   ON item.tenant_id = claimed.tenant_id
                  AND item.evidence_id = claimed.evidence_id
                 ORDER BY claimed.created_at, claimed.tenant_id, claimed.grounding_work_id
                 """,
-                (now, self._max_attempts, limit, worker_id, lease_until, now),
+                (
+                    now,
+                    self._max_attempts,
+                    self._tenant_scope,
+                    self._tenant_scope,
+                    self._source_scope,
+                    self._source_scope,
+                    limit,
+                    worker_id,
+                    lease_until,
+                    now,
+                ),
             )
             rows = cursor.fetchall()
             for row in rows:
@@ -213,10 +249,17 @@ class ExactGroundingWorker:
         }
         preparation_errors: dict[str, Exception] = {}
         for lease in leases:
-            if lease.source_grounding_policy_version != "grafana-occurrence-v1":
-                continue
             try:
-                self._provision_grafana_occurrence(lease)
+                if lease.source_grounding_policy_version == "grafana-occurrence-v1":
+                    self._provision_grafana_occurrence(lease)
+                elif lease.source_grounding_policy_version in {"ashby-job-v1", "hibob-profile-v1"}:
+                    self._provision_hr_record(lease)
+                elif lease.source_grounding_policy_version == "telegram-dialog-v2":
+                    self._provision_telegram_message(lease)
+                elif lease.source_grounding_policy_version == "discord-channel-v1":
+                    self._provision_discord_message(lease)
+                elif lease.source_grounding_policy_version == "github-repository-v1":
+                    self._provision_github_actor(lease)
             except Exception as error:
                 preparation_errors[lease.grounding_work_id] = error
         catalogs = {
@@ -244,6 +287,98 @@ class ExactGroundingWorker:
             identity_parked=counts["IDENTITY_PARKED"],
             quarantined=counts["QUARANTINED"],
             retryable_failure=counts["RETRYABLE_FAILURE"],
+        )
+
+    def _provision_github_actor(self, lease: GroundingWorkLease) -> None:
+        if lease.author_locator is None:
+            return
+        prefix = "github:user:"
+        actor = lease.author_locator.removeprefix(prefix)
+        if (
+            not lease.author_locator.startswith(prefix)
+            or not actor.isascii()
+            or not actor.isdecimal()
+        ):
+            raise GroundingContractError("GitHub actor must be an exact numeric provider identity")
+        self._objects.register(
+            RegisterObjectRequest(
+                tenant_id=TenantId(lease.tenant_id),
+                kind=ObjectKind.PERSON,
+                canonical_name=f"GitHub user {actor}",
+                source_reference=SourceReferenceInput(
+                    source_instance_id=SourceInstanceId(lease.source_instance_id),
+                    namespace="github.user.id",
+                    value=actor,
+                ),
+            ),
+            f"github-native-actor-v1:{lease.source_instance_id}:{actor}",
+        )
+
+    def _provision_telegram_message(self, lease: GroundingWorkLease) -> None:
+        from fyralis.app.telegram_grounding import (
+            telegram_actor_registration_v2,
+            telegram_primary_registration_v2,
+        )
+
+        for request in (
+            telegram_primary_registration_v2(lease),
+            telegram_actor_registration_v2(lease),
+        ):
+            if request is None:
+                continue
+            reference = request.source_reference
+            assert reference is not None
+            self._objects.register(
+                request,
+                _stable_id(
+                    "telegram-register-provider-reference-v2",
+                    lease.tenant_id,
+                    lease.source_instance_id,
+                    reference.namespace,
+                    reference.value,
+                ),
+            )
+
+    def _provision_discord_message(self, lease: GroundingWorkLease) -> None:
+        from fyralis.app.discord_grounding import (
+            discord_actor_registration_v1,
+            discord_primary_registration_v1,
+        )
+
+        for request in (
+            discord_primary_registration_v1(lease),
+            discord_actor_registration_v1(lease),
+        ):
+            if request is None:
+                continue
+            reference = request.source_reference
+            assert reference is not None
+            self._objects.register(
+                request,
+                _stable_id(
+                    "discord-register-provider-reference-v1",
+                    lease.tenant_id,
+                    lease.source_instance_id,
+                    reference.namespace,
+                    reference.value,
+                ),
+            )
+
+    def _provision_hr_record(self, lease: GroundingWorkLease) -> None:
+        from fyralis.app.hr_source_authority import hr_primary_registration_v1
+
+        request = hr_primary_registration_v1(lease)
+        reference = request.source_reference
+        assert reference is not None
+        self._objects.register(
+            request,
+            _stable_id(
+                "hr-register-record-v1",
+                lease.tenant_id,
+                lease.source_instance_id,
+                reference.namespace,
+                reference.value,
+            ),
         )
 
     def _provision_grafana_occurrence(self, lease: GroundingWorkLease) -> None:
@@ -377,6 +512,12 @@ class ExactGroundingWorker:
             "jira-project-v1": {("jira.project.id", "project")},
             "github-repository-v1": {("github.repository.id", "repository")},
             "slack-channel-v1": {("slack.channel.id", "other")},
+            "miro-board-v1": {("miro.board.id", "other")},
+            "figma-file-v1": {("figma.file.key", "document")},
+            "ashby-job-v1": {("ashby.job.id", "document")},
+            "hibob-profile-v1": {("hibob.employee.id", "document")},
+            "telegram-dialog-v2": {("telegram.dialog.identity.v2", "other")},
+            "discord-channel-v1": {("discord.channel.identity.v1", "other")},
             "google-drive-file-v1": {("google_drive.file.id", "document")},
             "grafana-occurrence-v1": {
                 ("grafana.alert.occurrence.identity.v1", "other"),
@@ -475,11 +616,42 @@ class ExactGroundingWorker:
     ) -> _ReferenceOutcome | None:
         if lease.author_locator is None:
             return None
+        if lease.source_grounding_policy_version == "telegram-dialog-v2":
+            from fyralis.app.telegram_grounding import telegram_actor_registration_v2
+
+            request = telegram_actor_registration_v2(lease)
+            assert request is not None and request.source_reference is not None
+            return self._resolve_reference(
+                tenant_id=TenantId(lease.tenant_id),
+                source_instance_id=SourceInstanceId(lease.source_instance_id),
+                role="actor",
+                relationship="metadata_author_provenance",
+                expected_kind=request.kind.value,
+                namespace=request.source_reference.namespace,
+                value=request.source_reference.value,
+                principal=principal,
+            )
+        if lease.source_grounding_policy_version == "discord-channel-v1":
+            from fyralis.app.discord_grounding import discord_actor_registration_v1
+
+            request = discord_actor_registration_v1(lease)
+            assert request is not None and request.source_reference is not None
+            return self._resolve_reference(
+                tenant_id=TenantId(lease.tenant_id),
+                source_instance_id=SourceInstanceId(lease.source_instance_id),
+                role="actor",
+                relationship="metadata_author_provenance",
+                expected_kind=request.kind.value,
+                namespace=request.source_reference.namespace,
+                value=request.source_reference.value,
+                principal=principal,
+            )
         policies = {
             "jira-project-v1": ("jira:user:", "jira.user.account_id"),
             "github-repository-v1": ("github:user:", "github.user.id"),
             "slack-channel-v1": ("slack:user:", "slack.user.id"),
             "grafana-occurrence-v1": ("grafana:user:", "grafana.user.id"),
+            "ashby-job-v1": ("ashby:user:", "ashby.user.id"),
         }
         selected = policies.get(lease.source_grounding_policy_version)
         if selected is None:
@@ -766,6 +938,9 @@ class ExactGroundingWorker:
             arrival_access_assertion=dict(row["arrival_access_assertion"]),
             content=str(row["content"]),
             author_locator=(None if row["author_locator"] is None else str(row["author_locator"])),
+            source_item_key=None
+            if row.get("source_item_key") is None
+            else str(row["source_item_key"]),
         )
 
 

@@ -35,6 +35,19 @@ export function sessionIdentity(session: ProductSession) {
   );
 }
 
+// Writing ownership is stable across policy revisions. Request/cache authorization
+// still uses the complete sessionIdentity and the current native session context.
+export function privateWritingIdentity(session: ProductSession) {
+  const identity = session.identity;
+  return identity
+    ? JSON.stringify({
+        tenant_id: identity.tenant_id,
+        principal_id: identity.principal_id,
+        actor_object_id: identity.actor_object_id,
+      })
+    : sessionIdentity(session);
+}
+
 export function decodeSession(value: unknown): ProductSession | null {
   // Authored development fixtures are not a production wire compatibility path.
   if (

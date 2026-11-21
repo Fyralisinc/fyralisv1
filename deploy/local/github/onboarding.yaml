@@ -1,0 +1,103 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: onboarding-state
+  namespace: fyralis-github
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: github-onboarding
+  namespace: fyralis-github
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: github-onboarding
+  template:
+    metadata:
+      labels:
+        app: github-onboarding
+    spec:
+      serviceAccountName: onboarding
+      containers:
+      - name: fyralis
+        image: fyralis-github-qualification:managed-code-v7
+        imagePullPolicy: Never
+        command:
+        - python
+        - -c
+        - from fyralis.app.cli import main; raise SystemExit(main())
+        args:
+        - source-onboarding
+        - --config
+        - /config/onboarding.json
+        - --host
+        - 0.0.0.0
+        - --port
+        - '8443'
+        - --tls-certificate
+        - /tls/tls.crt
+        - --tls-private-key
+        - /tls/tls.key
+        envFrom:
+        - secretRef:
+            name: local-runtime
+        volumeMounts:
+        - name: github-app
+          mountPath: /var/run/secrets/fyralis/github
+          readOnly: true
+        - name: config
+          mountPath: /config
+          readOnly: true
+        - name: tls
+          mountPath: /tls
+          readOnly: true
+        - name: state
+          mountPath: /state
+        readinessProbe:
+          httpGet:
+            scheme: HTTPS
+            path: /healthz
+            port: 8443
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: '2'
+            memory: 1Gi
+      volumes:
+      - name: github-app
+        secret:
+          secretName: github-app
+      - name: config
+        configMap:
+          name: onboarding-config
+      - name: tls
+        secret:
+          secretName: local-tls
+      - name: state
+        persistentVolumeClaim:
+          claimName: onboarding-state
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: github-onboarding
+  namespace: fyralis-github
+spec:
+  selector:
+    app: github-onboarding
+  ports:
+  - name: https
+    port: 8443
+    targetPort: 8443

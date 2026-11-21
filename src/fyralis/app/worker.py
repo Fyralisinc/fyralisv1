@@ -131,9 +131,15 @@ def compose_ingestion_role_process(
     readiness: Callable[[], bool],
     close: Callable[[], None] = _no_cleanup,
 ) -> RoleProcess:
-    if role not in {RuntimeRole.RAW_NORMALIZER, RuntimeRole.EVIDENCE_COORDINATOR}:
+    if role not in {
+        RuntimeRole.WEBHOOK_API,
+        RuntimeRole.POLL_BACKFILL,
+        RuntimeRole.RAW_NORMALIZER,
+        RuntimeRole.EVIDENCE_COORDINATOR,
+    }:
         raise ValueError(
-            "ingestion runtime binding requires raw-normalizer or evidence-coordinator"
+            "ingestion runtime binding requires webhook-api, poll-backfill, raw-normalizer, "
+            "or evidence-coordinator"
         )
     return RoleProcess(
         settings=load_role_settings(role, environment),

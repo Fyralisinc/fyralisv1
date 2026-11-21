@@ -59,6 +59,24 @@ class GoogleCalendarAttachmentReferenceAssertionV1(Contract):
         return self
 
 
+GOOGLE_CALENDAR_OBSERVATION_CONTRACT_ATTRIBUTE = "google_calendar_observation_contract"
+GOOGLE_CALENDAR_OBSERVATION_CONTRACT_V2 = "provider-updated-v2"
+
+
+def google_calendar_provider_order_v2(instant: datetime) -> int:
+    if instant.tzinfo is None or instant.utcoffset() is None:
+        raise ValueError("Google Calendar provider time must be timezone-aware")
+    elapsed = instant.astimezone(UTC) - datetime(1970, 1, 1, tzinfo=UTC)
+    return (elapsed.days * 86400 + elapsed.seconds) * 1_000_000 + elapsed.microseconds
+
+
+def google_calendar_observation_key_v2(instant: datetime, semantic_digest: str) -> str:
+    return (
+        f"google-calendar-observation-v2:{google_calendar_provider_order_v2(instant)}:"
+        f"{semantic_digest}"
+    )
+
+
 class GoogleCalendarEventDocumentV1(Contract):
     occurrence: DocumentOccurrence
     primary_object_claim: SourceGroundedPrimaryObjectClaimV1
@@ -94,6 +112,22 @@ class GoogleCalendarEventDocumentV1(Contract):
             if self.series_reference_value is None
             else _parse_source_identity(self.series_reference_value)
         )
+        contract = attributes.get(GOOGLE_CALENDAR_OBSERVATION_CONTRACT_ATTRIBUTE)
+        revision_key = f"google-calendar-event-v1:{self.semantic_revision_sha256}"
+        if contract is not None:
+            if contract != GOOGLE_CALENDAR_OBSERVATION_CONTRACT_V2:
+                raise ValueError("Google Calendar observation contract is unsupported")
+            instant = self.occurrence.source_updated_at
+            if (
+                instant is None
+                or self.occurrence.revision_order != google_calendar_provider_order_v2(instant)
+                or self.occurrence.revision_order < 0
+                or self.occurrence.entitlement.observed_at != instant
+            ):
+                raise ValueError("Google Calendar observation differs from provider UTC time")
+            revision_key = google_calendar_observation_key_v2(
+                instant, self.semantic_revision_sha256
+            )
         expected_document_key = (
             "google-calendar:event-copy:v1:"
             f"{hashlib.sha256(claim.reference_value.encode()).hexdigest()}"
@@ -102,8 +136,7 @@ class GoogleCalendarEventDocumentV1(Contract):
             (self.series_reference_namespace is None) != (self.series_reference_value is None)
             or (series_identity is not None and series_identity[:3] != event_identity[:3])
             or self.occurrence.document_key != expected_document_key
-            or self.occurrence.revision_key
-            != f"google-calendar-event-v1:{self.semantic_revision_sha256}"
+            or self.occurrence.revision_key != revision_key
             or claim.relationship != "document_is_google_calendar_event_copy"
             or claim.object_kind != "other"
             or claim.reference_namespace != _EVENT_NAMESPACE
@@ -335,6 +368,35 @@ def adapt_google_calendar_event_v1(
         duplicate_fusion_key=duplicate_fusion_key,
         semantic_revision_sha256=event.semantic_revision_sha256,
         authority_digest=authority_digest,
+    )
+
+
+def adapt_google_calendar_event_observation_v2(
+    dossier: GoogleCalendarEventPageDossierV1,
+    event_id: str,
+    configuration: GoogleCalendarInstallationConfigV1,
+) -> GoogleCalendarEventDocumentV1:
+    """Version canonical observations by actual provider time, separate from semantic body."""
+    value = adapt_google_calendar_event_v1(dossier, event_id, configuration, revision_order=0)
+    instant = value.occurrence.source_updated_at
+    if instant is None:
+        raise ValueError("Google Calendar observation lacks provider update time")
+    attributes = dict(value.occurrence.attributes)
+    attributes[GOOGLE_CALENDAR_OBSERVATION_CONTRACT_ATTRIBUTE] = (
+        GOOGLE_CALENDAR_OBSERVATION_CONTRACT_V2
+    )
+    occurrence = value.occurrence.model_copy(
+        update={
+            "revision_key": google_calendar_observation_key_v2(
+                instant, value.semantic_revision_sha256
+            ),
+            "revision_order": google_calendar_provider_order_v2(instant),
+            "attributes": tuple(sorted(attributes.items())),
+        }
+    )
+    return GoogleCalendarEventDocumentV1.model_validate(
+        value.model_copy(update={"occurrence": occurrence}).model_dump(mode="python"),
+        strict=True,
     )
 
 

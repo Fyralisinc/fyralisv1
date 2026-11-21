@@ -22,7 +22,16 @@ class _Finding(Contract):
     basis: tuple[str, ...]
 
 
+def frozen_goal_next_v19(request: SemanticTurnRequest) -> bool:
+    """The immutable pursuit request used explicit route versions and separate citations."""
+    return request.goal_next_context is not None and (request.prompt_version or "").endswith(
+        ":goal-next-v19"
+    )
+
+
 def current(request: SemanticTurnRequest) -> bool:
+    if frozen_goal_next_v19(request):
+        return False
     # Unbounded older protocol requests are explicit historical qualification
     # inputs. Current native and bounded product/Goal questions share one wire.
     return request.protocol_version == INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION or (

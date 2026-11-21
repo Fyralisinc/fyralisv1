@@ -1,0 +1,1 @@
+{"api_app_id":"A-SYNTHETIC","event":{"channel":"C-ALLOWED","channel_type":"channel","event_ts":"1790869600.000000","text":"New synthetic release decision.","ts":"1790869600.000000","type":"message","user":"U-AUTHOR"},"event_id":"Ev-SYNTHETIC-CREATE-1","event_time":1790869600,"team_id":"T-SYNTHETIC","type":"event_callback"}

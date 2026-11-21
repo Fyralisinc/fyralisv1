@@ -3,17 +3,21 @@
 import json
 from collections.abc import Callable, Mapping
 from dataclasses import replace
+from http.client import RemoteDisconnected
 from typing import Annotated, Literal, cast
 from urllib.parse import quote
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from fyralis.connectors.http import (
+    SourceAccessOrExistenceUnknown,
     SourceHttpClient,
     SourceHttpLimitsV1,
     SourceJsonResponseV1,
     SourceRuntimeCredentialV1,
+    SourceTemporarilyUnavailable,
 )
+from fyralis.connectors.operations.read_feedback import with_source_read_feedback
 from fyralis.foundation import AccessLabel, Contract
 from fyralis.tools import (
     ToolBinding,
@@ -23,6 +27,7 @@ from fyralis.tools import (
     ToolResource,
     canonical_json,
 )
+from fyralis.tools.reconciliation import confirmed_readback
 
 
 class OperationalHttpClient(SourceHttpClient):
@@ -66,6 +71,23 @@ class IssuePageInput(IssueInput):
     start_at: Annotated[int, Field(ge=0, le=1_000_000)] = 0
 
 
+class JiraCommentsReadInput(IssuePageInput):
+    comment_id: Annotated[
+        str, Field(pattern=r"^[0-9]{1,30}$", description="Native ID returned by the comment write.")
+    ] | None = None
+    expected_text: Annotated[
+        str, Field(min_length=1, max_length=20_000, description="The exact approved comment text.")
+    ] | None = None
+
+    @model_validator(mode="after")
+    def exact_comment_arguments(self) -> "JiraCommentsReadInput":
+        if (self.comment_id is None) != (self.expected_text is None):
+            raise ValueError("Exact readback requires both comment_id and expected_text")
+        if self.comment_id is not None and self.start_at:
+            raise ValueError("Exact readback does not take a page offset")
+        return self
+
+
 class ThreadInput(Contract):
     resource_id: Annotated[str, Field(pattern=r"^[CGD][A-Z0-9]{1,40}$")]
     thread_ts: Annotated[str, Field(pattern=r"^[0-9]+\.[0-9]+$")]
@@ -78,6 +100,10 @@ class UserInput(Contract):
 
 class JiraCommentInput(IssueInput):
     text: Annotated[str, Field(min_length=1, max_length=20_000)]
+
+
+class JiraPublicationInput(JiraCommentInput):
+    publication_id: Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$")]
 
 
 class ChannelInput(Contract):
@@ -97,6 +123,25 @@ class ProviderRecord(Contract):
     content_json: str
     complete: bool
     next_cursor: str | None = None
+
+
+class JiraCommentsReadRecord(ProviderRecord):
+    verified: Literal[True] | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
+class JiraCommentWriteRecord(ProviderRecord):
+    text: str | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+        description="Exact Jira text confirmed after this write.",
+    )
+
+
+def _jira_comment_body(text: str) -> dict[str, object]:
+    return {
+        "type": "doc",
+        "version": 1,
+        "content": [{"type": "paragraph", "content": [{"type": "text", "text": text}]}],
+    }
 
 
 def _resolver(
@@ -146,16 +191,28 @@ def jira_bindings(
             complete=False,
         )
 
+    property_key = "fyralis.effect.v1"
+
     def comment(context: ToolContext, value: Contract) -> ProviderRecord:
         args = cast(JiraCommentInput, value)
-        body = {
-            "type": "doc",
-            "version": 1,
-            "content": [{"type": "paragraph", "content": [{"type": "text", "text": args.text}]}],
-        }
+        body = _jira_comment_body(args.text)
         prefix = "/rest/api/3/issue/" + quote(args.resource_id, safe="") + "/comment"
+        payload: dict[str, object] = {"body": body}
+        if context.effect_token is not None:
+            payload["properties"] = [{"key": property_key, "value": context.effect_token}]
         context.check_dispatch()
-        posted = client.post_json(prefix, {"body": body}).payload
+        try:
+            posted = client.post_json(prefix, payload).payload
+        except SourceTemporarilyUnavailable as error:
+            if not isinstance(error.__cause__, (RemoteDisconnected, TimeoutError)):
+                raise
+            # The normal effect token and exact body can identify a saved comment
+            # even when its acknowledgment was lost. This path only reads Jira.
+            recovered = reconcile_comment(context, value)
+            if recovered is None:
+                raise
+            context.acknowledge(canonical_json({"native_id": recovered.native_id}))
+            return recovered
         native_id = posted.get("id")
         if not isinstance(native_id, str) or not native_id.isdecimal():
             raise ValueError("Comment acknowledgment has no valid native ID")
@@ -166,36 +223,106 @@ def jira_bindings(
         return confirmed
 
     def reconcile_comment(context: ToolContext, value: Contract) -> ProviderRecord | None:
-        if context.acknowledgment_json is None:
-            return None
         args = cast(JiraCommentInput, value)
-        acknowledgment = json.loads(context.acknowledgment_json)
-        native_id = acknowledgment["native_id"]
-        if not isinstance(native_id, str) or not native_id.isdecimal():
-            raise ValueError("Invalid stored comment identity")
-        body = {
-            "type": "doc",
-            "version": 1,
-            "content": [{"type": "paragraph", "content": [{"type": "text", "text": args.text}]}],
-        }
+        body = _jira_comment_body(args.text)
         prefix = "/rest/api/3/issue/" + quote(args.resource_id, safe="") + "/comment"
+        if context.acknowledgment_json is None:
+            native_id = find_comment(context, prefix, body)
+            if native_id is None:
+                return None
+        else:
+            native_id = json.loads(context.acknowledgment_json)["native_id"]
+            if not isinstance(native_id, str) or not native_id.isdecimal():
+                raise ValueError("Invalid stored comment identity")
         context.check_dispatch()
         observed = client.get(prefix + "/" + native_id).payload
         if observed.get("id") != native_id or observed.get("body") != body:
             raise ValueError("Comment could not be confirmed")
-        return ProviderRecord(
+        return JiraCommentWriteRecord(
             resource_id=args.resource_id,
             native_id=native_id,
             content_json=canonical_json(observed),
             complete=True,
+            text=args.text,
         )
+
+    def find_comment(context: ToolContext, prefix: str, body: dict) -> str | None:
+        token = context.effect_token
+        if token is None:
+            return None
+        start = 0
+        found = None
+        lookups = 0
+        for _ in range(10):
+            context.check_dispatch()
+            data = client.get(
+                prefix, query={"startAt": start, "maxResults": 50, "expand": "properties"}
+            ).payload
+            comments, total = data.get("comments"), data.get("total")
+            if not isinstance(comments, list) or type(total) is not int:
+                return None
+            if data.get("startAt") != start or (not comments and start < total):
+                return None
+            for item in comments:
+                native_id = item.get("id")
+                if (
+                    item.get("body") != body
+                    or not isinstance(native_id, str)
+                    or not native_id.isdecimal()
+                ):
+                    continue
+                properties = item.get("properties")
+                if properties is None:
+                    if lookups >= 10:
+                        return None
+                    lookups += 1
+                    context.check_dispatch()
+                    try:
+                        prop = client.get(
+                            f"/rest/api/3/comment/{native_id}/properties/{property_key}"
+                        )
+                    except SourceAccessOrExistenceUnknown as error:
+                        if error.status_code != 404:
+                            raise
+                        continue
+                    properties = [prop.payload]
+                if any(
+                    p.get("key") == property_key and p.get("value") == token for p in properties
+                ):
+                    if found is not None and found != native_id:
+                        return None
+                    found = native_id
+            start += len(comments)
+            if start >= total:
+                return found
+        return None
 
     def page(context: ToolContext, value: Contract, *, history: bool = False) -> ProviderRecord:
         args = cast(IssuePageInput, value)
+        issue_path = "/rest/api/3/issue/" + quote(args.resource_id, safe="")
+        context.check_dispatch()
+        issue = client.get(issue_path, query={"fields": "summary"}).payload
+        key = issue.get("key")
+        if str(issue.get("id")) != args.resource_id or not isinstance(key, str) or not key.strip():
+            raise ValueError("Jira page scope requires the matching issue ID and key")
+        subject = {"id": args.resource_id, "key": key}
+        context.check_dispatch()
+        if isinstance(args, JiraCommentsReadInput) and args.comment_id is not None:
+            assert args.expected_text is not None
+            observed = client.get(issue_path + "/comment/" + quote(args.comment_id, safe="")).payload
+            if observed.get("id") != args.comment_id or observed.get("body") != _jira_comment_body(
+                args.expected_text
+            ):
+                raise ToolRejected("comment_mismatch", "The saved Jira comment differs from the expected ID or text.")
+            return JiraCommentsReadRecord(
+                resource_id=args.resource_id,
+                native_id=args.comment_id,
+                content_json=canonical_json({"comments": [observed], "issue": subject}),
+                complete=True,
+                verified=True,
+            )
         payload = client.get(
-            "/rest/api/3/issue/"
-            + quote(args.resource_id, safe="")
-            + ("/changelog" if history else "/comment"),
+            issue_path + ("/changelog" if history else "/comment"),
             query={"startAt": args.start_at, "maxResults": 100},
         ).payload
         items = payload.get("values" if history else "comments")
@@ -207,10 +334,11 @@ def jira_bindings(
         complete = next_offset >= total
         if not complete and not items:
             raise ValueError("Jira pagination made no progress")
-        return ProviderRecord(
+        result_type = ProviderRecord if history else JiraCommentsReadRecord
+        return result_type(
             resource_id=args.resource_id,
             native_id=args.resource_id,
-            content_json=canonical_json(payload),
+            content_json=canonical_json({**payload, "issue": subject}),
             complete=complete,
             next_cursor=None if complete else str(next_offset),
         )
@@ -238,7 +366,7 @@ def jira_bindings(
             IssueInput,
             ProviderRecord,
             _resolver(connection_id, labels, write=False),
-            read,
+            with_source_read_feedback(read),
         ),
         ToolBinding(
             ToolRef(tool_id="jira.comment.create", version=1),
@@ -246,20 +374,39 @@ def jira_bindings(
             "write",
             connection_id,
             JiraCommentInput,
-            ProviderRecord,
+            JiraCommentWriteRecord,
             _resolver(connection_id, labels, write=True),
             comment,
-            reconcile_comment,
+            confirmed_readback(reconcile_comment),
+        ),
+        ToolBinding(
+            ToolRef(tool_id="jira.comment.publish_once", version=1),
+            "Publish one named update on an installed issue. Use the approved publication ID.",
+            "write",
+            connection_id,
+            JiraPublicationInput,
+            JiraCommentWriteRecord,
+            _resolver(connection_id, labels, write=True),
+            comment,
+            confirmed_readback(reconcile_comment),
+            effect_key=lambda value: canonical_json(
+                [
+                    cast(JiraPublicationInput, value).resource_id,
+                    cast(JiraPublicationInput, value).publication_id,
+                ]
+            ),
         ),
         ToolBinding(
             ToolRef(tool_id="jira.comments.read", version=1),
-            "Read a page of issue comments",
+            "Read issue comments with Jira's checked issue ID and key. Supply comment_id and "
+            "expected_text to read one saved comment and verify an exact match. Only an exact "
+            "match returns verified=true.",
             "read",
             connection_id,
-            IssuePageInput,
-            ProviderRecord,
+            JiraCommentsReadInput,
+            JiraCommentsReadRecord,
             _resolver(connection_id, labels, write=False),
-            page,
+            with_source_read_feedback(page),
         ),
         ToolBinding(
             ToolRef(tool_id="jira.history.read", version=1),
@@ -269,7 +416,7 @@ def jira_bindings(
             IssuePageInput,
             ProviderRecord,
             _resolver(connection_id, labels, write=False),
-            lambda c, a: page(c, a, history=True),
+            with_source_read_feedback(lambda c, a: page(c, a, history=True)),
         ),
         ToolBinding(
             ToolRef(tool_id="jira.transitions.read", version=1),
@@ -279,7 +426,7 @@ def jira_bindings(
             IssueInput,
             ProviderRecord,
             _resolver(connection_id, labels, write=False),
-            transitions,
+            with_source_read_feedback(transitions),
         ),
     )
 
@@ -440,7 +587,7 @@ def slack_bindings(
             ChannelInput,
             ProviderRecord,
             _resolver(connection_id, labels, write=False),
-            history,
+            with_source_read_feedback(history),
         ),
         ToolBinding(
             ToolRef(tool_id="slack.message.post", version=1),
@@ -451,7 +598,7 @@ def slack_bindings(
             ProviderRecord,
             _resolver(connection_id, labels, write=True),
             post,
-            reconcile_message,
+            confirmed_readback(reconcile_message),
         ),
         ToolBinding(
             ToolRef(tool_id="slack.thread.read", version=1),
@@ -461,7 +608,7 @@ def slack_bindings(
             ThreadInput,
             ProviderRecord,
             _resolver(connection_id, labels, write=False),
-            thread,
+            with_source_read_feedback(thread),
         ),
         ToolBinding(
             ToolRef(tool_id="slack.channel.read", version=1),
@@ -471,7 +618,7 @@ def slack_bindings(
             ChannelInput,
             ProviderRecord,
             _resolver(connection_id, labels, write=False),
-            entity,
+            with_source_read_feedback(entity),
         ),
         ToolBinding(
             ToolRef(tool_id="slack.user.read", version=1),
@@ -481,6 +628,6 @@ def slack_bindings(
             UserInput,
             ProviderRecord,
             _resolver(connection_id, labels, write=False),
-            lambda c, a: entity(c, a, user=True),
+            with_source_read_feedback(lambda c, a: entity(c, a, user=True)),
         ),
     )

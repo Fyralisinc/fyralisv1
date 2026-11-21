@@ -209,6 +209,12 @@ class ProductGoalTrajectory(Contract):
     current_states: tuple[ProductTrajectoryState, ...]
 
 
+class ProductGoalCompletion(Contract):
+    reason: str
+    recorded_at: str
+    evidence_ids: tuple[str, ...]
+
+
 class ProductGoalFocus(Contract):
     decision_updates: tuple[dict[str, Any], ...] = ()
     connections: tuple[dict[str, Any], ...] = ()
@@ -222,6 +228,7 @@ class ProductGoalFocus(Contract):
     execution_coverage: tuple[ProductGoalConditionCoverage, ...] = ()
     trajectory: ProductGoalTrajectory | None = None
     related_goals: tuple[ProductGoalSummary, ...] = ()
+    completion: ProductGoalCompletion | None = None
 
 
 class ProductGoalReviewItem(Contract):
@@ -953,7 +960,24 @@ class ProductGoalService:
             )
             related_methods = self._creation_methods(principal, tuple(g.goal_id for g in related))
             related_dates = self._source_observed_dates(principal, tuple(related))
+            completion = None
+            if current.goal.status == "closed" and current.goal.close_reason == "achieved":
+                for offset, version in enumerate(history):
+                    if (
+                        version.version != current.goal.version - offset
+                        or version.status != "closed"
+                        or version.close_reason != "achieved"
+                    ):
+                        break
+                    if version.operation == "close":
+                        completion = ProductGoalCompletion(
+                            reason=version.reason,
+                            recorded_at=version.created_at.isoformat(),
+                            evidence_ids=tuple(str(value) for value in version.operation_evidence_ids),
+                        )
+                        break
             return ProductGoalFocus(
+                completion=completion,
                 decision_updates=self._decision_updates(principal, goal_id),
                 connections=current.connections,
                 snapshot=context,
@@ -2950,6 +2974,14 @@ class ProductGoalApiHttpApp:
         parts = path.strip("/").split("/")
         if scope["type"] == "http" and path == "/runtime-settings":
             await self._settings(scope, receive, send)
+            return
+        if (
+            scope["type"] == "http"
+            and len(parts) in {4, 5}
+            and parts[0] == "goals"
+            and parts[2] == "pursuits"
+        ):
+            await self._goal_work(scope, receive, send)
             return
         if (
             scope["type"] == "http"

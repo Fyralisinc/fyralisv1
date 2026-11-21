@@ -257,6 +257,9 @@ def test_native_chat_coordinator_persists_retrieval_candidate_once(
     assert replay == first
     with connection_factory() as connection:
         assert connection.execute("SELECT count(*) FROM evidence.items").fetchone()[0] == 1
+        assert connection.execute(
+            "SELECT source_grounding_policy_version FROM ingestion.grounding_readiness_work"
+        ).fetchone() == (f"{source}-unconfigured-v1",)
         assert (
             connection.execute(
                 "SELECT count(*) FROM ingestion.normalized_delivery_receipts"

@@ -1,13 +1,15 @@
 import json
 import threading
+from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 
 from fyralis.connectors import OperationalHttpClient, SourceRuntimeCredentialV1
 from fyralis.connectors.operations import jira_work_bindings
+from fyralis.connectors.operations.jira_work import ProjectInput
 from fyralis.foundation import AccessLabel, FrozenClock
 from fyralis.tools import PostgresActionExecutor, ToolDispatcher, ToolInvocation
 from tests.tools.test_actions import action_database as action_database
@@ -16,7 +18,7 @@ from tests.tools.test_dispatch import NOW, P, setup
 
 @pytest.fixture
 def jira():
-    state = {"writes": [], "lose_readback": False, "queries": []}
+    state = {"writes": [], "lose_readback": False, "queries": [], "rewrite_description": False}
     issues = {
         i: {"id": i, "fields": {"project": {"id": "55"}, "issuelinks": []}} for i in ("100", "101")
     }
@@ -55,7 +57,10 @@ def jira():
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             state["writes"].append(body)
             if self.path.endswith("/issue"):
-                issues["102"] = {"id": "102", "fields": body["fields"]}
+                fields = json.loads(json.dumps(body["fields"]))
+                if state["rewrite_description"]:
+                    fields["description"] = {"type": "doc", "version": 1, "content": []}
+                issues["102"] = {"id": "102", "fields": fields}
                 return self.reply({"id": "102"}, 201)
             a, b = body["inwardIssue"]["id"], body["outwardIssue"]["id"]
             common = {"id": "900", "type": body["type"]}
@@ -74,7 +79,7 @@ def jira():
         thread.join()
 
 
-def install(connect, url, name):
+def install(connect, url, name, *, input_type=None):
     client = OperationalHttpClient(
         base_url=url, credential=SourceRuntimeCredentialV1(secret=SecretStr("controlled"))
     )
@@ -86,6 +91,8 @@ def install(connect, url, name):
         project_issue_types={"project:55": frozenset({"9"})},
     )
     binding = next(b for b in bindings if b.ref.tool_id == name)
+    if input_type is not None:
+        binding = replace(binding, input_type=input_type)
     _, state, _ = setup(binding.effect)
     grant = state["grant"].model_copy(
         update={
@@ -170,3 +177,98 @@ def test_search_keeps_host_project_and_pagination(jira, action_database):
         ),
     )
     assert denied.status == "rejected" and len(state["queries"]) == 2
+
+
+def test_researched_description_survives_create_readback_and_restart(jira, action_database):
+    state, url = jira
+    dispatcher, binding = install(action_database, url, "jira.issue.create")
+    description = (
+        "Evidence: retry.log r2 reports 3 duplicates.\nHypothesis: lost acknowledgment.\n"
+        "Acceptance: replay one event twice and observe one delivery."
+    )
+    command = ToolInvocation(
+        command_id="researched-ticket",
+        tool=binding.ref,
+        arguments_json=json.dumps(
+            {
+                "resource_id": "project:55",
+                "issue_type_id": "9",
+                "summary": "Prevent duplicate delivery",
+                "description": description,
+            }
+        ),
+    )
+    state["lose_readback"] = True
+    result = dispatcher.invoke(P, command)
+    assert result.status == "uncertain", result
+    assert len(state["writes"]) == 1
+    state["lose_readback"] = False
+    dispatcher, _ = install(action_database, url, "jira.issue.create")
+    result = dispatcher.invoke(P, command, reconcile=True)
+    assert result.status == "completed", result
+    expected = {
+        "type": "doc",
+        "version": 1,
+        "content": [{"type": "paragraph", "content": [{"type": "text", "text": description}]}],
+    }
+    assert (
+        json.loads(json.loads(result.data_json)["content_json"])["fields"]["description"]
+        == expected
+    )
+    assert len(state["writes"]) == 1
+
+
+def test_description_mismatch_never_confirms_or_reposts(jira, action_database):
+    state, url = jira
+    dispatcher, binding = install(action_database, url, "jira.issue.create")
+    state["rewrite_description"] = True
+    command = ToolInvocation(
+        command_id="rewritten-description",
+        tool=binding.ref,
+        arguments_json=json.dumps(
+            {
+                "resource_id": "project:55",
+                "issue_type_id": "9",
+                "summary": "Research",
+                "description": "Evidence and checks",
+            }
+        ),
+    )
+    assert dispatcher.invoke(P, command).status == "uncertain"
+    dispatcher, _ = install(action_database, url, "jira.issue.create")
+    assert dispatcher.invoke(P, command, reconcile=True).status == "uncertain"
+    assert len(state["writes"]) == 1
+
+
+class LegacyCreate(ProjectInput):
+    """The pre-description v1 producer; property only adapts its old HTTP body builder."""
+
+    issue_type_id: str = Field(pattern=r"^[0-9]{1,30}$")
+    summary: str = Field(min_length=1, max_length=255)
+
+    @property
+    def description(self):
+        return None
+
+
+@pytest.mark.parametrize("uncertain", [False, True])
+def test_title_only_v1_journal_replays_and_recovers_without_intent_change(
+    jira, action_database, uncertain
+):
+    state, url = jira
+    dispatcher, binding = install(
+        action_database, url, "jira.issue.create", input_type=LegacyCreate
+    )
+    command = ToolInvocation(
+        command_id="existing-title-only-v1:" + str(uncertain),
+        tool=binding.ref,
+        arguments_json='{"resource_id":"project:55","issue_type_id":"9","summary":"Review"}',
+    )
+    state["lose_readback"] = uncertain
+    first = dispatcher.invoke(P, command)
+    assert first.status == ("uncertain" if uncertain else "completed"), first
+    state["lose_readback"] = False
+    dispatcher, _ = install(action_database, url, "jira.issue.create")
+    recovered = dispatcher.invoke(P, command, reconcile=uncertain)
+    assert recovered.status == "completed", recovered
+    assert len(state["writes"]) == 1

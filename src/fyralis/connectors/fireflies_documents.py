@@ -183,6 +183,7 @@ def adapt_fireflies_meeting_v1(
     )
     attributes = {
         "fireflies_authority_digest": authority_digest,
+        "fireflies_expected_user_id": authority.expected_user_id,
         "fireflies_connector_installation_id": authority.connector_installation_id,
         "fireflies_installation_generation": str(authority.installation_generation),
         "fireflies_transcript_id": trusted.transcript_id,
@@ -316,6 +317,7 @@ def adapt_fireflies_analysis_v1(
     attributes = {
         "fireflies_analysis_revision_digest": trusted.analysis_revision_digest,
         "fireflies_authority_digest": authority_digest,
+        "fireflies_expected_user_id": authority.expected_user_id,
         "fireflies_connector_installation_id": authority.connector_installation_id,
         "fireflies_content_authority": analysis.content_authority,
         "fireflies_derived_from_transcript_revision_digest": (

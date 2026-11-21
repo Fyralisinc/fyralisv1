@@ -502,6 +502,7 @@ class TelegramProcessMethodV1(StrEnum):
     AUTHORIZATION_STATE = "authorization_state"
     REQUEST_QR_AUTHORIZATION = "request_qr_authorization"
     SET_PHONE_NUMBER = "set_phone_number"
+    CANCEL_PENDING_QR = "cancel_pending_qr"
     SUBMIT_AUTHENTICATION_CODE = "submit_authentication_code"
     SUBMIT_AUTHENTICATION_PASSWORD = "submit_authentication_password"
     ACCOUNT_IDENTITY = "account_identity"

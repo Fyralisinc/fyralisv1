@@ -15,6 +15,7 @@ class RuntimeRole(StrEnum):
     IDENTITY_REPAIR_REDRIVE = "identity-repair-redrive"
     ASSIMILATION = "assimilation"
     RECONCILIATION = "reconciliation"
+    CODE_INDEX = "code-index"
 
 
 class DeploymentGate(StrEnum):
@@ -47,36 +48,41 @@ _ROLE_SPECS: Final[dict[RuntimeRole, RoleSpec]] = {
         deployment_gate=DeploymentGate.SOURCE_INTAKE,
         credentials=frozenset(
             {
-                CredentialClass.SOURCE,
+                CredentialClass.DATABASE,
                 CredentialClass.RAW_CUSTODY,
                 CredentialClass.RAW_TRANSPORT,
             }
         ),
-        database_connections_per_pod=0,
+        database_connections_per_pod=1,
+        runtime_available=True,
     ),
     RuntimeRole.POLL_BACKFILL: RoleSpec(
         role=RuntimeRole.POLL_BACKFILL,
         deployment_gate=DeploymentGate.SOURCE_INTAKE,
         credentials=frozenset(
             {
+                CredentialClass.DATABASE,
                 CredentialClass.SOURCE,
                 CredentialClass.RAW_CUSTODY,
                 CredentialClass.RAW_TRANSPORT,
             }
         ),
-        database_connections_per_pod=0,
+        database_connections_per_pod=2,
+        runtime_available=True,
     ),
     RuntimeRole.RAW_NORMALIZER: RoleSpec(
         role=RuntimeRole.RAW_NORMALIZER,
         deployment_gate=None,
         credentials=frozenset(
             {
+                CredentialClass.DATABASE,
                 CredentialClass.RAW_CUSTODY,
                 CredentialClass.RAW_TRANSPORT,
                 CredentialClass.NORMALIZED_TRANSPORT,
             }
         ),
-        database_connections_per_pod=0,
+        database_connections_per_pod=1,
+        runtime_available=True,
     ),
     RuntimeRole.EVIDENCE_COORDINATOR: RoleSpec(
         role=RuntimeRole.EVIDENCE_COORDINATOR,
@@ -103,6 +109,15 @@ _ROLE_SPECS: Final[dict[RuntimeRole, RoleSpec]] = {
         credentials=frozenset({CredentialClass.DATABASE, CredentialClass.MODEL}),
         database_connections_per_pod=1,
         think_bearing=True,
+    ),
+    RuntimeRole.CODE_INDEX: RoleSpec(
+        role=RuntimeRole.CODE_INDEX,
+        deployment_gate=DeploymentGate.SOURCE_INTAKE,
+        credentials=frozenset(
+            {CredentialClass.DATABASE, CredentialClass.SOURCE, CredentialClass.RAW_CUSTODY}
+        ),
+        database_connections_per_pod=4,
+        runtime_available=True,
     ),
 }
 

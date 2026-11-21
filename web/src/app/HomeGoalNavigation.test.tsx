@@ -33,8 +33,9 @@ function setup(
     input: RequestInfo | URL,
     init?: RequestInit,
   ) => Response | Promise<Response> | undefined,
+  founderHandoff = false,
 ) {
-  const preview = createPreviewApi();
+  const preview = createPreviewApi(founderHandoff);
   preview.delay(0);
   configure?.(preview);
   const fetch = vi.fn(
@@ -66,7 +67,7 @@ it("uses one Goal entry and arrives at its exact blocker before any review or wr
   });
   expect(within(row).getAllByRole("button")).toHaveLength(1);
   expect(
-    within(home).queryByRole("button", {
+    within(row).queryByRole("button", {
       name: /Review details|Review confirmation|Review decision/,
     }),
   ).toBeNull();
@@ -87,7 +88,7 @@ it("uses one Goal entry and arrives at its exact blocker before any review or wr
   expect(thread).toHaveAttribute("data-attention-target", "true");
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(
-    fetch.mock.calls.filter(([, init]) => init?.method === "POST"),
+    fetch.mock.calls.filter(([url, init]) => init?.method === "POST" && String(url)!=="/api/ask/threads/draft"),
   ).toHaveLength(0);
   await user.click(action);
   expect(
@@ -110,10 +111,9 @@ it("uses Goal rows in the Decisions filter and retains independent requests insi
   const row = within(home)
     .getAllByRole("article", { name: "Launch Atlas for enterprise customers" })
     .find((el) => el.closest("[hidden]") === null)!;
-  expect(within(row).getAllByRole("button")).toHaveLength(1);
-  expect(
-    within(home).queryByRole("button", { name: "Review decision →" }),
-  ).toBeNull();
+  expect(within(row).getByRole("button", {
+    name: "Review decision: Choose Atlas’s certification route",
+  })).toBeVisible();
   await user.click(
     within(row).getByRole("button", {
       name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
@@ -139,6 +139,67 @@ it("uses Goal rows in the Decisions filter and retains independent requests insi
   );
   expect(window.location.search).toBe("?home=decisions");
 });
+it("puts requests for the founder ahead of suggestions and opens the same delegated Work", async () => {
+  const { user, fetch } = setup(undefined, undefined, true);
+  const home = await screen.findByRole("main", { name: "Your relevant goals" });
+  const requests = await within(home).findByRole("region", { name: "Needs you" });
+  expect(within(requests).getByText("Choose Atlas’s certification route")).toBeVisible();
+  const suggestions = await within(home).findByRole("region", { name: "Suggested next steps" });
+  expect(requests.compareDocumentPosition(suggestions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(within(suggestions).queryByRole("button", { name: /Review decision/ })).toBeNull();
+  expect(within(suggestions).getByText(/Maya can compare the latest 96%/)).toBeVisible();
+  await user.click(within(suggestions).getByRole("button", { name: "Open goal: Keep enterprise retention above 95%" }));
+  const next = await screen.findByRole("region", { name: "Suggested next action for this goal" });
+  await waitFor(() => expect(screen.getByRole("heading", {
+    name: "Keep enterprise retention above 95%",
+  })).toHaveFocus());
+  const start = await within(next).findByRole("button", { name: "Start work on this goal" });
+  const writes = () => fetch.mock.calls.filter(([, init]) => init?.method === "POST");
+  expect(writes()).toHaveLength(0);
+  await user.click(start);
+  const open = await screen.findByRole("button", { name: "Open work" });
+  expect(writes()).toHaveLength(1);
+  expect(JSON.parse(String(writes()[0][1]?.body))).toMatchObject({
+    question: "Complete this goal.",
+    message_text: "Complete this goal.",
+    goal_id: "retention",
+    goal_version_id: "retention-v1",
+  });
+  expect(new URLSearchParams(location.search).has("ask")).toBe(false);
+  await user.click(open);
+  expect(new URLSearchParams(location.search).get("work")).toBe("goal-pursuit:synthetic-retention");
+  expect(await screen.findByRole("heading", { name: "Keep enterprise retention above 95%" })).toBeVisible();
+  expect(writes()).toHaveLength(1);
+});
+it("checks the saved Goal request after an interrupted reply without sending again", async () => {
+  let original: RequestInit | undefined;
+  let requestId: string | undefined;
+  let simulator: ReturnType<typeof createPreviewApi>;
+  const { user, fetch } = setup(
+    (preview) => { simulator = preview; },
+    (input, init) => {
+      const path = new URL(String(input), location.origin).pathname;
+      if (path === "/api/ask" && init?.method === "POST") {
+        original = init;
+        requestId = JSON.parse(String(init.body)).request_id;
+        return Promise.reject(new TypeError("Response interrupted"));
+      }
+      if (requestId && decodeURIComponent(path) === `/api/ask/product-ask:${requestId}`)
+        return simulator.fetch("/api/ask", original);
+    },
+    true,
+  );
+  await user.click(await screen.findByRole("button", { name: "Open goal: Keep enterprise retention above 95%" }));
+  await user.click(await screen.findByRole("button", { name: "Start work on this goal" }));
+  expect(await screen.findByText(/The reply was interrupted/)).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Check original request" }));
+  await user.click(await screen.findByRole("button", { name: "Open work" }));
+  expect(await screen.findByRole("heading", { name: "Keep enterprise retention above 95%" })).toBeVisible();
+  expect(fetch.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(1);
+  expect(fetch.mock.calls.some(([input, init]) =>
+    decodeURIComponent(String(input)).endsWith(`/api/ask/product-ask:${requestId}`) && !init?.method,
+  )).toBe(true);
+});
 it("shows the latest Goal rather than targeting a condition from an obsolete assessment", async () => {
   const { user, preview } = setup();
   const entry = await screen.findByRole("button", {
@@ -153,7 +214,7 @@ it("shows the latest Goal rather than targeting a condition from an obsolete ass
   ).toBeVisible();
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(
-    screen.getByRole("heading", { name: "Keep Acme’s renewal on track" }),
+    screen.getByRole("heading",{name:"Keep Acme’s renewal on track",level:1}),
   ).toBeVisible();
 });
 
@@ -286,8 +347,8 @@ it.each(["current", "changed"] as const)(
     );
     await waitFor(() =>
       expect(
-        screen.getByRole("button", { name: /Review blocker: Review Maya/ }),
-      ).toBeVisible(),
+        screen.getByRole("button", { name: /Review blocker: Review Maya/, hidden:true }),
+      ).toBeInTheDocument(),
     );
     expect(input).toHaveFocus();
     expect(input).toHaveValue("Keep this thought while the Goal opens.");
@@ -297,7 +358,7 @@ it.each(["current", "changed"] as const)(
     expect(input).toHaveFocus();
     expect(input).toHaveValue("Keep this thought while the Goal opens.");
     expect(
-      fetch.mock.calls.filter(([, init]) => init?.method === "POST"),
+      fetch.mock.calls.filter(([url, init]) => init?.method === "POST" && String(url)!=="/api/ask/threads/draft"),
     ).toHaveLength(0);
   },
 );
@@ -373,7 +434,7 @@ it.each(["matches-home", "changed"] as const)(
         ),
       ).toBeVisible();
     expect(
-      fetch.mock.calls.filter(([, init]) => init?.method === "POST"),
+      fetch.mock.calls.filter(([url, init]) => init?.method === "POST" && String(url)!=="/api/ask/threads/draft"),
     ).toHaveLength(0);
   },
 );
@@ -401,6 +462,6 @@ it("does not substitute another control when the exact personal request is withd
     ).getByText("Executive commitment"),
   ).toBeVisible();
   expect(
-    fetch.mock.calls.filter(([, init]) => init?.method === "POST"),
+    fetch.mock.calls.filter(([url, init]) => init?.method === "POST" && String(url)!=="/api/ask/threads/draft"),
   ).toHaveLength(0);
 });

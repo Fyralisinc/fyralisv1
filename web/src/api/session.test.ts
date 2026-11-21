@@ -1,5 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { api, request, subscribeProductEvents } from "./client";
+import { privateWritingIdentity, sessionIdentity } from "./session";
+import type { ProductSession } from "../model";
 
 const view = (person: string) => ({
   schema_version: "product-browser-session-v1",
@@ -24,6 +26,21 @@ const json = (body: unknown, context?: string) =>
     headers: context ? { "X-Fyralis-Session-Context": context } : {},
   });
 afterEach(() => vi.unstubAllGlobals());
+
+it("retains same-person writing ownership across a policy change while request identity still changes", () => {
+  const original = view("a") as ProductSession;
+  const changed = {
+    ...original,
+    identity: { ...original.identity!, policy_revision: "2" },
+  };
+  expect(privateWritingIdentity(changed)).toBe(
+    privateWritingIdentity(original),
+  );
+  expect(sessionIdentity(changed)).not.toBe(sessionIdentity(original));
+  expect(privateWritingIdentity(view("b") as ProductSession)).not.toBe(
+    privateWritingIdentity(original),
+  );
+});
 
 it.each(["GET", "POST"])(
   "discards a delayed %s reply after a principal switch with the same Person",

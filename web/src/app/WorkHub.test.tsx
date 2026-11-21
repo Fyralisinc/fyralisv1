@@ -1,7 +1,7 @@
 import {
   act,
   fireEvent,
-  render,
+  render as renderDOM,
   screen,
   waitFor,
   within,
@@ -11,6 +11,17 @@ import { api, ApiError } from "../api/client";
 import type { WorkFrame } from "../model";
 import { fileBase64, workApi, type ArtifactRef } from "../api/work";
 import { WorkHub } from "./WorkHub";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { ReactNode } from "react";
+
+const render = (ui: ReactNode) => {
+  const client = new QueryClient();
+  return renderDOM(ui, {
+    wrapper: ({ children }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    ),
+  });
+};
 
 vi.mock("../api/client", async (original) => ({
   ...(await original<typeof import("../api/client")>()),
@@ -24,12 +35,20 @@ vi.mock("./WorkReceipt", () => ({
     </div>
   ),
 }));
+vi.mock("./useProductData", async (original) => ({
+  ...(await original<typeof import("./useProductData")>()),
+  useSession: () => ({
+    data: { actor_object_id: "preparer", operations: { work: true } },
+  }),
+}));
 
 vi.mock("../api/work", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../api/work")>()),
   fileBase64: vi.fn(),
   workApi: {
     context: vi.fn(),
+    assignments: vi.fn(),
+    assignment: vi.fn(),
     list: vi.fn(),
     tools: vi.fn(),
     invoke: vi.fn(),
@@ -64,6 +83,7 @@ beforeEach(() => {
     workspace_ids: ["company-files"],
   });
   vi.mocked(workApi.list).mockResolvedValue({ items: [], next_cursor: null });
+  vi.mocked(workApi.assignments).mockResolvedValue({ items: [], next_cursor: null });
   vi.mocked(workApi.tools).mockResolvedValue({ tools: [] });
   vi.mocked(workApi.index).mockResolvedValue({
     index: {
@@ -97,6 +117,9 @@ it("keeps indexed sources unselected and captures an explicit upload with its ex
   render(<WorkHub />);
   await screen.findByText(/frozen-measurements.json · revision 1/);
   expect(workApi.index).toHaveBeenCalledWith("company-files", 0);
+  fireEvent.click(
+    screen.getByText("Teach Fyralis or import a walkthrough", { exact: true }),
+  );
   fireEvent.click(screen.getByRole("button", { name: "Start teaching" }));
   chooseFile();
   await screen.findByText("Transport interrupted");
@@ -252,10 +275,16 @@ it("does not mix a late stopped-work trace into a new recording after access rec
   fireEvent.click(
     await screen.findByRole("button", { name: "old-work · waiting" }),
   );
+  fireEvent.click(
+    screen.getByText("Teach Fyralis or import a walkthrough", { exact: true }),
+  );
   fireEvent.click(screen.getByRole("button", { name: "Start teaching" }));
   fireEvent.click(screen.getByRole("button", { name: "Stop recording" }));
   await waitFor(() => expect(api.readWork).toHaveBeenCalledWith("old-work"));
   await denyAndRestoreFiles();
+  fireEvent.click(
+    screen.getByText("Teach Fyralis or import a walkthrough", { exact: true }),
+  );
   fireEvent.click(screen.getByRole("button", { name: "Start teaching" }));
   await act(async () =>
     oldRead({
@@ -306,6 +335,83 @@ it("finishes a slow authorized page while repeated polling intervals pass", asyn
   expect(workApi.list).toHaveBeenCalledTimes(2);
 });
 
+it("keeps loaded work visible across polling when tool discovery is unavailable", async () => {
+  vi.useFakeTimers();
+  vi.mocked(workApi.tools).mockRejectedValue(new ApiError(503, "tools unavailable"));
+  vi.mocked(workApi.list).mockImplementation(async (_status, cursor) => cursor
+    ? { items: [frame("older-work")], next_cursor: null }
+    : { items: [frame("recent-work")], next_cursor: "older-page" });
+  render(<WorkHub />);
+  await act(async () => {});
+  expect(screen.getByRole("button", { name: "recent-work · waiting" })).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "More work" }));
+  await act(async () => {});
+  expect(screen.getByRole("button", { name: "older-work · waiting" })).toBeVisible();
+  await act(async () => {
+    vi.advanceTimersByTime(5000);
+  });
+  expect(screen.getByRole("button", { name: "older-work · waiting" })).toBeVisible();
+});
+
+it("filters assignment rows and counts the visible work across assignment pages", async () => {
+  const base = {
+    goal_id: "goal",
+    goal_version: "v1",
+    version: 1,
+    instruction: "Prepare a brief",
+    wait_reason: null,
+    current_goal: true,
+  } as const;
+  vi.mocked(workApi.assignments).mockImplementation(async (_goal, cursor) =>
+    cursor
+      ? { items: [{
+          ...base,
+          assignment_id: "goal-pursuit:preparing",
+          pursuit_id: "goal-pursuit:preparing",
+          title: "Prepare the next brief",
+          status: "active",
+          phase: "handoff",
+        }], next_cursor: null }
+      : { items: [{
+          ...base,
+          assignment_id: "goal-pursuit:finished",
+          pursuit_id: "goal-pursuit:finished",
+          title: "Publish the verified PR #19 review brief",
+          status: "achieved",
+          phase: "close",
+        }], next_cursor: "second-page" },
+  );
+  const completed = (await workApi.assignments()).items[0];
+  vi.mocked(workApi.assignment).mockResolvedValue({
+    assignment: completed,
+    observation: {
+      finding: "The approved brief was published and read back.",
+      assessment_id: "release-check",
+      evidence_ids: ["readback"],
+    },
+    baseline: null,
+    jobs: [],
+    earlier_runs: [],
+    active_work_id: null,
+    decision_id: null,
+    history_limited: false,
+  });
+  render(<WorkHub onOpenGoal={vi.fn()} onOpenEvidence={vi.fn()} />);
+  await screen.findByRole("button", { name: /Publish the verified PR #19/ });
+  expect(await screen.findByText("The approved brief was published and read back.")).toBeVisible();
+  expect(screen.getByRole("heading", { name: "Completed" })).toBeVisible();
+  fireEvent.change(screen.getByLabelText("Status"), { target: { value: "queued" } });
+  expect(screen.queryByRole("button", { name: /Publish the verified PR #19/ })).toBeNull();
+  expect(screen.queryByText("The approved brief was published and read back.")).toBeNull();
+  expect(screen.queryByText("No work with this status")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "More assignments" }));
+  await screen.findByRole("button", { name: /Prepare the next brief/ });
+  expect(screen.getByRole("heading", { name: "Your work 1" })).toBeVisible();
+  fireEvent.change(screen.getByLabelText("Status"), { target: { value: "completed" } });
+  await screen.findByRole("button", { name: /Publish the verified PR #19/ });
+  expect(screen.queryByRole("button", { name: /Prepare the next brief/ })).toBeNull();
+});
+
 it("starts a new filter page and discards the earlier slow filter response", async () => {
   let oldPage!: (value: { items: WorkFrame[]; next_cursor: null }) => void;
   vi.mocked(workApi.list)
@@ -352,6 +458,7 @@ it("reauthorizes an older selected receipt across first-page polls and clears it
   fireEvent.click(
     screen.getByRole("button", { name: "first-page-work · waiting" }),
   );
+  fireEvent.click(screen.getByText(/Switch work/));
   fireEvent.click(screen.getByRole("button", { name: "More work" }));
   await act(async () => {});
   expect(
@@ -367,6 +474,7 @@ it("reauthorizes an older selected receipt across first-page polls and clears it
     vi.advanceTimersByTime(5_000);
   });
   expect(api.readWork).toHaveBeenCalledWith("older-private-work");
+  expect(screen.getAllByRole("button", { name: "first-page-work · waiting", hidden: true })).toHaveLength(1);
   expect(
     screen.getByText("Selected native work older-private-work revision 2"),
   ).toBeVisible();
@@ -427,6 +535,9 @@ it("keeps argument feedback beside its form across polling and completes explici
   });
   render(<WorkHub />);
   await act(async () => {});
+  fireEvent.click(
+    screen.getByText("Advanced tools & comparisons", { exact: true }),
+  );
   fireEvent.click(screen.getByText("Available tools and qualified functions"));
   fireEvent.change(screen.getByLabelText("Operation"), {
     target: { value: "artifact.list@1" },
@@ -482,7 +593,7 @@ it("reads a selected deep link, sends its context to Ask and clears selection on
   );
   await act(async () => {});
   expect(api.readWork).toHaveBeenCalledWith("deep-link");
-  fireEvent.click(screen.getByRole("button", { name: "Ask Fyralis" }));
+  fireEvent.click(screen.getByRole("button", { name: "Ask about this work" }));
   expect(onAsk).toHaveBeenCalledWith(selected);
   vi.mocked(api.readWork).mockRejectedValueOnce(
     new ApiError(403, "work_denied"),
@@ -574,6 +685,6 @@ it("keeps a selected job's created files separate from its sources and other wor
     within(files).getByRole("button", { name: "All workspace files" }),
   );
   expect(
-    within(files).getByText("supplier-report.csv · revision 1"),
+    await within(files).findByText("supplier-report.csv · revision 1"),
   ).toBeVisible();
 });

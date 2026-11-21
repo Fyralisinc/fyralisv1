@@ -18,15 +18,25 @@ from pydantic import Field, SecretStr, field_validator, model_validator
 
 from fyralis.connectors.gmail.types import GMAIL_READONLY_SCOPE
 from fyralis.connectors.google_calendar.types import GOOGLE_CALENDAR_READONLY_SCOPES
-from fyralis.connectors.http import SourceHttpLimitsV1, SourceRuntimeCredentialV1
+from fyralis.connectors.http import (
+    SourceHttpError,
+    SourceHttpLimitsV1,
+    SourceHttpUnavailable,
+    SourceRuntimeCredentialV1,
+    validated_retry_after_seconds,
+)
 from fyralis.foundation import Clock, Contract, SystemClock, TenantId
 
 GOOGLE_DRIVE_READONLY_SCOPE = "https://www.googleapis.com/auth/drive.readonly"
 GOOGLE_DIRECTORY_USER_READONLY_SCOPE = (
     "https://www.googleapis.com/auth/admin.directory.user.readonly"
 )
+GOOGLE_DIRECTORY_GROUP_READONLY_SCOPE = (
+    "https://www.googleapis.com/auth/admin.directory.group.readonly"
+)
 GOOGLE_WORKSPACE_DWD_READONLY_SCOPES = frozenset(
     (
+        GOOGLE_DIRECTORY_GROUP_READONLY_SCOPE,
         GOOGLE_DIRECTORY_USER_READONLY_SCOPE,
         GMAIL_READONLY_SCOPE,
         GOOGLE_DRIVE_READONLY_SCOPE,
@@ -39,6 +49,10 @@ _JWT_GRANT_TYPE = "urn:ietf:params:oauth:grant-type:jwt-bearer"
 
 class GoogleWorkspaceDwdError(Exception):
     """Safe DWD failure; messages exclude key, assertion, token, and provider body."""
+
+
+class GoogleWorkspaceDwdUnavailable(SourceHttpUnavailable, GoogleWorkspaceDwdError):
+    """Safe assertion exchange exhausted bounded transient retries."""
 
 
 class GoogleWorkspaceDwdKeyReferenceV1(Contract):
@@ -318,16 +332,43 @@ class GoogleWorkspaceDwdTokenIssuerV1:
                     raise GoogleWorkspaceDwdError("DWD token response exceeded byte bound")
                 return self._parse_token(raw, now)
             except HTTPError as error:
-                if error.code < 500 or attempt == self._authority.http_limits.max_attempts:
+                if error.code != 429 and not 500 <= error.code <= 599:
                     raise GoogleWorkspaceDwdError(
                         f"DWD token exchange failed (HTTP {error.code})"
                     ) from error
-            except (TimeoutError, URLError) as error:
+                header = error.headers.get("Retry-After")
+                try:
+                    delay = (
+                        validated_retry_after_seconds(
+                            header, maximum=self._authority.http_limits.max_retry_after_seconds
+                        )
+                        if error.code == 429 or header is not None
+                        else float(
+                            min(
+                                2 ** (attempt - 1),
+                                self._authority.http_limits.max_retry_after_seconds,
+                            )
+                        )
+                    )
+                except SourceHttpError as invalid_header:
+                    raise GoogleWorkspaceDwdError(
+                        "DWD Retry-After is invalid or exceeds bound"
+                    ) from invalid_header
                 if attempt == self._authority.http_limits.max_attempts:
-                    raise GoogleWorkspaceDwdError("DWD token exchange transport failed") from error
-            self._sleep(
-                float(min(2 ** (attempt - 1), self._authority.http_limits.max_retry_after_seconds))
-            )
+                    raise GoogleWorkspaceDwdUnavailable(
+                        "DWD token exchange temporarily unavailable", retry_after_seconds=delay
+                    ) from error
+            except (TimeoutError, URLError) as error:
+                delay = float(
+                    min(2 ** (attempt - 1), self._authority.http_limits.max_retry_after_seconds)
+                )
+                if attempt == self._authority.http_limits.max_attempts:
+                    raise GoogleWorkspaceDwdUnavailable(
+                        "DWD token exchange transport unavailable", retry_after_seconds=delay
+                    ) from error
+            self._assert_current()
+            self._sleep(delay)
+            self._assert_current()
         raise AssertionError("unreachable")
 
     @staticmethod

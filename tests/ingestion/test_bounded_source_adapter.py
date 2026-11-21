@@ -372,3 +372,50 @@ def test_bounded_adapter_rejects_forged_access_and_scope() -> None:
     assert access_result.reason is AdapterRejectionReasonV1.ACCESS_ASSERTION_MISMATCH
     assert isinstance(scope_result, RejectedNormalizedEnvelopeV1)
     assert scope_result.reason is AdapterRejectionReasonV1.NATIVE_SIGNAL_SEMANTICS_MISMATCH
+
+
+def test_miro_v2_validates_custody_digest_without_changing_same_revision_content() -> None:
+    source, item, reference, relationship, kind, namespace, attributes, scope, references = CASES[
+        -1
+    ]
+    first = _authority(source, scope=scope, references=references)
+    successor = first.model_copy(
+        update={
+            "installation": first.installation.model_copy(update={"installation_generation": 3}),
+            "authority_digest": "e" * 64,
+        }
+    )
+    candidates = []
+    for authority in (first, successor):
+        current_attributes = tuple(
+            (key, authority.authority_digest if key == "miro_authority_digest" else value)
+            for key, value in attributes
+        )
+        legacy = _envelope(
+            source, item, reference, relationship, kind, namespace, current_attributes, authority
+        )
+        versions = legacy.producer_versions.model_copy(
+            update={"normalizer_version": "miro-evidence-v2"}
+        )
+        current = NormalizedEnvelopeV1(
+            legacy.root.model_copy(update={"producer_versions": versions})
+        )
+        adapted = adapt_bounded_source_snapshot_v1(
+            current, authority=authority, active_descriptor=_descriptor(source)
+        )
+        assert isinstance(adapted, AdaptedEvidenceCommandV1)
+        assert "miro_authority_digest" not in dict(adapted.candidate.attributes)
+        candidates.append(adapted)
+        old = adapt_bounded_source_snapshot_v1(
+            legacy, authority=authority, active_descriptor=_descriptor(source)
+        )
+        assert isinstance(old, AdaptedEvidenceCommandV1)
+        assert dict(old.candidate.attributes)["miro_authority_digest"] == authority.authority_digest
+        bad = authority.model_copy(update={"authority_digest": "f" * 64})
+        rejected = adapt_bounded_source_snapshot_v1(
+            current, authority=bad, active_descriptor=_descriptor(source)
+        )
+        assert isinstance(rejected, RejectedNormalizedEnvelopeV1)
+        assert rejected.reason == AdapterRejectionReasonV1.AUTHORITY_ASSERTION_MISMATCH
+    assert candidates[0].candidate == candidates[1].candidate
+    assert candidates[0].command_id == candidates[1].command_id

@@ -169,3 +169,20 @@ def test_dispatch_reservation_occurs_only_after_modality_admission(tmp_path, uns
         )
     assert reserved == ([] if unsupported else [True])
     assert not any(e.get("method") == "turn/start" for e in json.loads(receipts[0])["requests"])
+
+
+def test_media_reply_honors_configured_response_limit(tmp_path):
+    source = tmp_path / "input.wav"
+    source.write_bytes(b"synthetic")
+    reading = {"reading": "A" * 70_000}
+    transport = fake_media_cli(tmp_path, reading)
+    payload_bytes = len(json.dumps(reading).encode())
+    transport.config = replace(transport.config, response_bytes=payload_bytes - 1)
+    args = {
+        "prompt": "Read", "schema": {"type": "object", "additionalProperties": False},
+        "files": (("localAudio", source),), "workspace": tmp_path,
+    }
+    with pytest.raises(CodexCliProtocolError, match="exceeds response limit"):
+        transport.read(**args)
+    transport.config = replace(transport.config, response_bytes=payload_bytes)
+    assert json.loads(transport.read(**args).text) == reading

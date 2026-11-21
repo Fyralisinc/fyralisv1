@@ -1,3 +1,4 @@
+import { ProductIcon } from "./ProductIcon";
 import { useEffect, useRef, useState } from "react";
 import type {
   GapRead,
@@ -390,15 +391,17 @@ const effectLabels = {
 export function GoalOutcomes({
   goalId,
   onOpenEvidence,
+  historical = false,
 }: {
   goalId: string;
   onOpenEvidence: (id: string) => void;
+  historical?: boolean;
 }) {
   const outcomes = useOutcomes(goalId);
   if (!outcomes.isError && !outcomes.data?.length) return null;
-  return (
+  const section = (
     <section className="goal-feedback">
-      <h3>Did our actions help?</h3>
+      {!historical && <h3>Did our actions help?</h3>}
       {outcomes.isLoading && <p>Reading action outcomes…</p>}
       {outcomes.isError && (
         <p role="alert">
@@ -434,6 +437,12 @@ export function GoalOutcomes({
       )}
     </section>
   );
+  return historical ? (
+    <details className="goal-supporting-details">
+      <summary>Tracked action outcomes</summary>
+      {section}
+    </details>
+  ) : section;
 }
 function Outcome({
   item,
@@ -977,7 +986,7 @@ export function GoalEditor({
           className="close"
           aria-label="Close goal editor"
         >
-          ×
+          <ProductIcon name="close" size={18} />
         </button>
         <h2>{goal ? "Edit goal" : "Add a goal"}</h2>
         <form

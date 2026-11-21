@@ -91,6 +91,18 @@ def test_only_choice_authority_scopes_can_back_decision_requests():
     assert decision_scope("goal_route_edit") is None
 
 
+def test_action_decision_pins_authority_version_without_changing_legacy_role_choices():
+    from fyralis.semantic_loop.authority import AuthorityBindingVersion
+
+    at = datetime(2026, 9, 17, tzinfo=UTC)
+    current = AuthorityBindingVersion(**binding().model_dump(), version=1, created_at=at)
+    pinned = decision(authority_binding_version=1)
+    assert waiting_on_user(pinned, current, created_at=at) is not None
+    renewed = current.model_copy(update={"version": 2})
+    assert waiting_on_user(pinned, renewed, created_at=at) is None
+    assert waiting_on_user(decision(), renewed, created_at=at) is not None
+
+
 @pytest.mark.parametrize("authority_window", ["unbounded", "from", "to", "both"])
 def test_decision_store_is_versioned_idempotent_and_requires_visible_references(
     scenario, connection_factory, authority_window

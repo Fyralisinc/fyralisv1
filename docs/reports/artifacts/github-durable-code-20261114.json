@@ -1,0 +1,237 @@
+{
+  "deployed_restart": {
+    "image": "fyralis-github-qualification:managed-code-v4",
+    "new_pod_uid": "8fcd69ba-544c-4988-8045-0852cf229cdf",
+    "old_pod_uid": "cfc13905-f098-4e15-9e2e-6e28506a5927",
+    "pod_database_policy": {
+      "canonical_route_update": false,
+      "database_user": "fyralis_code_xt0rlfcz"
+    },
+    "proof": "actual Kubernetes replacement preserves failed acquisition and source fence; NOT positive live cursor continuation",
+    "replacement_ready": true,
+    "route_release_enabled": false,
+    "think_enabled": false,
+    "unchanged": true
+  },
+  "domain_cloudflare": "human_deferred_unchanged",
+  "external_blockers": [
+    "Owned domain and Cloudflare setup remain explicitly deferred.",
+    "Target cloud and approved model artifact provisioning remain deployment inputs; no new GitHub App consent requirement established."
+  ],
+  "internal_remaining": [
+    "Deliberate bounded exclusion/full-metadata inventory policy for legitimate files above the existing 1,000,000-byte index ceiling; no silent omission or budget increase.",
+    "Resolve unexplained current source ACTION_REQUIRED through verified recovery; no forced lifecycle reset.",
+    "Positive real-provider multi-tick completion and pod continuation, snapshot/lexical/minimal-tree build, live PR lifecycle and current employee-access retrieval.",
+    "PR overlay identity/rebinding for shared head across PRs, same-head base changes and reopen: inherited head-generation key does not qualify these cases.",
+    "Pinned Jina artifact plus locked ONNX/tokenizer runtime and representative resource/restart qualification.",
+    "Complete target-cloud Helm code configuration/mounts/egress, workload identity/IAM/KMS, source/employee ACL and code bucket/database-role/Secret restore qualification."
+  ],
+  "limits_increased": false,
+  "live": {
+    "acquisition_id": "983272e2ce0d4f08bb559562ddb837bf",
+    "app_administration": {
+      "expected_installation_id": 181840899,
+      "expected_repository_ids": [
+        1353755231
+      ],
+      "fence_cleared": false,
+      "generation": 2,
+      "installation_id": 181840899,
+      "metadata_only_scope_diagnosis": true,
+      "metadata_repository_ids": [
+        1353755231
+      ],
+      "purpose": "read-only App administration diagnosis; no source acquisition or lifecycle mutation",
+      "source_state": "action_required",
+      "status": "verified"
+    },
+    "committed_response_references": 4,
+    "fence_cleared": false,
+    "historical_fence_cause": "unknown; former supervisor did not persist cause; App administration and metadata-only selected repository discovery match expected authority",
+    "installation_generation": 2,
+    "limit_diagnostic": {
+      "acquisition_id": "983272e2ce0d4f08bb559562ddb837bf",
+      "entry_count": 3,
+      "generation": 2,
+      "largest_file_bytes": 3453577,
+      "object_key": "raw/v3/7abb4810e5128968bc3f7019eb93f9a5f007c81174f903dc47bf3cb4e897190f",
+      "oversized_files": 1,
+      "raw_sha256": "01a939b3f87f81abaa157c245af3bf479ad1a6bfad250575d2bd9acbb7b6f653",
+      "truncated": false,
+      "unsupported_modes": []
+    },
+    "positive_cursor_continuation_after_pod_restart": false,
+    "references": [
+      {
+        "acquisition_id": "983272e2ce0d4f08bb559562ddb837bf",
+        "content_digest": "f25803ab222c770ee6d69de918dac0789a909786baebb7daf79006fecd1b0a84",
+        "object_key": "raw/v3/cf8012331709b6183bbe696d5cd081e1303637a71b05f9f3de07d36a27eeddd0",
+        "request_id": "branch:/repositories/1353755231/branches/main:{}"
+      },
+      {
+        "acquisition_id": "983272e2ce0d4f08bb559562ddb837bf",
+        "content_digest": "a4506933c257eba90be511fb3fa4780353dcb2ee1a75d3ce1b31fdf6fbca6ef8",
+        "object_key": "raw/v3/db674f14137d0efd73c4f787fd1ed0c75b8f85af83326da8d849cfa89b1cbddb",
+        "request_id": "open_pulls:/repositories/1353755231/pulls:{\"page\": 1, \"per_page\": 100, \"state\": \"open\"}"
+      },
+      {
+        "acquisition_id": "983272e2ce0d4f08bb559562ddb837bf",
+        "content_digest": "6d084eeff103800e02d4c83d206942ae37795b0d389fb0cb6a00a6b6c9b86ce5",
+        "object_key": "raw/v3/bf5c8e06c184347163e45e1eafe2cbfab82d6b4338994d23aa037e1e8bca746a",
+        "request_id": "repository:/repositories/1353755231:{}"
+      },
+      {
+        "acquisition_id": "983272e2ce0d4f08bb559562ddb837bf",
+        "content_digest": "9bc796efbfa44f6ba9392c4d8585493264a774764cee5552f21230714db2256c",
+        "object_key": "raw/v3/e998128ad13554862d3a55eb8b42d7399c64f7cff744788fe067761ae9149c8a",
+        "request_id": "tree:/repositories/1353755231/git/trees/79ff2227ead554f7d23b2c8ff000d9bf20af6c8d:{}"
+      }
+    ],
+    "repository_id": 1353755231,
+    "source_state": "action_required",
+    "status": "failed",
+    "successful_capture_or_index_job": false
+  },
+  "live_model_calls": 0,
+  "migration": {
+    "backup_bytes": 2565683,
+    "backup_sha256": "0999010e0c9b4c3bf4546ccbcbe10e516fd0bc3cca60709c814e223cc9f8abfe",
+    "code_bucket_restore_qualified": false,
+    "count": 226,
+    "historical_hash_entries_preserved": 223,
+    "new": [
+      [
+        "retrieval/009_github_code_acquisition.sql",
+        "04349f739a7cc2ffb9754836d3b42b99f4da9bf0ff515208a5880f66602e6577"
+      ],
+      [
+        "retrieval/010_github_code_request_integrity.sql",
+        "68244cdb07630cc71c3b942c4acb427a9ec1d3db24412339c1fd6aafd633e207"
+      ],
+      [
+        "security/021_github_code_acquisition_rls.sql",
+        "9fa14cbb550b27ba3627ed252259161f6654aae3d016c6a668fbe691e97290ad"
+      ]
+    ]
+  },
+  "model_downloads": 0,
+  "overall_design_partner_ready": false,
+  "preserved_state": {
+    "acquisitions": [
+      {
+        "acquisition_id": "983272e2ce0d4f08bb559562ddb837bf",
+        "failure_code": "GitHubAcquisitionError",
+        "status": "failed"
+      }
+    ],
+    "canonical_sha256": "5a831cf6ed04f51e72d6f7607035e7f3a3c39bf74d41db2da4fa8c10e6dc249b",
+    "committed_refs": [
+      {
+        "acquisition_id": "983272e2ce0d4f08bb559562ddb837bf",
+        "content_digest": "f25803ab222c770ee6d69de918dac0789a909786baebb7daf79006fecd1b0a84",
+        "object_key": "raw/v3/cf8012331709b6183bbe696d5cd081e1303637a71b05f9f3de07d36a27eeddd0",
+        "request_id": "branch:/repositories/1353755231/branches/main:{}"
+      },
+      {
+        "acquisition_id": "983272e2ce0d4f08bb559562ddb837bf",
+        "content_digest": "a4506933c257eba90be511fb3fa4780353dcb2ee1a75d3ce1b31fdf6fbca6ef8",
+        "object_key": "raw/v3/db674f14137d0efd73c4f787fd1ed0c75b8f85af83326da8d849cfa89b1cbddb",
+        "request_id": "open_pulls:/repositories/1353755231/pulls:{\"page\": 1, \"per_page\": 100, \"state\": \"open\"}"
+      },
+      {
+        "acquisition_id": "983272e2ce0d4f08bb559562ddb837bf",
+        "content_digest": "6d084eeff103800e02d4c83d206942ae37795b0d389fb0cb6a00a6b6c9b86ce5",
+        "object_key": "raw/v3/bf5c8e06c184347163e45e1eafe2cbfab82d6b4338994d23aa037e1e8bca746a",
+        "request_id": "repository:/repositories/1353755231:{}"
+      },
+      {
+        "acquisition_id": "983272e2ce0d4f08bb559562ddb837bf",
+        "content_digest": "9bc796efbfa44f6ba9392c4d8585493264a774764cee5552f21230714db2256c",
+        "object_key": "raw/v3/e998128ad13554862d3a55eb8b42d7399c64f7cff744788fe067761ae9149c8a",
+        "request_id": "tree:/repositories/1353755231/git/trees/79ff2227ead554f7d23b2c8ff000d9bf20af6c8d:{}"
+      }
+    ],
+    "evidence_count": 47,
+    "index_jobs": 0,
+    "route_states": [
+      {
+        "n": 47,
+        "status": "pending"
+      }
+    ],
+    "source_states": [
+      {
+        "installation_generation": 1,
+        "state": "disconnected"
+      },
+      {
+        "installation_generation": 2,
+        "state": "action_required"
+      }
+    ]
+  },
+  "private_proof_directory": "/home/sarthak/.local/share/fyralis-qualification/code-managed-xt0rlfcz",
+  "proof": {
+    "embedding": "Lexical role only; no embedding/model qualification claimed",
+    "failure_recovery": [
+      "Raw sealed before cursor commit -> restart reads same immutable object, no repeated provider GET",
+      "Enqueue before acquisition handoff checkpoint -> replay reuses same index job",
+      "Transport delay honored; current credential/authority failure remains fenced",
+      "Explicit audited failed-capture correction retains failed receipt and completes new capture",
+      "Graceful worker shutdown requeues owned job; restart completes",
+      "Partial receipt SQL NULL rejection, waiting predecessor fencing, materialization outage cleans temporary workspace",
+      "Nonowner grants/RLS and canonical-route update denial"
+    ],
+    "helm": "2 passed, 26 deselected in 0.87s with repository-pinned Helm; defaults and all-role render only",
+    "large_acquisition": {
+      "complete_materialization": true,
+      "files": 1003,
+      "inventory_resource_ceiling": 10000,
+      "maximum_requests_per_tick": 10,
+      "provider": "loopback HTTP fixture",
+      "requests": 1018,
+      "ticks": ">100",
+      "worker_recreated_at_tick": 50
+    },
+    "managed_pipeline": "Actual disposable PostgreSQL; loopback GitHub; fake S3. Custody -> existing durable index job -> actual CocoIndex lexical chunks/minimal tree; native canonical PR normalization/grounding/authorization -> overlay registration -> complete-inventory closure.",
+    "private_logs": {
+      "fyralis-code-fenced-restart.log": {
+        "bytes": 892,
+        "sha256": "9dfc5d749de068ecc29164c4a0272c9859bb5827f30da1ce075f7b5e0cba3671"
+      },
+      "fyralis-code-helm-tests.log": {
+        "bytes": 113,
+        "sha256": "fc28db6b7b8e5280470a770efad0066fa876ee5609b6256cec01e3d99ad016ec"
+      },
+      "fyralis-code-release-tests.log": {
+        "bytes": 115,
+        "sha256": "4d40c2ee16f9d17e30a154e70ee81ac2ff2ecddfabb8284ded3719ca045e860d"
+      },
+      "fyralis-durable-code-tests.log": {
+        "bytes": 192,
+        "sha256": "c677e2442c9ffe4593190f47f3301d4f959ce48422ed91d6e36dfba34d207435"
+      }
+    },
+    "release_bundle": "10 passed, 32 deselected in 37.75s; immutable bundle, wheel packaging/outside-checkout and changed role inspection/command surface",
+    "static": "Ruff all changed Python files passed; mypy eleven affected source files passed; git diff --check passed",
+    "targeted_suite": {
+      "modules": [
+        "tests/app/test_github_code_acquisition_postgres.py",
+        "tests/app/test_github_code_scheduler_postgres.py",
+        "tests/app/test_code_index_worker_postgres.py",
+        "tests/app/test_source_transport_recovery.py",
+        "tests/app/test_source_activation_supervisor.py",
+        "tests/connectors/test_github_app_auth.py",
+        "tests/connectors/test_github_acquisition_runtime.py"
+      ],
+      "result": "121 passed in 102.64s"
+    }
+  },
+  "provider_writes": 0,
+  "recorded_on": "2026-11-14",
+  "requirement": "Durable exact code acquisition across bounded ticks, followed by managed default/PR indexing with current source authority and restart recovery.",
+  "route_release_enabled": false,
+  "schema_version": "github-durable-code-qualification-v1",
+  "status": "provider_free_checkpoint_and_managed_core_passes_live_completion_blocked",
+  "think_enabled": false
+}

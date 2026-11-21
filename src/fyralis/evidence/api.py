@@ -165,6 +165,7 @@ class DocumentOutbox(Protocol):
         lease_until: datetime,
         *,
         event_ids: tuple[str, ...] | None = None,
+        source_instance_id: SourceInstanceId | None = None,
     ) -> tuple[DocumentRouteEvent, ...]: ...
 
     def acknowledge_document_outbox(

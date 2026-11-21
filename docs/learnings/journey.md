@@ -1,5 +1,9 @@
 # Implementation journey
 
+## Current pilot position — 2026-11-20 — Integrate the manufacturing release
+
+The user authorized an isolated consolidation and packaged verification. The [acceptance plan](../plans/pilot-consolidation-20261120.md) follows a corrected plant record across Ask, Goal and Work, through two-person approval, interruption and readback. [Executed work and remaining gates](../reports/pilot-consolidation-20261120.md)
+
 ## Current position — 2026-11-20 — Complete scoped Slack, repair-context and historical-wording fixes
 
 42 native checks and eight bounded CLI contacts qualify the three changes on controlled synthetic
@@ -537,6 +541,178 @@ reply-to-direction guidance. The new synthetic full loop includes source intake,
 employee, no-State-change review, native colleague Ask and restart replay. Live model quality,
 actual employees/sources and deployment remain unqualified; no old allowance or pause changed.
 [Implementation, proof and limits](../reports/learning-from-people-20261109.md).
+
+## Current position — 2026-11-11 — Unified visual roles active in r21
+
+Frozen r21 serves5294 on the same Alpen database/OID and unchanged bounded Ask-only allowance.
+Equal Goal sections now share18px/600/ink; page, dialog, reading, field and metadata roles are
+consistent across current surfaces. Fixed oversized Updates cards, page/dock order, account stacking
+and Updates → Ask promotion/return while preserving the mounted composer and exact writing.
+Affected successful/custody/source/icon cases, TypeScript/build/consolidation, source-bound preflight
+and actual saved-Alpen desktop/375px checks pass within their named scope. Sampled fixture axe
+captures have zero violations with recorded incomplete contrast checks. Exact saved request/thread/
+writing and ledger hashes remain; no model call, company write, DB copy or deployment. Work/Learning/
+sync stay off. Native displayed-title search mismatch is a newly reproduced open finding; heavy-read
+latency and physical phone/AT/font/zoom qualification remain. Owned fixture/tabs retired; final Goal
+tab and r21 host retained. [Findings, affected paths, proof and limits](../reports/product-visual-system-20261111.md).
+
+## Current position — 2026-11-11 — Simplified Goal header and one How we know
+
+Frozen r16 now serves5294 on the same Alpen DB/OID and unchanged Ask-only allowance. Removed the
+Proposed goal badge and blanket freshness warning; the actual assessment date is a hover/focus/tap
+tooltip. Conversations is an18px history icon in a44px target beside Goal options. One How we know
+retains assessment reasoning, originals, Goal history/context and failed-read access. Native/runtime/
+schema bytes equal r15. Scoped tooltip/history/source-return/error tests, typecheck/build,
+consolidation, packaged preflight and actual desktop/375px/320px checks pass in their named scope.
+Saved requests, threads, writing and ledger hashes are exact; no model call, copy or deployment.
+Original user tab remains untouched. [Proof, preservation and limits](../reports/goal-header-simplification-20261111.md).
+
+## Current position — 2026-11-11 — Founder refinement active in r15
+
+Five approved improvements plus consistent SVG visuals are active at5294r15 on the same Alpen
+database/OID and Ask-only allowance. Native correction/private-writing/Stop/authorization gates,
+affected UI flows, typed build/consolidation and rendered desktop/phone checks pass within their
+scope. Exact634request/5thread/5turn rows and existing ledger hashes remain. No audit model call,
+company command, new data copy or deployment. Heavy background assessment read remains7.4s;
+physical assistive technology, model semantics and production operation are separate gates.
+[Requirement, affected paths, proof and gaps](../reports/founder-refinement-20261111.md).
+
+## Current position — 2026-11-11 — Fifty founder journeys audited; r10 unchanged
+
+Completed50distinct journeys across native saved Alpen and an isolated scripted workspace,
+with independent design/evidence reviews and candidate pruning. Retained14findings:3High,
+10Medium,1Low. Priorities: truthful Ask save/admission state, reachable correction after an
+unassessed Goal revision, measured company-read delays, useful Home fallback and recognizable
+evidence. No product fix or new model/company action.634requests/5threads/5turns and existing
+allowance/authorization/holds/usage hashes remain exact. Owned audit host/tabs retired;5294r10
+remains. Formal technical qualification is incomplete; native writes, model semantics, full
+accessibility/Web Vitals and production claims are separate.
+[Findings,50journeys, preservation and limits](../reports/founder-50-journeys-20261111.md).
+
+## Current position — 2026-11-10 — Plain requirement input and one answer evidence disclosure
+
+Frozen r10 serves5294 on the same Alpen database/OID and existing approved Ask ledger. The requirement
+form is one message and Save update, without classification. Ask uses one shared How we know per
+answer across transcripts, saved results and earlier answers; every unique summary/detail source
+and its claim context remain. Private native command kind stays internal for exact replay. Thirty-
+three affected UI cases and typed build/consolidation pass, plus packaged provider-free saved-read
+preflight and sampled desktop/390px source-return/save checks. No backend/schema/prompt change,
+verification model call, automatic reassessment or new allowance. Work/Learning/sync stay off.
+[Requirement, preservation, proof and limits](../reports/ask-simplification-20261110.md).
+
+## Current position — 2026-11-10 — Contextual goal tools
+
+Frozen r9 serves5294 with More goal tools removed. Linked saved approaches appear beside the next
+action (or after checks when no current action exists); empty results add nothing and failed reads
+have a local retry. Delegated permissions are in Goal options. Eight affected journey/transition/
+error checks, TypeScript/build, consolidation, native saved-data preflight and desktop/phone checks
+pass. Same Alpen DB/OID and Ask ledger; saved requests, conversations and drafts remain exact.
+No backend/schema/prompt/policy change, new model call or data copy. Work/Learning/sync remain off.
+[Scope, preservation and proof](../reports/goal-tools-20261110.md).
+
+## Current position — 2026-11-10 — Requirements can be updated or corrected
+
+Frozen r8 serves5294 on the same Alpen database/OID and unchanged approved Ask ledger.
+Requirement uncertainty labels, counts and icons are removed. Every requirement has an authorized
+inline update/correction action; existing native human feedback saves exact attributed company
+input without silently changing progress. Draft, pending, retry, stale-version correction, replay,
+cold read and permission checks pass; desktop/phone checks cover the affected form. No verification
+model calls, new data copy, schema or automatic reassessment. Work/Learning/sync remain off.
+[Requirement, affected paths, proof and limits](../reports/requirement-updates-20261110.md).
+
+## Current position — 2026-11-10 — Normal Ask enabled in updated Alpen preview
+
+The human approved a fresh10-session/1M-input-token/10MB allowance for their own questions.
+Updated frozen r3 now serves normal company/Goal Ask at5294 on the same database/OID643360055;
+all saved conversations/drafts remain. Source-bound provider-free preflight and successful/denied
+physical-runner probes pass. Acceptance-template restriction is removed only in the new host.
+The old four-call grant/usage/closure remain exact. Initial new usage is0calls; no qualification
+call spent from the user allowance. Work/Learning/source sync stay off, original5288/5293 stay
+untouched. Old unfinished-request holds are pinned separately from new native continuation.
+The known8.5s three-reply reopen gap remains; no new latency or production claim.
+[Activation evidence](../reports/artifacts/ask-threads-20261110/alpen-check-r1/interactive-demo/activation.json).
+
+## Current position — 2026-11-10 — Four-session Alpen Ask check complete
+
+All four approved real-model Goal/follow-up/correction/company questions complete on frozen r2:
+454,522 input tokens,0unknown/in-flight; the live allowance is closed. Private-draft preview
+routing and cited list numbering are repaired. Final r3 saved reads retain exact answers/drafts,
+source withdrawal/restoration and old bookmarks through a SQL-write/provider-forbidden restart.
+22 native and6 focused frontend cases, TypeScript/build and consolidation pass. Three-reply
+reopen improves10.6→8.5s but remains too slow; no fast/production qualification. Six baseline
+Work/prototype failures remain. Saved-only current-Alpen review runs5294; original5288 and
+user-visible5293 stay untouched. Work/Learning/source sync remain off.
+[Actual proof, retained copies and remaining limits](../reports/ask-conversation-threads-20261110.md).
+
+## Current position — 2026-11-10 — Continuous Ask candidate passes provider-free journey
+
+The isolated pilot candidate has one chronological Ask surface, durable private Goal/company
+threads, native continuation context, CAS-saved writing and exact source/Goal return behavior.
+Legacy answer bookmarks, requests, protected drafts and deferred Work receipts remain supported.
+Native correction/cold-read/authorization gates, focused App recovery, TypeScript/build,
+consolidation and scoped desktop/phone accessibility checks pass. Three finish-review corrections
+(reading anchor, visible dates, SVG arrows) are resolved. Six reproduced baseline Work/prototype
+frontend failures remain outside this scope; no entire-suite-green claim. Frozen candidate
+ask-threads-20261110-r1 is packaged. Native fictional review uses5293; original real-Alpen r19
+on5288 and its data/ledgers/pauses are unchanged. No paid contact or full Alpen copy was made.
+Fresh bounded current-runtime Alpen semantic qualification needs explicit approval; old grants
+cannot be repurposed. [Requirement, proof, lifecycle and remaining limits](../reports/ask-conversation-threads-20261110.md).
+
+## Current position — 2026-11-10 — Real-Alpen Home/Goals/Ask live; Work deferred
+
+The human approved a fresh Ask-only10-session/1M-input-token allowance. The existing real-Alpen
+copy and frozen r19 run at port5288 (PID74261), with no Work service/worker or Learning/source
+sync. Actual Goal -> live Ask -> saved reload succeeds; one call settles78,464 input tokens,
+0 unknown/in flight,9 sessions remain. Cold native reads reopen three replies twice with SQL
+writes/providers forbidden; old replies and closed ledgers remain exact. Work writes return403.
+A host-policy identity change left the old tab's private writing protected behind sign-in; its
+known unsent question was manually recreated in a separate tab in its original goal, never sent.
+Original tab/other protected writing remain undiscarded; general policy-change draft recovery is
+not qualified. Company records are read-only; new Ask results save only into the existing demo.
+[Executed scope, preservation limits and receipts](../reports/alpen-interactive-demo-20261110.md).
+
+## Current position — 2026-11-10 — Work retry held; native repairs qualified, PDF gap open
+
+The explicitly bounded real-Alpen trial used20 physical contacts in total. New handoff usage is
+settled; one earlier provider schema refusal remains unreported and preserved in its original
+ledger. Work is `needs_attention`, with two source reads and no output files. Its two planning
+contacts, original failed request, approvals, drafts and ledgers remain intact. Repairs cover
+retired case inputs, approved-trial continuation, exact native selectors, composed provider
+schemas, typed defaults and nested source handoffs. Native lifecycle and cold saved-read checks
+pass; replay of a retained real-model correction now materializes the exact original while
+protecting title/owner. Pure Markdown/DOCX readback preserves the source; PDF changes an emoji
+and long-link text. Full live Work and three-format completion are **not qualified**. The current
+preview is saved-only; no Work/Learning/source worker or additional model call is started.
+[Requirement, fixes, actual evidence and remaining gates](../reports/alpen-interactive-demo-20261110.md).
+
+## Current position — 2026-11-10 — Real-Alpen interactive demo; Ask verified, Work held
+
+The accepted founder UI runs at `http://127.0.0.1:5288/` against one isolated real-Alpen copy,
+upgraded from143 to224 migrations. Original company data/hosts, saved requests, drafts, closed
+allowances and Learning pauses remain preserved. A fresh human-approved20-session/2M-input-token
+allowance enables native Ask/follow-ups and local Work; source sync and Learning do not run.
+Actual browser Goal -> Ask -> cited original -> follow-up -> saved reopening succeeds. Work UI,
+local tools and finite approved-job runner are integrated with independent incoming fixes retained.
+The saved GRANDVISION handoff stops at its original4-call planning/1-repair boundary; no trial or
+output file was created. A pure diagnostic correction of one misplaced field compiles but is not
+an issued plan or execution proof. No budget reset/replenishment or new retry is implied.
+[Actual evidence, corrections, preservation and limits](../reports/alpen-interactive-demo-20261110.md).
+
+## Current position — 2026-11-09 — Packaged founder journey verified locally
+
+Current handoff r8 combines the latest native repairs and accepted UI in one hashed source,
+frontend and schema package. Actual desktop/phone Home -> Goal -> Ask -> source -> follow-up,
+ordinary answer reopening and restart/relogin pass. Two approved real-model browser sessions
+settle 45,577 input tokens, 0 unknown/in flight; aggregate qualification is 24/24 sessions.
+All 12 saved replies reopen exactly in a fresh process with providers/SQL writes forbidden and
+other-principal reads denied. Ordinary reply bookmarks, restored Goal scope, unavailable-catalog
+labels and per-answer supporting disclosures are repaired. 43 affected frontend checks and
+TypeScript pass; existing Work-read tests retain their assertions with current composer labels.
+Work integration stays deferred. Original company data, requests/drafts, old ledgers and pauses
+remain untouched. The active preview is read-only and is the sole owned synthetic DB consumer.
+Generation r6 and final read r8 are separately pinned; only frontend disclosure keys differ.
+No real-source, participant, team-inference, deployment or production qualification is implied.
+[Build, executed evidence, retention and limits](../reports/founder-pilot-browser-20261109.md).
 
 ## Current position — 2026-11-09 — Simulated-source real-model founder journey qualified
 
@@ -3064,6 +3240,5663 @@ and capability stay exactly at 5. The one owned copy and temporary data/credenti
 all model/native/negative/positive receipts remain. No product change was needed.
 [Requirements, live semantic evidence, remaining human gates and cleanup](../reports/alpen-request-live-model-20261024.md).
 
+
+## 2026-11-20 — Media-backed WhatsApp Ask is implemented and the paired runtime is ready
+
+Current position: an explicit `@ask-fyralis` caption on supported audio, image or bounded PDF now
+enters Product Ask only after the attachment has completed the existing capture, interpretation and
+native Evidence publication path. The worker authorizes and rereads the exact persisted media
+Evidence IDs, freezes them as `QuestionRequest.context_evidence_ids`, records the deterministic
+event-to-Ask identity on the media job, recovers `ask_submitted`, rereads the released Product Ask
+answer and publishes the existing final Ask reply contract. Media failure never falls back to a
+text-only Ask. Bare or oversized captions retain a stored-media preview plus zero-call guidance.
+
+Requirement→affected paths→proof: `ProductQuestionCoordinator` now accepts optional exact context
+Evidence IDs; migration 055 adds caption disposition, Ask identity/digest and `ask_submitted` to the
+existing media journal plus an explicit auditable visual-allowance grant record; the current Python
+worker and composition reuse the existing Product Ask journal, release authorization and final
+reply. Provider-free fixture gates cover a locally synthesized audio document, PNG and two-page PDF
+whose answers exist only in the attachments and never in their captions. All three prove one exact
+authorized Evidence-ID tuple reaches Product Ask, one submission recovers to one stored answer and
+one control publication. Fresh PostgreSQL checks prove the media job's published IDs equal the
+frozen Product Ask request IDs, recovery does not resubmit, the native Project Juniper seed is
+idempotent and no Product Ask answer is precomputed. Five focused PostgreSQL tests pass. The wider
+scoped Python run has 72 passing checks; two unrelated wheel-packaging cases cannot start because
+this checkout has no `.venv/bin/uv`, while the migration hash-lock gate itself passes. TypeScript
+build and 16 executable tests pass with three opt-in PostgreSQL cases skipped; Ruff, strict mypy and
+diff/whitespace checks pass. No model, speech reader, vision provider or WhatsApp test message was
+used by this preparation.
+
+Lifecycle accounting: added migration 055, the media-Ask worker transition, optional coordinator
+context, focused provider-free fixtures/proofs, a deterministic inert fixture builder and the
+idempotent native Project Juniper seed script. Modified the shared runtime composition and existing
+control union; added no second Ask engine or media reply architecture. Superseded ordinary-media
+treatment only for a valid Ask caption when both media and Ask are explicitly configured. Preserved
+ordinary media, text-only Ask, existing receipts, the spent 1/4 historical Ask ledger, its original
+2/2 visual reservations, Evidence authority and provider-send ambiguity fences. The local database
+now has the exact 251-migration bundle and native Juniper fact, with no Juniper Product Ask request.
+Audited grant `89d9f6e875a040d0ae986c43b272b8136fb12b02623c0823d5be35b1fad77398`
+raises only this installation generation's visual ceiling from 2 to 4 while reservations remain 2.
+A separate mode-0600 eight-call Ask ledger exists with zero physical calls and no call receipts.
+The paired edge and Python core are connected in restricted bot mode with zero Kafka lag, zero
+pending media/question work and zero new calls. Only the later four user-sent messages may enter
+real source reading and Product Ask; actual answers/delivery, video, production HA/monitoring/
+retention and broader failure incidence remain unqualified.
+
+## 2026-11-20 — Paired-number text, audio, image and PDF replies completed from stored Evidence
+
+Current position: the previously allowlisted external WhatsApp number sent one ordinary text,
+one Ogg/Opus voice note, one JPEG and one six-page PDF to the paired number while Ask was disabled
+and ordinary media processing was enabled. The text event received its existing durable metadata
+acknowledgement. All three media jobs reached `reply_published`; the edge recorded one-attempt
+provider delivery `sent` with a provider message ID for every reply. The audio produced one native
+document Evidence item, the image three and the PDF six. Every persisted Evidence content item was
+present exactly in its corresponding stored reply (1/1, 3/3 and 6/6), proving that the visible
+payload came from the authorized persistent Evidence read rather than the in-memory interpretation.
+
+Requirement→affected paths→proof: the four external events crossed authenticated Baileys admission,
+encrypted edge custody, raw Kafka and the Python gateway. Media additionally crossed verified
+WhatsApp-object read, standard `raw/v3` recustody, local speech or bounded CLI vision,
+`MediaInterpretation`, native Evidence publication, authorized Evidence reread, exact durable media
+outbox, control Kafka and source-matched Baileys delivery. Media states are 3/3
+`reply_published`; delivery states are 3/3 `sent`; the installation's two immutable visual
+reservations are exactly 2/2 for the JPEG and PDF. There are zero media-event links to Product Ask.
+No Think or media-backed Ask ran.
+
+Lifecycle accounting: this live observation adds no code, schema, allowance or compatibility path.
+It closes the requested bounded paired-number transport/storage proof for ordinary text, audio,
+image and PDF while preserving the provider-free recovery evidence and original receipts. The
+single voice sample's lexical accuracy, broader source-reading fidelity, access-revocation and
+ambiguous-send live behavior, media-backed Ask, video, production HA/monitoring/retention and
+failure incidence remain unqualified.
+
+## 2026-11-20 — Ordinary WhatsApp media reaches stored Evidence before reply
+
+Current position: the paired local WhatsApp installation now has an opt-in ordinary-media worker
+for audio, PNG/JPEG/WebP images and PDFs of at most eight pages and 12 MB. Every newly admitted
+attachment creates one durable connector job before offset completion, verifies the exact encrypted-
+edge object binding, recustodies the original under `raw/v3`, persists a typed machine reading,
+publishes native Evidence and prepares the final control payload only from a current authorized
+reread of the exact persisted Evidence IDs. Video, empty/corrupt, oversized, unreadable and
+allowance-exhausted inputs have actionable terminal replies. Media captions do not enter Product
+Ask in this slice, and no Think or media-backed Ask run was implemented or executed.
+
+Requirement→affected paths→proof: migration 054 owns the media job and immutable installation-
+generation visual-call allowance; the Python gateway routes media before acknowledgement/Ask,
+the worker fences provider contact with a durable `interpreting` state, and the TypeScript edge
+decodes/source-matches the new `whatsapp-gateway-media-reply-v1` control before its existing
+provider-send ambiguity fence. Provider-free component/object/recovery checks pass, including a
+fresh PostgreSQL run proving job restart, one reserved scripted visual call, native Evidence
+publication, exact durable Evidence-ID equality, current-authority reread and one persisted typed
+outbox. The focused TypeScript build/tests pass with its three opt-in PostgreSQL cases skipped;
+the live local database upgraded to the 250-file hash-locked bundle. No model or WhatsApp send was
+used by these proofs.
+
+Lifecycle accounting: added the reusable media inspector/capture/document adapters, pinned local
+speech and read-only CLI vision transports, explicit speech-weight preparation, one media job and
+allowance migration, the stored-Evidence renderer/control contract and focused tests. Modified the
+existing core/runtime, edge control union, dependency lock, migration inventory and operator
+configuration. Superseded metadata-only acknowledgements only for newly admitted media while the
+media feature is enabled. Preserved text acknowledgement, text-only Ask, raw/control/DLQ topics,
+encrypted session custody, existing receipts/migrations and provider-send fences. Added no second
+media architecture or compatibility writer. Actual paired-number audio/image/PDF replies and
+real-reader fidelity remain open until a fresh authorized sender action; media-backed Ask, video,
+production HA/monitoring/retention and broader failure-incidence qualification remain deferred.
+
+## 2026-11-19 — First allowlisted real-number intelligent reply completed
+
+Current position: after the authenticated LID→phone admission repair, the allowlisted Nepal sender
+resent `@ask-fyralis What is blocking the F-77 release?`. The edge durably accepted and published
+the text event, Product Ask completed in about 12.8 seconds using one `gpt-5.6-sol`/medium physical
+call, the question outbox reached `reply_published`, and the edge recorded provider delivery `sent`
+on its first attempt. The released 493-character answer contains both F-77 and the seeded missing
+security-sign-off blocker. The durable ledger moved from zero to one of four calls.
+
+Requirement→affected paths→proof: one allowlisted command traversed authenticated alias admission,
+encrypted edge custody, raw Kafka, the durable event→request link, Product Ask completion and release
+receipt, final control publication, source-matched edge custody and confirmed WhatsApp delivery.
+Database state is `question=reply_published`, `ask=completed`, `delivery=sent`; the final payload and
+provider receipt are both present. No replay, duplicate delivery or preparatory model call occurred.
+
+Lifecycle accounting: this observation changes no code, schema, configuration or allowance. It
+closes the first bounded known-answer real-number gate and preserves all provider-free receipts and
+the earlier rejected pre-custody observation. Clarification→explicit correction→answer, access-loss,
+ambiguous-send live behavior, broader answer quality and production reliability remain open.
+
+## 2026-11-19 — Allowlisted WhatsApp LIDs resolve through authenticated phone fields
+
+Current position: the first real allowlisted command received no reply and spent zero model calls.
+The paired session and both Kafka clients remained healthy, but no edge-inbox, raw-message or
+Product Ask row existed. Baileys delivered the direct chat under its LID address family; restricted
+bot admission rejected that address before custody even though the same authenticated message key
+carried its phone identity in `senderPn`/`participantPn`.
+
+Requirement→affected paths→proof: restricted bot admission must match an allowlisted phone only
+from a provider-authenticated phone JID and must continue rejecting genuinely unresolved LIDs.
+`resolvedPhoneSender` now checks Baileys's phone fields before legacy participant/chat phone JIDs;
+the accepted inbound envelope records that resolved phone identity while retaining the LID chat as
+the reply route. Focused tests prove an allowlisted `senderPn` and device-qualified `participantPn`
+pass, a mismatched or unresolved LID remains rejected, and all existing company/self/group/provider-
+reply boundaries remain intact. TypeScript build and 15 executable tests pass; three opt-in
+PostgreSQL tests remain skipped in this run. The edge restarted from encrypted custody, reconnected
+without QR and re-established its Kafka clients; the Python worker stayed active with zero calls
+spent.
+
+Lifecycle accounting: modified only admission identity resolution, accepted sender projection, its
+focused test and these operational records. Added no schema, compatibility path, provider call or
+allowance. Preserved unresolved-LID rejection, group/broadcast exclusion, the encrypted session,
+the original rejected event's absence and the four-call ledger. Because the rejected provider event
+was never custodied, automatic replay would be unsafe; a fresh user resend is still required for
+the real answer/delivery qualification.
+
+## 2026-11-19 — WhatsApp intelligent Q&A activated locally with Codex authentication
+
+Current position: the managed worktree now runs both live local processes. The encrypted Baileys
+session restored without re-pairing; the TypeScript edge is connected in restricted `bot` mode and
+admits only `+9779865408654`. The Python core consumes the local plaintext-loopback Kafka broker,
+has Product Ask enabled with principal `whatsapp-reader`, and invokes `gpt-5.6-sol` at medium effort
+through the same OS user's signed-in Codex CLI session. `OPENAI_API_KEY` is absent. The durable
+receipt ledger has a four-call physical ceiling and zero calls spent before the user query.
+
+Requirement→affected paths→proof: the startup composition now selects `CodexCliProvider` instead of
+the direct Responses transport while retaining `AskCalls` reservation, event and usage receipts.
+The fictional F-77 readiness fact was authored idempotently through native Evidence/Object/State
+APIs without inference. Migration 052 had already been applied locally in an intermediate form, so
+that exact checksum is preserved as historical SQL and additive migration 053 removes its duplicate
+foreign key and installs the final length, terminal-failure and reply-shape constraints. The actual
+database upgraded to the 249-file bundle; the same bundle applies and replays on a fresh disposable
+database. Focused migration, runtime, parser/worker and TypeScript build/tests pass. Both live
+processes now hold established Kafka connections and the edge reports connected/durable workers.
+
+Lifecycle accounting: added the idempotent demo seeder and corrective migration 053; modified the
+local runner/auth composition, runbook, environment guidance, migration lock and focused tests.
+Superseded the direct API-key requirement and the mutable form of migration 052. Preserved the
+paired session, encrypted custody, semantic journals, provider-delivery fences, historical 052
+checksum and all unrelated source runtimes. No temporary dual provider or schema path remains.
+The first real allowlisted question/reply, clarification/correction behavior, production secrets,
+HA, monitoring, retention and general sender-to-principal administration remain unqualified.
+
+## 2026-11-19 — WhatsApp text questions reuse Product Ask with durable reply custody
+
+Current position: restricted `bot` admission now recognizes only an exact leading
+`@ask-fyralis <question>` command. Ordinary text and every `company`-mode message retain the
+metadata-only path. Bare and oversized commands produce deterministic guidance without creating a
+Product Ask request or spending a model call. Admitted questions use the same
+`ProductQuestionCoordinator`, `PostgresProductRequests`, semantic QUESTION journal, trusted answer
+release and final authorization reader as HTTP Ask; there is no WhatsApp-specific truth engine.
+
+Requirement→affected paths→proof: the Python raw boundary first stores the inbound event and one
+generation-scoped event→Product Ask link, submits an idempotent request outside the Kafka delivery,
+and recovers `received`, `ask_submitted`, prepared/failure outbox and published states. A final
+`whatsapp-gateway-reply-v1` carries the exact authorized rendering to the original chat. The
+TypeScript edge source-matches that reply to durable inbound custody, records `sending` before
+Baileys and preserves restart/provider uncertainty as `ambiguous` without automatic resend.
+Provider-free PostgreSQL qualification authors Evidence/Object/State through native APIs before any
+question, then proves one WhatsApp event creates one Product Ask and one QUESTION run, uses one
+scripted semantic call with zero search, preserves canonical Evidence/Object/State/Memory counts,
+publishes the cited reply and makes duplicate delivery a no-op. A separate disposable-Kafka check
+proves the exact admitted raw payload and versioned final reply cross confirmed broker positions
+without byte changes. Focused Python and TypeScript contract, recovery, PostgreSQL, Kafka, type,
+format and migration-hash checks pass.
+
+Lifecycle accounting: added one coordinator, one additive connector-runtime 052 migration, one
+question link/worker, one final-reply contract and focused fixtures. Modified HTTP Ask to share the
+coordinator, the existing core runner to opt into bounded Ask, and edge control custody to decode
+typed replies. Superseded metadata acknowledgements only for admitted bot commands. Preserved
+migrations 050/051, historical acknowledgements, raw/control/DLQ topics, media custody, semantic
+journals, receipts and company-mode behavior. Deleted the obsolete colliding 052 draft and avoided a
+second runner/engine. General sender-to-principal administration, open-company Q&A, media
+understanding, multi-message context, production deployment and broad reliability remain deferred.
+
+No live claim is made. Existing source-checkout runtime state was not reconfigured or interrupted.
+This worktree has no `OPENAI_API_KEY`, bot allowlist or explicit finite live-model allowance, so no
+QR, paid model call or real-number intelligent reply was attempted.
+
+## 2026-11-19 — Secure WhatsApp custody and crash recovery replace local file state
+
+Current position: the local company-mode gateway now owns one encrypted, generation-scoped
+PostgreSQL session instead of Baileys multi-file auth. AES-256-GCM protects the auth snapshot and
+accepted provider messages before database custody; a CAS revision and renewable owner lease fence
+concurrent gateways. Logout destroys the snapshot and permanently revokes that generation. The
+first secure start imported 38 legacy auth files plus 15 legacy sent-reply identities, recorded a
+content-free inventory receipt, and removed the plaintext auth and acknowledgement files. The
+external 32-byte local key remains outside the repository in a mode-0600 operator file.
+
+Requirement→affected paths→proof: durable intake now stages encrypted provider bytes in an edge
+inbox, streams media through a mode-0700/0600 spool into immutable object custody, publishes raw
+Kafka only afterward, and records the confirmed broker receipt. Core stores semantic event identity,
+stages the exact acknowledgement before control publication, and reuses it after restart. The
+gateway durably accepts control records, records `sending` before Baileys, records `sent` with the
+provider identity, and converts restart-during-send to terminal `ambiguous` rather than duplicating a
+reply. Exhausted inbound work and malformed raw/control records reach the WhatsApp DLQ; foreign
+installation records complete as no-route; raw and control use the same per-chat partition key.
+Baileys/libsignal diagnostics are silent and gateway errors expose only bounded error classes.
+
+Ten TypeScript contract/crypto tests pass, as do three real-PostgreSQL tests covering ciphertext,
+owner fencing, revocation, one-time legacy migration/deletion/restart, retry exhaustion, DLQ and
+ambiguous-versus-sent outcomes. Eleven scoped Python core/topic/migration tests pass, including
+semantic replay at a new Kafka offset and `ack_pending` restart. Ruff, formatting, strict mypy,
+diff/whitespace checks and the pinned Node 24 container build pass. Migration 051 upgraded the live
+local database to the exact 247-file hash-locked bundle. The actual paired gateway restarted from
+encrypted custody alone three times and is currently connected with the core worker; no model,
+transcription, vision, document extraction, Evidence or paid provider path was invoked.
+
+Lifecycle accounting: added encrypted session/edge inbox/control delivery/sent-ID/legacy receipt
+tables, the custody/auth owners, retry/DLQ contracts and redacted run inspector. Modified admission
+provenance, per-chat publication, core acknowledgement state, configuration, local runbook and
+migration inventory. Superseded and deleted the JSON send-state owner and the live multi-file auth
+directory; preserved migration 050, its 15 historical message/ack receipts, every older migration
+and all unrelated source/intelligence paths. No compatibility writer remains; legacy import is a
+one-time reader whose removal gate is confirmation that no active installation still has plaintext
+state. Production KMS/secret injection, backup/restore, HA lease operation, retention/monitoring,
+supported WhatsApp policy, allowlist administration and target deployment remain separate gates.
+
+External-number live qualification is still open. Run `WAEXT-20261119T143258Z` has a zero-DLQ
+baseline and an identity-redacted inspector, but no new event has entered its window yet. Passing
+requires one distinct-number text token, audio, video and document to reach exact DB/Kafka/object/
+provider-delivery evidence, plus paired-self and group negative controls. Older self-chat rows and
+unattributed late events are not reused for that claim.
+
+## 2026-11-19 — WhatsApp gateway phase-one core and local backbone qualified
+
+Current position: branch `codex/whatsapp-gateway-integration` contains an independently deployable
+TypeScript/Baileys gateway inside the Fyralis monorepo, plus the Python Fyralis-core consumer. A
+tenant pairs its own number by QR. Direct text, audio, video and file messages publish through
+`fyralis.v1.raw.whatsapp`; media bytes are streamed to object storage before publication. Fyralis
+stores the exact metadata envelope and Kafka positions, publishes a metadata-only acknowledgement
+on `fyralis.v1.control.whatsapp`, and the gateway sends that acknowledgement to the originating
+chat. No media interpretation, canonical Evidence publication or intelligence path is enabled.
+
+Requirement→paths→proof: Baileys intake, bounded media spooling/object custody, Kafka contracts,
+PostgreSQL durability, acknowledgement recovery and send-state fencing cover all requested phase-one
+paths. The local pinned Kafka/PostgreSQL/S3-compatible stack first processed synthetic text, audio,
+video and file events: four DB rows reached `acknowledged`, three object heads matched byte count/
+digest/content type, and all four raw plus control envelopes were observable in Kafka. Five Python
+contract/core tests, six affected topic/local-stack tests, four TypeScript tests, compilation,
+strict mypy, Ruff and the gateway container build pass. The migration bundle applied all 246 files;
+the focused migration hash check passed. The full release guard still reports unrelated existing
+Helm README donor-reference findings, and two existing wheel tests require a missing `.venv/bin/uv`.
+
+Added now: one TypeScript service/container, raw/control/DLQ topics, one metadata table/migration,
+one Python worker, local PostgreSQL wiring and setup/inspection scripts. Modified: topic inventory,
+local compose and release migration lock. Superseded/retired/deleted: none. Preserved: every existing
+source, canonical/intelligence path, migration and proof artifact. The obsolete local MinIO container
+that held port 9000 was stopped, not deleted; its volume remains recoverable.
+
+Live local qualification: the human paired one tenant-owned Android number and sent real text,
+5-second video, 3-second Opus audio and a 471,590-byte PDF. Four raw events reached Kafka and four
+DB rows reached `acknowledged`; the 1,001,141-byte video, 7,318-byte audio and PDF object heads match
+their recorded SHA-256/size/content type. Four control records returned through Kafka and Baileys;
+durable send state records all as `sent`, with zero control-topic consumer lag. Messages from another
+number were excluded by the selected self-chat admission mode. This proves one live local paired
+session, not general reliability. The run exposed KafkaJS's absent built-in Zstd decoder; the gateway
+now registers and round-trip tests the codec required by Fyralis core's confirmed publisher.
+
+Remaining qualification: production session-secret custody, tenant/user allowlist administration,
+group policy, intelligent answers, media transcription/vision/extraction, target-cluster deployment
+and WhatsApp/Baileys operational reliability remain explicit later gates.
+
+The tenant then required the paired account to behave as a company gateway rather than a self-chat
+tool. Add default `company` admission for external direct messages, preserve restricted allowlist
+and diagnostic modes, and ignore the paired account's own traffic. Seven TypeScript tests now cover
+company/allowlist/self-chat admission, group/broadcast/newsletter/reply rejection, contracts and
+Zstd. The already-paired live gateway is running in company mode without another QR scan; a fresh
+second-number message remains the positive live gate for this new admission branch.
+
+## 2026-11-18 — Slack app-management creation deployed to fresh UI v51
+
+Current position: fresh onboarding v51 is healthy at https://127.0.0.1:8791/sources. New Slack
+setup accepts one temporary configuration access token, creates the generated manifest app and
+saves all three returned credentials through existing custody. No management/refresh token is
+persisted. Native OAuth/resource/canary/review/activation remain separate. Existing healthy Slack
+and all lifecycle snapshots, eight fresh worker specs and both old namespace specs were preserved.
+
+Requirement→paths→proof: fixed Slack client, authenticated generation-bound UI route, app/signing
+custody and native OAuth consumer covered by77 scoped tests, mypy5/Ruff and3 image-profile gates.
+Offline desktop/mobile layout reviewed; frozen image parity and UI health pass. Unknown outcomes
+require explicit reconciliation, and custody restart does not repeat creation. Discord install
+server prefill is now optional. Provider matrix/report records supported API vs portal boundaries.
+
+Limits: no real provider app creation/consent or ingestion retest. All-empty-source native check
+stopped safely on existing healthy Slack signing projection; no Secret write was allowed. Initial
+all-worker rollout assertion failed on pre-existing unready Evidence/pre-Think, whose specs stayed
+unchanged; narrower preservation/readiness receipt retained alongside failure. Current fresh
+end-to-end ingestion health is not claimed. Think/release false, employee/domain deferred. Removed
+three-value primary Slack transfer and mandatory Discord Server ID; preserved supported manual
+fallbacks, old receipts, grants and ingestion. See provider-app-creation-automation-20261118 report.
+
+## 2026-11-18 — Human Slack feedback closes manifest-first UX; shared UI v50 deployed
+
+Current position: fresh onboarding only is v50; eight fresh worker specs remain v49 and both old
+namespace specs, all fresh provider Secret versions/configuration/lifecycle snapshots are unchanged.
+Refresh https://127.0.0.1:8791/sources/slack/setup and sign in again if requested with the same
+protected fresh token. Think/release remain false; employee access and public ingress deferred.
+
+Requirement→paths: human saw Save this customer-owned app and could not find guided creation.
+The manifest existed but its Create App link was generic. Reuse the exact manifest producer for a
+Slack-supported URL-encoded manifest_json creation link, numbered create/copy/authorize steps and
+an explicit explanation of Slack-issued credential transfer. Customer-owned browser flow still
+requires3 issued values; no additional broad app-configuration-token/API path was introduced.
+
+The human also requested a professional UI. A shared offline stylesheet replaces duplicated hub/
+mounted styles, with branded workspace header, semantic sidebar steps, consistent cards/forms,
+responsive layout and separate Slack guide/credential panels. Upcoming steps stay noninteractive.
+Checkpoint progress moves to main content. No JS, external assets, lifecycle action or schema change;
+all existing auth/CSRF/origin/generation/CSP and source-owned OAuth/custody contracts are preserved.
+
+Proof: named missing-prefill RED retained;65 focused UI/custody/security/render/progress and3 local
+image-profile gates pass, Ruff and mypy4 clean. Six Chrome layout checks show no document overflow
+at1440/390; Slack desktop/mobile and GitHub/Grafana desktop reviewed. UI-only image parity1275 files
+and a3-module overlay over v49 pass; targeted rollout preserves grants/credentials/worker specs.
+No ingestion test/provider creation/consent/model call or human bootstrap use. See
+onboarding-ui-polish-20261118-v50 report and private fresh lab receipts. Real Slack manifest acceptance
+and OAuth remain human qualification, not inferred from rendering. Historical style/assertion
+failures/images remain evidence; removed now only duplicated styling and generic creation link.
+
+## 2026-11-18 — Fresh twelve-source onboarding lab ready for human UI testing
+
+Current position: https://127.0.0.1:8791/sources exposes Connect and initial setup for GitHub plus
+Jira, Slack, Notion, Discord, Telegram, Miro, Fireflies, Grafana, Figma, Ashby and HiBob. All nine
+fresh v49 managed roles are ready. A separate protected bootstrap token is in the fresh lab root;
+no human bootstrap token was read back or submitted by tools. Existing localhost8790 and earlier
+GitHub deployment specs and existing collaboration lifecycle snapshots remain unchanged. Think/
+release stay false; employee access and public ingress remain deferred.
+
+Requirement→paths: first-time setup cannot be tested against connected generations. Add fresh
+secret-free source profiles, guided GitHub registration, exact app Secret/RBAC/mounts and all
+native role wiring in a new namespace/tenant with independent PostgreSQL/Kafka/S3, principal/
+credential identities and PVCs. Existing activation artifacts already feed managed acquisition.
+No copied grant, provider app/installation identity, session, credential, saved scope or old topic
+offset. Google Workspace/AWS prerequisites are not fabricated; Signal stays unsupported.
+
+Executed proof:3 focused profile/deployment tests, Ruff and strict typing of2 scripts pass. A
+native deployed-image composition with actual lab config/database/mounts and a throwaway in-process
+operator session rendered twelve Connect cards/setup pages at generation1/Needs setup, while
+rejecting GET Secret writes. Human token unused. Real login/health GETs pass. Nine deployments ready,
+23 provider slots empty, new lifecycle/acquisition/raw/Evidence tables empty. Existing specs in
+both namespaces match the before snapshot; collaboration lifecycle matches retained v49 baseline.
+No provider consent, activation, model call or source ingestion test was run. Report:
+docs/reports/fresh-onboarding-lab-20261118.md; private root fresh-onboarding-20261118/.
+
+Retained corrections:preserve Miro minimum10 rather than homogenize canary limits; seed Telegram's
+nonsecret deployment floor on an empty PVC; preserve native loopback Kafka proxies while isolating
+their broker; use literal127.0.0.1 so local event deferral and browser cookie separation both work.
+Existing migrations only were applied to the independent empty database; no new migration/schema
+or native acquisition/recovery contract. Old paused GitHub code/index memory gate remains paused.
+
+Removed now:no existing environment or native path; the failed direct-broker/hostname preparation
+was replaced only within the lab. Added persistent lab resources/receipts and source-free generator.
+Maintainer owns explicit lab-only cleanup after human testing, with evidence retained. Provider
+accounts/app consent and live qualification remain open; no cloud/all-source readiness claim.
+
+## 2026-11-18 — Onboarding v49 locally deployed; durable progress visible
+
+Current position: onboarding and poll main containers are v49 and all nine deployments are ready.
+Other seven specs and all source lifecycle snapshots/configuration are preserved. Think/release
+remain false. Existing Jira/Slack legacy credential profiles are deliberately preserved; switching
+them to guided profiles requires reviewed migration, not a silent change of active app binding.
+UI is reachable at https://localhost:8790/sources; operator signs in again with their existing
+protected token. No tool read or submitted the bootstrap token. Employee/domain setup stays deferred.
+
+Requirement→paths: activation already publishes enabled reviewed artifacts; managed poll discovery
+starts bounded acquisition/live automatically. Added a read-only tenant/current-generation summary
+of acquisition resource cycles, live registrations, checkpoint advances and update time to common
+detail/setup pages, with a GET refresh link. Google component states stay independent and optional
+query failures show unavailable progress rather than mutating/hiding lifecycle. No item-count,
+canonical-ready or webhook-liveness claim; no schema, migration or acquisition path changed.
+
+Proof:48 focused reader/controller/render cases pass; subsequent five affected progress/component/
+local image-contract cases pass. Four changed source files pass mypy; Ruff/diff clean. v49 source
+parity covers1274 image files and cold imports pass. Targeted actual cluster rollout preserves
+seven unrelated specs and all lifecycle/configuration snapshots. Actual in-cluster onboarding PATCH
+and both roles' directory projection pass with noncredential markers in two newly created empty
+app slots; onboarding PATCH permitted, poll PATCH denied. Eventual cleanup completed in both pods,
+both updated pods have zero restarts. Deployed read-only query and login/health smoke pass. Existing
+ingestion qualification was reused; no provider auth/canary/ingestion test or activation was run.
+
+Preserved failures: initial overstrict all-Secret-resourceVersion check caught the existing legacy
+Slack startup re-saving its configured signing input. Mounted bytes match that input; all other
+existing Secret versions are unchanged. No pre-rollout signing byte digest exists, so no stronger
+historical byte claim. A standalone observer used strict Python validation on JSON before correction
+to native JSON parsing. Marker cleanup initially saw poll's expected projection delay. Private
+receipts: onboarding-v49-rollout-20261118T100323752276Z/. Source matrix/report updated with rollout,
+local legacy-profile boundaries and human first-time provider qualification still open.
+
+Removed now: no worker/API/legacy profile; only superseded deployed onboarding/poll main images.
+Preserved other role images, native approval/activation contracts, existing authority/credentials,
+all historical evidence and prior migrations. No ingestion test rerun or new provider consent.
+
+## 2026-11-18 — First-time onboarding consistency implemented; offline qualification only
+
+Current position: first-time setup UX is implemented across the 15-family/17-capability catalog;
+16 supported capabilities have source-specific guides and a common ownership/progress shell.
+Signal stays explicitly unsupported. New UI code is unbuilt and undeployed; the existing raw48,
+poll47, onboarding/Evidence/pre-Think46 and other31 workloads and all active grants stay unchanged.
+Think/release stay off; employee access and domain/Cloudflare remain deferred.
+
+Requirement → affected paths: eliminate preconfigured-app-only onboarding and shell/env credential
+handoffs. Slack guided app custody, Jira publisher app custody and Google approved-policy key input
+now reach their existing native consumers. Discord/Telegram first-time instructions and correction,
+machine-source guides, Miro manifest download, Notion explicit audience correction and AWS generated
+role schema are improved. Exact Secret mounts/RBAC/network packaging and a secret-free profile
+example accompany these changes. Jira follows publisher-owned distribution policy, not customer-per-
+integration 3LO app creation; Google enterprise authority remains an explicit deployment prerequisite.
+
+Executed proof: 98 focused cases in 12 onboarding/render/correction/security/composition/package files
+pass; changed Python files pass Ruff and the six root-owned source files pass mypy, supplementing
+source-owner typing checks. Private receipt: first-time-onboarding-consolidated-proof-20261118.json.
+Named REDs and source-owner receipts are retained. No ingestion test, provider call, credential or
+bootstrap-token read, live app authorization, canary, activation, build or rollout was performed.
+The wording-only Discord Secret custody correction after that run changes no executable behavior.
+Existing ingestion proof is reused, not promoted to first-time live evidence.
+
+Removed now: unsupported Signal connect actions, guided env-edit/restart instructions in changed
+paths, hidden Miro setup guidance, Notion placeholder-only audience cue and invalid AWS generated
+900-second role maximum (actual STS request remains900). Preserved: legacy configured active grant
+profiles, native ingestion/review/refresh/revocation contracts, historical migrations and receipts.
+No schema/migration, queue, data-plane role or ingestion budget change. Legacy removal owner/gate
+is recorded in TODO. Full matrix: docs/reports/first-time-onboarding-consistency-20261118.md.
+
+Remaining: deploy/review the new UI and qualify actual updated Secret projections and fresh provider
+setup when authorized. Provider registrations, administrator consent, enterprise accounts and Jira
+publisher callback/hosting trust remain explicit prerequisites. This closes the scoped implemented
+UX gaps; it does not establish all-source live, cloud or design-partner readiness.
+
+## 2026-11-18 — Raw pending custody retries exactly; v48 live Resume completes
+
+Current position: raw v48 is deployed; poll v47, onboarding/Evidence/pre-Think v46 and four others
+v31 remain. All nine were ready at 07:52:16 UTC. Eight unaffected specs, Discord generation5 HEALTHY
+and selected scope, Telegram generation1/config/credential version are preserved. No schema/grant,
+credential, durable broker/group offset or cursor resets; Think/release remain false.
+
+The earlier semantic RED used actual raw worker/manual Kafka adapter/polling runtime. Source-only
+pending normalization now requests guarded native seek of the sole exact uncommitted delivery;
+normal polling services callbacks. Objects/publication/commit and unrelated exceptions still
+propagate; authority rejection retains original DLQ-before-ACK. App7 and adapter11 checks, four
+actual PostgreSQL original-custody correction gates, strict typing and Ruff pass. Production has
+one concrete consumer implementation and two composition roots; only the two affected retained
+native fixtures changed contract. No held payload, generic runtime catch, queue/config/budget or
+compatibility flag. Freeze: `raw-exact-uncommitted-retry-freeze-20261118T075237261632Z.json`.
+
+Frozen v48 actual isolated Kafka proof passes with identical wire attempts [0,0,1], no pending
+publication/ACK, commit1 before next normalization and final committed position2, plus native
+assignment/close-revoke callbacks. Confirmed publisher alone is in-memory; broker/consumer/runtime
+are actual. The cached-image broker used new tmpfs/internal network with no host ports, credentials
+or access to live topics; all temporary resources were removed and logs retained. Freeze:
+`isolated-kafka-raw-retry-v48-freeze-20261118T075007277426Z.json`.
+
+A subsequent controlled live poll restart retained the original generation5 session/seq6/cursor5.
+Its exact new RESUMED original capture completed control normalization; D3 remains authorized READY
+and current READY count2. The same raw48 pod, created before this check, stays ready with zero
+cumulative restarts. Receipt: `v48-real-resumed-control-and-raw-stability.json`. The initial observer
+incorrectly compared normalized status-image text to a short tag; its assertion and corrected
+mid-resume observation are preserved. No fabricated strict pre-resume baseline, direct live pending-
+branch, failure-rate or representative-load claim. The injected pending branch is proved separately.
+
+The scoped raw retry gap is closed; remaining broader load, credential/revocation lifecycle and
+cloud/provider approvals remain open in the matrix. Employee access/domain remain deferred.
+No all-source, design-partner/cloud-ready or full ingestion-backbone completion claim.
+
+## 2026-11-18 — Discord generation5 real restart and deletion qualify locally
+
+Current position: generation5 reviewed the same bot/server/single channel with no credential reset.
+Backfill exact raw→original normalization→canonical/current READY passed (073031 receipt). A human
+same-message D3 edit passed Gateway control/hydration/current READY (073232). With that hydration
+state present, managed poll restart retained the session, sequence3/cursor2 and native authority;
+the source stayed HEALTHY. Receipt: `discord-managed-restart-20261118T073243165402Z/receipt.json`.
+Fresh human D4 creation after restart passed MESSAGE_CREATE→canonical/current READY3 (073419),
+proving real delivery beyond a persisted healthy/checkpoint snapshot. No cursor/offset reset.
+
+Human deleted only D4. An exact two-object read-only custody/normalization observer matched its
+original positive CREATE proof and exact DELETE, verified CONTROL_COMPLETE, and proved native,
+get/get_many/visible_ids/route denial plus deleted item lifecycle; D3 stays current READY.
+Receipt: `discord-delete-readonly-20261118T073631995078Z/receipt.json`. The preceding propagation
+snapshot is preserved separately, not promoted to deletion proof. No tools wrote provider content.
+
+Before deletion, all three current routes had durable pending outbox entries, zero attempts,
+current-authority/readiness/ordinary claim eligibility and exact current-revision generation5
+admission matches. One grounding work originated in generation4 but was freshly attested under5;
+its old origin alone was not proof. Read-only receipt:
+`discord-g5-durable-prethink-readonly-20261118T073435109407Z.json`. No batch members/jobs/claims
+or model calls were created; Think/release remain false. The postdelete snapshot retains three
+audit/outbox rows but exactly two authorized READY/eligible routes; D4 is denied across native,
+grounding, route and readiness predicates. Receipt:
+`discord-g5-durable-prethink-readonly-20261118T073752194242Z.json`. Exact archived generation4
+authority matches its prior approved digest and is rejected by the actual current reader;
+generations1–4 are disconnected and generation5 stays HEALTHY (073918 reader-fence receipt).
+
+This closes the bounded local cold-restart defect, not all Discord/cloud/design-partner readiness.
+Raw pending-custody delivery still recovers by Kubernetes process restart; in-process retry and
+representative load remain unqualified. A proposal-only Kafka exact-offset recovery investigation
+must prove assignment/rebalance/commit safety before any implementation. Poll remains v47,
+onboarding/raw/Evidence/pre-Think v46, four other roles v31. Employee access/domain remain deferred.
+
+## 2026-11-18 — Discord real backfill/edit pass; cold restart remains open
+
+Current position: human-reviewed generation4 matched native authority hashes and reached HEALTHY.
+Real D1 bounded REST custody/original normalization/canonical/current READY passed with two current
+items. Human D2 same-message edit passed MESSAGE_UPDATE control and hydration through canonical
+current READY; exact original normalization and control completion verified. Receipts:
+`discord-deployed-readonly-20261118T065320380027Z/receipt.json` and
+`discord-deployed-readonly-20261118T065524068564Z/receipt.json`. The earlier D2 not-yet-qualified
+snapshot is preserved. These are bounded real local proofs, not all-source/cloud completion.
+
+Controlled managed poll restart retained the session, sequence4 and cursor version3, but moved
+HEALTHY → ACTION_REQUIRED. Failed bundle: `discord-managed-restart-20261118T065638930688Z`.
+The supervisor logged PermissionError; the cold provider builds REST acquisition before Gateway
+discovery and rejects its own durable hydration LIVE resource as legacy REST LIVE. The native
+cold-provider gate reproduced this exact guard (one RED, three negative controls passing).
+Typed hydration decoding plus selected-channel verification now passes all four cases; the final
+source positive gate also passes after a typing-only loop-variable rename. Poll-only v47 is
+deployed; all nine workloads are ready at 07:06:18 UTC, with eight other specs and Telegram
+scope/config/credentials preserved. Receipt: `discord-v47-rollout-20261118T070543288131Z/receipt.json`. No
+reactivation, cursor reset or changed authority was used. Durable batch eligibility observation
+stopped at the fence and remains unqualified; earlier authorized READY is not later staging proof.
+
+Raw also restarted twice on legitimate pending-custody SourceHttpUnavailable before recovering
+D2 without an early ACK. A proposal-only inventory records the in-process exact-delivery hold
+and pre-publication Kafka ownership/max-poll/rebalance gates; no retry source change was made.
+Generations1–3 are DISCONNECTED and excluded by native generation4; exact historical read/replay
+was not executed. Current roles are poll v47, onboarding/raw/Evidence/pre-Think v46 and four others v31.
+Generation4 stays fenced; the human was asked for reviewed generation5 using the same bot/server/
+channel. Real corrected restart and durable eligibility remain pending. Think/release remain
+false. Employee access/domain stay deferred.
+
+## 2026-11-18 — Discord connected; cross-process authority mismatch isolated
+
+Current position: generation3 reached HEALTHY, completed REST backfill and persisted initial
+Gateway cursor sequence1. Native/canonical observation still found zero normalized receipts,
+canonical/current items or readiness. An identical saved authority produced four hashes under
+five process hash seeds because granted_intents serialized a frozenset as an unordered list.
+Five synthetic gates pass with JSON-only sorted intent serialization. A seed1 native-policy /
+seed2 readonly-current handoff passes; the actual raw/Evidence/current READY factory gate passes
+both parameterizations. v46 is deployed to all five affected roles; all nine workloads are ready
+at 06:51:03 UTC. Four unaffected specs and Telegram generation1/scope/credentials remain unchanged.
+Receipt: `discord-v46-rollout-20261118T064844349537Z/receipt.json`. Generation3 was fenced using
+the ordinary durable require_action API; original native authority hashes, scope, captures and failed receipts remain.
+The human was asked for a fresh reviewed same-bot/server/channel successor. No current real
+Discord pre-Think proof yet; do not confuse the passing native factory proof with live delivery.
+
+Before that isolation, v45 deployed qualified READY top-level additive metadata handling, guarded
+confirmation after asynchronous fencing, first-activation REST bounds, and journaled Evidence
+callback authority denial. That historical pre-v46 role map was raw v43, onboarding v41 and
+other five v31; the current map is raw/Evidence/pre-Think/onboarding/poll v46 and four other
+roles v31. All nine were ready. v44 was never deployed: preflight caught the Evidence crash. Nested guild privacy remains strict; the failed prototype was reverted. Original
+generation1 startup cause is still unknown; generation2 cause is proven by previous-pod logs.
+Think/release remain false; employee access/domain deferred; no all-source/cloud completion claim.
+
+## 2026-11-18 — Discord activation fenced; raw recovered and safe diagnostics deployed
+
+Current position: the human completed generation1 canary/review/activation for one channel. REST
+backfill completed, then the source moved ACTIVE → ACTION_REQUIRED before durable Gateway READY.
+No Gateway/current READY proof exists. Its exact original startup cause was lost by an unlogged
+background callback, not established by the REST capture. The observer stopped before raw GET
+when authority became unavailable. The human has now been asked for **Reconnect and review** of
+the same bot/server/channel; no app reset/new message/scope expansion is required for that retry.
+
+The shared raw worker crashed because Discord PermissionError escaped its typed rejection boundary.
+Three named factory REDs were reproduced. Only the Discord dispatch now maps PermissionError to
+existing NORMALIZATION_REJECTED/DLQ.10 component checks preserve original-wire DLQ and pending/
+transport no-ACK behavior; one actual native factory gate proves ACTION_REQUIRED containment,
+reviewed successor completion and stale-original redrive remaining safely parked. The original
+old grant is never relabeled READY. A fixture chronology failure was preserved and corrected only
+in the new successor branch. Freeze: `discord-raw-authority-factory-freeze-20261118T051815665440Z.json`.
+
+Two diagnostic REDs then demonstrated that the actual Gateway thread callback lost the safe failure
+after fencing/close. The source core now distinguishes strict READY-field rejection without changing
+accepted inputs. Its callback logs only fixed class/code/phase, a field count and trace-presence
+boolean before the ordinary fence. Poisoned field/message/session/token values stay absent from
+logs; retryable/stale/stop paths remain quiet.23 scoped checks, typing and Ruff pass. Freeze:
+`discord-gateway-safe-diagnostics-freeze-20261118T052305.496793Z.json`. No provider retry occurred.
+
+v43 overlays exactly the raw factory/core/callback over immutable v42; source parity and offline
+imports pass. Raw was replaced first, followed by poll. Its initial55-second readiness wait expired
+with a Running, zero-restart, error-free pod; the unchanged pod then became ready without repair.
+Preserve that failed wait bundle and successful resume receipt
+`discord-v43-rollout-resume-20261118T052738318354Z/receipt.json`. All nine are ready: raw/poll v43,
+Evidence v42, onboarding v41, other five v31. Seven unaffected workload specs, Telegram's selected
+generation/config/credential version and Discord's fenced snapshot remain unchanged. No schema,
+grant, credential, budget, cursor/topic/offset reset or automatic reactivation. Think/release stay off.
+
+Latest matrix: `design-partner-source-readiness-20261118-prethink-v43.json`; proof:
+`discord-fenced-activation-recovery-proof-20261118.json`. Real Gateway cause/updates/current READY
+and connected recovery remain open until the reviewed retry. Update plan/decision/TODO/learnings,
+report and the local profile plus its one changed manifest contract. No full Discord/all-source/
+cloud readiness or merge closure. Telegram late-reply repair remains deployed and unchanged.
+
+## 2026-11-18 — Telegram late replies repaired; Discord Gateway deployed awaiting reviewed content
+
+Current position: raw/Evidence/poll run frozen v42, onboarding v41, five other roles remain v31.
+All nine were ready at the final consumer-first rollout checkpoint. Think/release remain false.
+Telegram generation1, its single selected channel, config and credential version survived both
+rollouts. Discord has no reviewed content lifecycle/native policy row yet and remains inert.
+The human was asked to select one authorized disposable text channel, post D1, run its disabled
+canary, review and activate through the UI. No Discord Identify or content qualification is claimed.
+
+The two original native JSON-client REDs were reproduced, then corrected by retaining one
+outstanding canonical request/token and one matching exact reply. Retry resumes the original
+request without another send; polling can retain its late reply. A changed command rejects before
+I/O and explicit correction completes. Foreign/future/null replies, existing framing/buffer limits
+and native authority errors stay fenced. Affected client/housekeeping/inventory/update checks pass
+(53); six fixed foreign/null rejection cases were rechecked after strengthening their assertion.
+Typing/Ruff pass. The actual JSON-client native custody test passes with exact source hashes,
+original delete-prefix denial and corrected survivor canonical/current READY. Its first proof
+preceded a typing-only rename; the same single gate was rerun for the final freeze. No broader
+suite was repeated. Native freeze: `telegram-update-timeout-native-freeze-20261118T041924274597Z.json`.
+
+v41 overlays only tdlib.py/adapter/update_slicing over immutable v40. v42 adds the frozen 15-file
+Discord composition plus pinned local websockets 17.4 wheel; full source/vendor parity and offline
+cold imports pass, and all three Telegram repair hashes remain unchanged. Rollout receipts:
+`telegram-v41-rollout-20261118T042411030423Z/receipt.json` and
+`discord-v42-rollout-20261118T042648542084Z/receipt.json`. Five unchanged roles are preserved; the
+Discord rollout also leaves onboarding unchanged. No schema/grant/policy/credential/cursor reset.
+The retained real T2 exact raw/normalization/canonical/current READY chain still passes with 7
+current authorized heads: `telegram-deployed-readonly-20261118T042650284787Z/receipt.json`.
+This is preserved real data, not a fresh provider revision or real network-timeout injection.
+
+Laptop restart had stopped the original PostgreSQL and dedicated live Kafka containers. Restored
+only those exact existing containers/storage and the documented loopback UI service; original
+workers recovered automatically. No broker substitution, forced source reconnect, token read,
+topic/offset reset or provider probe. Receipt `local-dependency-recovery-closeout-20261118T042640182784Z.json`.
+
+The Discord observer proves the no-lifecycle branch without raw credentials/GET or provider calls;
+actual content/Gateway/READY and restart/update/deletion qualification await human approval. Telegram
+pre-custody crash loss, unrepresentable events, history/inventory timing and real revocation/rotation
+remain open. Latest 17-source matrix: `design-partner-source-readiness-20261118-prethink-v42.json`;
+deployment proof: `telegram-discord-deployment-proof-20261118.json`. Update plan, decision, TODO,
+learning, local manifest/README and one affected manifest check. No all-source/cloud/merge closure.
+
+## 2026-11-18 — Requested progress checkpoint for remote backup
+
+The user requested committing and pushing current progress on
+`codex/design-partner-ingestion-v1`. Preserve the implemented source changes, scoped tests,
+versioned qualification records and deployment manifests together as an explicitly unfinished
+checkpoint. This is not a merge, deployment or readiness sign-off. The November17 source matrix
+and named proof receipts below remain the implementation state; no qualification was repeated
+merely to create this checkpoint. Two known Telegram native-client late-reply tests remain RED,
+and the unbuilt adapter correction and Discord Gateway composition remain separate from the
+previously observed v40/v31 local deployment. Think remains disabled in the recorded deployment.
+
+Review the complete staged diff for whitespace and accidentally included credentials/artifacts.
+Keep private qualification stores, provider credentials, native sessions and operator tokens
+outside Git. No runtime behavior, source authorization, allowance, deferral or design decision is
+changed by this checkpoint; existing decisions/TODO/learnings need no additional semantic entry.
+
+## 2026-11-17 — Telegram transient continuation core qualified; native correlation gap remains
+
+Current position: the real Telegram T3 deletion is qualified below. All nine managed workloads
+remain ready on the existing mixed v40/v31 deployment; Think/release remain false. No provider,
+credential, session, offset, scope or deployment changes were made for the following source-core
+work. The correction is unbuilt and must not be substituted for deployed or real-provider proof.
+
+Three named provider-free failures reproduced per-RPC enrichment exceeding the existing 60-second
+parent cap, and loss of an admitted prefix when later getMessage/getUser enrichment times out.
+The source adapter now yields an explicitly incomplete page, retains one original pending unit
+and its successful exact replies, and requires its exact issued continuation on retry. It bounds
+update RPCs by remaining time, reserves serialization time, and preserves credential/authority/
+unknown-error fences. History/discovery and parent transports are unchanged. Original RED receipt
+`discord-native-core-receipt-20261117T143926.049153Z.json` remains evidence.
+
+The single native correction gate passes: prefix deletion crosses RawV3/control/current denial;
+retry preserves getChat/getMessage bytes without refetching getMessage, then the corrected surviving
+message crosses sole Evidence/canonical/current READY and route authorization. See
+`telegram-update-timeout-native-freeze-20261117T144941494227Z.json`. This uses a provider-free native
+stub; it does not qualify the real JSON-client timeout boundary. Two new binding-level REDs show
+that an old reply arriving after timeout is rejected as changed/unclaimed correlation. Receipt
+`discord-native-core-receipt-20261117T144737.912452Z.json` records this active engineering gap;
+`tdlib.py` is unchanged. Resolve that exact boundary before packaging or claiming recovery closure.
+Pre-custody crash loss, unrepresentable events and remaining lifecycle checks are still open.
+
+Parallel read-only Discord inventory identifies 10 source files, 5 shared composition files and the
+pinned local websockets 17.4 wheel over immutable v40. All source hashes match their freezes. Minimum
+affected role order is raw → Evidence → poll; onboarding is unchanged and need not restart.
+`discord-packaging-inventory-20261117T144914042947Z.json` is inventory only, not build/deployment/
+Gateway Identify/content proof. Explicit human scope/canary/review/activation is still required.
+Updated plan/decision and readiness records; no new deferral or migration was introduced.
+
+## 2026-11-17 — Telegram postrestart creation and real deletion fences qualified
+
+Current position: generation1's bounded local connected flow now has real UI authorization/scope/
+positive canary/review/activation, historical capture, live same-message edit, clean checkpoint poll
+restart, fresh creation after that restart and deletion-current-denial proof. v40 remains on raw,
+Evidence, onboarding and poll; five unchanged roles remain v31. Think/release stay false. This is
+one authorized account/channel; no full lifecycle/cloud/design-partner/all-source closure claim.
+
+The human posted T3 after replacement. Exact sealed update_batch/updateNewMessage1 arrived after
+new-pod readiness and reached raw integrity, original normalized digest, canonical identity/body,
+exact primary and authorized READY. Eight current messages were READY before deletion. Receipt
+`telegram-postrestart-new-message-20261117T142549346787Z.json` binds this to the new pod/checkpoint,
+with full observer `telegram-deployed-readonly-20261117T142504366137Z/receipt.json`.
+
+The human deleted only T3. Exact sealed updateDeleteMessages1 produced its typed existence/deleted
+mutation and matching CONTROL_COMPLETE journal; no normalized-envelope claim is made for a control.
+T3 now fails native current authorization, get/get_many/visible and route authorization. Current T2
+(the edited T1 post) remains READY/authorized. Receipt
+`telegram-delete-readonly-20261117T143157988605Z/receipt.json` preserves this proof without source
+body/credential output or source/grant/offset mutations. Original custody remains evidence; current
+denial is not an erasure claim. No runtime code changed for these observations and no application
+tests were repeated. Private observer helpers/receipts and repo records changed only.
+
+A versioned17-source matrix now carries forward unchanged prior source evidence while updating
+Discord/Telegram/Ashby/HiBob: `design-partner-source-readiness-20261117-prethink-v40.json`. It keeps
+implemented/provider-free native/live/external/internal states distinct. Telegram is live-qualified
+only for this bounded local slice; revoke/reconnect/rotation and destructive pre-custody loss,
+aggregate deadlines, unrelated enrichment faults and unrepresentable-event recovery remain open.
+Discord frozen Gateway/root composition still needs deployment and real content authorization;
+HR accounts remain unavailable. GitHub code-index/cloud and the other retained matrix gaps remain.
+Employee/domain stay explicitly deferred; Figma remains untouched until its recorded quota reset.
+Update journey/report/progress/matrix/TODO; decisions need no new change because no behavior or
+architecture changed, and prior live-proof learnings already capture the observer corrections.
+
+## 2026-11-17 — Telegram real capture/READY and live edit qualified; checkpoint restart passed
+
+Current position: the human completed positive UI canary/review/activation of generation1's single
+approved channel. Managed v40 acquisition captured7 real messages; all7 later current heads became
+native-authorized READY. T1 passes sealed RawV3 integrity, original normalized wire digest, canonical
+identity/body/candidate digest, exact source primary object and current route/read authorization
+through three nonowner read-only roles. Think/release remain false. This is real local source proof,
+not synthetic/spammer data or cloud/enterprise/full-lifecycle completeness.
+
+The initial observer used literal evidence bindings to verify a source primary and falsely found
+none. The actual primary was already resolved. V2 instead follows exact current grounding work/
+attempt plus ObjectRegistry.resolve_source_reference; no application/pipeline/permission change.
+Original v1/receipt remain. The initial sixth READY plus one pending snapshot later progressed to
+seven without repair. Exact T1 proof: `telegram-deployed-readonly-20261117T135611277576Z/receipt.json`.
+
+The human edited that same post to add T2. The source item stayed stable, revision/evidence ID
+changed, primary object stayed identical, and the exact full chain reached authorized READY.
+Use native method proof, not acquisition lane alone: both scheduled history and updates are lane
+live. T2's sealed method is update_batch with updateMessageContent1/updateMessageEdited1/getMessage2;
+receipt `telegram-deployed-readonly-20261117T140813157163Z/receipt.json`. V4's exact-capture lookup
+preserves this proof outside the moving latest100 raw window:
+`telegram-deployed-readonly-20261117T141228431830Z/receipt.json`. All observer versions remain.
+
+At a sealed checkpoint with no pending attempt or active source lease, the poll deployment was
+restarted without generation/cursor edits. A new pod became ready with8 immutable canonical items
+unchanged; subsequent completed captures advanced from228 to245 and T2 stayed current-authorized
+READY. Receipts `telegram-poll-restart-20261117T141406747112Z/receipt.json` and
+`telegram-deployed-readonly-20261117T141729386662Z/receipt.json`. This is clean checkpoint recovery,
+not proof of lossless hard death before custody. The human was asked for a new T3 post after the
+restart to test fresh provider delivery. Creation/deletion and broader lifecycle gates remain open.
+
+No repository runtime code, permissions, offsets, source credentials or secret/session contents
+changed in this observation/restart work. New private helpers/receipts contain metadata/marker
+booleans only. Shared provider-free gates are reused; no unrelated test suites were run. Update
+journey/report/progress/TODO for this milestone; no new architectural decision or provider policy
+change is inferred. Internal volatile pending/duration/enrichment recovery gaps, Gateway deployment,
+cloud/release and broader source qualification remain. Employee/domain remain deferred; Figma and
+unavailable HR accounts retain their explicit blockers.
+
+## 2026-11-17 — v40 Telegram readers/producers ready; human activation pending
+
+Current position: raw normalization and Evidence upgraded first, followed by onboarding and poll,
+to frozen v40. Other five role specs remain unchanged on v31. All nine are ready;245 migrations,
+role policy, config, source credentials, session/key, exact one-channel disabled scope and lifecycle
+remain unchanged. Think/release stay false. Rollout receipt:
+`telegram-v40-rollout-20261117T132505634931Z/receipt.json`.
+
+The exact image combines only the8 qualified Telegram files: counted latest1000 indexed history,
+three source helpers, definite own-ban mapping, original-native delete slicing and physical/byte
+bounds, with the already-qualified onboarding history text/CLI opt-in. Existing diagnostic/admission
+fixes remain; no Gateway/shared root WIP is included. Raw/Evidence need the new source metadata
+reader before the producer; pre-Think consumes unchanged canonical/current/primary contracts.
+Root isolated exact-overlay checks pass capped cold original-wire history and own-ban native control
+(receipt `chat-hr-root-receipt-20261117T131249.188433Z.json`) plus native original-byte deletion slices/
+current/publication/idempotent replay (`chat-hr-root-receipt-20261117T131504.041552Z.json`). One affected
+local profile check passes. Network-disabled source parity/cold imports pass. The same approved SDK
+probe validates one message on the actual deployed v40 with unchanged disabled state and raw0:
+`telegram-fixed-type-live-probe-20261117T132856258984Z/receipt.json`.
+
+The human was asked to restore retained authority if shown, run a positive fresh UI canary, review/
+approve and activate only the same channel. No further Telegram authorization/code is needed.
+Private SDK canary is not a lifecycle approval, broker/canonical/READY proof or completed backbone.
+A protected read-only observer is prepared and returns no_data before activation, verifying three
+nonowner read-only roles without raw transport/provider/session/bootstrap operations. Its active
+raw→original normalized digest→canonical API/current/grounding/READY branch still needs execution.
+Valid controls use a distinct pipeline delivery journal; no normalized-envelope claim is made for
+their pages. Source bounds include at most1000 indexed occurrences per traversal; original native
+boundary custody can retain one extra item, recorded in coverage rather than falsely called indexed.
+
+Added now:3 source helper modules to the deployed image; modified5 existing source files and four
+role image tags. No data, historical readers/migrations/receipts or queues were deleted; standalone
+and untagged historical behavior is preserved. Versioned counted cursors and delete-slice metadata
+supersede only new managed producers. No legacy active cursor is adopted because this generation
+has never activated. Volatile pending-state loss before custody, aggregate deadlines, enrichment
+failure recovery and individually unrepresentable events remain internal work, not account/provider
+approvals. No all-source, production, cloud or merge completion is claimed. Employee/domain remain
+deferred; Figma and unavailable HR accounts retain their recorded blocks.
+
+## 2026-11-17 — Real finalized startup repaired; one-message private canary validates on v39
+
+Current position: onboarding/poll run v39; seven other roles remain v31. v38 preserved the closed
+canary diagnostic and current-scope retry, including cold authority verification. Its real retry
+confirmed `session_bootstrap/BUFFER_LIMIT [AUTH=2, OTHER=19]` before history. The bounded existing-
+scope SDK probe reproduced it and recorded only pinned Update type names, mapping arbitrary
+names to OTHER; no operator bootstrap token, session contents or provider body was observed/
+printed. It uses the existing SDK projection/session lock and leaves lifecycle/prepared/raw unchanged.
+The actual buffered events were19 documented client UI/catalog/settings snapshots, not selected
+messages or own group authority. Independent pinned-definition/consumer review justified exactly
+those19 additions to the managed non-work list; entities/access/read/messages/unknowns still retain
+buffer20 and the request deadline. Named finalized CLI RED→bounded history correction and exact
+image checks pass. v39's one-file rollout preserves config/credentials/session/scope; the same real
+SDK probe now validates one selected message. This is private canary evidence, not UI approval,
+production raw custody, normalization/canonical delivery or READY. Keep the source disabled.
+
+Receipts: `telegram-v38-rollout-20261117T123743218977Z/receipt.json`, exact-overlay native
+`chat-hr-root-receipt-20261117T123546.283684Z.json`, live failure
+`telegram-fixed-type-live-probe-20261117T124735422501Z/receipt.json`,
+`telegram-v39-rollout-20261117T125614187408Z/receipt.json`, and live correction
+`telegram-fixed-type-live-probe-20261117T125819641631Z/receipt.json`.
+The first isolated v38 test staging lacked the migration bundle and errored before execution;
+installing exact image-matched migration/policy assets allowed8 scoped checks to pass. No source
+or test infrastructure was repaired to hide that failed staging receipt.
+
+Parallel account-free gates now close physical poll/output-byte limits and deletion slicing through
+actual RawV3/raw worker/control/current denial, including forged subset quarantine→original-wire
+correction and idempotent all-ID denial. Preserve original native bytes and offsets. The single
+pending overflow unit is volatile: pre-custody pod loss, unrelated enrichment faults after earlier
+unreturned work, total exchange deadlines and unrepresentable-frame recovery remain open.
+`telegram-bounded-update-core-freeze-20261117T123446.786747Z.json` is unbuilt. The eight-file
+history/access/slicing combination is frozen at `telegram-combined-v39-overlay-freeze-20261117T130441039047Z.json`;
+capped cold multi-page original-wire, official own-ban and deletion-slice checks pass separately.
+Package consumers before producers before activation; otherwise a legacy uncapped cursor would
+require reviewed recovery when the cap is introduced. No DB schema/role/global queue/Think/ingress
+or employee-access expansion follows from this work. Source cursor/slice strings are explicitly
+versioned, and diagnostics extend only fixed safe codes. Gateway and wider all-source/cloud/merge closure remain open.
+
+## 2026-11-17 — Telegram selected-channel canary blocked; preserve diagnostic through wrapper
+
+Current position: user chose the existing **Fyralis QA - Atlas Announcements** channel instead of
+creating a new one, confirmed it contains only them/a bot/few test messages, and posted T1.
+Read-only receipt `telegram-v37-live-scope-20261117T121408059205Z.json` confirms generation1
+SCOPE_SELECTED, exactly one channel ID bound to the disabled prepared configuration, canary page3
+and zero production raw attempts. The selected contract intentionally stores ID/kind, not title;
+the channel name is human-reported. An earlier observer incorrectly assumed a stored title and
+failed its own assertion; that is not a provider/runtime failure.
+
+The human then ran the bounded canary once and received `Telegram setup failed safely.` Approval
+and activation have not been requested. The existing runtime wraps every TelegramAcquisitionError,
+including closed safe owner diagnostics, in ValueError; HTTP consequently hides the phase/counts.
+A named correction gate is active for this diagnostic handoff and action-appropriate retry. The
+actual native canary cause is not yet known; do not attribute it to metadata overflow without live
+evidence. Finalized startup work-retention remains unchanged. No source/credential/session reset,
+provider allowance increase or new model/Think/domain/employee-access work is authorized.
+
+Telegram source agent owns the small canary runtime/HTTP correction and exact v37 overlay proof.
+A parallel source agent is constructing named account-free update-loop/bulk-delete loss gates before
+any persistence design. Known pre-custody/durability and physical-frame bounds remain internal work.
+All live completion claims remain narrower than the earlier synthetic native READY proofs.
+
+## 2026-11-17 — v37 discovery correction deployed; preserved live-login check pending
+
+Current position: onboarding/poll now run frozen v37; seven other managed roles remain v31.
+All nine roles are ready,245 migrations and exact role policy are unchanged, Think/release stay
+false. Receipt `telegram-v37-rollout-20261117T120432014144Z/receipt.json` verifies unchanged
+configuration/credential versions and no session/key reset or automatic cancellation. Loopback
+onboarding returns HTTP200 through the managed port-forward. The human then confirmed chat selection. Read-only lifecycle observation records generation1
+AUTHORITY_VERIFIED, zero selected scopes and zero raw-capture attempts in
+`telegram-v37-live-picker-20261117T120759985312Z.json`. The preserved real login/discovery gate passed without another OTP.
+The human was asked to create a private self-only disposable channel before selected ingestion.
+
+The real failure violated preserved-session chat discovery, not credential verification. An
+inventory-only client mode is selected before bootstrap only for authority-process configuration;
+explicit account/dialog replies populate the picker, AUTH updates remain exact, and finalized
+prepared/active clients retain their20-entry buffer and existing work handling. Documented
+loadChats404 exhaustion now retains original native bytes and continues cached inventory;
+other request errors still reject. Authority refresh after saved scope remains inventory-only,
+not evidence that no saved scope exists. Runtime paths close/reopen owners at prepared/active
+handoff. No schema, credentials, provider limits or canonical/publication ownership changed.
+
+Named RED bootstrap/loadChats failures, correction and managed child/parent/UI/handoff gates pass
+with synthetic provider responses and real local persistence. Independent exact-overlay review
+and a network-disabled build/source-parity/cold-import gate pass. The immutable v36 base plus
+only three qualified deltas also passes isolated CLI/exhaustion/fault checks. The first root
+fault-check invocation named a nonexistent test; its exit4 receipt is retained, and the corrected
+scoped invocation passes. It was a test-selection error, not a runtime failure. One affected local
+manifest contract check passes after aligning producer tags. Historical images, failed receipts,
+raw data and sessions remain; no historical code/data was deleted. Unrelated qualified-but-unbuilt
+Gateway/history/access code is excluded from v37.
+
+Records updated: journey, decisions (inventory ownership), learnings (phase-specific gates), TODO
+(active gaps), qualification report/progress artifact and local deployment provenance. Live chat
+selection is reached, but selected capture/canonical/READY and finalized real-provider startup
+remain unqualified. Known
+Telegram pre-custody loss-window and physical-frame/bulk-delete bounds remain internal work; no
+all-source, production or design-partner completion claim follows. HR accounts remain unavailable;
+Figma quota and employee/domain deferrals remain unchanged.
+
+## 2026-11-17 — Preserved Telegram login reaches discovery; v36 startup fix deployed
+
+Current position: onboarding and poll run frozen v36; the other seven managed roles remain v31.
+All nine deployments are ready. The v36 rollout receipt confirms unchanged configuration and
+credential resource versions, no session/key reset,245 migrations and Think/release disabled.
+The phone code was accepted and the user reported a new-device notification. The first safe
+post-login diagnostic was `session_bootstrap/BUFFER_LIMIT`; after the qualified v36 eight-type
+housekeeping fix, the fresh human check reaches `dialog_page/BUFFER_LIMIT` with closed category
+counts AUTH2/OTHER18/USER1. Startup recovery is narrower than successful chat discovery: the
+connected Telegram flow is still blocked internally, not by rejected credentials. Preserve the
+login; do not repeat OTP, cancel authorization, raise the queue or discard unknown live work.
+
+Investigate the unverified discovery versus finalized ingestion boundary with a named correction
+gate before another repair. The authenticated account has not yet produced selected live custody
+or canonical/pre-Think proof. Qualified Gateway composition, Telegram own-account banned handling
+and bounded indexed-history work remain unbuilt; current images exclude those changes. Separately,
+Telegram pre-custody destructive-update recovery and physical-frame/bulk-delete bounds remain
+known internal qualification gaps. Absent HR accounts, deferred employee/domain work and Figma's
+recorded quota fence remain unchanged. No all-source or production completion is claimed.
+
+## 2026-11-17 — Chat/HR v31 deployed; connected qualification and Discord Gateway active
+
+Current position: the user resumed Discord, Telegram, Ashby and HiBob after a brief question pause.
+Parallel source gates now execute actual native custody, raw workers, the sole Evidence writer,
+exact grounding and current pre-Think authorization. Discord REST, Telegram and both HR sources
+have bounded READY proofs; these use synthetic provider responses and real local nonowner
+PostgreSQL roles, not new live-source qualification. Forward049 closes an observed HR canonical
+read-after-pause gap through the existing native guard. The qualified paths and forward049 are
+now deployed in v31. All nine roles are ready, with245
+applied migrations, unchanged exact role policy and Think/release disabled. Remaining Gateway
+working-tree code is excluded from the frozen image.
+
+HR environment factories reproduced an active wrong-key mount reaching the SDK; generation-bound
+versioned resolution rejects it and permits correction with the original mount. All four sources
+now have native original-wire predecessor recovery through existing journals/DLQ paths. Telegram's
+managed restrictive controls, reviewed reconnect and generated-key app custody pass correction/
+crash gates. An ACTIVE/open Telegram transport also blocks a wrong mount and resumes after exact
+restoration without changing its grant. Discord Gateway protocol/resume/watchdog and message
+ingestion/exact-GET cores pass separately; durable hydration composition and permission changes
+remain internal work. Obsolete fixed-floor HR/Telegram artifact loaders and their component-only
+checks were removed.
+
+The frozen v31 image passes source parity and network-disabled cold imports, with pinned TDLib
+binary/license/pin assets; no native account process was started. It excludes unfinished Gateway
+modules. Reference-only Telegram/Discord/HR configuration validates against the frozen image.
+Seven local-profile checks cover exact Secret permissions and owner-only Telegram app/private
+volume mounts. A fresh validated PostgreSQL archive precedes forward049 and the consumer-first
+rollout. Deployed owner/mode/runtime-asset checks pass. Existing Fireflies34 current reads and
+Grafana's one current authorized READY route remain valid; Figma remains fenced. The user
+authorized their own Telegram account with Saved Messages/disposable content; the UI handoff is
+pending, with no old session reuse and no automated bootstrap use. Preserve onboarding during
+this human handoff. The first Telegram UI attempt failed generically; a network-disabled actual
+native probe reproduces housekeeping options exhausting the20-entry content buffer before login.
+The ABI/version probe passes. A five-line housekeeping fix is deployed only to onboarding/poll
+as v32; other seven roles remain v31. The same actual-native offline probe reaches WaitPhoneNumber
+without changing buffer20/deadline; all customer credential resource versions and configuration
+are unchanged. The human retry reached the real QR challenge, then exposed a missing phone-method
+correction. Pinned TDLib forbids direct QR-to-phone; an explicit unverified-login cancellation
+path is active work, not yet deployed. Connected qualification remains open. Discord remains
+SETUP until Gateway composition is qualified.
+
+The user confirmed neither Ashby nor HiBob account is available. Discord has metadata-only bot
+verification; Telegram account/session and provider-use/participant-consent qualification remain
+outstanding. No old Telegram session was adopted and no new provider content was fetched.
+Think/release remain false, Figma remains untouched until quota reset, and employee serving and
+domain/Cloudflare remain deferred. See the [working qualification record](../reports/chat-hr-prethink-qualification-20261117.md)
+and [execution plan](../plans/fyralis-v1-chat-hr-prethink-20261117.md). No all-source, cloud or merge
+completion claim follows from these gates.
+
+## 2026-11-17 — Resumed; v30 qualifies Fireflies/Grafana, Figma quota-blocked
+
+Current position: the user's “continue” resumed the preserved shutdown checkpoint. All nine
+managed roles run v30; Think and route release are false. Fireflies has7documents/34sections,
+34current qualified reads and7published document admission routes, retaining four identity/
+semantic digests through shutdown and pod replacement. Grafana's real G2 annotation reached
+canonical storage, primary occurrence grounding and an authorized READY route; an ordinary
+post-v30 provider capture retained the same canonical identity and digest.
+
+Cold verified-selection recovery is fixed and native-qualified for Grafana/Figma. Grafana valid
+empty pages now emit an exact source-owned control; one verified original empty frame completed
+over real Kafka without deleting its DLQ history. All seven acquisition resources retain bounds
+and nondecreasing cursors. v30 changes no schema/policy beyond the already applied244 bundle.
+
+Figma's production capture is externally blocked: confirmed Starter/low-tier429 with353149second
+wait, not-before November21 06:35:24UTC. It stays fenced with zero raw captures/cursor zero; quota
+feedback is deployed and verified without further provider calls. Private canary/offline real-body
+replay are not production custody. Cloud security/load/release, all-source closure and PR/merge
+remain open; employee/domain deferrals remain. See the
+[local qualification report](../reports/fireflies-grafana-figma-local-qualification-20261117.md)
+and [v30 matrix](../reports/artifacts/design-partner-source-readiness-20261117-prethink-v30.json).
+
+## 2026-11-17 — Human-paused at a durable v28 shutdown checkpoint
+
+Current position: the user paused for laptop shutdown. All nine managed collaboration roles are
+scaled to zero, no pods remain, the UI port-forward is stopped and a verified current PostgreSQL
+archive is saved privately. Credentials, native source states, raw storage, offsets/checkpoints
+and working-tree changes are preserved. Do not resume until the user explicitly requests it.
+
+v28 and forward244/current-role policy are applied. Fireflies completed managed-handler onboarding
+and reached HEALTHY; a correct document-owner read found7documents/34sections, but full pre-Think
+observer/restart proof is pending. Grafana/Figma retained their verified keys in AUTHORITY_VERIFIED.
+A cold-selection checkpoint exposed ephemeral source state; Figma's fix is qualified/frozen,
+Grafana's partial fix still needs a green correction gate, and neither is deployed (v29 unbuilt).
+The rollout's dropped Kafka consumer-group reference was restored with a named profile gate;
+original offsets were not reset. Think/release remain false and existing human deferrals remain.
+Exact state, receipts, failed approaches and resume order are in the
+[shutdown handoff](../plans/fyralis-v1-source-batch-shutdown-handoff-20261117.md).
+
+## 2026-11-16 — Fireflies, Grafana and Figma native closure active
+
+Current position: parallel exact-role source gates now qualify Fireflies documents, Grafana
+alerts/annotations and Figma explicit-file/current-folder paths through native pre-Think. Shared
+owner and managed-grounding factories compose cold and follow reviewed successors without restart.
+These are provider-free PostgreSQL/SDK/HTTP proofs, not deployed real-source qualification.
+Forward046 transcript custody/current authority,047 existing Evidence-source fence extension and
+048 current folder inventory are the only new schema slots (244 migrations). Matching policy and
+source-specific webhook-role replay claims are under final integration; nothing has been applied
+to the live v27 database or workloads in this batch yet.
+
+The same-cycle HTTP context/deadline family, generic API-key machine reconnect, current webhook
+loaders/tenant binding and retired normalized-queue automatic progress have named source gates.
+Real-body Fireflies canary is being corrected after an empty body falsely passed index-count review;
+remaining Grafana/Figma canary coverage is explicitly under audit. Original failed receipts and
+source freezes are retained; later fixes supersede exact files with new hashes, not edited history.
+
+Read-only real account probes verify Fireflies expected administrator identity and31nonempty
+sentences in one sampled transcript. After the user supplied a replacement Grafana token and an
+approved Figma Design file, bounded read-only checks verify Grafana health, organization and API
+namespace and read the exact Figma file. These are account-access checks, not ingestion proof.
+Figma token kind/expiry/scopes remain requested; a403 missing
+current_user:read does not establish invalidity or distinguish a plan token. No source activation,
+provider content write or model call occurred in these probes. Think/release remain false, employee
+access/domain/Cloudflare stay human deferred, and all-source/cloud/PR closure is not claimed.
+See [source-batch plan](../plans/fyralis-v1-fireflies-grafana-figma-prethink-20261116.md).
+
+## 2026-11-16 — Google native pipeline integrated; Notion freshness qualified
+
+Current position: the frozen Google family is integrated in v25 with 241 forward migrations and
+its exact access-policy bundle; v26 adds the verified Miro durable-cycle HTTP-context repair and
+v27 adds only its four-file explicit verified-recovery flow.
+Eight managed roles are ready; the separate Google document-projection owner remains explicitly
+at zero replicas because no Workspace delegation is configured. Personal Gmail is the only
+available account. Real company-admin DWD, Google key rotation and provider load remain externally
+unqualified; no personal-OAuth substitute was introduced.
+
+Gmail native onboarding/raw/current mailbox/deletion/route/successor recovery passes. Calendar
+actual observed-clock recapture, predecessor publication and superseded-frame recovery pass.
+Drive actual Doc/Sheet changes, identical-content permission restoration, successor acquisition,
+root-refresh hydration and same-consumer stale-frame/lost-ACK retirement pass. Its onboarding
+canary now validates a real bounded Doc/Sheet body and permissions instead of inventory alone.
+Google SDK/DWD transient failures remain typed for supervised retry, while auth and corrupt current
+artifacts fence only the affected source. These are exact-role native PostgreSQL/loopback proofs.
+No live Google ingestion or cloud readiness is claimed.
+
+Notion M7 reached canonical and durable pre-Think at 13:20:34 UTC, about 5½ minutes after its
+minute-precision provider timestamp, improved from the earlier 31–47 minutes. Post-v26 read-only
+checks retain HEALTHY g9, all 14 document identities and 18 sections/routes without resets.
+Representative partner load and agreed freshness SLO remain unqualified.
+
+Miro's deeper producer check found g2 ACTION_REQUIRED before the v25 upgrade, despite raw lag zero
+and ready workers. A real lifecycle plus loopback gate reproduces pod-lifetime request-budget
+exhaustion. The v26 one-file repair renews the client only at a durable capture-cycle boundary;
+four bounded cycles, same-cycle retry, restart, unchanged pagination ceiling and terminal401 pass.
+v27 now freshly verifies real provider identity/boards, clears the old canary, passes a new3item
+preview/review/activation and resumes the original retained cycle. Four captures recorded15:54:56
+through15:55:04 yield four exact-key normalized receipts by15:55:05 and four current authorized
+READY/native single/bulk/visible reads with unchanged IDs. An actual active polling-pod replacement
+is ready15:57:12; its completed checkpoint digest, next eligibility and160capture rows are unchanged.
+The next ordinary scheduled cycle at16:00:04 also yields4new captures/normalization receipts by
+16:00:14, retaining4authorizedREADY/native reads and unchanged canonicalIDs (164capture rows).
+This live service-boundary proof does not exercise an external operator browser session, live outage
+injection or lower failure incidence. The initial canary attempt failed; the same bounded retry
+passed, and no unrecorded error cause is inferred. Historical v24 proof retains its original time.
+See [Miro recovery proof](../reports/artifacts/miro-same-scope-managed-recovery-proof-20261116.json).
+
+Think and route release stay false. Employee access control and domain/Cloudflare remain human
+deferred. All-source/target-cloud/release/PR closure remains open. Historical entries below retain
+their original intermediate states; the active plan records replacement and proof boundaries.
+See the [v27 source matrix](../reports/artifacts/design-partner-source-readiness-20261116-prethink-v27.json),
+[Google native proof](../reports/artifacts/google-workspace-document-native-proof-20261116.json) and
+[managed composition](../reports/artifacts/google-native-managed-composition-proof-20261116.json).
+
+## 2026-11-16 — Google native document closure and Notion freshness remain active
+
+Current position: Gmail's native HTTP onboarding, governed raw producer, canonical owner, current
+mailbox/deletion read and route fencing, reviewed successors and same-consumer lost-ACK recovery
+are qualified under exact nonowner roles. Calendar's actual governed ACL/list/events producer,
+current lifecycle document owner and removal/restoration gates pass. Drive's actual Docs/Sheets
+hydration and root-custody replay pass; permission-restoration semantic reattestation and complete
+successor acquisition are still being closed. Guided Calendar/Drive reconnect is native qualified.
+Actual mutable provider revision/predecessor publication and Drive superseded normalized-frame
+retirement remain active gates before Google is called closed.
+These are provider-free native PostgreSQL/loopback proofs, not real company-admin Google DWD.
+Google is absent from the live local deployment; personal OAuth is not a substitute.
+
+Notion F0/F1 is deployed as isolated v22. Exact M6 raw/current canonical/formula3 and durable
+pre-Think handoff passed at 12:40:11 UTC, after provider edit timestamp 12:09:00. It published
+before another full-query seal, but about 31 minutes is still a freshness gap. Slack's repeated
+historical completion scan was then reproduced and repaired under current-cursor/restart gates.
+Isolated v23 was independently image/config verified. Its one raw-worker restart exposed Miro
+publish-before-checkpoint context visibility. A native crash/replay correction is now deployed
+independently as v24 (one file over v23), with eight ready roles and zero observed restarts at
+13:45 UTC. A real ordinary Miro cycle captured at 13:40:47 reaches normalization at 13:41:02;
+all four current heads/READY/native reads/authorized routes remain valid and raw lag is zero.
+No live fault injection or full production-reliability claim. Fourteen current Notion document identities
+and eighteen sections persist. M7 is now live-qualified: provider minute-stamp 13:15:00 → canonical 13:20:34.397 → durable
+handoff 13:20:34.975 (about 5½ minutes). Four raw objects pass SHA; all fourteen Formula 3
+documents and both current native section routes persist. This closes the local fourteen-row
+freshness regression, not representative load or a production SLO.
+
+Think/route release remain disabled. Employee access control and domain/Cloudflare remain human
+deferred. No paid/model calls, provider writes, offset/cursor reset or allowance increase.
+No all-source readiness, target-cloud readiness, completed release or PR/merge claim.
+See [active plan](../plans/fyralis-v1-google-documents-notion-freshness-20261116.md).
+The [v24 source matrix](../reports/artifacts/design-partner-source-readiness-20261116-prethink-v24.json)
+records this intermediate state, including Google's remaining internal gates and external DWD blocker.
+
+## 2026-11-16 — Miro reviewed successor and Notion corrected revision reach pre-Think
+
+Current position: human reused the reviewed Miro app, freshly authorized the same team and selected
+only My First Board, then ran the canary, approved and activated generation 2. Ordinary bounded capture completed with
+4 exact-g2 original S3 objects SHA/parser-valid, 4 fresh normalized receipts and 4 current canonical
+IDs/primary groundings/native reads/authorized READY routes. M1 appears once. Total Evidence remains 7;
+no duplicate Evidence was added. Exact g1 producer authority and its actual frozen checkpoint claim
+are rejected. Stable canonical IDs and original grounding-work IDs can legitimately regain current
+access only after fresh g2 raw witnesses/current item+installation authorization; IDs alone are not
+retired-generation claims. The earlier blanket grounding-generation observer filter was wrong;
+failed receipts remain and the corrected metadata-only proof did not reread S3 or change runtime.
+
+Existing g1 forced native rotation, ordinary projection, actual managed restart and a later ordinary
+provider capture also pass. Additional managed v3 issuance preceded new-pod startup; a cached token 401
+callback is the code/chronology-supported inference, not a captured provider HTTP event. No natural
+expiry or unexpected external revoke claim. No code/migration/schema/grant/credential-policy change,
+source write, offset/cursor reset, allowance increase or paid/model call in this successor check.
+All 8 deployed roles remain ready on immutable v21; Think and route release remain false.
+
+Notion g9 now proves exact corrected N5 raw/current canonical and 2 current native pending routes,
+with document handoff published. Formula 3 remains in all 14 current rich-V3 documents; 4 targeted raw
+objects pass SHA checks, real provider edit timestamp and verified-closing revision chronology persist.
+Provider edit 10:19 UTC→raw10:20:48→post-edit family opening10:40:38→seal11:06:12→canonical11:06:14→
+durable handoff11:06:16: about 47 minutes locally. This is an observed freshness/throughput limitation,
+not a production SLO or completed design-partner readiness. No forced wake/cadence change masked it.
+
+See [v21 matrix](../reports/artifacts/design-partner-source-readiness-20261116-prethink-v21.json),
+[Miro successor](../reports/artifacts/miro-live-reviewed-successor-prethink-proof-20261116.json) and
+[Notion N5/formula](../reports/artifacts/notion-live-n5-formula-prethink-proof-20261116.json).
+Next source-specific core is Google Workspace document-owner/current-authority closure: existing
+acquisition/raw/projection is reusable, but final native role/latest-lifecycle/managed document-route
+wiring is missing. Gmail G0 precedes shared Calendar and Drive permission/hydration gates. This was
+read-only code triage, not Google live proof. Employee/domain deferrals stand; shared freshness,
+target-cloud/release and remaining sources stay open. No full all-source or PR/merge completion.
+
+## 2026-11-16 — First live Miro acquisition reaches canonical pre-Think
+
+Current position: human-created expiring BYOC app authorization, explicit My First Board selection,
+bounded canary, approval and generation1 activation succeeded. Backfill is HEALTHY/complete.
+The 10:16 UTC snapshot verifies8 original S3 captures with native parser/SHA checks,6 normalization
+receipts,3 current canonical Evidence records,3 exact resolved primary board groundings,3 native
+current reads and3 authorized READY_FOR_THINK routes. Route attempts remain0: Think/release are off.
+Repeated identical provider content preserves canonical identities and payload digests.
+
+Live acquisition exposed a deployment omission: Evidence had configuration but no approved-artifact
+state mount, so current authority correctly rejected admission and its pod restarted. Added the
+existing onboarding PVC read-only to that owner locally and conditionally in Helm, with the exact
+issuer ConfigMap/key. No app/token Secret, DB grant, schema, runtime authority relaxation or new
+configuration flag. Retained Kafka deliveries recovered after the mount correction; no offset,
+checkpoint or source reset. Eleven focused deployment checks cover both Miro/Notion profiles,
+foreign/writable/missing metadata, credential leakage and absent-onboarding compatibility. Failed
+logs/receipts are retained. Actual managed polling/Evidence restart preserves the same checkpoint and all canonical/head/payload
+digests. Fresh M1 now appears in verified original raw and native current canonical content:12 original
+captures,10 normalization receipts,4 current records/groundings/authorized READY routes. Three old
+heads are superseded/ACCESS_PARKED, with no Think claims. This does not close live refresh/successor
+or target-cloud operation.
+
+Live native forced refresh now verifies the same reviewed provider identity/scope before and after
+one real token exchange. Version2 was durably staged and promoted by ordinary poll projection.
+The old managed runner then produced version3 before restart; both superseded versions were still
+unexpired. A cached-old-token401 callback is consistent with this chronology but not directly
+traced. The new pod sees active/mounted version3, no pending/lease, unchanged4 canonical heads
+and4 native authorized READY routes. No helper promotion, fake expiry/clock, policy or progress
+reset. Exact g1 authority is frozen before human reviewed reconnect. Natural expiry and unexpected
+external revocation remain unqualified.
+
+Notion's real Formula column now yields3 in all14 current rich-V3 documents. Exact N1/N2 target
+inspection verifies two original raw objects and matches provider/current timestamps, but N5 is
+absent from that captured page body. Human confirms the original omitted the initial F (YRALIS),
+and corrected it. The exact corrected N5 is now SHA-verified in original root-block raw; ordinary
+closing-cycle/current publication remains pending. Old current content contains the confirmed typo.
+See the [v20 matrix](../reports/artifacts/design-partner-source-readiness-20261116-prethink-v20.json)
+and [Miro live baseline](../reports/artifacts/miro-live-baseline-prethink-proof-20261116.json).
+Employee access and domain/Cloudflare remain human-deferred. Other source/cloud/release work and
+final PR/merge remain open. No all-source design-partner completion claim.
+
+## 2026-11-16 — Guided Notion g9 reaches pre-Think; Miro deployed for first consent
+
+Current position: all eight local roles are aligned on immutable v21, built/running configuration
+and rootfs match1212 captured inputs, and container restarts are zero. Think/route release remain
+false. No schema, migration, DB role, credential value or cursor reset was introduced in this step.
+The Notion profile was enabled only after human-reviewed retirement into disabled setup. The human
+explicitly reused the existing app, gave fresh consent, selected Task List and activated g9. g8's
+earlier legacy authorization is retained as retired history; g7's exact authority assertion is fenced.
+
+Fresh actual g9 qualification verifies35/35 raw objects,10 current document manifests/13 sections,
+N1–N4 in raw/current canonical and13 current pre-Think routes. Later metadata records41 COMPLETE
+captures with no incomplete attempts. Ordinary v21 restart preserves durable progress. Formula/
+relation/rollup, hosted block-file custody, file-column metadata references and delayed mixed-delta
+handoff pass their native gates; the delayed fixture was preserved rather than made immediate.
+Wrong-owner/pause-before-ACK reject, then explicit resume/lease-expiry/restart routes current sections
+without obsolete members, duplicates or provider refetch. No native guard SQL/grants were weakened.
+
+Guided Miro app custody, actual HTTP correction/restart, production-free bounded preview, discovered
+names, partial-onboarding restart, read-outage recovery, current-generation poll isolation and
+optional operational profile are native-qualified. Miro-only onboarding now needs no production raw
+transport credentials or constructors; actual top-level HTTP flow proves it with both forbidden.
+Its empty dedicated app/token targets, exact named roles, mounts and first-install configuration are
+deployed on v21. Real app credentials/consent are human-owned and requested; no live Miro grant is
+claimed. Existing provider topics were discovered, not reset or recreated.
+
+The live user could not find Connect Notion beneath the guide/blank form. v21 now puts the same
+preflight-gated link above the guide, shows App credentials saved and labels credential changes
+optional; pending mounts still hide it. Native correction/restart and legacy/Slack controls pass.
+Actual Kubernetes projection reached poll before onboarding; both exact native mounted-app reads
+eventually passed without resubmitting authorization or exposing credentials.
+
+See the [v17 matrix](../reports/artifacts/design-partner-source-readiness-20261116-prethink-v17.json),
+[Notion native closure](../reports/artifacts/notion-rich-source-closure-native-proof-20261116.json)
+and [Miro native closure](../reports/artifacts/miro-guided-source-native-proof-20261116.json).
+Fresh Notion N5/formula and real Miro flow remain active qualification. Employee/domain agreements
+stand; target-cloud release and other source scopes remain open. No full all-source readiness or
+PR/merge claim. Failed fixtures/observers and immutable v18/v19/v20 candidate receipts are preserved.
+
+## 2026-11-16 — Miro safe-read recovery qualified natively; Notion candidate still in preparation
+
+Current position: Miro's concrete GET-outage classification gap is closed in code and scoped native
+proof. The actual read client/capture/supervisor passes bounded429/503/network recovery with peer
+progress and terminal auth/access/cursor controls. Exact nonowner activation/checkpoint persistence
+proves429 wait→same capture→restart at page1→four raw captures→HEALTHY; a later401 remains
+ACTION_REQUIRED across restart. SourceHttpError compatibility and existing limits stay intact. See
+the [native proof](../reports/artifacts/miro-safe-read-recovery-native-proof-20261116.json) and
+[source plan](../plans/fyralis-v1-miro-source-closure-20261116.md). No live Miro authorization or
+deployment change occurred. One-use OAuth failures are not made retryable by nested read errors.
+
+The independent Miro preview core/native integration is also passing under agent qualification;
+final receipt/UI checks and guided app core remain active. Notion hosted block-file custody now
+passes native current canonical/pre-Think, negative custody and replay/restart controls. Its rich
+canary shares the source-owned metadata renderer, with explicit no-byte-verification feedback.
+An empty file column exposed another real row-withdrawal gap; its reference-only correction and
+observed-revision removal control are active before the immutable candidate build. The deployed
+g7/v18 configuration remains deliberately unchanged. Think/release stay false and employee/domain
+deferrals stand. No full-source/all-source readiness or PR/merge claim.
+
+## 2026-11-16 — Remaining Notion source cores; live g7 deliberately preserved
+
+Current position: RICH1, B0 and E1 source-specific native gates pass. Practical scalar formulas,
+complete relation/rollup references, literal equations and explicit reference-only media now pass
+the actual canonical/current pre-Think boundary. The discovered premature closing-metadata bug is
+fixed by waiting for current complete child chains. Computed values changing without a provider
+timestamp change use source-owned observed chronology, preserving the shared conflict guard and
+ordinary V2 history. A→B→A, unchanged-repeat, older capture/provider stamp, conflict/correction and
+ordinary-V2→computed-V3 at the same timestamp pass. Hosted row-file native custody remains active.
+
+Guided dedicated app custody passes actual OAuth exchange/correction, projection lag, restart,
+generation fencing, explicit app reuse and actual poll composition. Its optional deployment profile
+passes exact grants/mounts, nonroot projection and three-way Secret reapply without overwriting the
+UI-owned credential. Signed installation hints pass metadata-only custody, durable existing-resource
+wakes and REST-owned reconciliation/fault retry/fencing. These gates neither qualify public provider
+events nor change the live cluster. See the [remaining-source plan](../plans/fyralis-v1-notion-remaining-source-closure-20261116.md).
+
+The read-only06:57UTC snapshot observes existing g7 HEALTHY,32/32 resources complete,232 complete
+raw attempts, zero staged responses, active credential1 and old g6 fenced. All v18 roles and the
+legacy app configuration are intentionally preserved until the candidate is frozen. Rich canary
+review alignment and row-file custody precede rollout. Then a human-reviewed successor must retire
+the old grant before enabling dedicated app setup and giving fresh consent; no automatic migration.
+Miro's source-specific canary/transport gaps are inventoried and isolated native repair is starting;
+no Miro live qualification follows. Think/release remain false; employee/domain remain deferred.
+No full Notion/all-source readiness or PR/merge claim.
+
+## 2026-11-16 — Notion reviewed successor reaches pre-Think and survives managed restart
+
+Current position: the current coverage/original-response recovery and real reviewed reconnect step
+is qualified. The human disconnected g6, authorized/reviewed/activated g7 and kept one Task List
+scope. g7 is HEALTHY with projected credential1 active; g6 is DISCONNECTED with credential
+reconnect_required and its frozen exact native loader assertion fenced. Fresh g7 capture reaches
+10 current row documents,13 sections/bindings and13 current pending pre-Think routes. N1–N4 and
+all native read surfaces agree. All47 pre-restart and55 post-restart raw objects at those respective
+observations pass SHA checks. No source/cursor/offset or credential reset was used to recover it.
+
+Managed poll/aggregate restarts preserve exact head/section/revision/route identities and counts:
+10 heads,13 sections,12 historical revisions and15 retained routes. Kafka catches up on both used
+partitions494/494 and56/56; the remaining partition is explicitly empty. Current coverage survives
+with11 observations, zero reported limits for these captured shapes and further complete captures
+after poll restart. All eight v18 roles/helpers remain ready with matching configuration/rootfs and
+1204 captured input hashes. Think/routes stay false. See the
+[g7 proof](../reports/artifacts/notion-g7-reviewed-reconnect-proof-20261116.json),
+[qualification report](../reports/notion-coverage-recovery-qualification-20261116.md) and
+[v16 matrix](../reports/artifacts/design-partner-source-readiness-20261116-prethink-v16.json).
+
+Native controlled faults/unsupported correction remain separate from normal live capture/restart.
+Product-initiated revoke/reconnect is qualified; no independent old-token probe, whole-app removal,
+natural expiry or unexpected external revocation claim follows. Full rich content/row attachments,
+event reconciliation, self-service app bootstrap and shared target-cloud release remain open, with
+employee/domain human-deferred. The extra metadata probe's tenant-binding guard failure is retained;
+trusted observers use the established binding order. No source feature/guard was changed to pass it.
+Full Notion/all-source readiness and PR/merge remain unclaimed; no other provider was requalified.
+
+## 2026-11-16 — Notion coverage and original-capture recovery deployed; successor qualification active
+
+Current position: native C1/C2/R1 correction gates pass and all eight local managed roles/helpers
+are aligned on immutable v18. Forward037/038/security022 upgrade231→234 with unchanged historical
+checksums, exact grants and tenant isolation proved on fresh and incremental databases. A verified
+consistent backup precedes the upgrade.1204 source/script/migration/release hashes plus actual
+running image configuration/rootfs match. Old poll was stopped idle before the new producer; the
+matching aggregate readied first. No credential/password/authority/cursor/offset reset or new allowance.
+
+Known unsupported content now produces finite actionable feedback, withdraws only the affected
+current document and permits peers to progress. Native correction includes changed/removed column
+children, first-ever rows, persistent UI status and stale replay controls. Original bytes stage
+atomically with preparation, recover without provider refetch and clear only with verified custody;
+lost broker confirmation, held delivery/restart, legacy S3 recovery and successor fencing pass.
+Unrecoverable legacy originals require an explicit reviewed successor. No parser or second writer.
+
+Real generation6 then captures27 new complete items and11 persisted resource observations, with
+10 current rows/13 sections/12 historical revisions and N1–N4 still readable. A bounded100 of422
+complete raw objects passes SHA checks. This qualifies the actual captured text-table shapes, not
+all Notion content. See the [native proof](../reports/artifacts/notion-coverage-recovery-native-proof-20261116.json),
+[v18 live checkpoint](../reports/artifacts/notion-v18-managed-connected-proof-20261116.json) and
+[v15 matrix](../reports/artifacts/design-partner-source-readiness-20261116-prethink-v15.json).
+
+The human completed product disconnect/reconnect and replied Activated. Direct read-only snapshots
+observe g6 DISCONNECTED, credential reconnect_required and its frozen exact native assertion fenced;
+g7 ACTIVE has one reviewed scope and active projected credential1. Fresh g7 backfill is progressing
+and current delivery remains under qualification at this entry. Preserve failed native/provider-free
+fixtures and the verifier-only normalized image-prefix correction. Rich content/row attachments,
+event reconciliation, self-service app bootstrap and shared cloud/release remain open. Think/routes
+stay false; employee/domain deferrals stand. No full source/all-source readiness or PR merge claim.
+
+## 2026-11-16 — Notion post-backfill N4 reaches the same row as one new revision
+
+Current position: the approved generation6 text table now has live onboarding/backfill, post-backfill
+revision/current-read/pre-Think and managed restart proof. N4 is in verified raw custody and current
+canonical Evidence. N3/N4 share one document key with exactly2 revisions; current rows stay10 and
+sections/bindings/current pre-Think routes stay13. Total historical revisions increase11→12, and
+one superseded-only Evidence item is denied. Current read surfaces agree; the older page-generation
+manifest remains denied. Raw total229 has a bounded100-object SHA-verified sample, not an all229
+integrity claim. See the [N4 proof](../reports/artifacts/notion-post-backfill-live-proof-20261116.json)
+and [v14 matrix](../reports/artifacts/design-partner-source-readiness-20261116-prethink-v14.json).
+
+The user supplied N4 after the original canonical baseline. A verifier input-label limitation was
+fixed only in a versioned private helper, retaining its failed receipt. Local services then needed
+recovery after restart: existing PG/Kafka containers/volumes and forwarding were restored; stale
+in-cluster PostgreSQL addresses changed to a pod-verified Docker hostname using seven guarded CAS
+Secret updates. All roles recovered without changing DB passwords, roles/options, observer DSNs,
+authorization, data, credential versions or source/broker checkpoints. Other currently working
+transport IPs were probed but not rewritten. Manual restoration is not unattended boot/cloud proof.
+No application code, migration, DB grant or allowance changed during this N4 check.
+
+Think/routes remain false; employee/domain remain deferred. Notion overall remains open for known
+unsupported content/columns and row attachments, pre-receipt ordinary-body recovery/fenced PREPARED
+history, webhook reconciliation, customer self-service app bootstrap and live remote revocation.
+Other sources and target-cloud/security/load/release closure remain active; no readiness PR/merge
+or complete design-partner claim follows from this bounded table proof.
+
+## 2026-11-16 — Real Notion table backfill and restart pass; post-backfill revision in progress
+
+Current position: generation6's one reviewed table reaches10 current row documents,13 sections,
+13 structural bindings and13 current pending pre-Think routes. N1/N2/N3 are natively readable;
+the historical one-page generation remains retained but denied. Aggregate restart preserves exact
+head/section/revision/route identity hashes and counts. Kafka catches up at219/end219/lag0; raw
+captures advance99→150, with all99 initially checked and a bounded100-object later sample checked.
+These are local native-service proofs, not employee, all-content or cloud readiness.
+
+The live table exposed two implementation gaps hidden by loopback fixtures. V16 adds exact Notion
+production-origin parity for the table constructor;47 focused production/no-override/negative-origin
+checks pass. V17 retains the exact pending Kafka delivery until its required durable producer stage:
+positive publication requires COMPLETE, while verified recorded negatives/fenced history may ack
+without publication. Unknown/mismatched frames remain hard. Four native interleave/fencing and15
+component checks pass. Only poll16/aggregate17 were updated; the other six roles stay15. No new raw
+format, migration, grant, queue, allowance, credential/scope or cursor/offset reset was introduced.
+Actual32-capture pure replay also normalizes10 rows into13 sections without provider/DB writes.
+
+N2/N3 arrived after activation but during the repaired first backfill, so they do not independently
+prove a post-backfill revision. The human supplied N4 afterward. Its first observer stopped at the
+private helper's N1–N3 input allowlist; a versioned N4-aware helper preserves that failed receipt.
+A subsequent observer found the local environment recently restarted: PostgreSQL and the dedicated
+Kafka container were stopped, forwarding was inactive, and PostgreSQL's private Docker IP changed.
+Existing containers/volumes and forwarding were restored. Verified stable Docker DNS replaced only
+the database host in seven Secret references using CAS; credentials/options/host observer DSNs are
+unchanged. All eight workloads recovered. No bootstrap, schema, data or checkpoint recreation.
+N4 is in SHA-verified raw custody; canonical publication awaits its complete stable capture window.
+
+Think/routes remain false, employee/domain remain deferred. Known unsupported content/row attachments,
+pre-receipt ordinary-body recovery/fenced PREPARED history, webhook reconciliation, live remote
+revocation, BYOC bootstrap and shared cloud/release work remain active internal/qualification gaps.
+See the [connected report](../reports/notion-database-connected-qualification-20261116.md),
+[content audit](../reports/notion-content-coverage-audit-20261115.md) and
+[v13 matrix](../reports/artifacts/design-partner-source-readiness-20261116-prethink-v13.json).
+
+## 2026-11-15 — Notion database flow deployed; actual table qualification awaits consent
+
+Current position: all eight local collaboration workloads are ready on v15. All1199 captured
+source/script/migration/release inputs match the immutable image; the running containerd
+configuration and rootfs match that Docker candidate. Forward036 is applied230→231 after a verified
+PostgreSQL archive/listing, preserving historical checksums and5079 raw attempts across nine groups.
+The new aggregate consumer was ready before the new poll producer. No cursor, offset, source scope,
+provider credential or credential-version reset was used. The separate DB incident rotation below
+is complete. Think/routes remain false; employee serving and domain/Cloudflare remain deferred.
+
+Mixed-resource publication/future rows/representation correction, grouped native onboarding and
+sealed sample correction, generation fences, archive/trash/access loss/query absence/parent moves,
+restoration and zero-refetch custody restart gates pass. The shared audit found and repaired lossy
+HTTP transient wrapping in Notion/Jira/Slack. Their native worker/supervisor gates preserve validated
+Retry-After, cursor and custody while automatically recovering; authority/auth/malformed/budget
+errors remain fenced. The optional signed webhook UI/runtime/custody and least-privilege Helm
+bundle pass scoped native/render gates. Actual receiver RBAC/mounts are verified; public setup
+remains disabled. Audit custody does not prove row-only parent authority or event-driven canonical
+reconciliation; polling remains the content owner.
+
+Before human database handoff, live Jira2 retains4 ready heads/204 raw SHA witnesses, Slack5 retains2
+heads/2 SHA witnesses and recorded A3, and Notion4 retains N1/one eligible section/68 raw SHA objects/
+one pending pre-Think route. Slack's first observer used its old marker and waited without a
+violation; the recorded A3 marker qualifies. A first rollout observation assertion was unlocalized;
+named follow-up checks all passed without mutation. An image-inspection KeyError was a diagnostic
+OCI index/configuration distinction, corrected through actual structure and rootfs/config parity.
+Both failed observations are retained privately rather than claimed as successful first runs.
+
+The updated UI is available for human login, Notion reconnect and explicit Task List table scope,
+canary/review/activation. Onboarding is left undisturbed during that handoff. Actual database
+updates/new rows, live revoke/reconnect and post-successor restart remain active qualification;
+no all-source/cloud readiness or merge is claimed. See the
+[checkpoint report](../reports/notion-database-onboarding-qualification-20261115.md) and
+[v12 matrix](../reports/artifacts/design-partner-source-readiness-20261115-prethink-v12.json).
+
+## 2026-11-15 — Notion database onboarding and guided webhook native gates pass
+
+Current position: Notion G4 deployment qualification remains open. The mixed page/data-source core,
+future-row capture, same-revision representation correction, grouped native selection, bounded
+sample/review, tamper recovery and old-generation queue fencing pass their source-specific native
+gates. Guided webhook setup now passes actual operator-authenticated HTTP, CSRF/generation denial,
+projection-lag correction, explicit token reveal/provider-confirm assertion, signed pin review and
+restart under the source-runtime role. The production webhook runtime passes the same nonce route
+through audit custody with no canonical/Kafka signal publication. Public delivery is unqualified.
+
+The local deployment bundle isolates its signing Secret from OAuth, grants only named-Secret PATCH,
+keeps source state read-only, and permits writes only inside its setup subdirectory. Its short-lived
+API token is explicitly projected into the receiver main container, not the init container. A
+server-side Kubernetes dry run and the focused profile gate pass; this has not changed live pods.
+The optional chart bundle now passes its scoped render/closed-authority checks. The final conservative
+row visibility/removal native gate is in progress. A further exact producer/consumer audit found
+that Notion, Jira and Slack erase the HTTP client's exhausted transient error into generic source
+errors, causing the shared supervisor to require reconnect. Narrow typed propagation and bounded
+retry-header preservation are being repaired across those known affected paths; shared HTTP and
+source-specific native worker proofs are required before rollout. Forward036 and the aligned
+candidate image are not yet deployed.
+
+During proof-helper preparation, an agent accidentally printed three local DB passwords from the
+protected role manifest. Exact-role rotation is complete: all three new logins succeed, all three
+old passwords fail, host/pod transports and grants are preserved, and the affected existing-image
+workloads restarted ready. Native Notion current eligibility remains1/1 with HEALTHY source state.
+The onboarding process and provider credentials/scope were not changed; plaintext rotation progress
+was removed after the finite receipt. No credential value is copied into repository records.
+
+Only the existing generation4 page and one forced real credential rotation remain live-qualified;
+new database scope still requires human review/activation and real row updates. Think/route release
+remain false. Employee serving and domain/Cloudflare remain deferred. Existing failed receipts,
+images, raw custody, checkpoint offsets, migrations and credential history are preserved.
+
+## 2026-11-15 — Notion live rotation confirmed; mixed database core qualified locally
+
+Current position: Notion G4 remains active. A bounded real discovery with the existing approved
+grant verifies workspace/bot identity and finds six data sources under2025-09-03; no scope or token
+change is needed for discovery. New discovery preserves database names and page parents within the
+existing request ceiling. Twenty-four loopback/legacy discovery checks pass. The new explicit V2
+mixed-resource core reaches native activation, one shared-credential worker, complete raw custody,
+canonical documents/current reads/structural binding and durable pre-Think handoff under exact
+nonowner roles. It also captures a future table row without changing generation or approval.
+Grouped UI, canary/review and deployed V2 qualification are still in progress;036 is not live-applied.
+
+One live guarded Notion refresh on generation4 rotates credential1→2, with exactly one exchange
+and one staged Secret projection. Ordinary managed polling confirms the mount; the observer never
+calls confirmation. Active version2, no pending version, Secret/mount/native digest equality,
+unchanged workspace/bot/policy and HEALTHY state are verified. Exact N1 remains visible with one
+revision/head/section and unchanged document/route identities;28 raw SHA checks pass. This is forced
+live rotation, not natural expiry, revocation or successor consent. Two provider-free nonowner
+composition cases separately cover401, mount lag, restart, refresh denial and reviewed correction.
+See the [lifecycle checkpoint](../reports/artifacts/notion-lifecycle-checkpoint-20261115.json).
+
+The mixed native gate exposed a second readonly receipt getter using FOR SHARE and a missing
+schema-capture replay consumer hidden by a manually seeded query-only fixture. Read-only getters
+now retain validation without writer locks; writers keep their locks. Actual default seeds plus
+dynamic row/property/block captures reach the native aggregate with schema identity/properties/
+delivery validation. Pure signed-event verification passes31 scoped checks; custody, subscription
+setup and operational receiver remain separate. Think/routes false; employee/domain remain deferred.
+
+## 2026-11-15 — Real Notion page reaches canonical document and pre-Think handoff
+
+Current position: all-source Phase4 remains open. The human completed Notion generation4 consent,
+one company-wide page selection, canary, approval and activation. A fresh post-activation paragraph
+reached sealed raw custody, canonical document storage, structural binding, current-authorized read
+and durable pre-Think handoff. First v14 live receipt:14 SHA-verified raw objects, one revision/head/
+section, exact N1 marker visible, one resolved DOCUMENT binding/object, one published document
+outbox and one pending Evidence route. All three observer DB roles are nonowner. Think/routes stay
+false; employee serving/domain remain human-deferred. Deployed aggregate restart preserves exact
+head/section/route identities and counts while ordinary raw captures advance14→16, all SHA-verified;
+the exact N1 marker stays currently readable with no additional canonical or handoff row.
+See the [qualification report](../reports/notion-managed-connected-qualification-20261115.md).
+
+Real qualification exposed three distinct faults beyond readiness/canary: an opening/closing
+revision race crashed aggregate; stable responses had differing diagnostic request_id fields;
+the original installation-grant timestamp rejected genuinely newer content. The minimal correction
+adds a narrow ValueError-compatible capture-window signal, compares metadata excluding only a
+validated optional top-level request_id, and observes the unchanged managed service grant at the
+exact verified closing V3 receipt time. All raw bytes/digests remain exact; semantic conflicts,
+legacy operator stale observations, current native authority and historical-replay denials remain.
+
+Forty-two affected component cases and two exact-role native gates pass, including post-activation
+content, fresh same-revision/different-custody identity, acknowledgement failure/restart and explicit
+reviewed correction. Failed live/native receipts are preserved. Only aggregate and its Kafka proxy
+run v14; seven other roles remain v12, preserving human onboarding. All1185 v14 source/script/
+migration/release hashes match. V13 is retained as failed intermediate evidence, not a successful
+live delivery checkpoint. No schema/grant/cadence/budget/model change in this repair. Data-source
+onboarding/composition, public webhook and broader lifecycle/cloud qualification remain open.
+
+## 2026-11-15 — Restore localhost onboarding without disturbing Notion authorization
+
+The human saw ERR_CONNECTION_REFUSED while all eight Kubernetes workloads were ready with zero
+restarts. No process listened on8790: the session-launched local forward supervisor had stopped.
+Moved the existing ready-pod-following script under the transient user service manager with
+automatic restart and loopback-only forwarding. This supersedes session ownership of the local
+forward only; no application, schema, source lifecycle, credential or onboarding-pod change.
+Health returned200. A deliberate supervisor SIGKILL recovered automatically in3.02seconds with
+one recorded restart and HTTP200, preserving the onboarding pod/session. README records ownership,
+stop/recreation and the lack of reboot/public-ingress guarantees. Notion consent remains retained;
+connected document qualification still awaits the human's selection/activation.
+
+## 2026-11-15 — Correct Notion app projection before fresh administrator authorization
+
+The human's first Notion authorization failed with “Missing or incomplete Client ID.” The local
+deployment still contained the deliberate Slack-only `unconfigured` placeholder and provider-apps
+lacked the Notion client secret. Worker readiness had been mistaken for authorization readiness;
+the earlier handoff was premature. OAuth URL issuance, callback Basic authentication and poll
+refresh all consume this configuration. No provider token was issued by the failed attempt.
+
+Projected the existing protected Notion client ID/secret through CAS updates to onboarding-config
+and provider-apps, preserving unrelated provider keys, source lifecycle and saved scope. Restarted
+only onboarding/poll; both rolled out. In the actual onboarding pod, the native OAuth coordinator
+generated the correct provider URL, configured UUID Client ID, state and exact localhost callback;
+secret presence and disabled Think/routes were verified without revealing values or consuming the
+human bootstrap. Local HTTPS health returned200. Private before/correction receipts are preserved.
+The human must begin fresh authorization; real provider acceptance/connected Notion proof remains
+pending. No application code, schema or permission changed in this correction.
+
+## 2026-11-15 — Eight-role checkpoint; Jira/Slack preserved, Notion live consent pending
+
+Current position: all-source Phase 4 remains open. Local v12 runs eight ready Kubernetes workloads,
+adding Notion aggregate and source-filtered document handoff. Post-rollout native checks confirm
+Jira2 healthy with four current READY heads and 110 SHA-verified raw objects; Slack5 healthy with
+two current READY heads and two SHA-verified raw objects. Existing markers survive. Single/bulk/
+visible-ID reads and admission agree; old/superseded rows remain denied. Think/routes remain false.
+See the [v12 checkpoint](../reports/artifacts/managed-prethink-v12-checkpoint-20261115.json).
+
+Notion's provider-free native core covers service-policy issuance, complete-family aggregation,
+document revisions, structural bindings, current entitlements and source-filtered durable handoff
+under exact nonowner roles. The local migration bundle advanced from 228 to230 after a fresh
+private database backup; historical SQL/receipts remain. Live Notion consent is pending. Page-only
+onboarding leaves data-source selection and signed webhook coverage as internal work. Miro native
+V2/current-authority work is in progress; no managed Miro source is enabled in the deployment.
+
+The first document-worker rollout projected host database coordinates into pods. Corrected the
+affected Secret projections using working in-cluster poll transport and each intended nonowner
+role, then restarted those workers. Raw now uses source-runtime rather than backup. Failed private
+logs/helpers and correction receipts remain. The checks above establish current delivery after
+correction, not new coordinated Kafka/S3/database disaster-restore qualification. Employee serving
+and domain remain human-deferred; public provider push and target-cloud readiness remain open.
+
+## 2026-11-15 — Approved Jira/Slack administrator scopes qualified under managed pre-Think
+
+Current position: the approved local Jira2 (three projects) and Slack5 (six public channels)
+reference scopes are complete through pre-Think. All-source Phase 4 remains open; next is Notion's
+source-owned document/aggregate path. Employee login/account linking/serving remains human-paused,
+domain/Cloudflare remains deferred, and Think/route release remain false. This is neither all-Slack
+coverage nor cloud/design-partner deployment certification.
+
+Jira now enforces durable cycle ceilings across restart, checks current issue containment before
+comments, seals known-item UNKNOWN/complete comment absence with verified historical custody,
+and restores permitted same-revision observations without reopening explicit unrelated denials.
+Initial BACKFILL issues register LIVE metadata/comment owners even with zero comments; HEALTHY
+waits for discovered BACKFILL children. Native ACTION_REQUIRED correction is reachable by GET,
+then explicit narrower scope/canary/approval. The actual audit found one known issue across 99
+SHA-verified pages and no missing LIVE owner. A natural Jira2 expiry rotated version3 to4 and
+mounted/confirmed it automatically while the source remained healthy.
+
+Slack's human completed native successor5 authorization, six-channel selection, two-item canary,
+approval and activation. Three predecessor rows were denied during SETUP; fresh provider recapture
+now admits two current heads with A2/A3 markers, one superseded row fenced. Earlier real Slack4
+rotation1→2 passed native lease/custody and poll-owned mount confirmation. Typed finite HTTP200
+credential errors now share one refresh allowance with HTTP401. Expired pending mounts fence only
+the affected source, and explicit native successor correction passes for Jira and Slack. Poll,
+webhook and pre-Think use the latest protected generation; approved successors atomically promote
+Slack authority while same-generation explicit denials remain intact.
+
+All six Kubernetes roles run v11, with all 942 source/script hashes matching the built image.
+Replacement preserves every one of 706 prior resources/bounds and nondecreasing cursors (712 after
+normal live scheduling), Jira1's 386 and Slack4's 186 capture attempts unchanged, current canonical
+hashes/counts unchanged. Jira has four current READY heads; Slack has two. Native single/bulk/
+visible-ID/route reads and current raw SHA proofs pass. Managed signed A2 replay/challenge/retry
+passes with no canonical duplicate; it is locally signed provider-derived content, not real
+public Slack delivery. Source-scoped HTTP/native/PostgreSQL gates plus Ruff/mypy pass.
+
+An automated UI check consumed the human's one-use bootstrap. Restarting only onboarding restored
+login; a private driver ownership gate now rejects automation before any token read/POST during
+human handoff. Existing auth/CSRF controls were preserved. Historical migrations, failed/native
+receipts, old raw/DLQ/queues and original provenance remain; no new schema/model/queue/allowance.
+See [closure report](../reports/jira-slack-admin-ingestion-closure-20261115.md),
+[executed proof](../reports/artifacts/jira-slack-admin-ingestion-proof-20261115.json) and
+[v10 matrix](../reports/artifacts/design-partner-source-readiness-20261115-prethink-v10.json).
+Broader private/DM/file Events, live permission removal/regrant, cloud/operator identity/security/
+restore/load, other-source and GitHub bounded-index gates remain explicit. No readiness merge.
+
+## 2026-11-15 — Employee access work paused by user; initial partner scope is administrator ingestion
+
+Current position: user explicitly deferred employee login/account linking, per-employee credential
+custody and employee-serving access integration until after the initial design-partner deployment.
+Google Workspace was selected, but no Workspace domain or Google client is needed for the current
+administrator-onboarding → pre-Think ingestion scope. Stop employee work; preserve its unfinished
+branch separately as `codex/employee-access-wip-20261115`, with resume owned by ingestion/root only
+on a new user instruction. The existing committed read core and historical proofs remain unwired.
+Unshipped employee migrations/roles/runtime must not enter the active source deployment.
+
+Local component progress is preserved on that WIP branch: signed OIDC, encrypted per-user custody,
+provider linking/rotation, HTTPS serving and tests, including an in-flight first-link cancellation
+race corrected by an account epoch. It is unfinished and is not a live employee qualification.
+No employee source grants, production IdP or employee-serving role were activated. Current Jira/
+Slack source Deployments/credentials remain as previously qualified. Think/route release stay off;
+domain/Cloudflare remains separately human-deferred. Tenant isolation, protected credentials and
+source revocation/generation fences remain in scope. All-source ingestion/cloud/code-index gates
+remain open; employee-facing data access requires revisiting the deferred controls.
+
+## 2026-11-15 — Employee current-access core qualified; serving and live removal still open
+
+Current position: Phase 4 remains open. Existing Jira2/Slack4 connected ingestion-service proof is
+preserved. The new bounded employee reader/verifier core passes 59 HTTP and three exact-nonowner
+native PostgreSQL cases. Concrete per-employee HTTP checks precede content reads and repeat after
+native reads; source/identity/approval revalidation fences mid-read changes. Employee A401/object404
+removal denies without a content query, B remains readable, and explicit A correction succeeds
+through the same native boundary with shared READY/routes unchanged. Jira issue/comment and Slack
+public top-level message core only; no employee SSO/session/credential issuer or serving endpoint
+is composed. This is provider-free qualification, not deployed employee isolation. Think/routes off.
+
+Jira's durable authority reference is an account ID, not a Cloud ID. Resolve its realm only from
+exact protected enabled/approved configuration plus typed/current digest and identity; Slack uses
+typed workspace authority. No schema/grants/cache/background job or source-worker change. Native
+static operator/service callers are preserved. Integration owner ingestion/root must supply verified
+sessions/account linking, managed employee credentials, select-only serving role and every employee
+read surface; private/DM/files/replies and representative Jira security remain unqualified. User has
+no disposable second accounts, so live permission removal/revocation/regrant is externally blocked.
+Domain/Cloudflare remains human-deferred. See the [report](../reports/jira-slack-employee-access-20261115.md)
+and [v9 matrix](../reports/artifacts/design-partner-source-readiness-20261115-prethink-v9.json).
+
+A disposable-test diagnostic exposed the local database connection string. The local admin
+credential was rotated and a fresh connection verified; current protected reference updated,
+provider/runtime-role credentials unchanged. Private test capture/no traceback plus credential-
+output checking now gates the scoped qualification runner. No credential is in repository records.
+
+## 2026-11-15 — Connected Jira successor and Slack rotating authorization under managed roles
+
+Current position: all-source Phase 4 remains open. The real administrator completed Jira successor
+2 and Slack rotating-user generation 4 scope/canary/approval/activation. Exact nonowner policies
+and native tenant-bound composition now run under five local Kubernetes Deployments. Jira refresh,
+actual Secret projection and Administer Jira verification pass; predecessor generation 1 remains
+disconnected with its 386 raw receipts/checkpoints preserved. A fresh nine-work-item Jira canary
+replaces inventory-only approval. Slack's empty canary is configuration-only proof; actual initial
+and post-activation new-message markers independently traverse verified S3 custody, normalization,
+canonical persistence and current-authorized READY reads. Four-role replacement preserves all 13
+initial checkpoints, completed backfills and the old raw receipts. Think/route release remain off.
+
+Live Jira description qualification found a real parsing failure after successful provider custody:
+standard ADF inline-code formatting rejected the two user revisions while comments reached READY.
+The smallest shared issue/comment/legacy renderer correction and native raw-to-canonical/replay
+proof pass; two preserved rejected pages recovered through audited bounded redrive and both
+description markers reach current READY. Slack native webhook composition now binds the
+source-runtime tenant and rejects foreign artifacts before custody. Signed synthetic
+nonowner correction/duplicate/pause proof is separate from public provider delivery. Slack polling
+successors now rebuild credential managers and fence both initial and forced old-generation reads.
+
+See [connected report](../reports/jira-slack-connected-qualification-20261115.md),
+[v8 matrix](../reports/artifacts/design-partner-source-readiness-20261115-prethink-v8.json) and
+[local runbook](../../deploy/local/collaboration/README.md). Public Slack edits/deletes need Events
+API delivery; owned ingress remains human-deferred. Employee ACL/cloud security/SSO, representative
+load/restore, remaining source flows and GitHub memory-bounded indexing still prevent all-source
+readiness. No readiness merge, model calls, policy-budget increases or SQL lifecycle resets.
+
+## 2026-11-15 — Reuse GitHub backbone for Jira/Slack; full GitHub capture sealed
+
+Current position: all-source Phase 4 remains open. The user selected Jira/Slack next and explicitly
+authorized parallel Sol medium agents, with shared verification reused. Think/route release remain
+off and domain/Cloudflare stays deferred. Full GitHub eligible capture and actual manifest/archive
+custody now verify: 4,778 inventory files, 4,776 acquired, two oversized exclusions; all 4,016 blob
+and 588 tree tasks complete. Full indexing OOMKilled at unchanged 2 GiB, so the code Deployment is
+scaled to zero with its durable queued job and failed attempts preserved, zero visible code heads.
+Memory-bounded indexing remains internal work, not a provider approval blocker.
+
+Jira now persists exact typed authority before acquisition and validates the enabled artifact
+against protected approval. Jira shared project heads no longer inherit independently ordered issue
+revision clocks; reverse-order/replay and explicit control preservation have dedicated gates. Slack requests files:read and allows exact official-host bounded file
+downloads. Existing source projectors supply authority truth; the shared managed worker catalogs,
+grounds and evaluates Jira/Slack through existing native read/claim boundaries. Forward migration
+033 extends current-use guards to these source types (228 immutable bundle entries). Native Evidence
+composition binds existing capabilities with separate canonical/authority credentials; exact-role
+qualification is required before deployment. Scoped source/provider-free PostgreSQL checks cover
+restart, denial/correction, deletion, tenant/RLS and projector-absent pause with stale READY rows.
+
+Actual read-only preflight reuses mounted credentials: Slack authenticates and all ten approved
+conversation identities remain readable, but files:read is absent. Jira access token401 is not proof
+of revocation; its saved refresh token needs the native recovery path. The old local scaffold has
+callback, signing and legacy-artifact gaps and is not current managed qualification. Fresh connected
+Jira/Slack flow, lifecycle/reconnect UX and cloud/employee-ACL gates remain internal work. See
+[report](../reports/jira-slack-shared-prethink-20261115.md), [preflight](../reports/jira-slack-live-preflight-20261115.md)
+and [v7 matrix](../reports/artifacts/design-partner-source-readiness-20261115-prethink-v7.json).
+Preserve old receipts/migrations and GitHub compatibility imports; overall completion stays open.
+
+## 2026-11-14 — Verified GitHub recovery and explicit file coverage; full blob backfill running
+
+Current position: all-source Phase 4 remains open. Generation 2 recovered through the real
+administrator HTTP flow: fresh installation/permissions/scope verification, a new three-item
+canary, approval and activation. The source is healthy; 43 existing Evidence items again pass
+current native authority checks. All 47 Evidence items retain their prior aggregate hash and all
+47 routes remain pending. The original ACTION_REQUIRED cause remains unknown and preserved; no
+SQL lifecycle reset, reinstall, new consent or provider data write was used. Think/route release
+stay off and domain/Cloudflare stays deferred.
+
+Added the guarded ACTION_REQUIRED → SCOPE_SELECTED transition for previously active/healthy scope;
+paused/incomplete states cannot use it. Recovery clears old canary count and uses per-review custody
+so a cached original sample cannot establish recovery. The authenticated Sources form exposes
+verification and explains the code coverage policy with a direct provider link. One forward
+coverage migration brings the bundle to 227, preserving all 226 historical SQL hashes.
+
+Full metadata walk: 4,778 regular files / 91,483,760 declared bytes; two oversized files retain path,
+Git SHA, size and file_too_large reason without blob tasks. Total inventory ceilings still include
+excluded sizes. New blob GETs use GitHub raw media, avoiding Base64 expansion for a real observed
+850,849-byte in-limit file, now verified from actual S3 custody; the unchanged HTTP/file ceilings
+remain. Both raw and legacy sealed
+JSON/Base64 custody are Git-hash/size verified. Final coverage manifest and snapshot handoff wait
+for all eligible bodies; metadata completeness is not code-index completeness.
+
+Actual Kubernetes replacement advances the same acquisition from 4→6 metadata checkpoints and
+26→36 body checkpoints; all 36 S3 body digests/Git SHAs were checked. All seven lifecycle readers
+were updated before recovery; code v8 and onboarding v7 contain the final transport/policy/readiness changes.
+Final live review caught the cold CLI probe exceeding ten seconds while actual dependencies were
+ready. Code now serves the running native readiness check on private pod HTTP; 25–32 ms checks
+pass during 2,430→2,443 blob progress, with zero restarts. Code ready-file production/CLI self-probes
+are retired; other role markers and operator CLI remain. Scoped PostgreSQL/native HTTP/SDK/custody/index correction, invalid metadata/total ceiling, release/
+wheel and static checks pass. Full real blob backfill remains under the managed code Deployment;
+there is no completed live code index or pinned-model qualification yet. This is running work,
+not an external approval blocker. See [report](../reports/github-verified-code-recovery-20261114.md),
+[receipt](../reports/artifacts/github-verified-code-recovery-20261114.json) and
+[v6 matrix](../reports/artifacts/design-partner-source-readiness-20261114-prethink-v6.json).
+
+Updated decision, active TODO, reusable learnings, plan and local runbook. Preserved older custody,
+failed attempts/migrations and supported explicit helpers; no new canonical/model/queue owner or
+obsolete automatic path remains. Overall completion PR stays unmerged.
+
+## 2026-11-14 — Durable code ticks and managed scheduling; live completion remains blocked
+
+Current position: all-source Phase 4 remains active. Durable GitHub acquisition now commits each
+sealed response/task checkpoint and resumes beyond 1,000 total requests under unchanged tick and
+inventory ceilings. A dedicated native `code-index` role schedules approved defaults/PR heads into
+existing custody/jobs/CocoIndex/minimal-tree lexical indexing. Current canonical PR authorization
+controls overlay registration; complete inventory controls retirement. Think/route release stay off;
+domain/Cloudflare remains deferred. See the [report](../reports/github-durable-code-20261114.md),
+[receipt](../reports/artifacts/github-durable-code-20261114.json) and
+[v5 matrix](../reports/artifacts/design-partner-source-readiness-20261114-prethink-v5.json).
+
+Executed 121 scoped tests, including 1,018 requests/1,003 files across more than 100 ticks, restart,
+raw-seal/enqueue crash replay, explicit correction, PR native canonical authorization, nonowner/RLS,
+source revocation and transport recovery. Ten affected release/wheel checks and two pinned Helm
+checks pass. Three forward migrations (226 total) preserve all 223 older SQL hashes. The local
+code role uses a dedicated nonowner login/Secret, no route UPDATE privilege, no Kafka/webhook/model
+credential or Kubernetes API token. Seven local Deployments are ready; poll and code use the new
+managed-code-v4 image. Actual forced code pod replacement preserves failed work and four committed
+live custody references, with unchanged 47 Evidence items/47 pending routes and zero code jobs.
+
+Live completion is unqualified: a legitimate 3,453,577-byte file exceeds the unchanged 1,000,000-byte
+index ceiling; explicit bounded exclusion/full-metadata policy remains internal work. Separately,
+the original source became ACTION_REQUIRED; its historical cause was not recorded. Read-only App
+administration/metadata discovery match expected installation/repository, but do not justify
+clearing that fence. No forced resume or extra consent was requested. Earlier healthy/eligible
+receipts remain historical; current-source admission is fenced. Positive live cursor continuation,
+advanced shared-head/reopen/base-change PR identity, pinned embeddings, employee ACL retrieval,
+cloud composition/security and code-adjunct restore/load remain open. No overall completion merge.
+
+Updated decision, active TODO, reusable learnings, plan and local runbook; preserved failed runs,
+older artifacts/migrations and supported explicit APIs. One-shot capture is absent from managed
+composition; explicit helper cleanup remains owned and gated.
+
+## 2026-11-14 — Native GitHub code intake core; representative acquisition gate remains open
+
+Current position: all-source Phase 4 remains active. The local collaboration pre-Think reference
+is preserved; code/embedding readiness is not closed. Native Git-object acquisition now derives
+exact commit/tree identities, seals accepted responses, verifies blobs and binds the captured tree
+digest to existing snapshot custody and durable jobs. The worker supports injected pinned-identity
+embeddings and source-scoped claims; lexical jobs do not call a model. Core proof reaches actual
+PostgreSQL CocoIndex chunks, minimal relational tree, lexical reads and complete vector upgrade
+using a deterministic double. Mutation rejection followed by explicit correction, vector failure/
+retry, replay and lifecycle/source fences pass. No migration, deployment or canonical writer changes.
+
+Real generation-2 App reads confirm contents authority and distinct commit/tree SHAs. Recursive
+metadata exceeded the existing 1 MiB ceiling; added bounded subtree traversal without raising it.
+A stopped intermediate walk and fresh early-budget rejection preserve private failed evidence.
+The final partial inventory proves a complete capture cannot fit the current one-tick 1,000-request
+ceiling. No live code job/snapshot was produced. Resumable bounded acquisition and managed code/PR
+scheduling remain internal work. ONNX/tokenizer runtime and the pinned Jina artifact are absent;
+no model was downloaded/invoked and deterministic vectors are not live embedding qualification.
+
+Affected PostgreSQL/native tests and scoped static checks pass. The live tenant still has 47
+Evidence items, zero code jobs, healthy generation 2 and six ready deployments. Think/route release
+remain off; domain/Cloudflare stays deferred. See the [report](../reports/github-code-prethink-20261114.md),
+[sanitized receipt](../reports/artifacts/github-code-prethink-20261114.json) and
+[v4 matrix](../reports/artifacts/design-partner-source-readiness-20261114-prethink-v4.json).
+Updated decision/learning/active TODO and plan; historical receipts and migrations remain intact.
+
+## 2026-11-14 — Qualify verified successor reauthorization and managed GitHub pre-Think
+
+Current position: the local managed GitHub collaboration reference reaches currently authorized
+durable pre-Think eligibility. All-source Phase 4 remains active; this is a scoped Phase 5 gate,
+not partner-production certification. Think/route release remain disabled and domain/Cloudflare
+remains human-deferred. The [versioned matrix](../reports/artifacts/design-partner-source-readiness-20261114-prethink-v3.json)
+advances only GitHub; earlier matrices and qualification receipts remain intact.
+
+Successful canonical handoffs now retain trusted authority on new delivery receipts. Legacy NULL
+receipts stay unchanged even on replay. The sole authorizer accepts a matching verified successor
+recapture without changing original work generations. Added optional scope-generation metadata to
+preserve explicit denials through restart and support newly approved generations. Added an
+invoker-rights current-source read/admission check: latest lifecycle/runtime generation and state,
+verified capture, current Evidence head and current authority versions must still match. Fixed
+`get_many`'s non-document visibility bypass; `visible_ids` inherits the fix. Both native claim APIs
+now check current source truth independently of stale READY state.
+
+Added source-scoped deterministic grounding/catalog/current-authority processing under the existing
+identity role and native CLI, plus a Kubernetes Deployment without source/broker/model credentials.
+Exact non-owner/RLS qualification exposed missing Object-event and identity-support read grants;
+added only dependencies required by the existing writers/readers. Tenant scope is set on a fresh
+session before REPEATABLE READ begins. Four forward migrations bring the bundle to 223; current
+hash/grant/function inventories and affected packaging assertions are updated, not historical SQL.
+Missing-state fault injection found SQL NULL semantics could pass the first guard; corrective
+forward 031 now denies it while preserving applied 030 bytes. Forward 032 also fences native
+unrouted historical custody without a work row; private custody remains intact. Both claim APIs
+apply the source check outside the policy conditional, including legacy-policy routes.
+Head writes reject a predecessor generation even with a higher local authority version; known
+prior-generation denial recovers through a newly approved successor and verified recapture. Legacy
+NULL scope provenance retains its old payload digest, so replay does not invent metadata or conflict.
+
+A protected backup preceded migration; all 3,777 legacy delivery receipts and 45/45 Evidence/append
+rows retain their hashes, with zero fabricated attestations. Fresh provider polling reauthorizes
+the 43 current heads. The user's new issue-21 marker is verified in S3/raw Kafka/normalized Kafka,
+grounded once by the managed worker and authorized. Its issue/provider-lifecycle updates bring
+items/appends to 47/47: 43 current eligible heads and four superseded parked revisions. Forty-one
+ready records still have original generation 1, attested by current generation 2. Predecessor
+captures stay 123. No live route is claimed/published and no semantic batch/model starts.
+
+With the worker stopped, live lifecycle pause leaves stored READY rows but changes effective
+eligibility 43 → 0 and denies four read surfaces and both batch claim APIs. Explicit resume restores
+43; backfill/canonical state is unchanged. Kubernetes replacement preserves eligibility. An isolated
+restored copy proves minimum-count admission, exact four-member lease recovery, old-owner fencing
+and pending-queue restoration. Native tests separately prove expired recovery is denied while
+paused and succeeds after resume; credential/action-required failures stay fenced.
+
+Scoped PostgreSQL/native/role tests, affected static checks, exact policy and reproducible/outside-
+checkout migration packaging checks pass; provider-free checks remain separately labelled from
+the live evidence. See the [report](../reports/github-managed-prethink-20261114.md) and receipt.
+Updated decision, reusable learning, active TODO status and plan/runbook. Other sources, code/
+embedding operations, employee/cloud identity, target release/Helm/security/load/monitoring and
+legacy DLQ gates remain. This does not close the completion PR or relax the release pgvector pin.
+
+## 2026-11-14 — Inventory all sources and repair GitHub grounding policy
+
+Current position: Phase 4 remains active; the all-source pre-Think milestone is not closed. The
+fresh [matrix](../reports/artifacts/design-partner-source-readiness-20261114.json) covers 17
+capabilities/15 onboarding families and finds activation bindings for 15 capabilities. Discord/Signal lack
+the current operational binding; Signal remains unsupported. Other internal onboarding/bootstrap,
+grounding/current-access, code adjunct and cloud/security gates are explicit, separately from
+account/plan/approval prerequisites. Think/route release remain off and domain/Cloudflare remains
+human-deferred. No all-source readiness or production approval is claimed.
+
+Found a live producer defect: the shared coordinator defaulted to Jira's grounding policy, so all
+45 GitHub work records were mislabelled. Derive known defaults from trusted source, explicitly
+label unsupported Evidence-source policies unconfigured, and retain explicit policy overrides.
+Added a narrowly scoped, transactional, audited repair for untouched GitHub pending work; it
+preserves raw/canonical/delivery receipts and original generation IDs. No schema/migration/wire,
+provider permissions/budgets, credential or canonical writer changes. Document owners are separate.
+
+After a protected database dump, stopped only Evidence, repaired 45 policies with 45 audit entries,
+verified immutable table hashes/generation/claims unchanged, and restored its managed replica with
+the new development image. Fifty-four fresh deliveries completed without new quarantine or duplicate
+canonical effects. Current registered healthy generation-2 authority validates the approved
+repository; one repository and three provider-user Objects now support a bounded deterministic
+grounding pass over the captured data. Five batches complete all 45 primary/23 available author
+references; restarted grounder claims zero. All 45 routes remain pending, with zero ready decisions
+and no synthetic installation grants. This is an operator-driven local live-data pass, not managed
+pre-Think composition or a new provider revision.
+
+The first harness compared string claim IDs with integer provider IDs and failed before Object
+writes; compare canonical numeric identities and retain that failure in the receipt. Fifty-nine
+scoped PostgreSQL/component checks pass, two real-transport variants are skipped; affected static
+and diff checks pass. The native GitHub correction/replay/grounding path is tested, including
+missing/attempted repair rejection, idempotence and no readiness bypass. See the
+[report and exact next gates](../reports/design-partner-all-source-prethink-20261114.md).
+
+Next: durable verified successor recapture authority (43 original work rows are generation 1),
+current source/employee-access projection/fences, supervised grounding/authorization and durable
+batch eligibility with Think off. Earlier code/embedding, cloud identity/KMS/RBAC/release/monitoring,
+legacy DLQ and all-source qualification gates remain open. Updated decision, learning, active TODO
+status, completion plan and local runbook; old receipts/migrations/trial paths are preserved.
+
+## 2026-11-14 — Reconcile the design-partner pre-Think readiness milestone
+
+The user explicitly leaves domain/Cloudflare work until they have that setup. Recorded that
+deferral immediately in TODO; existing local deployments/temporary route are preserved. No
+provider, source, model or runtime action is part of this status review.
+
+Reviewed the current catalog, source-owned pages, activation/normalization wiring, current GitHub
+receipts, older Telegram/Fireflies proof, code-index/embedding code and accepted execution plans.
+All 15 UI families / 17 capabilities do not imply all-source readiness. GitHub collaboration is the
+strongest current local live reference; other source/lifecycle rows retain internal and external
+gaps. Current live GitHub canonical persistence is pending grounding, so deterministic grounding,
+authorization and durable pre-Think readiness must be included before the broader milestone closes.
+Code snapshot/CocoIndex/minimal graph jobs and the requested embedding feature are separate from
+that collaboration flow and remain operational completion/qualification work. The existing embedding
+candidate is Jina code ONNX; CocoIndex is not the embedding model. The earlier resource ceiling and
+failed qualification remain intact, with no paid/model or resource-increase authority inferred.
+
+Added the [readiness assessment](../reports/design-partner-pre-think-readiness-20261114.md) and
+clarified the completion plan. It distinguishes guided customer-owned apps from scoped credentials,
+human sessions and unsupported Signal; records actual UX/secret-bootstrap gaps; and lists cloud
+admin identity, credential/access/retention/recovery and live certification gates. Existing BYOC
+ownership and minimal code-graph decisions stand, so decisions.md needs no new architectural entry.
+No new reusable implementation incident warrants a learning entry. Docs only: reviewed edited
+text and scoped whitespace checks; no application tests or deployment changes. Phase 4 remains
+active; no global completion percentage or design-partner-production approval is claimed.
+
+## 2026-11-14 — Prepare named managed ingress and prove the local Service core
+
+Current position: stable-ingress local preparation is complete; public named-tunnel qualification is
+externally blocked. The administrator confirms no registered domain and nothing managed in
+Cloudflare; no account/zone/token access is available here. Use `connect.<owned-domain>` when one
+exists. The current temporary public URL remains healthy and is not represented as stable hosting.
+
+Replaced bare onboarding with a managed Deployment/ClusterIP Service, preserving its PVC, Secrets,
+configuration and operator authority. Removed the old pod, changed its temporary forward to target
+the Service and updated the backup reader's exec target. Added a pinned two-replica named-connector
+manifest with token-file/public-CA-only mounts and exact remote ingress renderer. The connector is
+server-validated but deliberately not applied without a real token; no dummy credential was created.
+No schema, migration, provider scope/budget, credentials or canonical writer changed.
+
+Actual cloudflared validates the generated config offline and passes five routing cases. Real
+Services pass TLS trust and rejection, operator auth and valid/invalid signature checks before/after
+onboarding/webhook pod deletion; replacement readiness takes 12.899/19.355 seconds. Both exact local
+signed GUIDs complete through durable control consumption; items/appends stay 45/45, historical
+backfill is unchanged, predecessor remains disconnected with 123 captures and successor healthy.
+These are local events using archived provider bytes, not Cloudflare edge proof. A separate renewed
+real GitHub redelivery through the existing temporary route returns 204, with exact custody/control
+and fresh marker work lineage into canonical Evidence. Think stays disabled; grounding pending.
+
+Sixteen scoped hostname/origin correction checks, affected-script Ruff/mypy, Kubernetes server
+validation and diff checks pass. Backup-file readability is checked through the new native target;
+no unrelated backup restore/application/frontend suite ran. Added the
+[report](../reports/github-managed-ingress-20261114.md), sanitized receipt and exact account/token/
+DNS/cutover handoff; updated decisions, learning, TODO, plan and active local runbook references.
+Failed historical receipts remain. The earlier hostname-loss lesson is now gated by actual parser,
+native Service restart and separate provider proof rather than another quick-tunnel availability claim.
+
+Temporary bridge owner is source-ingestion integration/root. Keep host quick tunnel/router/forward
+and webhook NodePort only until named connection, fixed-hostname provider delivery and connector
+restart proof pass; then retire them together. User domain registration/Cloudflare zone/setup access,
+actual named-token projection, edge connectivity/rotation/failover and the earlier production release/
+HA/identity/storage/monitoring/backup/SLO gates remain open. Phase 4 / production Phase 6 are not done.
+
+## 2026-11-14 — Restore public ingress and real provider delivery through managed roles
+
+Current position: real provider-native GitHub redelivery now passes through the Kubernetes-managed
+roles at the restored public endpoint. The old quick-tunnel process was gone and its hostname
+returned 530. New origin: `https://richard-lib-nursing-rack.trycloudflare.com`. App JWT authority
+updates/reads back the existing App's webhook destination, preserving JSON/SSL settings, credentials,
+permissions/events and the selected installation scope. No reinstall or new consent is needed.
+
+GitHub accepts one issues/edited redelivery with 202 and records delivery 3853984133183176704 as
+204 at the new URL. Exact GUID/capture matches verified S3/raw custody and a completed control.
+A fresh post-trigger provider read carries the marker through raw/normalized Kafka and object
+digest checks into canonical Evidence. Items/appends remain 45/45, normalized receipts increase
+2,349 → 2,403, controls 10 → 11 and quarantine remains 1. Predecessor stays disconnected with 123
+captures; successor stays healthy and completed backfill checkpoints/windows are unchanged.
+This is a new provider transport attempt for existing work, not a new source revision; Think off.
+
+Aligned the local runtime file/ConfigMap origin, recreated onboarding and refreshed its host
+forward. Projected origin/public health/login pass, protected Sources remains 401, and the operator
+bootstrap token was not consumed. The old App Homepage link is an optional manual display-link
+correction, documented with the exact provider page; Manifest redirect is not an OAuth callback.
+
+Added one bounded qualifier and sanitized receipt; no application runtime, schema, migration,
+authority/credential, canonical writer or provider budget changed. Retired the old hostname from
+active configuration while preserving earlier receipts and the private previous config. Updated
+decisions, learning, TODO, plan and runbook; see the
+[report](../reports/github-public-ingress-20261114.md). Scoped Ruff/mypy and diff checks pass;
+the real-provider execution is the positive recovery gate. No unrelated tests or model calls.
+Production stable ingress/domain, route supervision, HA/SLO and earlier release/identity/storage/
+monitoring/backup/internal findings remain open. Phase 4 and production Phase 6 are not complete.
+
+## 2026-11-14 — Put local ingestion roles under Kubernetes supervision
+
+Current position: local deployed-role supervision/restart/replay now passes. Phase 4 remains active
+and production Phase 6 remains open. Four Deployments directly own poll, raw, Evidence and webhook
+processes, with native Kafka proxy sidecars and a stable webhook Service. Removed the old sleeping
+ingestion pod, exec workers and pod-specific webhook forward. Preserved stores/authority/groups;
+use pod UIDs as acquisition owners and read-only artifact/config/credential mounts. No schema,
+migration, provider budget, OAuth, lifecycle/canonical contract or production Helm template changed.
+
+Each role recovers after container SIGKILL; all four deleted pods are automatically replaced.
+Three acknowledged archived work-page duplicates queue while consumers are absent and drain through
+managed canonical delivery. Local signed webhook replay returns 204 before/after replacement and
+controls complete. All eight worker/proxy shutdowns exit zero; proxies finish one to two seconds
+after workers. Backfill windows/cursors/versions are unchanged; canonical items/appends stay 45/45,
+predecessor stays disconnected with 123 captures and successor stays healthy. A separate probe
+finds two fresh provider captures after replacement; one lineage passes S3/raw Kafka/normalized
+Kafka digest checks into canonical Evidence. Grounding remains pending and Think disabled.
+
+Initial proxy limits caused OOMKilled/137; correct requests/limits to 256/512 MiB for the launcher
+imports. The first proxy image ignored SIGTERM as PID 1 and exhausted grace; its signal-aware
+request loop now closes cleanly. Harness selection initially used the wrong webhook ingress kind;
+match the native producer. CRI inspection raced GC; retain pod status with a test-only finalizer,
+inspect exits and remove the marker in finally. No markers remain. Failed/earlier receipts are
+preserved outside Git. Three focused checks, affected-script Ruff/mypy and diff checks pass.
+
+Updated decisions, learning, TODO, plan and local runbook; added the
+[report](../reports/github-managed-role-recovery-20261114.md) and sanitized receipt. No temporary
+runtime compatibility path remains; the router requires explicit Service upstream configuration.
+The old public tunnel returns 530: local replay is not fresh provider-origin webhook proof. Stable
+production ingress, signed release/Helm rollout, identity/network/storage, progress/stall monitoring,
+HA and partner SLO/backup qualification remain, alongside the earlier DLQ/release-version findings.
+Managed roles and original stores remain running.
+
+## 2026-11-14 — Restore Kafka consumer positions and effective topic policies
+
+Current position: the bounded local Kafka metadata/restart/replay gate now passes. Phase 4 remains
+active; this advances local Phase 6 evidence without claiming production DR or all-source readiness.
+Quiesced the four ingestion exec roles for a coordinated database/files/Kafka/S3 cut and resumed them.
+Restored 2,274 broker records, 514 raw objects, 132 effective topic settings and two groups' nine
+partition positions, preserving one unset position. A second Kafka/database restore uses sealed
+archives without reading live source stores. The target's one-hour broker retention default is
+overridden by the restored seven-day topic policy.
+
+Actual manual consumers acquire assignments, resume without old reads, and survive forced exits
+after normalized publication/before raw commit and after DB persistence/before normalized commit.
+After real broker restart all five acknowledged raw replays complete; normalized receipts increase
+1,309 → 1,501, canonical items/appends remain 45/45, and no new quarantine or DLQ appears. A first
+control record on the previously unset partition completes from offset zero and commits next=1.
+The original live groups were never reset. Live generation 1 remains disconnected and generation 2
+healthy; all five live roles run with canonical counts 45/45.
+
+Added a local metadata/archive helper, commit-boundary replay qualifier and scoped gates; changed
+the existing transport qualifier to share the archive core and restore settings/positions. No runtime,
+schema, migration, provider/OAuth, credential, canonical writer, budget or feature flag changed.
+New runs supersede bytes-only recovery claims; historical receipts and failed target data remain.
+No temporary compatibility path exists. Two failed rehearsals exposed excessive metadata queries
+and a throttled shutdown check that lost completion between repeated runtime checks; use fixed end
+watermarks and sticky completion, with a regression gate and unchanged 60-second phase bound.
+An empty-group SDK lookup crashed natively; explicit partitions avoid that call shape and are gated.
+
+The 19 scoped checks, Ruff and three-script mypy pass. Updated decisions, learning, TODO, plan and
+local runbook; added the [report](../reports/github-kafka-offset-policy-restore-20261114.md) and
+versioned sanitized receipt. Task-owned offset brokers are stopped with data retained. Production
+HA/identity/retention, encrypted off-host/PITR backup orchestration, deployed supervision and partner
+SLO tests remain. Preserved 441 existing empty-array DLQs need separate internal classification
+review; local pgvector release-version mismatch is unchanged. Grounding remains pending; Think off.
+
+## 2026-11-14 — Recover supervised infrastructure failures without relaxing authority fences
+
+Current GitHub position: the automatic infrastructure-recovery blocker is corrected and locally
+qualified. Shared supervision now backs off known transient faults from 1 to 30 seconds per exact
+generation, resets on success and drops retry state on disconnect/successor. Binding-discovery DB
+outages also back off. The production CLI maps no due work to its existing idle path, preventing
+the retry schedule from spinning. Credentials, authority drift, integrity/publication violations
+and unknown errors retain rejection/operator-action behavior; nested causes grant no retry right.
+
+Inventory and lifecycle accounting: changed the shared supervisor, poll-role composition, Kafka
+publisher and S3 error producer; added one narrow app classifier and focused tests. All native
+polling providers consume this supervisor; governed GitHub/Jira/Grafana/Workspace/Figma/HiBob/Ashby/
+AWS/Fireflies/Telegram runners retain their existing authority, staging, custody, publication and
+durable recovery paths. Other broker consumers retain KafkaAdapterError base compatibility. No
+schema, migration, credential/OAuth flow, provider budget, canonical writer or feature flag changed.
+Preserved all historical migrations, receipts, failed quarantines and earlier failed proof artifacts.
+Removed the worker-only/manual-publisher-recreation path from the qualification harness; no runtime
+contract was retired and no temporary compatibility architecture needs later removal.
+
+Kafka now distinguishes transport deadlines/retriable delivery failures from authentication and
+publication errors. Its global client-error callback prevents authentication failures becoming
+retryable message timeouts. S3 recognizes the observed botocore closed connection while preserving
+permission/missing/integrity errors. Selected PostgreSQL transport/restart errors retry; protocol,
+privilege/authentication and rejected establishment do not. A bounded PQping handles SQLSTATE-less
+connectivity failures without treating a running server's rejected identity as an outage. Final
+review added same-credential authentication before that fallback: a broken established connection
+to a recovered server must retry too. A real TCP-drop test proves this path while the rejected-
+identity test stays fatal.
+
+Focused supervisor/classifier/composition, Kafka/S3 and GitHub activation/native-runner checks pass,
+including real PostgreSQL rejected identity, capped delay/reset, independent sources, disconnect,
+successor isolation, permanent faults after transient faults and global authentication callbacks.
+Four optional adapter integration checks were skipped in the component run; the actual transport
+rehearsal is separate. Scoped Ruff, source mypy and harness mypy pass.
+
+The real-transport harness now uses the actual supervisor, governed runner and durable lifecycle.
+S3 TCP failure, dedicated Kafka stop/start and DB TCP failure all recover without reauthorization,
+manual lifecycle changes or publisher recreation. Checkpoints are preserved and the source reaches
+HEALTHY. The resulting captures plus 200 mixed work items reach 408 normalized deliveries and 404
+canonical records; reverse replay preserves item/append counts. Backoff uses an injected monotonic
+clock for deterministic qualification, not a production scheduling override. Failed first supervised
+proof reused one globally unique GitHub issue ID in two repositories and correctly produced
+evidence_payload_conflict quarantines. Corrected only synthetic identities; retained that failed
+database/log. The corrected run has no quarantined deliveries.
+
+Rebuilt/loaded the development image, recreated ingestion and started all roles from image scripts
+instead of ephemeral copied modules. Real provider replay after replacement returns 204, produces
+the third matching completed control, and preserves one canonical marker revision. Twenty-two
+marker deliveries pass actual normalized/raw Kafka and S3 lineage checks; Evidence/append remain
+45/45. Generation 2 is HEALTHY; the exact completed historical checkpoint/window survives. Native
+predecessor poll/webhook/activation fences still reject and its captures remain 123. Grounding is
+pending and Think disabled. Production DR/group offsets/topic policies/IAM and partner capacity
+remain distinct gates. Updated decisions, TODO, learning, plan, report and runbook with new receipts;
+earlier failed/gap receipts remain historical evidence.
+
+## 2026-11-14 — Rehearse local transport failures, restore and bounded load
+
+Current GitHub position: generation 2 remains healthy; all live roles are running. Local recovery
+qualification is partial, with a concrete internal automatic-recovery blocker. Three scoped scripts
+now reproduce database/files backup, isolated real-transport failures/load, and broker/object export
+and restoration. No production runtime, schema, migration, provider permissions or lifecycle policy
+changed. Added scripts and versioned sanitized receipts; preserved the live stores, private backup
+archives, isolated databases/buckets and failed-run logs. No compatibility path was added or retired.
+
+Quiesced the four local exec roles, exported a PostgreSQL snapshot and protected mode-0600 archives,
+then restored into a fresh database/directory and resumed all live roles. Schema and complete logical
+digests match. Restored file-backed App credentials pass native provider verification and the restored
+onboarding page returns HEALTHY/200. The release rehearsal's pgvector 0.8.6 gate correctly rejects
+this actual 0.8.7 development database; it was not relaxed. The separate local result is not signed
+release/production-role qualification. Source schemas/grants remain unchanged; restore omitted ACLs.
+
+Exported/restored 1,216 actual live Kafka records at their original topic/partition/offsets and 272
+raw objects (1,952,987 bytes) into an isolated broker/bucket. Repeated marker audit using the restored
+database, broker and bucket verifies six canonical lineages and one marker revision, with 45/45
+Evidence/append counts. This is data restoration, not operational cluster recovery: consumer-group
+offsets, topic configuration, original S3 version IDs, IAM/retention and off-host backup are not proved.
+
+Real isolated S3 TCP interruption, dedicated Kafka stop/start and database TCP interruption preserve
+governed acquisition cursors; retries complete after restoration. PostgreSQL fails before another
+provider read. These use synthetic GitHub responses and actual transport adapters/ledger, not live
+provider outage proof. A 200-item mixed issue/PR, Unicode/large-body workload (1,023,390 raw bytes)
+produces 480 normalized deliveries including duplicate/out-of-order pages and 400 canonical records.
+All 200 generated titles are present. Reverse delivery replay preserves 400 item/append counts. The
+serial local path including replay takes 34.954 seconds, peak process RSS 212,244 KiB. This is a
+bounded mixed-shape baseline, not a partner capacity/SLO or consumer-rebalance qualification.
+
+Failure evidence: first immediate Kafka restart retry exhausted a three-second harness deadline and
+publisher shutdown reported an unconfirmed message. Recreating the publisher with the normal
+30-second recovery deadline succeeds without changing live policy. First transport-export attempt
+lost its temporary AdminClient before futures resolved; retaining the client fixes the harness.
+Failed logs/partial isolated data are preserved. Scoped Ruff and mypy (silent imported fixtures)
+pass; actual script runs supply behavior proof, so unrelated application suites were not run.
+
+An explicit provider-free probe through the actual supervisor proves KafkaAdapterError,
+RawCustodyError and OperationalError each permanently produce ACTION_REQUIRED; a later iteration
+does no work. Worker-only retry success must not close this requirement. Internal follow-up must
+distinguish retryable infrastructure faults from credential/authority faults while retaining fences,
+then qualify the production owners and recovery orchestration. External inputs remain target
+topology/IAM/backups and partner workload/SLO. Updated report, TODO, plan, runbook and reusable
+learning; no architecture decision changed. No model execution was authorized or performed.
+
+## 2026-11-14 — Qualify the replacement App's signed edit and raw-worker crash recovery
+
+Current GitHub position: the administrator appended marker FYRALIS-G2-LIVE-20261114-A7D3 to issue
+21. Replacement-App API readback confirms issues/edited, reviewed installation/repository and HTTP
+204. The marker has one canonical revision. Callback configuration matches public ingress, JSON
+content type and TLS verification. Setup-only ping/installation deliveries previously returned 503
+before activation; those are preserved observations, not work-event delivery proof.
+
+Abruptly terminated the local raw normalizer with SIGKILL. The original edit was already canonical,
+so its passage is not attributed to crash recovery. Requested one provider-native redelivery while
+the worker remained stopped. GitHub accepted the replay (202), then reported HTTP 204. An independent
+bounded Kafka tail read found original/replayed raw offsets 59/61 and verified both actual S3 object
+digests. Completed controls stayed at three while the worker was down. Restart with the same consumer
+group completed the replay, increasing controls to four. Two controls match this event's GUID.
+
+Four marker delivery receipts passed normalized Kafka digest, raw Kafka generation and S3 lineage
+checks. Canonical marker revisions remain one; total Evidence/append counts are 45/45. Generation 2
+remains HEALTHY, generation 1 DISCONNECTED with 123 completed captures. The historical invalid-control
+quarantine remains. This proves a queued provider replay survives an abrupt normalizer process exit,
+not a kill inside a specific object/publish/checkpoint instruction, cluster failure or broker loss.
+Grounding remains pending and Think disabled. No implementation, schema, permission or contract
+changed; no application tests were rerun. Reviewed documentation/JSON and scoped diff checks pass.
+Updated report, plan, TODO and runbook; decisions/learnings need no new entry because this stage
+confirms existing custody-before-consumption and duplicate-safe canonical behavior. Sanitized receipt:
+github-live-successor-webhook-20261114.json.
+
+## 2026-11-14 — Qualify resumed successor delivery and predecessor fencing
+
+Current GitHub position: administrator-activated generation 2 is HEALTHY, with its bounded initial
+backfill complete. The live audit verified 25 successor captures against S3 bytes and raw Kafka
+digests, and all 376 normalized receipts in its snapshot against Kafka digests. Of these, 57
+deliveries trace directly to generation 2 raw offsets and resolve to 43 persisted canonical
+Evidence items. Evidence/append counts remain 43/43 across reconnect: rereading existing work did
+not duplicate canonical state. Grounding remains pending; Think stays disabled.
+
+Qualification exposed a poll exit during concurrent onboarding: the lifecycle loader read snapshot
+and receipts in separate READ COMMITTED snapshots, falsely reporting receipt-count corruption.
+The shared loader now uses one read-only REPEATABLE READ transaction. A forced interleaving with
+real PostgreSQL proves a coherent prior snapshot/receipt pair, visibility of the new state on the
+next load and stale-writer rejection. Eight focused persistence/connected GitHub checks, Ruff and
+source/audit mypy pass. The first regression fixture reused a closed read connection for its write;
+the corrected factory supplies a fresh connection for subsequent operations.
+
+Affected paths: provider-neutral lifecycle loading used by onboarding, activation and webhooks;
+snapshot/receipt writers and corruption/stale-writer guards are preserved. Added the concurrency
+regression and generation-specific audit lineage accounting. No schemas, migrations, provider
+permissions, contracts or historical evidence were removed or superseded. Rebuilt/loaded the local
+development image, replaced onboarding and restarted poll/webhook owners with the correction.
+Fresh onboarding composition returns generation 2 HEALTHY and HTTP 200; public health passes.
+
+Graceful poll restart preserved the exact completed backfill cursor/version/window. Using the
+preserved live predecessor artifact and database, two binding calls return no work, webhook handling
+rejects before secret resolution, and activation rejects. Its completed capture count remains 123
+and state DISCONNECTED. This native-handler fence proof is not provider-signed old-event redelivery.
+The historical control quarantine remains. Replacement-App signed-webhook delivery, broader outage
+recovery and grounding remain separate gates. Updated report, plan, TODO, runbook and reusable
+learning; no architectural decision changed. See the sanitized successor receipt.
+
+## 2026-11-14 — Verify the successor's real bounded canary
+
+Current GitHub position: administrator browser installation, discovery and explicit repository
+selection now completed for generation 2. PostgreSQL reports CANARY_PASSED with three items and one
+selected repository; generation 1 remains DISCONNECTED. Readback of the actual successor review
+custody verifies one page with three items under the canary's transient capture authority. The
+saved reviewed artifact remains disabled and the generation 2 active artifact is absent. This is
+live successor canary proof, not activation or resumed canonical-delivery proof. Approval/activation
+remains the administrator's next action. No executable changes or application tests were needed;
+only the report/progress records changed. No new decision, reusable lesson or deferral arose.
+
+## 2026-11-14 — Recover successor verification after delayed Secret projection
+
+Current position: generation 2 registration reached custody, but immediate verification read the
+retired generation 1 PEM before Kubernetes projected the atomic replacement. The registration was
+cached in memory while its key still came from the old mounted Secret. Subsequent mounted inspection
+confirmed a valid generation 2 PEM/context. A real discovery retry reached GitHub and reported no
+matching completed installation; organization installation remains the administrator's next step.
+No repository selection, activation or successor delivery is claimed.
+
+The Manifest callback/custody producer, in-memory registration cache, mounted context/key resolver,
+native discovery and HTTP error page are affected. Discovery now checks mounted registration equality
+before resolving the key or reading the provider and returns actionable projection-pending feedback.
+Four connected runtime checks, including real PostgreSQL, prove delayed projection makes no provider
+call or candidate write, then correction completes selection/canary/activation and successor restart.
+Scoped HTTP checks, Ruff and source mypy also pass. The initial test fixture delayed every later
+rotation unintentionally; it was corrected to delay only the targeted first projection.
+
+Only runtime verification, its HTTP feedback, a connected fixture and records changed; no schemas,
+migrations, permissions, canonical paths or historical evidence were removed. The running service
+already recovered when projection completed; the feedback correction remains in the checkout for
+the next image build/restart so the current administrator session can finish installation. Existing
+generation/authority rejection remains. No new architectural decision or explicit deferral was made.
+
+## 2026-11-14 — Revoke the live GitHub installation and prepare successor authorization
+
+Current GitHub position: generation 1 is DISCONNECTED, its mounted private key and webhook secret
+are retired, and generation 2 is SETUP with no inherited repository scope. The exact reviewed
+provider installation was deleted with App authority; its App registration is preserved. A bounded
+scheduled read observed revocation and durably required action. This exposed two recovery defects:
+binding discovery raised outside the supervisor and stopped polling, while onboarding cached stale
+same-generation lifecycle state. Fenced bindings now return no work, and onboarding reloads changed
+durable snapshots. Active authority mismatch rejection remains intact.
+
+Affected paths: enabled-artifact loading, lifecycle reads, binding/resource registration, secret
+resolution, onboarding runtime caching and native disconnect/successor allocation. Ten focused
+activation, connected onboarding (memory/PostgreSQL) and webhook checks pass, with scoped Ruff and
+mypy clean. Native backend cleanup retried the already-absent installation, retired credentials and
+allocated generation 2; this was not a fresh browser reconnect proof. A replacement poll process is
+idle, and completed captures/Evidence remain 123/43 on repeat read. Historical receipts remain.
+
+Rebuilt/loaded the development image and replaced only onboarding; public health passes. Fresh
+GitHub browser authorization is the remaining external step before successor canary, activation
+and resumed canonical-delivery qualification. Added regression checks and a sanitized revocation
+receipt; modified two runtime modules and progress/runbook records. No schema, migration, provider
+permission, canonical writer or compatibility contract changed or was removed. Existing cleanup
+and generation fencing are preserved; no new architecture decision was required.
+
+## 2026-11-14 — Qualify issue #21 live webhook and duplicate-safe canonical delivery
+
+The administrator created the requested disposable issue #21. GitHub confirms issues/opened
+delivery HTTP 204, authenticated ingress custodied its exact body, and native REST reconciliation
+ran. The emitted audit control was incorrectly quarantined because the generic Evidence coordinator
+had no GitHub control-schema branch. Inventory traced the accepted control producer, source
+normalizer registration, Kafka topic and coordinator validator; no new content writer was needed.
+
+Added strict shared GitHub audit-control validation to the coordinator and constrained the existing
+producer contract to non-canonical disposition, supported events, digest/capture formats and positive
+repository identity. Executable gates prove control completion without Evidence authority/descriptor/
+coordinator calls and preserve quarantine for malformed/canonical-eligible inputs. Focused coordinator,
+GitHub V3, webhook and acquisition tests pass; two optional real-transport tests were skipped in that
+component run. Ruff and source mypy pass. The live corrected consumer runs in the qualification pod.
+
+Requested two provider-native redeliveries of the same event. Both produced CONTROL_COMPLETE;
+the original invalid-control quarantine is preserved. Four marker deliveries passed exact S3 raw
+lineage and normalized Kafka digest checks; the marker has one canonical revision after duplicates.
+Total Evidence items are 43, the source stays healthy and grounding remains pending. No company
+content or credentials were copied into the qualification record beyond the user-provided test URL
+and marker. Live revocation/successor reconnect and broader crash/grounding gates remain open.
+
+Lifecycle accounting: modified the existing GitHub control contract and shared coordinator schema
+consumer; added focused regression and sanitized receipts; no schemas, migrations, provider scopes,
+canonical writers or historical records were removed. No architectural decision changed: the
+existing audit-only webhook decision now reaches its actual consumer. The local image predates
+the copied correction; rebuild it before pod replacement as documented in the runbook.
+
+## 2026-11-14 — Verify live GitHub custody, normalization and canonical Evidence delivery
+
+After administrator activation, generation 1 reached healthy with its initial seven-day historical
+checkpoint complete. A read-only repeatable-read snapshot found 25 completed captures. The live audit
+read each actual S3 object and Kafka raw record, checked receipt digests, then read all 53 persisted
+normalized records from actual Kafka offsets and checked their wire digests. Canonical PostgreSQL
+persistence has 41 Evidence items and 41 append receipts; every normalized outcome is
+EVIDENCE_STORED_PENDING_GROUNDING and none is quarantined. No source content or secrets are printed
+or committed; the sanitized report retains counts and explicit qualification limits.
+
+Gracefully restarted both raw-normalizer and Evidence-coordinator processes with their existing
+consumer groups; immediate post-restart item and append counts remained 41/41. A subsequent audit
+checks ongoing persistence. This is process recovery in the local Kubernetes topology, not a
+cluster-crash or consumer-rebalance qualification. Signed provider webhooks, new provider edit,
+live revocation/successor reconnect, grounding and Think remain open.
+
+Lifecycle accounting: added a read-only live-delivery audit and sanitized qualification artifact;
+modified only progress/report records; added no runtime contracts, schemas, migrations or provider
+permissions; preserved active acquisition and all custody/canonical owners. Ruff/mypy pass for the
+audit; actual live audit execution supplies its behavior proof. No design decision changed.
+
+## 2026-11-14 — Prepare the live GitHub ingestion roles before administrator activation
+
+The administrator approved the disabled real work sample and reached READY. Preparation identified
+a concrete composition defect: GitHub polling passed selected repository count as the maximum work
+resource budget. A single selected repository therefore failed the resource-client page-plan guard.
+The production composition now derives that budget from production page size × maximum pages.
+A focused test invokes the actual composition callback, captures its provider arguments and builds
+the real resource client for a one-repository, twenty-work-item plan. All six poll-composition tests
+pass; the changed module and local launchers pass Ruff and mypy.
+
+Local qualification launchers now compose polling, raw normalization, GitHub Evidence coordination
+and webhook ingress inside a dedicated ingestion pod sharing protected authority state and mounted
+credentials. A separate Kafka broker and versioned bucket isolate live data from synthetic tests.
+Database/S3/Kafka readiness preflight passes without provider reads. Polling is idle at READY.
+The unchanged public origin now routes the signed webhook endpoint separately from authenticated
+Sources; pre-activation unsigned ingress returns 503 for unavailable enabled authority.
+
+Lifecycle accounting: modified one production poll budget; added local-only role/router launchers,
+pod manifest and composition regression; no schemas, migrations or canonical owners changed.
+Preserved active App credentials and state. The administrator has been told activation is ready;
+the agent has not activated the source. Actual provider raw/canonical delivery and signed webhook
+recovery remain the next live gates. The runbook records local credentials/networking/process limits.
+
+## 2026-11-14 — Verify the first live GitHub onboarding work canary
+
+The administrator completed installation and native resource selection. The real provider canary
+captured and parsed three issue/PR records from one selected repository. Read-only inspection of
+the running pod verified the protected receipt and response count against PostgreSQL: generation 1,
+canary-passed, three recorded work items, authority still disabled, historical continuation incomplete.
+Only a digest/count/state summary is retained in the qualification report; company content and
+credentials remain outside Git. Approval and activation have not been performed by the agent.
+
+This closes the live authorization/discovery/local-canary gap, while provider-content delivery
+through production transports and canonical persistence, public webhook delivery and live recovery
+remain open. Documentation-only update; inspected live custody and lifecycle, ran diff checks, added
+no code/schema/tests or design decisions. The pending qualification steps remain on the existing TODO.
+
+## 2026-11-14 — Recover missing GitHub installation through actionable native feedback
+
+Live administrator testing created an App and custodied its credentials through Kubernetes. On
+verification, App JWT authentication succeeded but `GET /app/installations` returned an empty
+array. The missing installation raised `GitHubAcquisitionError`, which inherits Exception rather
+than RuntimeError, so the mounted handler missed it and the hub returned generic HTTP 500.
+
+The GitHub page now handles the connector's declared secret-safe error family and presents escaped
+provider-safe feedback with the installation link retained. Missing/mismatched installation feedback
+explains selected repositories and pending organization-owner approval. No authorization, scope,
+candidate publication or lifecycle advance occurs on this failure. Existing generation-bound
+registration custody remains usable; another App conversion is unnecessary.
+
+The connected native runtime test now submits verification against an empty installation list,
+asserts actionable HTTP 400 feedback and unchanged setup state/no candidate artifact, then retries
+with installed authority and completes selection, work canary, activation and successor reconnect.
+Both memory and real PostgreSQL cases pass; 26 focused runtime/auth checks plus Ruff and mypy pass.
+
+Lifecycle accounting: modified only source HTTP error decoding, safe installation feedback and the
+connected regression gate; no schema, migration, permission, custody or canonical owner changed.
+No design decision or postponement was needed. Live installation still awaits administrator action.
+
+## 2026-11-14 — Create local Kubernetes environment and prove actual Secret projection
+
+At the user's explicit request, created a dedicated kind 0.31.0 / Kubernetes 1.35.0 cluster and
+separate kubeconfig, built a development image of this checkout, and deployed a patch-only service
+account plus exact pre-created GitHub Secret. The actual in-cluster production writer atomically
+patched synthetic PEM/webhook/context, observed both initial and rotated volume projection, and
+validated persisted projection after pod replacement. RBAC rejects Secret GET and unrelated PATCH.
+Synthetic credentials were cleared before the live onboarding pod started.
+
+The HTTPS Sources service is ready through a temporary Cloudflare tunnel; PostgreSQL is local,
+artifacts use a PVC, and the administrator bootstrap is retained only in its Kubernetes Secret.
+Public health and login routes pass. The user has been given the authorization URL and local token
+retrieval instructions. Real GitHub creation/installation is now pending the administrator's browser
+action rather than missing Kubernetes infrastructure. No GitHub account operation was performed.
+
+Lifecycle accounting: added local-only Docker/Kubernetes manifests, runbook and actual projection
+assay; no production runtime, schema, provider authority or canonical owner changed. Existing
+Kafka/S3 services and historical evidence remain. Cluster, local database, forwarding and tunnel
+remain running for the authorization handoff. See `deploy/local/github/README.md` for boundaries,
+bootstrap and cleanup instructions. This development environment is not a production deployment.
+
+## 2026-11-14 — Qualify GitHub raw-to-Evidence with real local transports
+
+The GitHub V3 role-restart test now has an opt-in real RustFS/Kafka/PostgreSQL mode. It proves exact
+raw object readback, confirmed broker writes and actual Kafka readback, deterministic normalization,
+and representative Evidence persistence after offset-commit failure and duplicate replay at a new
+Kafka offset. The original in-memory broker expectation failed on valid real at-least-once delivery;
+the corrected gate asserts identical duplicate payloads and one Evidence item/append receipt.
+
+Both memory and real-transport variants pass. This uses synthetic provider input and injected
+consumer failures; it does not establish live GitHub or target-deployment completeness. Real App
+authorization is blocked by absent App/deployment configuration. Actual Kubernetes projection is
+blocked by absent kubeconfig, service-account mount, kubectl and selected cluster/namespace.
+The exact matrix and remaining inputs are in `docs/reports/github-qualification-20261114.md`.
+
+Lifecycle accounting: changed only focused test adapter wiring and qualification documentation;
+added no runtime architecture, schema or migration; preserved services and historical evidence.
+No architectural decision changed. The public provider was not contacted and no model calls ran.
+
+## 2026-11-14 — Complete guided GitHub successor reconnect and connected PostgreSQL proof
+
+The authenticated disconnected page can now allocate a disabled successor and repeat App
+authorization, repository selection, work canary, approval and activation. PostgreSQL locks the
+disconnected predecessor row and inserts exactly generation N+1 at setup with no inherited scopes,
+credentials or approval. Repeated/concurrent allocation returns the existing successor; the old
+snapshot and receipts remain untouched. Latest-generation selection is tenant/connector bounded.
+
+The Sources hub resolves its current lifecycle dynamically. GitHub onboarding, polling and webhook
+composition consult the same durable generation selection; successor authority and canary artifacts
+use separate generation directories. Shared mounted keys are retired before allocation; stale
+generation retirement is rejected. A predecessor registration context can be ignored only after its
+generation is durably disconnected, allowing a fresh manifest without copying old authority.
+The guided webhook composition also no longer dereferences absent legacy authority configuration.
+
+Connected tests now run with both memory and real PostgreSQL, exercising initial authorization,
+work custody, activation, disconnect, successor allocation, restart before/after new authorization,
+fresh canary/approval/activation, active restart, stale generation request rejection and preservation
+of predecessor disconnect. Database proof includes concurrent allocation, restart, refusal before
+disconnect and tenant isolation. Existing webhook tests cover disconnected/concurrently fenced
+ingress; activation tests cover the reviewed authority boundary. Fifty-nine focused tests pass;
+the final hub assertion also passes on both connected backends, with strict type checks on all
+five affected runtime/store modules.
+
+Lifecycle accounting: added successor allocation/current-generation reads using the existing
+snapshot schema; modified Sources binding resolution, GitHub runtime/page, poll/webhook selection
+and focused tests; superseded the external-generation-only reconnect instruction in guided mode;
+preserved historical snapshots, receipts, migrations, artifacts and canonical writers. Legacy
+preconfigured mode remains until its documented deployment migration gate. Provider responses and
+Secret projection are injected in this proof; real GitHub, actual Kubernetes and production
+S3/Kafka-to-canonical delivery still require separate qualification.
+
+## 2026-11-14 — Replace GitHub inventory canary with bounded disabled work custody
+
+The composed canary now mints an exact selected-repository installation token, requests one bounded
+page of open issues/pull requests from the first selected repository, commits the exact response to
+generation-bound protected review custody, then validates every item through the existing GitHub
+work-record parser. Issues and Pull requests read capabilities are required; the inventory-only
+success path has been removed. Approval follows custody and parsing, and a repeat canary reuses the
+captured bytes without another work-page read. A full page retains an incomplete continuation cursor
+and never claims complete historical ingestion. The administrator page explains this sample scope.
+
+Connected runtime proof now uses actual-shaped issue content through selection, canary, approval,
+activation and active restart. Additional tests prove exact byte custody, full-page bounded success,
+replay without another content read, and malformed-content custody without successful validation.
+Five focused canary/runtime tests and source type checks pass. This is local disabled review custody;
+it does not prove production S3/Kafka normalization or canonical delivery.
+
+Lifecycle accounting: added a bounded work-canary function and tests; modified GitHub composition,
+review copy and connected test fixtures; superseded repository-count canary success; preserved all
+active raw/canonical writers and historical artifacts. Successor reconnect remains unimplemented:
+inspection found no shared successor allocator. It requires durable current-generation selection
+shared by onboarding, credential projection and poll composition, plus restart/fence proof. No
+reconnect completion claim is made.
+
+## 2026-11-14 — Compose guided GitHub onboarding into the production Sources runtime
+
+GitHub runtime configuration now accepts a local policy without provider IDs or credentials. The
+composition binds the guided controller to generation-bound PostgreSQL authorization state, atomic
+Kubernetes conversion custody, mounted registration recovery, App installation discovery and bounded
+repository discovery. It persists a protected disabled candidate before entering the existing
+selection/canary/approval/activation bridge. Poll composition reads that same protected candidate
+for its expected lifecycle authority reference. Runtime tenant and credential target checks include
+the registration context key.
+
+A connected provider-free runtime test exercises Manifest POST, callback conversion, atomic
+key/secret/context projection, reconstruction before installation, native App/token/repository
+requests, explicit repository selection, bounded repository canary, approval, activation and active
+reconstruction. The existing configured-App runtime and disconnect tests remain supported. The
+canary still checks repository inventory rather than custodied work ingestion; live GitHub, actual
+PostgreSQL state, cluster projection and source-to-canonical qualification are separate open gates.
+
+Lifecycle accounting: added the guided policy configuration; modified GitHub/Sources/poll composition
+and focused runtime proof; added no schemas or migrations; preserved all custody and canonical
+writers. Legacy authority configuration remains explicitly selectable for existing deployments.
+Owner: onboarding completion work; removal gate: migrate launchers/deployment fixtures to policy
+configuration and pass their connected qualification. Successor reconnect remains open.
+
+Verification: 29 focused runtime/controller/composition/poll checks pass; one existing PostgreSQL
+hub integration cannot start because no local server or FYRALIS_TEST_ADMIN_DSN is configured.
+Strict mypy passes for all three changed runtime modules. This environment failure does not qualify
+the PostgreSQL boundary and is retained as an explicit proof gap.
+
+## 2026-11-14 — Fence guided GitHub discovery before provider reads and candidate publication
+
+The guided controller now checks the submitted generation before discovery, validates loaded or
+new registration context against the lifecycle identity, and checks derived candidate App, owner,
+credential references and repository inventory before persisting authority. Previously these checks
+were delayed until bridge construction, after a provider read and candidate write could occur.
+
+Focused proof now covers stale requests without reads/writes, foreign registration recovery,
+candidate drift rejection, and recovery from saved registration followed by a failed installation
+discovery and successful retry into authority-verified state without another conversion or secret
+write. Eleven guided-controller tests, Ruff and source mypy pass. This remains provider-free proof;
+production composition, mounted projection recovery and live-provider qualification remain open.
+
+Lifecycle accounting: modified the guided controller and its tests; added no contracts, schemas,
+migrations or compatibility paths; preserved the bridge, runtime, custody and canonical owners.
+No decision or reusable engineering lesson changed; the existing authority-before-side-effects
+requirement supplies the correction.
+
+## 2026-11-14 — Complete the guided GitHub page and lifecycle handoff
+
+The mounted GitHub page now owns the App Manifest interaction instead of instructing an
+administrator to install a deployment-configured App. It collects only the irreducible owner choice
+and organization login, POSTs the exact generated manifest to GitHub, handles the authenticated
+state-bound callback, shows the derived App installation URL, and asks the administrator to choose
+repositories before verification. Direct links cover GitHub's Manifest and installation docs.
+
+A guided controller holds the lifecycle in setup through conversion custody, derives and persists
+the candidate installation authority before any lifecycle transition, then hands off to the existing
+repository-selection, bounded-canary, approval, activation and disconnect bridge. The Sources
+shell now recognizes only a private `https://github.com` form-action signal from mounted content,
+removes that signal from the response, and retains its self-only CSP for every other origin.
+
+Lifecycle accounting: added the guided controller and focused provider-free page/lifecycle proof;
+modified the GitHub mounted page and administrator CSP wrapper; superseded the configured-App copy
+in guided mode but preserved the legacy bridge and runtime composition until the new runtime config
+is connected; changed no schema, acquisition owner, custody format or canonical writer. Twenty-
+seven focused controller/page/admin tests pass with Ruff and strict type checks. Production runtime
+composition remains the next internal gate.
+
+## 2026-11-14 — Make GitHub Manifest conversion restart-recoverable as one custody write
+
+GitHub's conversion code is one-use, so writing the generated private key and webhook secret before
+persisting App/owner context—or persisting context before two independent secret writes—left an
+unrecoverable partial-failure boundary. Manifest custody now writes the private key, webhook secret
+and a strictly validated non-secret registration context as three distinct keys in one exact pre-
+created Kubernetes Secret merge patch. The context binds the connector generation, App ID/slug/URL,
+owner ID/login/type and both opaque credential references.
+
+Startup can therefore reconstruct the pre-install state from the mounted `registration.json` key
+without Kubernetes read/list authority or another manifest conversion. Split Secrets, duplicate
+keys, grant/context drift, oversized values and patch failures fail safely; error messages do not
+include either generated secret. The earlier generic two-key pair writer was removed rather than
+leaving a second incomplete architecture.
+
+Lifecycle accounting: added source-specific atomic registration custody and context contract;
+removed the superseded generic pair writer and its tests; modified no schema, active route,
+authority artifact, poller, webhook or canonical writer. Eleven Manifest tests plus the focused
+credential-custody suite pass with Ruff and strict type checks. Mounted controller integration is
+the remaining consumer.
+
+## 2026-11-14 — Derive the complete bounded GitHub repository inventory
+
+The setup boundary can now mint a short-lived installation token without repository filters solely
+for discovery, then paginate GitHub's official `GET /installation/repositories` endpoint. GitHub
+documents repository filters on installation-token creation as optional; the resulting token is
+accepted only when the installation remains in selected-repository mode and its permission set is
+the exact reviewed read-only capability policy. The token is never persisted.
+
+Repository discovery now has an explicit complete-inventory entry point, validates every repository
+against the provider-derived owner, rejects changing totals, duplicates with conflicting content,
+premature pagination and inventories above the configured resource bound, and returns stable ID-
+sorted resources for administrator selection. The existing activated path still filters to its
+persisted allowlist and now benefits from the same previously missing total-resource bound.
+
+Lifecycle accounting: added one ephemeral discovery-token contract/operation and one complete-
+inventory operation; modified the shared repository parser to enforce its configured resource
+bound; superseded no active runtime wiring; preserved selected-repository installation, the later
+500-repository activation-token ceiling, raw custody and canonical writers. Forty-nine focused
+GitHub connector tests, Ruff and strict type checks pass. Mounted UI and restart-safe registration
+custody remain open.
+
+## 2026-11-14 — Derive GitHub installed-account authority through the App API
+
+The GitHub App boundary can now sign directly from the provider-derived App ID and list bounded App
+installations through `GET /app/installations`. It accepts exactly one active installation for the
+reviewed owner and requires selected-repository mode plus the exact manifest permissions and seven
+native reconciliation events. App ID, owner, suspension, repository-selection, permission or event
+drift fails before repository discovery; pagination and retry delays are bounded, and every page
+receives a fresh short-lived App JWT.
+
+Manifest generation, installation verification, installation-token minting and webhook admission
+now share one executable capability-to-permission and native-event policy. This removes the prior
+risk that setup could authorize a permission/event shape that runtime token minting or ingress did
+not recognize. Existing installation-token and webhook behavior is preserved; the new discovery
+operation is not yet mounted in the administrator controller.
+
+Lifecycle accounting: added one read-only App-installation discovery contract/operation and shared
+policy module; modified Manifest generation, token minting and webhook event admission to consume
+that policy; retired duplicated permission/event maps; preserved all authority artifacts,
+installation-token scope, custody, normalization, disconnect and canonical owners. Seventy-one
+focused GitHub/custody tests pass with Ruff and strict source type checks.
+
+## 2026-11-14 — Establish the restart-safe GitHub App Manifest acquisition boundary
+
+The guided GitHub setup now has an executable provider boundary rather than prose instructions.
+Fyralis can generate the exact private, read-only customer-owned App manifest, webhook URL and
+subscribed event set; direct an administrator to the personal or organization registration page;
+issue durable one-use, generation-bound state; exchange GitHub's one-hour conversion code; and
+derive the App and owner identities. The conversion rejects permission/event drift, duplicate JSON,
+non-RSA keys, unexpected owner types, non-GitHub App URLs, oversized responses and replay without
+putting generated secrets in diagnostics. OAuth client credentials returned by GitHub are
+deliberately ignored because installation-token access uses App JWT authority and does not require
+user OAuth.
+
+The credential custody boundary now supports one atomic merge patch for the generated private key,
+webhook secret and restart context, requiring distinct keys in one exact pre-created Kubernetes
+Secret. This closes the partial-write hazard inherent in sequential writes after GitHub's one-use
+conversion. It is not yet production-connected: the mounted setup controller still starts from a
+deployment-authored authority, and controller integration remains the next slice.
+
+Lifecycle accounting: added the manifest coordinator, immutable start/grant contracts, focused
+provider-free proof and atomic pair custody; modified no schema, migration, active onboarding route,
+poller, webhook owner or canonical writer; superseded no compatibility path yet; preserved the
+preconfigured GitHub runtime until the guided controller replaces it. Twenty-four focused tests,
+Ruff and strict type checks pass.
+
+## 2026-11-14 — Custody GitHub webhook controls before reconciliation wake
+
+GitHub webhook ingress now verifies the exact body signature and provider delivery/account/repository
+identities, then seals a deterministic V3 custody envelope before it can wake native acquisition.
+The envelope preserves the exact provider body bytes in Base64 plus only the authenticated delivery
+ID, event name, generation, repository ID and payload digest. Repeated delivery of the same provider
+ID and bytes at the same capture boundary is idempotent.
+
+The production GitHub raw-normalizer registration now owns both `github_poll` content pages and
+`github_webhook_wakeup` controls. Webhook envelopes revalidate current authority, generation,
+repository scope, raw digest and exact embedded body digest, then emit only a
+`github-webhook-control-v1` audit control keyed by provider delivery ID. They cannot emit canonical
+GitHub work or code; checkpointed REST reconciliation remains the sole content writer. Lifecycle
+and enabled-authority checks run again after custody and before wake.
+
+Lifecycle accounting: added no schema, migration, canonical writer or compatibility path; modified
+GitHub webhook custody/normalization, production transport composition, exports and focused tests;
+superseded wake-before-custody ingress; preserved polling, checkpoints, canonical projections and
+historical artifacts. Focused connector/handler/composition tests plus Ruff and strict source type
+checks pass. Guided GitHub App Manifest onboarding, successor reconnect and live/deployed delivery
+remain open.
+
+## 2026-11-14 — Uninstall exact GitHub App authority on disconnect
+
+GitHub now completes provider-side disconnect through the authenticated-app installation deletion
+endpoint. The runtime resolves the mounted customer-owned App private key, creates a short-lived app
+JWT, revalidates the exact enabled authority and deletes only the reviewed provider installation ID.
+GitHub's accepted response permanently fences the generation; a 404 is restart-safe absence, while
+authorization, transport or provider failure moves the lifecycle to action-required before any
+local secret is destroyed.
+
+After the durable fence, Fyralis overwrites the private-key and webhook-secret mounts with distinct
+unusable values. Partial retirement can be repeated without a second provider uninstall, and a
+restart restores disconnected/action-required state without attempting provider discovery through
+retired credentials. The connected page links GitHub's official uninstall endpoint and distinguishes
+removing the installation from deleting the customer-owned app registration. Production webhook
+wakeups now require the exact lifecycle to remain active/healthy before and around the wake.
+
+Lifecycle accounting: added one connector uninstall operation; modified the GitHub onboarding
+bridge/runtime/page, production webhook lifecycle composition, exports and focused tests; retired no
+schema, migration, canonical writer or historical evidence; and preserved the customer-owned app
+registration plus existing polling/raw-normalization owners. Fifty-nine focused tests, Ruff and
+strict source type checks pass. Guided app registration/manifest acquisition, successor reconnect
+and live/deployed uninstall/recovery remain open. Webhook raw custody closed in the following slice.
+The same executable retirement-failure audit also tightened Slack/Notion so Kubernetes custody
+errors are converted to the existing redacted, retryable onboarding failure instead of escaping the
+HTTP boundary; no lifecycle or provider behavior changed there.
+
+## 2026-11-14 — Complete Slack and Notion disconnect boundaries
+
+Slack now removes the complete customer-owned workspace installation through the documented
+`apps.uninstall` operation using the refresh-capable current user token and deployment-owned app
+credentials. Provider cleanup completes before the permanent lifecycle fence; a provider failure
+moves the exact generation to action-required so cleanup can retry. After disconnect, the mounted
+versioned access/refresh bundle is replaced with a structurally valid unusable successor. A failed
+local retirement is redacted, leaves the generation disconnected and can be retried without a
+second provider uninstall.
+
+Notion exposes no documented OAuth uninstall endpoint. Its connected page therefore requires the
+administrator to remove the workspace connection in Settings > Connections, links the official
+Notion instructions, and then commits the same permanent local fence and credential retirement.
+The Slack event route now checks the durable lifecycle before custody and reloads it after custody,
+so a retained enabled artifact cannot accept events after disconnect or across a concurrent fence.
+
+Lifecycle accounting: added no schema, migration, canonical writer or compatibility path; modified
+the existing OAuth coordinator, shared onboarding bridge/runtime, Slack webhook composition, source
+copy and focused tests; superseded artifact-only Slack event eligibility; preserved all historical
+artifacts and the existing polling/raw-normalization owners. Sixty-one focused tests plus scoped
+Ruff and strict source type checks pass. Successor-generation reconnect, real Slack uninstall/event
+delivery, real Notion connection removal/refresh revocation and target-deployed recovery remain
+Phase 6/7 qualification gates.
+
+## 2026-11-14 — Revoke Miro OAuth authority on disconnect
+
+Miro now completes provider-side disconnect through the documented v2 revoke endpoint. The exact
+reviewed team/user/board scope is revalidated, the latest mounted versioned access-token bundle is
+resolved, and the access token, client ID and client secret are sent only in the JSON request body.
+Miro revokes the paired refresh token with the access token. A non-404 provider or transport failure
+moves the generation into the existing action-required fence before durable disconnect; an already
+absent token is a restart-safe success.
+
+After provider revoke, Fyralis commits the permanent lifecycle fence and replaces the mounted token
+bundle with a structurally valid unusable pair. The connected page links Miro's official revocation
+reference and states that the administrator must still uninstall the customer/deployment-owned app
+from the team because token revocation does not uninstall it. Reconnect requires a successor OAuth
+generation. Focused OAuth, onboarding, runtime-composition, lint and type proof passes. No schema,
+migration, webhook, canonical writer or historical artifact changed; live revocation/reconnect and
+target-deployed recovery remain external qualification gates.
+
+## 2026-11-14 — Complete AWS customer-owned authority disconnect
+
+AWS onboarding now exposes exact-generation disconnect for its generated customer-owned role. The
+operation revalidates the reviewed account, role, regions and resource types, durably fences polling,
+then replaces the locally stored external ID with a structurally valid unusable successor. The
+connected page links AWS's stack-deletion instructions and explicitly directs the administrator to
+delete the generated CloudFormation stack in every installed account.
+
+The cross-account role remains deliberately unable to delete its own IAM authority: granting that
+power would violate the read-only role boundary. Reconnect therefore requires a new reviewed
+generation, external ID and customer stack. Focused onboarding, runtime composition, lifecycle
+retry, lint and type checks pass. No webhook, schema, migration, canonical writer or protected
+historical artifact changed; live cross-account revocation/reconnect and target-deployed recovery
+remain open qualification gates.
+
+## 2026-11-14 — Fence Fireflies and Grafana webhook ingestion on disconnect
+
+Fireflies and Grafana now expose exact-generation disconnect through the shared machine-source
+flow. Their connected pages identify the provider-managed webhook or contact point to remove, link
+the official provider instructions and tell the administrator which API credential to revoke after
+local disconnect. The durable disconnected transition stops governed polling, then both the API and
+webhook secrets are replaced with distinct unusable random values. Retry after a partial Secret
+write remains safe because a disconnected generation can repeat local retirement.
+
+Both webhook roles now load the exact PostgreSQL lifecycle before signature verification/custody
+and reload it after custody. A disconnected or action-required generation cannot begin accepting
+events merely because its protected enabled artifact remains on disk, while a concurrent lifecycle
+change prevents successful completion after custody. The existing provider-specific exact-authority
+checks, raw custody, normalization and canonical writers remain unchanged.
+
+Lifecycle accounting: added no schema, migration, compatibility path or writer; modified the two
+onboarding adapters, shared runtime disconnect/retirement composition, webhook handlers, production
+lifecycle loaders, source copy and focused tests; superseded artifact-only webhook eligibility; and
+preserved all historical evidence and existing canonical ownership. Provider-side Fireflies webhook
+deletion and Grafana contact-point removal remain guided administrator operations. Successor
+reconnect and target-deployed/live-provider recovery remain open.
+
+## 2026-11-14 — Complete Ashby signing-token custody and safe disconnect
+
+The Ashby page already rendered a distinct customer-generated webhook signing-token field, but a
+global producer/consumer scan found that production composition had never supplied its auxiliary
+Kubernetes Secret writer. A real administrator submission would therefore have been rejected before
+provider verification even though rendering and lower-level webhook tests passed. The runtime now
+stores that token in its distinct target and focused composition proof exercises the writer.
+
+Ashby also now exposes an exact-generation disconnect. The connected page tells the administrator
+to delete the `jobCreate` and `jobUpdate` webhooks in Admin > Integrations > Webhooks, links the
+official guide, and instructs API-key revocation after local disconnect. The durable disconnected
+transition fences polling and webhook ingress; both the API key and signing token are then replaced
+with distinct unusable random values. Webhook ingress reloads the exact lifecycle before custody and
+again after custody, so a disconnected or concurrently fenced generation cannot wake jobs from a
+retained enabled artifact.
+
+Lifecycle accounting: added no schema, migration, compatibility path or content writer; modified
+Ashby auxiliary credential composition, disconnect wiring, webhook lifecycle checks, source copy and
+focused tests; superseded the render-only signing-token path; and preserved existing authority,
+cursor, raw custody, polling, normalization, canonical jobs and historical evidence. Provider-side
+webhook deletion and API-key revocation remain explicit administrator operations because this
+customer-created integration does not expose an app-owned installation to uninstall. Successor
+reconnect and real-tenant/deployed recovery remain open.
+
+## 2026-11-14 — Derive HiBob company scope from the service-user audience
+
+HiBob onboarding no longer asks an administrator to transcribe employee IDs, field paths or an
+attestation string. The customer-owned integration remains a dedicated Bob API service user because
+Bob's OAuth flow is reserved for approved Marketplace partners. Fyralis now asks only for the
+irreducible company ID, service-user ID and token, records the authenticated Fyralis operator as the
+company-binding attestation, and requires an explicit confirmation that the service user's dedicated
+permission-group audience covers the intended active and inactive workforce.
+
+The disabled verification step reads field metadata and performs Bob's recommended lightweight
+People search for only `root.id` with inactive employees included. Strict bounded discovery rejects
+empty, duplicate, malformed, unexpectedly shaped or over-1,000-person inventories. The review page
+represents the exact discovered workforce as one explicit company scope and separately offers only
+the scalar field types supported by the existing canonical profile, requiring `root.id` and at most
+16 fields. The protected disabled artifact still freezes every exact employee and field ID for
+canary, activation, restart and runtime authority checks.
+
+Focused connector, onboarding, runtime-configuration, polling, webhook and raw-normalizer tests
+pass, along with Ruff, strict mypy and diff checks. Bob can silently omit employees or fields outside
+the service user's permissions, so API success is not proof of company-wide completeness; the page
+states that limitation and the administrator confirmation remains mandatory. No live HiBob tenant
+was available. New-hire discovery, employee removal/tombstones and other lifecycle events,
+successor-generation reconnect and target-deployment recovery remain internal or external gates as
+recorded in the TODO.
+
+Lifecycle accounting: added bounded People/metadata discovery and the authenticated operator ID in
+HiBob runtime configuration; modified only the HiBob onboarding adapter, source copy, exports and
+focused composition fixtures; superseded and removed the employee-ID, field-path and free-form
+attestation inputs; and preserved the existing protected authority schema, historical migrations,
+raw custody, polling, webhook, normalization and canonical writers. No migration, compatibility
+path, second acquisition owner or second canonical writer was added. A closeout consumer scan found
+that production activation still decoded the superseded per-employee lifecycle scopes; the shared
+reviewed-scope contract now binds the grouped workforce issuer and activation consumer, and an
+executable regression rejects the obsolete scope shape before worker composition.
+
+HiBob now also exposes a safe exact-generation disconnect. The connected page tells the
+administrator to remove the UI-managed Bob v2 webhook, links the official webhook guide and tells
+them to revoke or delete the dedicated service user after disconnect. The durable lifecycle moves
+to `DISCONNECTED` before both locally stored API and webhook credentials are replaced with distinct
+unusable random values. Webhook ingress independently reloads the exact lifecycle before custody
+and after custody, so a disconnected or concurrently fenced generation cannot keep accepting or
+waking work merely because its enabled artifact is retained as evidence. Focused tests prove
+pre-custody rejection, custody-before-concurrent-fence, exact disconnect scope and two-secret local
+retirement. Bob does not expose an app-owned subscription lifecycle in this customer-created flow,
+so provider webhook removal and service-user revocation remain explicit administrator steps rather
+than falsely reported automatic cleanup.
+
+## 2026-11-14 — Fence and remove Figma provider subscriptions on disconnect
+
+The connected Figma page now exposes an administrator-authenticated, CSRF- and generation-bound
+disconnect action. It deletes only the exact provider webhook IDs bound to the reviewed roots and
+treats a previously deleted ID as restart-safe success before moving the lifecycle to permanently
+`DISCONNECTED`. Polling already follows lifecycle eligibility; webhook ingress now independently
+reloads the exact lifecycle before custody and again after custody, so an action-required or
+disconnected generation cannot continue accepting callbacks merely because its protected enabled
+artifact remains preserved as evidence.
+
+If provider cleanup fails, the bridge moves the generation to `ACTION_REQUIRED` before returning
+the redacted error. That immediately fences both polling and webhook effects while retaining a retry
+button for transient cleanup failures. Provider deletion response identity, context, endpoint and
+generation description are revalidated; partial teardown resumes safely across a 404 for an already
+deleted subscription. Focused disconnect, failure-fencing, lifecycle-ingress and production-binding
+tests pass. If the old token was revoked first, the fenced page now accepts a temporary administrator
+token for cleanup only, tells the operator to wait for Secret projection, and never re-enables
+acquisition. After exact provider deletion and the durable disconnected transition, Fyralis replaces
+both local credential keys with unusable random values; a custody failure is safely retryable from
+the disconnected page without repeating provider deletion. The page links the official token guide
+and explicitly tells the administrator to revoke the temporary provider token. Reconnect remains a
+separately reviewed successor generation.
+
+## 2026-11-14 — Compose Figma Webhooks V2 as selected-root reconciliation wakeups
+
+Figma onboarding now owns the documented Webhooks V2 lifecycle for the administrator's selected
+file and folder roots. Fyralis generates and separately custodies the passcode, inventories exact
+existing subscriptions, creates only missing generation-labelled subscriptions in `PAUSED` state,
+and persists their provider IDs in the reviewed disabled authority. Activation changes those exact
+subscriptions to `ACTIVE` only after the bounded canary is approved. The page requests the required
+`webhooks:read` and `webhooks:write` plan-token scopes, links the official webhook guide and asks the
+customer for no webhook credential or manual provider configuration. The wire boundary canonicalizes
+Figma's documented numeric webhook ID into the protected string identity used by Fyralis contracts.
+
+The production webhook role accepts a verified provider `PING` against the prepared generation so
+Figma can validate the endpoint during activation. Every content event requires the enabled exact
+generation, verifies the echoed passcode and registered webhook ID, custodies and publishes the raw
+bytes, reloads authority, then wakes only the already selected durable REST roots. Duplicate events
+remain harmless eligibility hints. Raw replay strips the passcode and emits one audit control;
+canonical Figma content continues to come solely from checkpointed REST reconciliation.
+
+Eighty-three focused non-PostgreSQL connector, onboarding, ingress, activation, poll and normalizer
+tests pass, including provider inventory restart/reuse, activation, duplicate custody, disabled PING,
+custody-before-wake, passcode-free control and exact production artifact binding. Ruff, strict mypy
+and diff checks pass. Historical artifacts and the existing REST canonical path are preserved; no
+compatibility path or second content writer was added. Credential revocation/rotation recovery,
+successor reconnect, deployed transport recovery and live Organization/
+Enterprise plan-token delivery remain explicit gates.
+
+## 2026-11-08 — Composed Ashby signed webhooks as custody-backed job wakeups
+
+The existing low-level Ashby HMAC/custody boundary is now part of production onboarding, ingress and
+normalization. The Sources page asks for a distinct customer-generated signing token and documents
+the exact Admin > Integrations > Webhooks path, callback, `jobCreate` and `jobUpdate` registrations,
+signed ping check and official provider guide. The webhook role resolves that token from its own
+mount, verifies `Ashby-Signature` over the unparsed bytes, validates the documented common
+`webhookActionId`, and seals/publishes the event before waking the durable `jobs` resource.
+
+Signed `ping` is custodied as endpoint-validation evidence but never schedules work. Job events are
+also audit inputs only: replay produces a strict control and canonical job content continues to come
+from the bounded, checkpointed API reconciliation. Duplicate events are harmless eligibility
+wakeups; they cannot bypass authority, raw custody or the jobs cursor. Focused connector, handler,
+onboarding, production webhook/poll/normalizer composition and real-PostgreSQL tests pass. No live
+Ashby tenant was available, so provider delivery/retry, credential revocation and deployed transport
+remain external qualification gates.
+
+## 2026-11-08 — Made AWS cross-account role creation an in-product flow
+
+AWS onboarding no longer asks an administrator to manufacture or paste an external-ID credential.
+Fyralis owns the confused-deputy value and generates an exact customer-specific CloudFormation
+template that binds it to the deployment workload principal, grants only `tag:GetResources`, limits
+sessions to 15 minutes and returns the role ARN. The Sources page downloads that template, opens the
+AWS CloudFormation create-stack page, links official third-party-role documentation and requests
+only the stack's RoleArn plus the explicit inventory bounds. No customer access key enters Fyralis.
+
+The page also states the material provider boundary: Resource Groups Tagging API inventory contains
+tagged or previously tagged resources, not never-tagged resources. Exact-template tests pin the
+trust and permissions documents; HTTP tests pin non-cacheable download headers, generated-secret
+submission and absence of a credential input; the affected onboarding, activation, polling,
+normalization and AWS native suite passes. The reviewed role also calls bounded
+`ec2:DescribeRegions`, so the administrator reviews provider-derived enabled regions and fixed
+supported resource types instead of typing either identifier. This closes the internal role-creation
+and scope-discovery UX gap. Real customer-account rotation/revocation/recovery qualification remains
+an external/deployed gate.
+
+## 2026-11-08 — Composed Ashby jobs reconciliation and cursor-exact replay
+
+Ashby's reviewed enabled generation now runs in the production poll role. The binding verifies the
+exact active lifecycle, administrator-attested organization, `jobs:read` scope and mounted credential
+reference, then registers one durable jobs resource. Every page position—including the initial
+cycle identity, opaque continuation cursor and terminal sync token—lives in the shared PostgreSQL
+acquisition ledger. Prepared captures reload immutable custody before any repeated provider read.
+
+The production raw normalizer reconstructs the exact cursor-before position from the acquisition
+attempt rather than guessing from the successor cursor. Focused connector, activation and role-
+composition tests pass; a pinned PostgreSQL test injects broker failure after object custody and
+proves restart publishes the same capture without a second Ashby call, then emits the strict
+canonical job snapshots.
+
+This closes Ashby's internal bounded polling/replay gap, not its full production row. The supported
+signed job webhook still needs product-owned endpoint/secret configuration, verified ingress and a
+rate-bounded wakeup into the durable jobs resource. No live Ashby tenant was available, so company-
+wide visibility, real permission narrowing, revocation and live webhook behavior remain unqualified.
+
+## 2026-11-08 — Composed Figma selected-root polling and exact replay
+
+Figma's reviewed enabled generation now has a production acquisition owner rather than stopping at
+onboarding activation. The poll role verifies the exact active lifecycle, authority, scope and
+credential reference; registers provider-native selected file/folder resources; discovers files
+only from custodied selected-folder inventories; and marks initial sync complete only after every
+registered resource has a durable cycle. Provider-native resource IDs are deliberate because the
+shared acquisition ledger requires the leased resource and raw capture command to match exactly.
+
+Prepared captures resume from immutable raw custody before another provider read. A discovered file
+cursor pins the exact folder-inventory capture that authorized it, and the raw-normalizer reloads
+that related object through the same managed S3 reader as the delivered file bytes. Focused tests
+against the pinned PostgreSQL/pgvector image prove folder discovery, bounded backfill, confirmed
+publication, restart after publication failure without duplicate provider I/O, deterministic
+duplicate normalization, authority drift rejection and both production role compositions.
+
+This closes Figma's internal bounded polling and normalization gap, not its entire production row.
+No real Organization/Enterprise plan token was available, so live organization visibility and
+rotation remain unqualified. Figma's supported webhook registration, signature verification,
+installation-change/uninstall handling and wakeup-to-reconciliation path also remain internal work;
+continuous updates currently come from bounded polling.
+
+## 2026-11-20 — Repair the pilot driver’s navigation and grant checks
+
+Ask kept its conversation context on the Work URL. The browser driver now
+validates the original Work identity there and at the other entry points.
+The fixture uses its authorized workspace grant manager, and its operator
+still fails the grant-write control. The same driver passed the full
+controlled journey in one process and sealed its current proof.
+[Root causes and successful rerun](../reports/work-pilot-driver-20261120.md).
+
+## 2026-11-20 — Verify the Home handover with a real model
+
+Ran OPS-100 from Home with a real model and simulated Slack and Jira. Mina’s
+late reply led to one approved Jira comment. A revoked Jira reader blocked
+recovery, then the restored grant let the original assignment finish with
+one exact read and one final assessment. A fresh session confirmed closure
+and earlier history on the retained Work link.
+[Pilot, signed reopen and usage evidence](../reports/work-assignment-real-20261120.md).
+
+## 2026-11-20 — Keep one current assignment across Home, Ask, Goal and Work
+
+Reproduced a missing current action in the signed assignment response. The
+current lineage now supplies both progress and eligibility to resume. Chrome
+confirmed an exact approval from Home and resumed the interrupted verification
+after a revoked Jira read grant was restored. The original Work link showed
+one independently verified comment, canonical Goal closure and prior history.
+[Journey, authorization and preservation evidence](../reports/work-assignment-continuity-20261120.md).
+
+## 2026-11-20 — Give the teammate a native verification resume control
+
+The Work UI now issues the scoped restart through the regular product route.
+Native tests covered denied read access, restoration and duplicate clicks.
+A cold simulated teammate delegated from Home, reopened the interrupted
+assignment, resumed verification and found the achieved Goal with its
+independent Jira evidence. Prior accounting and approval receipts matched.
+[Runtime, browser and hold proof](../reports/work-product-verification-20261120.md).
+
+## 2026-11-20 — Execute the saved check in a scoped verification restart
+
+Reproduced the approval reconstruction failure on the earlier export's saved
+history. A verification-only restart now binds the old read and approval,
+uses the current read grant and settles the result before assessing the Goal.
+A native journey and a fresh real-model Goal check closed the same Work
+assignment without replanning or duplicating Jira publication.
+[Runtime and trial evidence](../reports/work-exact-verification-recovery-20261120.md).
+
+## 2026-11-20 — Finish the original export assignment with one read
+
+The fresh native admission inherited the saved export and approval. A real
+model led one independent simulated Jira read of the existing comment to
+canonical Goal closure. The original Work link shows the verified result,
+and the prior allowance, write and approval journals matched.
+[Trial and preservation evidence](../reports/work-wait-export-readback-20261120.md).
+
+## 2026-11-20 — Qualify zero-call recovery with a real model
+
+Started both simulated Goals from expanded Goal Ask and exercised the saved
+export and revoked inbox failures. Both recovered with unchanged tool counts.
+The Slack Goal achieved closure after exact approval and independent Jira
+readback. The export Goal remains open because the shared cap was spent
+before the separate Jira check. Signed reads confirmed both original links.
+[Trial and preservation evidence](../reports/work-wait-real-20261120.md).
+
+## 2026-11-20 — Recover both waits on their original Work routes
+
+Reproduced the exact-budget export restart and revoked inbox backlog. The
+export recovered without a tool call. The eligible inbox reply passed sixteen
+denied receipts after worker restarts, and the original Work verified the result.
+[Native proof and preservation](../reports/work-wait-recovery-20261120.md).
+
+## 2026-11-20 — Port remaining reviewer scenarios into native Work tests
+
+Ran PostgreSQL and connector cases for competing first reply and expectation
+registration, late provider responses, exact budget recovery and account identity.
+The exact-budget export restart and revoked inbox backlog produced actionable
+failures. The separate real-model fixture verified a correct terminal blocker.
+[Audit results and evidence](../reports/work-review-native-audit-20261120.md).
+
+## 2026-11-20 — Implement the Work resilience review
+
+Reproduced the no-route wait, final model turn after readback and reply
+registration race before changing runtime behavior. Used the same Goal,
+pursuit, Work, journal and reporting boundaries for the repairs. The Aster
+preview on its original link now identifies the missing recipient delivery
+evidence and retains both historical runs. A fresh real-model Goal completed
+from Ask through one exact approval and one independently verified update
+with its original Work link available. A later native case corrected an
+invalid outgoing request, received the right reply and closed the same Goal.
+[Requirements and evidence](../reports/work-resilience-20261120.md).
+
+## 2026-11-20 — Expand Aster's window and finish the verified publications
+
+Reopened the same assignment under a fresh bounded allowance. A scoped
+read-only simulator rule let Work check Cedar's Sent folder before drafting
+the notice. Corrected the fixture's approval check to use the scheduled date
+and approved the existing exact draft. Cedar sent once with independent
+readback. Aster's historical readback matched its approved message without
+resending. The final assessment kept the Goal open for recipient delivery
+evidence. [Signed Work, usage and preservation evidence](../../artifacts/alpen-aster-final-window-20261120/closeout.md).
+
+## 2026-11-20 — Test required result custody across planning, authoring and Work
+
+Mapped the supported handoffs and ran planning, execution, accounting and
+closure tests in parallel. Reproduced a valid Next output disappearing
+from both a compiled method and an executing Work item's completion.
+The native checks now reject the missing producer before adoption and
+require the actual result before completion. The real-model Aster window
+used the preceding schema fix and reached its cap after the Aster sent-copy
+read. A signed read of the original URL preserves prior history.
+[Handoff map and evidence](../reports/goal-to-work-handoff-coverage-20261120.md).
+
+## 2026-11-20 — Cold Aster with a fresh expanded Goal
+
+Ran one fresh GPT-6.2 Sol pilot with future partner commitments and simulated
+tools. The assignment verified the signed packet and Mina’s late reply.
+The model stopped before publication because its next action called for
+staffing by time window while Calendar supplies aggregate hours. Signed
+readback showed the same active Goal and blocked Work. The scripted staged
+run separately verified all five publications and closed. All 29 real-model
+contacts settled and historical holds matched.
+[Trial and approval boundaries](../../artifacts/alpen-aster-cold-20261120/closeout.md).
+
+## 2026-11-20 — Qualify Aster's Outcome-to-Next handoff with one real-model window
+
+Reused the verified Jira result on the original Aster assignment. A fresh
+open Outcome led to approved and independently checked Calendar and
+Boreal publications. A lid-close sleep overlapped the next model contact,
+which disconnected with no usage receipt. Preserved the unknown charge
+and both earlier admissions. Signed readback confirmed three verified
+records and an active Goal on the original Work link.
+[Trial and usage records](../../artifacts/alpen-aster-outcome-live-20261120/closeout.md).
+
+## 2026-11-20 — Let Next determine whether Work can proceed after outcome evaluation
+
+Reproduced the real-model Alpen failure in the native Goal and Work services.
+A verified write with incomplete parent attribution entered a durable
+observation wait. Removed that transition from outcome evaluation so the
+existing reassessment and Next path can issue another authorized action.
+The native regression verified a distinct follow-up write and canonical
+closure on the original assignment while the first Outcome stayed open.
+[Requirement and proof](../plans/goal-outcome-execution-continuation-20261120.md).
+
+## 2026-11-20 — Resume both three-partner assignments with the real model
+
+Started one fresh bounded admission on each original assignment. The
+scoped Jira, Calendar, and Gmail operations used installed exact verification
+rules. Aster revised its Jira rows against previously confirmed reduced
+capacity and verified the write. Cedar's first exact approval was blocked
+after the simulated capacity change. The native worker retired the stale
+draft, replanned and verified one freshly approved publication. In both
+runs, the native outcome check recognized the verified Jira effect but held
+the pursuit before Calendar and mail. No steering, manual replan, or evidence
+injection occurred during the windows.
+[Run and preservation evidence](../../artifacts/alpen-three-partner-fresh-20261120/closeout.md).
+
+## 2026-11-20 — Prove the handoff from original evidence to exact readback
+
+Reproduced the revolving inspection window with five simultaneously required
+originals on the native model wire. Replaced eviction with byte-bounded
+retention and explicit capacity feedback. Tested a newer authorized original
+before drafting and a change from ten hours to eight after exact approval.
+The latter retired its undispatched draft, recovered after a lost retirement
+response, required fresh approval, rejected a complete-looking wrong result,
+and closed after independent readback on the original assignment. Work and
+Goal evidence use the check receipt selected by the runtime. Prior model
+holds matched. [Design and proof](../plans/goal-work-handoff-continuity-20261120.md).
+
+## 2026-11-20 — Stress two three-partner decisions on the same original Work links
+
+Ran both versions from fresh expanded Goals with authored Work and simulated
+tools. The native rehearsal in each version recovered the lost mail response
+and closed after exact approval and independent reads. Real Aster blocked the
+stale approved plan when coverage fell from ten hours to eight. A real Cedar
+continuation installed stronger simulated readback, but cycled through four
+original records with room for three and stopped at its allowance. Fresh
+sessions verified the original assignments remained open and the usage holds
+matched. [Trial evidence](../../artifacts/alpen-three-partner-20261120/closeout.md).
+
+## 2026-11-19 — Continue Alpen after shortening the execution reassessment
+
+The old CLI reassessment emitted roughly 13,000 characters before its
+150-second timeout. The new execution wire reports the current verdict
+and conditions with original source handles. The runtime renders the
+shared typed answer. Current native tests proved closure, inquiry
+settlement, evidence fencing and held-usage recovery. Live compact checks
+took 34–40 seconds. The stale alarm replan carried its required refresh
+into Next, and fresh exact approvals allowed one Jira and one Slack
+publication. The original Work link independently confirmed canonical
+Goal closure, two earlier runs and the retained verified result.
+[Run and accounting evidence](../reports/alpen-execution-check-20261119.md).
+
+## 2026-11-19 — Recover the handoffs that can falsely finish or silently stall Work
+
+The controlled tests kept the Goal open on a genuine 18% measurement
+against a 25% target. A current 26% result then closed the same
+assignment. An exact approval based on a prior live Work receipt was
+blocked after the fact changed. The fixed draft received separate approval
+and independently verified delivery on its original link. The deferred
+export and Slack waits both settled without overwriting one another.
+The same-budget provider retry and safe access restoration finished
+their original Work items. The expanded-Goal Alpen rehearsal recovered
+a lost response and verified both publications before closure.
+The real run progressed beyond the late Slack reply. A timed-out
+reassessment left a held physical request. Its bounded continuation
+preserved that charge, corrected an assessment-only test runner, and
+verified another live alarm read. The deadline blocked the next model
+contact before publication approval. The retained link shows four
+completed Work items and an open Goal.
+[Scoped implementation and evidence](../reports/goal-work-system-recovery-20261119.md).
+
+## 2026-11-19 — Make the Remaining plan readable before execution
+
+The closed retest row hid its route prerequisite and exact completion check.
+Remaining now shows action, dependencies, and success criteria at rest. It
+opens the saved handoffs, fixed inputs, and predicates for the exact admitted
+step. The focused assignment regression covers the closed and expanded
+states and the transition into Current. The original pending onboarding
+record remained pending, and a fresh Wave 7 rehearsal paused with zero tool
+reservations or physical model contacts. The browser checked 12 closed rows
+and expanded the export and publication verification inputs.
+
+## 2026-11-19 — Explain the Work sequence at rest
+
+The first useful connection previously required opening a row. Completed now
+shows the result and its recorded follow-through before expansion. It traces
+typed input bindings and exact approvals, and correlates waiting checks by
+their saved job or thread identity. The selected export exposed its exact
+revision and opened the original Drive row. The Wave 7 browser pass checked
+24 closed rows. The separate provider-free onboarding replay showed the same
+saved blue-queue result in both Current and its closed row while the verifier
+was running. That retest settled at zero failures and a cold read confirmed
+Goal closure. The two local previews continue to serve their saved records.
+
+## 2026-11-19 — Explain what a recorded result led to
+
+The selected Ramp receipt showed the amount and status with no link to the
+work it supported. The step now follows native input references and exact
+approval snapshots into later actions. The Wave 7 summary compares the
+superseded and refreshed alarm readings from the two matched approvals. The
+browser followed the cleared transaction into the saved Jira approval and
+back, opened the original instruction, and inspected the blocked draft.
+Regression checks cover a direct tool handoff and suppress the decision
+comparison when the later approval body contains a mismatched tool result.
+
+## 2026-11-19 — Make complex Work receipts readable when opened
+
+Opening the Wave 7 export showed a placeholder because the existing summary
+looked for prose rather than the saved job and revision fields. The step panel
+now renders typed connector results, relevant inputs, full recorded messages
+and feedback before the raw receipt. The export regression reproduced the
+missing values and now checks the first open. The remaining-plan regression
+checks the tool-bound verification description. All 24 saved Wave 7 rows were
+opened on the original Work link, including the blocked Jira attempt and both
+readbacks. The completed Jira step opened its exact committed approval. After
+shortening the heading and retaining the full scope, the verified result and
+the Jira details were visible together on reload.
+
+## 2026-11-19 — Compare one complex expanded-Goal rehearsal with the real model
+
+The Wave 7 rehearsal found that a blocked delivery's exact approval was
+misclassified as a foreign Goal input change. A native receipt now preserves
+its provenance after rejection. With a pilot-sized assessment window, the
+offline run published once to each destination and closed from verified
+readbacks. The real run independently verified inputs and Mina's late reply
+in three Work items, then waited for the future handoff it still had to
+produce. The read-only original assignment shows the wait. No announcement
+was published. [Scoped proof](../../artifacts/alpen-partner-launch-live-20261119/closeout.md).
+
+## 2026-11-19 — Keep the work in view while inspecting the exact change
+
+The inline receipt disclosure pushed the rest of the assignment away. Current
+or Verified result now leads, and selecting a recorded tool row opens one panel
+using that Work and command identity. The panel groups the routing rule, the
+matched approval and the tool readback. The focused regression proves receipt
+selection, refresh, return focus and suppression of a mismatched approval. It
+also checks that a selected receipt coexists with an actively running step.
+On the saved synthetic assignment, opened all three records and reloaded the
+original link with the row selected. Checked the desktop and narrow layouts.
+The preview reused the saved native result and approval throughout.
+
+## 2026-11-19 — Keep the explanation short and the supporting records close
+
+The policy, proposal, approval, method and result competed for attention in
+the finished assignment. Condensed the route and retest into one explanation
+each, with the detailed records inside the existing evidence control. Reloaded
+the same assignment and verified that both steps and the result fit the open
+viewport. Keyboard expansion exposed the original policy and exact approval.
+The focused regression covers the compact summary and rejects a mismatched
+approval.
+
+## 2026-11-19 — Show why the routing change was proposed and where approval gated it
+
+The completed routing step showed the write and readback but omitted the policy
+and exact proposal. Matched the saved decision to the Work ID, command, tool
+version and arguments. The same page now links to the original policy and the
+committed decision. In the scripted replay the policy first appears in the
+configuration receipt. The view distinguishes that source from a policy cited
+in the approval. The focused regression suppresses an approval for a different
+command. Browser checks opened both original records on the same assignment.
+
+## 2026-11-19 — Recover a Jira response loss without posting twice
+
+The partner-launch preflight reproduced a completed Jira write that still left
+Work waiting for operator reconciliation. The Jira adapter now uses its existing
+token and exact-text lookup after a lost transport response. The native check
+proves one saved comment and replay. A second check hides the token on the first
+lookup and proves that Work still records uncertainty and supports authorized
+recovery on the original assignment. [Recovery proof](../../tests/product/test_hard_work_cases.py).
+
+## 2026-11-19 — Explain how each saved tool call completed its step
+
+The existing Work view named the tools and results. It omitted the settings
+written, the readback and the actual retest method. Matched the saved invocation
+to the result by command and tool version, and checked the recognized output
+contract before showing the method. Exact inter-tool transfers are visible at
+rest. The assignment regression verifies the visible transfer. The same saved
+synthetic assignment displayed both methods after reload.
+
+## 2026-11-19 — Reduce the reading load of the tool trace
+
+Reproduced the competing tool IDs, repeated prerequisite titles, and separate
+receipt disclosures in the user's open Work view. Each numbered entry now
+leads with the action and result, then shows the exact tool, short dependency
+links, and a single disclosure for the evidence and receipt. Reloaded the
+same assignment in its existing viewport, verified keyboard disclosure and
+the 390px layout, and passed the assignment recovery regression.
+
+## 2026-11-19 — Follow Work from one tool result to the next
+
+The Completed rows grouped work by the latest plan and concealed the calls
+that produced the result. Replaced that grouping with the authorized saved
+tool results in receipt order. The view identifies the tool, its result,
+superseded records and exact input transfers. Current links back to the
+operations its pending call uses. Verified the original saved onboarding link,
+the retest's prerequisite link and the 390px layout. The assignment regression
+covers two results under one step, a superseded result, a failed check and a
+running call using an earlier output.
+
+## 2026-11-19 — Make current evidence, provider waits and read retries executable
+
+The Alpen replays first reproduced an approved post going out after the alarm
+changed and a provider wait stalling independent reads. The backend now rechecks
+declared live inputs during the approved dispatch, holds only steps that depend on
+a deferred provider job, and persists safe retry instructions. The same native
+assignment can recover from changed evidence, obtain a new exact approval, and
+verify the corrected effect. Existing approvals and observations remain in its
+history. [Scope and proof](../plans/alpen-tool-expansion-20261119.md#work-engine-correction-after-the-stress-audit).
+
+## 2026-11-19 — Put the starting point and evidence beside completed Work
+
+The finished onboarding view repeated the final count and buried the original
+18 failures in a separate disclosure. Completed now places the authorized
+starting assessment above the changes and checks. The routing row explains the
+policy and links to it. The retest row explains the independent check on the
+same 100 cases. Expanded rows lead with the results and put raw receipts behind
+their own disclosure. Verified the same saved assignment and source reader in
+the browser and ran the focused assignment recovery regression.
+
+## 2026-11-19 — Show running Work and its verified result
+
+Reproduced a stale Current label when a new operation was pending against a
+different plan step. Current now reads the operation's native step binding;
+running steps stay out of Remaining. Reloaded a fresh replay of the same
+synthetic Goal and reviewed the exact routing change. The independent verifier
+evaluated all 100 cases against the saved configuration at a pace visible in
+the browser. Captured Current during execution and reopened the verified
+result on the same replay bookmark. The failure count went from 18 to zero.
+[Assignment regression](../../web/src/app/WorkAssignmentRecovery.test.tsx).
+
+## 2026-11-19 — Exercise 20 new Alpen reads in one Work assignment
+
+Installed each scoped provider operation through the existing dispatcher and
+proved discovery, wrong-account denial, generation checks and result validation.
+The native stress case transferred a Drive revision to a deferred export, ran
+four reads concurrently, and retried only the rate-limited branch. The requester
+steered the waiting assignment, a fresh alarm changed the launch decision, and
+the requester revised the exact draft before approving its replacement.
+Independent Jira readback completed the original Work assignment. The browser
+rendered completion and exposed repetitive verification rows at this scale.
+[Scope, proof and limitations](../plans/alpen-tool-expansion-20261119.md).
+
+## 2026-11-19 — Put Work results and intended actions at a glance
+
+The assignment regression reproduced the need to open Completed and Remaining
+to understand the plan. Both sections now show the rows immediately. Each row
+uses its saved result, proposal, or plan action and expands to the supporting
+details. Current names who needs to decide, the exact change they would allow,
+and the next linked step. Reloaded the synthetic bookmark, verified the ready
+proposal and retest with the disclosures closed, and opened the exact review.
+The simulated approval is still pending. Type checking and the assignment and
+Work recovery tests passed.
+
+## 2026-11-19 — Prove Jira-to-Todoist composition with a real model
+
+Installed the existing Jira reader and Todoist connector together in a fresh
+isolated host. The model authored its workflow after “Complete this goal.”
+The replacement paragraph was absent from model requests through the first
+Jira read. A named simulated reviewer approved that exact paragraph for the
+Todoist task. One update and a separate matching read led to canonical Goal
+closure and verified browser readback at the original Work URL. The run used
+12 of 20 model contacts and preserved prior holds.
+[Pilot proof and accounting](../../artifacts/jira-todoist-pilot-20261119/closeout.md).
+
+## 2026-11-19 — Inspect individual Work steps on the original assignment
+
+Reproduced the flat Completed and Remaining lists in the synthetic onboarding
+demo and an assignment regression. Each row now opens inline. Completed shows
+the prepared change, saved direction, or the operation result tied to the step.
+Remaining names the prerequisite from the saved plan, using the exact pending
+action when it belongs to that prerequisite. Reloaded the same bookmark and
+opened the rows with mouse and keyboard. At 390px the retest wrapped without
+horizontal overflow. The approval remains pending for the person using the demo.
+[Assignment regression](../../web/src/app/WorkAssignmentRecovery.test.tsx).
+
+## 2026-11-19 — Qualify Todoist through the existing MCP extension point
+
+Added a provider adapter that pins the official server schemas and narrows its
+batch update to one approved task description. The provider-free probe rejected
+an out-of-scope target before egress, checked schema drift, and proved exact
+readback through the actual server. The real model started from an expanded
+Goal with no saved workflow. Exact approval led to one scoped write and a
+separate verification read. The canonical Goal closed, the original Work link
+rendered the result, and prior holds and shared runtime files matched.
+[Pilot proof and accounting](../../artifacts/todoist-mcp-pilot-20261119/closeout.md).
+
+## 2026-11-19 — Run the fresh two-account MCP pilot with a real model
+
+Seeded an isolated Goal and the authorized account and approval configuration.
+The source-bound runner passed the focused native controls before permitting
+model contact. From the expanded Goal, “Complete this goal” admitted the
+assignment. The real model started authoring without a saved draft or component,
+then used a parallel read, a South retry, and North pagination. The exact
+reviewer approval authorized a single revision-2 publication of North 17 and
+South 25. An independent read and final Goal assessment closed the Goal.
+Verified the same Work link in the browser and compared prior usage holds.
+[Pilot proof and accounting](../../artifacts/mcp-real-model-pilot-20261119/closeout.md).
+
+## 2026-11-19 — Prove three tool integration stages on one Work assignment
+
+Reproduced a duplicate tool registration for a second MCP account. A new
+schema-pinned reader now issues account-specific tool and resource references
+and rejects a crossed reference before provider contact. The same signed Ask
+flow kept a completed read while retrying its sibling, paged to the missing
+value, and staged an exact approved publication only after both values were
+ready. The provider committed once and dropped its response. A recomposed
+worker recovered the saved effect through operator-initiated reconciliation.
+Work independently verified the publication, waited for the export, and
+closed the canonical Goal after the provider returned its exact result. The
+browser rendered the verified result at the original URL. The prior held
+usage snapshots matched. [Qualification and scope](../plans/work-tool-integration-lifecycle-20261119.md#implementation-and-proof).
+
+## 2026-11-19 — Move priorities help next to the Home heading
+
+The empty Home now links to the existing Company goals and Company updates
+views. The tooltip replaces the expanded help panel. Removed the saved company
+context panel and its Home-only fetch trigger. Goal options still enables its
+company read. Focused tests exercised tooltip hover, keyboard dismissal and both
+routes. The routes and 390px layout were verified in the running demo.
+
+## 2026-11-19 — Move assessment guidance into the Goal status row
+
+Replaced the expanded Goal’s large assessment button and inline prompt with a
+compact status action and tooltip. The same refresh command handles activation.
+The focused regression covers tooltip visibility, accessible description, Escape
+and activation, with desktop and 390px checks in the running demo.
+
+## 2026-11-19 — Removed redundant tests, document copies and generated files
+
+Native collection reproduced 16 duplicate cases in three numbered test files.
+Mapped every named test/helper to the current canonical modules, retaining current
+reconciliation contracts and the added artifact-access regression. Removed those
+copies and four numbered historical documents after proving every old document
+line remains in the canonical version. A verified compressed archive outside the
+repo also retains all seven originals. Removed generated files and 653 empty
+cache directories: 7,746 files, 178.2 MB logical and 31.0 MB allocated. All 17
+canonical tool tests passed through native correction/recovery/replay/revocation
+and completion. Runtime source, original proof and the index remain unchanged.
+Kept unique source/conflict history and the retired compact codec because its
+recorded archival migration gate is not met. No provider/model call, database
+retention change, Git staging/history rewrite or iCloud repair was performed.
+[Cleanup receipts and retained-behavior mapping](../reports/repository-cleanup-20261119.md).
+
+## 2026-11-19 — Separate Goal Gap execution ownership from the shared Goal view
+
+Reproduced the ONB-742 stop after an approved, verified intervention left a
+frozen assessment with an expired lease and unknown provider usage. Goal Gap
+coalesced the successor's command into that original request because the Goal
+view and generation matched. The recovery inherited its unresolved semantic
+journal even though the pursuit had an independently authorized allowance.
+Pursuit refreshes now have exact command ownership through enqueue, dispatch,
+and replay. Advisory refreshes retain their existing coalescing and a live
+publication lease delays the exact command until a later bounded poll.
+Controlled tests closed the Goal through the original Work endpoint in both the
+expired-lease case and the live legacy-lease case. The latter preserved the
+old alias and finished on a later worker tick. Both used one new simulated
+contact and preserved the previous usage hold, decision, and effect.
+[Recovery proof](../../artifacts/onboarding-conflict-pilot-20261119/assessment-ownership-replay.xml)
+and [advisory checks](../../artifacts/onboarding-conflict-pilot-20261119/assessment-ownership-advisory.xml).
+
+## 2026-11-19 — Verified the onboarding handoff and recovered the final Goal check
+
+The model resolved conflicting onboarding reports using FIN-27, secured Casey
+Morgan's exact scoped approval, and independently verified comment 800 on simulated
+ONB-742. Work finished in 6m 46s. A later transport timeout left one unknown usage
+hold. The authorized assessment-only successor initially attached to the expired
+Goal Gap refresh and stopped before a provider call. A signed resume under the
+same allowance used one settled call and zero tools to close the Goal. The
+original bookmark showed the verified result and both runs. The stale refresh
+coalescing path still needed that resume.
+[End-to-end evidence](../../artifacts/onboarding-conflict-pilot-20261119/closeout.md).
+
+## 2026-11-19 — Reproduced and removed the repeated Jira memory search
+
+Reproduced the second search after an empty truncated result in the native
+Goal path. Gap v14 now removes Search from the next provider schema and any
+correction scope if the last round added no originals. Kept a productive
+follow-up and verified closure in the controlled cases. The real-model
+replay exhausted useful memory search in one round. Next stopped until the
+simulator offered a complete-list check alongside exact-text verification.
+The worker reused the same assessment and finished within the original
+admission. The browser displayed confirmed closure on the original link.
+[Observed requests, recovery, exact approval, and usage](../../artifacts/alpen-str4366-search-progress-20261119/proof.md).
+
+## 2026-11-19 — Resume Goal-to-Work using the facts it already has
+
+Reproduced waits that ignored a newly executable route or a source that arrived
+between Next and the wait. Made the selected assessment and the frozen offer
+the comparison points for the worker. The exact verifier can become available
+while a generic verifier remains installed. The same assignment then sends one
+selection request using its prior assessment and stays idle on an unchanged
+offer, a removed route, or a human pause. Scoped verifier metadata reaches the
+planner, draft author, and compiler. Removed the always-injected input
+named `workspace`. Used the same original Work route to verify completion and
+Goal closure in controlled execution.
+[Captured call audit](../reports/goal-work-model-call-audit-20261119.md).
+
+## 2026-11-19 — Completed the stopped Alpen incident assignment within a fresh cap
+
+Reopened the original assignment with one new bounded admission. The model
+recognized the retained Slack reply and its resume audit. It stopped at the
+legacy Jira snapshot's missing issue key and then at the absence of an exact
+verifier. Supplied a current scoped Jira read and later the installed verifier's
+metadata through the versioned evidence route without adding allowance.
+The reader now compares the approved text against the saved comment ID and
+returns an explicit verdict. Controlled tests exercised an altered body,
+compatible pagination, and exact approval through closure.
+
+The same model authored a one-off plan, obtained signed simulated approval,
+posted once, and independently verified comment 800 on STR-4366. The Goal
+closed in 25 minutes and 36 seconds using 17 of 24 new model calls. The original
+Work link displayed the verified result and keeps the earlier run. Recorded
+usage holds and settled receipts matched.
+[Detailed proof and remaining gap](../reports/goal-work-deep-repair-20261118.md#2026-11-19-follow-up-on-the-capped-alpen-assignment).
+
+## 2026-11-19 — Removed reproducible bulk and audited large Git objects
+
+Deleted the unused native Go build cache, 111 module archives with retained
+expanded copies, and mypy/Ruff caches: 2.606 GB logical bytes. Exact target,
+tracking, residency, process and open-file checks preceded removal. Other
+inventoried paths and the index remain. Native proof hashes stayed identical;
+one concurrent test edit was preserved. Unique replay executables and active
+previews remain. Added narrow dependency/native-build ignores and prepared a
+publication inventory without staging. All nine resident packs passed integrity
+checks. Large archived logs and downloaded binary objects remain preserved;
+incomplete cloud-only history prevents an unreachability or full readiness claim.
+An offline dependency check exposed an already-missing module; no network install
+or runtime rebuild was performed. No application/model/browser test was run.
+[Detailed cleanup and remaining publication gates](../reports/repository-cleanup-20261119.md).
+
+## 2026-11-18 — Repaired evidence, stop, and recovery handoffs
+
+Traced the exhausted Alpen run to a missing Jira issue identity, a broad search
+instruction, and causal evaluation after a pure read. Jira comments and history
+now carry the checked issue identity. The shared dispatcher enforces current
+authority between explicit read requests. Native tests proved revocation before
+the page read, successful read after restoration, a single reassessment call
+after a completed read, and verified Goal closure when business evidence arrives.
+The host and scheduler carry an exact budget denial onto the original signed
+Work route. The compatibility journey uses the saved result index and closes
+after the assessment race. Repeated copies of the same rejected command stop
+with the saved result available for resume. No new provider-model contact was
+made.
+[Detailed evidence](../reports/goal-work-deep-repair-20261118.md).
+
+## 2026-11-18 — Mapped Goal-to-Work transitions and exercised combined failures
+
+Mapped the active pursuit, Work, approval, tool and closure routes to native
+tests and real-model receipts. The original Alpen run exposed an undeclared
+proposal value after Next adoption. Added a red-to-green native check on the
+affected authoring boundary. Normal preparation keeps its independent check.
+Corrected only the bad value in the saved preparation through the native
+command, preserving the assignment and reserved Work ID. A later live draft
+made the same mistake and corrected it before adoption. The broader run stopped
+at 30 physical calls before approval and remains readable on its original link.
+
+With Mina's reply already recorded, a focused GPT-6.2 Sol run reached exact
+approval. The simulator stored one Jira comment and lost the response. A
+controlled pause at the actual retry's permission check let the test revoke the
+grant and replay the original signed approval. No Jira access was attempted
+while the grant was revoked. After restoration, Fyralis reconciled the original
+command and independently read the saved comment. Safari reopened the original
+link with verified closure. Ten new calls settled, historical holds matched, and
+both local workspaces were retained for their original links. The completed
+controlled scratch copy was retired.
+
+Additional controlled cases verified reassigned reviewer authority and checked
+the parent and child on both original routes after child recovery. A retained
+whole-Goal compatibility recheck repeatedly refused an already-used command ID
+after an assessment race and remains open.
+[Path map and exact receipts](../reports/goal-work-path-coverage-20261118.md).
+
+## 2026-11-18 — Closed the original Alpen CLI assignment after bounded recovery
+
+Reused the source-matched native restart and retained-usage checks. Opened a
+27-minute window on the same assignment and renewed only the simulated guide
+tool grants for that window. The native admission kept both earlier runs and
+their allowances. GPT-6.2 Sol drafted the v0.3.7 release-link insertion and kept
+the Testnet III source command intact. The simulated maintainer approved the
+exact edit in Safari. One simulated write and a distinct read matched the same
+digest. The Goal closed, and a reload of the original Work link showed Goal
+achieved and Verified result. All ten new calls settled and all prior holds
+matched. The local workspace remains available on the original link.
+[Run, approval, and verification receipt](../../artifacts/alpen-goal-clarity-20261118/fresh-window/result.json).
+
+## 2026-11-18 — Made success and checked progress readable before delegation
+
+The Alpen assessment could summarize a real finding while having no saved
+individual check results. The previous layout collapsed the written criteria
+and made the empty check list look like missing criteria. The expanded Goal
+now exposes the full written criteria and explains the limits of its current
+assessment. The Home suggestion opens at this context. The focused browser
+component tests, TypeScript and build passed. A fresh agent started from Home
+without scenario context and explained the criteria and findings before asking
+Fyralis to complete the Goal. The controlled native journey reached exact
+approval, one independently verified simulated publication, and Goal closure.
+
+Six GPT-6.2 Sol calls reported usage. The seventh returned a revoked-token
+error without usage. A source-bound native recovery preserved that usage hold,
+fenced the stopped worker before any write and continued under the original
+deadline. The next request required a 120-second contact window, so the gate
+blocked it before provider contact. Safari reopened the original Work link
+with the timeout and the earlier stopped run in history. Exact approval and
+verification remain incomplete on this live run. Retired the completed control
+copy and retained the live workspace for the original link.
+[Walkthrough and run outcome](../../artifacts/alpen-goal-clarity-20261118/founder-observation.json).
+
+## 2026-11-18 — A fresh agent delegated from fixed Alpen Home without guidance
+
+Rebuilt the exact fixed browser asset and sealed a native gate for Home reads,
+delegation, named reviewer approval, publication, and independent readback. Left
+the fresh workspace unopened for the founder agent. With no inherited chat or
+scenario instructions, it explained the separate human choice and suggested
+work from Home before proceeding. It used Start work on this goal and found the
+original Work link. It noted that the written success criteria and the empty
+assessed-checks section were easy to read as contradictory.
+
+After the agent stopped, the simulated maintainer approved the exact v0.3.7 edit
+from their own queue. One simulated publication matched the independent read,
+and the original Work link showed Goal achieved and Verified result. The notice
+choice stayed open. All 11 model calls settled inside the 20-call cap, and prior
+holds matched. Retained the live workspace and original link, retired the
+completed control copy, and preserved its receipts.
+[Unaided walkthrough evidence](../../artifacts/alpen-fresh-founder-20261118/founder-observation.json).
+
+## 2026-11-18 — Walked the founder path on Alpen with a real model
+
+Published a native Home fixture from saved Alpen CLI evidence and a simulated
+notice-placement request. A source-bound provider-free gate proved the signed
+queue and recommendation, exact Goal delegation, reviewer authority, one
+publication and independent verification. The live browser run began at Home
+in the founder role. It reviewed the request, delegated the separate Goal with
+one start action, and opened the original Work link. The simulated maintainer
+approved through their own Home. All 12 GPT-6.2 Sol calls settled within the
+20-call cap. The exact approved edit was published once and verified separately.
+
+Safari exposed three points of friction. Home hid view-only access until the
+review opened. Closing the review returned focus to Home instead of its opener.
+The founder’s Work approval shortcut led to an unrelated decision. Home and
+Goal now reflect decision access, linked and unlinked Home reviews preserve
+their opener, and Work preserves exact proposal reading while only the assigned
+approver receives the approval control. Focused regressions captured the prior
+failures and the final UI replay used the native runtime with simulated tools.
+Prior usage holds matched. The original live Work host and database were kept.
+[Evidence and receipts](../../artifacts/alpen-cold-founder-20261118/live/result.json).
+
+## 2026-11-18 — Made the founder's first handoff actionable from Home and Goal
+
+Separated decision and input requests from suggestions without moving the
+underlying authority. Home shows the recorded reason, then opens the exact
+decision, blocker or suggestion. At narrow width, the suggestion now starts
+below the fixed navigation and the handoff sits beside its rationale. The Goal
+reads current assignments first and uses the existing authorized `/ask` request
+with the exact Goal version. A dropped reply recovers the same receipt, leaving
+private Ask writing and the existing Work history available.
+
+The first native simulator attempt exposed its exact sentence matcher. The
+corrected button submits `Complete this goal.` through the established contract.
+Safari then opened the resulting assignment, showed the approval blocker,
+approved the exact CLI edit in the simulated maintainer session, and reopened
+the original Work link after one publication and independent readback. Zero
+model calls were made and the previous holds matched. Retired the empty owned
+QA copy after verifying its OID and zero clients. The successful QA database
+serves the original local Work link. Native receipts are in
+`/private/tmp/fyralis-founder-handoff-20261118/native-exact/`.
+
+## 2026-11-18 — Verified a harder Alpen handover after the release evidence changed
+
+The first controlled invocation needed the existing receipt-directory setting.
+After that preflight passed, delegated from the expanded STR-4366 Goal in
+Chrome with an empty workflow catalog. The real model separately identified
+the saved local replay, unsupported production claim and earlier permission
+to prepare a rollout. It asked Mina for the current decision and evidence
+needed to lift any hold. The simulator delivered the revised reply only after
+the native worker recorded an empty Slack check. The worker queued the same
+Work and the model revised its plan.
+
+The proposed Jira comment used the new queue and staging clarification and
+recorded the production receipt and Mina's review responsibility. Browser
+review timed out, so the authorized simulated reviewer approved the exact
+version through its signed product session. One Jira publication and a
+separate matching read closed the Goal. The same live host and database served
+the original Work URL from delegation to verified browser reopen. Journals
+show one approval and zero manual recovery actions. All 24 model calls settled
+and all existing usage holds matched. Retired the controlled copy and retained
+the live database for the Work link. Product runtime source was unchanged.
+[Run and browser proof](../../artifacts/alpen-evidence-change-20261118/live/reopen-proof.json).
+
+## 2026-11-18 — Finished a fresh real-model CLI docs assignment without manual recovery
+
+Passed the source-bound native gate for exact approval and separate readback.
+Started a fresh simulated workspace and delegated in Chrome from the expanded
+Goal. GPT-6.2 Sol planned the job, inspected the guide and drafted an insertion
+that preserved the original install command and surrounding text. The reviewer
+confirmed the exact decision. The worker published once and independently
+verified the saved bytes. Final assessment closed the same Goal and Work
+assignment, confirmed in Chrome and a fresh signed session on the original URL.
+
+The journals show one approval and zero pause, resume, restart, steering or
+source-supply commands. The same host served the entire run. All 11 model calls
+settled, and historical hold and prior CLI ledger fingerprints matched.
+Retired the controlled scratch database after its native proof and kept the
+live trial database for the original Work link. Product source was unchanged.
+[Run and browser proof](../../artifacts/alpen-cli-docs-pilot-20261118/fresh-real-model/reopen-proof.json).
+
+## 2026-11-18 — Closed the simulated Alpen CLI docs Goal with GPT-6.2 Sol
+
+Caught an initial runner configuration that bound the prior STR-4366 proof.
+Stopped dispatch, settled all three calls, and verified that the corrected
+runner refused missing and foreign proof. The qualified run began from the
+expanded Goal in Chrome. GPT-6.2 Sol prepared a new plan and drafted the
+v0.3.7 release paragraph. The simulator's strict validation stopped at a
+removed blank line before the unchanged install command. Narrowed the
+simulation check to admit that layout and exercised the captured draft with
+the exact native decision, including wrong-role and stale-version controls.
+
+Resumed the same retained assignment and pending decision on their original
+URLs. The simulated maintainer approved the exact text. Fyralis made one
+simulated publication and separately verified the saved bytes. The real model
+assessed the achieved Goal, which reopened in Work in Chrome and in a fresh
+signed session. All 14 calls across setup and the completed run settled, and
+prior holds remained intact. Retired the temporary controlled and stopped setup
+databases after preserving receipts. Both completed local Work links remain
+available. Product runtime source needed no change.
+[Verified result](../../artifacts/alpen-cli-docs-pilot-20261118/continue-approval/result.json).
+
+## 2026-11-18 — Simulated the Alpen CLI docs pilot through exact approval
+
+Used the existing Alpen Goal and verified public sources to prepare a Goal for
+the simulation. Through the actual browser UI, the requester delegated the
+expanded Goal and opened Work, and a separate maintainer session confirmed the
+exact publication. The single simulated write and a separate page read
+matched the same SHA-256 digest. A signed read tied the original assignment
+back to the Goal, and Chrome showed the verified result on the original URL.
+Only the isolated local workspace and proof artifacts were added. The isolated
+database remains in use by the local viewer. Decisions were scripted, and the
+before-and-after check preserved prior usage holds.
+[Run proof](../../artifacts/alpen-cli-docs-pilot-20261118/simulation/result.json).
+
+## 2026-11-18 — Verified the Alpen Goal journey on its original Work link
+
+Passed the controlled journey on the same source and frontend build before
+contacting GPT-6.2 Sol. In Chrome, delegated from the expanded Goal with
+“Complete this goal”. With an empty workflow catalog, the model authored Slack
+and Jira work. The worker recorded the empty Slack check before simulated Mina
+replied, then queued the original Work with zero resume commands. The simulated
+reviewer approved the exact Jira text. The worker posted once, independently
+read the saved comment and closed the Goal. All 21 model calls settled within
+the 32-call cap, and the three named native hold snapshots and four host
+ledger snapshots matched.
+
+The initial browser host hid Work navigation. A read-only loopback viewer now
+serves the original URL from the same database and assignment. Chrome showed
+“Goal achieved” and “Verified result”, and a fresh signed read found the same
+assignment from the Goal. Retired the controlled scratch database and retained
+the live acceptance database (OID 670373989) for that link. Product source
+needed no changes for this run.
+[Native resume audit](../../artifacts/alpen-product-acceptance-20261118/live/native-resume-audit.json)
+and [retained Work proof](../../artifacts/alpen-product-acceptance-20261118/live/browser-reopen-proof.json).
+
+## 2026-11-18 — Issued the native resume record for Goal closure
+
+The prior Alpen run held a matched Slack reply and Work lifecycle audit, but the
+Goal packet exposed only the reply and tool outputs. The native regression reached
+the completed Jira readback before failing for the absent audit. Reassessment now
+reads the delivered event and queued transition for the authorized Work lineage,
+captures the earlier complete empty worker poll when present, and publishes a
+citable execution record. The controlled Goal closed with the audit and a separate
+outcome observation. The false-closure control also passed.
+
+The original sandbox database was retired. The bounded GPT-6.2 Sol replay used
+a fresh read-only assignment and the archived originals. It first identified
+missing approval and independent local replay. After those existing originals were
+included, the final check closed the replay Goal with zero tool calls. Both requests
+settled and all four existing holds matched.
+[Final-check replay](../../artifacts/alpen-resume-goal-closure-20261118/live/result.json).
+
+## 2026-11-18 — Confirmed automatic late-reply continuation in the Alpen simulator
+
+The first real run authored a send-and-check step. Next and authoring inferred
+that automatic replies were unavailable because their tool descriptions omitted
+the installed Work reply intake. The focused regression reproduced that omission.
+Added the description to both planning contexts under matching grants and proved
+the controlled journey and existing pause case. GPT-6.2 Sol then authored its own
+Slack and Jira plans with an empty method catalog. The worker recorded an empty
+poll, accepted the later reply and queued the original Work. The exact simulated
+decision enabled one Jira comment, verified by an independent saved-text read.
+
+The original signed Work route retained the completed Jira job and readback. The
+live test's additional Goal-closure assertion failed because assessment looked for
+the automatic-resume audit in company evidence. The runtime audit shows the actual
+queued transition and zero operator resume commands. The earlier 13 and later 26
+model requests settled, and all four historical holds matched.
+[Automatic-resume audit](../../artifacts/alpen-late-reply-disclosure-20261118/live/native-resume-audit.json)
+and [signed Work result](../../artifacts/alpen-late-reply-disclosure-20261118/live/verified-work-result.json).
+
+## 2026-11-18 — Model authored an Alpen Goal journey and verified the handover
+
+Started from the signed expanded Goal and Ask with an empty workflow catalog.
+The first live test stopped after separate send and read jobs because the simulator
+required a formal wait before delivering Mina's reply. Changed the simulator schedule
+to follow confirmed delivery, passed the controlled journey, then started a fresh
+bounded real-model run. GPT-6.2 Sol planned the Slack work, used the changed routing
+and rollout decision, and corrected its Jira draft after compiler feedback. The
+named simulated reviewer approved the exact payload. One separate Jira read verified
+the single saved comment, and the original Work route returned the achieved Goal in
+a fresh signed session. All 40 calls across the two runs settled. The four historical
+holds matched and the two owned live databases were retired.
+[Proof](../../artifacts/alpen-unbuilt-reply-20261118/live/result.json).
+
+## 2026-11-18 — Verified one published Alpen handover from two independent Ask requests
+
+Reproduced Ask rejecting direct publication verbs and added “post” and “publish” to the
+existing delegation gate. Ran the full signed journey and quote rejection before contacting
+the model. In the first model attempt, Ask proposed a literal `source` hint that the test
+workflow had named `handover`. Aligned the workflow slot and grounded aliases with the
+saved source, and reran within the original cap. Both operators approved the exact same
+publication payload separately. One Jira POST and two fresh signed Work reads independently
+verified comment 800 on their original routes. Four historical usage holds matched.
+[Receipt](../../artifacts/alpen-ask-publication-20261118/test_alpen_ask_shared_publication-live/result.json).
+
+The harder follow-up let GPT-6.2 Sol plan the STR-4366 handover, resolve conflicting
+status reports, and revise its plan when the release decision changed. Work rejected
+approval for the earlier draft. The final approval published the revised comment once,
+and the original Work route showed an independent Jira readback. In a separate
+40-account migration, controlled setup revoked access after 18 moves. After three
+simulated manual moves and restored access, the model read current state, moved
+only the remaining 19, and verified all 40 on the same Work route. Both model lanes
+settled, with all four historical holds unchanged.
+[Handover result](../../artifacts/alpen-adaptive-work-20261118/test_alpen_handoff_conflict_and_reapproval-live/result.json)
+[Migration result](../../artifacts/alpen-adaptive-work-20261118/test_account_migration_replans_from_current_readback-live/result.json).
+
+## 2026-11-18 — Recovered one external effect after a lost response and overlapping Work
+
+Reproduced both failures through the actual action journal and Work routes. Made
+Jira's pre-dispatch correlation survive a lost response and added native publication
+claims for opted-in tools. The signed recovery, existing connector replay, matching
+overlap, payload mismatch and distinct publication controls passed. The run with
+GPT‑6.2 Sol recovered comment 800 and verified one simulated delivery from both
+original Work links. The six requests settled, the four retained holds matched,
+and the test databases were retired. [Campaign receipts](../../artifacts/shared-effect-recovery-20261118/summary.json).
+
+## 2026-11-18 — Ran the five company-work recovery scenarios
+
+Ran controlled faults through the Work journal, tested the actual Jira connector
+against its simulator, and then used GPT‑6.2 Sol for customer owner routing and stale
+approval recovery, migration recovery, and fixed-cohort onboarding assessment.
+The customer routing and delivery checks used separate Work items. The first onboarding
+run identified that both full-cohort reports lacked dates. A fresh isolated run reproduced
+the wait and closed on the dated superseding retest on that run's original Work route.
+The controlled tests recorded one saved but unconfirmed Jira effect and two deliveries
+from separately approved overlapping Work items. Every real request settled and the
+four existing holds matched. [Receipts](../../artifacts/hard-work-qualification-20261118/campaign.json).
+
+## 2026-11-18 — Verified Alpen instruction change, pause, and resume with a real model
+
+Reused the saved STR-4366 replay and enrolled a fresh isolated assignment through the
+signed product Ask route. The changed Ask message received explicit feedback that the
+assignment retained its original instruction. The simulated Slack reply arrived during
+Pause. Resume picked up the reply on the same Work step, and the simulator verified the
+one exact approved Jira comment. GPT‑6.2 Sol handled both Ask requests and assessed the
+final outcome. The original Work route showed the closed Goal and cited the independent
+readback in a fresh signed session. All three requests settled, and all four historical
+usage holds were preserved. [Result](../../artifacts/alpen-instruction-pause-recovery-20261118/result.json).
+
+## 2026-11-18 — Recovered Goal closure on the original Work assignment
+
+Reproduced closure from an exact approval while the independent measurement was below
+target. The repaired closure kept the Goal open. Adding a new measurement made the same
+assignment eligible for closure without repeating the approved action. The controlled
+journeys also exercised a changed Ask instruction, a Pause that won an evidence race,
+zero remaining tool calls, and a deadline before contact. A saved-evidence-only successor
+can wait, resume and close from a current original. The bookmark follows that successor
+and retains the earlier run. Also reproduced the same false closure through the separately
+published human decision and a workflow draft. Classified those sources before assessment
+and closure, and verified the recovery with the same approval and effect.
+[Controlled proof](../../artifacts/goal-work-boundary-repair-20261118/controlled-final.xml).
+
+In the isolated real-model check, GPT-6.2 Sol waited with the Goal open at 18% after
+the exact intervention was approved. GPT-6.1 Sol cited the new independent 26% retest,
+and the original Work route returned the closed Goal and its verification. The two
+contacts settled. The original held request, prior approval and effect were preserved.
+[Verified result](../../artifacts/goal-work-boundary-repair-20261118/original-work-result.json).
+
+## 2026-11-18 — Closed the onboarding Goal from the already verified result
+
+Reopened the existing assignment through a bounded native restart. A model search
+was blocked by the zero-tool limit. Scoped the remaining allowance to an answer
+from the issued originals and retained the same deadline. The next model request
+cited the saved retest and the native coordinator closed the Goal. Both requests
+settled. All four earlier holds, the queue configuration, and the approval and Work
+journals remained intact. The original Work bookmark showed the verified result in a
+fresh session, with all earlier runs retained. [Result and evidence](current.md#current-work-position--2026-11-18--onboarding-goal-closed-from-the-saved-retest).
+
+## 2026-11-18 — Recovered the same three assignments in order
+
+After a version-bound restart preserved the previous unknown usage, GPT-6.2 Sol
+completed Alpen's simulated Slack-to-Jira journey and the internal CU-204 update.
+Separate signed review committed the exact changes before dispatch. Independent
+readback matched each approved result, and fresh sessions showed both Goals as
+achieved on the original links.
+
+Onboarding initially stopped when authoring enumerated optional workflows with expired
+tool grants. Reproduced the stop, separated tool-access denial from invalid step
+validation, and proved that optional discovery skips those methods while explicit access
+still fails. Resumed the same pursuit and original allowance after the source-bound
+check. The authorized reviewer approved the blue queue and an independent retest
+measured 18/100 to 0/100. The original Work link records that completed change, and
+the Goal remains open because there was insufficient time for a final model contact.
+Preserved the three databases and four original holds. [Current status and evidence](current.md#current-work-position--2026-11-18--sequential-real-model-recoveries-verified-three-changes).
+
+## 2026-11-18 — Recovered one Goal assignment through scoped failures and verified closure
+
+Reproduced the planner's wrong verifier target before approval and the host's Slack
+read while its assignment was paused. The authoring request now carries the installed
+reference kind, native ID, and exact connection. Native one-off preparation catches a
+bad verifier scope early enough to revise. A Goal reply poll reserves once against
+both Work and the parent allowance. Current grant, pause, and ownership checks still
+guard dispatch. The signed controlled journey corrected the target, rejected the wrong
+sender, paused and resumed, refused invalid approvals, and closed after one approved
+Jira comment and exact independent readback on the original Work route. The onboarding
+browser control also finished with an exact approval and 18/100 to 0/100 on the same link.
+
+The real GPT-6.2 Sol samples used isolated Alpen, customer update, and onboarding
+previews. A provider rate limit stopped all three, including onboarding after the model
+completed its investigation and selected a repair. No live approval, write, or Goal
+closure occurred. The original URLs and all usage holds remain available. Fixed the exact
+Work control route after the live attempts and repeated the controlled journey in the
+Work-only preview. Read-only and ordinary company mutation controls stayed fenced.
+[Controlled receipt](../../artifacts/goal-to-work-e2e-20261117/controlled-work-preview.json),
+[Alpen and customer receipts](../../artifacts/goal-work-journey-canary-20261118/current/live-outcome.json),
+and [onboarding receipt](../../artifacts/goal-work-onboarding-canary-20261118/live/blocked-outcome.json).
+
+## 2026-11-17 — Proved real-model Slack wait and resume on the same Alpen assignment
+
+After explicit capacity recovery authorization, GPT-6.2 Sol high reopened the unchanged
+expanded Goal, delegated through Ask, and used the original deadline and remaining
+allowance. Preserved the first unknown hold and all later settled receipts. Corrected
+the model's Slack reference kind through the native question target. The same leaf Work
+resumed on the correlated simulated Slack reply for STR-4366 and completed. The Jira
+draft's approval target was correct, but its two verification checks were scoped to
+Company files. Native preparation denied those grants before creating approval or writing.
+The original Work link shows one completed step and Needs attention. Kept the local
+preview and its database. [Readback and limits](../../artifacts/alpen-followup-real-20261117/gpt62-followup-outcome.json).
+
+## 2026-11-17 — Ran the Alpen incident follow-up to the Ask boundary
+
+Set up a scoped simulator around the independently verified STR-4366 replay.
+The native preflight exercised exact Slack reply correlation, exact approval
+and unknown usage. Opened the expanded Goal and submitted `Finish this goal.`
+The real model provider returned a terminal capacity failure with no usage.
+The one reserved contact remains held and the host allowance is closed.
+The database has zero Work, approvals and effects. The isolated Goal preview
+remains available. The real-model reply, approval and result are still unproved.
+[Attempt receipt](../../artifacts/alpen-followup-real-20261117/first-attempt.json).
+
+## 2026-11-17 — Closed the same Alpen Goal with the real model
+
+Requalified native restart, retained usage, approval and compact context before egress.
+Restarted the same local database and assignment with a fresh 36-request and 24-tool
+allowance, a 3.5-million input-token cap and a 40-minute deadline. Supplied locations of
+the relevant source fragments. The model wrote the exact one-file correction. The synthetic
+reviewer approved it through the original approval route and the saved revision matched.
+Independent replay returned −32601 in both unsupported cases and passed healthy, mixed and
+transient RPC, alert delivery and query checks. The ignored request took 0.794 ms and logged
+484 bytes. Goal closure and Work completion survived a cold read. The original URL showed
+Goal achieved with three history entries. Retained the open local Work database, OID 669635596.
+[Verified closure receipt](../../artifacts/planner-real-work-20261117/alpen-verified-closure.json).
+
+## 2026-11-17 — Replay the Alpen input-budget failure before fixing it
+
+The earlier tests bounded an individual Work context and did not carry a large prior
+usage balance through the rendered provider request. The original recovery turn repeated
+28 inline bodies from 31 saved inputs. The new projection keeps separate inline limits
+and a compact, revision-pinned index. The exact source-sized regression initially failed
+and then completed through two native inspections, a checked invocation and fresh-store reads
+with local host accounting. The reconstructed Alpen request is 67% smaller and passed the
+same host reservation using the recorded input balance. Refreshed two source-packet
+fixtures to exercise the current native Next membership interface. Saved recent exact
+read coordinates so comparing originals can survive another inspection and reopen.
+No provider call or
+new capacity was used. [Replay receipt](../../artifacts/planner-real-work-20261117/work-context-budget-replay.json).
+
+## 2026-11-17 — Real-model drafting in the native Goal and Work journey
+
+Reproduced the one-off authoring instruction that excluded model-authored required
+content. Updated the authoring and Work prompts and passed 41 source-bound local checks
+before two isolated GPT-6.1-Sol runs. Native exact review and execution kept their
+existing resource, revision and authority checks. CU-204 finished with its 306 approved
+bytes read back independently and the same Work URL showing the verified result. Alpen
+saved plan versions 1 and 2, applied four approved edits across three files, and ran the
+fixed Go, RPC, Loki and Grafana replay. The alert and log checks improved, but the RPC
+returned −32603 where −32601 was required. The host rejected the next contact before
+dispatch. The exact replay result was attached through native evidence intake with no
+additional model charge. Retain OIDs 669635595 and 669635596 for the two open Work links.
+[Qualification](../../artifacts/planner-real-work-20261117/qualification.json) and
+[browser links](../../artifacts/planner-real-work-20261117/browser-entry.json).
+
+The user authorized one finite recovery on the same Alpen assignment. The native gate
+proved the fresh grant and preserved prior usage, and the browser reopened the same
+link across the native restart. The initial recovery had zero model calls when the
+source packet refused 188,630 mandatory characters. The same grant resumed after restoring
+its source capacity. Thirteen provider requests settled. The recovery selected and planned
+the narrow RPC correction, then stopped before drafting it when the next Work request
+exceeded the available input allowance. Original approval and source revision survived.
+The latest progress and earlier stopped run are both visible on the original Work link.
+[Recovery receipt](../../artifacts/planner-real-work-20261117/alpen-recovery-result.json).
+
+## 2026-11-17 — Prepare the one-line Alpen STR-4366 browser test
+
+The browser runner reuses the saved Alpen incident and empty native replay fixture. It defers
+assignment admission until Ask and enables a separate exact-approval profile. In a disposable
+run, the actual Ask message admitted one assignment on the selected Goal. The reviewer received
+the exact native approval, the requester was denied, and no edit took place. The first simulated
+alert failure is checked independently of the write receipt. The final Goal, saved original,
+failing baseline and empty assignment list were read through the prepared browser host.
+Retired disposable OIDs 669568140 and 669571140. Retained OID 669574070 for the user's running
+browser workspace. PostgreSQL catalog and local disk checks passed with 81 GiB available.
+
+## 2026-11-17 — Make the finished assignment understandable after file access expires
+
+On the exact completed Work link, the pilot's expired file grant left a short publication receipt.
+The completed Work read now identifies the uniquely consumed and still-authorized approval at
+its recorded version. The page brings its release recommendation and original request into
+view. The final browser replay reloaded the same link, read the approved brief and next action,
+and opened the independent evidence. Native reads confirmed the approved bytes match the
+publication digest and file access remains denied. Seventeen focused frontend tests passed.
+
+## 2026-11-17 — Bring the verified outcome to the Work landing page
+
+The previous Goal change did not change the Work entry point. The Work queue now has a Completed
+section with the lead verified result and a direct action. The result comes from one authorized
+assignment read. The browser reopened PR #19 from that row, checked its original verification,
+confirmed that Queued excludes it, and returned to Work. Thirty-four focused tests, TypeScript,
+and the frontend build passed.
+
+## 2026-11-17 — Completed Goal retains its meaning and evidence
+
+PR #19's expanded Goal previously said only that it was achieved and foregrounded an older
+unassessed action. The completion view now shows publication and independent readback, exact
+closure evidence, original assignment and the route to saved Work. The native product read
+matched the original closure operation and the published file digest. Focused Goal and Work
+tests and the frontend build passed.
+
+## 2026-11-17 — Reach exact approval with Work enabled
+
+The team Work launcher passed the approval request into a preview that blocked Decision commits
+and hid the operation in session metadata. The regression reproduced that failure. The preview
+now forwards exact Work Decision commits. In the native test, the requester's session received
+a denial and the named reviewer's session committed the exact version. The saved write and
+independent readback then completed in order. Read-only previews and ordinary Decision commits
+remain restricted. The first live PR #20 launch detected product source drift before provider
+contact. Its receipt records zero calls, zero reservations and no Work admission.
+
+The isolated current-source preflight then passed through a real browser with providers
+disabled. The real model used the same original Ask-to-Work link through draft clarification,
+steering context and correction of draft preparation order. The original allowance stayed
+fixed throughout. Work and the expanded Goal reopened that assignment, native steering
+created plan version 2, and akalakheti committed the exact publication Decision. Fyralis
+published revision 1 and independently verified its digest. The authenticated download
+matched the reviewed 943 bytes. Work completed and the Goal stopped in reassessment when its
+20-call ceiling was reached. All 21 physical contacts settled. Only the active local pilot
+database remains. Owned proof databases were retired after identity and client checks.
+[Executed pilot evidence](/private/tmp/fyralis-pr20-team.uuT1Vc/live/pilot-result.json)
+
+## 2026-11-17 — Preserve the Ask instruction in Goal Next
+
+The PR #19 model request omitted the explicit publication order, and the resulting verify-only
+intervention stopped with `brief_missing`. The pursuit now puts the exact admitted instruction
+in the frozen Goal Next offer. Goal Next v17 and authoring distinguish verifying an existing
+version from creating and verifying a new one. The native regression renders the instruction
+in the provider packet, reopens the frozen request, denies approval by another actor, and
+observes the approved write followed by the verification read. The public schema adds one
+optional field. The runner, stored Work, approval routes and model allowances need no migration.
+The available team launcher rejected live Work at preflight, before provider contact.
+
+## 2026-11-17 — Put the founder's next move and the delivered result first
+
+The Queued filter now excludes achieved assignments, including when assignment and standalone
+Work pages load separately. Ask explains what was admitted, Work distinguishes a saved steer
+from a revised plan, and Home opens the actual decision. The confirmation uses the version the
+reviewer saw. The verified result can show the released document in Work and the independent
+check on demand. Browser proof followed a provider-free assignment from Ask through steered
+plan, exact approval, a retest from 18 failures to zero, and closure on the original bookmark.
+The completed PR #19 brief also reopened on its original local link. [Acceptance](../reports/fyralis-founder-work-redesign-20261117.md)
+
+## 2026-11-17 — Real-model PR #19 checklist completed
+
+Ask delegated the assignment. Work and the expanded Goal reopened it, and steering changed the
+plan and draft. The first plan assumed an existing file. A bounded recovery used the same
+assignment link and retained the earlier run. Repository admin akalakheti approved the exact
+checklist through Decisions. Fyralis published revision 1 to Company files and independently
+verified its SHA-256. A fresh browser opened the original Ask-to-Work link, followed the
+verification source and downloaded the matching file. The goal was achieved, with nothing
+remaining and both runs in Work history. The checklist was pinned to d4933e0 and GitHub access
+was read-only throughout. The pilot settled 20 model requests within its 32-request cap.
+
+## Current Work position — 2026-11-17 — PR #19 verified on its original Work link
+
+The live PR #19 pilot recorded akalakheti's approval of the exact brief at head d4933e0.
+Fyralis published revision 1 of pr-19-review-brief.md to Company files. A separate verification
+command and the browser's authenticated download matched the approved 1,320 bytes. The original
+Ask-to-Work link reopened and reloaded with Goal achieved, the verified result and its source,
+and Nothing left. Work now uses the active browser session context for artifact downloads.
+The pilot uses a fixed local workflow and the completed workspace remains available.
+
+## Current Work position — 2026-11-17 — Work reads as Completed, Current step, and Remaining
+
+An assignment opens with the request and two expandable plan sections around its current step.
+The current action and its blocker carry the strongest visual weight. The PR #19 page shows the
+prepared draft and updated plan, publishing blocked on approval, and verification still to do.
+Review approval opens the exact pending request in the approver's queue. Returning reopens the
+same Work bookmark. A read-only browser replay of the earlier achieved assignment showed the
+verified result, its original source and nothing remaining. The result and retained usage hold
+fingerprints matched before and after the replay. The live PR #19 approval is pending.
+
+## Current Work position — 2026-11-17 — Work opens on the request and next action
+
+Assignments now have their own reading view from Ask, Work, the expanded Goal and the original
+bookmark. The live PR #19 page shows the request, the proposed brief’s release call and the path
+to its pending approval. Later, the verified result, original sources and created files lead.
+Earlier assessments, the saved plan, step controls and run history remain available. The live
+pilot was checked at desktop and phone widths, with approval still pending. A separate native,
+provider-free browser run delegated, returned from Work and Goal, steered the saved plan, recorded
+one exact approval, measured 18 to 0 failures and reopened the verified result and original
+evidence on the same bookmark.
+
+## Current Work position — 2026-11-17 — Work and Decisions are linked in the PR #19 pilot
+
+The approver’s navigation links to Work, and Work links back to Decisions. The local preview
+advertises the links for its two profiles. The browser follows the handoff, opens the original
+PR #19 assignment, and returns to Decisions. Native operation checks and the pending exact
+approval remain in force.
+
+## Current Work position — 2026-11-17 — Exact approval opens as a readable brief
+
+Work approvals show the proposed content, destination, and revision before the action controls.
+The existing native action record stays available under Exact approval record. Confirmation
+sends the original decision ID, version and choice. The live PR #19 pilot reopened its original
+pending decision after the frontend swap. Browser checks covered desktop and 390px widths and
+opening and cancelling confirmation. A fixture committed the exact version and checked the
+receipt. The pilot approval remains with its named approver.
+
+## Current Work position — 2026-11-17 — Recovery keeps the original Work bookmark
+
+The original Work bookmark now opens the latest run of its native restart chain. Work and
+expanded Goal show one assignment with earlier runs in history. Commands keep their native
+run identities. On the original synthetic company, the saved Ask-to-Work link opens the
+real-model recovery result at0/100, and the prior plan remains readable. The Goal, Work,
+Evidence and provider accounting fingerprints match before and after the browser check.
+[Implementation and acceptance](../reports/work-recovery-link-20261117.md)
+
+## Current Work position — 2026-11-17 — Real-model assignment closes after authorized recovery
+
+An explicitly authorized native successor finished the same synthetic onboarding Goal in the
+original database. Real gpt-6.1-sol recovery used10 known requests and4 tool calls. Bob approved
+the exact blue-queue change in Work. The independent retest measured18/100→0/100. Canonical
+achievement, saved Work and expanded Goal reopen, original-source read, and native cold read
+passed. The previous unknown usage and host accounting are preserved. Recovery host and helper
+stopped. OID669455786 remains with zero clients to retain both the hold and closure.
+[Executed recovery proof](../reports/work-assignment-real-model-recovery-20261117.md)
+
+## Current Work position — 2026-11-17 — Real-model assignment proves steering and stops before approval
+
+Real gpt-6.1-sol/medium admitted the synthetic Goal through Ask and saved a revised Work
+plan after browser steering. Work and expanded Goal reopened the same assignment before
+issuance and after the hold. The independent investigation measured18/100. Physical request18
+ended with an incomplete provider stream during reassessment, retaining one unknown receipt
+and133,528 reserved input tokens. No approval or repair occurred. Owned runtime stopped.
+The unfinished synthetic DB remains at OID669455786 with zero clients.
+[Exact evidence and recovery boundary](../reports/work-assignment-real-model-20261117.md)
+
+## Current Work position — 2026-11-17 — Assignments connect Ask, Work, and Goal
+
+The Work page follows one native Goal pursuit across preparation, issued jobs, steering, exact
+approval, observation, and closure. Ask and expanded Goal open the same saved assignment.
+Standalone Work IDs still resolve. Results pair the published Goal assessment with the starting
+point and original evidence. [Implementation and acceptance](../reports/work-assignment-redesign-20261117.md)
+
+## Current Work position — 2026-11-17 — Premature Work-detail reads fixed
+
+Handoff reserves a Work ID before creating its record. The browser now honors native launch
+phase before reading details. Focused native HTTP/publication/recovery and frontend tests pass;
+the actual provider-free browser flow holds/reloads before issuance with0 premature reads, then
+completes approval,18/100→0/100, Goal closure, reload and cold read with0 failed API requests.
+No model requests, permission changes or deployment. Owned test runtime/DB retired; earlier
+charged bundles preserved. [Root cause and proof](../reports/work-detail-publication-20261117.md).
+
+## Current Work position — 2026-11-17 — One Goal completes through Ask in the frontend
+
+A fresh synthetic onboarding Goal passed actual React Ask → native pursuit → model-derived
+investigation/repair → exact Bob approval in the browser → 18/100 to0/100 → canonical achieved
+closure, browser reload and native cold read. Used29 known requests/12 tools/994.5s within32/
+32/1500s; unused capacity closed, seven owned DBs retired, owned runtimes stopped. Browser title,
+pursuit rendering/bookmark and approval handoff gaps are repaired with focused regressions.
+Four transitional Work-detail404s recovered; full UX/production qualification is not claimed.
+Company accounts disconnected; no deployment. [Proof and limits](../reports/goal-ask-browser-20261117.md).
+
+## Current Work position — 2026-11-17 — Real-model Alpen Goal achieved and archived
+
+The model's approved patch passes real build/RPC/alert checks; canonical Goal closure and cold
+read pass. Final pool12 known requests/6 tools, cumulative134; earlier holds retained. Current
+scoped admission proof passes, owned DBs retired and exact handover patch verified. Company
+accounts disconnected, frontend/production unqualified.
+[Evidence and boundaries](../reports/goal-work-system-audit-20261117.md).
+
+## Current Work position — 2026-11-17 — Capacity/native closure pass; model stops on plan step identity
+
+Mandatory originals can use their explicitly admitted bootstrap/Search pool, preserving
+the prior500k total maximum and100k per-Search/optional-page limits. Focused packet checks
+and the captured118k same-Goal native repair pass:1→1→0, two approvals, final reassessment,
+canonical Goal closure and cold read. Its isolated DB is retired. The real-model continuation
+passed the capacity handoff, then invented WorkPlan step IDs despite correct version/final
+check keys. Five repeated generic rejections exposed a separate recovery/feedback gap.
+Dispatch stopped;16 new known requests/6 tools, cumulative60/29, zero model source writes
+or autonomous closure. All unused allowance is closed; old conservative reservation/receipts
+remain. Owner helper/private homes are closed/absent. Keep only unfinished working DB
+`fyralis_alpen_goal_bc342036deb5`/OID668881465, zero clients. Company disconnected, frontend
+deferred. [Exact proof, remaining gap and cleanup](../reports/alpen-goal-capacity-and-model-20261116.md).
+
+## Current Work position — 2026-11-16 — Alpen native closure proved; same-Goal model continuation executing
+
+Fixed mandatory-evidence allocation without raising its total or changing frozen Question
+identity. Full native Goal closure/cold read pass. The first real-model run stopped at6 known
+requests/1 tool because inspection-only Work lacked a trusted read profile. The additive
+synthetic profile and captured correction/reassessment/repair-authoring pass natively; original
+charges and receipts are preserved. A bounded34-request/21m27s/31-tool continuation now executes
+the same Goal; autonomous completion remains unproved. [Evidence and current working DB](../reports/alpen-goal-capacity-and-model-20261116.md).
+
+## Current Work position — 2026-11-16 — Alpen native integration reaches the repaired effect
+
+Downloaded exact current sources and pinned the required folders; built the exact Python
+dependencies outside iCloud. Task-scoped Go/real RPC/Loki/Grafana bindings now execute through
+ordinary Goal services, authoring, exact approvals and same-case restart. Actual measurements
+are1→1→0; final reassessment fails at the30,000-character mandatory-original packet limit.
+Full Goal closure and model qualification remain incomplete; zero paid/company calls.
+[Native attempt and cleanup](../reports/alpen-alerting-native-20261116.md#native-goal-attempt--2026-11-16).
+
+## Current storage position — 2026-11-16 — Aggressive cleanup leaves seven working/source datasets
+
+Deleted25 obsolete DBs and81 old full backup bodies after saving77 selected failure/repair rows,
+historical budgets/leases/pursuits and3,921 observation records. All4,773 indexed evidence files,
+62 retained canonical cores, ten keeper identities, seven protected read roots and ten preview
+HEADs pass. System Settings110 GB available. Current apps/original source/three actual Work
+sources remain; full old checkpoint restoration is deliberately retired. No backup/model call,
+client forcing, human-pause or runtime policy change.
+[Exact inventory, failures, proof and limits](../reports/database-aggressive-cleanup-20261116.md).
+
+## Current storage position — 2026-11-16 — Additional four copies and five export bodies retired
+
+On “more”, retired the unused October workspace/contract/nine/integrated physical copies and
+five successful completed-worker routing supplements. Storage now50.25 GB available; all35
+keeper identities, retained metadata/core hashes, six protected read roots and ten previews pass.
+Original subject/current pilot/Nov10/Work datasets, failures and human pauses remain; retired
+full-copy/full117-table restoration is no longer guaranteed. No backup/model/runtime change.
+[Exact additional cleanup proof](../reports/database-cleanup-20261116.md#additional-cleanup-after-more--2026-11-16).
+
+## Current storage position — 2026-11-16 — Obsolete Learning copies retired
+
+Five superseded October30–31 Learning copies were retired through guarded PostgreSQL drops.
+All39 keeper OIDs,107 original metadata hashes, four protected identifier roots and ten preview
+HEADs pass. Storage shows33.51 GB available; original failures/unknown holds/closed allowances
+remain. No model call, new backup or scheduler. [Proof](../reports/database-cleanup-20261116.md).
+
+## Current position — 2026-11-16 — Alpen replay passes; native Goal preparation blocked
+
+Real public eRPC reproduces STR-4366's ignored-method retries/log duplication. The pinned-source
+reference repair reduces5.62s/4,407 bytes to1.08ms/437 bytes; another ignored method, mixed eligible
+routing and actual transient503 recovery pass. Real Loki/Grafana show the same30-request replay
+loses the injected-error alert before repair and delivers it after repair at the fixed32KiB limit.
+This is a scaled local replay, not Alpen's deployed version or production qualification. Full
+Goal-to-Work preparation stops before spending: three current runner sources are iCloud dataless
+and fail2s reads. No Work Go binding/native Goal case, model run, company/frontend operation or
+production deployment is claimed. All owned runtimes/readers stopped; no PostgreSQL copy/model
+allowance opened. [Evidence and remaining gate](../reports/alpen-alerting-native-20261116.md).
+
+## Current position — 2026-11-16 — Same-Goal continuation closes third synthetic model case
+
+Exact copper approval/Work, independent0/100, achieved assessment, canonical closure and cold
+read pass. Aggregate18→18→0 retains both approvals/effects and the diagnostic Work. All three
+fresh cases now complete across the original campaign plus authorized continuation. Used11 new
+contacts/5 tools/20m34s; cumulative57 known/24 tools. Only time extension was needed; no calls
+beyond the remaining14. User explicitly removed AC admission; battery success and retained helper
+denials pass fresh29 controls. Same native job resumes selected handoff with4 prior calls retained.
+Original failed receipts remain immutable; all1557 old files/44 other DBs/auth preserved, completed
+DB/copies/helpers retired. Company/frontend and broad reliability remain unqualified.
+[Proof and scope](../reports/goal-work-multicase-completion-20261116.md).
+
+## Current position — 2026-11-16 — Fresh multi-case actual-model qualification incomplete
+
+Already-achieved and first-fix/pause-recovery cases pass with3 and11 requests, canonical closure
+and cold/replayed readback. Fresh unsuccessful case uses32 requests: approved blue stays18/100,
+diagnostic Work completes, copper is selected/prepared, but its20-minute deadline expires before
+issuance. No second approval/write; Goal remains active. Overall46 known/19 tools/27m31s, zero
+unknowns; unused14/29 closed. All three native rehearsals pass, demonstrating mechanics rather
+than a guarantee that the chosen autonomous route fits the rigid subcase allocation. One unfinished
+owned DB retained with0 clients; completed/preparation copies retired. Original44 DBs/571 files/
+auth preserved; helpers closed. Company disconnected/frontend deferred; no post-stop retry.
+[Evidence and remaining acceptance](../reports/goal-work-multicase-20261116.md).
+
+## Current position — 2026-11-16 — Same-Goal autonomous continuation completed
+
+The process-owned host survived the actual continuation. Native restart preserved the first
+17 charges/blue effect/approval; the model chose and executed an exactly approved copper write.
+Independent0/100, fresh achieved assessment, canonical Goal closure and cold read pass. Used
+11 new known requests/5 tools/493.050s; cumulative28/13, unused12/19 closed. Scoped host/admission,
+entry and zero-contact CLI controls pass. Completed synthetic DB retired;44 other baseline DBs,
+340 old files/auth preserved; helper closed. Broader multi-case/company/frontend proof remains open.
+[Evidence and limits](../reports/goal-work-fixed-host-continuation-20261116.md).
+
+## Current position — 2026-11-16 — Trial-host lifetime fixed with offline native proof
+
+The exact lost exception is Awake powered host required: a setup-owned helper died immediately
+and the trial relied on an older assertion until expiry. A versioned entry now owns and checks
+its own awake helper across the whole case; typed denials preserve their cause. Captured native
+Search continuation, typed Next and durable replay pass; helper-loss denial persists after cleanup.
+Eight host checks pass, zero model/company requests. All45 original DBs/340 case files/native state
+preserved; replay copy retired. Original case/allowance remain held/closed; no live rerun claimed.
+[Evidence](../reports/goal-next-search-replay-20261116.md).
+
+## Current position — 2026-11-16 — Scoped gate passes; bounded model case closed at continuation failure
+
+The separate synthetic source-bound admission passes in0.13s; native/entry/CLI controls pass.
+Actual model reaches approved blue Work and independent18→18, Outcome and reassessment. The
+second Next Search completes; local following-turn preparation fails before request18. Stop at
+17 known requests/8 tools/~7m50s, no unknowns; unused23/24 closed. The exact exception is not in
+the generic provider_call_failed record. Preserve the captured continuation for offline proof,
+not another model run. All44 original DB identities/credentials/receipts preserved; one unfinished
+owned case held with0 clients, private homes absent and own awake assertion stopped. Company
+and frontend remain disconnected/deferred. [Final evidence](../reports/goal-work-trial-admission-20261116.md).
+
+## Current position — 2026-11-16 — Fresh trial prepared; admission fails before spending
+
+The single synthetic unsuccessful-attempt proposal is bounded at 40 requests/25 minutes/32 tools.
+Native preparation and small entry/approval controls pass; owned preparation DB retired and all
+original 44 identities/source/credentials preserved. The actual paid entry rejects missing full
+current-source native proof before construction. Stop preparation at that first prerequisite;
+no broad suite, authority or model requests. Prior pools and pauses stay unchanged; company
+disconnected/frontend deferred. [Evidence](../reports/goal-work-limit-trial-preparation-20261116.md).
+
+## Current position — 2026-11-16 — Inherited-limit native repair
+
+Mandatory evidence now retains its delivery budget through Gap/Next/Outcome; typed Work and
+authoring accept the derived 39-original envelope. Native offers no longer inherit discovery
+pages, actual Work metadata participates in byte fitting, and dispatch maintains only live owned
+claims. Focused successes include explicit source correction/closure, authority/recovery and
+virtual long-phase ownership controls. Frozen-source critical collection (58 cases) and final
+source/context checks (21 cases) pass; cleanup/preservation checks are complete.
+The broader 422-case orchestration was stopped before its broad phase; this focused repair does
+not refresh full model-dispatch admission. Zero new model/company contacts; closed pools and
+unknown usage preserved. The broader goal stays paused; frontend remains deferred.
+[Evidence and remaining claims](../reports/goal-work-limit-contracts-20261116.md).
+
+## Current position — 2026-11-16 — Resumed multi-case core qualification
+
+The history handoff now retains all confirmed native effects/approvals across Work. Focused
+native proof passes the two-attempt Goal with both approval chains and both factual branches.
+Gap, Next and Outcome share unchanged total packet capacity; immutable Work input provenance
+keeps source selection stable across publication. The strengthened original-packet/selection
+checks pass 13 cases; gate/contract checks pass seven. The frozen-source full gate is running.
+All 110 physical contacts (109 known, one separately held unknown) and closed pools are retained.
+No model contact until current complete proof. The known Goal remains active at0/100 for explicit
+native source recovery; three fresh autonomous same-source cases remain required. Company
+accounts disconnected; frontend deferred.
+[Current evidence](../reports/goal-work-system-completion-20261116.md).
+
+## Current position — 2026-11-16 — Publication/consumption implementation paused before final qualification
+
+Implemented the fixed lifecycle plan: separate saved custody from current applicability, recognize
+only exact native own-settlement effects, fence publication/closure, resolve current question IDs
+and reuse committed Gap/Next identities on explicit acknowledgement recovery. Captured read-only
+replay is current/history-readable without rewriting its receipt or resuming the held trial.
+Focused synthetic settlement → Next/Work → 18→18→0 → canonical closure/cold read passes; current
+question/reply and achieving/open-attribution branches pass. The user paused the final source-bound 354-case gate before completion. Partial proof is
+retained and failed/unfinished; no final native qualification is claimed. Resume only on instruction.
+No real model/company contacts; frontend deferred. Original unfinished Goal remains held18/100,
+22 same-Goal/127 recent known charges and all closed allowances preserved. No schema/configuration
+or temporary compatibility path was added. [Implementation and evidence](../reports/goal-work-publication-consumption-20261116.md).
+
+## Current position — 2026-11-16 — Same-Goal continuation held on its own inquiry settlement
+
+The minimal unissued-Work restart repair passes focused native recovery and the current323-case
+source gate. Zero-contact restore/CLI controls pass. Powered real-model continuation admitted the
+same Goal/version, preserving19 old charges and blue/18. Three new settled requests correctly
+assessed not_achieved and resolved an old inquiry. Immediate consumption then rejected that same
+assessment's own inquiry change as stale. Read-only native reproduction confirms the self-change;
+original visibility remains authorized. Held before Next/new Work; full loop unfinished18/100.
+Unused29 requests/22m48.683s/30 tools CLOSED;22 same-Goal/127 recent known charges, zero new
+unknown/reservations. Original280 trial files,3,877 older files,41 original DB identities/auth
+preserved; same unfinished owned DB retained with0 clients. No more runtime/model retries; company
+disconnected, frontend deferred. [Exact cause, proof and cleanup](../reports/goal-work-next-contract-continuation-20261116.md).
+
+## Current position — 2026-11-15 — Real-model trial interrupted by host hibernation
+
+Approved40/25-minute/32-tool synthetic trial held after19 known requests/9 tools. Blue Work and
+one exact approval completed, while independently measured failures stayed18/100 and the model
+correctly kept the Goal open. Its next operational-read draft compiled and adoption committed;
+follow-up Work remained unissued. Host low-power hibernation at1% battery spanned the deadline;
+no model contact occurred after sleep/deadline. Full real-model loop remains unverified. Unused
+21/0s/23 CLOSED, recent124 known charges. Native322 proof current; original41 DB identities/3,877
+files/auth preserved; one owned unfinished checkpoint retained with0 clients. Company disconnected,
+frontend deferred. [Trial evidence and closure](../reports/goal-work-next-contract-model-trial-20261115.md).
+
+## Current position — 2026-11-15 — Fresh repaired-loop trial prepared without model spending
+
+The repaired execution contract is native-qualified by the current322-case proof. A fresh1% Goal
+variant is prepared using the same qualified unsuccessful-attempt fixture and shared runner;
+40 requests/1,500s/32 tools with20M bytes/4M input units is proposed, not authorized. Native setup,
+cold read, authority denial and installed-CLI loopback/confinement controls pass with0 real model/
+company contacts. The preparation DB is retired;41 original identities,3,877 files,105 charges and
+all closed pools are preserved. Frontend and actual-model completion remain unverified.
+[Preparation and exact approval scope](../reports/goal-work-next-contract-trial-preparation-20261115.md).
+
+## Current position — 2026-11-15 — Executable Next and durable recovery pass native acceptance
+
+The final source-bound core-v4 passes 322 cases with no failures/errors/skips; the actual current
+proof consumer accepts it. Current offer/admission parity, frozen scope, per-assessment correction,
+acyclic dependencies, paused native events and full-host committed-effect recovery pass. Captured
+18→18→0 closes with two approvals and cold replay. All owned test DBs retired; 41 original identities,
+3,661 prior files, 105 charges and all closed allowances preserved. Zero model/company contacts,
+frontend deferred; autonomous semantic and production claims remain unverified.
+[Implementation, exact gates and cleanup](../reports/goal-next-execution-contract-20261115.md).
+
+## Current position — 2026-11-15 — Actual-model loop remains incomplete at child-Goal handoff
+
+The approved40/25-minute/32-tool trial stops after22 known requests/737s/10 tools. Feasibility
+feedback and source correction reach completed read Work; uncertainty then reaches Next, which
+selects an unmanaged child Goal. Native rejection exhausts the already-used Next correction.
+No mutation, Goal closure or retry; remaining18/763s/22 CLOSED, recent105 known charges. Original
+40 DB identities/3,367 files and credentials preserved; one zero-client checkpoint held. Runtime
+unchanged/current261-check proof; frontend/company deferred. [Exact evidence](../reports/goal-work-feasibility-model-trial-20261115.md).
+
+## Current position — 2026-11-14 — Repaired loop ready for separately approved model trial
+
+Zero-contact preparation passes using the current261-check proof and normal adapters. Proposed
+fresh shared40 requests/25 minutes/32 tools; explicit new-trial uncertainty policy. Runtime unchanged,
+no model/company contacts or authorization, frontend deferred; owned setup DB retired and prior
+40 identities/3,367 files/83 charges/closed pools preserved. [Proposal and evidence](../reports/goal-work-feasibility-trial-preparation-20261114.md).
+
+## Current position — 2026-11-14 — Feasibility repair passes both native branches
+
+Final current-source proof passes 261 checks with no failures/skips. Unsupported feedback reaches
+Next; factual Work stays read-only through reconstruction; newly authorized trials may explicitly
+investigate uncertainty without changing old held policy. Needed/already-applied branches both
+close at 0/100 with exact approvals and no redundant write. Zero paid/company contacts, frontend
+deferred; all prior identities/receipts/83 charges and closed allowances preserved, no test DB left.
+Autonomous model recovery remains unverified. [Proof and cleanup](../reports/goal-work-feasibility-20261114.md).
+
+## Current position — 2026-11-14 — Assumption repair passes the complete native gate
+
+The existing Goal coordinator/executor now pass251 source-bound native checks across admission,
+clarification, requester/company decisions, correction, effects, reassessment and restart. The
+unsuccessful-first case closes18→18→0 after fresh-host reconstruction; committed-effect recovery
+adds no duplicate write/charge. No model/company contacts, no frontend execution, no allowance
+renewal. Original39 DB identities/2,692 historical files and63 charges preserved;5/550s/21 CLOSED.
+[Implementation, proof boundaries and cleanup](../reports/goal-work-assumption-closure-20261113.md).
+
+## Current position — 2026-11-13 — Root cause proven with native counterfactuals
+
+The requester's gate originated in authoring, not a worker refusal. Both trial and core chat
+reply paths omit its structured reply form. The unchanged engine completes same-Goal18→18→0
+in a fresh native replay after the exact reply; all guards/approvals/checks stay intact. Fixed
+native templates never emitted the variant. A separate HTTP known-settlement reservation leak
+is reproduced. Investigation only, zero model/company contacts;63 charges and closed5/550s/21
+preserved, paid case untouched. Two probe DBs retired;39 prior identities/1,336 files preserved.
+[Findings and executed causal proof](../reports/goal-work-requester-root-cause-20261113.md).
+
+## Current position — 2026-11-13 — Actual S3 adapts after failure; requester handoff unhandled
+
+With repaired profiles, the real model completes the first Work at18%, reassesses honestly,
+derives a different copper intervention and gets its exact Bob approval. A separate requester
+confirmation added to that method produces wait.decision; the Bob-only trial driver stops
+before copper dispatch. No final achievement claim.22 known calls/767s/10 tools,5/550s/21 unused
+CLOSED; recent known63. Current failed checkpoint/evidence preserved, no runtime repair/retry,
+company accounts disconnected and frontend deferred.
+[Exact evidence and remaining native handoff](../reports/goal-work-repaired-model-20261113.md).
+
+## Current position — 2026-11-13 — Specific trusted checks and captured correction pass natively
+
+S3 fixture now supplies exact queue/handover/cohort verifier profiles. Captured authoring failure
+receives complete feedback, explicitly corrects and completes native18→18→0 with two approvals,
+fresh Goal reasoning, canonical closure/cold read and no duplicate effects. Healthy contrast
+closes after one intervention. Eight focused checks pass; no runtime changes/model requests.
+All4 owned test DBs retired; original failed checkpoint/data/734 historical files and all closed
+allowances preserved. Company/frontend boundaries unchanged; actual-model S3 still unverified.
+[Executed proof and cleanup](../reports/goal-work-trusted-checks-20261113.md).
+
+## Current position — 2026-11-13 — Actual S3 trial fails fast at verifier coverage
+
+Five known requests/183s/1 retrieval call under32/1,500s/32; no Work/configuration effect.
+Real authoring requires precise queue/handover/cohort checks, while the fixture exposes only
+/done=true. Native feedback rejects untrusted checks; the one allowed correction declares
+unsupported. The generic scripted rehearsal missed this boundary; no real-model adaptation claim.
+No retry/runtime fix; remaining27/1,317s/31 CLOSED, recent known total41. Owned failed checkpoint
+retained, original data/history/auth protected, company accounts disconnected/frontend deferred.
+[Evidence and smallest next native gate](../reports/goal-work-unsuccessful-attempt-20261113.md).
+
+## Current position — 2026-11-13 — Unsuccessful Work outcome adapts natively
+
+Synthetic S3 verifies completed Work with an unmet Goal, new original diagnostics, fresh Gap/Next,
+a second exact-approved intervention, independent18→18→0 and canonical closure/cold read. Healthy
+contrast closes18→0 after one intervention; focused guards and source-bound case proof pass.
+Core runtime unchanged. Zero-contact normal-adapter/CLI preparation passes; fresh32-request/
+25-minute/32-tool proposal awaits approval. No model spend; company/frontend boundaries unchanged.
+[Proof, budget and cleanup](../reports/goal-work-unsuccessful-attempt-20261113.md).
+
+## Current position — 2026-11-13 — Bounded actual-model Goal loop passes
+
+From the abstract below-2% onboarding Goal, the actual model derives a routing intervention,
+authors Work, obtains exact native Bob approval and executes/verifies one configuration write.
+Independent100-case failures18→0; actual reassessment cites the new original measurement, then
+canonical Goal closure and cold native readback pass. Independent receipt review confirms actual
+effect/approval/usage.11 known requests/314s/5 tools used under24/1,500s/32; unused13/1,186s/27
+tools CLOSED. No runtime fix or model retry. Owned DB/private homes retired;37 original identities,
+218 historical files/auth and old charges preserved. Company accounts disconnected/frontend deferred;
+one synthetic model case qualified, with broader claims explicitly unverified.
+[Result and scope](../reports/goal-work-model-trial-20261113.md).
+
+## Current position — 2026-11-13 — Real-model Goal trial prepared without spending
+
+One fresh synthetic Goal has a pinned24-request/25-minute/32-tool proposal using the qualified
+shared driver and actual normal adapters. Native177-check proof remains current; zero-contact
+installation/bounds/original delivery/cold read, installed CLI loopback/confinement and no-authority
+paid-entry rejection pass. No spending authority created. Company/frontend remain deferred;
+37 original DB identities/218 historical files/auth preserved and owned setup DB/private homes retired.
+[Exact bounds, pass/stop conditions and proof](../reports/goal-work-model-trial-20261113.md).
+
+## Current position — 2026-11-13 — Seven boundaries implemented and native loop qualified
+
+Implemented source-bound shared trial driving/checkpoint continuation, correction draft continuity
+and combined feedback, settled binding correction, trusted capacity reasons, complete source packets,
+shared capability composition and Goal achievement before causal waiting. Focused native success,
+correction, exact approval, authority/currentness and response-loss checks pass. Current source-bound
+qualification passes177 checks with zero failures/skips, including the exact shared trial driver,
+independent18→18→0 measurement/canonical closure, composed approval/transfer and ordinary method
+reconstruction/reuse. Scripted semantics remain distinct from autonomous model behavior. Company
+accounts disconnected, frontend deferred and every closed allowance/charge preserved;37 original DB
+identities unchanged, all owned fixture DBs retired.
+[Implementation and qualification](../reports/goal-work-seven-gaps-20261113.md).
+
+## Current position — 2026-11-12 — End-to-end failure causes investigated; no runtime change
+
+Deep source/receipt investigation identifies a shared handoff/qualification problem. An exact
+provider-free replay reproduces the paid runner's approval assertion, then the unchanged native
+worker completes the same Goal (18→18→0, two writes, canonical closure, no duplicate effects).
+Captured paid correction packets omit current_draft; source/outcome checks still conceal compiler
+findings until later. Native probes also reproduce settled binder error→false-unsettled resume
+(manual preparation correction succeeds), exhausted capacity→stale Next classification, and a
+63,999-character original→64,711-character invalid WorkInput. Trial cleanup removes the executable
+checkpoint after failure; receipts alone are not a supported native continuation. No runtime fix,
+paid/company call or frontend test;131-check proof stays current, all25 recent charges/37 original
+DB identities/authentication preserved. Smallest closure order and proof limits are documented.
+[End-to-end investigation and evidence](../reports/goal-work-root-cause-audit-20261112.md).
+
+## Current position — 2026-11-12 — Actual Work reaches approval; runner fails after resume
+
+Reused the passing131-check source gate and normal zero-contact preflight; no runtime change.
+The actual model passes source handoff, bounded compiler correction and Work admission, then obtains
+native exact Bob approval. Work correctly records waiting→queued/tool_reserved with wait cleared;
+the trial runner's unconditional wait assertion stops before the pursuit's next worker wake.
+No configuration effect/completion/reassessment; full autonomous loop remains unverified. Closed
+at7 new known requests/25 cumulative,248s and1 Search;5/652s/26 tools CLOSED. All earlier charges,
+authentication and37 original DB identities preserved; owned synthetic DBs/private homes retired.
+Company accounts disconnected, frontend deferred. No additional model trial started.
+[Actual progress, runner failure and accounting](../reports/goal-work-model-approval-resume-20261112.md).
+
+## Current position — 2026-11-12 — Native gate refreshed; six model requests preserved
+
+Refreshed the unchanged source-bound native gate:131 checks passed, zero skips/failures; current
+source, runtime, log/JUnit hashes and catalog verify. The scripted causal loop obtains exact native
+approvals, measures18→18→0 failures and closes the Goal. Preflight found a fresh actual case needs
+at least8 physical requests even without searches, planning or corrections; six cannot reach full
+reassessment. The user explicitly chose “Preserve the 6 requests.” No model preparation or trial
+was executed; the prepared runner rejects paid dispatch under that hold. All6 requests/640s/27 trial
+tools remain untouched;18 prior known charges,37 database identities and authentication unchanged.
+Company accounts remain disconnected; frontend deferred; full autonomous completion still unverified.
+[Focused repair and refreshed proof](../reports/goal-work-source-handoff-20261112.md).
+
+## Current position — 2026-11-12 — Source-reference handoff repaired natively
+
+Fixed the evidenced one-off source handoff with guidance and actionable native feedback only.
+The current draft ID is the instruction reference; originals keep exact issued IDs. Outcome and
+source errors are reported together within the existing single correction. Focused16-check proof
+covers mistaken source→correction→completed native Work, combined errors, retained receipts and
+second-invalid rejection without effects. No schema, authority, retry-limit or executor changes.
+Zero model/company contacts; closed ledgers and37 original DB identities unchanged; owned test DBs
+retired. Full-source proof is correctly stale after this edit and was not rerun. Actual model
+completion remains unqualified; frontend deferred.
+[Small patch and focused proof](../reports/goal-work-source-handoff-20261112.md).
+
+## Current position — 2026-11-12 — Native gate passes; actual workflow handoff still fails
+
+The refreshed native gate passes128 checks with no skips; normal installed-CLI/MCP loopback and
+exact-case real-adapter preparation also pass. Actual model Next now selects the approved local
+routing intervention. Authoring corrects the exact outcome, then fails native source admission by
+using `instruction` instead of an issued reference. No Work job, approval, write or reassessment.
+Full autonomous Goal-to-Work completion remains unqualified. Closed this instruction at8 new known
+requests/18 cumulative,280s and2 Search tools;6 requests/640s/27 tools remain CLOSED. Preserved all
+charges/receipts, authentication and37 original database identities; owned synthetic DBs/private
+homes retired. Company accounts stay disconnected and frontend stays deferred.
+[Actual result, repair and remaining boundary](../reports/goal-work-approval-loop-20261112.md).
+
+## Current position — 2026-11-12 — Actual Next failure isolated; native correction feedback repaired
+
+The approved fresh synthetic trial stopped before Work: assessment correctly recognized18/100
+failures, but Next labeled factual discovery as Action. Native rejection was correct; both adapters
+hid its specific rule behind `response:invalid_shape`, leaving the retry unactionable. Added a typed
+static Next-rule error forwarded through the existing bounded protocol feedback in CLI and API.
+Native mistaken Action→corrected Question→read-only Work completion passes; no semantic relabeling,
+extra retry or authority relaxation. Five known new contacts/10 cumulative;155s used. Remaining
+14 requests/920s/29 tools CLOSED; old charges intact. Old full proof is retained and correctly
+rejects changed source; focused native proof passes. Full gate/preflight and actual-model correction
+remain pending; frontend deferred. Owned DB/private homes retired; original37 OIDs/auth unchanged.
+[Actual behavior, repair, proof and exact bounds](../reports/goal-work-model-feedback-20261112.md).
+
+## Current position — 2026-11-12 — Goal pursuit recovery and normal composition repaired
+
+Implemented the agreed fixed-scope repair through the existing coordinator/executor. Settled
+proposal/Next correction, stale and partial Work replan, wake/expiry, original instruction custody,
+per-request normal transport accounting and fresh separately authorized admission are implemented.
+The causal native case reads policy, obtains exact Bob approvals and executes configuration changes;
+independent 100-case failures move18→18→0 before canonical Goal closure. Semantic choices are scripted.
+Final source-bound native qualification passed; autonomous/model and frontend gates remain pending.
+Normal installed-CLI plain/MCP loopback and bounded real-adapter installation/cold-read preflight
+passed. Missing fresh authority blocks paid mode before construction. No new paid/model/company
+contacts, no closed-allowance reopening or company migration/deployment.
+[Changes, executed proof, cleanup and remaining gates](../reports/goal-work-repair-20261112.md).
+
+## Current position — 2026-11-12 — Actual Goal Next reaches child wait instead of inquiry Work
+
+Ran the explicit remaining23/1165s continuation with corrected current CRM facts. Assessment is
+not-achieved as expected; Next performs Search, then relabels the needed factual inquiry as Goal.
+The native boundary adopts that child and waits, so the bounded trial stops before any Work job.
+Four new settled requests;5 cumulative. One native Search and0 Work tools.19/1075s/31 tools remain
+conservatively inside the original caps; all allowances closed. Preserved failed bundle and native
+wire reproduction; explicit Question parses but Goal-purpose validation is absent. Core runtime
+unchanged, native proof reused; no semantic completion claim. Retired owned DB/private home and
+kept original37 OIDs/authentication/company disconnection/frontend deferral intact. Next repair is
+the existing Question/Goal purpose/correction boundary and a positive inquiry Work proof, with
+actual route/data prerequisites checked, not automatic recursive child execution.
+[Executed model behavior, requirement gap and bounds](../reports/goal-work-model-trial-20261112.md).
+
+## Current position — 2026-11-12 — Fail fast on an undated-baseline fixture gap
+
+Executed the fresh explicit24/1200s allowance. The first actual model assessment correctly asks for
+current dated conversion/counts/cohort rather than treating an undated baseline as present truth.
+Stopped after one known request and34.231399s conservative execution, with no Work action. Closed
+allowance, preserved all receipts and retired owned database/private home. Corrected only synthetic
+facts; native execution/approval/reassessment, actual CLI/MCP loopback, current authority/revocation,
+confinement, cold read and typed initial original delivery pass. No runtime or reasoning-policy edit,
+no additional paid call, no company/frontend activation. Remaining23/1165s/32 tools requires explicit
+continuation; prior charges and original37 OIDs/authentication stay unchanged.
+[Executed first request, source correction and bounds](../reports/goal-work-model-trial-20261112.md).
+
+## Current position — 2026-11-12 — Prepare bounded actual-model Goal-loop qualification
+
+Prepared a separate synthetic trial over the implemented core, reusing current native proof and
+existing physical gateway/CLI sandbox. Exact-case local execution/approval/outcome/reassessment,
+plain+MCP loopback streams, native shared charges, current Goal revocation before contact, network
+confinement and a cold saved-state read pass. Preserved the empty-seed setup failure and initial
+proof; final preparation binds driver/proposal/executable hashes. All owned fresh databases and
+private homes retired; zero paid/company contacts. Prior closed allowances and unfinished Goal are
+untouched. Actual execution waits for a fresh explicit24-request/20-minute cap; frontend deferred.
+[Preparation, native proof, authority and cleanup](../reports/goal-work-model-trial-20261112.md).
+
+## Current position — 2026-11-12 — Implement abstract Goal pursuit before frontend
+
+Replaced normal Ask's whole-Goal Work admission with a finite durable coordinator over existing
+Gap/Next, Work, Outcome and canonical Goal services. Added typed assessment conclusions/required
+originals, atomic native adoption/expectation/launch, one-off compilation, exact Step correlation,
+shared metering and authenticated controls. Native synthetic proof exercises18% -> completed Work
+but18% parent result -> different intervention -> independent26% -> fresh achieved closure, plus
+corrected preparation, exact approval, lost responses, cold-process restore and child-outcome feedback.
+The final rerunnable source-bound gate and cleanup are linked below. Scripted semantics are not live
+model qualification; zero new paid/company contacts. Existing closed allowances and unfinished job
+stay intact. Historical admission remains only for retained compatibility/recovery, with a removal gate.
+[Requirement, affected paths, executed evidence and remaining gaps](../reports/goal-work-loop-20261112.md).
+
+## 2026-11-12 — Confirm business evidence; repair circular final-assessment protocol
+
+Executed the explicit8-request/524s extension on the same synthetic Goal. Actual assessment confirms
+the complete artifact/instructions, native approval and tracker effect, then remains unknown because
+an earlier self-authored report requires final assessment/goal.verify. Original declaration delivery
+was also omitted. Stopped immediately at45 settled requests, preserving the same job, single tracker
+effect and artifact. Native repair puts original Goal terms before derived criteria/reports and
+describes assessment-before-verification; business verification and final native fence remain strict.
+Same-job issuance reproduces the failure and then includes the original terms/protocol under the
+existing limits without model or frame changes. Focused successful correction/restart and original
+declaration source-revocation checks are in the report. One Work request remains, no assessment lane;
+all ledgers closed. No further paid call, company contact, frontend test or model-completion claim.
+[Executed evidence and remaining gap](../reports/goal-work-core-qualification-20261112.md).
+
+## 2026-11-12 — Repair delivery of original Goal completion evidence
+
+Approved remaining-cap continuation stopped promptly at38 known requests when fresh assessment
+could not recover originals. Traced the actual prompt: Work received the new native approval while
+the Goal reasoner omitted it, the security reply and tracker readback under bootstrap bounds.
+Reproduced native issuance on the same job without a model. Prioritized the existing originals
+through a typed Question field, preserving full source closure, old receipts and delivery limits.
+The same-job issuance now includes every required original with unchanged frame/counters; native
+normal/correction, initial-issuance, bounded replay and source-revocation checks are in the report.
+Preserved all38 charges, original75/80 trial and unfinished database; ledgers and private homes are
+closed/removed. Actual-model repair closure and frontend testing remain unverified.
+[Evidence, accounting and scope](../reports/goal-work-core-qualification-20261112.md).
+
+## 2026-11-12 — Verify the core first and repair lost native approval scope
+
+Stopped the unused synthetic browser host on the user's core-first direction. The fixed native gate
+passes after correcting one method-only fixture's omitted optional field; raw failure and exact
+one-field/unchanged-assertion map remain. A fresh approved actual-model Goal owns its plan/actions,
+two operational requests, handover, native approval and protected tracker update, then correctly
+leaves achievement unknown because approval scope was lost in prose. Stopped at30 known requests,
+preserving the same job and all charges. Added a compact typed projection of the consumed native
+Decision and artifact/action scope; both model consumers receive it. Stronger native assessment,
+revision/restart, historical/current output and stale-artifact gates pass; backfill and a cold
+no-model restore prove the actual saved job can see the scope without repeated effects. Remaining
+model closure needs the prepared bounded cap reallocation; frontend stays deferred.
+[Executed boundaries, accounting and remaining work](../reports/goal-work-core-qualification-20261112.md).
+
+## 2026-11-12 — Implement direct Goal completion and prove the native lifecycle
+
+Kept the Goal-completion plan on the existing Work executor. Added immutable direct admission,
+native Goal read/assess/verify, exact provider-request waits, company Decision guards and completion
+fencing, then wired the reviewed host and normal Goal Ask path. Native correction exposed ambiguous
+wait stalling, database/application clock ordering, authority-renewal waits, assessment publication
+before permission, and portable context losing named-only source restrictions. Each has a focused
+regression plus successful continuation/correction. Native API journeys exercise two people, restart,
+separate authenticated approver revision/approval, protected tracker, current assessment and reopened
+durable outputs. Fresh Goal identity reads avoid unnecessary repeated assessment materialization.
+Provider-free controls do not prove autonomous interpretation/judgment. Retired owned empty fixtures,
+preserved failed receipts and original data/pauses/ledgers; no paid/company contact or deployment.
+[Final outcome, lifecycle, evidence and qualification boundary](../reports/goal-work-completion-20261112.md).
+
+## 2026-11-11 — Verify model-authored repair with executed behavior tests
+
+Selected one cart-total WAT defect so existing no-import/fuel-bounded Wasmtime could execute actual
+behavior without adding an unrestricted project runner. Baseline8 cases execute, seven fail. The native
+rehearsal first catches a text-writer MIME schema error; corrected controller then traverses a deliberate
+wrong patch, failed actual tests, explicit correction, passing tests and handover. Current sandbox
+controls7 pass before paid source-bound dispatch. The real model independently authors the single-opcode
+repair; native apply/runtime tests pass8/8; a second actual response writes the exact source/test-bound
+handover. Full wire/code/result review and fresh process readback pass with unchanged native counters.
+Two new known contacts,75 total,5 remain, all ledgers closed and old unknown retained. Retired all three
+owned empty journals/checkouts; failed evidence, source fixtures, model/tool/quality receipts and all
+original35 OIDs/staged bytes/pauses remain. No application runtime, normal test installation, company
+account or deployment change. Decision records WAT-only proof; general project testing stays unclaimed.
+[Requirement → paths → actual proof → remaining gaps](../reports/work-model-authored-patch-20261111.md).
+
+## 2026-11-11 — Execute one synthetic supplied-patch release handoff with the real model
+
+Switched only the declared case to synthetic sources, repository and loopback Jira/Slack. Reused the
+existing simulator and native adapters. Zero-call rehearsal caught runner-only plan-version and
+read-invalidation overhead; host-prepared native baseline preserves freshness checks within the finite
+budget. The current-source rehearsal/readback then pass before paid dispatch. Real Work uses eight
+physical contacts for patch/check/Jira/Slack/wait/revised-plan/handover/completion, after one authored
+native initial plan. Wrong/duplicate reply controls, explicit output review and separate-process native
+reopen pass; no repeated effect. All73 charges retained;7 remain, ledgers closed. Exported exact diff/
+configuration and retired four owned journals/checkouts with compact failed/tool/model receipts intact.
+Original35 OIDs/staging/hosts/company data/pauses remain. No product source, live guard or real account
+change, and no application/staging/deployment claim. Tiny frozen synthetic source repos remain as proof
+inputs. The previous real-company blocker remains distinct.
+[Actual outcome, preparation corrections, accounting and limits](../reports/work-synthetic-release-20261111.md).
+
+## 2026-11-11 — Fail fast before a broader company release trial
+
+Attempted readiness for the already verified STR-4366 case rather than inventing a new customer.
+The user did not know repository/account/approver paths. Inspected native company connection metadata,
+normal composition and exact operational construction; the default live guard is unoverridden and
+rejects before credentials/HTTP. Zero company operational connections are installed in the selected
+DB; no actual deployments checkout/approver was identified. Reused unchanged original and accounting,
+prepared explicit blocked acceptance gates and unsent drafts, and spent no remaining model contacts.
+No core implementation, guard bypass, company write, DB copy, resumption or deployment. The broader
+workflow remains blocked; the local brief's narrower successful proof is preserved.
+[Actual boundary and ready review package](../reports/work-release-readiness-20261111.md).
+
+## 2026-11-11 — Verify one bounded job on actual recorded Alpen evidence
+
+Selected one local STR-4366 brief, preserving company accounts and source data. A zero-call native
+rehearsal proves real search/original/write/readback before the source-bound live gate opens. Actual
+Work uses six physical Work-B contacts/four tools and completes one revision-1 file. Independent
+original-versus-output review passes; fresh native readback preserves the full frame, source, artifact
+and all tool-execution counts, with unadmitted readers denied. No core repair or new application suite.
+The exhausted authoring lane stays untouched; direct native admission is explicit.65 cumulative contacts,
+15 remain, all ledgers closed and the old unknown retained. Retired both empty owned journal DBs with
+fresh OID/client checks; original35 OIDs/staged bytes/hosts/pauses remain. Preserved full output/receipts.
+Recorded10m03s live execution versus62s metered responses; repeated currentness scans limit speed.
+No live API, company-host Ask/selection or production claim.
+[Outcome → boundaries → proof → remaining limits](../reports/work-real-company-20261111.md).
+
+## Current Work position / 2026-11-11 — Close model failure recovery and refresh exact app proof
+
+Prepared the original pre-render checkpoint by replaying six saved decisions without paid contact.
+An isolated copy lets native controls prove the declared no-effect rejection/correction first; the
+real model then corrects it with a linked new command and completes all four independent outputs
+in six physical contacts. Fresh reads preserve frames/counters and document revisions remain1.
+The existing native gate passes153 cases on repaired source. Repeated the actual browser correction/
+approval/lost-response/same-command recovery/preview/keep/reopen/reload/isolation/return journey;
+independent CSV readback proves all five rows and one command/approval/report. TSC exposed stale
+numbered copies compiled by the source glob. Preserved all nine untracked copies reversibly with
+unchanged canonical hashes, then typecheck/build pass. Current contract snapshot/native changed-path
+types pass; reused81 identical-input UI cases. Issued/validated current source/config proof using an
+explicit copy-only evidence-reuse map, retaining raw runs.59 cumulative contacts,21 remain under exact
+caps; old unknown retained and allowances closed. Three owned databases/temporary hosts/private homes
+retired, original35 OIDs/staging preserved. No canonical runtime/policy change or company contact.
+[Requirement → paths → executed proof → limits](../reports/work-final-verification-20261111.md).
+
+## Current Work position / 2026-11-11 — Qualify, save and reuse the same method on fresh inputs
+
+Reconstructed the retired original A trial using its saved actual-model decisions through the native
+wire decoder, review/admission, human replies and actual tools; no paid A repetition. Preserved two
+zero-call setup errors and corrected only the artifact setup. Real B case proposal retains the exact
+method digest, then11 Work decisions/nine tools and four independent artifacts pass. Qualified A/B
+through the existing private-label reader and native Learning save/activation. A new process submits
+C through actual Ask/selection; the exact saved capability/version/binding is chosen with no draft.
+Its11 Work decisions/nine tools and four fresh outputs pass. The six exact rendering decisions use
+the user's bounded approval and current source/action bases. A further no-provider process reopens
+identical A/B/C Work/files and the two-component binding without changed Work/effect/command/event
+counts.25 new known-usage contacts;53 cumulative,27 remain under unchanged caps, original unknown
+retained. Both owned databases/private homes retired; original35 OIDs/staging remain. No product code,
+UI, company account, deployment or Git publication change. Fixed-family fresh reuse passes; general
+reliability, deliberate fault qualification and production are unclaimed.
+[Requirement → paths → actual proof → remaining limits](../reports/work-reuse-20261111.md).
+
+## Current Work position / 2026-11-11 — Finish the same real-model job after exact owner approval
+
+Applied the user's approval separately to the exact Word/PDF/Markdown actions through native typed
+replies, rechecking unchanged arguments and current original source. The same saved Work completes
+all four outputs with14 physical requests (Ask1/authoring2/Work11),11 Work decisions and nine tools.
+Independent original-byte/content/revision/owner/lineage checks pass. A new process with no provider
+reads the identical saved Work, reopens the HTTP workflow and preserves all Work/action/command/event
+counts. No repeated checkout or confirmed step occurs. All job usage is known; the original unknown
+remains charged under its exact exception. All28 cumulative contacts stay counted,52 remain, and
+allowances/private homes are closed. Preserved outputs and native snapshots, then retired the owned
+database with fresh OID/zero-client/absence checks; original35 OIDs/staging remain. No new product
+code or unrelated tests in this approval continuation. One synthetic normal job passes; the original
+three-case promotion/reuse gate and production remain unverified.
+[Actual outputs, executed proof and remaining limits](../reports/work-fast-loop-20261111.md).
+
+## Current Work position / 2026-11-11 — Use one checkpointed job and learn at the failing boundary
+
+The approved bounded continuation exposed stale provisional input merging, then complementary
+partial-method ambiguity. Fixed typed review binding and clarified whole-outcome selection; focused
+native correction succeeds and one captured actual selector input passes in one request. Replaced
+campaign restarts with an artifact-only one-job driver that preserves native installation, database,
+workspace and Work identity. Its zero-call stop/fresh-process resume independently verifies all four
+files. The actual clean job reaches native execution, creates the checked source packet and pauses
+before rendering at the required owner/action decision. Asked for that concrete decision; no human
+pause is bypassed. All24 contacts remain charged,56 remain, and new usage is known. One active paused
+database stays; all original35 OIDs/staging remain. No live-model completion or production claim.
+[Requirements, affected paths, executed proof and remaining decision](../reports/work-fast-loop-20261111.md).
+
+## Current Work position / 2026-11-11 — Run the authorized model trial and repair its first provider failure
+
+Opened the exact authorized80-request/90-minute synthetic trial after source-bound preflight.
+Real Ask, method drafting and source/owner correction reached native review. The first Work request
+was rejected before generation for `inspection.oneOf`; no Work tool or independent output passed.
+Closed after five contacts, preserving four usage receipts and one unknown. Applied the previously
+accepted strict-schema normalization only to Work's encoder, strengthened the existing emitted-schema
+test, added actual adapter/native-runner list/stale-read/correction/plan/read/completion proof, and
+made those tests mandatory in G0. Provider/ledger19 and unchanged context10 pass. Reused the exact
+unaffected controlled A/B/C proof with a three-path change map; no repeated suite or repaired live
+success is claimed. Preserved prompt/native contracts, failed evidence, old ledger and pauses.
+The owned live database/private credentials are retired and original35 OIDs/staging are unchanged.
+Prepared an explicit unknown-usage continuation exception for only the remaining75 contacts and
+84m28s execution; it remains pending. [Trial, repair, proof and authority](../reports/work-model-trial-20261111.md).
+
+## Current Work position / 2026-11-11 — Prepare the finite real-model trial
+
+Reused the existing unfamiliar-work runner. The first zero-contact rehearsal reproduced a
+long-history projection failure: nine inline results, only eight step mappings, then interrupted
+verification. Added no new subsystem; keep step/invalidation metadata with each admitted inline
+original before typed construction and the byte check. Three regression variants fail before the
+repair; all ten context cases pass after it. Reprojected1,611 retained native frames and the saved
+browser frame; only missing associated metadata changes. The fresh G0 completes corrected A,
+independent B, qualified publication and fresh-process C with independently checked actual files.
+Preserved failed evidence and exact old source; the earlier aggregate proof remains source-pinned
+and rejects this delta. Both owned databases are absent; original35 OIDs/staging remain. Prepared
+the exact80-contact/90-minute synthetic trial without opening an allowance or touching company
+accounts/pauses. [Requirement -> paths -> proof -> remaining authority](../reports/work-model-readiness-20261111.md).
+
+## Current Work position / 2026-11-11 — Integrate and verify the fixed scope
+
+Applied the96-path scoped patch after fresh incoming hashes and preserved the staged index and
+original dirty bytes. Core86, full journeys47 and reuse/legacy recovery16 native cases pass with
+persisted synthetic snapshots and no source drift; affected UI81/type/contract/build checks pass.
+The actual app completes request/correction/approval, lost committed-response recovery, independent
+five-row report readback, one-off retention, reload and return. Two native operators complete their
+own work with isolation. Repaired locked package sources and obsolete cloud bytecode caches; normal
+launcher/format gates17 pass without the overlay. Issued matching native proof, mapped intentional
+compatibility consumers and verified original database OIDs plus owned-fixture retirement. No new
+features, paid call, real account, paused-run resumption, deployment or publication.
+[Requirement -> paths -> proof -> remaining qualification](../reports/work-system-integration-20261111.md).
+
+## Current Work position / 2026-11-11 — Freeze implementation scope after time feedback
+
+Core repairs and normal host reply/maintenance/reuse integration have targeted native proof. Final
+focused checks cover two operator jobs, HTTP review and explicit input correction, completion,
+source/control authority, replay and isolation; frontend/type/contract checks pass. No new feature
+work follows the scope freeze. The original dirty checkout is preserved; an incoming-hash inventory
+and reviewable patch are prepared. Integration, W13 retirement, aggregate W14/actual-app qualification
+and separately authorized semantic/operating gates remain unfinished. No empty TODO deferral or
+release claim is made. See the [exact status](../reports/work-system-implementation-status-20261111.md).
+
+## 2026-11-11 — Specify the systematic Work completion plan
+
+Converted the audit into a proposed 17-packet implementation/qualification sequence with named
+owners/dependencies, 16 invariants, typed control/reconciliation/context/decision contracts,
+requirement-to-gate mapping, representative jobs and crash/correction cases. Existing records and
+compatibility retirement have explicit preservation/replacement gates; live semantic proof and
+enabled production operation remain separately authorized stages. Verified audit source hashes,
+document links, packet/dependency coverage and scoped text checks. No application tests or runtime
+changes were made. Current implementation context links the proposal; decisions/TODO are unchanged
+because no new runtime design was implemented or work explicitly deferred.
+[Detailed plan and acceptance specification](../plans/work-system-completion-20261111.md).
+
+## Current Work position / 2026-11-11 — Audit the intended product and its complete execution path
+
+Reconstructed Work's contract from the harness/teaching plans and traced entry, preparation,
+authoring, execution, dispatch, recovery, events, maintenance, reuse, improvement and installed
+host boundaries. Eight backend probes and one React interaction reproduce specific defects or
+limitations. Nine existing native gates pass; the maintained-report gate fails while importing
+`openpyxl` (`Need authenticator`), leaving that journey unverified. Retained native API/correction/
+reuse receipts, reproduction sources and dependency-failure rows. No runtime implementation or
+paid/external company call. All 118 baselined source hashes and 35 original database name/OID pairs
+remain; empty owned test databases retired through existing checked fixtures. The report recommends
+closing authority/recovery defects before broader tools, ordinary one-off work and live proof;
+it does not approve a redesign, change authority or reopen any pause.
+[Full audit and evidence](../reports/work-system-audit-20261110.md).
+
+## Current founder journey position — 2026-11-09 — Saved-goal acceptance and remaining-work clarity
+
+Three saved-company walkthroughs produced six repaired friction points across remaining-work
+selection, original reading, interruption, focus and current-directory presentation.121 affected
+cases/14 files and current TypeScript/build pass; the final CSS-only caption repair has rendered
+desktop/intermediate/phone proof. Native reads remain GET-only; original writing/requests/IDs and
+previews remain. Human, physical-AT, native-model and production claims remain separate.
+[Exact gates and limits](../reports/founder-real-work-acceptance-20261109.md).
+
+## 2026-11-09 — Walk three saved Goals and repair their reading/action/return costs
+
+Traversed funding, ERPC and GRANDVISION, including actual source finding/correction, private follow-up,
+contextual Ask and cross-Goal Unsent writing resume. The founder named expanded Goal as their first
+hesitation. Reproduced completed-first selection, lost nested source return, raw match formatting,
+detached decision focus and a current directory hidden behind older-query progress; preserved each
+failure and qualified successful recovery with existing authority/confirmation controls. Current121
+targeted tests pass. Final caption flex-shrink repair is independently rendered at1280/768/320px.
+Fifty captures and independent review distinguish fresh scans, mistaken annotations and physical/
+human/model limits.210 frozen native GET/200 reads, no company command/model/DB operation. Original
+dirty work and user tabs remain; only owned temporary audit tabs were retired and viewport reset.
+[Requirement/path/proof/preservation ledger](../reports/founder-real-work-acceptance-20261109.md).
+
+## Current founder journey position — 2026-11-09 — Remaining tests and accessibility slice closed
+
+All86 frontend files/578 tests, TS and build pass on the final frozen source. Actual desktop/phone/
+320px reflow checks cover Home, catalog, expanded Goal, source/follow-up, Ask and Work/Delivery return.
+Accessible names retain visible words and separate supporting descriptions; keyboard Ask returns
+with its exact draft and a clearly visible inset focus ring. Fresh final scenes have no axe
+violations, console warnings/errors or horizontal overflow; incomplete checks and physical AT limits
+remain explicit. Saved company records, original requests/writing/receipts, authority and previews
+are preserved. [Requirements, proof and exact limits](../reports/founder-journey-verification-20261109.md).
+
+## 2026-11-09 — Close remaining founder tests and bounded accessibility verification
+
+Reproduced the eleven known cases with the original deadline; isolated real multi-step duration
+from obsolete lookups. Preserved all lifecycle assertions while updating current disclosure/check/
+return names, canonical cross-person fixtures and actual selected text. Replaced the disconnected
+EventSource double with current fetch-event revocation → denied-cache suppression → restoration,
+including exact source-read/event counts. Final whole-frontend run passes578/578 with finite15s
+journey deadlines; TypeScript/build also pass. Browser axe/name evidence drove small Home/catalog/
+check/Ask semantics repairs, and independent review led to actual reproduction/fix of the clipped
+keyboard focus ring. Forty-five captures preserve failures and corrections;16 fresh final scenes
+have zero violations, with626 separate computed contrast samples and explicit incomplete-check
+adjudication. Source guards match all180 test inputs/241 browser inputs; native GET-only reads and no company
+commands. Existing dirty work/data/draft IDs and original previews remain; only owned temporary tabs
+were closed and viewport overrides reset. No backend policy, migration, model or deployment work.
+Physical AT and broader production/semantic claims remain unqualified, not silently passed.
+[Failure mapping, affected paths, source-bound evidence and limits](../reports/founder-journey-verification-20261109.md).
+
+## 2026-11-09 — Repair the22 founder audit findings, High first
+
+Added scoped personal Work/delivery attention and a copy-only setup handoff; unified existing
+private custody for Work and delivery writing without browser text persistence. Guarded all Request
+source generations and denied rereads; kept authorized exact receipt recovery even after a saved
+answer removes its original question. Independent review exposed three gaps: pending retry after
+denial, focused submitter disabling and lost uncertain-tool reconciliation mode. Each received red
+reproduction and positive explicit correction/recovery proof. Existing native authorities, source
+text, Goal/check/request/draft IDs and human pauses remain. No company/model/provider work or DB
+operation was dispatched. Current native operator tests write only disposable disabled config files.
+Saved-data source/search/Ask-unsent/list return and fictional reply/expiry/denial/pending-save paths
+were exercised at actual1440×900 and390×844. A wrapped Ask resize and immediate/late Work→Home
+acknowledgement gaps found during acceptance were closed. Historical test lookups retain their
+lifecycle assertions; a component harness now forwards Home's typed intent like the real App.
+An expanded consumer sweep hit failures/timeouts and is not reported green. Strict whole-product
+UX certification remains Incomplete; physical AT, real company mutations and production are open
+qualification boundaries. Original5194 user tab remains,5199 separate repair previews remain, other
+owned tabs were closed and viewport reset. No migrations, flags, durable private store or deployment.
+[22-item closure, removal/preservation inventory and evidence](../reports/founder-journey-repair-20261109.md).
+
+## UX audit baseline — 2026-11-09 — Complete handoff before application repairs
+
+Nine reports, machine-readable inventory/graph/findings/coverage and reproducible evidence are ready.
+SixHigh issues need scoped repair; current runtime/native/model/production gates remain distinct.
+No production implementation or company mutation was authorized/performed in this audit.
+[Findings, roadmap, proof and limits](../audits/ux/2026-11-08-founder-journey/README.md).
+
+## Current Goal prototype — 2026-11-08 — Durable local additions with coherent supporting work
+
+One native/local list, natural wording then explicit review, scoped local persistence and attached
+supporting goals/actions are implemented in the read-only prototype. Source and private-writing
+detours, create/edit/reload, archive/restore, loop correction and competing-tab recovery pass local
+proof. Native data, source/request/draft identities, original stores/hosts/budgets/pauses remain.
+Desktop/phone browser viewport checks are now complete, including all13 native requirements and
+local add/edit/reload/restore. Phone selection aligns its explanation at the reading edge; original
+private writing and company data remain preserved. Real-device keyboard and native integration
+remain unqualified.
+[Evidence and remaining gate](../reports/goal-additions-prototype-20261108.md).
+
+## 2026-11-08 — Complete deferred Goal prototype browser verification
+
+Browser access became available. Restarted the schema-bound frozen saved-read host without
+migration; a GET-only proxy avoids starting a write-capable host. Actual phone rendering exposed
+nearest-scroll positioning that hid selected explanations beneath Ask. One failing regression,
+phone-only heading alignment across native/local/assessment/editor paths and a small scroll margin
+correct it.23 focused cases, TypeScript/build and actual saved-read/no-write gates pass. Walked all13
+requirements at both viewport sizes, source/search/return, Ask and local create/edit/reload/restore;
+no horizontal overflow or console warnings/errors. Test additions are recoverably archived. Named
+production files and saved source hashes remain unchanged. Real-device software keyboard, native
+integration, autonomous semantic quality and production operation remain outside this proof.
+[Executed evidence and limits](../reports/goal-additions-prototype-20261108.md#browser-acceptance-completed--2026-11-08).
+
+## 2026-11-08 — Let the founder extend incomplete Goal assessments
+
+Reproduced the absent Add path, then proved wording -> review -> explicit local save -> reload and
+replacement-assessment continuity before broader qualification. Added a typed tenant/person/Goal
+workspace, unified rows and a shared editor; linked saved Goals and local draft outcomes/actions
+remain distinguishable from native truth. Original scope moved inside supporting assessment.
+Independent reviewers caught missing-link misclassification, linked-parent ambiguity, stale-draft
+resurrection and restore bypass. Executable failures and successful correction paths now preserve
+input, typed identities, children, history and unrelated drafts. Current preview session has no
+canonical identity envelope; stable tenant comes only from matching hash-bound native metadata,
+not company labels or inferred native write permission.22 affected React cases, final TS/build,
+served-read/no-write HTTP and preservation gates pass. Browser remains disabled; no rendered or
+live-model/native-company qualification. Current/plan/report/decision/lesson updated; no TODO.
+
+## Current design prototype — 2026-11-08 — Whole-Goal landscape in a separate preview
+
+Approved split view now has a compact proposed overview and persistent phone check map in an
+isolated read-only preview. Situation/implication/Your part now lead; How we know uses the existing
+detail reader and preserves source origin, disclosure state, focus and private writing. Two or three
+context points now orient each goal. Source-bound native data, private writing across reading detours,
+source recovery and no-write controls pass local mechanical proof. Production files/requests/drafts
+remain unchanged. Desktop/phone rendered acceptance is blocked by disabled browser access.
+[Evidence and remaining gate](../reports/goal-landscape-prototype-20261108.md).
+
+## 2026-11-08 — Orient each prototype Goal with two or three context points
+
+Replaced the single subtitle with a semantic list of two or three source-bound context points.
+The points establish scope/criteria; the next section retains current progress, uncertainty and
+personal involvement. Typed copy and snapshot producer/consumer move to v3, with old subtitle
+field/CSS removed and no compatibility alias. Source hashes/full native Focus data remain exact;
+the served snapshot respects the point limit. The existing first-read/assessment-return journey,
+TypeScript and isolated build pass. No new test, company action, storage/draft/request change or
+browser-tab reload. Existing desktop/phone rendering limits remain. Current/plan/report updated;
+no material decision, new lesson or deferred work.
+
+## 2026-11-08 — Remove repeated Goal wording from prototype subtitles
+
+Reviewed all four subtitle/title pairs against their unchanged native desired states. Retained only
+the additional scope or success criterion in each subtitle. Only four curated copy values changed;
+native scope remains fully available. Source-bound typed build and served-copy inspection pass.
+No component, request, draft, authority or storage changes; no application tests were needed for this
+copy-only refinement. Updated current/plan/report; no material decision, new lesson or TODO.
+
+## 2026-11-08 — Lead with the situation; move supporting assessment into its reader
+
+Reproduced the missing situation-headline/How we know flow before changing the read-only prototype.
+Replaced two overview rows with one source-bound headline and implication; kept exact personal input
+actions obvious and neutral missing-confirmation states separate from known blockers. Superseded
+the v1 ephemeral copy shape with typed v2, removed old rows/CSS, and retained all native records.
+The full original assessment now shares the existing detail pane; mounted readers and explicit
+source origin preserve private writing, native disclosure state, source retry, focus and return.
+Consistent current/active/unmet/person checks prevent stale personal labels; independent waiting
+requests remain. Both source reviewers accept the final change; their return-label finding is fixed.
+9 scoped React journeys, TypeScript/isolated build and real saved-source HTTP/no-write gates pass.
+Local browser use is still disabled, so desktop/phone rendered proof is incomplete. Existing
+production code/stores/hosts/requests/drafts, source snapshots, budgets and pauses remain untouched.
+Updated current/plan/report/decision; no new TODO or reusable architecture lesson.
+
+## 2026-11-08 — Build the founder-authorized saved-data landscape prototype
+
+Added only the separate5194 entry/launcher and focused proof; no production integration. Retained
+all native checks/interventions and original scope/assessment/Next coverage and sources across
+four saved Goals. Proposed copy is source-hash-bound and visibly distinguished from native facts;
+the docs sunset/cleanup ambiguity is explicit. Actual viewer reads show no personal request.
+Private follow-up and Ask writing survive Goal/check/source detours without touching app stores.
+Corrected the prototype's initial accessible-name and Node-test-type setup failures, retained their
+evidence, and added successful source retry/late-response controls. A focused regression also caught
+the extra field click after opening a follow-up; opening now places focus in its field.6 scoped tests, TypeScript,
+isolated build, actual saved evidence HTTP reads and write/foreign-source rejection pass. Final
+fingerprints preserve all seven named active production files. Browser access remains disabled;
+no rendered desktop/phone or live-model/production claim. Separate preview cleanup has an explicit
+native-integration gate. Current/plan/report and prototype decision updated; no new TODO/lesson.
+
+## Current Work position — 2026-11-08 — Complete native binding and correction contract
+
+Shared selected-input disclosure/binding, typed case correction, explicit preparation result
+consumption, native selection settlement and stronger local task predicates are implemented.
+Three actual bad-input API journeys complete under existing ceilings with independent effect checks
+and exact reuse; final package/config/public-schema checks pass. Native proof does not issue the
+browser/live gate. Existing data, concurrent Goal edits, budgets and pauses remain; no owned DB or
+paid/company contact remains. [Evidence and remaining qualification](../reports/work-contract-repair-20261108.md).
+
+## Current product position — 2026-11-08 — One expanded Goal reading path
+
+Outcome → current situation → selected check → action. Full assessment/evidence and conversation
+read independently; optional tools explain their destination. Private writing and native scope remain.
+Focused mechanics/build and saved-data reads pass; rendered audit is still blocked by disabled browser
+access. [Evidence and limits](../reports/goal-reading-flow-20261108.md).
+
+## 2026-11-08 — Address founder reading overlap and action alignment
+
+Reproduced repeated outcome, prose scanning and action/source separation failures. Removed duplicate
+footer generation and redundant assessment registry, retained current native command wiring and
+mapped utility entry labels to actual functions. Follow-up completes the check in normal flow.
+Sentence points preserve every factual qualification; full cited/fallback text remains accessible.
+Regression caught a distinct fallback displaced by equal-position cited text; both now survive.
+Independent assessment expansion survives Home return without changing conversation writing keys.
+Named confirmation retains cancel/focus/zero-before-one-after issuance. Preserved failed proofs and
+before sources, rebuilt only owned preview assets, and kept data/requests/drafts/pauses untouched.
+Browser remained disabled after reconnect; report records Incomplete rendered audit, with no invented
+screenshots or broad pass. Updated current, DESIGN, decision and scoped plan/report; no new TODO.
+
+## Current audit position — 2026-11-07 — Shared Work contract failures reproduced
+
+The audit covers Ask/selection/preparation/correction, Goal and Request callers, completion,
+publication/reuse guards, native/provider validation and proof custody. It finds eight issues,
+with native witnesses and actual Request component reproductions, while distinguishing controls
+that correctly preserve authority/identity from missing successful continuation. No runtime repair
+or paid/model/company contact; three owned empty audit DBs retired. Existing work and pauses remain.
+[Source → native proof → limits → repair order](../reports/work-contract-core-audit-20261107.md).
+
+## 2026-11-07 — Audit shared input meaning, recovery and acceptance boundaries
+
+Traced every production PreparationCommand construction and the shared origin/builder consumers.
+Replayed actual wrong/absent input patterns: unknown keys cannot be corrected by use-only actors;
+proper declared-slot JSON correction does retain instruction/method/scope and admit Work. Reproduced
+selection validation stranded as an unsettled stage, unavailable method as403, adapter/native
+disclosure mismatch and Evidence appended before rejected-answer validation. A search-only native
+Work completes under the qualification method's generic completeness predicate without creating
+its requested issue. Three actual Request component witnesses discard native preparation feedback.
+Measured host/G0 dependency omissions rather than weakening source drift checks. Kept earlier
+failed setup logs and corrected only audit fixtures; all code, schemas, grants, allowances and
+original runtimes remain. Report proposes a small existing-core binding/correction repair followed
+by explicit result/acceptance contracts and matching proof custody. No architectural commitment or
+new deferral is made; decisions/TODO are unchanged. Updated current and reusable lesson.
+
+## Current product position — 2026-11-07 — Home and Ask share the working hierarchy
+
+Named Home goal entry, answer-before-action and compact conversation continuation now share the
+Goal type roles. Empty Home avoids irrelevant filters and false attention on cached reread. Short
+multiline headings retain their literal subject and full request. Saved/fictional desktop/phone,
+draft/source/Goal returns, scoped tests, preview producer/consumer and TS/build pass. Original work,
+requests, writing keys, authority and read-only hosts remain. Founder acceptance is still separate.
+[Evidence and boundaries](../reports/home-ask-hierarchy-20261107.md).
+
+## 2026-11-07 — Continue the Goal action correction across Home and Ask
+
+Three failing-before interaction assertions established unclear Home entry, empty filters and the
+pre-answer tiny goal pill. Reused callbacks/IDs and retired only those presentations. Native saved
+source and Home detours preserved exact QA writing; a fictional phone goal detour and explicit
+follow-up retained context/history. Phone inspection exposed the generic multiline heading, and
+native return exposed cached-empty urgency; final regressions cover both. Normal preview/checker
+esbuild declarations now match strict current session consumption, correcting the repeated local
+startup family without a wire fallback. Preserved before-images/failed proof; retained original hosts,
+data, budgets/pauses and user tabs, retiring only owned QA resources. Updated current, DESIGN,
+decision and scoped report; existing lessons applied with no unagreed TODO or model execution.
+
+## Current qualification position — 2026-11-07 — Three unhinted tasks tested
+
+Real method selection succeeds on all three new requests. A/B stop before Work; C completes with
+one explicit resource clarification and app continuation, retaining the same method and scope.
+Independent C output review passes; zero unassisted completions. Total 20/80 contacts, all known,
+unused 60 closed. Five owned DBs retired; company APIs and original work/pauses remain untouched.
+[Requirement → paths → proof → remaining gap](../reports/unseen-app-qualification-20261107.md).
+
+## 2026-11-07 — Separate unhinted method choice from semantic case binding
+
+Frozen new security/inventory/import tasks omit saved-method hints. Reused existing app runner,
+methods and simulator through explicit optional task/document/recipient parameters; original defaults
+remain. Focused admission/task-set gates and real-browser G0 pass. A provider-free control initially
+answers before native permission; the working search-first control repairs setup without paid calls.
+Live A's wrong input name and B/C's absent required values expose a binding gap after correct
+selection. B's prose clarification is rejected; C's raw authorized list plus native continuation
+completes with useful sourced output. No field filtering or method/prompt rescue is introduced.
+
+Concurrent frontend work invalidates the shared source gate after 5 known contacts. Preserve it and
+that closed ledger. After copy/import/build preparation failures, requalify a complete isolated
+source/build, then debit the exact 5 contacts/time through existing carry accounting and run C only.
+The whole-batch oracle correctly remains failed. Export native states/outputs, deny allowance
+reopening and retire all five owned DBs; original identities/proof/work/pauses remain. No production,
+schema, migration, frontend, authority, deployment or staging/commit changes by this task. Updated
+current, decision and lesson; TODO has no newly agreed deferral.
+
+## Current product position — 2026-11-07 — Goal action clarity
+
+Goal entry is named; selected-check/action hierarchy outranks supporting work and sources. Phone
+status folds in place. Literal text, requests and private draft identity remain. Twelve scoped tests,
+TS/build and saved/synthetic desktop/phone paths pass. Founder acceptance remains separate.
+[Proof, failed setup and preserved preview boundaries](../reports/goal-action-hierarchy-20261107.md).
+
+## 2026-11-07 — Correct the action and type hierarchy the founder rejected
+
+Reproduced low-emphasis follow-up and request-after-work failures; changed only GoalHome, GoalBrief
+and scoped styles. Rendered checks caught overridden heading type, a wrong positioning ancestor
+and a count row pushing the CTA toward the footer; final roles/geometry pass. Rebuilding exposed
+historical session and esbuild environment mismatch. An owned launcher uses the canonical current
+session producer around the same authorized read app; strict production decoding remains. Exact
+draft return, source return, check selection and keyboard decision review pass. Preserved dirty
+work, data, budgets/pauses and original hosts/tabs; retired owned QA resources. Updated current,
+DESIGN, decision and scoped report; existing lessons applied, no unagreed TODO or model execution.
+
+## Current position — 2026-11-07 — Actual-app research cases pass
+
+All three real-model cases complete through the current React Ask/Work app. Exact recipient
+correction, external reply after restart, sourced ticket creation, explicit app reconciliation/
+resume and fresh-process reuse pass with independent full-output review. Source/build-bound G0
+passes first. Spend 43/80; known usage and unused 37 closed. Four owned DBs are retired; existing
+work, receipts, allowances and pauses remain. Company APIs remain disconnected.
+[Browser/native proof and unqualified claims](../reports/slack-jira-app-qualification-20261107.md).
+
+## 2026-11-07 — Exercise actual app admission, correction, recovery and reuse
+
+Focused native regression reproduces mixed workspace/person/project discovery failure; file
+discovery now skips non-workspace resources while preserving full operational scope. Actual-browser
+G0 then reproduces incidental INC-42 lookup blocking work interpretation. Missing incidental IDs
+may reach the real model; explicit original reads and handle/access rejection retain their existing
+behavior. Existing exact-source assertions catch and prevent relaxing the `For` selector.
+Owned app shutdown now requires normal server/worker stop receipts before restart. Final G0 covers
+the complete current React journey, scoped native/source controls, actual CLI startup and isolation.
+The real batch uses that same gated source; no executable repair follows paid execution. Full
+source/output review, zero-call closed-allowance denial and exact-OID cleanup complete the proof.
+Preserved failed bundles, old evidence and unrelated dirty work; no frontend source, schema,
+migration, deployment, staging/commit or original-pause change. Updated current, decision and lesson;
+TODO's existing API/authentic acceptance hold remains unchanged.
+
+## Current position — 2026-11-07 — Slack/Jira native research qualification passes
+
+Three real-model native Work cases pass with exact recipient correction, external reply/restart,
+sourced ticket creation, same-identity readback recovery and fresh-input recorded-method reuse.
+Independent complete-output review accepts A/B/C. Spend 35/80; all usage known and unused 45 closed.
+Final source G0 passes including old title-only action custody. Seven owned DBs are retired; company
+APIs, original work, proof, closed allowances and human pauses remain. Native/local simulator proof
+does not close actual-company, Ask UI, public-web or general reliability gates.
+[Executed record](../reports/slack-jira-work-qualification-20261107.md).
+
+## 2026-11-07 — Qualify research → Jira → Slack and preserve existing action identity
+
+Added a finite stateful simulator and native installation/preparation/Work/event/restart journey.
+Reproduced the missing Jira description contract, added complete description/readback and tested
+mismatch containment. After the gated 35-contact real batch, reproduced old title-only replay and
+uncertain recovery failures caused by the new null default. Omission preserves the original intent;
+actual live schemas/non-null intents are identical. Final G0 reruns the complete controlled lifecycle
+without further paid contacts. Full source/output review, closed-allowance denial and exact-OID
+cleanup complete the proof. Failed smokes and all prior artifacts remain. No company connection,
+staging/commit, frontend change, migration, deployment or old-pause resumption. Updated current,
+decision and reusable lesson; TODO's existing API hold remains unchanged.
+
+## Current position — 2026-11-07 — Finite real-model A/B/C qualification passes
+
+Real selection/authoring composes recorded repository/document components. A's explicit owner/source
+correction and injected tool rejection complete through native custody and Work. Independent files
+pass for A/B/C; A/B qualify activation, C selects and reuses the exact method after restart, and fresh
+saved readback adds no model contact/effect. The successful run uses 42 contacts; total continuation
+spend is 54/80 with the authorized historical usage unknown retained. No new unknown. All allowances
+are closed and all eight owned campaign DBs retired. Company APIs, existing work and pauses remain.
+[Proof, checked output bundle, limits and unqualified claims](../reports/unfamiliar-work-completion-20261106.md).
+
+## 2026-11-07 — Completed unfamiliar-work correction, qualification and fresh reuse
+
+Kept the exact historical-unknown exception bound to closed receipts while carrying every physical
+charge and active second. A known case-correction persistence failure exposed draft-only Evidence
+identity: changed provenance collided despite correctly unchanged method meaning. Reproduced the
+failure, versioned complete custody/candidate identity, and made G0 controls preserve the draft
+exactly. Native replay/admission and complete G0 v6 pass. Real A/B/C then complete under original
+caps, independently preserving complete guidance, owner, exact repository packet and source lineage.
+A corrects the injected no-effect render; C corrects one typed handoff before dispatch. Native A/B
+qualification activates the method, actual C selects it after restart, and a further read-only process
+preserves all affected counters/hashes. Preserved every earlier failed bundle and closed allowance;
+removed no historical Evidence or paused work. Packaged twelve checked outputs, denied allowance
+reopening in a zero-call check, retired all owned DBs by exact OID/client checks, and verified original
+catalog identities. No staging/commit, company connection, frontend change or deployment. General
+quality, authentic company data, production recovery, cost and latency remain separately unqualified.
+[Executed record](../reports/unfamiliar-work-completion-20261106.md).
+
+## Current position — 2026-11-07 — Explicit exception accepted; qualification continuing
+
+The human authorizes the remaining 72 contacts with the historical timed-out usage retained as
+unknown. A versioned exact-ledger/contact authorization now permits this historical exception in
+source-bound G0; every original physical charge/lane/time/tool limit remains. Foreign or future
+unknowns still stop. Fifteen scope checks pass and G0 v5 is running before paid dispatch. No closed
+allowance or original human pause is reopened. Company APIs remain disconnected.
+[Exact authority, proof and current result](../reports/unfamiliar-work-completion-20261106.md).
+
+## Current position — 2026-11-07 — Native workflow repaired; unknown usage blocks paid continuation
+
+The complete controlled lifecycle passes with native correction, issued Work IDs, independent
+files, publication and fresh reuse. Real Ask/selection/proposals run, but a consumer timeout cuts
+one correction stream before its usage receipt. The original stopping rule holds: eight physical
+contacts charged, 72 remaining, one usage unknown, zero live Work. The owned runner/gateway repair
+passes scoped regressions and actual CLI startup. Prior evidence/closed ledgers, company API
+disconnection, original work and human pauses remain. No paid continuation without an explicit
+exception and a passing current combined gate.
+
+## 2026-11-07 — Repaired review, native identity and receipt ownership; retained the stop
+
+Continued the authorized unfamiliar-work qualification. Preserved review reasons and used native
+`answer` before draft formation. The first real attempt exposes missing native `work_id`; a
+reserved scalar slot now receives the issued command identity and rejects overrides. Publication
+and fresh reuse retain its native meaning. G0 v4 passes A/B/C, including corrected files, injected
+rejection, activation, readback and three distinct identities. The next real correction reaches
+the owned 120-second cap and loses final usage on disconnect. Raised only that owned call limit
+to a campaign-bounded 300 seconds, drained already charged streams before close, and verified the
+actual startup and positive settlement paths. No new paid call after unknown usage. All four owned
+campaign DBs are retired and prior receipts remain byte-identical. The remaining policy decision
+is explicit human exception to unknown-usage stopping; native/model/production claims stay separate.
+[Executed evidence and exact remaining allowance](../reports/unfamiliar-work-completion-20261106.md).
+
+## Current position — 2026-11-06 — Real Ask passes; review-before-draft continuation remains
+
+The typed original Answer survives work-passage and subsequent protocol correction. The CLI gets
+the actual current message; both adapters complete the recorded native correction path in G0.
+The expanded source-bound gate passes the nominal controlled full lifecycle. Real Ask then succeeds
+on its first call and persists its complete interpretation. The selector requests a valid early
+review; the runner asserts draft review before providing its planned source/owner correction.
+A stops before Work and B/C are not run. This fresh allowance closes at 2/80, earlier allowances stay
+closed, and no real complex-work success is claimed. Company APIs and human pauses remain preserved.
+
+## 2026-11-06 — Repaired Ask retention and ran the fresh bounded qualification
+
+Moved work-passage rejection from the provider to the existing pre-release native finalizer, retaining
+full invalid calls in scoped repair. Added missing CLI current-message projection/guidance and a
+complete-call repair diagnostic that preserves work fields without inventing values or authority.
+The recorded second invalid replacement still rejects; a complete third G0 replacement succeeds
+through both provider adapters, native Ask/preparation, persistence and zero-dispatch replay.
+Nineteen scoped checks and expanded G0 pass. The CLI file's two unrelated type errors match the
+baseline exactly. The fresh real campaign makes one successful Ask call and one selector call;
+review is requested for the deliberately incomplete initial case. The test runner's early-draft
+assumption stops before the predeclared employee correction, so no proposal/Work or B/C follows.
+Preserved the actual outputs and native field check, closed the allowance without retrying, and
+retired both owned databases. No staging/commit, company connection or original pause continuation.
+[Proof and required early-review gate](../reports/ask-correction-repair-20261106.md).
+
+## Current position — 2026-11-06 — Real provider transport works; Ask correction remains blocked
+
+The actual CLI startup path is covered by G0 through the same plain/MCP runner and metered gateway.
+The controlled complete native lifecycle passes. The fresh real campaign reaches two successful
+provider responses, then fails Ask's verbatim/coherent interpretation checks before authoring or
+Work. B/C remain unrun under the stop rule; the new allowance is closed at2/80 with known usage.
+Company APIs, existing work/allowances and human pauses remain preserved. Real complex-work quality
+is still unqualified; no task-specific tool, generated decision or budget reset rescued the run.
+
+## 2026-11-06 — Fixed the CLI/gateway startup gap and used the fresh bounded allowance
+
+Reproduced startup failure through the actual installed CLI/runner/gateway with a strictly loopback
+upstream. Kept exact-model opaque tunnels denied and audited while permitting the separately metered
+Responses route; every other destination remains fatal. Disabled process-local analytics/exporters
+after the positive test caught a post-response analytics attempt. Removed the substitute active
+capture and proved declared output completion in plain/MCP startup plus company refusal before
+reservation. Native controlled G0 passes, including independent files and restart/readback.
+Two real Ask calls succeed at transport with known usage but fail the native message consumer:
+paraphrased passage, then a verbatim correction missing the other required work fields. Preserved
+both raw outputs and zero-call parser replays; no further paid work is dispatched. The original
+allowance remains closed, and both new owned DBs are retired normally. Production capability and
+frontend code are unchanged in this repair. No commit, company API or paused-run continuation occurs.
+[Requirement, affected paths, evidence and remaining semantic gate](../reports/cli-gateway-transport-repair-20261106.md).
+
+## Current position — 2026-11-06 — Native reference repair verified; live cases not qualified
+
+The composed method preserves exact child capability and execution-binding identity through current
+native authoring, compilation, publication and reuse. Fresh selected-request custody reaches Work;
+use-only employees retain their role. The finite controlled G0 passes the complete A/B/C lifecycle,
+checked files, correction, access restoration, fresh-process reuse/readback and child retirement.
+Real A stops before inference on the installed CLI/gateway startup mismatch; B/C are held by the
+original stop rule. The allowance closed at0 upstream contacts without reopening. No production or
+real-model task-family success is claimed.
+
+## 2026-11-06 — Repaired component authoring/publication and ran the bounded gates
+
+Carried disclosed component contracts into new proposals, expanded exact leaves for trials,
+preserved canonical child references and pinned execution bindings on publication, and retained
+current authenticated source custody in selected-method preparation. Kept legacy serialized local
+methods, historical evidence, authority, finite admissions and pauses. Added finite model accounting,
+independent file checks and fresh-process reuse/readback. The native G0 passes with authored controls;
+the first real Ask exposes a missing integrated startup-transport gate, before any upstream request.
+Kept11 denied model-host proxy attempts distinct from0 actual contacts; no company endpoint was
+attempted. The two successful controlled trials activate natively and C reuses in a separate process,
+but live A/B/C remain unqualified. All owned DBs are retired and failure/output receipts retained.
+No staging, commit, company API, old-allowance reopening or original-host restart occurred.
+[Proof, failure cause, preservation and remaining gate](../reports/capability-reference-repair-20261106.md).
+
+## Current position — 2026-11-06 — Local unified release and individual access
+
+The approved provider-disabled slice is implemented as frozen release06. Two native profiles share
+one bounded pool and retain independent authority; final typed sessions bind reads/commands/streams
+through account changes. Actual packaged two-user and restart/draft/citation flows pass. Real data,
+original hosts/pauses and existing allowances remain; no deployment. [Evidence and limits](../reports/unified-release-individual-access-20261106.md).
+
+## 2026-11-06 — Implemented initial unfamiliar-work gate; paid cases refused
+
+The human authorizes the planned G0-first experiment within80 physical contacts. Added a native
+authoring diagnostic and source/environment-bound dispatch guard. Captured selection discloses
+three supplied methods; new authoring loses their exact references, and its closed step contract
+rejects the canonical child reference. The two core prerequisites fail and later gates stay
+explicitly unexecuted. Actual run-cases entry refuses the receipt before provider setup; seven
+focused guard checks pass as component plumbing, not workflow qualification. No A/B/C contact,
+allowance opening, company API or production runtime edit occurred. Preexisting dirty/source bytes
+match before closeout records; the fresh owned DB/workspace is retired. The product composition
+repair and later semantic trials remain outside this failed gate's proof.
+[Requirement, paths, receipts, setup failures and cleanup](../reports/unfamiliar-company-work-real-model-20261106.md).
+
+## Current position — 2026-11-06 — One coherent expanded Goal
+
+Literal outcome and current situation lead. Native condition links bring recorded work beside its
+exact request; full supporting text stays available without repeating it at rest. Goal-wide suggestions
+and operational work keep their real scope and guards. All original request/draft/source keys remain.
+[Surface inventory, executed journey and limits](../reports/goal-unified-journey-20261106.md).
+
+## 2026-11-06 — Planned unfamiliar company work with real-model execution
+
+Recorded the requested no-company-API end-to-end qualification plan. A new combined customer
+handover outcome exercises existing repository/document operations, real model decisions, native
+correction, independently checked files, qualified activation and fresh-process reuse. Current
+authoring's capability-context and child-reference limits remain explicit preflight questions;
+authored execution or tool chaining cannot stand in for recorded-component reuse. Proposed limits
+are 80 aggregate physical model contacts across three cases, subject to a later source-bound gate
+and explicit spending authority. No live trial, runtime edit or operational change occurred.
+[Plan, exact boundaries and closeout contract](../plans/unfamiliar-company-work-real-model-20261106.md).
+
+## Current product position — 2026-11-05 — A Goal is one working surface
+
+Following founder rejection of the split report, expanded Goal now presents a native check map with
+one focused detail. A recorded personal request leads; other native panels stay mounted and selectable.
+Reading selection survives goal detours under the existing goal/version/assessment-scoped private
+provider. No-request reassurance belongs to state; assessment/provenance follow the work. Phone check
+browsing folds after selection, and the saved-data preview reserves its banner's real viewport space.
+All distinct check/assessment sources are reachable. Selected assessment text still enters the sole
+Ask with the original question intact. A fresh reviewer scored four visual fixes resolved; native
+saved/synthetic, targeted contract and build proof are in
+[the scoped report](../reports/goal-working-view-20261105.md). No model/company command or backend change.
+
+## Current product position — 2026-11-05 — Goal state and completion in one glance
+
+Expanded Goal exposes its actual status instead of hiding it in provenance. Situation and native
+completion checks share the laptop view and stack on phone; long literal reading and saved explanation
+use one assessment control. Compact unknown rows keep each accessible state without repeated visual
+labels. Requests, sources, private writing, Ask scope and all native command boundaries remain.
+Saved-company source/Ask/draft returns and synthetic request/earlier/unassessed/met states have rendered
+proof;49 targeted frontend checks and TypeScript/build pass. No model/company command or backend change.
+[Requirements, visual proof and limits](../reports/goal-visual-clarity-20261105.md).
+
+## Current product position — 2026-11-04 — Fast saved reads in the current preview
+
+Current5192 first views measure Home1.268s, catalog0.396s, direct Goal0.960s and saved Ask0.648s.
+Card hydration is2.550s; bounded native overlap retains the same1,898 SQL reads and fresh authority.
+Direct Goal skips the unrelated catalog; an explicit ordinary saved answer opens directly while new
+writing/navigation retain precedence. Original data, roles, requests, drafts and write host remain.
+A schema-matched, provider-forbidden read release serves exactly the current personal/card methods;
+no migration or original-host restart. Native/frontend/build and actual desktop/phone returns pass.
+[Requirements, lifecycle, proof and qualification limits](../reports/first-read-latency-20261104.md).
+
+## Current product position — 2026-11-03 — Fresh saved-company founder acceptance
+
+Actual saved-company Home → funding search → Goal/check/source → Ask and completed-answer returns
+now have fresh rendered proof. The Goal removes its duplicate all-unconfirmed count and distinguishes
+full assessment from source/date reading. Catalog continuation uses one stable guarded control across
+local rows, native loading and completion; long Ask messages remain recognizable without expansion.
+Existing source identity, requests, draft keys and native command/admission remain. Targeted frontend
+checks and TS/build pass; sampled accessibility/console are clean. Frozen-service Home14.2s and saved
+answer8.3s document LCP remain outside the current UI fixes; full UX Audit/production qualification
+is not claimed. [Findings, preservation and bounded proof](../reports/founder-acceptance-20261103.md).
+
+## Current product position — 2026-11-03 — Seventeen founder-journey findings
+
+The top five and the remaining retained findings now have bounded implementation changes across
+Home, company goals, Goal, Ask/source recovery and Work. Existing IDs, private writing, sources,
+confirmation and authorization remain. The saved personal read avoids unrelated issued-person Gap
+reads; company goals first expose the existing authorized index. Native read/correction and browser
+journeys are separate from actual provider execution and production qualification.
+[Lifecycle, affected paths, proof and remaining limits](../reports/founder-findings-implementation-20261103.md).
+
+## Current product position — 2026-11-03 — Expanded Goal as one working page
+
+Native end-to-end review removes false task cues, duplicate/unstyled source links, inset related-goal
+framing and stale visible pin feedback. Saved-data discovery aligns the pending Ask/Goal titles;
+a staged unassessed edge no longer displays an orphaned assessment date. Existing requests, drafts,
+confirmation and source authority remain.73 distinct affected checks and TS/build pass; actual
+saved reads and synthetic correction/return flows succeed. Selected visual/a11y gates are clean;
+saved catalog LCP8.408s remains a failed performance gate, separate from the UI corrections.
+[Findings, executed proof, corrections and limits](../reports/expanded-goal-review-20261103.md).
+
+## Current product position — 2026-11-03 — Help appears at the point of attention
+
+The founder identified repeated F badges and chose cursor-based reveal. A CSS-only refinement now
+reveals help for the hovered context or focused control, with no resting tinted badge or layout
+movement. Existing actions, requests and writing remain.16 existing checks and TS/build pass; native
+hover, keyboard, exact Explain/return/draft and selected desktop/phone accessibility succeed.
+[Lifecycle, evidence and limits](../reports/goal-selective-help-20261103.md).
+
+## Current product position — 2026-11-03 — The recorded contribution leads
+
+Refined What’s still needed around the actual personal request rather than equally weighted captions.
+Native status/Needs you stays attached to the check; scoped saved replies remain distinct from check
+completion, and after-choice checks cannot claim current input. Reassurance comes before informational
+work. A phone pass caught supporting-scope text running into the action and corrected its line break.
+Requests, private drafts, Explain and confirmation remain.34 affected checks, TS/build and bounded
+native responsive/source/Ask/decision flows succeed; no live-provider or production qualification.
+[Changes, lifecycle, evidence and limits](../reports/goal-needed-clarity-20261103.md).
+
+## Current product position — 2026-11-03 — Situation before instrumentation
+
+The expanded Goal now leads with its unchanged situation narrative in a calm reading highlight.
+Check navigation, native totals, sources/date and Explain form a quieter supporting row; historical
+and unassessed qualification stays ahead of interpretation. A first larger-type pass displaced the
+request; the final composition keeps the fresh laptop action above the Ask footer. Current/earlier/
+unassessed/after-decision, phone, tablet and actual saved long-summary checks succeed. Selected32
+existing checks and TypeScript/build pass; no data, policy, provider, pause or draft change.
+[Requirements, visual proof and limits](../reports/goal-position-highlight-20261103.md).
+
+## Current product position — 2026-11-03 — Founder interaction continuity
+
+Deep native interaction auditing repaired source-to-Ask review handoffs, async keyboard position,
+unknown pin state, unavailable-assessment guidance, tablet navigation and interrupted Ask scope.
+Private writing, unconfirmed choices, native sources and explicit commitments remain intact; the
+advanced Goal's leftover Ask shortcut is removed. Actual saved-company source/search return and
+synthetic correction/recovery flows succeed. Focused regressions and TypeScript/build pass, with
+separate bounded rechecks for four existing five-second test deadlines. Selected axe/console gates
+are clean. Saved first read remains8.216s; exhaustive controls, physical-device/contrast, founder
+comprehension and production qualification remain open. No model/company command, frozen-host,
+DB, policy, budget or pause change. [Requirements, fixes, evidence and limits](../reports/founder-deep-audit-20261103.md).
+
+## Current product position — 2026-11-03 — Goal orientation and contextual depth
+
+Expanded Goal has a compact position and navigable native check counts. Branded Explain more controls
+open a read-only Ask about the exact item without replacing writing or requests. Same-context follow-up,
+source/Goal return, interrupted receipt recovery and active-writing protection succeed. The 14 new
+checks, serial continuity recovery and TypeScript/build pass; selected desktop/phone/saved-data
+accessibility, console and API checks pass. Saved first-read latency remains 8.384s; model quality,
+exhaustive UX Audit and production remain
+unqualified. [Requirement, corrections, lifecycle and proof](../reports/goal-effortless-20261103.md).
+
+## Current product position — 2026-11-03 — Home leads to the relevant Goal
+
+Home now uses one Goal row with a brief native reason, across All and Decisions. It opens the Goal
+at the exact recorded item, preserving independent requests, source/review flows and private
+writing. Navigation is one-shot and version/assessment-bound for checks; changed targets show the
+latest state and loading/refresh does not take focus from Ask. Unlinked requests remain accessible.
+Final95 focused checks and TypeScript/build pass; desktop/phone native review, corrected decision,
+scoped draft save and Home return succeed. Selected axe/console/API gates pass; exhaustive UX Audit
+and participant/production qualification remain open. Existing work, saved data and pauses remain.
+[Requirements, lifecycle and scoped proof](../reports/home-goal-navigation-20261103.md).
+
+## Current product position — 2026-11-03 — One Goal thread, one Ask entry
+
+Expanded Goal now joins each check with its recorded personal request in one card. Review blocker
+belongs beside that request; Goal-wide decisions retain their own native scope in the same progress
+area. The sole sticky Ask names the current Goal, preserves existing drafts/history/receipts and
+provides explicit reply reveal for recovered conversations. No backend, worker, policy, data or
+budget changes. [Requirements, executed proof, corrections and limits](../reports/goal-cohesion-20261103.md).
+
+## Current product position — 2026-11-03 — Orientation before contribution
+
+Home now separates Goal navigation from explicit Review; the catalog exposes saved status/check
+state and keeps prose in Preview. Expanded Goal leads with outcome/standing and position, then a
+visible remaining-check map beside personal help. Unknown checks are unconfirmed rather than a
+zero-progress track; earlier/closed/after-decision snapshots stay qualified. Actual saved Alpen
+labels receive bounded column spacing and visible proposed standing. Native source/draft/copy/
+search return and explicit corrected decision succeed; same-Goal commit restores the overview.
+Affected frontend gates and TypeScript/build pass; selected native accessibility/geometry gates
+pass. Existing data, pauses, budgets, Ask/Work and independent dirty work remain. Full UX Audit,
+participant comprehension and production qualification remain open; native first-read latency is
+not repaired. [Requirements, paths, proof and limits](../reports/goal-orientation-20261103.md).
+
+## Current product position — 2026-11-03 — Coherent founder workspace after visual rejection
+
+The founder rejects the functional-but-disjoint expanding Ask header. Replace it with a compact
+bottom dock and the answer's persistent composer at the same edge; retain scope-owned writing,
+source/turn context, exact requests and all authority boundaries. Self-hosted variable Instrument
+Sans, shared760px alignment and restrained neutral/forest composition unify Home, catalog, Goal and
+Ask. Independent visual review caught excess Goal spacing; the corrected position summary remains
+visible while composing, and its44px review action fits above the resting dock at1280×720. Full364
+frontend tests, final affected16 and TypeScript/build pass. Native static font delivery is repaired
+and isolated ASGI/test-body checks pass; full pytest stalled before results. Native24 layouts and four nominal selected
+axe/console/API gates pass. A declared phone503 preserves writing and correction succeeds; the
+preview's separate unsupported saved-request501 is recorded, not promoted as native qualification.
+No new model/company command, DB copy, budget/pause change or frozen-host modification. Strict full
+UX Audit remains Incomplete; founder comprehension, physical phone and production quality remain
+unqualified. [Direction, external skills, corrections and proof](../reports/design-rethink-20261103.md).
+
+## Current product position — 2026-11-03 — Ask expands within the workspace
+
+Global Ask now expands/folds the existing header with one240ms transition, leaving the page visible
+and operable. Navigation folds it without rebinding private company/Goal/Work writing; explicit
+close and source/answer handoffs preserve focus. Existing contextual sends, citations, pending reply,
+error/cancel and inline follow-up contracts remain. Removed only global Ask's overlay/focus trap and
+its old popup animation. Full362 frontend tests pass; final affected10 checks and TypeScript/build
+pass. Native six-width geometry, source return, actual motion frames, nominal axe/console/performance
+and declared phone503→correction→200 pass locally. Existing work/frozen hosts/data/pauses preserved;
+no new model/company command. Strict full UX Audit remains Incomplete; device keyboard, OS reduced
+motion, fresh model semantics, founder comprehension and production operation are not inferred.
+[Design choice, affected paths, proof and limits](../reports/ask-entry-20261103.md).
+
+## Current product position — 2026-11-02 — Saved Alpen work acceptance
+
+Walk actual saved Alpen Home→mainnet search→roadmap checks→source→private follow-up→copy→return,
+and replay the existing completed company answer without new generation. Home now explains missing
+personal goal connections without denying independent decisions. An impossible condition no longer
+blocks optional per-check drafting: open/focus the exact message, keep source context below, infer
+no recipient or assignment and send nothing. Initial saved reads retain known scope or neutral
+company/server-selected Work across bookmark, pending recovery and explicit retry. Full360 frontend
+tests, normal TypeScript/build and real native copy/return pass. Five selected surfaces have axe/
+console/API failure0;15 phone/tablet/desktop layouts do not overflow. Usage/allowance files remain
+exact. Personal requests are not established in this saved snapshot; some native reads take7–9s.
+Selected source review is not fresh model quality or participant comprehension. No company command,
+DB copy, frozen-host/pause/budget change, commit or deployment.
+[Actual job, corrections, proof and limits](../reports/real-work-acceptance-20261102.md).
 
 ## Current position — 2026-10-24 — Modular harness completes bounded local app qualification
 
@@ -30763,6 +36596,19 @@ read-only process and synthetic restore pass; original/source bytes and Work rem
 The single-case runtime transition and all failed approaches/charges remain evidence.
 [Requirement, affected paths, proof and unverified gates](../reports/simulated-founder-live-20261109.md).
 
+### 2026-11-09 — Packaged native founder browser journey
+
+Prepared immutable local founder packages from the consolidated candidate. The actual native
+browser pass found ordinary answers were excluded from existing receipt bookmarks and recovered
+follow-ups lost their server-issued Goal scope. Extended the existing same-ID GET recovery and
+restored the issued Goal; removed both partial GoalSummary title stubs exposed while the catalog
+loads. New global/Goal reload and explicit scoped follow-up regressions pass, together with current
+session/history/first-read checks and TypeScript. All prior assertions and Work behavior remain.
+No backend/schema/prompt change. r3/r4/r5 artifacts stay historical; r8 is current. Native r4 proof
+is reused only under exact unchanged native/harness/corpus/profile bytes and fresh UI proof; the
+local dispatch runner checks the combined source-bound proof. Production team inference remains
+disabled. Two real browser sessions complete (24/24 aggregate); all 12 replies pass exact provider/SQL-write-forbidden cold reads. Supporting details reset per reply. All 43 affected frontend checks pass, including retained Work-read assertions with current labels. The report records the archive and sole active read-only preview DB/OID/consumer; completed other copies are absent.
+
 ## 2026-11-09 — Implement shared learning from people without a parallel semantic system
 
 Forked the current consolidated pilot and preserved its independent source/authority/history fixes.
@@ -31474,3 +37320,1148 @@ pending fixture source changes coverage; preserve completed:false/closed receipt
 model native replay freezes all inputs, cold-reads the three exact answer texts and reproduces
 QuestionCoverageChanged after mutation. Four owned DBs absent, all ledgers closed, old pauses
 unchanged. No new deferral or production-plant claim. [Evidence](../reports/slack-units-fix-20261120.md).
+## 2026-11-10 — Bounded real-Alpen Work retry and source-specific hold
+
+Two-contact authoring retry reaches a reviewed one-off plan. Actual native browser approval,
+cold admission recovery and explicit Work resume preserve that plan and its original request.
+The run exposes retired inputs, selector encoding, strict-schema composition and incompatible
+frozen-container/source-handoff checks. Each observed failure has focused native regression and
+bounded successful correction proof. Final native packet validation reuses the tool's actual
+type and validates the emitted ToolInvocation; fixed metadata and source authority stay enforced.
+
+Twenty physical contacts are used, no new contact follows the cap. Work has only confirmed head
+and preview reads, no render output. Cold provider/SQL-write-forbidden replay reads all four new
+saved replies twice and preserves original events/ledger bytes. The actual retained render
+correction now passes native input materialization. Separate pure render previews preserve all
+original text in Markdown/DOCX, but PDF fails emoji/long-link fidelity. Keep the Work held and
+require passing source-specific format proof before any future live dispatch. No production,
+external effect, original Learning resumption or full autonomous Work success is claimed.
+[Detailed evidence and limits](../reports/alpen-interactive-demo-20261110.md).
+
+### 2026-11-10 — Enabled the approved Ask-only real-Alpen demo
+
+Preserved the r19 runtime, existing company copy, original Work/Ask ledgers and held jobs.
+Added a separate Ask-only launcher and finite grant after explicit approval. Source-bound native
+preflight and unapproved-dispatch denial precede actual browser generation. One new real reply,
+reload and cold SQL-write/provider-forbidden read pass; Work/authoring/request writes remain403.
+The old tab's identity guard blocked same-person recovery after the host-policy change; cancelled
+the discard path and manually recreated only its already visible question in the same goal.
+All original writing remains protected; that bounded recovery does not close the general identity
+change/restart gap. No broader implementation, deployment or production proof is claimed.
+See [current run](../reports/alpen-interactive-demo-20261110.md).
+
+## 2026-11-10 — Implement and qualify continuous private Ask conversations
+
+Replaced current per-question pages with one transcript/composer. Added native thread membership,
+private draft CAS and exact authorized continuation context; preserved old answer IDs and bound
+legacy saved-answer writing before its first follow-up. Corrected late-result/draft-generation,
+source/Goal scope and focus return, reading anchors and all-producer history capacity. Native
+successful correction, cold reads, source withdrawal/restoration and explicit control replay pass.
+Desktop/390px/320px scripted browser and scoped axe checks pass, with diagnostic-harness limits
+recorded. Retained fixture/Work adapters have named cleanup gates. Original dirty work, r19 demo,
+requests/drafts, ledgers and human pauses remain untouched. Packaged r1; no paid model or full
+Alpen copy. Current-runtime real-model acceptance remains at its explicit allowance boundary.
+See [the scoped outcome record](../reports/ask-conversation-threads-20261110.md).
+
+## 2026-11-10 — Complete bounded real-Alpen conversation acceptance
+
+Created one transaction-consistent active-demo copy;219original tables restore exactly and only
+migration bookkeeping changes on upgrade to228. Source-bound native preflight blocks four
+invalid-proof variants before dispatch. Four real-model questions complete with454,522input and
+0unknown/in-flight. Packaged-wrapper draft and numbered-list regressions are reproduced and fixed.
+Native authorization batching retains fresh source denial/restoration and exact saved payloads;
+read latency improves20% in the three-reply sample but remains8.5s. SQL-write/provider-forbidden
+cold recovery and actual browser restart preserve4answers/3threads/exact writing. Live host closes;
+final r3 saved-only review retains the owned copy with an explicit retirement gate. Original demo,
+source data, old grants and user-visible prototype remain untouched. No extra model, Work,
+Learning, source sync, deployment or general performance claim.
+[Requirement, lifecycle, proof and limits](../reports/ask-conversation-threads-20261110.md).
+
+## 2026-11-10 — Enable the human's normal Ask questions
+
+Activated the explicitly approved fresh10-session/1M/10MB allowance on the existing r3 Alpen
+copy. A separate launcher/ledger replaces the saved-only listener; no app/schema/data-copy change.
+Removed the four-template host filter for this normal-demo scope, retaining native authority and
+frozen original unfinished holds. Provider-free native saved reads, session/CSRF/company-write
+boundaries and actual runner admission/failed-proof probes pass. No paid test call consumed from
+the new allowance. Closed original ledgers and all saved conversations/drafts are preserved.
+Existing records capture the known latency gap; no new design/architecture or reusable failure
+lesson was introduced, so decisions/learnings did not need another entry.
+
+## 2026-11-10 — Ask starts where the founder is working
+
+Normal Home/Goal entry now expands the same composer before navigation; valid Send enters the
+same mounted conversation. Private metadata restores draft/context/last parent without old prose.
+Native successful continuation and denial gates, affected App flows, desktop/phone/keyboard,
+TypeScript/build and consolidation pass. Frozen r4 replaces only the5294 listener, retaining the
+same database and untouched approved ledger;0 model calls. Exact requests/threads/drafts survive.
+The owned small fictional proof DB is retired with receipts; original user-visible copies remain.
+[Requirement, affected paths, executed proof and limits](../reports/ask-compose-20261110.md).
+
+## 2026-11-10 — Put the Goal's situation and completion path ahead of metadata
+
+Removed the standalone Earlier assessment strip; saved dates qualify the situation quietly. One
+Path to completion joins literal requirements, explicit uncertain/blocked state and real personal
+requests. Current/stale/closed/post-decision guards, exact sources and all drafts remain. Affected
+journeys and saved-Alpen native checks pass; desktop/phone review exercises selection, source/Escape
+return and private draft preservation. Visual proof exposed a CSS primary-style override; final r6
+scopes the existing secondary modifier. The same5294 DB/allowance is retained with0model contacts;
+only three frontend runtime files differ from r4. Owned fictional preview retired; original hosts
+and human writing untouched. [Executed proof and limits](../reports/goal-path-20261110.md).
+
+## 2026-11-10 — Removed uncertainty status; added direct requirement input
+
+Removed the visible Unconfirmed status rather than substituting another uncertainty label. Reused
+native human feedback and a narrow opt-in preview permission. Preserved requests, drafts, Goal
+versions and finite model authority. Focused proof covers correction/replay/cold persistence and
+pending/error custody across remounts; packaged preflight is source-bound. Existing native schemas,
+Goal writers, model prompt and deferred processing remain unchanged. See the linked report above.
+
+## 2026-11-10 — Removed the catch-all goal tools section
+
+Moved permissions into Goal options and populated saved-approach review into next-action context.
+Kept the same scenario/delegation workspaces, confirmations and mutation guards. Updated the former
+lazy-read assertion explicitly: approaches now read after Goal selection to determine whether an
+entry should exist, while delegation and other workspaces remain on demand. No new data cache or
+backend path; all existing review/draft assertions survive at their new entry points.
+
+## 2026-11-10 — Removed classification and duplicate Ask source controls
+
+Reused the exact native feedback operation and private writing/pending custody; removed the radio
+group and its unused styles. New input keeps the native neutral update default, while existing
+command metadata remains untouched for replay. Consolidated both Ask source inventories into one
+shared renderer and suppressed paragraph source dropdowns only on Ask. Retained non-Ask paragraph
+citations, summary/full-answer wording, unique evidence IDs, original-source claim context and
+per-answer disclosure reset. Updated existing source-return assertions at their new entry point.
+
+## 2026-11-11 — Completed50founder journeys without changing the product
+
+Read native saved Alpen and exercised Send/Save/decision/faults only in the owned intercepted
+workspace. The fresh self-critique retained14of16candidate findings. Successful continuity,
+explicit confirmations, source return and exact writing custody are preserved strengths; truthful
+receipt states and complete stale-version recovery are the leading defects. Seven-width geometry,
+six scripted axe scenes, native request timings and exact data/ledger hashes are linked in the
+report above. No source/runtime/schema/policy/model change. Owned5297server and audit tabs closed;
+native5294and original human writing stay untouched. No whole-product or production Pass claim.
+
+## 2026-11-11 — Approved founder fixes and visual refinement activated
+
+Reproduced false Ask saved-state wording and disappearing stale-Goal correction before repair.
+Implemented the approved five areas and related fourteen findings with coherent SVG controls,
+private native follow-up recovery, bounded catalog admission and measured same-result evidence
+query optimization. Added only migration110; no old request/source/receipt or authority retired.
+Scoped successful native correction/cold recovery/rights tests, affected consumer flows, typed
+build/consolidation and actual desktop/phone interactions pass within their named limits. Same
+Alpen DB/OID and634/5/5saved rows plus existing ledger hashes remain exact; no verification model
+call. Final r15host5294 retained; owned synthetic host/tabs retired. Heavy refresh remains7.4s.
+Updated current position, decision, lesson and product/design rules; no new agreed deferral or
+TODO change. [Closeout and remaining gaps](../reports/founder-refinement-20261111.md).
+
+## 2026-11-11 — Goal metadata recedes; supporting detail uses one entrance
+
+Removed the requested badge/freshness line, moved conversation history beside Goal options and
+merged supporting evidence/record access while retaining native IDs, history, private writing and
+failed-read access. Reproduced the badge regression; exact affected source/reading cases and header/
+history controls pass. Native r15 proof reused only after byte equality; frozen r16 passes packaged
+preflight and desktop/phone source/history interaction. Same data/ledger hashes remain exact, no
+model call or company write. Updated current position, decision and product/design guidance; no
+new reusable lesson or agreed deferral warrants a learnings/TODO edit. [Closeout](../reports/goal-header-simplification-20261111.md).
+
+
+### 2026-11-11 — Product-wide visual role correction
+
+Reproduced the14px/muted versus18px/ink Goal section mismatch on saved Alpen. Two independent
+source/type assessments and rendered surface checks identified role drift, a generic descendant
+modal selector affecting Updates cards and flattened-tree dock order. Corrected existing owners,
+shared SVG consumers and Updates/Ask single-canvas promotion; preserved exact private writing and
+return state. Final r21 retains byte-identical native/runtime/schema and the same saved-data/ledger
+hashes. Owned fixture retired, real demo retained. Native search-title mismatch remains documented;
+no paid/model, company-write, Work, physical-device or production qualification is implied.
+[Full report and executable evidence](../reports/product-visual-system-20261111.md).
+
+## 2026-11-08 — Carry reviewed Drive permission identity into activation
+
+Close the first missing seam between Drive onboarding and production hydration. The Workspace setup
+now derives the Drive owner's Fyralis principal from the existing reviewed Gmail mailbox ownership
+mapping, pairs it with the permission ID returned by Drive's authenticated provider identity, and
+shows that exact mapping during root review. Activation writes a mode-protected, generation-bound
+`google-drive-permission-policy.json` beside the enabled installation. Poll-runtime discovery loads
+and revalidates both artifacts plus the durable lifecycle authority before registering Drive work;
+a missing, changed or unrelated policy fails closed on restart.
+
+Added the permission-policy artifact and access review copy; modified Drive authority-reference and
+poll binding validation; preserved the existing root inventory/change worker, content custody,
+normalization, canonical writer, schemas, migrations and credentials. No fallback or second access
+architecture was added. Fourteen focused onboarding/activation/environment tests pass, including
+missing/changed policy and missing owner mapping, with scoped Ruff and strict mypy clean.
+
+This is selected-principal access proof, not company-wide Drive coverage or live Google evidence.
+Provider-derived root discovery, additional Directory user/group mapping and initial content
+hydration remain the next Phase 4 work; the explicit external Workspace-admin qualification gate
+remains unchanged.
+
+## 2026-11-08 — Make selected Drive roots hydrate before activation becomes healthy
+
+Compose bounded initial Drive file hydration behind the existing governed root worker. Each exact
+current root receipt now issues supported Google Doc, Sheet, PDF and text file identities into one
+tenant-scoped PostgreSQL work table bound to the installation generation, authority digest, root
+receipt and reviewed permission policy. The worker leases one file, runs the existing current-file
+acquisition service, and checkpoints only its selected or explicitly parked result. Activation
+health stays false until every supported file in every selected current root is complete.
+
+Added the content-free work/checkpoint table and RLS policy, hydration contracts/store/worker and
+migrated-PostgreSQL restart, expiry and policy assertions. Modified only the Drive activation
+composition, migration/release inventory and exact database-object policy. Preserved the governed
+root/change worker, provider client, raw custody, normalization, current document selection,
+canonical projection and all historical migrations; no dual reader or writer was introduced.
+
+Twelve focused migrated-PostgreSQL tests pass, including clean migration application, durable
+restart, lease recovery and fail-closed tenant RLS. Sixty-nine scoped composition, environment,
+database-policy and release tests pass; Ruff and strict mypy are clean. The pinned PostgreSQL role
+rehearsal additionally exposed older release-policy inventory drift across previously merged
+subsystems. That remains an internal deployment gate and is recorded explicitly rather than hidden
+as a provider limitation. Initial selected-root hydration is complete; provider-derived root
+discovery, broader Directory permission mappings and live Workspace-admin evidence remain open.
+
+## 2026-11-08 — Reconcile the complete release database inventory and tenant boundary
+
+Turn the fail-closed database-policy rehearsal discovered during Drive hydration into an exact
+release correction. Review the fresh migrated catalog and admit all 228 relations/sequences and ten
+functions across eleven application schemas. Preserve inventory admission separately from runtime
+authority: existing schema owners keep their reviewed grants, identity-visibility execution is
+limited to the object/document and assimilation callers, and trigger projections receive only the
+specific cross-schema reads, goal-gap insert and sequence rights their security-invoker paths use.
+
+Add a forward-only security migration enabling the standard tenant isolation policy on all 16
+tool-execution tenant tables. Do not grant any role tool-execution access merely because the schema
+is now recognized. Advance the database-policy digest, migration manifest/hash lock and all release
+count/inventory fixtures to the exact 219-migration bundle; preserve every historical migration.
+
+The eleven-test database-access and tenant-RLS suite passes twice on separately created databases
+using the pinned PostgreSQL/pgvector image. Sixty-five migration, wheel, release and upgrade-
+recovery contracts pass, and scoped Ruff plus diff checks are clean. This closes the internal
+release-policy drift recorded earlier today; it does not claim target-cluster recovery or add a new
+tool-execution runtime owner.
+
+## 2026-11-08 — Remove customer-transcribed Drive root and provider identities
+
+Replace the Drive onboarding authority template with a deployment-owned template containing only
+Fyralis installation identity, official service origins, hard crawl/page bounds and one conservative
+root access ceiling. Verification now derives the Google permission ID from `about.user`, resolves
+the real My Drive folder ID through `files.get(fileId=root)`, and pages the acquisition subject's
+visible Shared Drives. Hidden drives are excluded; repeated tokens, over-bound pages, malformed
+roots and duplicate provider IDs fail closed.
+
+The administrator selects exact provider-derived IDs and sees the verified subject → Google
+permission ID → Fyralis principal mapping plus a direct official Shared Drive guide before canary.
+Activation persists the derived root IDs/names and only the selected scope. Update the secret-free
+deployment example to remove placeholder principal/root IDs. Preserve the existing enabled Drive
+artifact, acquisition authority, permission policy, hydration worker, raw/canonical paths and
+historical contracts; no compatibility template or alternate discovery path remains.
+
+Twenty-eight scoped onboarding/runtime/activation tests pass with one PostgreSQL-only test honestly
+skipped, and sixteen Drive contract/client/inventory tests pass. Ruff, strict mypy, example parsing
+and diff checks are clean. This closes provider-derived roots for the selected principal, not
+company-wide coverage: broader Directory user/group bindings and live Workspace-admin evidence
+remain open.
+
+## 2026-11-08 — Resolve reviewed Workspace users and groups to exact Drive permission identities
+
+Extend the Workspace DWD boundary with Google's read-only Directory group scope. Discover bounded,
+paginated company groups alongside active users, then validate every deployment-owned company email
+→ Fyralis principal/group binding against that exact customer. Resolve the separate opaque Drive
+permission namespace through the official read-only v2 `permissions.getIdForEmail` endpoint and
+cross-check the acquisition subject against v3 `about.user.permissionId`.
+
+Persist the provider email only as audit provenance in the generation-bound permission policy;
+authorization still keys exclusively on the opaque permission ID. Activation compares the full
+reviewed email/type/Fyralis-subject set, rejects changed or incomplete policy, and continues to hide
+unmapped, domain and public ACLs. The Drive setup page links the official Directory scope and
+permission-ID documentation, while the deployment example contains the exact additional DWD scope
+and irreducible Fyralis identity bindings.
+
+Forty-seven focused Directory, DWD, Drive contract/client/ACL, onboarding, UI and activation tests
+pass. The suite includes group pagination, cross-domain/duplicate rejection, absent groups,
+duplicate Drive permission IDs and changed activation policy. Ruff, strict mypy and strict example
+parsing pass. This is provider-free production implementation evidence, not live Workspace-admin
+qualification; durable post-activation suspension/group-removal reassessment remains Phase 4 work.
+
+## 2026-11-08 — Fence active Drive acquisition on company identity drift
+
+Extract the Directory user/group and Drive permission-ID checks from onboarding into one shared
+provider verifier. Wrap the active root/hydration round robin with a reassessment worker that runs
+before its first content unit after process start and every five minutes after a successful check.
+Keep the interval checkpoint process-local so restart verifies immediately rather than restoring a
+possibly stale success.
+
+Reassessment compares the complete provider result with the protected generation-bound permission
+policy and enabled installation. An exhausted credential/provider failure, suspended mapped user,
+removed group or changed opaque permission ID raises inside the governed runner; the existing
+activation supervisor then persists `ACTION_REQUIRED` and does not schedule that generation again.
+The action-required Drive page explains the exact successor-generation redeploy, discovery, canary
+and approval procedure and links Google's delegation and Directory scope documentation.
+
+Focused tests prove immediate and interval verification, restart recheck, no delegated content work
+after verification failure, suspension rejection, group-removal fencing and the recovery guidance.
+This closes the provider-free continuous-authority implementation boundary. A real Workspace-admin
+run on the target deployment, including live permission narrowing and successor reconnect, remains
+qualification evidence rather than something provider-free tests can establish.
+
+## 2026-11-08 — Reconcile Miro and Notion rotating credentials with the production owner
+
+Audit the executable poll composition rather than trusting two stale TODO entries. Miro and Notion
+already instantiate the provider-neutral credential manager under their exact active generation,
+pass its normal resolver into activation and pass forced refresh into the clients' single 401 retry.
+Miro additionally refreshes before its provider-reported expiry; Notion has no reported expiry and
+therefore rotates only after an authenticated failure.
+
+Add direct PostgreSQL proof at the shared manager boundary. A competing worker cannot reuse the
+one-use rotating token and does not incorrectly fence the still-active version. A provider refresh
+rejection marks that version `reconnect_required` and leaves no active credential. All eight
+credential-version tests pass against the digest-pinned PostgreSQL 16/pgvector 0.8.6 image. Update
+the TODOs to completed internal work while retaining live provider and target-deployment refresh,
+revocation and reconnect as honest Phase 6/7 qualification gates.
+
+## 2026-11-08 — Reopen bounded machine-source production composition from executable evidence
+
+Compare the frozen readiness baseline, current production role composition and normalizer runtime
+instead of inheriting the older handoff report's stop point. AWS, Figma, HiBob and Ashby each have
+provider-free onboarding, protected enabled artifacts and canonical seam tests, but none has a
+production activation binding. The production raw-normalizer role includes Miro only among the five
+bounded machine sources. Therefore these four rows still contain internal Phase 4 work even when no
+live provider account is available.
+
+Record one shared completion gate that requires exact-generation lifecycle matching, durable
+checkpoint/restart behavior, custody-before-advance, periodic reconciliation, credential and
+artifact drift fencing, production normalizer composition and the existing sole canonical route.
+Keep the real-tenant gates separate. This prevents “externally blocked” from concealing missing
+runtime ownership and sets the next implementation tranche explicitly.
+
+## 2026-11-08 — Compose HiBob selected profiles and signed wakeups into production
+
+The HiBob production owner now loads only the protected enabled generation, matches the reviewed
+company/service-user, selected employee/field scope and mounted API credential, then registers one
+stable `selected-people` resource. A durable cycle captures metadata before profile batches and
+uses the acquisition ledger's cursor version to derive restart-stable run identity. A broker failure
+after object custody resumes without another provider read; raw normalization replays the exact
+attempt input checkpoint before emitting employee snapshots.
+
+Official documentation review established the remaining webhook details: the header is
+`Bob-Signature`, the digest is Base64 HMAC-SHA512 over exact bytes, endpoint setup sends an initial
+Ping test before the signing secret is available, and v2 delivery retries can continue for three
+days before deactivation. The product route now acknowledges only the two exact side-effect-free
+ping bodies without authority. Every real event reloads active authority, verifies the signature,
+custodies exact bytes, reloads authority again, and wakes the bounded API owner. Its raw record
+becomes an audit control only. Onboarding carries the callback, admitted event set, secret-copy step
+and direct official guide; the generated signing secret has a distinct Kubernetes target.
+
+The focused HiBob connector, onboarding, activation and production-composition run passes 70 tests
+against the pinned PostgreSQL 16/pgvector image, with scoped Ruff and strict mypy clean. This closes
+the selected-profile poll/webhook wiring, not HiBob as a whole: company-wide employee discovery,
+deletion/join/leave/revocation semantics, successor reconnect, a live administrator tenant and
+deployed S3/Kafka/PostgreSQL recovery remain explicit gates.
+
+## 2026-11-08 — Compose AWS selected tagged resources into production
+
+AWS now has one production `selected-tagged-resources` owner over the reviewed account, cross-account
+role, regions and resource types. The runtime resolves only the mounted external ID, uses the workload
+credential chain to assume the customer role for 15 minutes, and never persists AWS access keys.
+Exact HTTP bytes are sealed by botocore's pre-parse hook; replay derives the successor before the
+ledger publishes and advances. A real-PostgreSQL fault test proves broker failure resumes the object
+without a second STS/resource acquisition and normalization replays `cursor_before` into canonical
+snapshots plus control. The focused 35-test run, Ruff and strict mypy pass.
+
+This closes bounded AWS runtime composition, not design-partner onboarding. Generated IAM/
+CloudFormation setup, provider-derived discovery, live least-privilege/revocation/reconnect and target
+S3/Kafka/PostgreSQL recovery remain classified separately.
+
+## 2026-11-02 — Accept the journey against actual saved Alpen records
+
+The real account has no established personal goal links or recorded requests, so surface that limit
+instead of implying an all-clear. Follow a saved mainnet roadmap gap and its September17 authority
+source; enable an explicit private draft from the selected verification check. Prepare a dated
+question to Monika about agreed coordination scope, signoff boundaries and the integrated plan;
+verify exact copied text, source return, filtered-catalog return and independent saved-Ask writing.
+Fix initial native replay scope across bookmark/pending/retry; never infer scope from output goals.
+Full49-file360-test gate, TypeScript/build, selected native axe/console/network and15 three-width
+layouts pass. Model/embedding usage and allowances remain byte-exact. Preserve all earlier work and
+originals. Read latency and missing personal-request data remain honest limits, not UI speed or live
+comprehension claims. Current/decision/lesson/README/map records change; no user-agreed TODO deferral.
+[Requirement→paths→executed proof→remaining gaps](../reports/real-work-acceptance-20261102.md).
+
+## 2026-11-03 — Replace abrupt global Ask with an expanding header
+
+Kept the learned entry location and made room for writing within the shell. The newly reachable
+navigation boundary gets an executable scoped-draft gate; native focus caught a visibility-transition
+conflict that component tests missed. Fresh critique caught legacy entrance motion/40px target.
+Both corrected; exact proof and remaining qualification boundaries are in the linked current report.
+
+## 2026-11-03 — Visual quality requires a coherent composition
+
+The user rejects the previous test-qualified header design. Applied three public external design
+skills and fresh screenshot review to the actual four-surface app. Corrected the review's viewport
+allocation finding, retained every existing test case and native authority boundary, and verified
+successful contextual/keyboard/multiline/error correction flows locally. Retired header-only Ask
+styling/controls and old entrance motion. The detailed report preserves failed font delivery and
+unqualified fixture substitution evidence; neither is silently presented as a passing native gate.
+
+## 2026-11-03 — Make the Goal understandable before asking for help
+
+Apply the founder's explicit rejection of the prior expanded Goal. Replace hidden completion and
+obligation-first composition with outcome, position, visible check states and contextual contribution.
+Actual saved records catch proposed-status column crowding and the empty-track uncertainty problem;
+independent review catches after-commit scroll loss. Preserve existing requests, drafts, sources,
+version/admission boundaries, tests and frozen runtimes. No model/company command or deployment.
+[Executed proof and remaining limits](../reports/goal-orientation-20261103.md).
+
+## 2026-11-03 — Audit transitions as the founder's actual job
+
+Walk Home→Goal→request/source→Ask→return, native choice/correction and queue refresh, private Goal
+creation/revision, updates, optional Work/requests and protected session recovery. Independent visual
+review exposed tablet collisions and background focus after restored review. Receipt recovery also
+needed the original issued scope, rather than an output Goal. Preview display drift was corrected at
+its producer; the speculative production parser was removed. Existing test assertions and before-turn
+files remain preserved. [Executed evidence and unqualified boundaries](../reports/founder-deep-audit-20261103.md).
+
+## 2026-11-03 — Make the situation the visual lead
+
+The founder rejects the Where things stand panel's competing labels, status, counts and date.
+Recompose its existing native information around the situation paragraph; preserve all exact
+content, requests, contextual Ask, sources and historical qualification. Rendered iteration removes
+an extra metadata row that initially pushed the laptop action down. Native phone check/source/Explain
+return and actual saved long-summary reading succeed. No existing test assertion is changed.
+[Scoped proof and lifecycle](../reports/goal-position-highlight-20261103.md).
+
+## 2026-11-03 — Resolve Learning boundary rules against Alpen evidence
+
+Define exact publication, correction/replacement, cross-owner nomination and acceptance rules
+using preserved bridge, CLI/QA, hotfix/VK, Ledger and identity records. The saved funding account's
+reported signature cannot settle an unmatched earn-vault prerequisite. Preserve original terms
+versus current assessment versions, useful identity uncertainty and existing empirical admission.
+Review also catches accepted-command versus rejected-draft identity, immutable snapshots and the
+missing positive real case for a generic learned-State replacement writer.
+
+The [specification](../plans/learning-boundaries-alpen-20261103.md) and linked design/hold records
+are documentation only. Source fingerprints, references, scope, acceptance definitions and edited
+text are checked; no application test, model/embedding call, database operation, runtime or policy
+change is performed. Native/autonomous/production gates remain unexecuted for the proposed system.
+
+## 2026-11-03 — Implemented the seventeen retained founder findings
+
+Implemented the top five first, then closed the related draft, source, request, outcome and search
+paths. Native walkthroughs exposed and corrected an undersized phone disclosure, duplicate result
+representation, lost request focus, pending-search layout movement and source context shared across
+distinct opens. Independent review preserved the execution-provenance guard and request-role
+admission. Existing private writing, issued requests and unrelated dirty work remain.
+
+The [bounded report](../reports/founder-findings-implementation-20261103.md) separates native
+provider-free correction/read proof, synthetic browser contracts, saved-company GET-only reads and
+production qualification. No actual-company command, provider call, policy/allowance change or
+human-paused continuation was performed. Disposable proof services/bundles are retired; an active
+GET-only review tab and its proxy remain available. The existing synthetic preview is refreshed
+without reloading prior user tabs.
+
+## 2026-11-03 — Fresh saved-company acceptance closeout
+
+Walked actual saved Home, funding search/Goal/source, a known-completed company Ask and draft returns.
+Fixed four bounded clarity/continuation findings, including a native keyboard focus loss during
+continuation. Preserved baseline files and original user tabs/services. No actual-company/model
+command. Proof and the unchanged frozen-service latency limits are in the acceptance report.
+
+## 2026-11-04 — First-read latency closed in the saved-data preview
+
+Served the existing personal-read fix, overlapped bounded card reads, removed direct Goal's full
+catalog dependency and made explicit saved answers primary. Fresh same-port views are0.4–1.3s, with
+saved progress arriving2.6s. Preserved source/request/draft/role boundaries and original user tabs;
+verified native access restoration, actual source/Ask/Goal returns, phone writing and pending-request
+containment. Original write runtime and DB schema remain untouched. See the first-read latency report.
+
+## 2026-11-05 — Expanded Goal visual hierarchy
+
+Reproduced the hidden-status failure, exposed native status, replaced the dominant prose banner with
+an adjacent situation/completion composition and unified full reading without losing literal content.
+Phone supporting controls are compact; exact requests remain attached to their check. Original user
+tab and saved data remain untouched.49 relevant frontend checks/build and native saved/synthetic
+reading, source, keyboard and private-writing returns pass with bounded qualification in the report.
+
+## 2026-11-05 — Goal working surface after renewed founder rejection
+
+Replaced the rejected split report with a connected check selector and focused native detail. Kept
+requests mounted; tested native source/Ask/catalog detours and exact private request writing. Fresh
+independent craft review found four material issues; the scored fix batch resolves all four in the
+captured desktop/phone states. Contract testing also caught selected-text Ask's old narrow container;
+the same bounded passage reader now covers the actual Goal reading surface. Full sources and reading
+selection recovery have failing-before/passing-after gates. See the scoped report for evidence and
+remaining qualification limits. Original user tabs, dirty work, native data and paused runs remain.
+
+## 2026-11-06 — Expanded Goal coherence correction
+
+Founder feedback exposed that the previous main-panel redesign left competing remaining-work,
+next-step and recorded-work concepts. The replacement co-locates native work and exact requests;
+retains unmatched/suggestion scope, review and private writing; and promotes the literal outcome.
+A full-record opening was rejected during render because it displaced useful work. Independent
+review then found overlapping focus frames and repeated work narration; one fix batch resolved both.
+Native/source/Ask/Home/catalog/draft/corrected-decision and desktop/phone evidence are in the scoped
+report. Existing dirty work and history remain; no model/company command or backend policy change.
+
+## 2026-11-06 — Planned unified release and individual founder access
+
+Inspected the actual company launcher, native session/router and policy composition, schema/package
+checks, browser identity/draft/stream consumers and matching prior proof. Recorded a phased plan for
+one source/frontend/schema release, complete per-person runtime/policy routing and successful native
+access/correction/recovery. Stale-tab cookie changes, final session validation and exact migration
+lineage are explicit gates. The human's planning-only hold leaves runtime implementation, builds,
+application tests, models, database operations, hosting and current previews untouched. No reusable
+lesson is newly proved. [Detailed plan and remaining operational inputs](../plans/unified-release-individual-access-20261106.md).
+
+## 2026-11-06 — Unified release and individual access implemented after explicit resumption
+
+Built source/static/migration verification and complete named profile composition, retaining existing
+single-user behavior. Native tests caught metadata-only Ask blocking and overly restrictive saved
+read scopes; browser proof caught deferred-login adoption and saved-answer recovery defects. Each
+has focused correction/success gates. Same-Person principal changes and late GET/POST/Ask/product
+events now have executable isolation proof. Actual two-user HTTP/browser, schema rollback/replay,
+frozen install/build and bounded package checks pass. The unrelated old-schema fixture and broad
+native typing limits are explicit. Retired only owned synthetic resources after receipt/OID/client
+checks; retained release06. Original data, hosts, dirty work, pauses and closed budgets remain.
+[Requirement → paths → proof → remaining operational work](../reports/unified-release-individual-access-20261106.md).
+
+## 2026-11-06 — Remaining preview migration fixture closed
+
+Reproduced the interior-history-hole failure. Replaced the fabricated downgrade with unchanged SQL
+from a genuine pre-091 component prefix on a fresh owned database. The repaired native preview gate
+now proves old-schema rejection, committed upgrade, exact replay and reconnect readback; a middle
+hole remains rejected and is rolled back. The existing populated143-baseline failure/rollback/saved
+request/replay gate also passes. Only this test/imports and closeout records change; all12 other test
+functions remain AST-identical. Owned proof DBs are absent after exact identity/client checks;
+original data, preview PIDs, pauses, allowances and release06 remain. No model contact or deployment.
+[Executed proof and limits](../reports/migration-fixture-20261106.md).
+
+## 2026-11-08 — Repair shared Work binding, correction, settlement and proof custody
+
+Reproduced wrong-key/empty-value admission and proved the small selected-contract binding core before
+journal/UI integration. Carried typed feedback to all three consumers; preserved use-only case
+correction, verbatim custody, current authority and exact method/origin. Known invalid selectors now
+settle with actionable feedback; absence is explicit and can be reconsidered within the same ceiling.
+Known binding responses survive a post-contact permission change; unknown outcomes block replay.
+Search-only no longer qualifies the local create outcome, while actual effects complete the same Work.
+All A/B/C bad handoffs complete through native app APIs, including recipient/event correction,
+reconciliation without duplicate create and fresh-service exact-method reuse. Mechanical mutation
+checks reject five bad outputs. Source freezes caught missing code/resources/build configuration;
+current focused gates and frozen TS/build pass, with unchanged native proof explicitly reused.
+Preserved failed bundles, original30 DB identities, closed ledgers, pauses and concurrent Goal work;
+retired only owned empty proof DBs after receipt/OID/client checks. Browser proof is explicitly outside
+this closeout at the user's direction; real-model quality and production remain separate.
+[Lifecycle, proof and gaps](../reports/work-contract-repair-20261108.md).
+
+## 2026-11-09 — Audit the complete founder journey and challenge its evidence
+
+Reconstructed the product before critique, inventoried current React and separate operator/prototype
+roots, and modeled104 states/131 representative transitions. Exercised saved-company reads and
+isolated fictional actions; independently reproduced Request source race, denied-cache presentation,
+writing loss, failed logout, saved-read retry, duplicate assessment and check/answer return failures.
+Preserved actual success/correction controls, including Decision conflict recovery and unrelated
+staffing, Work permission restore and report failure→explicit retry→recorded/still-unverified status.
+Independent challenge withdrew the missed CSS-override finding and intentional full-reload limitation;
+corrected14 responsive labels against actual JPEG/DOM dimensions and excluded two incomplete axe
+attempts as passes. Source baseline/supplemental hashes match; no production fix, model call, real
+company write, allowance/grant change, pause resume or database operation. Only audit-owned tabs/
+hosts retired; original preview and user work remain. Documentation/ledger checks are separate from
+application qualification, which remains Incomplete. No implementation decision or agreed fix deferral
+was made; decisions/todo/learnings records need no empty change.
+[Complete audit and exact remaining proof](../audits/ux/2026-11-08-founder-journey/README.md).
+
+## 2026-11-11 — Work completion implementation in progress
+
+The approved completion plan is being implemented in an isolated worktree with incoming source/
+dirty-work custody. W01–W05 core corrections, W06 native discovery and W07 requester gates have
+bounded executed proof; W08 removes future-use constraints from current-case execution while
+preserving explicit reuse checks. Failed attempts and the post-approval stale-source correction
+are retained. Native source paging now proves complete contiguous coverage and carries restrictions
+from the whole source scope, including undelivered private records. See the
+[packet progress/evidence](../reports/artifacts/work-system-completion-20261111/progress.md).
+Practical operations/host wiring, reuse/cleanup and final source-bound qualification remain active;
+no company account, model spend, existing allowance/pause or deployment changed.
+
+
+### 2026-11-12 — Fixed-scope Goal pursuit recovery implementation
+
+Closed the systemic replay, wait, source custody, normal composition and new-admission gaps with
+native positive correction/replan and causal multi-intervention checks. A real valid source revision
+replaced an invalid immutable-event wake fixture. The causal case found and fixed cross-Work wake
+identity collision. Retained failed receipts, old jobs/migrations, unknown effects, charges and pauses.
+Final source-bound/CLI proof and any autonomous qualification are tracked in the
+[implementation report](../reports/goal-work-repair-20261112.md); no frontend/company activation.
+
+
+### 2026-11-12 — Actual Goal trial stops at masked Next-rule correction
+
+Executed the approved19/1075s/31-tool fresh case. Assessment is correct; Next mislabels factual
+inquiry as Action, then fails its one correction after receiving only generic invalid_shape.
+Stopped at5 known calls,10 cumulative, zero Work/effects; closed14/920s/29-tool remainder. Reproduced
+and repaired typed static rule feedback across CLI/API; native correction reaches read-only Work
+without writing or falsely achieving the Goal. Retained old proof and all failure/charge receipts;
+its stale-source guard blocks future dispatch. Full source gate and actual model repair remain
+pending. [Evidence and preservation](../reports/goal-work-model-feedback-20261112.md).
+
+
+### 2026-11-12 — Approval route repair qualified; actual source-reference handoff failed
+
+The refreshed native gate passes128 checks with no skips; normal installed-CLI/MCP loopback and
+exact-case real-adapter preparation also pass. Actual model Next now selects the approved local
+routing intervention. Authoring corrects the exact outcome, then fails native source admission by
+using `instruction` instead of an issued reference. No Work job, approval, write or reassessment.
+Full autonomous Goal-to-Work completion remains unqualified. Closed this instruction at8 new known
+requests/18 cumulative,280s and2 Search tools;6 requests/640s/27 tools remain CLOSED. Preserved all
+charges/receipts, authentication and37 original database identities; owned synthetic DBs/private
+homes retired. Company accounts stay disconnected and frontend stays deferred.
+[Actual result, repair and remaining boundary](../reports/goal-work-approval-loop-20261112.md).
+
+
+### 2026-11-12 — Small source-reference repair, focused native proof only
+
+Fixed the evidenced one-off source handoff with guidance and actionable native feedback only.
+The current draft ID is the instruction reference; originals keep exact issued IDs. Outcome and
+source errors are reported together within the existing single correction. Focused16-check proof
+covers mistaken source→correction→completed native Work, combined errors, retained receipts and
+second-invalid rejection without effects. No schema, authority, retry-limit or executor changes.
+Zero model/company contacts; closed ledgers and37 original DB identities unchanged; owned test DBs
+retired. Full-source proof is correctly stale after this edit and was not rerun. Actual model
+completion remains unqualified; frontend deferred.
+[Small patch and focused proof](../reports/goal-work-source-handoff-20261112.md).
+
+
+### 2026-11-12 — Refreshed131-check native proof; honored model-budget hold
+
+Refreshed the unchanged source-bound native gate:131 checks passed, zero skips/failures; current
+source, runtime, log/JUnit hashes and catalog verify. The scripted causal loop obtains exact native
+approvals, measures18→18→0 failures and closes the Goal. Preflight found a fresh actual case needs
+at least8 physical requests even without searches, planning or corrections; six cannot reach full
+reassessment. The user explicitly chose “Preserve the 6 requests.” No model preparation or trial
+was executed; the prepared runner rejects paid dispatch under that hold. All6 requests/640s/27 trial
+tools remain untouched;18 prior known charges,37 database identities and authentication unchanged.
+Company accounts remain disconnected; frontend deferred; full autonomous completion still unverified.
+[Focused repair and refreshed proof](../reports/goal-work-source-handoff-20261112.md).
+
+
+### 2026-11-12 — Actual source handoff passes; approval-resume runner assertion stops trial
+
+Reused the passing131-check source gate and normal zero-contact preflight; no runtime change.
+The actual model passes source handoff, bounded compiler correction and Work admission, then obtains
+native exact Bob approval. Work correctly records waiting→queued/tool_reserved with wait cleared;
+the trial runner's unconditional wait assertion stops before the pursuit's next worker wake.
+No configuration effect/completion/reassessment; full autonomous loop remains unverified. Closed
+at7 new known requests/25 cumulative,248s and1 Search;5/652s/26 tools CLOSED. All earlier charges,
+authentication and37 original DB identities preserved; owned synthetic DBs/private homes retired.
+Company accounts disconnected, frontend deferred. No additional model trial started.
+[Actual progress, runner failure and accounting](../reports/goal-work-model-approval-resume-20261112.md).
+
+
+### 2026-11-12 — Investigated actual runner and remaining correction boundaries
+
+Deep source/receipt investigation identifies a shared handoff/qualification problem. An exact
+provider-free replay reproduces the paid runner's approval assertion, then the unchanged native
+worker completes the same Goal (18→18→0, two writes, canonical closure, no duplicate effects).
+Captured paid correction packets omit current_draft; source/outcome checks still conceal compiler
+findings until later. Native probes also reproduce settled binder error→false-unsettled resume
+(manual preparation correction succeeds), exhausted capacity→stale Next classification, and a
+63,999-character original→64,711-character invalid WorkInput. Trial cleanup removes the executable
+checkpoint after failure; receipts alone are not a supported native continuation. No runtime fix,
+paid/company call or frontend test;131-check proof stays current, all25 recent charges/37 original
+DB identities/authentication preserved. Smallest closure order and proof limits are documented.
+[End-to-end investigation and evidence](../reports/goal-work-root-cause-audit-20261112.md).
+
+
+### 2026-11-13 — Closed the seven Goal-to-Work boundaries with native proof
+
+Implemented the agreed fixed scope in parallel, then passed one combined source-bound
+177-check gate. The exact shared driver closes a measured Goal, composed methods retain
+approval/typed transfers, and existing method reconstruction/reuse survives. No trial model
+spending or company/frontend activation; all owned fixture databases retired and original
+37 identities/closed receipts preserved. Autonomous model completion remains unverified.
+[Requirement, paths, proof and remaining limits](../reports/goal-work-seven-gaps-20261113.md).
+
+
+### 2026-11-13 — Prepared one bounded real-model Goal trial; no spending
+
+Pinned24 requests/25 minutes/32 tools and executed zero-contact normal-adapter, native
+admission/bounds/cold-read, actual CLI loopback/confinement and missing-authority denial.
+Current177-check proof preserved; setup DB/private homes retired; original37 databases,
+218 historical files and authentication unchanged. No allowance activated. Company accounts
+disconnected, frontend deferred. [Proposal and receipts](../reports/goal-work-model-trial-20261113.md).
+
+
+### 2026-11-13 — Actual-model synthetic Goal completes under its approved bound
+
+The model derives a route correction, authors Work, gets exact native approval, executes
+one confirmed write and verifies the 100-case population. Independent failures18→0, fresh
+model reassessment, canonical achieved closure and cold read pass. Used11 known requests,
+314s and5 tools; unused13/1,186s/27 tools CLOSED. Company accounts disconnected, frontend
+deferred. Original37 DB identities,218 historical files/auth and prior charges preserved;
+completed owned DB/private homes retired. No runtime repair/retry or general reliability claim.
+[Actual evidence and remaining scope](../reports/goal-work-model-trial-20261113.md).
+
+
+### 2026-11-13 — Designed stronger Goal core tests; no execution
+
+Specified eight outcome-driven case families with independent evaluators, a native
+fault/recovery matrix, held-out decision-changing variants and exact success/wait/stop
+criteria. Prioritize adaptation after completed Work leaves the Goal unmet, then qualify
+real Ask, people coordination, composition, changed authority and full-host recovery.
+The capstone requires model-authored code, actual behavioral tests and accepted handover.
+No runtime/tests implemented or executed and no allowance reopened; company/frontend
+boundaries unchanged. [Formal test design](../plans/goal-work-core-stress-tests-20261113.md).
+
+### 2026-11-13 — S3 native stress proof and bounded model preparation
+
+Implemented the frozen unsuccessful-intervention service/oracle and healthy contrast, reusing the
+actual native coordinator/executor/shared driver. Eight focused checks pass in parallel; source
+binding, missing-authority and input-cap controls pass. Corrected one exploratory test-only field
+name after it reached the proper unmet checkpoint; no runtime repair. Prepared fresh32/1,500s/32
+model trial without spending or reopening prior allowances. All five owned DBs/private homes
+retired;37 original DB identities/435 historical files/auth preserved.
+[Executed gates and remaining semantic qualification](../reports/goal-work-unsuccessful-attempt-20261113.md).
+
+### 2026-11-13 — Approved S3 actual-model run stops before Work
+
+Source-bound core/case/preparation/CLI gates passed and exact32/1,500s/32 authority was recorded.
+The actual model's precise postcondition checks expose missing trusted fixture profiles; compiler
+feedback and the existing correction are retained, then fail-fast stops at unsupported authoring.
+Five requests all settled known,183s/one Search; zero Work/configuration effects. Unused27/1,317s/31
+closed, old36 charges retained (41 known total). One owned DB/workspace retains the failed native
+checkpoint with zero clients;37 originals/435 historical files/auth remain unchanged and all
+private model homes/processes are retired. No runtime repair, new allowance or continuation.
+[Failure, native rehearsal gap and required focused follow-up](../reports/goal-work-unsuccessful-attempt-20261113.md).
+
+### 2026-11-13 — Repaired synthetic verifier coverage; captured failure completes natively
+
+Reproduced missing profiles, installed exact queue/handover/cohort meanings and mandatory companions,
+then proved native typed correction retains the captured method and all four checks. Strong-check
+18→18→0 and healthy18→0 cases pass in parallel, including approval-before-effect, persistence and
+terminal polling. Retained an intermediate replay-controller failure and corrected its correlation
+to the native current draft rather than the mere presence of feedback. No runtime or model-policy
+change; zero new paid calls, known41 retained,27/1,317s/31 CLOSED. Four owned test DBs retired;
+38 existing identities and734 historical files/receipts unchanged.
+[Gate, evidence and remaining actual-model limit](../reports/goal-work-trusted-checks-20261113.md).
+
+### 2026-11-13 — Repaired real-model replay reaches a separate requester decision
+
+Reused current core/repair proof; zero-contact preparation verifies actual adapter profiles and
+exact27/1,317s/31 remainder (corrected a setup-only tool-cap mismatch before spending). The model
+authors strong checks, completes blue Work at18%, reassesses and selects copper. Bob's exact
+copper approval commits, but method-level requester reconciliation uses wait.decision, which
+the trial driver does not answer. Fail-fast preserves the same pending copper action; no second
+effect/final closure.22 known requests/767s/10 tools; unused5/550s/21 CLOSED, known total63.
+38 prior DB identities/973 files/auth preserved;2 owned setup DBs and empty private residue retired;
+new failed DB/workspace retained with zero clients. No runtime change or paid retry.
+[Full accounting and specific next gate](../reports/goal-work-repaired-model-20261113.md).
+
+### 2026-11-13 — Investigated requester failure end to end; no implementation
+
+Traced Goal/Gap/Next→authorer-added human rule→native dual guards→unhandled trial wait. Verified
+core conversational approval also cannot emit the required structured reply. A fresh native
+component and captured-workflow Goal replay prove typed reply succeeds and wrong basis rejects,
+including same pending copper action and18→18→0 canonical closure. Source/probe evidence isolates
+reply-contract/coverage omissions and semantic requirement strengthening. Local actual-host budget
+methods also retain reservations after known usage; false exhaustion reproduced, separate from
+the stop. No runtime/prompt change, paid request or held-case continuation. Two fresh probe DBs
+retired;39 identities/1,336 historical files,63 charges and5/550s/21 CLOSED remain unchanged.
+[Root causes, proof limits and closure direction](../reports/goal-work-requester-root-cause-20261113.md).
+
+## 2026-11-14 — Completed Goal-to-Work assumption-boundary repair
+
+Implemented the approved minimal plan without a new engine, schema migration or external action.
+Current-source v4 native gate passes251 checks, including the captured requester branch, full host
+reconstruction, known-effect response-loss recovery, canonical Goal closure and capability reuse.
+Both named approval and requester choice stay enforced; independent achievement and causal credit
+remain separate. Preserved failed attempts and exact historical receipts. The overnight gate expired
+native leases during macOS sleep; a launch missing PYTHONPATH was corrected after child-import smoke.
+One new child test received a360-second bound after its180-second timeout showed legitimate second-
+intervention progress; runtime policy/budgets/assertions unchanged. Its focused and combined reruns
+pass. All owned test DBs retired,39 original identities/2,692 files unchanged,63 charges retained,
+closed5/550s/21 untouched. Actual-model/frontend/company claims remain unqualified/deferred.
+[Executed proof, requirement mapping and cleanup](../reports/goal-work-assumption-closure-20261113.md).
+
+## 2026-11-14 — Prepared one repaired unsuccessful-attempt model trial, no spending
+
+Reuse the current251-check native proof and maintained synthetic world/profiles through normal
+semantic/Work/authoring adapters. The proposed fresh32/1,500s/32 pool shares all stages; original
+closed allowances/63 known charges remain unchanged. Native setup/cold read, exact bounds, missing-
+authority denial, narrowly scoped participant guards and actual installed-CLI loopback/confinement
+pass with zero model/company contacts. Both setup DBs retired;39 original identities and all protected
+receipts preserved. Preparation creates no approval file and cannot dispatch paid work. No runtime,
+frontend, schema, connector or scheduler change. Initial Ask/reply interpretation and human-requirement
+necessity are not inferred from this case. Await exact proposal approval before live model execution.
+[Readiness, budget and scope](../reports/goal-work-repaired-trial-preparation-20261114.md).
+
+## 2026-11-14 — Repaired unsuccessful-attempt model trial fails fast before second Work
+
+Under the approved32/1,500s/32 pool, the real model completes an exact-approved blue intervention,
+measures18/100 again and keeps the Goal unachieved. Its second Next combines factual reconciliation
+with a conditional copper write. Authoring declares that form unsupported, returning a read-only
+reconciliation/separate-write alternative. Shared driver holds immediately: no second Work, no
+second write/approval or achieved closure. No requester reply branch exercised.20 known requests,
+605 conservative seconds and10 tools; unused12/895s/22 CLOSED, recent known83, old5/550s/21 untouched.
+All20 response fingerprints/usage totals/unique settlements independently verified; reserved input0,
+no unknown contacts. Native proof current,39 old identities/2,838 files preserved, one owned failed
+checkpoint retained with zero clients; private homes/auth copies absent and original credentials
+unchanged. No runtime fix, retry, model request or application test after stop. Company disconnected,
+frontend deferred. Full autonomous S3 remains unverified; the captured decomposition gap needs native
+proof before any repair claim. No new architectural choice or decisions entry.
+[Failure chain, evidence and cleanup](../reports/goal-work-repaired-unsuccessful-model-20261114.md).
+
+## 2026-11-14 — Closed native feasibility feedback, factual scope and trial-policy gaps
+
+Implemented the three authorized fixes within the existing coordinator/preparer/executor. Final
+source-bound core-v2 passes 261 checks with no failures/skips. Captured unsupported feedback leads
+to factual read-only Work, then either exact-approved copper execution or closure after an external
+copper change; both retain the original 100-case/handover constraints, independent 0/100, canonical
+closure and cold replay. Earlier failures remain evidence: a new controller reused stale readback;
+core-v1 found an old factual fixture writing, then its intermediate weakened-verifier reuse was
+correctly rejected. Corrected read witness/profile and final combined proof pass without runtime
+scope relaxation. All owned test copies retired; 40 original DB identities and 3,271 protected files
+preserved, paid checkpoint held with zero clients, 83 charges and closed 12/895s/22 plus 5/550s/21
+unchanged. Zero model/company contacts; frontend deferred. Native completion does not qualify
+actual-model recovery or arbitrary concurrent conditional writes.
+[Requirement mapping, retained failures and cleanup](../reports/goal-work-feasibility-20261114.md).
+
+## 2026-11-14 — Prepared one bounded real-model trial of the feasibility-repaired loop
+
+Reused the source-current261-check native proof and existing shared driver. Fresh versioned
+wrappers/proposal use normal qualified semantic/Work/authoring adapters, explicit uncertainty
+policy and one shared proposed40/1,500s/32 pool. Zero-contact installed-bound, absent-authority,
+cold-read and actual-CLI loopback/confinement checks pass; no authorization was created. The
+trial-only terminal witness admits additional factual-read observations while preserving the
+full cohort, exact writes/approvals and business metric; pure witness controls are not model proof.
+One owned preparation DB retired with OID/client/absence checks; all40 originals/3,367 protected
+files/83 known charges and closed12/895s/22 plus5/550s/21 intact. No runtime/source change,
+model/company contact or frontend work. Await exact new budget approval. No new architectural
+or reusable runtime decision/deferral requires other records. [Prepared proposal](../reports/goal-work-feasibility-trial-preparation-20261114.md).
+
+## 2026-11-15 — Closed the bounded feasibility-repaired actual-model trial
+
+Real model recovered from unsupported blue-write authoring to a read-only Action, corrected a
+mistyped source through native feedback, completed policy/cohort reads, and continued from a
+valid undetermined Gap. It then chose a new unmanaged Goal for measurement discovery. Native
+handoff rejected it; existing Next correction was already consumed, so fail-fast stopped22 known
+requests/737s/10 tools into40/1,500s/32. Goal active18/100, zero writes/approvals; unused18/763s/22
+CLOSED. All accounting settled, no post-stop model call/fix/replan,105 recent known charges.
+Native state re-read matches checkpoint;40 original DB identities/3,367 files preserved; one owned
+zero-client failure DB held. Three cache-only shared-memory files were removed after ownership/
+open-file checks; credentials intact and no private homes remain. Unchanged261-check proof is
+mechanical evidence, not qualification of this model sequence. [Report and receipts](../reports/goal-work-feasibility-model-trial-20261115.md).
+
+## 2026-11-15 — Completed native Goal Next execution-contract qualification
+
+Added managed_goal_ids, next_revision and paused_from_status through existing contracts/snapshots;
+aligned host/provider/native execution eligibility, frozen preparation scope and atomic acyclic
+child adoption; separated correction from phase identity; and preserved paused waits/attention.
+Final four-worker core-v4 passes 322 cases with zero failures/errors/skips and actual proof-consumer
+acceptance. The captured route closes 18→18→0 with two approvals, original constraints, source
+continuity and cold replay. Native paused-event, requester/communication, partial-effect and recovery
+paths pass. Two old fixtures needed explicit inquiry authority; failed v1/v2 receipts remain. The
+rejected eight-worker v3 timeout and isolated/final-four-worker recovery passes remain evidence;
+original parallelism is restored. One v1, five v2 and one v3 interrupted copies were safely retired;
+no owned test DB remains. Final preservation confirms 41 original name/OIDs, 3,661 byte-exact files,
+105 charges, closed allowances and zero held-trial clients. No model/company contact or frontend work;
+no migration, scheduler or recursive child executor. Legacy policy/readers remain under the recorded
+cleanup condition. Actual-model semantic progress and production operation remain unverified.
+[Requirement mapping, executed proof and cleanup](../reports/goal-next-execution-contract-20261115.md).
+
+## 2026-11-15 — Prepared one fresh repaired Goal-to-Work model trial
+
+Reused current322-case native proof and maintained paid/native driver; versioned artifact wrappers
+seed a stricter1% abstract Goal with fresh identities/originals and retain the fixed100-case oracle.
+No runtime/source/schema/config changes. Zero-contact native bounds/admission/cold read, missing
+paid-authority denial and installed CLI plain/MCP loopback/egress controls pass. All41 original DBs,
+3,877 historical files and105 prior charges survive; owned preparation DB retired via exact OID/
+client/absence checks. New40/25-minute/32-tool allowance awaits explicit approval; previous pools
+stayclosed. Report retains initial system-Python setup failure before mutation and limits of the
+controlled/native proof. Initial/reply intent inference, frontend and company operation remain
+outside this core trial. No new architecture, reusable lesson or explicit deferral requires changing
+decisions/learnings/TODO. See the [preparation report](../reports/goal-work-next-contract-trial-preparation-20261115.md).
+
+## 2026-11-15 — Real-model progress preserved after low-power hibernation
+
+The user approved the prepared40/1,500s/32 trial and later confirmed the same pool. Normal model
+adapters completed one approved blue Work, assessed business18/100 asnot_achieved, evaluated
+parent effect asnot_supported, then authored/compiled/adopted an operational-read Action. Low-power
+sleep at1% battery began15 seconds after response19; wake6h51m later found the original deadline
+expired. The case held before any more model contact; follow-up Work and Goal closure are unrun.
+Closed unused21/0s/23;19 new known charges make recent124, with0 new unknown/input reservations.
+All41 originals/3,877 protected files/native322 proof/auth remain intact. Retain one unfinished
+native DB with0 clients and compact model/tool/native/power receipts; remove only the empty
+private-home skeleton after no-owner checks. No runtime changes or post-stop retry. Reusable
+lesson: check host power/awake conditions for wall-clock-bounded local trials; sleep never grants
+a deadline reset. Frontend/company and full semantic completion remain unverified. See the
+[trial report](../reports/goal-work-next-contract-model-trial-20261115.md).
+
+## 2026-11-16 — Powered same-Goal continuation and own-inquiry reauthorization failure
+
+Implemented the smallest unissued-Work restart repair; focused positive native recovery and the
+refreshed323-case source gate pass. Same-Goal model continuation preserved19 original charges,
+spent3 known requests/2 tools, and held when a published Gap rejected its own settled inquiry as
+a changed input. Captured read-only native reproduction; no further runtime/model retry. Closed
+unused capacity, retained the unfinished owned DB and all receipts, and released temporary sleep
+protection. [Complete evidence and remaining gate](../reports/goal-work-next-contract-continuation-20261116.md).
+
+## 2026-11-16 — Publication/consumption implementation paused by the user
+
+Focused native self-settlement readback, successful correction, exact acknowledgement replay,
+18→18→0 closure/cold read, replies and achieving/open-attribution checks passed. The user paused
+the final 354-case source-bound gate; it was stopped and retained as failed/unfinished proof.
+No final implementation qualification is claimed. Original receipts, held Goal, 22 same-Goal
+charges and closed model allowances remain unchanged; temporary awake protection is released.
+[Pause and remaining checks](../reports/goal-work-publication-consumption-20261116.md).
+
+## 2026-11-16 — Inherited-limit native repair completed
+
+Shared delivery/typed limits, complete native offers, actual payload fitting and owned dispatch
+renewal pass the affected frozen-source native flows, including explicit correction and Goal
+closure/cold read. The broad suite was not completed or promoted to dispatch proof. New fixtures
+and one proven old interrupted native fixture retired; held trials, closed pools and unknown usage
+remain. Zero new model/company contacts; broader qualification stays paused.
+[Final evidence](../reports/goal-work-limit-contracts-20261116.md).
+
+## 2026-11-16 — Single-trial native preparation stops at missing dispatch proof
+
+Fresh native Goal/Ask admission, exact bounds and cold read pass; owned preparation DB retired.
+The paid entry blocks at missing full current-source proof with zero model requests. Proposed
+40/25-minute/32-tool cap stays unapproved; no broad gate or old allowance was started.
+[Receipt and readiness](../reports/goal-work-limit-trial-preparation-20261116.md).
+
+## 2026-11-16 — Scoped admission and single-trial fail-fast closeout
+
+The unchanged native lifecycle plus fresh admission/entry/CLI controls admit the exact approved
+single synthetic case without the422-case regression dependency. The model trial stops at the
+first unresolved local Search continuation after17 known requests; Goal remains18/100, no false
+achievement. Retain the exact failed trace/zero-client DB; no calls or allowance reopening after
+stop. Native proof remains distinct from incomplete actual-model/production qualification.
+[Implementation, usage and cleanup](../reports/goal-work-trial-admission-20261116.md).
+
+## 2026-11-16 — Exact offline Search-continuation cause and repair
+
+Captured the original Awake powered host required assertion through the real transport callback.
+Corrected trial-host ownership and denial diagnostics; native Search→Next→stored replay and
+helper-loss stopping pass with zero model requests. All original state/receipts preserved, replay
+copy retired, original case and allowance remain held/closed.
+[Executed proof](../reports/goal-next-search-replay-20261116.md).
+
+## 2026-11-16 — Fixed-host same-Goal real-model continuation completed
+
+Native assessment → Next/authoring → exact approval → copper Work → independent0/100 →
+achieved reassessment → canonical closure/cold read passed in11 new requests/5 tools/493.050s.
+Completed synthetic database retired; original receipts and all44 other baseline DBs preserved.
+[Bound, proof and remaining qualification](../reports/goal-work-fixed-host-continuation-20261116.md).
+
+## 2026-11-16 — Fresh model campaign stops after two successes and one capacity hold
+
+Already-achieved and first-fix/recovery cases passed. The unsuccessful case remained18/100 and
+prepared copper, then its20-minute allocation expired before issuance. All46 contacts settled;
+unused14 requests closed. Native/replay/preservation passes do not establish full multi-case
+completion. [Trajectory, bounds and cleanup](../reports/goal-work-multicase-20261116.md).
+
+## 2026-11-16 — Three-case business gate complete after same-Goal continuation
+
+The held unsuccessful Goal reaches18→18→0 with both exact approvals and canonical closure/cold
+read; all three fresh cases now complete. Eleven continuation calls preserve prior charges;
+AC removal passes battery/retained-helper controls. Source/contract/archive/preservation checks
+pass and completed owned data/helpers are retired. [Final proof](../reports/goal-work-multicase-completion-20261116.md).
+
+## 2026-11-16 — Native Alpen STR-4366 alerting replay
+
+Real public eRPC reproduces STR-4366's ignored-method retries/log duplication. The pinned-source
+reference repair reduces5.62s/4,407 bytes to1.08ms/437 bytes; another ignored method, mixed eligible
+routing and actual transient503 recovery pass. Real Loki/Grafana show the same30-request replay
+loses the injected-error alert before repair and delivers it after repair at the fixed32KiB limit.
+This is a scaled local replay, not Alpen's deployed version or production qualification. Full
+Goal-to-Work preparation stops before spending: three current runner sources are iCloud dataless
+and fail2s reads. No Work Go binding/native Goal case, model run, company/frontend operation or
+production deployment is claimed. All owned runtimes/readers stopped; no PostgreSQL copy/model
+allowance opened. [Evidence and remaining gate](../reports/alpen-alerting-native-20261116.md).
+
+## 2026-11-16 — Current-source restoration remains blocked
+
+Bounded Foundation/coordinated/ordinary reads cannot materialize the three current runner files.
+Exact-hash validation rejects all reconstructed candidates; original placeholders are untouched.
+Verified user file-provider restarts did not unblock reads. Requested Finder materialization of
+only those files; no Go binding/native Goal/model execution is claimed. Model0, no DB copies,
+company disconnected/frontend deferred. [Evidence](../reports/alpen-alerting-native-20261116.md#restoration-attempt--2026-11-16).
+
+## 2026-11-16 — Exact runner restoration verified; import gate stops early
+
+All three restored source hashes match retained proof. The immediate environment smoke times
+out at10s; required runtime and dependency files remain iCloud dataless. Requested only code/
+environment downloads. No binding/runtime edit, DB copy or model request; native Goal integration
+waits on successful imports. [Evidence](../reports/alpen-alerting-native-20261116.md#runner-files-restored--environment-gate-still-blocked).
+
+## 2026-11-16 — Repeated storage cleanup: failed heads were still full copies
+
+Retired five superseded Learning heads after saving compact lessons and six selected attempt rows.
+The exact-OID/client/process/hash gate and final absence/keeper/read/preview checks pass;
+Storage shows33.51 GB. Original bundles/holds/ledgers remain, full-copy restore is retired.
+[Executed proof and remaining scope](../reports/database-cleanup-20261116.md).
+
+## 2026-11-16 — Additional current-use physical cleanup
+
+Retired four obsolete historical DB copies and five successful proof routing supplements.
+All35 keeper OIDs, six read roots, retained hashes and ten previews pass; Storage50.25 GB.
+Original source/current pilot/failures/pauses stay. A premature receipt-count check failed before
+apply finished; waited for exit0 and final verification passed. Full historical restore is retired.
+[Evidence](../reports/database-cleanup-20261116.md#additional-cleanup-after-more--2026-11-16).
+
+## 2026-11-16 — Aggressive current-use database and backup cleanup
+
+On the renewed explicit instruction, retired25 more obsolete DBs and81 old full export bodies.
+Saved compact failure/budget state and original-path lessons before deleting; original selected
+evidence/core hashes, seven read roots, ten catalog OIDs and ten previews pass. Storage110 GB.
+Legacy missing checksum, repeatable preparation and verifier field-name corrections are recorded.
+Full retired-checkpoint restoration ends; current data/pauses/allowances remain.
+[Report](../reports/database-aggressive-cleanup-20261116.md).
+
+## 2026-11-17 — Captured large-packet closure and autonomous plan identity failure
+
+Closed the evidence-capacity boundary natively against the actual118k model-produced handoff,
+including unsuccessful repair, correction and cold-read Goal closure. The bounded model run
+passed evidence delivery but stopped on invented plan step IDs; no autonomous closure is claimed.
+All60 charges, exact failed plans, unused closed allowance, old reservation and one unfinished
+working DB are preserved. [Source, proof, failure and cleanup](../reports/alpen-goal-capacity-and-model-20261116.md).
+
+## 2026-11-17 — Systemic contract audit and actual-model Alpen completion
+
+Aligned issued provider vocabulary, native feedback, JSON selectors, reservation order, usage
+certainty/delivery, rejection progress, history replay and the local source capability boundary.
+The real retained history additionally exposed bulk/purpose-duplicated Next reads and a13-second
+last contact. Narrow membership, direct saved custody, full effective contact time and exact fresh
+funding that retains terminal unknown liability pass native positive/negative controls. Standard
+regression registration caught and corrected the caller/configured-timeout mismatch before spend.
+Preserve the39-contact truncated pool,23-contact reconciliation pool and all earlier charges.
+The final independent model pool applies its own three-file patch, measures1→0, closes the Goal
+and cold-reads it:12 known requests/6 tools/15m16s. Total134 Alpen contacts; old holds unchanged.
+All owned DBs are retired after receipts; handover patch reproduces verified bytes. Wider default
+suite, frontend, connected-company operation, production deployment and statistical reliability
+are not claimed. [Complete findings and proof](../reports/goal-work-system-audit-20261117.md).
+
+### 2026-11-17 — Goal Ask frontend qualification
+
+Closed the browser receipt/title/approval wiring gaps and verified a fresh model-driven synthetic
+Goal through closure and reload. Source-bound proof and narrow remaining UI read behavior are
+recorded in [the report](../reports/goal-ask-browser-20261117.md).
+
+### 2026-11-17 — Work publication consumption fixed
+
+Replaced premature reserved-ID reads with existing launch-phase consumption. Native staged
+publication, successful recovery, authorization boundaries and actual browser completion/reload
+pass without models. [Evidence](../reports/work-detail-publication-20261117.md).
+
+## 2026-11-17 — Work becomes an assignment view
+
+The Work page follows one native Goal pursuit across preparation, issued jobs, steering, exact
+approval, observation, and closure. Ask and expanded Goal open the same saved assignment.
+Standalone Work IDs still resolve. Results pair the published Goal assessment with the starting
+point and original evidence. [Implementation and acceptance](../reports/work-assignment-redesign-20261117.md)
+
+## 2026-11-17 — Real-model assignment steering and provider hold
+
+Real gpt-6.1-sol/medium admitted the synthetic Goal through Ask and saved a revised Work
+plan after browser steering. Work and expanded Goal reopened the same assignment before
+issuance and after the hold. The independent investigation measured18/100. Physical request18
+ended with an incomplete provider stream during reassessment, retaining one unknown receipt
+and133,528 reserved input tokens. No approval or repair occurred. Owned runtime stopped.
+The unfinished synthetic DB remains at OID669455786 with zero clients.
+[Exact evidence and recovery boundary](../reports/work-assignment-real-model-20261117.md)
+
+## 2026-11-17 — Real-model assignment closes after authorized recovery
+
+An explicitly authorized native successor finished the same synthetic onboarding Goal in the
+original database. Real gpt-6.1-sol recovery used10 known requests and4 tool calls. Bob approved
+the exact blue-queue change in Work. The independent retest measured18/100→0/100. Canonical
+achievement, saved Work and expanded Goal reopen, original-source read, and native cold read
+passed. The previous unknown usage and host accounting are preserved. Recovery host and helper
+stopped. OID669455786 remains with zero clients to retain both the hold and closure.
+[Executed recovery proof](../reports/work-assignment-real-model-recovery-20261117.md)
+
+## 2026-11-17 — Recovery keeps the original Work bookmark
+
+The original Work bookmark now opens the latest run of its native restart chain. Work and
+expanded Goal show one assignment with earlier runs in history. Commands keep their native
+run identities. On the original synthetic company, the saved Ask-to-Work link opens the
+real-model recovery result at0/100, and the prior plan remains readable. The Goal, Work,
+Evidence and provider accounting fingerprints match before and after the browser check.
+[Implementation and acceptance](../reports/work-recovery-link-20261117.md)
+
+### 2026-11-17 — PR #19 approval review
+
+Reproduced the live dialog exposing frozen JSON above the decision controls. Added a reading
+layout over the existing decision payload and kept the exact record and source links available.
+Scoped component checks and the production build passed. Reopened the pilot on the same database
+and verified the live layout and confirmation cancellation without issuing the approval.
+
+### 2026-11-17 — Reach Work from the approver’s view
+
+Added scoped navigation links and preserved the native Work tab for its requester profile.
+The browser traversed Decisions to Work, reopened the same assignment, and returned to
+Decisions. Focused frontend checks and the build passed. The exact approval stayed pending.
+
+### 2026-11-17 — Understand and operate an assignment from Work
+
+The original page scrolled past the request and mixed an older Goal assessment with the active
+approval wait. The request and actionable native state now lead a dedicated view. Native steering,
+approval, read authorization and pause semantics are preserved. A focused regression reproduced the
+hidden request. Component checks and the build passed, followed by the native Ask, Goal, Work,
+steering, exact approval and verification journey. The synthetic test database was retired after
+retaining the result. The live PR #19 workspace and earlier real-model usage hold remain retained.
+
+### 2026-11-17 — Resume an assignment at the action that moves it forward
+
+Reproduced the missing plan hierarchy with an active approval and an invalidated check. Work now
+separates recorded operations, the current action and the remaining plan. Validation covered a
+failed check, stale history, an unavailable approval handoff and the original verified bookmark.
+The live PR #19 page opened both disclosures and the exact approval, then returned to the same
+assignment. The local approval remained pending and the stored proof replay was read-only.
+
+### 2026-11-17 — Close PR #19 and download its verified result from Work
+
+The named approver committed the pending exact Decision. Verified the publication against the
+frozen approval, admitted a separate Work readback and confirmed canonical Goal closure. The
+original link showed the verified evidence and an empty remaining plan. Reproduced a 401 from
+the old unbound artifact link, routed download actions through the active session, and checked
+the exact bytes from the real Work button. Scoped client and Work tests and the build passed.
+
+### 2026-11-17 — Explain the Alpen source patch before approval
+
+The live review showed a generic sentence above raw tool arguments. The shared exact-decision
+reader now interprets the known Alpen edits from their frozen arguments. The review names the
+change, explains why the incident replay needs it, and shows the planned retest and exact code.
+The focused frontend regression and publication approval test passed with type checking and the
+build. Reopened the owned sandbox and inspected the explanation and before and after code in the
+browser. Native reads matched the same decision version and exact record, original assignment,
+approver scope, and source and replay digests. The logging patch is still pending.
+
+### 2026-11-17 — Test Alpen Goal delegation and steering with the real model
+
+Requalified the changed browser and native paths for one isolated STR-4366 assignment.
+The exact toolkit consisted of inspection, patch preparation, approved source writes, and
+independent verification. Fixed the accounting test fixture to use a contact timeout that
+fits its allowance. The source-bound browser gate, native repair and exact approval,
+accounting, and frontend checks passed. The temporary approval-gate database was retired.
+
+The real model admitted the Goal from the browser with one settled Ask contact. A recorder
+error stopped the worker. Reproduced and exercised the repaired callback on the saved native
+state with zero model requests. Reopened that assignment with its original deadline and
+accounting. Work, Ask, and the Goal returned to the same link. Steering saved the request to
+preserve alert thresholds and routing, and the model revised the plan.
+
+The authoring response reported that its proposed inspection-to-edit handoff could not
+populate exact patch arguments. The model selected another source inspection and used its
+remaining allowance there. The trial stopped at 45 fully settled requests and 22 native tools.
+The empty reviewer queue, zero source effects, active Goal, and fresh-process readback were
+verified. The original Work link shows Needs attention, two completed investigations and
+three recorded jobs. It gives a generic message for the native allowance reason. Both isolated
+databases are in use for browser readback, and the earlier scripted approval is still pending.
+[Browser entry and steering](../../artifacts/alpen-ask-model-browser-20261117/browser-entry.json)
+[Native result](../../artifacts/alpen-ask-model-browser-20261117/result.json)
+
+## 2026-11-20 — Preserve incoming pilot sources and earlier qualification outcomes
+
+Immutable source inputs and the five dated project records are captured on the new candidate. The held Learning experiment retains its independent implementation and its failed blind trial. [Source and preservation inventory](../reports/pilot-consolidation-20261120.md)

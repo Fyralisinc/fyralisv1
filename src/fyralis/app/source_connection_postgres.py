@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from psycopg import Connection, errors
 from psycopg.types.json import Jsonb
@@ -15,6 +15,11 @@ from fyralis.app.source_connection_lifecycle import (
     SourceConnectionStateV1,
     SourceConnectionTransitionReceiptV1,
 )
+from fyralis.app.source_credential_versions import PostgresSourceCredentialVersionStoreV1
+from fyralis.app.source_oauth_state import PostgresSourceOAuthStateStoreV1
+
+if TYPE_CHECKING:
+    from fyralis.app.notion_coverage_state import PostgresNotionCoverageStoreV1
 
 ConnectionFactory = Callable[[], Connection[tuple[Any, ...]]]
 
@@ -36,6 +41,15 @@ class PostgresSourceConnectionStoreV1:
         self._connection_factory = connection_factory
         self._tenant_id = tenant_id
 
+    def notion_coverage_store(self) -> PostgresNotionCoverageStoreV1:
+        """Reuse this exact tenant-bound source reader without exposing its connection factory."""
+        from fyralis.app.notion_coverage_state import PostgresNotionCoverageStoreV1
+        from fyralis.foundation import TenantId
+
+        return PostgresNotionCoverageStoreV1(
+            self._connection_factory, tenant_id=TenantId(self._tenant_id)
+        )
+
     def load(
         self,
         *,
@@ -45,6 +59,7 @@ class PostgresSourceConnectionStoreV1:
         """Load one generation and bind its next transition to this store."""
 
         with self._connection_factory() as connection:
+            connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
             row = connection.execute(
                 """
                 SELECT snapshot, receipt_sequence
@@ -90,6 +105,107 @@ class PostgresSourceConnectionStoreV1:
             raise SourceConnectionStoreError(
                 "stored source connection lifecycle is invalid"
             ) from error
+
+    def start_successor(
+        self, *, connector_installation_id: str, predecessor_generation: int
+    ) -> SourceConnectionLifecycleV1:
+        """Allocate exactly one disabled successor under the predecessor row lock."""
+        if type(predecessor_generation) is not int or predecessor_generation < 1:
+            raise ValueError("predecessor generation must be positive")
+        with self._connection_factory() as connection:
+            row = connection.execute(
+                """
+                SELECT snapshot FROM connector_runtime.source_connection_snapshots
+                WHERE tenant_id = %s AND connector_installation_id = %s
+                  AND installation_generation = %s FOR UPDATE
+                """,
+                (self._tenant_id, connector_installation_id, predecessor_generation),
+            ).fetchone()
+            if row is None:
+                raise SourceConnectionStoreError("source predecessor is unavailable")
+            predecessor = SourceConnectionSnapshotV1.model_validate_json(json.dumps(row[0]))
+            if (
+                predecessor.connector_installation_id != connector_installation_id
+                or predecessor.installation_generation != predecessor_generation
+            ):
+                raise SourceConnectionStoreError("source predecessor identity differs")
+            if predecessor.state is not SourceConnectionStateV1.DISCONNECTED:
+                raise SourceConnectionStoreError("source predecessor must be disconnected")
+            successor = SourceConnectionLifecycleV1(
+                connector_installation_id=connector_installation_id,
+                installation_generation=predecessor_generation + 1,
+                canary_item_limit=predecessor.canary_item_limit,
+            )
+            connection.execute(
+                """
+                INSERT INTO connector_runtime.source_connection_snapshots
+                    (tenant_id, connector_installation_id, installation_generation,
+                     receipt_sequence, snapshot)
+                VALUES (%s, %s, %s, 0, %s)
+                ON CONFLICT (tenant_id, connector_installation_id, installation_generation)
+                DO NOTHING
+                """,
+                (
+                    self._tenant_id,
+                    connector_installation_id,
+                    predecessor_generation + 1,
+                    Jsonb(successor.snapshot.model_dump(mode="json")),
+                ),
+            )
+        result = self.load(
+            connector_installation_id=connector_installation_id,
+            installation_generation=predecessor_generation + 1,
+        )
+        if result is None:
+            raise SourceConnectionStoreError("source successor is unavailable")
+        return result
+
+    def latest_generation(self, *, connector_installation_id: str, minimum_generation: int) -> int:
+        with self._connection_factory() as connection:
+            row = connection.execute(
+                """
+                SELECT max(installation_generation)
+                FROM connector_runtime.source_connection_snapshots
+                WHERE tenant_id = %s AND connector_installation_id = %s
+                  AND installation_generation >= %s
+                """,
+                (self._tenant_id, connector_installation_id, minimum_generation),
+            ).fetchone()
+        return minimum_generation if row is None or row[0] is None else int(row[0])
+
+    def oauth_state_store(
+        self,
+        *,
+        source_key: str,
+        connector_installation_id: str,
+        installation_generation: int,
+    ) -> PostgresSourceOAuthStateStoreV1:
+        """Bind one provider's OAuth attempts to this store's exact tenant and generation."""
+
+        return PostgresSourceOAuthStateStoreV1(
+            self._connection_factory,
+            tenant_id=self._tenant_id,
+            source_key=source_key,
+            connector_installation_id=connector_installation_id,
+            installation_generation=installation_generation,
+        )
+
+    def credential_version_store(
+        self,
+        *,
+        source_key: str,
+        connector_installation_id: str,
+        installation_generation: int,
+    ) -> PostgresSourceCredentialVersionStoreV1:
+        """Bind credential rotation state to this tenant's exact source generation."""
+
+        return PostgresSourceCredentialVersionStoreV1(
+            self._connection_factory,
+            tenant_id=self._tenant_id,
+            source_key=source_key,
+            connector_installation_id=connector_installation_id,
+            installation_generation=installation_generation,
+        )
 
     def load_single_with_prefix(
         self,

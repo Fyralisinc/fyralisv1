@@ -40,7 +40,7 @@ class DocumentNormalizationControlV1(Contract):
     schema_version: Literal["document-normalization-control-v1"] = (
         "document-normalization-control-v1"
     )
-    source: Literal["fireflies", "gmail", "google_calendar"]
+    source: Literal["fireflies", "gmail", "google_calendar", "google_drive"]
     capture_id: NonBlank
     raw_digest: Sha256Hex
     reason: Literal["no_projectable_document"] = "no_projectable_document"
@@ -64,7 +64,7 @@ class DocumentRawNormalizerV1:
     def __init__(
         self,
         *,
-        source: Literal["fireflies", "gmail", "google_calendar"],
+        source: Literal["fireflies", "gmail", "google_calendar", "google_drive"],
         replay: DocumentReplayCall,
         projection_contract: ProjectionContractResolver,
         producer_versions: ProducerVersionsV1,
@@ -157,6 +157,18 @@ def decode_document_projection_v1(
         from fyralis.connectors.google_calendar_documents import GoogleCalendarEventDocumentV1
 
         return GoogleCalendarEventDocumentV1.model_validate_json(
+            envelope.payload.projection_json, strict=True
+        )
+    elif contract == "google_drive.document.v1":
+        from fyralis.connectors.google_drive import GoogleDriveDocumentAdaptationV1
+
+        return GoogleDriveDocumentAdaptationV1.model_validate_json(
+            envelope.payload.projection_json, strict=True
+        )
+    elif contract == "google_drive.mixed_content.v1":
+        from fyralis.connectors.google_drive import GoogleDriveMixedContentAdaptationV1
+
+        return GoogleDriveMixedContentAdaptationV1.model_validate_json(
             envelope.payload.projection_json, strict=True
         )
     else:  # pragma: no cover - closed Literal plus strict envelope validation

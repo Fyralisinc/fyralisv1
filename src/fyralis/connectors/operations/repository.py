@@ -27,6 +27,7 @@ from fyralis.tools import (
     ToolResource,
     canonical_json,
 )
+from fyralis.tools.reconciliation import confirmed_readback
 
 HEX = r"^[0-9a-f]{40,64}$"
 IDENTITY = r"^[0-9a-f]{64}$"
@@ -554,7 +555,7 @@ def repository_bindings(
             RepositoryState,
             resolve,
             checkout,
-            saved,
+            confirmed_readback(saved),
             authorize,
             current,
         ),
@@ -593,7 +594,7 @@ def repository_bindings(
             RepositoryState,
             resolve,
             apply,
-            saved,
+            confirmed_readback(saved),
             authorize,
             current,
         ),
@@ -619,7 +620,7 @@ def repository_bindings(
             RepositoryArtifacts,
             resolve,
             packet,
-            saved,
+            confirmed_readback(saved),
             authorize,
             current,
         ),

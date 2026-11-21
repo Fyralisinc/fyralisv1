@@ -13,12 +13,19 @@ from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
+from fyralis.execution.decisions import DecisionRequirementTemplate
 from fyralis.execution.preparation import PreparationRecipe
 from fyralis.execution.preparation_contracts import (
+    BoundStep,
     CapabilityBindingRef,
     DraftBoundStep,
+    ExactWriteReadback,
     LiteralValue,
     PreparationTemplate,
+    QualifiedStep,
+    PursuitBoundStep,
+    StepRequirement,
+    SlotValue,
 )
 from fyralis.execution.preparation_validation import (
     PreparationSchemaValidation,
@@ -59,16 +66,113 @@ class WorkflowStep(Contract):
     role: Key = "operator"
     inputs: tuple[Text, ...] = Field(default=(), max_length=24)
     outputs: tuple[Text, ...] = Field(default=(), max_length=24)
-    tools: tuple[ToolRef, ...] = Field(min_length=1, max_length=100)
+    tools: tuple[ToolRef, ...] = Field(default=(), max_length=100)
+    component: CapabilityBindingRef | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     depends_on: tuple[Key, ...] = Field(default=(), max_length=12)
+    readiness_checks: tuple[Key, ...] = Field(
+        default=(), max_length=24, exclude_if=lambda value: not value
+    )
 
     @model_validator(mode="after")
     def unique(self) -> WorkflowStep:
+        if (self.component is None) == (not self.tools):
+            raise ValueError("Choose local exact tools or one issued component, not both")
         if len(set(self.tools)) != len(self.tools):
             raise ValueError("Step tools must name unique exact installed versions")
         if len(set(self.depends_on)) != len(self.depends_on):
             raise ValueError("Step dependencies must be unique")
+        if len(set(self.readiness_checks)) != len(self.readiness_checks) or (
+            self.component is not None and self.readiness_checks
+        ):
+            raise ValueError("Readiness checks must name distinct checks on an exact tool step")
         return self
+
+
+class WorkflowComponent(Contract):
+    """Host-disclosed, currently authorized meaning and executable leaf contract."""
+
+    method: CapabilityBindingRef
+    name: Text
+    outcome: Text
+    inputs: tuple[Text, ...] = ()
+    conditions: tuple[Text, ...] = ()
+    exclusions: tuple[Text, ...] = ()
+    unknowns: tuple[Text, ...] = ()
+    source_refs: tuple[Key, ...] = Field(min_length=1, max_length=24)
+    steps: tuple[BoundStep, ...] = Field(min_length=1, max_length=12)
+    preparation: PreparationTemplate
+
+
+@dataclass(frozen=True)
+class WorkflowLeaf:
+    key: str
+    parent_key: str
+    tools: tuple[ToolRef, ...]
+    component: QualifiedStep | None = None
+    depends_on: tuple[str, ...] = ()
+    readiness_checks: tuple[str, ...] = ()
+
+
+def expand_workflow_steps(
+    draft: WorkflowDraft, components: tuple[WorkflowComponent, ...]
+) -> tuple[WorkflowLeaf, ...]:
+    issued = {c.method: c for c in components}
+    leaves: list[WorkflowLeaf] = []
+    seen: set[QualifiedStep] = set()
+    parent_leaves: dict[str, tuple[str, ...]] = {}
+    for step in draft.method.steps:
+        parents = tuple(leaf for key in step.depends_on for leaf in parent_leaves[key])
+        if step.component is None:
+            leaves.append(WorkflowLeaf(
+                step.key, step.key, step.tools, depends_on=parents,
+                readiness_checks=step.readiness_checks,
+            ))
+            parent_leaves[step.key] = (step.key,)
+            continue
+        component = issued.get(step.component)
+        if component is None:
+            raise ValueError("Use an exact currently issued component/binding reference")
+        child_keys = {leaf.key: step.key + "::" + leaf.key for leaf in component.steps}
+        requirements = {
+            requirement.step_key: requirement for requirement in component.preparation.step_requirements
+        }
+        for leaf in component.steps:
+            identity = QualifiedStep(
+                capability_id=leaf.capability_id,
+                capability_version=leaf.capability_version,
+                local_step_key=leaf.local_step_key,
+            )
+            if identity in seen:
+                raise ValueError("Composed steps overlap; use each exact component leaf once")
+            seen.add(identity)
+            requirement = requirements.get(leaf.key)
+            child_dependencies = (
+                tuple(child_keys[key] for key in requirement.depends_on) if requirement else ()
+            )
+            leaves.append(WorkflowLeaf(
+                child_keys[leaf.key], step.key, leaf.tools, identity,
+                depends_on=(*parents, *child_dependencies),
+                readiness_checks=requirement.readiness_checks if requirement else (),
+            ))
+        parent_leaves[step.key] = tuple(child_keys.values())
+    if len(leaves) > 12 or len({s.key for s in leaves}) != len(leaves):
+        raise ValueError("Use at most twelve unique executable leaf steps")
+    return tuple(leaves)
+
+
+def workflow_step_requirements(
+    leaves: tuple[WorkflowLeaf, ...], keys: dict[str, str]
+) -> tuple[StepRequirement, ...]:
+    return tuple(
+        StepRequirement(
+            step_key=keys[leaf.key],
+            depends_on=tuple(keys[key] for key in leaf.depends_on),
+            readiness_checks=leaf.readiness_checks,
+        )
+        for leaf in leaves if leaf.depends_on or leaf.readiness_checks
+    )
 
 
 class WorkflowRule(Contract):
@@ -77,6 +181,9 @@ class WorkflowRule(Contract):
     enforcement: Literal["argument", "handoff", "check", "human_decision", "unsupported"]
     target: Key
     explanation: Text
+    decision: DecisionRequirementTemplate | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class WorkflowMethod(Contract):
@@ -205,6 +312,15 @@ class TrustedVerificationProfile(Contract):
     semantics: Text
     requires_resources: bool = True
     required_profiles: tuple[Key, ...] = Field(default=(), max_length=24)
+    exact_write: ExactWriteReadback | None = Field(default=None, exclude_if=lambda v: v is None)
+
+    @model_validator(mode="after")
+    def scoped_exact_write(self) -> TrustedVerificationProfile:
+        if self.exact_write is not None and (
+            self.exact_write.write_tool == self.tool or not self.requires_resources
+        ):
+            raise ValueError("An exact-write profile needs an independent tool and pinned resources")
+        return self
 
 
 class WorkflowCompilerFeedback(Contract):
@@ -237,6 +353,13 @@ def project_workflow_review(draft: WorkflowDraft) -> WorkflowReview:
     boundary = draft.limits.scope
     if "write" in draft.limits.effects:
         boundary += " Declared changes: " + "; ".join(step.action for step in steps)
+    required = [
+        r.decision.question
+        for r in draft.method.rules
+        if r.enforcement == "human_decision" and r.decision is not None
+    ]
+    if required:
+        boundary += " Required requester approval: " + "; ".join(required)
     # Keep the same closed display bound even when verbose source proposals are grouped.
     if any(len(action) > 4000 for action in actions) or len(boundary) > 4000:
         raise ValueError("Shorten method actions and scope so every effect fits in the review")
@@ -313,7 +436,11 @@ def canonical_workflow_descriptions(draft: WorkflowDraft) -> WorkflowCanonicalDe
             tuple(
                 f"{slot.key}: {'list of ' if slot.many else ''}{slot.type}"
                 + (f" ({slot.reference_kind})" if slot.reference_kind else "")
-                + ("; required" if slot.required else "; optional")
+                + (
+                    "; supplied by native issuance, not employee input"
+                    if slot.key == "work_id"
+                    else ("; required" if slot.required else "; optional")
+                )
                 for slot in draft.preparation.slots
             ),
         ),
@@ -346,18 +473,97 @@ def draft_step_key(draft: WorkflowDraft, local_step_key: str) -> str:
     )
 
 
-def compile_workflow(
+def _preserve_components(
     draft: WorkflowDraft,
-    *,
-    tools: tuple[ToolDescription, ...],
-    profiles: tuple[TrustedVerificationProfile, ...],
-    draft_evidence_id: str,
-) -> WorkflowCompilation:
-    """Validate a proposal and rewrite local keys for the common parameterized preparer.
+    components: tuple[WorkflowComponent, ...],
+    installed_profiles: dict[str, TrustedVerificationProfile],
+) -> None:
+    issued = {c.method: c for c in components}
+    arguments = {
+        (a.target_step, a.target_tool, a.argument_pointer): a.source
+        for a in draft.preparation.slot_arguments
+    }
+    parent_slots = {s.key: s for s in draft.preparation.slots}
+    handoffs = {canonical_json(h.model_dump(mode="json")) for h in draft.preparation.handoffs}
+    offered = {
+        coverage.check_key: installed_profiles[coverage.profile_id].exact_write
+        for coverage in draft.checks.coverage if coverage.profile_id in installed_profiles
+    }
+    for step in draft.method.steps:
+        if step.component is None:
+            continue
+        component = issued[step.component]
+        template = component.preparation
+        if template.maintenance is not None:
+            raise ValueError("A maintained component needs its own explicit finite mandate")
+        parent_decisions = tuple(r.decision for r in draft.method.rules if r.decision is not None)
+        for decision in template.decision_requirements:
+            mapped_decision = decision.model_copy(
+                update={
+                    "key": step.key + "::" + decision.key,
+                    "basis_steps": tuple(step.key + "::" + k for k in decision.basis_steps),
+                    "guarded_steps": tuple(step.key + "::" + k for k in decision.guarded_steps),
+                }
+            )
+            if mapped_decision not in parent_decisions:
+                raise ValueError(
+                    "Preserve every component requester decision and exact result basis"
+                )
+        slots = {s.key: s for s in template.slots}
+        mapped_slots: dict[str, str] = {}
+        for argument in template.slot_arguments:
+            key = step.key + "::" + argument.target_step
+            actual = arguments.get((key, argument.target_tool, argument.argument_pointer))
+            expected = argument.source
+            if isinstance(expected, LiteralValue):
+                if actual != expected:
+                    raise ValueError("Preserve the component's exact literal tool arguments")
+            elif (
+                not isinstance(actual, SlotValue)
+                or actual.field != expected.field
+                or actual.slot not in parent_slots
+                or parent_slots[actual.slot].model_dump(exclude={"key"})
+                != slots[expected.slot].model_dump(exclude={"key"})
+                or mapped_slots.setdefault(expected.slot, actual.slot) != actual.slot
+            ):
+                raise ValueError("Preserve component slot types and consistent case-input mapping")
+        for handoff in template.handoffs:
+            mapped = handoff.model_copy(
+                update={
+                    "source_step": step.key + "::" + handoff.source_step,
+                    "target_step": step.key + "::" + handoff.target_step,
+                }
+            )
+            if canonical_json(mapped.model_dump(mode="json")) not in handoffs:
+                raise ValueError("Preserve every exact internal component handoff")
+        for check in template.checks:
+            resources = tuple(
+                r.model_copy(update={"slot": mapped_slots.get(r.slot, r.slot)})
+                for r in check.resources
+            )
+            dependencies = tuple(
+                r.model_copy(update={"slot": mapped_slots.get(r.slot, r.slot)})
+                for r in check.dependencies
+            )
+            expected_value = (
+                check.expected.model_copy(
+                    update={"slot": mapped_slots.get(check.expected.slot, check.expected.slot)}
+                )
+                if isinstance(check.expected, SlotValue)
+                else check.expected
+            )
+            if not any(
+                (c.tool, c.pointer, c.expected) == (check.tool, check.pointer, expected_value)
+                and c.resources == resources
+                and c.dependencies == dependencies
+                and (check.exact_write is None or offered.get(c.key) == check.exact_write)
+                for c in draft.preparation.checks
+            ):
+                raise ValueError("Preserve every original component completion predicate")
 
-    Compilation is deliberately insufficient for admission: native approval, source access,
-    values and policy ceilings are checked by the existing host-owned preparation boundary.
-    """
+
+def validate_workflow_reuse(draft: WorkflowDraft) -> tuple[WorkflowCompilerFeedback, ...]:
+    """Future-method representability is not a prerequisite for a useful current case."""
     feedback: list[WorkflowCompilerFeedback] = []
 
     def reject(path: str, code: str, message: str, correction: str) -> None:
@@ -365,24 +571,7 @@ def compile_workflow(
             WorkflowCompilerFeedback(path=path, code=code, message=message, correction=correction)
         )
 
-    # model_copy can skip Pydantic validation; do not trust a copied or changed draft digest.
-    if draft.digest != workflow_draft_digest(draft):
-        reject(
-            "digest",
-            "stale_draft",
-            "The proposal changed after it was sealed.",
-            "Create and review a new sealed draft before compiling it.",
-        )
-        return WorkflowCompilation(None, tuple(feedback))
-    if draft.question is not None:
-        reject(
-            "question",
-            "decision_required",
-            draft.question,
-            "Resolve this decision in the conversation, then review the revised exact draft.",
-        )
-
-    # The trial must remain representable by the existing capability publication contract.
+    # Future-use publication retains its exact existing capability description bounds.
     # These are its current semantic description bounds, not new execution/schema limits.
     def canonical_text(path: str, value: str) -> None:
         if len(value) > 2000:
@@ -390,7 +579,7 @@ def compile_workflow(
                 path,
                 "canonical_text_bound",
                 "The reusable capability description allows at most 2,000 characters here.",
-                "Shorten this description explicitly before trial; "
+                "Shorten this description explicitly before saving for reuse; "
                 "its meaning will not be truncated.",
             )
 
@@ -400,7 +589,7 @@ def compile_workflow(
                 path,
                 "canonical_list_bound",
                 "The reusable capability description allows at most twelve entries here.",
-                "Combine related descriptions or narrow the method before trial; "
+                "Combine related descriptions or narrow the method before saving for reuse; "
                 "no entry is dropped.",
             )
         for index, value in enumerate(values):
@@ -437,18 +626,70 @@ def compile_workflow(
             "preparation.handoffs",
             "canonical_handoffs_bound",
             "The reusable capability allows at most 32 distinct step-to-step transfers.",
-            "Narrow the method or reduce distinct handoff endpoints before trial.",
+            "Narrow the method or reduce distinct handoff endpoints before saving for reuse.",
         )
     for (source, target), descriptions in transfers.items():
         canonical_text(f"preparation.handoffs.{source}->{target}", "; ".join(descriptions))
+    return tuple(feedback)
+
+
+def compile_workflow(
+    draft: WorkflowDraft,
+    *,
+    tools: tuple[ToolDescription, ...],
+    profiles: tuple[TrustedVerificationProfile, ...],
+    draft_evidence_id: str,
+    proposal_receipt_id: str | None = None,
+    components: tuple[WorkflowComponent, ...] = (),
+) -> WorkflowCompilation:
+    """Validate a proposal and rewrite local keys for the common parameterized preparer.
+
+    Compilation is deliberately insufficient for admission: native approval, source access,
+    values and policy ceilings are checked by the existing host-owned preparation boundary.
+    """
+    feedback: list[WorkflowCompilerFeedback] = []
+
+    def reject(path: str, code: str, message: str, correction: str) -> None:
+        feedback.append(
+            WorkflowCompilerFeedback(path=path, code=code, message=message, correction=correction)
+        )
+
+    # model_copy can skip Pydantic validation; do not trust a copied or changed draft digest.
+    if draft.digest != workflow_draft_digest(draft):
+        reject(
+            "digest",
+            "stale_draft",
+            "The proposal changed after it was sealed.",
+            "Create and review a new sealed draft before compiling it.",
+        )
+        return WorkflowCompilation(None, tuple(feedback))
+    if draft.question is not None:
+        reject(
+            "question",
+            "decision_required",
+            draft.question,
+            "Resolve this decision in the conversation, then review the revised exact draft.",
+        )
+
     available = {tool.tool: tool for tool in tools}
     installed_profiles = {profile.profile_id: profile for profile in profiles}
     if len(available) != len(tools) or len(installed_profiles) != len(profiles):
         raise ValueError("Native discovered tools and verification profiles must be unique")
-    local = {step.key: step for step in draft.method.steps}
+    try:
+        expanded = expand_workflow_steps(draft, components)
+        _preserve_components(draft, components, installed_profiles)
+    except ValueError as error:
+        reject(
+            "method.steps",
+            "invalid_component",
+            str(error),
+            "Use the issued component and preserve its checks, arguments and typed transfers.",
+        )
+        return WorkflowCompilation(None, tuple(feedback))
+    local = {step.key: step for step in expanded}
     keys = {key: draft_step_key(draft, key) for key in local}
-    for index, step in enumerate(draft.method.steps):
-        for tool in step.tools:
+    for index, leaf in enumerate(expanded):
+        for tool in leaf.tools:
             description = available.get(tool)
             if description is None:
                 reject(
@@ -461,7 +702,7 @@ def compile_workflow(
                 reject(
                     "limits.effects",
                     "hidden_effect",
-                    f"Step {step.key} uses a {description.effect} tool omitted from the review.",
+                    f"Step {leaf.key} uses a {description.effect} tool omitted from the review.",
                     "Declare the material effect and obtain a new review; "
                     "policy still controls permission.",
                 )
@@ -470,6 +711,8 @@ def compile_workflow(
     covered: set[str] = set()
     covered_checks: dict[str, set[str]] = {}
     check_profiles: dict[str, str] = {}
+    verified_writes = set()
+    exact_checks = {}
     for index, coverage in enumerate(draft.checks.coverage):
         path = f"checks.coverage[{index}]"
         check = checks.get(coverage.check_key)
@@ -498,6 +741,7 @@ def compile_workflow(
             or check.pointer != profile.pointer
             or not isinstance(check.expected, LiteralValue)
             or canonical_json(check.expected.value) != canonical_json(profile.expected.value)
+            or (check.exact_write is not None and check.exact_write != profile.exact_write)
         ):
             reject(
                 f"preparation.checks.{check.key}",
@@ -517,6 +761,22 @@ def compile_workflow(
         else:
             covered.add(coverage.rule_key)
             covered_checks.setdefault(coverage.rule_key, set()).add(coverage.check_key)
+            if profile.exact_write is not None:
+                verified_writes.add(profile.exact_write.write_tool)
+                exact_checks[check.key] = profile.exact_write
+    planned = {tool for step in expanded for tool in step.tools}
+    missing_writers = {
+        profile.exact_write.write_tool.tool_id
+        for profile in profiles if profile.exact_write is not None
+        and profile.exact_write.write_tool in planned - verified_writes
+    }
+    for tool_id in sorted(missing_writers):
+        reject(
+            "checks.coverage",
+            "exact_readback_required",
+            f"{tool_id} requires independent exact readback.",
+            "Use the installed exact verification profile for this write before proposing it.",
+        )
     used_profiles = set(check_profiles.values())
     for profile_id in used_profiles:
         profile = installed_profiles[profile_id]
@@ -555,13 +815,21 @@ def compile_workflow(
                 f"{rule.explanation}",
             )
         elif rule.enforcement == "human_decision":
-            reject(
-                path,
-                "human_decision_required",
-                rule.description,
-                "Resolve this decision explicitly before trial, "
-                "then revise and review the exact method.",
-            )
+            requirement = rule.decision
+            if (
+                requirement is None
+                or requirement.key != rule.key
+                or rule.target not in requirement.guarded_steps
+                or not set((*requirement.basis_steps, *requirement.guarded_steps)) <= keys.keys()
+            ):
+                reject(
+                    path,
+                    "human_decision_required",
+                    rule.description,
+                    "Declare a requester decision with earlier result-basis steps and exact guarded steps.",
+                )
+            else:
+                covered.add(rule.key)
         elif rule.enforcement == "argument" and rule.target not in argument_targets:
             reject(
                 path,
@@ -583,6 +851,13 @@ def compile_workflow(
                 "unbound_rule",
                 "This rule is not covered by its trusted completion check.",
                 "Name the exact check key and map this rule to its installed verification profile.",
+            )
+        if rule.enforcement != "human_decision" and rule.decision is not None:
+            reject(
+                path,
+                "unexpected_decision",
+                rule.description,
+                "Only a human_decision rule carries a decision requirement.",
             )
         if rule.key not in covered:
             reject(
@@ -627,17 +902,58 @@ def compile_workflow(
         for index, item in enumerate(draft.preparation.slot_arguments)
     )
     steps = tuple(
-        DraftBoundStep(
+        PursuitBoundStep(
+            local_step_key=step.key, proposal_receipt_id=proposal_receipt_id,
+            draft_digest=draft.digest, key=keys[step.key], tools=step.tools,
+        ) if proposal_receipt_id is not None else DraftBoundStep(
             local_step_key=step.key,
             draft_evidence_id=draft_evidence_id,
             draft_digest=draft.digest,
             key=keys[step.key],
             tools=step.tools,
         )
-        for step in draft.method.steps
+        for step in expanded
+    )
+    declared_decisions = tuple(
+        rule.decision
+        for rule in draft.method.rules
+        if rule.enforcement == "human_decision" and rule.decision is not None
+    )
+    if (
+        draft.preparation.decision_requirements
+        and draft.preparation.decision_requirements != declared_decisions
+    ):
+        reject(
+            "preparation.decision_requirements",
+            "unbound_decision",
+            "Decision declarations must match the reviewed method rules.",
+            "Declare each required requester decision in its human_decision rule.",
+        )
+    decisions = tuple(
+        rule.model_copy(
+            update={
+                "basis_steps": tuple(
+                    rewrite(k, "method.rules." + rule.key) for k in rule.basis_steps
+                ),
+                "guarded_steps": tuple(
+                    rewrite(k, "method.rules." + rule.key) for k in rule.guarded_steps
+                ),
+            }
+        )
+        for rule in declared_decisions
     )
     template = draft.preparation.model_copy(
-        update={"handoffs": handoffs, "slot_arguments": arguments}
+        update={
+            "checks": tuple(
+                check.model_copy(update={"exact_write": exact_checks[check.key]})
+                if check.key in exact_checks else check
+                for check in draft.preparation.checks
+            ),
+            "handoffs": handoffs,
+            "slot_arguments": arguments,
+            "decision_requirements": decisions,
+            "step_requirements": workflow_step_requirements(expanded, keys),
+        }
     )
     # Resolve pointers separately to return the exact editable proposal path on failure.
     pointer_checks = [

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -47,9 +48,7 @@ def _environment(role: RuntimeRole, *, enabled: bool) -> dict[str, str]:
         "FYRALIS_SOURCE_INTAKE_ENABLED": "false",
         "FYRALIS_ROUTE_RELEASE_ENABLED": "false",
         "FYRALIS_THINK_ENABLED": "false",
-        "FYRALIS_DATABASE_CONNECTIONS_PER_POD": (
-            "0" if role is RuntimeRole.RAW_NORMALIZER else "1"
-        ),
+        "FYRALIS_DATABASE_CONNECTIONS_PER_POD": "1",
     }
 
 
@@ -111,6 +110,7 @@ def _evidence_configuration() -> EvidenceCoordinatorRuntimeConfigV1:
 
 def _notion_aggregate_configuration() -> NotionAggregateRuntimeConfigV1:
     return NotionAggregateRuntimeConfigV1(
+        tenant_id="tenant-notion-runtime",
         raw_consumer_kafka=_kafka("notion-aggregate-consumer"),
         raw_objects=S3RawObjectStoreConfig(
             bucket="fyralis-v1-raw",
@@ -138,9 +138,7 @@ def _document_capabilities() -> StaticDocumentIngestionCapabilitiesV1:
                 document_projection=DocumentProjectionRegistrationV1(
                     source="fireflies",
                     accepted_normalizer_version="fireflies-document-v1",
-                    projection_contracts=frozenset(
-                        {"fireflies.transcript.document.v1"}
-                    ),
+                    projection_contracts=frozenset({"fireflies.transcript.document.v1"}),
                     authority_check=unreachable,
                     projector=unreachable,
                 ),
@@ -298,7 +296,7 @@ def test_notion_aggregate_runtime_constructs_exact_raw_topic_and_closes(
             events.append(
                 ("capability", connect.__class__.__name__, objects.__class__.__name__, clock)
             )
-            or object()
+            or SimpleNamespace(visibility_observer=None)
         ),
     )
 
@@ -514,6 +512,65 @@ def test_raw_runtime_constructs_exact_source_topics_and_closes_in_reverse_order(
     ]
 
 
+def test_raw_runtime_binds_related_object_reader_to_managed_store(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    bound: list[object] = []
+
+    class Consumer:
+        def __init__(self, *_args: object, **_kwargs: object) -> None:
+            pass
+
+        def close(self) -> None:
+            pass
+
+        def check_ready(self) -> None:
+            pass
+
+    class Objects:
+        def __init__(self, _configuration: S3RawObjectStoreConfig) -> None:
+            pass
+
+        def close(self) -> None:
+            pass
+
+        def check_ready(self) -> None:
+            pass
+
+    class Publisher:
+        def __init__(self, *_args: object, **_kwargs: object) -> None:
+            pass
+
+        def close(self) -> None:
+            pass
+
+        def check_ready(self, *, topics: tuple[str, ...]) -> None:
+            assert topics
+
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.KafkaManualConsumer", Consumer)
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.S3RawObjectStore", Objects)
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.KafkaConfirmedPublisher", Publisher)
+    monkeypatch.setattr(
+        "fyralis.app.ingestion_runtime.KafkaNormalizationBroker", lambda publisher: publisher
+    )
+
+    process = compose_concrete_raw_normalizer_role_process(
+        _environment(RuntimeRole.RAW_NORMALIZER, enabled=True),
+        capabilities=_capabilities(),
+        configuration=_raw_configuration(),
+        raw_transport_password=lambda: "raw-secret",
+        normalized_transport_password=lambda: "normalized-secret",
+        shutdown_requested=lambda: True,
+        idle_wait=lambda: None,
+        readiness=lambda: True,
+        bind_raw_object_reader=bound.append,
+    )
+
+    assert len(bound) == 1
+    assert isinstance(bound[0], Objects)
+    process.close()
+
+
 def test_raw_runtime_rolls_back_partial_construction(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -603,6 +660,28 @@ def test_postgres_factory_reads_secret_at_connection_time_and_applies_timeout(
         ("postgresql://synthetic:first@db/fyralis", 7),
         ("postgresql://synthetic:second@db/fyralis", 7),
     ]
+
+
+def test_postgres_factory_closes_connection_when_tenant_binding_fails(monkeypatch):
+    closed = []
+
+    class Connection:
+        def close(self):
+            closed.append(True)
+
+    connection = Connection()
+    monkeypatch.setattr(
+        "fyralis.app.ingestion_runtime.psycopg.connect", lambda *a, **kw: connection
+    )
+
+    def reject(*args):
+        raise RuntimeError("tenant binding failed")
+
+    monkeypatch.setattr("fyralis.app.ingestion_runtime.bind_tenant_session", reject)
+    factory = PostgresConnectionFactoryV1(lambda: "synthetic", 7, tenant_id="tenant-one")
+    with pytest.raises(RuntimeError, match="tenant binding failed"):
+        factory()
+    assert closed == [True]
 
 
 def test_postgres_readiness_executes_bounded_query_and_closes_connection(
@@ -857,6 +936,7 @@ def test_runtime_identity_fields_are_strict(value: str) -> None:
         )
     with pytest.raises(ValueError):
         NotionAggregateRuntimeConfigV1(
+            tenant_id="tenant-notion-runtime",
             raw_consumer_kafka=_kafka("notion-aggregate-consumer"),
             consumer_group_id=value,
         )

@@ -3,6 +3,7 @@ import subprocess
 
 import pytest
 
+from fyralis.execution.context import build_work_context
 from fyralis.execution import WorkContext, WorkDecision
 from fyralis.providers import CodexWorkModel
 from fyralis.providers.codex_transport import CodexCliConfig
@@ -29,6 +30,8 @@ def test_work_transport_closes_schema_and_exposes_only_typed_decision(tmp_path):
         def check(value):
             if isinstance(value, dict):
                 assert "default" not in value
+                assert "oneOf" not in value
+                assert "discriminator" not in value
                 if value.get("type") == "object":
                     assert set(value["required"]) == set(value["properties"])
                     assert value["additionalProperties"] is False
@@ -52,7 +55,7 @@ def test_work_transport_closes_schema_and_exposes_only_typed_decision(tmp_path):
         return subprocess.CompletedProcess(command, 0, "", "")
 
     model = CodexWorkModel(CodexCliConfig(), runner=runner)
-    result = model.next(WorkContext(frame=frame(), tools=dispatcher.discover(P)))
+    result = model.next(build_work_context(frame=frame(), tools=dispatcher.discover(P)))
     assert result.invocation.tool == request().tool
     from fyralis.execution.runner import operation_id
 
@@ -61,6 +64,98 @@ def test_work_transport_closes_schema_and_exposes_only_typed_decision(tmp_path):
         json.loads(request().arguments_json), ensure_ascii=False, separators=(",", ":")
     )
     assert json.loads(result.invocation.arguments_json) == json.loads(request().arguments_json)
+
+
+def test_native_local_tool_defaults_are_closed_after_composing_the_full_work_wire():
+    from fyralis.connectors.operations.document_handoff import (
+        DocumentHandoffInput,
+        DocumentHandoffVerification,
+    )
+    from fyralis.connectors.operations.local_formats import DocumentRender
+    from fyralis.connectors.operations.workbench import ArtifactHead, ArtifactView
+    from fyralis.execution import CompletionCheck
+    from fyralis.tools import ArtifactOutput, ArtifactPreview, ArtifactRef, ToolDescription, ToolRef
+
+    contracts = (
+        ("artifact.head", ArtifactHead, ArtifactRef),
+        ("artifact.preview", ArtifactView, ArtifactPreview),
+        ("document.render", DocumentRender, ArtifactOutput),
+        ("document.verify_handoff", DocumentHandoffInput, DocumentHandoffVerification),
+    )
+    tools = tuple(
+        ToolDescription(
+            tool=ToolRef(tool_id=name, version=1),
+            description=name,
+            effect="write" if name == "document.render" else "read",
+            connection_id="local",
+            input_schema_json=json.dumps(incoming.model_json_schema()),
+            output_schema_json=json.dumps(outgoing.model_json_schema()),
+            resource_ids=("files",),
+        )
+        for name, incoming, outgoing in contracts
+    )
+    value = frame(
+        tools=tuple(t.tool for t in tools),
+        checks=(
+            CompletionCheck(
+                key="source",
+                description="Read the original",
+                tool=tools[0].tool,
+                pointer="/artifact_id",
+                equals_json='"original.md"',
+            ),
+        ),
+        resource_ids=frozenset({"files"}),
+    )
+    contacts = []
+
+    def transport(command, prompt, workspace, timeout):
+        schema = json.loads((workspace / "company-work-response.schema.json").read_text())
+
+        def check(node):
+            if isinstance(node, dict):
+                assert "default" not in node
+                if node.get("type") == "object":
+                    assert node.get("required") == list(node.get("properties", {}))
+                    assert node.get("additionalProperties") is False
+                for item in node.values():
+                    check(item)
+            elif isinstance(node, list):
+                for item in node:
+                    check(item)
+
+        check(schema)
+        contacts.append(schema)
+        (workspace / "company-work-response.json").write_text(
+            json.dumps(
+                {
+                    "decision": {
+                        "kind": "invoke",
+                        "step_key": None,
+                        "invocation": {
+                            "tool": "artifact.head@1",
+                            "arguments": {
+                                "resource_id": "files",
+                                "artifact_id": "original.md",
+                                "revision": None,
+                            },
+                        },
+                        "correction": None,
+                        "handoff_sources": {},
+                    }
+                }
+            )
+        )
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    result = CodexWorkModel(CodexCliConfig(), runner=transport).next(
+        build_work_context(frame=value, tools=tools)
+    )
+    assert len(contacts) == 1
+    assert result.invocation.tool == tools[0].tool
+    assert ArtifactHead.model_validate_json(result.invocation.arguments_json) == ArtifactHead(
+        resource_id="files", artifact_id="original.md"
+    )
 
 
 def test_host_owned_fields_complete_on_first_attempt_through_native_transport_and_runner():
@@ -79,8 +174,10 @@ def test_host_owned_fields_complete_on_first_attempt_through_native_transport_an
         schema = json.loads((workspace / "company-work-response.schema.json").read_text())
         choices = schema["properties"]["decision"]["anyOf"]
         if len(calls) == 1:
-            assert len(choices) == 1
-            properties = choices[0]["properties"]["plan"]["properties"]
+            options = {item["properties"]["kind"]["const"]: item for item in choices}
+            assert len(choices) == len(options) == 2
+            assert set(options) == {"inspect", "plan"}
+            properties = options["plan"]["properties"]["plan"]["properties"]
             assert "version" not in properties and "completion_keys" not in properties
             response = WorkDecision(kind="plan", plan=plan())
         elif len(calls) == 2:
@@ -303,7 +400,8 @@ def test_current_bound_tools_and_host_owned_handoffs_complete_first_attempt():
     def transport(command, prompt, workspace, timeout):
         context = WorkContext.model_validate_json(prompt.split("WORK_CONTEXT_JSON\n", 1)[1])
         calls.append(context)
-        choices = _work_schema(context)["properties"]["decision"]["anyOf"]
+        schema = json.loads((workspace / "company-work-response.schema.json").read_text())
+        choices = schema["properties"]["decision"]["anyOf"]
         if len(calls) == 1:
             response = WorkDecision(
                 kind="plan",
@@ -373,7 +471,7 @@ def test_current_bound_tools_and_host_owned_handoffs_complete_first_attempt():
     assert value.plan_history[-1].unknowns == ("Whether the source count is sufficient",)
     # Invalidated predecessors cannot be offered as reusable input sources.
     invalid = value.model_copy(update={"invalidated_commands": (value.results[0].command_id,)})
-    choices = _work_schema(WorkContext(frame=invalid, tools=dispatcher.discover(P)))["properties"][
+    choices = _work_schema(build_work_context(frame=invalid, tools=dispatcher.discover(P)))["properties"][
         "decision"
     ]["anyOf"]
     assert not any(
@@ -430,7 +528,7 @@ def test_unavailable_completion_and_tool_allowance_keep_unknown_wait_expressible
     )
     value = advance(read, frame(max_tool_calls=1))
     assert value.results[-1].status == "completed"
-    issued = _work_schema(WorkContext(frame=value, tools=dispatcher.discover(P)))
+    issued = _work_schema(build_work_context(frame=value, tools=dispatcher.discover(P)))
     kinds = {
         choice["properties"]["kind"]["const"]
         for choice in issued["properties"]["decision"]["anyOf"]
@@ -460,3 +558,169 @@ def test_unavailable_completion_and_tool_allowance_keep_unknown_wait_expressible
         update={"key": operation_id(value.request.command_id, f"wait:{saved.model_calls}")}
     )
     assert len(state["calls"]) == 1 and saved.model_calls == 2
+
+
+def test_exhausted_tool_budget_still_offers_completion_from_saved_read():
+    from fyralis.execution import WorkRunner
+    from fyralis.foundation import FrozenClock
+    from tests.execution.test_runner import advance
+    from tests.tools.test_dispatch import NOW, request, setup
+
+    dispatcher, state, _ = setup()
+    menus = []
+
+    def transport(command, prompt, workspace, timeout):
+        context = WorkContext.model_validate_json(prompt.split("WORK_CONTEXT_JSON\n", 1)[1])
+        schema = json.loads((workspace / "company-work-response.schema.json").read_text())
+        choices = [item["properties"]["kind"]["const"] for item in schema["properties"]["decision"]["anyOf"]]
+        menus.append(choices)
+        if context.frame.tool_calls == 0:
+            assert "inspect" in choices and "invoke" in choices
+            response = WorkDecision(
+                kind="invoke", invocation=request('{"resource_id":"F-1","count":2}', command="read"),
+            )
+        else:
+            assert "inspect" not in choices and "invoke" not in choices
+            assert "complete" in choices
+            response = WorkDecision(
+                kind="complete", evidence_commands=(context.frame.results[-1].command_id,)
+            )
+        (workspace / "company-work-response.json").write_text(json.dumps(work_wire(response)))
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    runner = WorkRunner(
+        dispatcher, CodexWorkModel(CodexCliConfig(), runner=transport), clock=FrozenClock(NOW)
+    )
+    issued = advance(runner, frame(max_tool_calls=1))
+    done = advance(runner, issued)
+    assert done.status == "completed"
+    assert done.request.command_id == issued.request.command_id
+    assert len(menus) == 2 and len(state["calls"]) == done.tool_calls == 1
+
+
+def test_completion_step_key_feedback_corrects_through_native_transport_and_runner():
+    from fyralis.execution import WorkRunner
+    from fyralis.foundation import FrozenClock
+    from tests.execution.test_planning import plan
+    from tests.execution.test_runner import advance
+    from tests.tools.test_dispatch import NOW, request, setup
+
+    dispatcher, state, _ = setup()
+    calls = []
+
+    def transport(command, prompt, workspace, timeout):
+        context = WorkContext.model_validate_json(prompt.split("WORK_CONTEXT_JSON\n", 1)[1])
+        calls.append(context)
+        if len(calls) == 1:
+            response = WorkDecision(kind="plan", plan=plan())
+        elif len(calls) == 2:
+            response = WorkDecision(
+                kind="invoke",
+                step_key="inspect",
+                invocation=request('{"resource_id":"F-1","count":2}', command="read"),
+            )
+        else:
+            response = WorkDecision(
+                kind="complete", evidence_commands=(context.frame.results[-1].command_id,)
+            )
+        raw = work_wire(response)
+        if len(calls) == 3:
+            raw["decision"]["step_key"] = "inspect"  # Exact failure family from the live Alpen run.
+        if len(calls) == 4:
+            assert "complete does not carry step_key" in context.frame.messages[-1]
+        (workspace / "company-work-response.json").write_text(json.dumps(raw))
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    runner = WorkRunner(
+        dispatcher, CodexWorkModel(CodexCliConfig(), runner=transport), clock=FrozenClock(NOW)
+    )
+    value = frame(planning_required=True, max_model_calls=4)
+    original = value.request
+    for _ in range(3):
+        value = advance(runner, value)
+    assert value.status == "running" and not value.completion_commands
+    assert value.model_calls == 3 and len(state["calls"]) == 1
+    value = advance(runner, value)
+    assert value.status == "completed" and value.model_calls == 4
+    assert len(state["calls"]) == 1 and value.request == original
+
+
+def test_inspection_union_corrects_then_completes_through_native_provider_and_runner(monkeypatch):
+    from fyralis.execution import context as context_module
+    monkeypatch.setattr(context_module, "INLINE_TOOL_BYTES", 0)
+    import pytest
+    from pydantic import ValidationError
+
+    from fyralis.execution import WorkRunner
+    from fyralis.foundation import FrozenClock
+    from tests.execution.test_planning import plan
+    from tests.execution.test_runner import advance
+    from tests.tools.test_dispatch import NOW, request, setup
+
+    dispatcher, state, _ = setup()
+    calls = []
+    reference = None
+
+    def transport(command, prompt, workspace, timeout):
+        nonlocal reference
+        context = WorkContext.model_validate_json(prompt.split("WORK_CONTEXT_JSON\n", 1)[1])
+        assert context.tools == ()
+        calls.append(context)
+        schema = json.loads((workspace / "company-work-response.schema.json").read_text())
+        if len(calls) <= 4:
+            choices = schema["properties"]["decision"]["anyOf"]
+            inspect = next(choice for choice in choices if choice["properties"]["kind"]["const"] == "inspect")
+            inspection = inspect["properties"]["inspection"]
+            assert {variant["properties"]["mode"]["const"] for variant in inspection["anyOf"]} == {"list", "read"}
+        if len(calls) == 1:
+            raw = {"kind": "inspect", "inspection": {"mode": "list", "collection": "tools"}}
+        elif len(calls) in {2, 3}:
+            if len(calls) == 2:
+                reference = context.frame.inspection.entries[0]
+            else:
+                assert context.frame.inspection.feedback.code == "record_changed"
+            raw = {
+                "kind": "inspect",
+                "inspection": {
+                    "mode": "read",
+                    "collection": "tools",
+                    "key": reference.key,
+                    "revision": "0" * 64 if len(calls) == 2 else reference.revision,
+                    "pointer": "/input_schema",
+                },
+            }
+        elif len(calls) == 4:
+            assert "resource_id" in json.loads(context.frame.inspection.text)["properties"]
+            raw = WorkDecision(kind="plan", plan=plan()).model_dump(mode="json")
+        elif len(calls) == 5:
+            raw = WorkDecision(
+                kind="invoke",
+                step_key="inspect",
+                invocation=request('{"resource_id":"F-1","count":2}', command="read"),
+            ).model_dump(mode="json")
+        else:
+            raw = WorkDecision(
+                kind="complete", evidence_commands=(context.frame.results[-1].command_id,)
+            ).model_dump(mode="json")
+        decision = WorkDecision.model_validate_json(json.dumps(raw))
+        (workspace / "company-work-response.json").write_text(json.dumps(work_wire(decision)))
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    runner = WorkRunner(
+        dispatcher, CodexWorkModel(CodexCliConfig(), runner=transport), clock=FrozenClock(NOW)
+    )
+    value = frame(planning_required=True, max_model_calls=6, max_tool_calls=4)
+    original = value.request
+    for _ in range(6):
+        value = advance(runner, value)
+    assert value.status == "completed", value.messages
+    assert value.model_calls == 6 and value.tool_calls == 4
+    assert len(state["calls"]) == 1 and value.request == original
+    # The native discriminated contract still refuses fields belonging to the other branch.
+    with pytest.raises(ValidationError):
+        WorkDecision.model_validate(
+            {
+                "kind": "inspect",
+                "inspection": {"mode": "list", "collection": "tools", "key": "unissued"},
+            }
+        )

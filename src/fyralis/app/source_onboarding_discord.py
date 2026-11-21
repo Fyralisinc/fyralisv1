@@ -256,9 +256,30 @@ class DiscordSourceOnboardingBridgeV1:
             return
         if self.lifecycle.snapshot.secret_reference != self._secret_reference:
             raise TrialOnboardingError("Discord bot credential reference changed")
-        self._discover()
-        if state is SourceConnectionStateV1.AUTHORIZATION_READY:
+        if state in {
+            SourceConnectionStateV1.AUTHORIZATION_READY,
+            SourceConnectionStateV1.ACTION_REQUIRED,
+            SourceConnectionStateV1.DISCONNECTED,
+            SourceConnectionStateV1.PAUSED,
+        }:
             return
+        if state in {SourceConnectionStateV1.ACTIVE, SourceConnectionStateV1.HEALTHY}:
+            if self._load_verified_authority is None:
+                raise TrialOnboardingError("Discord verified authority is unavailable")
+            self._template = self._load_verified_authority()
+            disabled = self._load(enabled=False)
+            if (
+                self.lifecycle.snapshot.authority_reference != self._reference()
+                or disabled.model_copy(update={"excluded_channel_ids": ()}) != self._template
+                or set(self.lifecycle.snapshot.selected_scope_ids)
+                & set(disabled.excluded_channel_ids)
+                or not self.lifecycle.snapshot.selected_scope_ids
+                or self._load(enabled=True) != disabled.model_copy(update={"enabled": True})
+            ):
+                raise TrialOnboardingError("Discord active artifacts differ from native approval")
+            self._disabled = disabled
+            return
+        self._discover()
         if self._load_verified_authority is not None:
             self._template = self._load_verified_authority()
         else:

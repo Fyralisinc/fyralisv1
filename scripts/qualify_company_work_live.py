@@ -303,7 +303,10 @@ def main() -> None:
 
     try:
         with connect() as conn:
-            for filename in ("001_actions.sql", "002_work.sql"):
+            for filename in (
+                "001_actions.sql", "002_work.sql", "010_action_reconciliation.sql",
+                "014_effect_identity.sql",
+            ):
                 conn.execute((Path("migrations/tool_execution") / filename).read_text())
 
         def service() -> WorkService:

@@ -39,6 +39,9 @@ def _disposable_database() -> Iterator[tuple[str, dict[str, str], dict[str, str]
                 ).format(sql.Identifier(role), sql.Literal(passwords[principal])),
             )
         admin.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(database)))
+        owned_oid = admin.execute(
+            "SELECT oid FROM pg_database WHERE datname=%s", (database,)
+        ).fetchone()[0]
     database_url = f"{admin_url.rsplit('/', 1)[0]}/{database}"
     try:
         with psycopg.connect(database_url, autocommit=True) as admin:
@@ -160,7 +163,16 @@ def _disposable_database() -> Iterator[tuple[str, dict[str, str], dict[str, str]
         yield database_url, roles, passwords
     finally:
         with psycopg.connect(admin_url, autocommit=True) as admin:
-            admin.execute(sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(database)))
+            assert admin.execute(
+                "SELECT oid FROM pg_database WHERE datname=%s", (database,)
+            ).fetchone() == (owned_oid,)
+            assert admin.execute(
+                "SELECT count(*) FROM pg_stat_activity WHERE datid=%s", (owned_oid,)
+            ).fetchone() == (0,)
+            admin.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(database)))
+            assert admin.execute(
+                "SELECT oid FROM pg_database WHERE datname=%s", (database,)
+            ).fetchone() is None
             for role in roles.values():
                 admin.execute(sql.SQL("DROP ROLE IF EXISTS {}").format(sql.Identifier(role)))
 

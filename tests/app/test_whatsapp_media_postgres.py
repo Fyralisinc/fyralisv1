@@ -1,0 +1,276 @@
+from __future__ import annotations
+
+import hashlib
+from datetime import UTC, datetime
+from io import BytesIO
+from types import SimpleNamespace
+from typing import Any, cast
+
+import pytest
+from PIL import Image
+
+from fyralis.answering.product_requests import PostgresProductRequests
+from fyralis.app.whatsapp_gateway import (
+    WHATSAPP_INBOUND_TOPIC_V1,
+    WhatsAppGatewayInboundV1,
+    WhatsAppGatewayMediaV1,
+    WhatsAppGatewayReplyV1,
+    WhatsAppGatewayStoreV1,
+)
+from fyralis.app.whatsapp_media_runtime import (
+    WhatsAppMediaBridgeV1,
+    WhatsAppMediaJobStoreV1,
+    WhatsAppMediaWorkerV1,
+)
+from fyralis.connectors.runtime import RawDeliveryV1
+from fyralis.connectors.runtime.fakes import InMemoryRawObjectStore
+from fyralis.connectors.runtime.types import (
+    NormalizationOutputKindV1,
+    NormalizationPublishReceiptV1,
+)
+from fyralis.evidence import EvidenceLedger
+from fyralis.foundation import EvidenceId, PrincipalContext, PrincipalId, RunId, TenantId
+from fyralis.ingestion import (
+    MediaFragment,
+    MediaInterpretation,
+    MediaOccurrence,
+    MediaPosition,
+    MediaUnitReading,
+    MediaUsage,
+)
+from fyralis.product import ProductQuestionCoordinator
+from fyralis.retrieval import RetrievalSnapshot
+from fyralis.semantic_loop import SemanticExecutionConfig
+
+NOW = datetime(2026, 11, 20, tzinfo=UTC)
+
+
+def _png() -> bytes:
+    output = BytesIO()
+    Image.new("RGB", (8, 8), "white").save(output, format="PNG")
+    return output.getvalue()
+
+
+@pytest.mark.postgres
+def test_media_job_recovers_to_authorized_stored_evidence_reply(connection_factory: Any) -> None:
+    content = _png()
+    digest = hashlib.sha256(content).hexdigest()
+    event_id = "9" * 64
+    tenant = "tenant-whatsapp-media"
+    message = WhatsAppGatewayInboundV1(
+        event_id=event_id,
+        tenant_id=tenant,
+        installation_id="company-whatsapp",
+        installation_generation=1,
+        provider_message_id="provider-media-1",
+        chat_jid="15550000000@s.whatsapp.net",
+        sender_jid="15550000000@s.whatsapp.net",
+        admission_mode="bot",
+        from_me=False,
+        paired_account_digest="a" * 64,
+        sender_identity_digest="b" * 64,
+        received_at=NOW,
+        message_kind="file",
+        caption="@ask-fyralis What value is stored in the attachment?",
+        media=WhatsAppGatewayMediaV1(
+            object_key=(f"whatsapp/v1/{tenant}/company-whatsapp/generation-1/{event_id}/{digest}"),
+            sha256=digest,
+            byte_count=len(content),
+            mime_type="image/png",
+            file_name="source.png",
+        ),
+    )
+    delivery = RawDeliveryV1(
+        stream_name=WHATSAPP_INBOUND_TOPIC_V1,
+        partition=0,
+        offset=1,
+        message=message.model_dump_json().encode(),
+    )
+    gateway = WhatsAppGatewayStoreV1(connection_factory, tenant_id=tenant)
+    assert gateway.prepare(message, delivery) == (None, False)
+    principal = PrincipalContext(
+        tenant_id=TenantId(tenant),
+        principal_id=PrincipalId("media-reader"),
+        compartments=frozenset(),
+        policy_version=1,
+    )
+    jobs = WhatsAppMediaJobStoreV1(
+        connection_factory,
+        tenant_id=tenant,
+        installation_id="company-whatsapp",
+        generation=1,
+    )
+    WhatsAppMediaBridgeV1(jobs, principal).accept(message, delivery)
+
+    class Objects:
+        def __init__(self) -> None:
+            self.reads = 0
+
+        def read_verified(self, _message: WhatsAppGatewayInboundV1) -> bytes:
+            self.reads += 1
+            return content
+
+    class Reader:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        def read(self, occurrence: MediaOccurrence, original: bytes) -> MediaInterpretation:
+            self.calls += 1
+            assert original == content
+            return MediaInterpretation(
+                occurrence_digest=occurrence.digest,
+                profile_digest="c" * 64,
+                processor="scripted-provider-free-image-reader",
+                usage=MediaUsage(
+                    request_id="scripted-1",
+                    model="scripted",
+                    reported_model="scripted",
+                    input_tokens=0,
+                    output_tokens=0,
+                    audio_seconds=0,
+                    image_count=1,
+                    pdf_pages=0,
+                ),
+                units=(
+                    MediaUnitReading(
+                        position=MediaPosition(kind="whole"),
+                        coverage="complete",
+                        limitations=(),
+                        fragments=(MediaFragment(kind="text", text="Stored invoice 41"),),
+                    ),
+                ),
+            )
+
+    class Publisher:
+        def __init__(self) -> None:
+            self.outputs: list[Any] = []
+
+        def publish_output_confirmed(self, output: Any, *, partition_key: str | None = None) -> Any:
+            self.outputs.append((output, partition_key))
+            return NormalizationPublishReceiptV1(
+                stream_name=output.stream_name,
+                partition=0,
+                offset=len(self.outputs),
+                kind=NormalizationOutputKindV1.CONTROL,
+                message_key=output.message_key,
+                message_digest=hashlib.sha256(output.payload).hexdigest(),
+            )
+
+    objects, reader, publisher = Objects(), Reader(), Publisher()
+
+    class FrozenAnswering:
+        def __init__(self) -> None:
+            self.product_requests = PostgresProductRequests(connection_factory)
+            self.product_config = SemanticExecutionConfig(
+                provider_id="provider-free-media-ask", model_version="scripted-v1"
+            )
+
+        def freeze_product_request(self, request: Any) -> RetrievalSnapshot:
+            return RetrievalSnapshot(
+                scope_id=RunId(str(request.question_run_id)),
+                frozen_at=NOW,
+                evidence_cutoff_sequence=10_000,
+                semantic_cutoff_version=0,
+                object_cutoff_version=0,
+                binding_cutoff_sequence=0,
+                access_policy_version=request.principal.policy_version,
+                access_scope_digest="a" * 64,
+                candidate_backend_omission="provider-free fixture",
+            )
+
+    class ScriptedQuestions:
+        def __init__(self) -> None:
+            self.coordinator = ProductQuestionCoordinator(cast(Any, FrozenAnswering()))
+            self.submissions = 0
+            self.completed = False
+
+        def request(self, *args: Any, **kwargs: Any) -> Any:
+            return self.coordinator.request(*args, **kwargs)
+
+        def submit(self, *args: Any, **kwargs: Any) -> Any:
+            self.submissions += 1
+            return self.coordinator.submit(*args, **kwargs)
+
+        def run(self, principal: Any, request_id: str) -> None:
+            self.completed = True
+
+        def read(self, principal: Any, request_id: str) -> dict[str, str]:
+            return {"status": "completed" if self.completed else "pending"}
+
+        def answer(self, principal: Any, row: Any) -> Any:
+            return SimpleNamespace(
+                rendered_text="The stored attachment says invoice 41.",
+                answer_origin="synthesis",
+            )
+
+    questions = ScriptedQuestions()
+
+    def worker() -> WhatsAppMediaWorkerV1:
+        return WhatsAppMediaWorkerV1(
+            jobs,
+            cast(Any, objects),
+            InMemoryRawObjectStore(),
+            cast(Any, reader),
+            EvidenceLedger(connection_factory),
+            cast(Any, publisher),
+            principal,
+            lambda: NOW,
+            questions=cast(Any, questions),
+            max_visual_calls=1,
+        )
+
+    assert worker().run_once()  # received -> captured
+    assert worker().run_once()  # captured -> interpreted, one reserved call
+    assert reader.calls == 1
+    assert worker().run_once()  # restart: persisted interpretation -> Evidence
+    assert worker().run_once()  # authorized exact Evidence reread -> Product Ask submission
+    assert reader.calls == 1
+    assert worker().run_once()  # scripted Product Ask release -> final reply outbox
+    assert worker().run_once()  # exact existing final-reply outbox -> control publication
+    assert reader.calls == 1 and len(publisher.outputs) == 1
+    reply = WhatsAppGatewayReplyV1.model_validate_json(publisher.outputs[0][0].payload)
+    assert reply.reply_text == "The stored attachment says invoice 41."
+    assert questions.submissions == 1
+    assert worker().run_once() is False
+
+    with connection_factory() as connection:
+        connection.execute("SELECT set_config('fyralis.tenant_id', %s, true)", (tenant,))
+        row = connection.execute(
+            """SELECT state,interpretation_digest,interpretation_profile_digest,usage_json,
+              evidence_ids,provider_usage_may_have_occurred,product_ask_request_id
+              FROM connector_runtime.whatsapp_media_jobs WHERE tenant_id=%s AND event_id=%s""",
+            (tenant, event_id),
+        ).fetchone()
+    assert row is not None
+    assert row[0] == "reply_published" and row[1] and row[2] == "c" * 64
+    assert row[3]["model"] == "scripted" and len(row[4]) > 0 and row[5] is True
+    assert row[6] == "whatsapp-ask:" + event_id
+    stored_ids = tuple(EvidenceId(value) for value in row[4])
+    evidence = EvidenceLedger(connection_factory)
+    assert all(
+        evidence.get(TenantId(tenant), evidence_id, principal) is not None
+        for evidence_id in stored_ids
+    )
+    with connection_factory() as connection:
+        connection.execute("SELECT set_config('fyralis.tenant_id', %s, true)", (tenant,))
+        ask_rows = connection.execute(
+            """SELECT question_request FROM semantic_runs.product_ask_requests
+            WHERE tenant_id=%s AND request_id=%s""",
+            (tenant, "whatsapp-ask:" + event_id),
+        ).fetchall()
+    assert len(ask_rows) == 1
+    assert tuple(ask_rows[0][0]["context_evidence_ids"]) == tuple(map(str, stored_ids))
+    grant_id = hashlib.sha256(b"test-media-allowance-grant").hexdigest()
+    assert jobs.grant_visual_calls(grant_id=grant_id, increment=2) == (1, 3)
+    assert jobs.grant_visual_calls(grant_id=grant_id, increment=2) == (1, 3)
+    with pytest.raises(ValueError, match="replay differs"):
+        jobs.grant_visual_calls(grant_id=grant_id, increment=1)
+    with connection_factory() as connection:
+        connection.execute("SELECT set_config('fyralis.tenant_id', %s, true)", (tenant,))
+        allowance = connection.execute(
+            """SELECT maximum_visual_calls,reserved_visual_calls
+            FROM connector_runtime.whatsapp_media_allowances
+            WHERE tenant_id=%s AND installation_id=%s AND installation_generation=1""",
+            (tenant, "company-whatsapp"),
+        ).fetchone()
+    assert allowance == (3, 1)

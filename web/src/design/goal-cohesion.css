@@ -11,7 +11,7 @@
   font-size: 14px;
 }
 .goal-purpose .goal-connection {
-  display: inline-flex;
+  display: inline-grid;
   width: auto;
   align-items: center;
   flex-wrap: wrap;
@@ -19,6 +19,8 @@
   padding: 4px 0;
   border: 0;
   min-height: 36px;
+  grid-template-columns: auto minmax(0, 1fr) 16px;
+  max-width: 100%;
 }
 .goal-purpose summary {
   min-height: 36px;
@@ -26,7 +28,7 @@
   line-height: 20px;
 }
 .goal-purpose .goal-connection small {
-  font-size: 12px;
+  font-size: var(--type-meta);
 }
 .goal-purpose .goal-connection .goal-forward-icon {
   width: 16px;
@@ -35,11 +37,13 @@
 .goal-purpose .goal-connection strong {
   font-size: 14px;
   font-weight: 500;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .ask-draft-indicator {
   margin-left: auto;
   color: var(--accent);
-  font-size: 12px;
+  font-size: var(--type-meta);
 }
 .app-shell .inspector .goal-cohesion .brief-cohesive-progress {
   display: block;
@@ -120,7 +124,7 @@
   display: inline-block;
   padding: 3px 8px;
   border-radius: 5px;
-  font-size: 12px;
+  font-size: var(--type-reading);
   color: var(--accent);
   background: var(--accent-soft);
   font-weight: 550;
@@ -140,7 +144,7 @@
   .goal-thread-input
   .home-intervention
   > p:not(.brief-request-title) {
-  font-size: 14px;
+  font-size: var(--type-reading);
   line-height: 1.6;
 }
 .app-shell
@@ -224,7 +228,7 @@
   margin-top: 16px;
 }
 /* The sole Ask entry belongs to the Goal's working surface and names its subject. */
-.app-shell > .ask-dock.ask-dock-goal {
+.app-shell .legacy-workspace > .ask-dock.ask-dock-goal {
   padding-inline: max(24px, calc((100% - 1008px) / 2));
   border-top: 1px solid var(--line);
 }
@@ -258,7 +262,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-meta);
 }
 .app-shell .goal-ask-slot:empty {
   display: none;
@@ -272,7 +276,7 @@
 }
 .app-shell .ask-dock .goal-conversation-prompts button {
   min-height: 36px;
-  font-size: 12px;
+  font-size: var(--type-meta);
 }
 .app-shell .ask-dock .goal-conversation-input {
   border: 0;
@@ -292,7 +296,7 @@
 .app-shell .ask-dock .goal-conversation-footer {
   padding: 0;
   margin-top: 6px;
-  font-size: 11px;
+  font-size: var(--type-meta);
 }
 @media (max-width: 700px) {
   .goal-purpose summary,
@@ -331,7 +335,7 @@
     min-width: 0;
     flex-basis: 100%;
   }
-  .app-shell > .ask-dock.ask-dock-goal {
+  .app-shell .legacy-workspace > .ask-dock.ask-dock-goal {
     padding-inline: 12px;
   }
   .app-shell .ask-dock .goal-conversation-prompts {
@@ -370,7 +374,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 12px;
+  font-size: var(--type-meta);
   color: var(--muted);
   white-space: nowrap;
 }
@@ -391,7 +395,7 @@
 }
 .app-shell .inspector .goal-cohesion .goal-thread-input .brief-request-title {
   margin: 0;
-  font-size: 20px;
+  font-size: var(--type-reading);
   line-height: 1.5;
   font-weight: 500;
 }
@@ -411,7 +415,7 @@
   .app-shell .inspector .goal-cohesion .goal-thread-input .brief-request-title,
   .app-shell .inspector .goal-cohesion .goal-wide-requests .brief-request-title,
   .app-shell .inspector .goal-cohesion .goal-progress-thread > h3 {
-    font-size: 18px;
+    font-size: var(--type-reading);
   }
   .app-shell .inspector .goal-cohesion .goal-thread-input .brief-request-row {
     grid-template-columns: minmax(0, 1fr);
@@ -432,6 +436,26 @@
 .app-shell .inspector .goal-cohesion .brief-position {
   padding-block: 16px;
 }
+.app-shell .inspector .goal-cohesion .goal-achievement {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  border-inline-start: 3px solid var(--accent);
+}
+.app-shell .inspector .goal-cohesion .goal-achievement h2 {
+  font-size: var(--type-section-title);
+}
+.goal-achievement time {
+  color: var(--muted);
+  font-size: var(--type-meta);
+}
+.goal-completion-before summary {
+  cursor: pointer;
+}
+.goal-achievement > .brief-basis,
+.goal-achievement > .brief-answer {
+  margin: 0;
+}
 .app-shell .inspector .goal-cohesion .brief-cohesive-progress {
   margin-top: 22px;
 }
@@ -443,7 +467,7 @@
   justify-content: space-between;
   gap: 0 16px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-meta);
 }
 .app-shell .ask-dock .goal-dock-reply button {
   min-height: 44px;

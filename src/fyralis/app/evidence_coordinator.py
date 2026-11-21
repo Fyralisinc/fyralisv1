@@ -18,7 +18,12 @@ from fyralis.connectors import (
     ingestion_topic_v1,
     validate_bounded_native_control_v1,
 )
-from fyralis.evidence import SourceDescriptor
+from fyralis.evidence import (
+    EvidenceLedger,
+    RevisionCapability,
+    SourceDescriptor,
+    SourceDescriptorNotFound,
+)
 from fyralis.foundation import TenantId
 from fyralis.ingestion import (
     AuthorityAssertionV1,
@@ -51,6 +56,30 @@ type TrustedAuthorityV1 = (
 )
 
 
+def native_source_descriptor(
+    ledger: EvidenceLedger, authority: TrustedAuthorityV1
+) -> SourceDescriptor:
+    source = authority.installation
+    try:
+        existing = ledger.descriptor(source.tenant_id, source.source_instance_id, 1)
+    except SourceDescriptorNotFound:
+        return ledger.register_source(
+            SourceDescriptor(
+                tenant_id=source.tenant_id,
+                source_instance_id=source.source_instance_id,
+                source_type=source.source_type,
+                descriptor_version=1,
+                revision_capability=RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
+                semantic_role=f"attributed {source.source_type} work record",
+                authority_notes="administrator-selected provider resources",
+                freshness_notes="native provider acquisition",
+            )
+        )
+    if existing.source_type != source.source_type:
+        raise PermissionError("source descriptor type differs from native authority")
+    return existing
+
+
 class DurableDeliveryConsumer(Protocol):
     def poll(self) -> RawDeliveryV1 | None: ...
 
@@ -75,6 +104,7 @@ class EvidenceCapabilityRegistrationV1:
     descriptor_loader: DescriptorLoader
     coordinator: EvidenceCoordinatorCall
     authority_observer: AuthorityObserver | None = None
+    retire_delivery: Callable[[RawDeliveryV1, NormalizedEnvelopeV1], bool] | None = None
 
     def __post_init__(self) -> None:
         ingestion_topic_v1("normalized", self.source)
@@ -278,13 +308,21 @@ class EvidenceCoordinatorWorker:
                 )
             else:
                 handler = self.control_handlers.get(source)
-                if handler is not None and schema_version != "normalization-redrive-audit-v1":
-                    handler(delivery.message)
-                outcome = self.non_evidence_store.complete_control(
-                    delivery,
-                    cluster_id=self.cluster_id,
-                    schema_version=schema_version,
-                )
+                try:
+                    if handler is not None and schema_version != "normalization-redrive-audit-v1":
+                        handler(delivery.message)
+                except PermissionError:
+                    outcome = self.non_evidence_store.quarantine(
+                        delivery,
+                        cluster_id=self.cluster_id,
+                        reason="source_control_authority_denied",
+                    )
+                else:
+                    outcome = self.non_evidence_store.complete_control(
+                        delivery,
+                        cluster_id=self.cluster_id,
+                        schema_version=schema_version,
+                    )
             self._commit(delivery, outcome.outcome)
             return outcome
 
@@ -318,7 +356,24 @@ class EvidenceCoordinatorWorker:
             )
             self._commit(delivery, outcome.outcome)
             return outcome
-        authority = registration.authority_loader(envelope.authority_assertion)
+        if registration.retire_delivery is not None and registration.retire_delivery(
+            delivery, envelope
+        ):
+            outcome = self.non_evidence_store.quarantine(
+                delivery, cluster_id=self.cluster_id, reason="retired_native_evidence_generation"
+            )
+            self._commit(delivery, outcome.outcome)
+            return outcome
+        try:
+            authority = registration.authority_loader(envelope.authority_assertion)
+        except PermissionError:
+            outcome = self.non_evidence_store.quarantine(
+                delivery,
+                cluster_id=self.cluster_id,
+                reason="source_authority_denied",
+            )
+            self._commit(delivery, outcome.outcome)
+            return outcome
         if envelope.record_kind is not NormalizedRecordKindV1.EVIDENCE_SNAPSHOT:
             if registration.authority_observer is None:
                 outcome = self.non_evidence_store.quarantine(
@@ -419,7 +474,7 @@ def _validate_control(payload: bytes, *, source: str) -> str:
         if audit.raw_stream_name != ingestion_topic_v1("raw", source):
             raise ValueError("redrive control source does not match its topic")
         return schema
-    if source in {"fireflies", "gmail", "google_calendar"}:
+    if source in {"fireflies", "gmail", "google_calendar", "google_drive"}:
         from fyralis.connectors import (
             DocumentNormalizationControlV1,
         )
@@ -431,13 +486,72 @@ def _validate_control(payload: bytes, *, source: str) -> str:
         if control.source != source:
             raise ValueError("document normalization control source mismatch")
         return schema
+    if source == "github" and schema == "github-resource-normalization-control-v1":
+        expected = {"capture_id", "reason", "resource_id", "schema_version"}
+        if (
+            set(value) != expected
+            or type(value.get("capture_id")) is not str
+            or len(str(value["capture_id"])) != 32
+            or not set(str(value["capture_id"])) <= set("0123456789abcdef")
+            or value.get("reason") != "empty_provider_page"
+            or type(value.get("resource_id")) is not str
+            or not str(value["resource_id"]).strip()
+        ):
+            raise ValueError("invalid GitHub control record")
+        return schema
+    if source == "slack" and schema == "slack-resource-normalization-control-v1":
+        expected = {
+            "capture_id",
+            "reason",
+            "resource_id",
+            "schema_version",
+            "source_item_key",
+        }
+        if (
+            set(value) != expected
+            or type(value.get("capture_id")) is not str
+            or len(str(value["capture_id"])) != 32
+            or not set(str(value["capture_id"])) <= set("0123456789abcdef")
+            or value.get("reason")
+            not in {
+                "attachment_only_message",
+                "media_captured_pending_interpretation",
+                "media_file_lifecycle_captured",
+                "empty_file",
+                "empty_message",
+                "empty_page",
+                "file_read_scope_unavailable",
+                "file_too_large_for_text",
+                "unsupported_binary_file",
+                "unsupported_message",
+            }
+            or any(
+                type(value.get(field)) is not str or not str(value[field]).strip()
+                for field in ("resource_id", "source_item_key")
+            )
+        ):
+            raise ValueError("invalid Slack control record")
+        return schema
+    if source == "github":
+        from fyralis.connectors import GitHubWebhookControlV1
+
+        try:
+            GitHubWebhookControlV1.model_validate_json(payload, strict=True)
+        except ValidationError as error:
+            raise ValueError("invalid GitHub webhook control") from error
+        return schema
     if source == "discord":
         from fyralis.connectors import (
             DiscordNativeControlV1,
         )
 
         try:
-            DiscordNativeControlV1.model_validate(value, strict=True)
+            if schema == "discord-managed-gateway-control-v2":
+                from fyralis.app.discord_gateway_ingestion import DiscordGatewayControlV2
+
+                DiscordGatewayControlV2.model_validate_json(payload, strict=True)
+            else:
+                DiscordNativeControlV1.model_validate(value, strict=True)
         except ValidationError as error:
             raise ValueError("invalid Discord native control") from error
         return schema
@@ -453,11 +567,15 @@ def _validate_control(payload: bytes, *, source: str) -> str:
         return schema
     if source == "telegram":
         from fyralis.connectors import (
+            TelegramManagedControlV2,
             TelegramNativeControlV1,
         )
 
         try:
-            TelegramNativeControlV1.model_validate_json(payload, strict=True)
+            if schema == "telegram-managed-native-control-v2":
+                TelegramManagedControlV2.model_validate_json(payload, strict=True)
+            else:
+                TelegramNativeControlV1.model_validate_json(payload, strict=True)
         except ValidationError as error:
             raise ValueError("invalid Telegram native control") from error
         return schema
@@ -482,7 +600,8 @@ def _validate_control(payload: bytes, *, source: str) -> str:
         }
         if (
             source == "grafana"
-            and schema == "grafana-configuration-custodied-v1"
+            and schema
+            in {"grafana-configuration-custodied-v1", "grafana-empty-annotation-custodied-v1"}
             and set(value) == grafana_expected
             and all(
                 type(value.get(field)) is str and str(value[field]).strip()
@@ -495,8 +614,17 @@ def _validate_control(payload: bytes, *, source: str) -> str:
             and str(value["raw_object_key"]).startswith("raw/v2/")
             and len(str(value["raw_object_key"])) == len("raw/v2/") + 64
             and set(str(value["raw_object_key"])[len("raw/v2/") :]) <= set("0123456789abcdef")
-            and value["resource_kind"]
-            in {"grafana_folder_page", "grafana_dashboard_page", "grafana_alert_rule_page"}
+            and (
+                (
+                    schema == "grafana-configuration-custodied-v1"
+                    and value["resource_kind"]
+                    in {"grafana_folder_page", "grafana_dashboard_page", "grafana_alert_rule_page"}
+                )
+                or (
+                    schema == "grafana-empty-annotation-custodied-v1"
+                    and value["resource_kind"] == "grafana_annotation_page"
+                )
+            )
         ):
             return schema
         resource_expected = expected | {"resource_id"}

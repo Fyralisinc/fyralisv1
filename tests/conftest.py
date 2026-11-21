@@ -5,6 +5,7 @@ import subprocess
 import time
 import uuid
 from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -137,8 +138,8 @@ def object_id() -> ObjectId:
     return ObjectId("o-atlas")
 
 
-@pytest.fixture
-def postgres_database_url(request) -> Iterator[str]:
+@contextmanager
+def owned_postgres_database(request) -> Iterator[str]:
     database = f"fyralis_test_{uuid.uuid4().hex[:12]}"
     admin_dsn = os.environ.get("FYRALIS_TEST_ADMIN_DSN", "postgresql:///postgres")
     try:
@@ -154,8 +155,6 @@ def postgres_database_url(request) -> Iterator[str]:
         ).fetchone()[0]
     url = make_conninfo(admin_dsn, dbname=database)
     try:
-        with psycopg.connect(url) as connection:
-            apply_migrations(connection)
         yield url
     finally:
         with psycopg.connect(admin_dsn, autocommit=True) as cleanup:
@@ -182,6 +181,19 @@ def postgres_database_url(request) -> Iterator[str]:
                 ).fetchone()
                 is None
             )
+
+
+@pytest.fixture
+def empty_postgres_database_url(request) -> Iterator[str]:
+    with owned_postgres_database(request) as url:
+        yield url
+
+
+@pytest.fixture
+def postgres_database_url(empty_postgres_database_url: str) -> str:
+    with psycopg.connect(empty_postgres_database_url) as connection:
+        apply_migrations(connection)
+    return empty_postgres_database_url
 
 
 @pytest.fixture

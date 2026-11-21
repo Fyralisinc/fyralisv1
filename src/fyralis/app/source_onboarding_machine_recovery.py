@@ -15,14 +15,14 @@ NonBlank = Annotated[str, Field(min_length=1, pattern=r"\S")]
 _Artifact = TypeVar("_Artifact", bound=Contract)
 
 
-class MachineCredentialRecoveryRecordV1(Contract):  # type: ignore[misc]
+class MachineCredentialRecoveryRecordV1(Contract):
     schema_version: Literal["machine-credential-recovery-v1"] = "machine-credential-recovery-v1"
     source_key: NonBlank
     connector_installation_id: NonBlank
     installation_generation: int = Field(ge=1)
     setup_values: tuple[tuple[NonBlank, str], ...]
-    authority_reference: NonBlank
-    discovered_scopes: tuple[tuple[NonBlank, NonBlank], ...]
+    authority_reference: NonBlank | None = None
+    discovered_scopes: tuple[tuple[NonBlank, NonBlank], ...] = ()
     selected_scope_ids: tuple[NonBlank, ...] = ()
     canary_item_count: int | None = Field(default=None, ge=0)
 

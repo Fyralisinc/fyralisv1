@@ -14,6 +14,10 @@ S3_IMAGE = "rustfs/rustfs@sha256:ed9210d6411d77ffceb70d94b964a3cb7d225983368bc25
 S3_INIT_IMAGE = (
     "amazon/aws-cli@sha256:1a491b258590cc66866cd550f592edff80082f44daf1d903820daeca2f4954de"
 )
+POSTGRES_IMAGE = (
+    "pgvector/pgvector:0.8.6-pg16-bookworm@"
+    "sha256:eac621400b7b7ff52493883e41e930e3d104695fea5b68cc0c42370cf7880067"
+)
 SOURCES = (
     "ashby",
     "aws",
@@ -32,6 +36,7 @@ SOURCES = (
     "signal",
     "slack",
     "telegram",
+    "whatsapp",
 )
 STAGES = ("raw", "normalized", "control", "dlq")
 
@@ -68,12 +73,13 @@ def test_local_stack_uses_immutable_images_explicit_storage_and_loopback_ports()
     compose = _compose()
     services = compose["services"]
     assert isinstance(services, dict)
-    assert set(services) == {"kafka", "kafka-init", "s3", "s3-init"}
+    assert set(services) == {"postgres", "kafka", "kafka-init", "s3", "s3-init"}
 
     assert services["kafka"]["image"] == KAFKA_IMAGE
     assert services["kafka-init"]["image"] == KAFKA_IMAGE
     assert services["s3"]["image"] == S3_IMAGE
     assert services["s3-init"]["image"] == S3_INIT_IMAGE
+    assert services["postgres"]["image"] == POSTGRES_IMAGE
     for service in services.values():
         assert re.fullmatch(r"[^:]+/[^@]+@sha256:[a-f0-9]{64}", service["image"])
 
@@ -84,7 +90,9 @@ def test_local_stack_uses_immutable_images_explicit_storage_and_loopback_ports()
     ]
     assert services["kafka"]["volumes"] == ["kafka-data:/var/lib/kafka/data"]
     assert services["s3"]["volumes"] == ["s3-data:/data"]
-    assert set(compose["volumes"]) == {"kafka-data", "s3-data"}
+    assert services["postgres"]["ports"] == ["127.0.0.1:54329:5432"]
+    assert services["postgres"]["volumes"] == ["postgres-data:/var/lib/postgresql/data"]
+    assert set(compose["volumes"]) == {"postgres-data", "kafka-data", "s3-data"}
     assert "healthcheck" in services["kafka"]
     assert services["s3"]["healthcheck"]["test"][-1] == "http://localhost:9000/health"
 
@@ -114,7 +122,12 @@ def test_local_topic_manifest_is_complete_unique_and_source_isolated() -> None:
         if line.strip()
     )
 
-    expected = {f"fyralis.v1.{stage}.{source}" for source in SOURCES for stage in STAGES}
+    expected = {
+        f"fyralis.v1.{stage}.{source}"
+        for source in SOURCES
+        for stage in STAGES
+        if source != "whatsapp" or stage in {"raw", "control", "dlq"}
+    }
     assert len(topics) == len(set(topics)) == len(expected)
     assert set(topics) == expected
 

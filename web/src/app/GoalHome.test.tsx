@@ -251,7 +251,7 @@ describe("grouped goals and shared personal progress", () => {
       />,
     );
     const link = screen.getByRole("button", {
-      name: "Atlas is live for enterprise customers →",
+      name: "Atlas is live for enterprise customers",
     });
     await userEvent.setup().click(link);
     expect(events.onOpenGoal).toHaveBeenCalledWith("atlas");
@@ -304,7 +304,7 @@ describe("grouped goals and shared personal progress", () => {
     const user = userEvent.setup();
     await user.click(screen.getByText("Preview"));
     expect(screen.getByText("No progress assessment saved yet.")).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Read source ↗" }));
+    await user.click(screen.getByRole("button", { name: "Read source" }));
     expect(events.onOpenEvidence).toHaveBeenCalledWith("current-goal-source");
   });
 

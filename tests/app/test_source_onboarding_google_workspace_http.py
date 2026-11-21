@@ -23,6 +23,14 @@ class _ServiceBridge:
         self.available_scopes = (("calendar-scope", "alice@example.com — Team"),)
         self.available_roots = (("root_a", "Executive root"),)
         self.impersonation_subject = "alice@example.com"
+        self.access_mapping = (
+            (
+                "alice@example.com",
+                "user",
+                "permission-alice",
+                "principal-alice",
+            ),
+        )
 
     def connect(self, *, installation_generation: int) -> tuple[str, ...]:
         self.calls.append("connect")
@@ -144,3 +152,36 @@ def test_workspace_selection_pages_expose_subject_calendar_and_drive_ceiling_con
     assert "Select calendars for each subject" in calendar_page
     assert "Reads impersonate alice@example.com" in drive_page
     assert "Each root keeps its deployment-owned access ceiling" in drive_page
+    assert "developers.google.com/workspace/drive/api/guides/manage-shareddrives" in drive_page
+    assert "admin/directory/v1/guides/authorizing" in drive_page
+    assert "permissions/getIdForEmail" in drive_page
+
+
+def test_drive_action_required_explains_successor_generation_reconnect() -> None:
+    app, _calendar, drive = _app()
+    drive.lifecycle.record_authorization_ready(
+        installation_generation=1,
+        secret_reference=SourceSecretReferenceV1(secret_id="vault://google/key"),
+    )
+    drive.lifecycle.record_authority_verified(
+        installation_generation=1, authority_reference="authority"
+    )
+    drive.lifecycle.record_scope_selected(
+        installation_generation=1, scope_ids=("root_a",)
+    )
+    drive.lifecycle.record_bounded_canary_passed(
+        installation_generation=1, item_count=0
+    )
+    drive.lifecycle.record_ready(installation_generation=1)
+    drive.lifecycle.activate(installation_generation=1)
+    drive.lifecycle.require_action(installation_generation=1)
+
+    page = app.handle("GET", "/drive", {}, b"", csrf_token="csrf").body.decode()
+
+    assert "Drive acquisition is fenced" in page
+    assert "No further content is acquired" in page
+    assert "directory_bindings" in page
+    assert "installation_generation" not in page
+    assert "redeploy" not in page
+    assert "start reviewed reconnect" in page
+    assert "successor" in page

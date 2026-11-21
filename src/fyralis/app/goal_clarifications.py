@@ -8,16 +8,17 @@ from typing import Annotated, Any, Literal, cast
 
 from psycopg import Connection
 from psycopg.types.json import Jsonb
+from psycopg.errors import SerializationFailure
 from pydantic import Field, model_validator
 
 from fyralis.answering import (
     PostgresGoalGapStore,
     QuestionAnsweringService,
-    QuestionCoverageChanged,
 )
 from fyralis.app.goal_declarations import GoalDeclarationAuthorizer, GoalDeclarationGrant
 from fyralis.app.goal_gap_inquiries import read_inquiry_admission
-from fyralis.app.human_goal_evidence import append_human_report, read_goal_replies
+from fyralis.app.goal_gaps import GoalGapService
+from fyralis.app.human_goal_evidence import append_human_report
 from fyralis.evidence import (
     EvidenceCommandConflict,
     EvidenceLedger,
@@ -33,7 +34,7 @@ from fyralis.foundation import (
     SystemClock,
 )
 from fyralis.retrieval import BootstrapMode, BootstrapRequest, PostgresRetrieval, make_run_handle
-from fyralis.semantic_loop import PostgresGoalStore, goal_digest
+from fyralis.semantic_loop import PostgresGoalStore, PostgresInvestigationStore, goal_digest
 
 GoalClarificationAuthorizer = GoalDeclarationAuthorizer
 
@@ -128,10 +129,12 @@ class GoalClarificationService:
         *,
         answering: QuestionAnsweringService,
         store: PostgresGoalGapStore,
+        gaps: GoalGapService,
         authorizer: GoalDeclarationAuthorizer | None = None,
         clock: Clock | None = None,
     ) -> None:
         self._connect, self._answering, self._store = connect, answering, store
+        self._gaps = gaps
         self._authorizer, self._clock = authorizer, clock or SystemClock()
 
     def _grant(self, principal: PrincipalContext, owner: Any) -> GoalDeclarationGrant:
@@ -379,24 +382,6 @@ class GoalClarificationService:
         *,
         expected_goal_id: str | None = None,
     ) -> GoalClarificationReceipt:
-        command = (
-            "goal-clarification:"
-            + goal_digest(
-                [
-                    str(principal.tenant_id),
-                    str(principal.principal_id),
-                    request.command_id,
-                ]
-            )[:32]
-        )
-        with self._connect() as connection:
-            replay = (
-                connection.execute(
-                    "SELECT 1 FROM evidence.append_receipts WHERE tenant_id=%s AND command_id=%s",
-                    (str(principal.tenant_id), command),
-                ).fetchone()
-                is not None
-            )
         assessment = self._store.get_assessment(principal, request.assessment_id)
         if (
             assessment is None
@@ -405,26 +390,9 @@ class GoalClarificationService:
         ):
             raise GoalClarificationDenied("Assessment is absent or inaccessible")
         try:
-            try:
-                self._answering.reauthorize(
-                    principal, assessment.released, require_current_coverage=not replay
-                )
-            except QuestionCoverageChanged:
-                # A saved report changes processing coverage. Its author can correct
-                # that same factual answer; this never makes the old assessment current.
-                own_reply = read_goal_replies(
-                    self._connect,
-                    principal,
-                    goal_id=assessment.goal_id,
-                    goal_version_id=request.goal_version_id,
-                    assessment_id=request.assessment_id,
-                    question_ids=(request.question_id,),
-                )
-                if not own_reply:
-                    raise
-                self._answering.reauthorize(
-                    principal, assessment.released, require_current_coverage=False
-                )
+            # A reply adds facts; it does not execute the old assessment. Saved
+            # custody is sufficient here; Goal/question currentness is fenced below.
+            self._gaps.reauthorize_assessment(principal, assessment, current=False)
         except Exception as error:
             raise GoalClarificationDenied("Assessment input is no longer authorized") from error
         links = read_inquiry_admission(self._connect, principal, assessment.assessment_id)
@@ -499,6 +467,17 @@ class GoalClarificationService:
                             "Assessment changed. Reopen the Goal's current question "
                             "before replying."
                         )
+                    if request.question_id != assessment.root_id:
+                        inquiries = PostgresInvestigationStore(connect)
+                        inquiries.lock_writer(
+                            principal.tenant_id, investigation_ids=(request.question_id,)
+                        )
+                        if request.question_id not in inquiries.current_open_ids(
+                            principal, (request.question_id,)
+                        ):
+                            raise GoalClarificationConflict(
+                                "Question is no longer open. Reopen the Goal's current question."
+                            )
                 if request.request_key:
                     actor_handle = make_run_handle(
                         principal.tenant_id,
@@ -558,6 +537,10 @@ class GoalClarificationService:
                 )
         except EvidenceCommandConflict as error:
             raise GoalClarificationConflict("Clarification command payload changed") from error
+        except SerializationFailure as error:
+            raise GoalClarificationConflict(
+                "Question changed while replying; reopen the current question"
+            ) from error
 
         except PermissionError as error:
             raise GoalClarificationDenied(str(error)) from error

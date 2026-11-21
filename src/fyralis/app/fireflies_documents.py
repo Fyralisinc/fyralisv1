@@ -20,6 +20,7 @@ from fyralis.evidence import (
     DocumentIngestReceipt,
     EntitlementCapability,
     EvidenceLedger,
+    NormalizedDocumentRevision,
 )
 from fyralis.foundation import Contract, ObjectId, PrincipalContext
 from fyralis.objects import (
@@ -71,6 +72,7 @@ class FirefliesMeetingProjectionService:
         *,
         principal: PrincipalContext,
         command_id: str,
+        reattest_entitlement: DocumentEntitlement | None = None,
     ) -> FirefliesMeetingProjectionReceiptV1:
         if type(adaptation) is not FirefliesMeetingDocumentV1:
             raise TypeError("Fireflies projection requires an exact adaptation contract")
@@ -117,7 +119,7 @@ class FirefliesMeetingProjectionService:
             prior_sections=prior,
             policy=_FIREFLIES_TRANSCRIPT_POLICY_V1,
         )
-        document = self._evidence.append_document_revision(normalized, command_id)
+        document = _persist(self._evidence, normalized, command_id, reattest_entitlement)
         binding_ids: list[str] = []
         for item in document.inserted_evidence:
             start = item.candidate.content.find(occurrence.title)
@@ -141,6 +143,7 @@ class FirefliesMeetingProjectionService:
                     str(occurrence.tenant_id),
                     str(item.evidence_id),
                     claim.reference_value,
+                    str(principal.principal_id),
                 ),
             )
             if (
@@ -183,6 +186,7 @@ class FirefliesMeetingAnalysisProjectionService:
         *,
         principal: PrincipalContext,
         command_id: str,
+        reattest_entitlement: DocumentEntitlement | None = None,
     ) -> FirefliesMeetingAnalysisProjectionReceiptV1:
         if type(adaptation) is not FirefliesMeetingAnalysisDocumentV1:
             raise TypeError("Fireflies analysis projection requires an exact adaptation")
@@ -223,13 +227,15 @@ class FirefliesMeetingAnalysisProjectionService:
             occurrence.document_key,
             occurrence.predecessor_revision_key,
         )
-        document = self._evidence.append_document_revision(
+        document = _persist(
+            self._evidence,
             normalize_document(
                 occurrence,
                 prior_sections=prior,
                 policy=_FIREFLIES_ANALYSIS_POLICY_V1,
             ),
             command_id,
+            reattest_entitlement,
         )
         binding_ids: list[str] = []
         for item in document.inserted_evidence:
@@ -254,6 +260,7 @@ class FirefliesMeetingAnalysisProjectionService:
                     str(occurrence.tenant_id),
                     str(item.evidence_id),
                     claim.reference_value,
+                    str(principal.principal_id),
                 ),
             )
             if (
@@ -386,3 +393,28 @@ def _document_entitlement(access: FirefliesMeetingAccessDecisionV1) -> DocumentE
 def _command(kind: str, *parts: str) -> str:
     body = json.dumps([kind, *parts], ensure_ascii=False, separators=(",", ":")).encode()
     return f"{kind}:{hashlib.sha256(body).hexdigest()}"
+
+
+def _persist(
+    evidence: EvidenceLedger,
+    normalized: NormalizedDocumentRevision,
+    command_id: str,
+    entitlement: DocumentEntitlement | None,
+) -> DocumentIngestReceipt:
+    document = (
+        evidence.verify_current_document_revision(normalized) if entitlement is not None else None
+    )
+    if document is None:
+        document = evidence.append_document_revision(normalized, command_id)
+    if entitlement is not None:
+        if entitlement.source_acl_version is None:
+            raise ValueError("Fireflies managed entitlement requires current source authority")
+        occurrence = normalized.occurrence
+        evidence.append_document_entitlement(
+            occurrence.tenant_id,
+            occurrence.source_instance_id,
+            occurrence.document_key,
+            entitlement,
+            _command("fireflies-current-entitlement", command_id, entitlement.source_acl_version),
+        )
+    return document

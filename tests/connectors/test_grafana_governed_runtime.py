@@ -276,3 +276,58 @@ def test_shared_evidence_worker_accepts_grafana_and_restart_resumes_exact_receip
     assert first_consumer.commits == restarted_consumer.commits
     with connection_factory() as connection:
         assert connection.execute("SELECT count(*) FROM evidence.items").fetchone()[0] == 1
+
+
+@pytest.mark.parametrize("annotation", (False, True), ids=("signed_alert", "annotation_poll"))
+def test_managed_v2_clock_replays_custody_while_v1_preserves_supplied_clock(annotation):
+    from datetime import timedelta
+
+    from fyralis.connectors.grafana import grafana_annotation_scope_resource_id_v1
+
+    configuration, objects, delivery, message = _delivery()
+    expected = datetime.fromtimestamp(1_800_000_001, tz=UTC)
+    if annotation:
+        raw = (FIXTURES / "annotations.json").read_bytes()
+        page = GrafanaRawPageV1(
+            installation_generation=configuration.installation_generation,
+            authority_digest=grafana_authority_digest_v1(configuration),
+            kind=GrafanaRawPageKindV1.ANNOTATIONS,
+            resource_id=grafana_annotation_scope_resource_id_v1(configuration.annotation_scopes[0]),
+            window_from_milliseconds=1_793_699_000_000,
+            window_to_milliseconds=1_793_701_000_000,
+            item_count=1,
+            raw_response=raw,
+            raw_digest=hashlib.sha256(raw).hexdigest(),
+        )
+        broker = InMemoryRawBroker()
+        capture_grafana_raw_page_v1(
+            configuration,
+            page,
+            current_configuration=lambda: configuration,
+            objects=objects,
+            broker=broker,
+        )
+        message = deserialize_raw_capture_message(broker.messages[0])
+        delivery = RawDeliveryV1(
+            stream_name=message.stream_name, partition=0, offset=0, message=broker.messages[0]
+        )
+        expected = datetime.fromtimestamp(1_793_701_000, tz=UTC)
+    outputs = {}
+    for version in ("grafana-normalizer-v1", "grafana-normalizer-v2"):
+        outputs[version] = []
+        for supplied_clock in (NOW, NOW + timedelta(days=1)):
+            output = normalize_grafana_raw_capture_v1(
+                message,
+                objects.read(message.object_key),
+                delivery,
+                configuration=configuration,
+                producer_versions=_versions().model_copy(update={"normalizer_version": version}),
+                normalized_at=supplied_clock,
+            )
+            envelope = deserialize_normalized_envelope(output[0].payload)
+            assert envelope.root.normalized_at == (
+                expected if version.endswith("v2") else supplied_clock
+            )
+            outputs[version].append(output)
+    assert outputs["grafana-normalizer-v2"][0] == outputs["grafana-normalizer-v2"][1]
+    assert outputs["grafana-normalizer-v1"][0] != outputs["grafana-normalizer-v1"][1]

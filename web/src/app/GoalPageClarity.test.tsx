@@ -31,7 +31,7 @@ it("starts a partly met goal on remaining work while keeping an explicit complet
   );
   const map = screen.getByRole("group", { name: "Goal completion map" });
   const firstOpen = within(map).getByRole("button", {
-    name: `To verify ${focus.gap.conditions[1].label}`,
+    name: focus.gap.conditions[1].label,
   });
   const completed = within(map).getByRole("button", {
     name: `Met ${focus.gap.conditions[0].label}`,
@@ -49,7 +49,7 @@ it("starts a partly met goal on remaining work while keeping an explicit complet
   expect(firstOpen).toHaveAttribute("aria-pressed", "true");
 });
 
-it("gives an all-unconfirmed overview one check count and distinct reading controls", async () => {
+it("keeps all requirements reachable without an uncertainty status", async () => {
   const focus = createScenario().focuses.atlas;
   focus.gap.conditions.forEach((check) => {
     check.status = "unknown";
@@ -64,29 +64,25 @@ it("gives an all-unconfirmed overview one check count and distinct reading contr
     />,
   );
   const position = screen.getByRole("region", { name: "Where things stand" });
-  expect(
-    within(position).getByRole("button", {
-      name: "4 to verify",
-    }),
-  ).toBeVisible();
+  const map = screen.getByRole("group", { name: "Goal completion map" });
+  expect(within(map).getAllByRole("button")).toHaveLength(4);
+  expect(screen.queryByRole("button", { name: "4 unconfirmed" })).toBeNull();
   expect(
     within(position).queryByRole("img", { name: /checks unconfirmed/ }),
   ).toBeNull();
   const user = userEvent.setup();
   const reading = screen.getByRole("region", {
-    name: "Assessment and sources",
+    name: "How we know",
   });
   await user.click(
-    within(reading).getByText("Assessment & sources", { exact: true }),
+    within(reading).getByText("How we know", { exact: true }),
   );
   expect(
     screen.getByRole("region", { name: "Full saved assessment" }),
   ).toBeVisible();
   expect(within(reading).queryByText("Sources & assessment date")).toBeNull();
   await user.click(
-    within(position).getByRole("button", {
-      name: "4 to verify",
-    }),
+    within(map).getByRole("button", { name: focus.gap.conditions[0].label }),
   );
   expect(screen.getByText(focus.gap.conditions[0].summary)).toBeVisible();
 });
@@ -113,10 +109,10 @@ it("does not present an orphaned timestamp as an assessment on an unassessed goa
   const position = screen.getByRole("region", { name: "Where things stand" });
   expect(within(position).getByText("Not assessed yet")).toBeVisible();
   const reading = screen.getByRole("region", {
-    name: "Assessment and sources",
+    name: "How we know",
   });
   expect(reading.querySelector(".brief-assessment-date")).toBeNull();
-  expect(within(reading).getByText("Goal sources & assessment")).toBeVisible();
+  expect(within(reading).getByText("How we know")).toBeVisible();
 });
 
 it.each([false, true])(
@@ -174,7 +170,7 @@ it.each([false, true])(
       ),
     );
     const sources = within(thread).getAllByRole("button", {
-      name: /source.*↗/i,
+      name: /source/i,
     });
     expect(sources).toHaveLength(3);
     for (const source of sources) await user.click(source);

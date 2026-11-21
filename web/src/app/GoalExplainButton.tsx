@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { FyralisMark } from "./ProductIcon";
 
 export type GoalExplainRequest = {
   label: string;
@@ -48,7 +49,7 @@ export function GoalExplainButton({
         }}
       >
         <span className="goal-explain-mark" aria-hidden="true">
-          F
+          <FyralisMark size={18} />
         </span>
       </button>
       <span

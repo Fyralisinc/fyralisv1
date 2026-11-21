@@ -48,6 +48,14 @@ from fyralis.tools.dispatch import (
     ToolRejected,
     canonical_json,
 )
+from fyralis.tools.reconciliation import (
+    ConfirmedReadback,
+    NoEffectEvidence,
+    NotPerformedReadback,
+    Reconciliation,
+    UnknownReadback,
+    confirmed_readback,
+)
 from fyralis.tools.tabular import (
     ColumnRule,
     ComparisonRule,
@@ -69,6 +77,12 @@ from fyralis.tools.wasm import (
 )
 
 __all__ = [
+    "ConfirmedReadback",
+    "NoEffectEvidence",
+    "NotPerformedReadback",
+    "Reconciliation",
+    "UnknownReadback",
+    "confirmed_readback",
     "ActionConflict",
     "ActionUncertain",
     "ArtifactIndex",

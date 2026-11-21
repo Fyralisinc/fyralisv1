@@ -130,7 +130,9 @@ def test_preview_rejects_older_semantic_prefix_then_accepts_forward_upgrade(
     from scripts import migrate
 
     current_root = migrate.MIGRATIONS
-    prior = json.loads((current_root / "manifest.json").read_text())
+    # Newer RLS migrations reference the later Ask/Work tables. Begin with an actual
+    # release prefix across all components, then select its earlier semantic prefix.
+    prior = json.loads(Path("tests/tools/fixtures/baseline-migrations-20261023.json").read_text())
     for component in prior["components"]:
         if component["name"] == "semantic_runs":
             component["migrations"] = [
@@ -166,6 +168,8 @@ def test_preview_rejects_older_semantic_prefix_then_accepts_forward_upgrade(
             "SELECT component,migration_id,checksum FROM fyralis_migrations.applied_migrations"
         ).fetchall()
         assert set(before) < set(after)
+
+
 @pytest.mark.postgres
 def test_preview_rejects_old_schema_then_accepts_the_actual_forward_upgrade(
     tmp_path, record_property
@@ -397,6 +401,79 @@ def test_preview_ask_corrects_csrf_and_keeps_company_commands_blocked(tmp_path):
         status, _, body = invoke(app, method=method, path="/api" + path, headers=headers)
         assert status == 403
         assert json.loads(body) == {"error": "read_only_preview"}
+
+
+def test_work_preview_routes_only_exact_work_decisions(tmp_path):
+    handled = []
+
+    async def downstream(scope, receive, send):
+        handled.append(scope["path"])
+        await ProductBrowserSessionApp._json(send, 200, {"path": scope["path"]})
+
+    browser = ProductBrowserSessionApp(
+        downstream,
+        bearer_secret=SecretStr(SECRET),
+        origin=ORIGIN,
+        secure_cookie=False,
+        operation_availability={"work": True, "decision_commit": True, "goal_create": True},
+    )
+    app = preview_host(browser, tmp_path, work_writes=True)
+    headers = session(app)
+    status, _, body = invoke(app, method="GET", path="/api/session", headers=headers)
+    assert status == 200
+    assert json.loads(body)["operations"] == {
+        "work": True, "decision_commit": True, "goal_create": False, "company_write": False,
+    }
+    decision = "/decisions/work-decision:" + "a" * 64 + "/commit"
+    assert invoke(app, method="POST", path="/api" + decision, headers=headers, body={})[0] == 200
+    assert invoke(app, method="POST", path="/api" + decision, headers=headers[:2], body={})[0] == 403
+    assert invoke(
+        app, method="POST", path="/api/decisions/ordinary/commit", headers=headers, body={}
+    )[0] == 403
+    assert handled == [decision]
+    read_only = preview_host(browser, tmp_path)
+    assert invoke(
+        read_only, method="POST", path="/api" + decision, headers=headers, body={}
+    )[0] == 403
+
+
+def test_work_preview_admits_only_signed_goal_pursuit_commands(tmp_path):
+    handled = []
+
+    async def downstream(scope, receive, send):
+        handled.append(scope["path"])
+        await ProductBrowserSessionApp._json(send, 200, {"path": scope["path"]})
+
+    browser = ProductBrowserSessionApp(
+        downstream,
+        bearer_secret=SecretStr(SECRET),
+        origin=ORIGIN,
+        secure_cookie=False,
+        operation_availability={"work": True, "goal_create": True},
+    )
+    app = preview_host(browser, tmp_path, work_writes=True)
+    headers = session(app)
+    pursuit = f"/goals/goal:{'a' * 32}/pursuits/goal-pursuit:{'b' * 64}"
+    path = pursuit + "/commands"
+    payload = {"command_id": "pause-work", "expected_version": 1, "kind": "pause"}
+    for credentials, expected in ((headers, 200), ((), 401), (headers[:2], 403)):
+        status, _, body = invoke(
+            app, method="POST", path="/api" + path, headers=credentials, body=payload
+        )
+        assert status == expected, (status, body)
+    assert handled == [path]
+    read_only = preview_host(browser, tmp_path)
+    for target, method, route in (
+        (read_only, "POST", path),
+        (app, "PUT", path),
+        (app, "POST", pursuit),
+        (app, "POST", path + "/extra"),
+        (app, "POST", path.replace("goal-pursuit:", "ordinary:")),
+        (app, "POST", "/goals"),
+    ):
+        status, _, body = invoke(target, method=method, path="/api" + route, headers=headers)
+        assert status == 403 and json.loads(body) == {"error": "read_only_preview"}
+    assert handled == [path]
 
 
 def test_explicit_company_host_completes_native_feedback_correction_and_source(

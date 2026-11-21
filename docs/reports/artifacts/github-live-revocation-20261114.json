@@ -1,0 +1,19 @@
+{
+  "qualification_date": "2026-11-14",
+  "environment": "local-kind-development",
+  "provider_installation_revoked": true,
+  "app_registration_preserved": true,
+  "revoked_read_observed_action_required": true,
+  "observed_failures": ["poll_binding_discovery_stopped_role", "same_generation_ui_cache_stale"],
+  "corrections": ["fenced_binding_yields_no_work", "reload_changed_durable_lifecycle_snapshot"],
+  "focused_checks_passed": 10,
+  "scoped_ruff_and_mypy": "passed",
+  "cleanup_path": "native_backend_not_browser",
+  "predecessor": {"generation": 1, "state": "disconnected", "private_key_retired": true, "webhook_secret_retired": true},
+  "successor": {"generation": 2, "state": "setup", "selected_scope_count": 0},
+  "repeat_database_counts": {"completed_captures": 123, "evidence_items": 43},
+  "onboarding_image_rebuilt_and_restarted": true,
+  "public_health": "passed",
+  "remaining": ["administrator_browser_authorization", "successor_canary_and_activation", "resumed_canonical_delivery", "live_old_generation_fencing_after_successor_activation"],
+  "think_enabled": false
+}

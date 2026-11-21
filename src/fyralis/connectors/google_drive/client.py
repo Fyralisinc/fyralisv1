@@ -11,6 +11,7 @@ from pydantic import ValidationError
 from fyralis.connectors.http import (
     SourceHttpClient,
     SourceHttpError,
+    SourceHttpUnavailable,
     SourceMalformedResponse,
     SourceRuntimeCredentialV1,
 )
@@ -58,6 +59,10 @@ _PERMISSION_FIELDS = (
 
 class GoogleDriveAcquisitionError(Exception):
     """Safe Google Drive acquisition failure without credentials or provider content."""
+
+
+class GoogleDriveAcquisitionUnavailable(SourceHttpUnavailable, GoogleDriveAcquisitionError):
+    """Bounded provider transport retries exhausted; retain acquisition error compatibility."""
 
 
 class GoogleDriveProviderFreeClientV1:
@@ -197,6 +202,11 @@ class GoogleDriveProviderFreeClientV1:
             query["driveId"] = root.shared_drive_id
         try:
             response = self._drive.get("/drive/v3/changes", query=query)
+        except SourceHttpUnavailable as error:
+            raise GoogleDriveAcquisitionUnavailable(
+                "Google Drive provider temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise GoogleDriveAcquisitionError(str(error)) from error
         page = self._change_page(expected, root, cursor, response.payload, response.raw)
@@ -297,6 +307,11 @@ class GoogleDriveProviderFreeClientV1:
             new_start_page_token, change_page_count = self._unchanged_since(
                 root, start_page_token, pages=pages
             )
+        except SourceHttpUnavailable as error:
+            raise GoogleDriveAcquisitionUnavailable(
+                "Google Drive provider temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise GoogleDriveAcquisitionError(str(error)) from error
         self._assert_current(expected)
@@ -452,6 +467,11 @@ class GoogleDriveProviderFreeClientV1:
                 query={"supportsAllDrives": "true", "fields": _FILE_FIELDS},
             )
             after = _file_metadata(after_response.payload, root, manifest)
+        except SourceHttpUnavailable as error:
+            raise GoogleDriveAcquisitionUnavailable(
+                "Google Drive provider temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise GoogleDriveAcquisitionError(str(error)) from error
         if before != after:
@@ -503,6 +523,11 @@ class GoogleDriveProviderFreeClientV1:
                 query={"supportsAllDrives": "true", "fields": _FILE_FIELDS},
             )
             after = _document_metadata(after_response.payload, root, file_id)
+        except SourceHttpUnavailable as error:
+            raise GoogleDriveAcquisitionUnavailable(
+                "Google Drive provider temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise GoogleDriveAcquisitionError(str(error)) from error
 
@@ -579,6 +604,11 @@ class GoogleDriveProviderFreeClientV1:
                 query["pageToken"] = cursor
             try:
                 response = self._drive.get(f"/drive/v3/files/{file_id}/permissions", query=query)
+            except SourceHttpUnavailable as error:
+                raise GoogleDriveAcquisitionUnavailable(
+                    "Google Drive provider temporarily unavailable",
+                    retry_after_seconds=error.retry_after_seconds,
+                ) from error
             except (SourceHttpError, SourceMalformedResponse) as error:
                 raise GoogleDriveAcquisitionError(str(error)) from error
             pages.append(
@@ -715,6 +745,11 @@ class GoogleDriveProviderFreeClientV1:
         try:
             self._verify_provider_principal(expected)
             return self._crawl_selected_root(expected, root, pages=None)
+        except SourceHttpUnavailable as error:
+            raise GoogleDriveAcquisitionUnavailable(
+                "Google Drive provider temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise GoogleDriveAcquisitionError(str(error)) from error
 
@@ -808,6 +843,11 @@ class GoogleDriveProviderFreeClientV1:
                     seen_cursors.add(raw_cursor)
                     cursor = raw_cursor
                 folders.extend(sorted(child_folders, key=lambda item: item.file_id))
+        except SourceHttpUnavailable as error:
+            raise GoogleDriveAcquisitionUnavailable(
+                "Google Drive provider temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise GoogleDriveAcquisitionError(str(error)) from error
         self._assert_current(expected)

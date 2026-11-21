@@ -1,3 +1,4 @@
+import { findAskSurface, getAskSurface } from '../test/askSurface';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   fireEvent,
@@ -144,8 +145,8 @@ it("reveals and focuses the exact earlier method writing on every explicit resum
   fireEvent.click(
     await screen.findByRole("button", { name: /Ask Fyralis about/ }),
   );
-  const composer = screen.getByRole("region", { name: "Ask Fyralis" });
-  fireEvent.change(within(composer).getByRole("textbox"), {
+  const composer = await findAskSurface();
+  fireEvent.change(await within(composer).findByRole("textbox"), {
     target: { value: "Prepare supplier exceptions" },
   });
   fireEvent.click(
@@ -157,7 +158,7 @@ it("reveals and focuses the exact earlier method writing on every explicit resum
       target: { value: "Use the finance cutoff at 5pm." },
     },
   );
-  const result = screen.getByRole("main", { name: "Ask result" });
+  const result = getAskSurface();
   fireEvent.change(
     within(result).getByRole("textbox", { name: "Ask Fyralis" }),
     {
@@ -184,20 +185,16 @@ it("reveals and focuses the exact earlier method writing on every explicit resum
     await waitFor(() => {
       expect(recovered).toHaveFocus();
       expect(recovered).toBeVisible();
-      expect(recovered.closest("details")).toHaveAttribute("open");
+      expect(recovered.closest(".conversation-turn")).not.toBeNull();
     });
     expect(scroll.mock.contexts.at(-1)).toBe(recovered);
     return recovered;
   };
   const recovered = await resume();
-  const history = within(result)
-    .getByText(/Earlier messages/)
-    .closest("details")!;
-  await user.click(within(result).getByText(/Earlier messages/));
-  expect(history.open).toBe(false);
-  expect(recovered).not.toBeVisible();
+  // Earlier turns stay visible in the continuous transcript. Explicit resume still
+  // returns focus on every invocation without sending a method command.
+  expect(recovered).toBeVisible();
   await resume();
-  expect(history.open).toBe(true);
   const other = within(result)
     .getAllByRole("textbox", {
       name: "Your answer",
@@ -229,22 +226,22 @@ it("returns to Home from an answer even when Home is already the underlying sect
   await user.click(
     await screen.findByRole("button", { name: /Ask about your company/ }),
   );
-  const composer = screen.getByRole("region", { name: "Ask Fyralis" });
-  fireEvent.change(within(composer).getByRole("textbox"), {
+  const composer = await findAskSurface();
+  fireEvent.change(await within(composer).findByRole("textbox"), {
     target: { value: "What needs my attention?" },
   });
   await user.click(
     within(composer).getByRole("button", { name: "Send to Fyralis" }),
   );
-  const answer = await screen.findByRole("main", { name: "Ask result" });
+  const answer = await findAskSurface();
   await user.click(screen.getByRole("button", { name: "Home" }));
   expect(answer).not.toBeVisible();
   expect(
     screen.getByRole("main", { name: "Your relevant goals" }),
   ).toBeVisible();
-  const resume = screen.getByRole("button", { name: /Return to answer/ });
+  const resume = screen.getByRole("button", { name: /Return to conversation/ });
   await user.click(resume);
-  expect(answer).toBeVisible();
+  expect(await findAskSurface()).toBeVisible();
 });
 
 it("marks Updates as the foreground destination and returns explicitly to the main view", async () => {

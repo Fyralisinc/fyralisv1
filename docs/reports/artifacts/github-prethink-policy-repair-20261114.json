@@ -1,0 +1,46 @@
+{
+  "backup": "protected local qualification store/prethink-policy-20261114/before-policy-repair.dump",
+  "immutable_receipts_and_generation_ids_preserved": true,
+  "immutable_tables_after": {
+    "evidence.append_receipts": {
+      "rows": 45,
+      "sha256": "3f07f2245cd91334959d3ad2eff65e3713f30e2b754121ad4f44201877b88a6a"
+    },
+    "evidence.items": {
+      "rows": 45,
+      "sha256": "a0dc79723ab7b9d61799a67fbc79c84a81629dba1ce559628d6c88830b3ea911"
+    },
+    "ingestion.normalized_delivery_receipts": {
+      "rows": 3228,
+      "sha256": "4bc095be77ed6dfca273c2d329f54aa87b0c0bb5836653a888f5c9059f02fb9f"
+    }
+  },
+  "immutable_tables_before": {
+    "evidence.append_receipts": {
+      "rows": 45,
+      "sha256": "3f07f2245cd91334959d3ad2eff65e3713f30e2b754121ad4f44201877b88a6a"
+    },
+    "evidence.items": {
+      "rows": 45,
+      "sha256": "a0dc79723ab7b9d61799a67fbc79c84a81629dba1ce559628d6c88830b3ea911"
+    },
+    "ingestion.normalized_delivery_receipts": {
+      "rows": 3228,
+      "sha256": "4bc095be77ed6dfca273c2d329f54aa87b0c0bb5836653a888f5c9059f02fb9f"
+    }
+  },
+  "original_generation_and_claims_sha256": "72087a66d4a76d2af11f7b95f2537d925b13aa4e74bd4e571b306eb392c1c4b2",
+  "performed_at": "2026-11-14T11:26:44.456245+00:00",
+  "redrive_audit_count": 45,
+  "remaining": [
+    "Managed catalog/grounding/authorization composition",
+    "Durable validated successor recapture authorization",
+    "Current source/employee authorization and durable batch admission proof"
+  ],
+  "repaired_work_count": 45,
+  "route_release_enabled": false,
+  "schema_version": "github-prethink-policy-repair-v1",
+  "scope": "real-provider-origin local database; policy repair only, not pre-Think closure",
+  "states_after_repair": "PENDING_GROUNDING",
+  "think_enabled": false
+}

@@ -45,6 +45,15 @@ from fyralis.ingestion.media import (
     MediaUsage,
 )
 from fyralis.ingestion.native_chat import adapt_native_chat_snapshot_v1
+from fyralis.ingestion.media import (
+    MediaFragment,
+    MediaInspection,
+    MediaInterpretation,
+    MediaOccurrence,
+    MediaPosition,
+    MediaUnitReading,
+    MediaUsage,
+)
 from fyralis.ingestion.notion import adapt_notion_document_section_v1
 from fyralis.ingestion.observation import (
     FirefliesTranscriptObservationPayloadV1,
@@ -192,6 +201,13 @@ __all__ = [
     "JiraCommentObservationPayloadV2",
     "JiraIssueObservationPayloadV2",
     "JiraSnapshotAdapterV1",
+    "MediaFragment",
+    "MediaInspection",
+    "MediaInterpretation",
+    "MediaOccurrence",
+    "MediaPosition",
+    "MediaUnitReading",
+    "MediaUsage",
     "JiraSourceContainerClaimV2",
     "JiraSourceSubjectClaimV2",
     "JiraSourceUserV2",

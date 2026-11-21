@@ -7,161 +7,1309 @@
     "ingestion",
     "memory",
     "objects",
+    "product_private",
     "retrieval",
     "semantic_runs",
+    "tool_execution",
     "workflow_assimilation",
     "workflow_reconciliation"
   ],
   "objects": [
-    {"schema": "connector_runtime", "name": "current_gmail_mailbox_state", "kind": "table"},
-    {"schema": "connector_runtime", "name": "current_google_calendar_lifecycle", "kind": "table"},
-    {"schema": "connector_runtime", "name": "current_google_drive_document_state", "kind": "table"},
-    {"schema": "connector_runtime", "name": "current_google_drive_root_custody", "kind": "table"},
-    {"schema": "connector_runtime", "name": "current_grafana_lifecycle", "kind": "table"},
-    {"schema": "connector_runtime", "name": "current_telegram_lifecycle", "kind": "table"},
-    {"schema": "connector_runtime", "name": "document_checkpoints", "kind": "table"},
-    {"schema": "connector_runtime", "name": "document_sync_attempts", "kind": "table"},
-    {"schema": "connector_runtime", "name": "github_installation_authorities", "kind": "table"},
-    {"schema": "connector_runtime", "name": "github_mcp_cycle_resources", "kind": "table"},
-    {"schema": "connector_runtime", "name": "github_mcp_cycles", "kind": "table"},
-    {"schema": "connector_runtime", "name": "github_mcp_observations", "kind": "table"},
-    {"schema": "connector_runtime", "name": "github_source_identity_aliases", "kind": "table"},
-    {"schema": "connector_runtime", "name": "gmail_mailbox_state_revisions", "kind": "table"},
-    {"schema": "connector_runtime", "name": "google_calendar_lifecycle_revisions", "kind": "table"},
-    {"schema": "connector_runtime", "name": "google_drive_document_state", "kind": "table"},
-    {"schema": "connector_runtime", "name": "google_drive_lifecycle_action_attempts", "kind": "table"},
-    {"schema": "connector_runtime", "name": "google_drive_lifecycle_actions", "kind": "table"},
-    {"schema": "connector_runtime", "name": "google_drive_lifecycle_plans", "kind": "table"},
-    {"schema": "connector_runtime", "name": "google_drive_lifecycle_successors", "kind": "table"},
-    {"schema": "connector_runtime", "name": "google_drive_post_promotion_work", "kind": "table"},
-    {"schema": "connector_runtime", "name": "google_drive_root_custody", "kind": "table"},
-    {"schema": "connector_runtime", "name": "grafana_lifecycle_revisions", "kind": "table"},
-    {"schema": "connector_runtime", "name": "grafana_telemetry_custody", "kind": "table"},
-    {"schema": "connector_runtime", "name": "grafana_webhook_replay_claims", "kind": "table"},
-    {"schema": "connector_runtime", "name": "ingestion_installations", "kind": "table"},
-    {"schema": "connector_runtime", "name": "ingestion_operator_events", "kind": "table"},
-    {"schema": "connector_runtime", "name": "ingestion_operator_events_event_id_seq", "kind": "sequence"},
-    {"schema": "connector_runtime", "name": "ingestion_resources", "kind": "table"},
-    {"schema": "connector_runtime", "name": "jira_installation_authorities", "kind": "table"},
-    {"schema": "connector_runtime", "name": "mcp_cycle_pages", "kind": "table"},
-    {"schema": "connector_runtime", "name": "mcp_cycle_resources", "kind": "table"},
-    {"schema": "connector_runtime", "name": "mcp_cycles", "kind": "table"},
-    {"schema": "connector_runtime", "name": "notion_installation_authorities", "kind": "table"},
-    {"schema": "connector_runtime", "name": "notion_single_operator_authorizations", "kind": "table"},
-    {"schema": "connector_runtime", "name": "raw_capture_attempts", "kind": "table"},
-    {"schema": "connector_runtime", "name": "slack_installation_authorities", "kind": "table"},
-    {"schema": "connector_runtime", "name": "slack_mcp_observations", "kind": "table"},
-    {"schema": "connector_runtime", "name": "telegram_lifecycle_revisions", "kind": "table"},
-    {"schema": "evidence", "name": "append_receipts", "kind": "table"},
-    {"schema": "evidence", "name": "document_catalog_versions", "kind": "table"},
-    {"schema": "evidence", "name": "document_entitlement_acl_entries", "kind": "table"},
-    {"schema": "evidence", "name": "document_entitlement_heads", "kind": "table"},
-    {"schema": "evidence", "name": "document_entitlement_receipts", "kind": "table"},
-    {"schema": "evidence", "name": "document_entitlement_transitions", "kind": "table"},
-    {"schema": "evidence", "name": "document_entitlement_versions", "kind": "table"},
-    {"schema": "evidence", "name": "document_head_transitions", "kind": "table"},
-    {"schema": "evidence", "name": "document_heads", "kind": "table"},
-    {"schema": "evidence", "name": "document_ingest_receipts", "kind": "table"},
-    {"schema": "evidence", "name": "document_revision_attributes", "kind": "table"},
-    {"schema": "evidence", "name": "document_revision_sections", "kind": "table"},
-    {"schema": "evidence", "name": "document_revisions", "kind": "table"},
-    {"schema": "evidence", "name": "document_route_members", "kind": "table"},
-    {"schema": "evidence", "name": "document_route_outbox", "kind": "table"},
-    {"schema": "evidence", "name": "evidence_authorization_heads", "kind": "table"},
-    {"schema": "evidence", "name": "items", "kind": "table"},
-    {"schema": "evidence", "name": "revision_anomalies", "kind": "table"},
-    {"schema": "evidence", "name": "route_authorization_decisions", "kind": "table"},
-    {"schema": "evidence", "name": "route_authorization_heads", "kind": "table"},
-    {"schema": "evidence", "name": "route_outbox", "kind": "table"},
-    {"schema": "evidence", "name": "route_readiness", "kind": "table"},
-    {"schema": "evidence", "name": "slack_thread_members", "kind": "table"},
-    {"schema": "evidence", "name": "slack_threads", "kind": "table"},
-    {"schema": "evidence", "name": "source_descriptors", "kind": "table"},
-    {"schema": "evidence", "name": "source_items", "kind": "table"},
-    {"schema": "evidence", "name": "tenant_sequences", "kind": "table"},
-    {"schema": "fyralis_migrations", "name": "applied_migrations", "kind": "table"},
-    {"schema": "ingestion", "name": "command_receipts", "kind": "table"},
-    {"schema": "ingestion", "name": "grounding_attempts", "kind": "table"},
-    {"schema": "ingestion", "name": "grounding_literal_decisions", "kind": "table"},
-    {"schema": "ingestion", "name": "grounding_readiness_work", "kind": "table"},
-    {"schema": "ingestion", "name": "grounding_redrives", "kind": "table"},
-    {"schema": "ingestion", "name": "grounding_reference_decisions", "kind": "table"},
-    {"schema": "ingestion", "name": "installation_authorization_heads", "kind": "table"},
-    {"schema": "ingestion", "name": "installation_authorization_transitions", "kind": "table"},
-    {"schema": "ingestion", "name": "item_lifecycle_heads", "kind": "table"},
-    {"schema": "ingestion", "name": "item_lifecycle_transitions", "kind": "table"},
-    {"schema": "ingestion", "name": "normalized_delivery_receipts", "kind": "table"},
-    {"schema": "ingestion", "name": "pipeline_delivery_receipts", "kind": "table"},
-    {"schema": "ingestion", "name": "primary_lifecycle_heads", "kind": "table"},
-    {"schema": "ingestion", "name": "primary_lifecycle_transitions", "kind": "table"},
-    {"schema": "ingestion", "name": "scope_authorization_heads", "kind": "table"},
-    {"schema": "ingestion", "name": "scope_authorization_transitions", "kind": "table"},
-    {"schema": "memory", "name": "memory_commit_actions", "kind": "table"},
-    {"schema": "memory", "name": "memory_commits", "kind": "table"},
-    {"schema": "memory", "name": "memory_outbox", "kind": "table"},
-    {"schema": "memory", "name": "proposition_evidence", "kind": "table"},
-    {"schema": "memory", "name": "proposition_links", "kind": "table"},
-    {"schema": "memory", "name": "proposition_objects", "kind": "table"},
-    {"schema": "memory", "name": "proposition_retirement_evidence", "kind": "table"},
-    {"schema": "memory", "name": "proposition_retirements", "kind": "table"},
-    {"schema": "memory", "name": "propositions", "kind": "table"},
-    {"schema": "memory", "name": "tenant_versions", "kind": "table"},
-    {"schema": "objects", "name": "binding_sequences", "kind": "table"},
-    {"schema": "objects", "name": "current_evidence_bindings", "kind": "table"},
-    {"schema": "objects", "name": "evidence_binding_decisions", "kind": "table"},
-    {"schema": "objects", "name": "evidence_binding_objects", "kind": "table"},
-    {"schema": "objects", "name": "evidence_object_postings", "kind": "table"},
-    {"schema": "objects", "name": "object_aliases", "kind": "table"},
-    {"schema": "objects", "name": "object_command_receipts", "kind": "table"},
-    {"schema": "objects", "name": "object_merges", "kind": "table"},
-    {"schema": "objects", "name": "object_outbox", "kind": "table"},
-    {"schema": "objects", "name": "object_source_refs", "kind": "table"},
-    {"schema": "objects", "name": "objects", "kind": "table"},
-    {"schema": "objects", "name": "registry_versions", "kind": "table"},
-    {"schema": "retrieval", "name": "code_blob_analyses", "kind": "table"},
-    {"schema": "retrieval", "name": "code_chunk_embeddings", "kind": "table"},
-    {"schema": "retrieval", "name": "code_chunks", "kind": "table"},
-    {"schema": "retrieval", "name": "code_edges", "kind": "table"},
-    {"schema": "retrieval", "name": "code_embedding_cache", "kind": "table"},
-    {"schema": "retrieval", "name": "code_generation_files", "kind": "table"},
-    {"schema": "retrieval", "name": "code_index_attempts", "kind": "table"},
-    {"schema": "retrieval", "name": "code_index_controls", "kind": "table"},
-    {"schema": "retrieval", "name": "code_index_generations", "kind": "table"},
-    {"schema": "retrieval", "name": "code_index_jobs", "kind": "table"},
-    {"schema": "retrieval", "name": "code_pull_overlays", "kind": "table"},
-    {"schema": "retrieval", "name": "code_references", "kind": "table"},
-    {"schema": "retrieval", "name": "code_repository_heads", "kind": "table"},
-    {"schema": "retrieval", "name": "code_symbols", "kind": "table"},
-    {"schema": "retrieval", "name": "embedding_generations", "kind": "table"},
-    {"schema": "retrieval", "name": "evidence_embeddings", "kind": "table"},
-    {"schema": "retrieval", "name": "proposition_embeddings", "kind": "table"},
-    {"schema": "retrieval", "name": "signal_index_attempts", "kind": "table"},
-    {"schema": "retrieval", "name": "signal_index_controls", "kind": "table"},
-    {"schema": "retrieval", "name": "signal_index_jobs", "kind": "table"},
-    {"schema": "semantic_runs", "name": "attempts", "kind": "table"},
-    {"schema": "semantic_runs", "name": "investigation_seed_evidence", "kind": "table"},
-    {"schema": "semantic_runs", "name": "investigations", "kind": "table"},
-    {"schema": "semantic_runs", "name": "learning_batches", "kind": "table"},
-    {"schema": "semantic_runs", "name": "learning_checkpoints", "kind": "table"},
-    {"schema": "semantic_runs", "name": "learning_seeds", "kind": "table"},
-    {"schema": "semantic_runs", "name": "object_local_state_effects", "kind": "table"},
-    {"schema": "semantic_runs", "name": "object_local_state_entry_support_edges", "kind": "table"},
-    {"schema": "semantic_runs", "name": "object_local_state_entry_versions", "kind": "table"},
-    {"schema": "semantic_runs", "name": "object_local_state_entry_versions_learning_sequence_seq", "kind": "sequence"},
-    {"schema": "semantic_runs", "name": "runs", "kind": "table"},
-    {"schema": "semantic_runs", "name": "searches", "kind": "table"},
-    {"schema": "workflow_assimilation", "name": "attempts", "kind": "table"},
-    {"schema": "workflow_assimilation", "name": "batch_attempts", "kind": "table"},
-    {"schema": "workflow_assimilation", "name": "batch_members", "kind": "table"},
-    {"schema": "workflow_assimilation", "name": "batches", "kind": "table"},
-    {"schema": "workflow_assimilation", "name": "jobs", "kind": "table"},
-    {"schema": "workflow_assimilation", "name": "tenant_leases", "kind": "table"},
-    {"schema": "workflow_reconciliation", "name": "admission_attempts", "kind": "table"},
-    {"schema": "workflow_reconciliation", "name": "admissions", "kind": "table"},
-    {"schema": "workflow_reconciliation", "name": "attempts", "kind": "table"},
-    {"schema": "workflow_reconciliation", "name": "scopes", "kind": "table"},
-    {"schema": "workflow_reconciliation", "name": "targets", "kind": "table"},
-    {"schema": "workflow_reconciliation", "name": "triggers", "kind": "table"}
+    {
+      "schema": "connector_runtime",
+      "name": "current_gmail_mailbox_state",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "current_google_calendar_lifecycle",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "current_google_drive_document_state",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "current_google_drive_root_custody",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "current_grafana_lifecycle",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "current_telegram_lifecycle",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "document_checkpoints",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "document_sync_attempts",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "figma_folder_inventory_heads",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "fireflies_transcript_custody",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "github_installation_authorities",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "github_mcp_cycle_resources",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "github_mcp_cycles",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "github_mcp_observations",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "github_source_identity_aliases",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "gmail_mailbox_state_revisions",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "google_calendar_lifecycle_revisions",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "google_drive_document_state",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "google_drive_initial_hydration_work",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "google_drive_lifecycle_action_attempts",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "google_drive_lifecycle_actions",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "google_drive_lifecycle_plans",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "google_drive_lifecycle_successors",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "google_drive_post_promotion_work",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "google_drive_root_custody",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "grafana_lifecycle_revisions",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "grafana_telemetry_custody",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "grafana_webhook_replay_claims",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "ingestion_installations",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "ingestion_operator_events",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "ingestion_operator_events_event_id_seq",
+      "kind": "sequence"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "ingestion_resources",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "jira_installation_authorities",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "jira_source_onboarding_contexts",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "mcp_cycle_pages",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "mcp_cycle_resources",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "mcp_cycles",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "miro_capture_checkpoints",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "miro_runtime_checkpoints",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "notion_capture_staging",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "notion_installation_authorities",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "notion_resource_coverage_current",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "notion_single_operator_authorizations",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "raw_capture_attempts",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "slack_installation_authorities",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "slack_mcp_observations",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "source_connection_snapshots",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "source_connection_transition_receipts",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "source_credential_versions",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "source_oauth_authorization_states",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "telegram_lifecycle_revisions",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "whatsapp_gateway_ack_deliveries",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "whatsapp_gateway_edge_inbox",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "whatsapp_gateway_legacy_acknowledgements",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "whatsapp_gateway_messages",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "whatsapp_gateway_sent_provider_ids",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "whatsapp_gateway_sessions",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "whatsapp_media_allowance_grants",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "whatsapp_media_allowances",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "whatsapp_media_jobs",
+      "kind": "table"
+    },
+    {
+      "schema": "connector_runtime",
+      "name": "whatsapp_product_questions",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "append_receipts",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "document_catalog_versions",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "document_entitlement_acl_entries",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "document_entitlement_heads",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "document_entitlement_receipts",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "document_entitlement_transitions",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "document_entitlement_versions",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "document_head_transitions",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "document_heads",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "document_ingest_receipts",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "document_revision_attributes",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "document_revision_sections",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "document_revisions",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "document_route_members",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "document_route_outbox",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "evidence_authorization_heads",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "items",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "revision_anomalies",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "route_authorization_decisions",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "route_authorization_heads",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "route_outbox",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "route_readiness",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "slack_thread_members",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "slack_threads",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "source_descriptors",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "source_items",
+      "kind": "table"
+    },
+    {
+      "schema": "evidence",
+      "name": "tenant_sequences",
+      "kind": "table"
+    },
+    {
+      "schema": "fyralis_migrations",
+      "name": "applied_migrations",
+      "kind": "table"
+    },
+    {
+      "schema": "ingestion",
+      "name": "command_receipts",
+      "kind": "table"
+    },
+    {
+      "schema": "ingestion",
+      "name": "grounding_attempts",
+      "kind": "table"
+    },
+    {
+      "schema": "ingestion",
+      "name": "grounding_literal_decisions",
+      "kind": "table"
+    },
+    {
+      "schema": "ingestion",
+      "name": "grounding_readiness_work",
+      "kind": "table"
+    },
+    {
+      "schema": "ingestion",
+      "name": "grounding_redrives",
+      "kind": "table"
+    },
+    {
+      "schema": "ingestion",
+      "name": "grounding_reference_decisions",
+      "kind": "table"
+    },
+    {
+      "schema": "ingestion",
+      "name": "installation_authorization_heads",
+      "kind": "table"
+    },
+    {
+      "schema": "ingestion",
+      "name": "installation_authorization_transitions",
+      "kind": "table"
+    },
+    {
+      "schema": "ingestion",
+      "name": "item_lifecycle_heads",
+      "kind": "table"
+    },
+    {
+      "schema": "ingestion",
+      "name": "item_lifecycle_transitions",
+      "kind": "table"
+    },
+    {
+      "schema": "ingestion",
+      "name": "normalized_delivery_receipts",
+      "kind": "table"
+    },
+    {
+      "schema": "ingestion",
+      "name": "pipeline_delivery_receipts",
+      "kind": "table"
+    },
+    {
+      "schema": "ingestion",
+      "name": "primary_lifecycle_heads",
+      "kind": "table"
+    },
+    {
+      "schema": "ingestion",
+      "name": "primary_lifecycle_transitions",
+      "kind": "table"
+    },
+    {
+      "schema": "ingestion",
+      "name": "scope_authorization_heads",
+      "kind": "table"
+    },
+    {
+      "schema": "ingestion",
+      "name": "scope_authorization_transitions",
+      "kind": "table"
+    },
+    {
+      "schema": "memory",
+      "name": "memory_commit_actions",
+      "kind": "table"
+    },
+    {
+      "schema": "memory",
+      "name": "memory_commits",
+      "kind": "table"
+    },
+    {
+      "schema": "memory",
+      "name": "memory_outbox",
+      "kind": "table"
+    },
+    {
+      "schema": "memory",
+      "name": "proposition_evidence",
+      "kind": "table"
+    },
+    {
+      "schema": "memory",
+      "name": "proposition_links",
+      "kind": "table"
+    },
+    {
+      "schema": "memory",
+      "name": "proposition_objects",
+      "kind": "table"
+    },
+    {
+      "schema": "memory",
+      "name": "proposition_retirement_evidence",
+      "kind": "table"
+    },
+    {
+      "schema": "memory",
+      "name": "proposition_retirements",
+      "kind": "table"
+    },
+    {
+      "schema": "memory",
+      "name": "propositions",
+      "kind": "table"
+    },
+    {
+      "schema": "memory",
+      "name": "tenant_versions",
+      "kind": "table"
+    },
+    {
+      "schema": "objects",
+      "name": "binding_sequences",
+      "kind": "table"
+    },
+    {
+      "schema": "objects",
+      "name": "contextual_binding_support",
+      "kind": "table"
+    },
+    {
+      "schema": "objects",
+      "name": "current_evidence_bindings",
+      "kind": "table"
+    },
+    {
+      "schema": "objects",
+      "name": "evidence_binding_decisions",
+      "kind": "table"
+    },
+    {
+      "schema": "objects",
+      "name": "evidence_binding_objects",
+      "kind": "table"
+    },
+    {
+      "schema": "objects",
+      "name": "evidence_object_postings",
+      "kind": "table"
+    },
+    {
+      "schema": "objects",
+      "name": "identity_alias_support",
+      "kind": "table"
+    },
+    {
+      "schema": "objects",
+      "name": "identity_definition_support",
+      "kind": "table"
+    },
+    {
+      "schema": "objects",
+      "name": "identity_invalidations",
+      "kind": "table"
+    },
+    {
+      "schema": "objects",
+      "name": "identity_reference_support",
+      "kind": "table"
+    },
+    {
+      "schema": "objects",
+      "name": "identity_runs",
+      "kind": "table"
+    },
+    {
+      "schema": "objects",
+      "name": "native_identity_support",
+      "kind": "table"
+    },
+    {
+      "schema": "objects",
+      "name": "object_aliases",
+      "kind": "table"
+    },
+    {
+      "schema": "objects",
+      "name": "object_command_receipts",
+      "kind": "table"
+    },
+    {
+      "schema": "objects",
+      "name": "object_merges",
+      "kind": "table"
+    },
+    {
+      "schema": "objects",
+      "name": "object_outbox",
+      "kind": "table"
+    },
+    {
+      "schema": "objects",
+      "name": "object_source_refs",
+      "kind": "table"
+    },
+    {
+      "schema": "objects",
+      "name": "objects",
+      "kind": "table"
+    },
+    {
+      "schema": "objects",
+      "name": "registry_versions",
+      "kind": "table"
+    },
+    {
+      "schema": "product_private",
+      "name": "ask_thread_turns",
+      "kind": "table"
+    },
+    {
+      "schema": "product_private",
+      "name": "ask_thread_turns_position_seq",
+      "kind": "sequence"
+    },
+    {
+      "schema": "product_private",
+      "name": "ask_threads",
+      "kind": "table"
+    },
+    {
+      "schema": "product_private",
+      "name": "goal_writing",
+      "kind": "table"
+    },
+    {
+      "schema": "retrieval",
+      "name": "code_blob_analyses",
+      "kind": "table"
+    },
+    {
+      "schema": "retrieval",
+      "name": "code_chunk_embeddings",
+      "kind": "table"
+    },
+    {
+      "schema": "retrieval",
+      "name": "code_chunks",
+      "kind": "table"
+    },
+    {
+      "schema": "retrieval",
+      "name": "code_edges",
+      "kind": "table"
+    },
+    {
+      "schema": "retrieval",
+      "name": "code_embedding_cache",
+      "kind": "table"
+    },
+    {
+      "schema": "retrieval",
+      "name": "code_generation_files",
+      "kind": "table"
+    },
+    {
+      "schema": "retrieval",
+      "name": "code_index_attempts",
+      "kind": "table"
+    },
+    {
+      "schema": "retrieval",
+      "name": "code_index_controls",
+      "kind": "table"
+    },
+    {
+      "schema": "retrieval",
+      "name": "code_index_generations",
+      "kind": "table"
+    },
+    {
+      "schema": "retrieval",
+      "name": "code_index_jobs",
+      "kind": "table"
+    },
+    {
+      "schema": "retrieval",
+      "name": "code_pull_overlays",
+      "kind": "table"
+    },
+    {
+      "schema": "retrieval",
+      "name": "code_references",
+      "kind": "table"
+    },
+    {
+      "schema": "retrieval",
+      "name": "code_repository_heads",
+      "kind": "table"
+    },
+    {
+      "schema": "retrieval",
+      "name": "code_symbols",
+      "kind": "table"
+    },
+    {
+      "schema": "retrieval",
+      "name": "embedding_generations",
+      "kind": "table"
+    },
+    {
+      "schema": "retrieval",
+      "name": "evidence_embeddings",
+      "kind": "table"
+    },
+    {
+      "schema": "retrieval",
+      "name": "github_code_acquisitions",
+      "kind": "table"
+    },
+    {
+      "schema": "retrieval",
+      "name": "github_code_files",
+      "kind": "table"
+    },
+    {
+      "schema": "retrieval",
+      "name": "github_code_requests",
+      "kind": "table"
+    },
+    {
+      "schema": "retrieval",
+      "name": "proposition_embeddings",
+      "kind": "table"
+    },
+    {
+      "schema": "retrieval",
+      "name": "signal_index_attempts",
+      "kind": "table"
+    },
+    {
+      "schema": "retrieval",
+      "name": "signal_index_controls",
+      "kind": "table"
+    },
+    {
+      "schema": "retrieval",
+      "name": "signal_index_jobs",
+      "kind": "table"
+    },
+    {
+      "schema": "retrieval",
+      "name": "state_discovery_results",
+      "kind": "table"
+    },
+    {
+      "schema": "retrieval",
+      "name": "state_text_embeddings",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "attempts",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "authority_binding_commands",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "authority_binding_versions",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "background_learning_jobs",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "canonical_read_versions",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "capability_publications",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "capability_request_versions",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "capability_versions",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "decision_commands",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "decision_versions",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "delegation_commands",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "delegation_versions",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "frozen_run_blocks",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "frozen_run_blocks_block_id_seq",
+      "kind": "sequence"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "goal_child_origins",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "goal_connections",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "goal_entries",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "goal_expectations",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "goal_gap_assessments",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "goal_gap_changes",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "goal_gap_changes_change_id_seq",
+      "kind": "sequence"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "goal_gap_deliveries",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "goal_gap_inquiry_admissions",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "goal_gap_refreshes",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "goal_gap_refreshes_refresh_order_seq",
+      "kind": "sequence"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "goal_gap_views",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "goal_gap_watches",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "goal_gap_worker_scopes",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "goal_graph_commands",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "goal_next_runs",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "goal_outcome_assessments",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "goal_publication_sequence",
+      "kind": "sequence"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "goal_relation_versions",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "goal_review_scopes",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "goal_reviews",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "goal_route_versions",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "goal_versions",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "human_request_events",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "human_requests",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "investigation_opening_admissions",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "investigation_seed_evidence",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "investigations",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "learning_batches",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "learning_checkpoints",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "learning_conversations",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "learning_passes",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "learning_pending_work",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "learning_seeds",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "media_uploads",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "object_local_state_effects",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "object_local_state_entry_support_edges",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "object_local_state_entry_versions",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "object_local_state_entry_versions_learning_sequence_seq",
+      "kind": "sequence"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "person_goal_views",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "product_ask_requests",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "product_goal_pins",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "product_notification_reads",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "runs",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "scenario_commands",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "scenario_versions",
+      "kind": "table"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "searches",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "action_events",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "actions",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "artifact_qualifications",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "authority_events",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "authority_events_sequence_seq",
+      "kind": "sequence"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "capability_bindings",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "connections",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "external_expectations",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "external_followups",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "goal_pursuit_events",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "goal_pursuit_events_sequence_seq",
+      "kind": "sequence"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "goal_pursuits",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "grants",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "provider_event_inbox",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "work",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "work_admissions",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "work_commands",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "work_events",
+      "kind": "table"
+    },
+    {
+      "schema": "tool_execution",
+      "name": "workflow_authoring_events",
+      "kind": "table"
+    },
+    {
+      "schema": "workflow_assimilation",
+      "name": "attempts",
+      "kind": "table"
+    },
+    {
+      "schema": "workflow_assimilation",
+      "name": "batch_attempts",
+      "kind": "table"
+    },
+    {
+      "schema": "workflow_assimilation",
+      "name": "batch_interruptions",
+      "kind": "table"
+    },
+    {
+      "schema": "workflow_assimilation",
+      "name": "batch_interruptions_interruption_id_seq",
+      "kind": "sequence"
+    },
+    {
+      "schema": "workflow_assimilation",
+      "name": "batch_members",
+      "kind": "table"
+    },
+    {
+      "schema": "workflow_assimilation",
+      "name": "batches",
+      "kind": "table"
+    },
+    {
+      "schema": "workflow_assimilation",
+      "name": "company_call_budgets",
+      "kind": "table"
+    },
+    {
+      "schema": "workflow_assimilation",
+      "name": "jobs",
+      "kind": "table"
+    },
+    {
+      "schema": "workflow_assimilation",
+      "name": "shared_identity_sessions",
+      "kind": "table"
+    },
+    {
+      "schema": "workflow_assimilation",
+      "name": "tenant_leases",
+      "kind": "table"
+    },
+    {
+      "schema": "workflow_reconciliation",
+      "name": "admission_attempts",
+      "kind": "table"
+    },
+    {
+      "schema": "workflow_reconciliation",
+      "name": "admissions",
+      "kind": "table"
+    },
+    {
+      "schema": "workflow_reconciliation",
+      "name": "attempts",
+      "kind": "table"
+    },
+    {
+      "schema": "workflow_reconciliation",
+      "name": "scopes",
+      "kind": "table"
+    },
+    {
+      "schema": "workflow_reconciliation",
+      "name": "targets",
+      "kind": "table"
+    },
+    {
+      "schema": "workflow_reconciliation",
+      "name": "triggers",
+      "kind": "table"
+    }
   ],
   "functions": [
     {
@@ -176,6 +1324,16 @@
     },
     {
       "schema": "evidence",
+      "name": "current_grounding_evidence_visible_before_media",
+      "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]"
+    },
+    {
+      "schema": "evidence",
+      "name": "current_native_source_authority_valid",
+      "arguments": "requested_tenant text, requested_evidence text"
+    },
+    {
+      "schema": "evidence",
       "name": "document_evidence_arrival_visible_at",
       "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[], requested_catalog_version bigint, requested_entitlement_version bigint"
     },
@@ -183,206 +1341,1516 @@
       "schema": "evidence",
       "name": "document_evidence_visible_at",
       "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[], requested_catalog_version bigint, requested_entitlement_version bigint"
+    },
+    {
+      "schema": "evidence",
+      "name": "document_evidence_visible_before_media_at",
+      "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[], requested_catalog_version bigint, requested_entitlement_version bigint"
+    },
+    {
+      "schema": "evidence",
+      "name": "media_source_visible",
+      "arguments": "requested_tenant text, requested_evidence text, requested_groups text[]",
+      "security_definer_sha256": "b6522dcf331bd79f75e072301fdff8b20d10f4ec3c57797cdfecf1a4cef448bd"
+    },
+    {
+      "schema": "objects",
+      "name": "identity_alias_visible",
+      "arguments": "tenant text, object_key text, alias_key text, viewer text, compartments text[]"
+    },
+    {
+      "schema": "objects",
+      "name": "identity_reference_visible",
+      "arguments": "tenant text, source_key text, namespace_key text, value_key text, viewer text, compartments text[]"
+    },
+    {
+      "schema": "objects",
+      "name": "identity_support_visible",
+      "arguments": "tenant text, ids text[], viewer text, compartments text[]"
+    },
+    {
+      "schema": "objects",
+      "name": "identity_visible",
+      "arguments": "tenant text, object_key text, viewer text, compartments text[]"
+    },
+    {
+      "schema": "objects",
+      "name": "native_identity_display_name",
+      "arguments": "tenant text, object_key text, viewer text, compartments text[], cutoff bigint"
+    },
+    {
+      "schema": "objects",
+      "name": "native_identity_fact_visible",
+      "arguments": "tenant text, object_key text, kind_key text, fact text, viewer text, compartments text[], cutoff bigint"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "bump_canonical_read_version",
+      "arguments": "",
+      "security_definer_sha256": "3011abefbf6af7e91bc70f25433151fedbce9636d3238d8c2de1824797b27f34"
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "guard_canonical_read_version",
+      "arguments": ""
+    },
+    {
+      "schema": "semantic_runs",
+      "name": "project_goal_gap_change",
+      "arguments": ""
+    },
+    {
+      "schema": "workflow_assimilation",
+      "name": "project_gap_processing_change",
+      "arguments": ""
     }
   ],
   "principals": {
     "migrator": {
-      "database": ["CONNECT", "CREATE"],
+      "database": [
+        "CONNECT",
+        "CREATE"
+      ],
       "tables": {},
       "table_overrides": {},
       "sequences": {},
       "functions": {},
-      "search_path": ["pg_catalog", "public"]
+      "search_path": [
+        "pg_catalog",
+        "public"
+      ]
     },
     "backup": {
-      "database": ["CONNECT"],
-      "tables": {"*": ["SELECT"]},
+      "database": [
+        "CONNECT"
+      ],
+      "tables": {
+        "*": [
+          "SELECT"
+        ]
+      },
       "table_overrides": {},
-      "sequences": {"*": ["SELECT"]},
+      "sequences": {
+        "*": [
+          "SELECT"
+        ]
+      },
       "functions": {},
-      "search_path": ["pg_catalog"]
+      "search_path": [
+        "pg_catalog"
+      ]
     },
     "grafana-runtime": {
-      "database": ["CONNECT"],
+      "database": [
+        "CONNECT"
+      ],
       "tables": {},
       "table_overrides": {
-        "connector_runtime.current_grafana_lifecycle": ["SELECT", "INSERT", "UPDATE"],
-        "connector_runtime.grafana_lifecycle_revisions": ["SELECT", "INSERT"],
-        "connector_runtime.grafana_telemetry_custody": ["SELECT", "INSERT"],
-        "connector_runtime.grafana_webhook_replay_claims": ["SELECT", "INSERT"],
-        "connector_runtime.ingestion_installations": ["SELECT", "INSERT", "UPDATE"],
-        "connector_runtime.ingestion_operator_events": ["SELECT", "INSERT"],
-        "connector_runtime.ingestion_resources": ["SELECT", "INSERT", "UPDATE"],
-        "connector_runtime.raw_capture_attempts": ["SELECT", "INSERT", "UPDATE"]
+        "connector_runtime.current_grafana_lifecycle": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.grafana_lifecycle_revisions": [
+          "SELECT",
+          "INSERT"
+        ],
+        "connector_runtime.grafana_telemetry_custody": [
+          "SELECT",
+          "INSERT"
+        ],
+        "connector_runtime.grafana_webhook_replay_claims": [
+          "SELECT",
+          "INSERT"
+        ],
+        "connector_runtime.ingestion_installations": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.ingestion_operator_events": [
+          "SELECT",
+          "INSERT"
+        ],
+        "connector_runtime.ingestion_resources": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.raw_capture_attempts": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ]
       },
       "sequences": {
-        "connector_runtime.ingestion_operator_events_event_id_seq": ["SELECT", "USAGE"]
+        "connector_runtime.ingestion_operator_events_event_id_seq": [
+          "SELECT",
+          "USAGE"
+        ]
       },
       "functions": {},
-      "search_path": ["pg_catalog"]
+      "search_path": [
+        "pg_catalog"
+      ]
     },
     "evidence-coordinator": {
-      "database": ["CONNECT"],
+      "database": [
+        "CONNECT"
+      ],
       "tables": {},
       "table_overrides": {
-        "connector_runtime.github_installation_authorities": ["SELECT"],
-        "connector_runtime.github_mcp_cycle_resources": ["SELECT", "INSERT", "UPDATE"],
-        "connector_runtime.github_mcp_cycles": ["SELECT", "INSERT", "UPDATE"],
-        "connector_runtime.github_mcp_observations": ["SELECT", "INSERT", "UPDATE"],
-        "connector_runtime.github_source_identity_aliases": ["SELECT", "INSERT"],
-        "connector_runtime.jira_installation_authorities": ["SELECT"],
-        "connector_runtime.notion_installation_authorities": ["SELECT"],
-        "connector_runtime.notion_single_operator_authorizations": ["SELECT"],
-        "connector_runtime.slack_installation_authorities": ["SELECT"],
-        "connector_runtime.slack_mcp_observations": ["SELECT", "INSERT", "UPDATE"],
-        "evidence.append_receipts": ["SELECT", "INSERT"],
-        "evidence.evidence_authorization_heads": ["SELECT", "INSERT"],
-        "evidence.items": ["SELECT", "INSERT"],
-        "evidence.revision_anomalies": ["INSERT"],
-        "evidence.route_outbox": ["SELECT", "INSERT"],
-        "evidence.route_readiness": ["SELECT", "INSERT"],
-        "evidence.slack_thread_members": ["SELECT", "INSERT"],
-        "evidence.slack_threads": ["SELECT", "INSERT", "UPDATE"],
-        "evidence.source_descriptors": ["SELECT"],
-        "evidence.source_items": ["SELECT", "INSERT", "UPDATE"],
-        "evidence.tenant_sequences": ["SELECT", "INSERT", "UPDATE"],
-        "ingestion.command_receipts": ["SELECT", "INSERT"],
-        "ingestion.grounding_readiness_work": ["SELECT", "INSERT"],
-        "ingestion.normalized_delivery_receipts": ["SELECT", "INSERT"],
-        "ingestion.pipeline_delivery_receipts": ["SELECT", "INSERT"]
+        "connector_runtime.figma_folder_inventory_heads": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.fireflies_transcript_custody": [
+          "SELECT"
+        ],
+        "connector_runtime.github_installation_authorities": [
+          "SELECT"
+        ],
+        "connector_runtime.github_mcp_cycle_resources": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.github_mcp_cycles": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.github_mcp_observations": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.github_source_identity_aliases": [
+          "SELECT",
+          "INSERT"
+        ],
+        "connector_runtime.jira_installation_authorities": [
+          "SELECT"
+        ],
+        "connector_runtime.notion_installation_authorities": [
+          "SELECT"
+        ],
+        "connector_runtime.notion_single_operator_authorizations": [
+          "SELECT"
+        ],
+        "connector_runtime.raw_capture_attempts": [
+          "SELECT"
+        ],
+        "connector_runtime.slack_installation_authorities": [
+          "SELECT"
+        ],
+        "connector_runtime.slack_mcp_observations": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "evidence.append_receipts": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.evidence_authorization_heads": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.items": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.revision_anomalies": [
+          "INSERT"
+        ],
+        "evidence.route_outbox": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.route_readiness": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.slack_thread_members": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.slack_threads": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "evidence.source_descriptors": [
+          "SELECT"
+        ],
+        "evidence.source_items": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "evidence.tenant_sequences": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "ingestion.command_receipts": [
+          "SELECT",
+          "INSERT"
+        ],
+        "ingestion.grounding_readiness_work": [
+          "SELECT",
+          "INSERT"
+        ],
+        "ingestion.normalized_delivery_receipts": [
+          "SELECT",
+          "INSERT"
+        ],
+        "ingestion.pipeline_delivery_receipts": [
+          "SELECT",
+          "INSERT"
+        ],
+        "objects.evidence_object_postings": [
+          "SELECT"
+        ],
+        "semantic_runs.goal_gap_changes": [
+          "INSERT"
+        ]
       },
-      "sequences": {},
+      "sequences": {
+        "semantic_runs.goal_gap_changes_change_id_seq": [
+          "USAGE"
+        ]
+      },
       "functions": {},
-      "search_path": ["pg_catalog"]
+      "search_path": [
+        "pg_catalog"
+      ]
     },
     "notion-aggregate": {
-      "database": ["CONNECT"],
+      "database": [
+        "CONNECT"
+      ],
       "tables": {},
       "table_overrides": {
-        "connector_runtime.ingestion_installations": ["SELECT"],
-        "connector_runtime.notion_installation_authorities": ["SELECT"],
-        "connector_runtime.notion_single_operator_authorizations": ["SELECT"],
-        "connector_runtime.raw_capture_attempts": ["SELECT"],
-        "evidence.document_catalog_versions": ["SELECT", "INSERT", "UPDATE"],
-        "evidence.document_entitlement_acl_entries": ["SELECT", "INSERT"],
-        "evidence.document_entitlement_heads": ["SELECT", "INSERT", "UPDATE"],
-        "evidence.document_entitlement_receipts": ["SELECT", "INSERT"],
-        "evidence.document_entitlement_transitions": ["SELECT", "INSERT"],
-        "evidence.document_entitlement_versions": ["SELECT", "INSERT", "UPDATE"],
-        "evidence.document_head_transitions": ["SELECT", "INSERT"],
-        "evidence.document_heads": ["SELECT", "INSERT", "UPDATE"],
-        "evidence.document_ingest_receipts": ["SELECT", "INSERT"],
-        "evidence.document_revision_attributes": ["SELECT", "INSERT"],
-        "evidence.document_revision_sections": ["SELECT", "INSERT"],
-        "evidence.document_revisions": ["SELECT", "INSERT"],
-        "evidence.document_route_members": ["SELECT", "INSERT"],
-        "evidence.document_route_outbox": ["SELECT", "INSERT"],
-        "evidence.items": ["SELECT", "INSERT"],
-        "evidence.route_outbox": ["SELECT", "INSERT"],
-        "evidence.source_descriptors": ["SELECT", "INSERT"],
-        "evidence.source_items": ["SELECT", "INSERT", "UPDATE"],
-        "evidence.tenant_sequences": ["SELECT", "INSERT", "UPDATE"],
-        "objects.binding_sequences": ["SELECT", "INSERT", "UPDATE"],
-        "objects.current_evidence_bindings": ["SELECT", "INSERT", "UPDATE"],
-        "objects.evidence_binding_decisions": ["SELECT", "INSERT"],
-        "objects.evidence_binding_objects": ["SELECT", "INSERT"],
-        "objects.evidence_object_postings": ["SELECT", "INSERT", "UPDATE"],
-        "objects.object_aliases": ["SELECT"],
-        "objects.object_command_receipts": ["SELECT", "INSERT"],
-        "objects.object_merges": ["SELECT"],
-        "objects.object_outbox": ["INSERT"],
-        "objects.object_source_refs": ["SELECT", "INSERT"],
-        "objects.objects": ["SELECT", "INSERT"],
-        "objects.registry_versions": ["SELECT", "INSERT", "UPDATE"]
+        "connector_runtime.ingestion_installations": [
+          "SELECT"
+        ],
+        "connector_runtime.notion_capture_staging": [
+          "SELECT"
+        ],
+        "connector_runtime.notion_installation_authorities": [
+          "SELECT"
+        ],
+        "connector_runtime.notion_resource_coverage_current": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.notion_single_operator_authorizations": [
+          "SELECT"
+        ],
+        "connector_runtime.raw_capture_attempts": [
+          "SELECT"
+        ],
+        "connector_runtime.source_connection_snapshots": [
+          "SELECT"
+        ],
+        "evidence.document_catalog_versions": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "evidence.document_entitlement_acl_entries": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.document_entitlement_heads": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "evidence.document_entitlement_receipts": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.document_entitlement_transitions": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.document_entitlement_versions": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "evidence.document_head_transitions": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.document_heads": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "evidence.document_ingest_receipts": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.document_revision_attributes": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.document_revision_sections": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.document_revisions": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.document_route_members": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.document_route_outbox": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.evidence_authorization_heads": [
+          "SELECT"
+        ],
+        "evidence.items": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.route_outbox": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.source_descriptors": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.source_items": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "evidence.tenant_sequences": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "ingestion.grounding_readiness_work": [
+          "SELECT"
+        ],
+        "ingestion.installation_authorization_heads": [
+          "SELECT"
+        ],
+        "ingestion.item_lifecycle_heads": [
+          "SELECT"
+        ],
+        "ingestion.normalized_delivery_receipts": [
+          "SELECT"
+        ],
+        "ingestion.primary_lifecycle_heads": [
+          "SELECT"
+        ],
+        "ingestion.scope_authorization_heads": [
+          "SELECT"
+        ],
+        "objects.binding_sequences": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "objects.contextual_binding_support": [
+          "SELECT"
+        ],
+        "objects.current_evidence_bindings": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "objects.evidence_binding_decisions": [
+          "SELECT",
+          "INSERT"
+        ],
+        "objects.evidence_binding_objects": [
+          "SELECT",
+          "INSERT"
+        ],
+        "objects.evidence_object_postings": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "objects.identity_definition_support": [
+          "SELECT"
+        ],
+        "objects.identity_reference_support": [
+          "SELECT"
+        ],
+        "objects.object_aliases": [
+          "SELECT"
+        ],
+        "objects.object_command_receipts": [
+          "SELECT",
+          "INSERT"
+        ],
+        "objects.object_merges": [
+          "SELECT"
+        ],
+        "objects.object_outbox": [
+          "INSERT"
+        ],
+        "objects.object_source_refs": [
+          "SELECT",
+          "INSERT"
+        ],
+        "objects.objects": [
+          "SELECT",
+          "INSERT"
+        ],
+        "objects.registry_versions": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "semantic_runs.goal_gap_changes": [
+          "INSERT"
+        ]
       },
-      "sequences": {},
-      "functions": {"evidence": ["EXECUTE"]},
-      "search_path": ["pg_catalog"]
+      "sequences": {
+        "semantic_runs.goal_gap_changes_change_id_seq": [
+          "USAGE"
+        ]
+      },
+      "functions": {
+        "evidence": [
+          "EXECUTE"
+        ],
+        "objects": [
+          "EXECUTE"
+        ]
+      },
+      "search_path": [
+        "pg_catalog"
+      ]
+    },
+    "document-projection": {
+      "database": [
+        "CONNECT"
+      ],
+      "tables": {},
+      "table_overrides": {
+        "connector_runtime.current_gmail_mailbox_state": [
+          "SELECT"
+        ],
+        "connector_runtime.current_google_calendar_lifecycle": [
+          "SELECT"
+        ],
+        "connector_runtime.current_google_drive_document_state": [
+          "SELECT"
+        ],
+        "connector_runtime.current_google_drive_root_custody": [
+          "SELECT"
+        ],
+        "connector_runtime.fireflies_transcript_custody": [
+          "SELECT"
+        ],
+        "connector_runtime.gmail_mailbox_state_revisions": [
+          "SELECT"
+        ],
+        "connector_runtime.google_calendar_lifecycle_revisions": [
+          "SELECT"
+        ],
+        "connector_runtime.google_drive_document_state": [
+          "SELECT"
+        ],
+        "connector_runtime.ingestion_installations": [
+          "SELECT"
+        ],
+        "connector_runtime.notion_installation_authorities": [
+          "SELECT"
+        ],
+        "connector_runtime.notion_single_operator_authorizations": [
+          "SELECT"
+        ],
+        "connector_runtime.source_connection_snapshots": [
+          "SELECT"
+        ],
+        "connector_runtime.source_connection_transition_receipts": [
+          "SELECT"
+        ],
+        "evidence.document_catalog_versions": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "evidence.document_entitlement_acl_entries": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.document_entitlement_heads": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "evidence.document_entitlement_receipts": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.document_entitlement_transitions": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.document_entitlement_versions": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "evidence.document_head_transitions": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.document_heads": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "evidence.document_ingest_receipts": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.document_revision_attributes": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.document_revision_sections": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.document_revisions": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.document_route_members": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.document_route_outbox": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "evidence.evidence_authorization_heads": [
+          "SELECT"
+        ],
+        "evidence.items": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.route_outbox": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.source_descriptors": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.source_items": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "evidence.tenant_sequences": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "ingestion.grounding_readiness_work": [
+          "SELECT"
+        ],
+        "ingestion.installation_authorization_heads": [
+          "SELECT"
+        ],
+        "ingestion.item_lifecycle_heads": [
+          "SELECT"
+        ],
+        "ingestion.normalized_delivery_receipts": [
+          "SELECT"
+        ],
+        "ingestion.pipeline_delivery_receipts": [
+          "SELECT",
+          "INSERT"
+        ],
+        "ingestion.primary_lifecycle_heads": [
+          "SELECT"
+        ],
+        "ingestion.scope_authorization_heads": [
+          "SELECT"
+        ],
+        "objects.binding_sequences": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "objects.contextual_binding_support": [
+          "SELECT"
+        ],
+        "objects.current_evidence_bindings": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "objects.evidence_binding_decisions": [
+          "SELECT",
+          "INSERT"
+        ],
+        "objects.evidence_binding_objects": [
+          "SELECT",
+          "INSERT"
+        ],
+        "objects.evidence_object_postings": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "objects.identity_definition_support": [
+          "SELECT"
+        ],
+        "objects.identity_reference_support": [
+          "SELECT"
+        ],
+        "objects.object_aliases": [
+          "SELECT"
+        ],
+        "objects.object_command_receipts": [
+          "SELECT",
+          "INSERT"
+        ],
+        "objects.object_merges": [
+          "SELECT"
+        ],
+        "objects.object_outbox": [
+          "INSERT"
+        ],
+        "objects.object_source_refs": [
+          "SELECT",
+          "INSERT"
+        ],
+        "objects.objects": [
+          "SELECT",
+          "INSERT"
+        ],
+        "objects.registry_versions": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "semantic_runs.goal_gap_changes": [
+          "INSERT"
+        ]
+      },
+      "sequences": {
+        "semantic_runs.goal_gap_changes_change_id_seq": [
+          "USAGE"
+        ]
+      },
+      "functions": {
+        "evidence": [
+          "EXECUTE"
+        ],
+        "objects": [
+          "EXECUTE"
+        ]
+      },
+      "search_path": [
+        "pg_catalog"
+      ]
     },
     "identity-repair-redrive": {
-      "database": ["CONNECT"],
+      "database": [
+        "CONNECT"
+      ],
       "tables": {},
       "table_overrides": {
-        "evidence.evidence_authorization_heads": ["SELECT", "UPDATE"],
-        "evidence.items": ["SELECT"],
-        "evidence.route_authorization_decisions": ["SELECT", "INSERT"],
-        "evidence.route_authorization_heads": ["SELECT", "INSERT", "UPDATE"],
-        "evidence.route_outbox": ["SELECT"],
-        "evidence.route_readiness": ["SELECT", "UPDATE"],
-        "evidence.source_items": ["SELECT"],
-        "ingestion.grounding_attempts": ["SELECT", "INSERT", "UPDATE"],
-        "ingestion.grounding_literal_decisions": ["SELECT", "INSERT"],
-        "ingestion.grounding_readiness_work": ["SELECT", "UPDATE"],
-        "ingestion.grounding_redrives": ["SELECT", "INSERT"],
-        "ingestion.grounding_reference_decisions": ["SELECT", "INSERT"],
-        "ingestion.installation_authorization_heads": ["SELECT", "INSERT", "UPDATE"],
-        "ingestion.installation_authorization_transitions": ["SELECT", "INSERT"],
-        "ingestion.item_lifecycle_heads": ["SELECT", "INSERT", "UPDATE"],
-        "ingestion.item_lifecycle_transitions": ["SELECT", "INSERT"],
-        "ingestion.primary_lifecycle_heads": ["SELECT", "INSERT", "UPDATE"],
-        "ingestion.primary_lifecycle_transitions": ["SELECT", "INSERT"],
-        "ingestion.scope_authorization_heads": ["SELECT", "INSERT", "UPDATE"],
-        "ingestion.scope_authorization_transitions": ["SELECT", "INSERT"],
-        "objects.binding_sequences": ["SELECT", "INSERT", "UPDATE"],
-        "objects.current_evidence_bindings": ["SELECT", "INSERT", "UPDATE"],
-        "objects.evidence_binding_decisions": ["SELECT", "INSERT"],
-        "objects.evidence_binding_objects": ["SELECT", "INSERT"],
-        "objects.evidence_object_postings": ["SELECT", "INSERT", "UPDATE"],
-        "objects.object_aliases": ["SELECT"],
-        "objects.object_command_receipts": ["SELECT", "INSERT"],
-        "objects.object_merges": ["SELECT"],
-        "objects.object_outbox": ["INSERT"],
-        "objects.object_source_refs": ["SELECT"],
-        "objects.objects": ["SELECT"],
-        "objects.registry_versions": ["SELECT"]
+        "connector_runtime.figma_folder_inventory_heads": [
+          "SELECT"
+        ],
+        "connector_runtime.fireflies_transcript_custody": [
+          "SELECT"
+        ],
+        "connector_runtime.github_installation_authorities": [
+          "SELECT"
+        ],
+        "connector_runtime.ingestion_installations": [
+          "SELECT"
+        ],
+        "connector_runtime.jira_installation_authorities": [
+          "SELECT"
+        ],
+        "connector_runtime.miro_capture_checkpoints": [
+          "SELECT"
+        ],
+        "connector_runtime.miro_runtime_checkpoints": [
+          "SELECT"
+        ],
+        "connector_runtime.notion_installation_authorities": [
+          "SELECT"
+        ],
+        "connector_runtime.notion_single_operator_authorizations": [
+          "SELECT"
+        ],
+        "connector_runtime.raw_capture_attempts": [
+          "SELECT"
+        ],
+        "connector_runtime.slack_installation_authorities": [
+          "SELECT"
+        ],
+        "connector_runtime.source_connection_snapshots": [
+          "SELECT"
+        ],
+        "connector_runtime.source_connection_transition_receipts": [
+          "SELECT"
+        ],
+        "evidence.document_catalog_versions": [
+          "SELECT"
+        ],
+        "evidence.document_entitlement_acl_entries": [
+          "SELECT"
+        ],
+        "evidence.document_entitlement_transitions": [
+          "SELECT"
+        ],
+        "evidence.document_entitlement_versions": [
+          "SELECT"
+        ],
+        "evidence.document_head_transitions": [
+          "SELECT"
+        ],
+        "evidence.document_revision_sections": [
+          "SELECT"
+        ],
+        "evidence.evidence_authorization_heads": [
+          "SELECT",
+          "UPDATE"
+        ],
+        "evidence.items": [
+          "SELECT"
+        ],
+        "evidence.route_authorization_decisions": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.route_authorization_heads": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "evidence.route_outbox": [
+          "SELECT"
+        ],
+        "evidence.route_readiness": [
+          "SELECT",
+          "UPDATE"
+        ],
+        "evidence.source_descriptors": [
+          "SELECT",
+          "INSERT"
+        ],
+        "evidence.source_items": [
+          "SELECT"
+        ],
+        "ingestion.grounding_attempts": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "ingestion.grounding_literal_decisions": [
+          "SELECT",
+          "INSERT"
+        ],
+        "ingestion.grounding_readiness_work": [
+          "SELECT",
+          "UPDATE"
+        ],
+        "ingestion.grounding_redrives": [
+          "SELECT",
+          "INSERT"
+        ],
+        "ingestion.grounding_reference_decisions": [
+          "SELECT",
+          "INSERT"
+        ],
+        "ingestion.installation_authorization_heads": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "ingestion.installation_authorization_transitions": [
+          "SELECT",
+          "INSERT"
+        ],
+        "ingestion.item_lifecycle_heads": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "ingestion.item_lifecycle_transitions": [
+          "SELECT",
+          "INSERT"
+        ],
+        "ingestion.normalized_delivery_receipts": [
+          "SELECT"
+        ],
+        "ingestion.primary_lifecycle_heads": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "ingestion.primary_lifecycle_transitions": [
+          "SELECT",
+          "INSERT"
+        ],
+        "ingestion.scope_authorization_heads": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "ingestion.scope_authorization_transitions": [
+          "SELECT",
+          "INSERT"
+        ],
+        "objects.binding_sequences": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "objects.contextual_binding_support": [
+          "SELECT"
+        ],
+        "objects.current_evidence_bindings": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "objects.evidence_binding_decisions": [
+          "SELECT",
+          "INSERT"
+        ],
+        "objects.evidence_binding_objects": [
+          "SELECT",
+          "INSERT"
+        ],
+        "objects.evidence_object_postings": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "objects.identity_alias_support": [
+          "SELECT"
+        ],
+        "objects.identity_definition_support": [
+          "SELECT"
+        ],
+        "objects.identity_reference_support": [
+          "SELECT"
+        ],
+        "objects.object_aliases": [
+          "SELECT",
+          "INSERT"
+        ],
+        "objects.object_command_receipts": [
+          "SELECT",
+          "INSERT"
+        ],
+        "objects.object_merges": [
+          "SELECT"
+        ],
+        "objects.object_outbox": [
+          "INSERT"
+        ],
+        "objects.object_source_refs": [
+          "SELECT",
+          "INSERT"
+        ],
+        "objects.objects": [
+          "SELECT",
+          "INSERT"
+        ],
+        "objects.registry_versions": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "semantic_runs.goal_gap_changes": [
+          "INSERT"
+        ]
       },
-      "sequences": {},
-      "functions": {"evidence": ["EXECUTE"]},
-      "search_path": ["pg_catalog"]
+      "sequences": {
+        "semantic_runs.goal_gap_changes_change_id_seq": [
+          "USAGE"
+        ]
+      },
+      "functions": {
+        "evidence": [
+          "EXECUTE"
+        ],
+        "objects": [
+          "EXECUTE"
+        ]
+      },
+      "search_path": [
+        "pg_catalog"
+      ]
     },
     "assimilation": {
-      "database": ["CONNECT"],
+      "database": [
+        "CONNECT"
+      ],
       "tables": {
-        "evidence": ["SELECT"],
-        "objects": ["SELECT"],
-        "memory": ["SELECT", "INSERT", "UPDATE"],
-        "semantic_runs": ["SELECT", "INSERT", "UPDATE"],
-        "workflow_assimilation": ["SELECT", "INSERT", "UPDATE"],
-        "workflow_reconciliation": ["SELECT", "INSERT", "UPDATE"]
+        "evidence": [
+          "SELECT"
+        ],
+        "objects": [
+          "SELECT"
+        ],
+        "memory": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "semantic_runs": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "workflow_assimilation": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "workflow_reconciliation": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ]
       },
       "table_overrides": {
-        "evidence.route_outbox": ["SELECT", "UPDATE"],
-        "retrieval.embedding_generations": ["SELECT"],
-        "retrieval.evidence_embeddings": ["SELECT"],
-        "retrieval.proposition_embeddings": ["SELECT"]
+        "connector_runtime.current_gmail_mailbox_state": [
+          "SELECT"
+        ],
+        "connector_runtime.current_google_calendar_lifecycle": [
+          "SELECT"
+        ],
+        "connector_runtime.current_google_drive_document_state": [
+          "SELECT"
+        ],
+        "connector_runtime.current_google_drive_root_custody": [
+          "SELECT"
+        ],
+        "connector_runtime.figma_folder_inventory_heads": [
+          "SELECT"
+        ],
+        "connector_runtime.fireflies_transcript_custody": [
+          "SELECT"
+        ],
+        "connector_runtime.gmail_mailbox_state_revisions": [
+          "SELECT"
+        ],
+        "connector_runtime.google_calendar_lifecycle_revisions": [
+          "SELECT"
+        ],
+        "connector_runtime.google_drive_document_state": [
+          "SELECT"
+        ],
+        "connector_runtime.ingestion_installations": [
+          "SELECT"
+        ],
+        "connector_runtime.notion_installation_authorities": [
+          "SELECT"
+        ],
+        "connector_runtime.notion_single_operator_authorizations": [
+          "SELECT"
+        ],
+        "connector_runtime.raw_capture_attempts": [
+          "SELECT"
+        ],
+        "connector_runtime.source_connection_snapshots": [
+          "SELECT"
+        ],
+        "evidence.route_outbox": [
+          "SELECT",
+          "UPDATE"
+        ],
+        "ingestion.grounding_readiness_work": [
+          "SELECT"
+        ],
+        "ingestion.installation_authorization_heads": [
+          "SELECT"
+        ],
+        "ingestion.item_lifecycle_heads": [
+          "SELECT"
+        ],
+        "ingestion.normalized_delivery_receipts": [
+          "SELECT"
+        ],
+        "ingestion.primary_lifecycle_heads": [
+          "SELECT"
+        ],
+        "ingestion.scope_authorization_heads": [
+          "SELECT"
+        ],
+        "retrieval.embedding_generations": [
+          "SELECT"
+        ],
+        "retrieval.evidence_embeddings": [
+          "SELECT"
+        ],
+        "retrieval.proposition_embeddings": [
+          "SELECT"
+        ]
       },
       "sequences": {
-        "semantic_runs": ["SELECT", "USAGE"]
+        "semantic_runs": [
+          "SELECT",
+          "USAGE"
+        ]
       },
-      "functions": {"evidence": ["EXECUTE"]},
-      "search_path": ["pg_catalog"]
+      "functions": {
+        "evidence": [
+          "EXECUTE"
+        ],
+        "objects": [
+          "EXECUTE"
+        ]
+      },
+      "search_path": [
+        "pg_catalog"
+      ]
     },
     "reconciliation": {
-      "database": ["CONNECT"],
+      "database": [
+        "CONNECT"
+      ],
       "tables": {
-        "evidence": ["SELECT"],
-        "objects": ["SELECT"],
-        "memory": ["SELECT", "INSERT", "UPDATE"],
-        "semantic_runs": ["SELECT", "INSERT", "UPDATE"],
-        "workflow_assimilation": ["SELECT", "INSERT", "UPDATE"],
-        "workflow_reconciliation": ["SELECT", "INSERT", "UPDATE"]
+        "evidence": [
+          "SELECT"
+        ],
+        "objects": [
+          "SELECT"
+        ],
+        "memory": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "semantic_runs": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "workflow_assimilation": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "workflow_reconciliation": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ]
       },
       "table_overrides": {
-        "evidence.route_outbox": ["SELECT", "UPDATE"],
-        "retrieval.embedding_generations": ["SELECT"],
-        "retrieval.evidence_embeddings": ["SELECT"],
-        "retrieval.proposition_embeddings": ["SELECT"]
+        "connector_runtime.figma_folder_inventory_heads": [
+          "SELECT"
+        ],
+        "connector_runtime.fireflies_transcript_custody": [
+          "SELECT"
+        ],
+        "connector_runtime.ingestion_installations": [
+          "SELECT"
+        ],
+        "connector_runtime.notion_installation_authorities": [
+          "SELECT"
+        ],
+        "connector_runtime.notion_single_operator_authorizations": [
+          "SELECT"
+        ],
+        "connector_runtime.raw_capture_attempts": [
+          "SELECT"
+        ],
+        "connector_runtime.source_connection_snapshots": [
+          "SELECT"
+        ],
+        "evidence.route_outbox": [
+          "SELECT",
+          "UPDATE"
+        ],
+        "ingestion.grounding_readiness_work": [
+          "SELECT"
+        ],
+        "ingestion.installation_authorization_heads": [
+          "SELECT"
+        ],
+        "ingestion.item_lifecycle_heads": [
+          "SELECT"
+        ],
+        "ingestion.normalized_delivery_receipts": [
+          "SELECT"
+        ],
+        "ingestion.primary_lifecycle_heads": [
+          "SELECT"
+        ],
+        "ingestion.scope_authorization_heads": [
+          "SELECT"
+        ],
+        "retrieval.embedding_generations": [
+          "SELECT"
+        ],
+        "retrieval.evidence_embeddings": [
+          "SELECT"
+        ],
+        "retrieval.proposition_embeddings": [
+          "SELECT"
+        ]
       },
       "sequences": {
-        "semantic_runs": ["SELECT", "USAGE"]
+        "semantic_runs": [
+          "SELECT",
+          "USAGE"
+        ]
       },
-      "functions": {"evidence": ["EXECUTE"]},
-      "search_path": ["pg_catalog"]
+      "functions": {
+        "evidence": [
+          "EXECUTE"
+        ],
+        "objects": [
+          "EXECUTE"
+        ]
+      },
+      "search_path": [
+        "pg_catalog"
+      ]
+    },
+    "code-index": {
+      "database": [
+        "CONNECT"
+      ],
+      "tables": {},
+      "table_overrides": {
+        "connector_runtime.github_installation_authorities": [
+          "SELECT"
+        ],
+        "connector_runtime.ingestion_installations": [
+          "SELECT"
+        ],
+        "connector_runtime.notion_installation_authorities": [
+          "SELECT"
+        ],
+        "connector_runtime.notion_single_operator_authorizations": [
+          "SELECT"
+        ],
+        "connector_runtime.source_connection_snapshots": [
+          "SELECT"
+        ],
+        "evidence.evidence_authorization_heads": [
+          "SELECT"
+        ],
+        "evidence.items": [
+          "SELECT"
+        ],
+        "evidence.route_outbox": [
+          "SELECT"
+        ],
+        "evidence.route_readiness": [
+          "SELECT"
+        ],
+        "evidence.source_descriptors": [
+          "SELECT"
+        ],
+        "evidence.source_items": [
+          "SELECT"
+        ],
+        "ingestion.grounding_readiness_work": [
+          "SELECT"
+        ],
+        "ingestion.installation_authorization_heads": [
+          "SELECT"
+        ],
+        "ingestion.item_lifecycle_heads": [
+          "SELECT"
+        ],
+        "ingestion.normalized_delivery_receipts": [
+          "SELECT"
+        ],
+        "ingestion.primary_lifecycle_heads": [
+          "SELECT"
+        ],
+        "ingestion.scope_authorization_heads": [
+          "SELECT"
+        ],
+        "objects.current_evidence_bindings": [
+          "SELECT"
+        ],
+        "objects.evidence_binding_decisions": [
+          "SELECT"
+        ],
+        "objects.evidence_binding_objects": [
+          "SELECT"
+        ],
+        "objects.object_source_refs": [
+          "SELECT"
+        ],
+        "objects.objects": [
+          "SELECT"
+        ],
+        "retrieval.code_blob_analyses": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.code_chunk_embeddings": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.code_chunks": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.code_edges": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.code_embedding_cache": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.code_generation_files": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.code_index_attempts": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.code_index_controls": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.code_index_generations": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.code_index_jobs": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.code_pull_overlays": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.code_references": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.code_repository_heads": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.code_symbols": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.github_code_acquisitions": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.github_code_files": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "retrieval.github_code_requests": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ]
+      },
+      "sequences": {},
+      "functions": {
+        "evidence.current_native_source_authority_valid": [
+          "EXECUTE"
+        ]
+      },
+      "search_path": [
+        "pg_catalog"
+      ]
+    },
+    "source-runtime": {
+      "database": [
+        "CONNECT"
+      ],
+      "tables": {},
+      "table_overrides": {
+        "connector_runtime.current_gmail_mailbox_state": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.current_google_calendar_lifecycle": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.current_google_drive_document_state": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.current_google_drive_root_custody": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.figma_folder_inventory_heads": [
+          "SELECT"
+        ],
+        "connector_runtime.fireflies_transcript_custody": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.gmail_mailbox_state_revisions": [
+          "SELECT",
+          "INSERT"
+        ],
+        "connector_runtime.google_calendar_lifecycle_revisions": [
+          "SELECT",
+          "INSERT"
+        ],
+        "connector_runtime.google_drive_document_state": [
+          "SELECT",
+          "INSERT"
+        ],
+        "connector_runtime.google_drive_initial_hydration_work": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.google_drive_root_custody": [
+          "SELECT",
+          "INSERT"
+        ],
+        "connector_runtime.grafana_webhook_replay_claims": [
+          "SELECT",
+          "INSERT"
+        ],
+        "connector_runtime.ingestion_installations": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.ingestion_operator_events": [
+          "SELECT",
+          "INSERT"
+        ],
+        "connector_runtime.ingestion_resources": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.jira_installation_authorities": [
+          "SELECT",
+          "INSERT"
+        ],
+        "connector_runtime.jira_source_onboarding_contexts": [
+          "SELECT",
+          "INSERT",
+          "UPDATE",
+          "DELETE"
+        ],
+        "connector_runtime.miro_capture_checkpoints": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.miro_runtime_checkpoints": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.notion_capture_staging": [
+          "SELECT",
+          "INSERT",
+          "DELETE"
+        ],
+        "connector_runtime.notion_installation_authorities": [
+          "SELECT",
+          "INSERT"
+        ],
+        "connector_runtime.notion_resource_coverage_current": [
+          "SELECT"
+        ],
+        "connector_runtime.notion_single_operator_authorizations": [
+          "SELECT",
+          "INSERT"
+        ],
+        "connector_runtime.raw_capture_attempts": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.slack_installation_authorities": [
+          "SELECT",
+          "INSERT"
+        ],
+        "connector_runtime.source_connection_snapshots": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.source_connection_transition_receipts": [
+          "SELECT",
+          "INSERT"
+        ],
+        "connector_runtime.source_credential_versions": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ],
+        "connector_runtime.source_oauth_authorization_states": [
+          "SELECT",
+          "INSERT",
+          "UPDATE"
+        ]
+      },
+      "sequences": {
+        "connector_runtime": [
+          "USAGE"
+        ]
+      },
+      "functions": {},
+      "search_path": [
+        "pg_catalog"
+      ]
     }
   }
 }

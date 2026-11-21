@@ -115,7 +115,7 @@ describe("Fyralis product shell", () => {
       name: "Company updates feed",
     });
     const card = within(feed).getAllByRole("article")[0];
-    await user.click(within(card).getByRole("button", { name: "Open goal →" }));
+    await user.click(within(card).getByRole("button", { name: "Open goal" }));
     expect(
       await screen.findByRole("region", { name: "Where things stand" }),
     ).toBeVisible();
@@ -221,25 +221,20 @@ describe("Fyralis product shell", () => {
     expect(
       await screen.findByRole("region", { name: "Where things stand" }),
     ).toHaveTextContent("Legal approval and rollback verification remain.");
-    expect(
-      within(
-        screen.getByRole("region", { name: "Where things stand" }),
-      ).getByText("Earlier assessment"),
-    ).toBeVisible();
+    expect(screen.getByRole("region", { name: "Where things stand" })).toHaveAttribute("data-historical", "true");
     expect(
       screen.getByRole("region", { name: "Path to completion" }),
     ).toBeVisible();
     expect(
       screen.getByRole("button", { name: /^Review decision(?::| →)/ }),
     ).toBeVisible();
-    await user.click(screen.getByText("Goal record & sources"));
+    await user.click(screen.getByText("How we know"));
     expect(
       screen.queryByText("Inspect broader company records"),
     ).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Back to company goals" }),
     ).toBeVisible();
-    await user.click(screen.getByText("Assessment & sources", { exact: true }));
     expect(
       within(
         screen.getByRole("region", { name: "Full saved assessment" }),
@@ -293,7 +288,7 @@ describe("Fyralis product shell", () => {
     expect(
       screen.queryByRole("button", { name: "Open question" }),
     ).not.toBeInTheDocument();
-    await user.click(screen.getByText("Goal record & sources"));
+    await user.click(screen.getByText("How we know"));
     expect(
       screen.queryByRole("button", { name: "Open question" }),
     ).not.toBeInTheDocument();
@@ -307,7 +302,7 @@ describe("Fyralis product shell", () => {
         name: /Open (?:goal: )?Atlas is live for enterprise customers/i,
       }),
     );
-    await user.click(screen.getByText("Assessment & sources", { exact: true }));
+    await user.click(screen.getByText("How we know", { exact: true }));
     await user.click(
       within(
         screen.getByRole("region", { name: "Full saved assessment" }),
@@ -493,9 +488,8 @@ describe("Fyralis product shell", () => {
         name: /Open .*Atlas/i,
       }),
     );
-    await user.click(screen.getByText("More goal tools"));
     await user.click(
-      await screen.findByRole("button", { name: "Review proposed approaches" }),
+      await screen.findByRole("button", { name: "Review saved approaches" }),
     );
     await user.click(
       await screen.findByRole("button", { name: "Review proposed route" }),
@@ -526,7 +520,7 @@ describe("Fyralis product shell", () => {
         name: /Open .*Atlas/i,
       }),
     );
-    await user.click(screen.getByText("More goal tools"));
+    await user.click(screen.getByText("Goal options"));
     await user.click(
       await screen.findByRole("button", {
         name: "Review delegated permissions",
@@ -710,7 +704,7 @@ describe("Fyralis product shell", () => {
         name: /Open (?:goal: )?Atlas is live for enterprise customers/i,
       }),
     );
-    await user.click(screen.getByText("Goal record & sources"));
+    await user.click(screen.getByText("How we know"));
     expect(
       screen.queryByRole("button", { name: "Refresh next" }),
     ).not.toBeInTheDocument();

@@ -496,7 +496,7 @@ class GenericWorkModel:
             return WorkDecision(
                 kind="plan",
                 plan=WorkPlan(
-                    version=len(frame.plan_history) + 1,
+                    version=(frame.plan_history[-1].version + 1 if frame.plan_history else 1),
                     reason=(
                         "Follow the exact reviewed method and independently verify it"
                         "s saved outputs."

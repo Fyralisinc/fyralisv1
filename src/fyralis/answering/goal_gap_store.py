@@ -32,6 +32,13 @@ from fyralis.foundation import Clock, PrincipalContext, SystemClock
 from fyralis.semantic_loop import GoalVersion
 
 
+PURSUIT_REFRESH_PREFIX = "pursuit:"
+_ADVISORY_REFRESH = (
+    f"NOT starts_with(r.command_id, '{PURSUIT_REFRESH_PREFIX}') "
+    "AND r.frozen_request #>> '{question_request,goal_assessment_context,pursuit_id}' IS NULL"
+)
+
+
 def _digest(value: Any) -> str:
     return hashlib.sha256(
         json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
@@ -351,20 +358,24 @@ class PostgresGoalGapStore:
                 return existing
             view = self._ensure(cur, principal, goal)
             row = self._view(cur, principal, view.view_id, lock=True)
-            cur.execute(
-                """SELECT refresh_id FROM semantic_runs.goal_gap_refreshes
-                   WHERE tenant_id=%s AND view_id=%s AND refresh_id=canonical_refresh_id
-                     AND (status='pending' OR (status='running' AND
-                          COALESCE((frozen_request->>'captured_generation')::bigint,%s)=%s))
-                   ORDER BY refresh_order LIMIT 1""",
-                (
-                    str(principal.tenant_id),
-                    view.view_id,
-                    row["active_generation"],
-                    row["requested_generation"],
-                ),
-            )
-            pending = cur.fetchone()
+            pending = None
+            if not command_id.startswith(PURSUIT_REFRESH_PREFIX):
+                # A pursuit phase owns its exact assessment attempt and model allowance.
+                cur.execute(
+                    f"""SELECT r.refresh_id FROM semantic_runs.goal_gap_refreshes r
+                       WHERE r.tenant_id=%s AND r.view_id=%s AND r.refresh_id=r.canonical_refresh_id
+                         AND {_ADVISORY_REFRESH}
+                         AND (r.status='pending' OR (r.status='running' AND
+                              COALESCE((r.frozen_request->>'captured_generation')::bigint,%s)=%s))
+                       ORDER BY r.refresh_order LIMIT 1""",
+                    (
+                        str(principal.tenant_id),
+                        view.view_id,
+                        row["active_generation"],
+                        row["requested_generation"],
+                    ),
+                )
+                pending = cur.fetchone()
             refresh_id = _identity(
                 "ggrf_", str(principal.tenant_id), str(principal.principal_id), command_id
             )
@@ -427,10 +438,11 @@ class PostgresGoalGapStore:
             raise ValueError("pending limit must be between 1 and 100")
         with self._tx() as cur:
             cur.execute(
-                """SELECT r.refresh_id FROM semantic_runs.goal_gap_refreshes r
+                f"""SELECT r.refresh_id FROM semantic_runs.goal_gap_refreshes r
                    JOIN semantic_runs.goal_gap_views v USING (tenant_id,view_id)
                    WHERE r.tenant_id=%s AND r.principal_digest=%s
                      AND r.refresh_id=r.canonical_refresh_id AND r.status IN ('pending','running')
+                     AND {_ADVISORY_REFRESH}
                      AND (v.lease_until IS NULL OR v.lease_until<=clock_timestamp())
                      AND (cardinality(%s::text[])=0 OR v.goal_id=ANY(%s))
                    ORDER BY r.refresh_order LIMIT %s""",

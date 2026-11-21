@@ -1,3 +1,4 @@
+import { ProductIcon } from "./ProductIcon";
 import { createPortal } from "react-dom";
 import {
   useEffect,
@@ -47,7 +48,9 @@ export function GoalConversation({
   onConversationChange,
   onOpenEvidence,
   onRefresh,
+  onOpenWork,
   assessmentTools,
+  goalRecord,
 }: {
   goal: GoalSummary;
   gap?: GapRead;
@@ -57,7 +60,9 @@ export function GoalConversation({
   onConversationChange?: (available: boolean) => void;
   onOpenEvidence: (id: string) => void;
   onRefresh: () => void;
+  onOpenWork?: (id: string) => void;
   assessmentTools?: ReactNode;
+  goalRecord?: ReactNode;
 }) {
   const scope = `goal-reading:${goal.goal_id}:${goal.version_id}`;
   const id = useId();
@@ -370,9 +375,7 @@ export function GoalConversation({
           onToggle={(event) => setAssessmentOpen(event.currentTarget.open)}
         >
           <summary>
-            {gap?.assessment_id
-              ? "Assessment & sources"
-              : "Goal sources & assessment"}
+            How we know
             <ForwardIcon down />
           </summary>
           <section aria-label="Full saved assessment">
@@ -391,6 +394,7 @@ export function GoalConversation({
             )}
             {assessmentTools}
           </section>
+          {goalRecord}
         </details>
       )}
       {turns.length > 0 && (
@@ -451,6 +455,7 @@ export function GoalConversation({
                     />
                     <ConversationReceipt
                       answer={turn.answer}
+                      onOpenWork={onOpenWork}
                       goal={goal}
                       gap={gap}
                       onOpenEvidence={onOpenEvidence}
@@ -466,6 +471,7 @@ export function GoalConversation({
                 ) : turn.answer?.message_receipt?.report ? (
                   <ConversationReceipt
                     answer={turn.answer}
+                    onOpenWork={onOpenWork}
                     showActions={false}
                     showNavigation={false}
                     goal={goal}
@@ -538,7 +544,7 @@ export function GoalConversation({
                 aria-label="Close Ask Fyralis"
                 onClick={dock?.close}
               >
-                ×
+                <ProductIcon name="close" size={18} />
               </button>
               <p className="ask-scope">Ask Fyralis · {goalTitle(goal, gap)}</p>
               {quote && (
@@ -550,7 +556,7 @@ export function GoalConversation({
                       aria-label="Remove selected passage"
                       onClick={() => setQuote(undefined)}
                     >
-                      ×
+                      <ProductIcon name="close" size={18} />
                     </button>
                   </div>
                   <blockquote>{quote}</blockquote>

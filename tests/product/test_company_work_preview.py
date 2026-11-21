@@ -34,6 +34,7 @@ def test_work_only_wrapper_preserves_company_boundary_and_exact_launch_routes(tm
         "/demonstrations/capture",
         "/goals/g/next/n/work",
         "/capability-requests/r/work",
+        "/workflows/authoring/a/commands",
     ):
         assert invoke(host, method="POST", path="/api" + path)[0] == 200
     for path in (
@@ -42,9 +43,10 @@ def test_work_only_wrapper_preserves_company_boundary_and_exact_launch_routes(tm
         "/capability-requests/r/commit",
         "/goals/g/next/n/work/extra",
         "/capability-requests/r/work/extra",
+        "/workflows/authoring/a/commands/extra",
     ):
         assert invoke(host, method="POST", path="/api" + path)[0] == 403
-    assert len(seen) == 5
+    assert len(seen) == 6
 
 
 def test_reviewed_config_cannot_install_company_facts_or_defaults():
@@ -368,6 +370,21 @@ def test_ordinary_cli_native_http_work_shares_allowance_and_reopens_without_effe
         database = connection.info.dbname
         grants = connection.execute("SELECT count(*) FROM tool_execution.grants").fetchone()[0]
     receipts = tmp_path / "calls"
+    from scripts import work_system_gate
+
+    # Explicit controlled mechanics proof; final native qualification is issued only
+    # by the aggregate runner, not by this test's supplied acceptance control.
+    monkeypatch.setattr(work_system_gate, "source_manifest", lambda: {"controlled": "native"})
+    proof_path = tmp_path / "native-proof.json"
+    proof_path.write_text(
+        work_system_gate.NativeWorkProof(
+            run_id="cli-native",
+            source_manifest={"controlled": "native"},
+            configuration_sha256=frozenset({work_system_gate.config_digest(config_path)}),
+            checks={k: True for k in work_system_gate.REQUIRED},
+            evidence={k: "controlled-native-fixture" for k in work_system_gate.REQUIRED},
+        ).model_dump_json()
+    )
     arguments = [
         "preview",
         "--database",
@@ -392,6 +409,10 @@ def test_ordinary_cli_native_http_work_shares_allowance_and_reopens_without_effe
         "--authorize-work",
         "--work-config",
         str(config_path),
+        "--work-proof",
+        str(proof_path),
+        "--work-proof-run-id",
+        "cli-native",
     ]
     captured = {}
     calls = []

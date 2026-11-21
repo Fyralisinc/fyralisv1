@@ -1,0 +1,76 @@
+{
+  "claims": "Launcher/render/schema/validator packaging only; no cloud or liveWorkspace qualification",
+  "files": [
+    {
+      "path": "scripts/run_local_collaboration_role.py",
+      "sha256": "24e77748a7507414ee5eac9c7a530a07256af3ab007d03277fc170014c43f0ac"
+    },
+    {
+      "path": "scripts/check_deployment.py",
+      "sha256": "d4dc3cda8787afe22839bcf93d0f9796d3a758683c1475f61c8a349d023aeed3"
+    },
+    {
+      "path": "deploy/helm/fyralis/values.yaml",
+      "sha256": "52509a89e30b137bf72c9b5a2060553ade4e23a4fd83de860ba43dab8e5f972b"
+    },
+    {
+      "path": "deploy/helm/fyralis/values.schema.json",
+      "sha256": "b7e987146cd2531aa63c1a9ef3bf75dc3c3682f6c38d95c6953950231095817d"
+    },
+    {
+      "path": "deploy/helm/fyralis/templates/source-onboarding.yaml",
+      "sha256": "0f5f862ac7265c249fc39f43d8a05a3a26674f453fcbdcfbe1779c7f3590ccac"
+    },
+    {
+      "path": "deploy/helm/fyralis/templates/source-poll-rbac.yaml",
+      "sha256": "302f7dd6a40ca6b1e169210cb4f27137dc64d3ffb46dd72c3ae39f605e6a69bb"
+    },
+    {
+      "path": "deploy/helm/fyralis/templates/deployments.yaml",
+      "sha256": "e68e16095214d5a0c1bcbac923d35b9171da50e2f89eb33ea860bc0e2dc7b030"
+    },
+    {
+      "path": "deploy/helm/fyralis/README.md",
+      "sha256": "1f112e38c28acf9401412766015adbf4007a6a724f6340c83153d2c4f5428962"
+    }
+  ],
+  "frozen_at": "2026-11-16T13:43:41.212412+00:00",
+  "lifecycle": {
+    "added": "Local document-projection selector; mount-only credential boolean; explicit poll stateReadOnly option",
+    "future": "Root-owned dormant ninth local workload; no source activation, fake DWD or provider mutation",
+    "modified": "Two existing PATCH role renderers and exact-rule validator",
+    "preserved": "Existing writable token/app defaults, original8localworkers/queues, readonly consumer mounts, optionalNotion/MiroROconditions",
+    "retired": "Automatic PATCH authority for explicitly mount-only credentials",
+    "schema_or_role_principals_changed": false
+  },
+  "live_writes": 0,
+  "local_document_projection_slot": {
+    "active_document_projection_claim": false,
+    "declared_and_applied": true,
+    "existing_running_roles": 8,
+    "google_configuration_absent": true,
+    "kubernetes_api_token_mounted": false,
+    "provider_keys_mounted": false,
+    "replicas": 0,
+    "s3_credentials_mounted": false
+  },
+  "private_receipt_sha256": "b8a60a13ab52cfc0b22229e2d261469b3d5171c333753debdbc99339a27afe31",
+  "proof": {
+    "affected_launcher_modes_passed": 3,
+    "diff_check": true,
+    "existing_optional_token_app_positive_cases_passed": 2,
+    "focused_helm_cases_passed": 6,
+    "legacy_render_byte_equivalent": true,
+    "legacy_render_sha256": "cbb1f685a04a67844a8a77279b65b8a6b20ea7b12728319dafbf8678f28b18a8",
+    "mypy_scripts": true,
+    "ruff": true
+  },
+  "real_google_workspace_qualification": "external_blocker_personal_gmail_only",
+  "red_logs": [
+    "google-managed-packaging-RED-20261116T133710Z-0.log",
+    "google-managed-packaging-RED-20261116T133715Z-1.log"
+  ],
+  "route_release_enabled": false,
+  "schema_version": "google-managed-packaging-native-proof-v1",
+  "think_enabled": false
+}

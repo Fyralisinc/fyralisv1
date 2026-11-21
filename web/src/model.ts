@@ -42,6 +42,8 @@ export type ProductOperation =
   | "human_attention"
   | "runtime_settings"
   | "work"
+  | "work_navigation"
+  | "decisions_navigation"
   | "capability_requests"
   | "company_write"
   | "ask"
@@ -51,6 +53,7 @@ export type ProductOperation =
   | "inquiry"
   | "goal_create"
   | "goal_revise"
+  | "feedback"
   | "clarification"
   | "outcome_observation"
   | "outcome_evaluate"
@@ -243,6 +246,11 @@ export interface DecisionUpdate {
   evidence_id: string;
 }
 export interface GoalFocus {
+  completion?: {
+    reason: string;
+    recorded_at: string;
+    evidence_ids: string[];
+  } | null;
   decision_updates?: DecisionUpdate[];
   related_goals?: GoalSummary[];
   connections?: {
@@ -645,7 +653,38 @@ export interface ScenarioComparison {
   impacts: { goal_id: string; goal_title?: string; gap: GapRead }[];
 }
 
+export interface GoalPursuitProjection {
+  pursuit_id: string;
+  goal_id: string;
+  goal_version: string;
+  version: number;
+  phase:
+    | "assess"
+    | "select"
+    | "handoff"
+    | "execute"
+    | "observe"
+    | "verify"
+    | "reassess"
+    | "close";
+  status:
+    | "active"
+    | "waiting"
+    | "paused"
+    | "needs_attention"
+    | "achieved"
+    | "cancelled";
+  /** Reserved during handoff; readable after the native transition to execute. */
+  work_id: string | null;
+  wait_reason: string | null;
+  message: string | null;
+}
+
 export interface AskResponse {
+  requested_at?: string;
+  current_view?: boolean;
+  thread_id?: string;
+  goal_pursuit?: GoalPursuitProjection;
   summary_segment?: {
     text: string;
     factual: boolean;
@@ -657,6 +696,7 @@ export interface AskResponse {
   /** Server-issued selected Work context; attached created work alone does not establish it. */
   message_work_id?: string;
   message_receipt?: {
+    goal_pursuit?: GoalPursuitProjection;
     workflow?: import("./api/workflows").WorkflowProjection;
     work?: WorkFrame;
     work_proposal?: {
@@ -752,6 +792,8 @@ export interface AskResponse {
   }[];
 }
 
+type WorkToolReference = { tool_id: string; version: number };
+
 export interface WorkFrame {
   request: {
     command_id: string;
@@ -760,12 +802,44 @@ export interface WorkFrame {
     goal_id?: string | null;
     goal_version?: string | null;
     goal_next_run_id?: string | null;
+    goal_step?: {
+      pursuit_id: string;
+      assessment_id: string;
+      approval_bindings?: Record<string, string>;
+    };
+    step_bindings?: {
+      key: string;
+      tools: WorkToolReference[];
+    }[];
+    step_requirements?: {
+      step_key: string;
+      depends_on: string[];
+      readiness_checks: string[];
+    }[];
+    decision_requirements?: { guarded_steps: string[] }[];
+    handoffs?: {
+      source_step: string;
+      target_step: string;
+      source_tool: WorkToolReference;
+      target_tool: WorkToolReference;
+      output_pointer: string;
+      argument_pointer: string;
+    }[];
+    argument_constraints?: {
+      step_key: string;
+      tool: WorkToolReference;
+      pointer: string;
+      equals_json: string;
+    }[];
     checks?: {
       key: string;
       description: string;
-      tool: { tool_id: string; version: number };
+      tool: WorkToolReference;
       pointer: string;
       equals_json: string;
+      resource_ids?: string[];
+      depends_on_resource_ids?: string[];
+      exact_write?: { write_tool: WorkToolReference } | null;
     }[];
   };
   status:
@@ -781,8 +855,24 @@ export interface WorkFrame {
     key: string;
     question: string;
     reason: "human_decision" | "external_event";
+    native_decision_id?: string;
+    originating_action_id?: string;
+    decision?: {
+      requirement_id: string;
+      basis_digest: string;
+      result_commands: string[];
+      step_key: string;
+      action: {
+        command_id: string;
+        tool: { tool_id: string; version: number };
+        arguments_json: string;
+      };
+      expires_at: string;
+    } | null;
   } | null;
-  pending: unknown | null;
+  phase?: "idle" | "model_reserved" | "tool_reserved";
+  pending: { command_id?: string; tool?: { tool_id: string; version: number } } | null;
+  pending_reads?: { command_id: string; tool?: { tool_id: string; version: number } }[];
   messages: string[];
   plan_history?: {
     version: number;
@@ -793,8 +883,21 @@ export interface WorkFrame {
   }[];
   plan_needs_revision?: boolean;
   active_step_key?: string | null;
+  invocations?: {
+    command_id: string;
+    corrects_command_id?: string | null;
+    tool: { tool_id: string; version: number };
+    arguments_json: string;
+  }[];
+  invocation_steps?: Record<string, string>;
+  invocation_sources?: Record<string, {
+    source_command_id: string;
+    output_pointer: string;
+    target_pointer: string;
+  }[]>;
   invalidated_commands?: string[];
   completion_commands?: string[];
+  verified_checks?: Record<string, string>;
   outcome?: {
     condition: "ready" | "needs_work" | "unknown" | "ended";
     reasons: string[];
@@ -822,7 +925,7 @@ export interface WorkFrame {
     command_id: string;
     tool: { tool_id: string; version: number };
     status: string;
-    feedback: { code: string; message: string } | null;
+    feedback: { code: string; message: string; retry_not_before?: string | null } | null;
     data_json?: string | null;
     resources?: {
       resource_id: string;

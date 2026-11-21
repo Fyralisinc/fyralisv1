@@ -45,6 +45,9 @@ def product_availability(
         and bool(policy.next_inquiry_owner_object_ids),
         "goal_create": bool(owner_options),
         "goal_revise": bool(owner_options),
+        "feedback": human
+        and configured("goal_clarifications")
+        and bool(policy.clarification_owner_object_ids),
         "clarification": human
         and configured("goal_clarifications")
         and bool(policy.clarification_owner_object_ids),

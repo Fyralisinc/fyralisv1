@@ -10,6 +10,7 @@ import pytest
 from pydantic import SecretStr
 
 from fyralis.connectors.google_workspace import (
+    GOOGLE_DIRECTORY_GROUP_READONLY_SCOPE,
     GOOGLE_DIRECTORY_USER_READONLY_SCOPE,
     GoogleWorkspaceDirectoryClientV1,
     GoogleWorkspaceDirectoryError,
@@ -55,6 +56,16 @@ def user(identifier: str, email: str, *, suspended: bool = False) -> dict[str, o
         "archived": False,
         "orgUnitPath": "/",
         "emails": [{"address": email, "primary": True}],
+    }
+
+
+def group(identifier: str, email: str) -> dict[str, object]:
+    return {
+        "kind": "admin#directory#group",
+        "id": identifier,
+        "email": email,
+        "name": "Test Group",
+        "adminCreated": True,
     }
 
 
@@ -155,7 +166,56 @@ def test_directory_rejects_pagination_cycles_and_page_bound() -> None:
         client(base_url, max_pages=1).discover_users()
 
 
+def test_directory_discovers_paginated_company_groups() -> None:
+    responses = [
+        {
+            "kind": "admin#directory#groups",
+            "groups": [group("group-1", "engineering@example.com")],
+            "nextPageToken": "page-two",
+        },
+        {
+            "kind": "admin#directory#groups",
+            "groups": [group("group-2", "sales@example.com")],
+        },
+    ]
+    with directory_server(responses) as (base_url, requests):
+        result = client(base_url).discover_groups()
+
+    assert [item.primary_email for item in result.groups] == [
+        "engineering@example.com",
+        "sales@example.com",
+    ]
+    assert result.page_count == 2
+    assert requests[0].startswith("/admin/directory/v1/groups?customer=C-synthetic&")
+    assert "pageToken=page-two" in requests[1]
+
+
+def test_directory_rejects_duplicate_and_cross_domain_groups() -> None:
+    cases = [
+        {
+            "kind": "admin#directory#groups",
+            "groups": [
+                group("group-1", "engineering@example.com"),
+                group("group-1", "sales@example.com"),
+            ],
+        },
+        {
+            "kind": "admin#directory#groups",
+            "groups": [group("group-1", "engineering@outside.example")],
+        },
+    ]
+    for response in cases:
+        with (
+            directory_server([response]) as (base_url, _),
+            pytest.raises(GoogleWorkspaceDirectoryError),
+        ):
+            client(base_url).discover_groups()
+
+
 def test_directory_scope_is_the_exact_admin_readonly_scope() -> None:
     assert GOOGLE_DIRECTORY_USER_READONLY_SCOPE == (
         "https://www.googleapis.com/auth/admin.directory.user.readonly"
+    )
+    assert GOOGLE_DIRECTORY_GROUP_READONLY_SCOPE == (
+        "https://www.googleapis.com/auth/admin.directory.group.readonly"
     )

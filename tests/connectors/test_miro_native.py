@@ -16,6 +16,7 @@ from fyralis.connectors.http import (
     SourceAuthenticationError,
     SourceHttpError,
     SourceMalformedResponse,
+    SourceRuntimeCredentialV1,
 )
 from fyralis.connectors.miro.native import (
     MiroCheckpointV1,
@@ -167,7 +168,8 @@ def test_disabled_canary_explicit_activation_and_new_authority() -> None:
     with pytest.raises(MiroRejected, match="approval"):
         activate(run.config, receipt, explicitly_approved=False)
     active = activate(run.config, receipt, explicitly_approved=True)
-    assert active.enabled and authority_digest(active) != receipt.authority_digest
+    assert active.enabled and active.maximum_pages == 1000
+    assert authority_digest(active) != receipt.authority_digest
     assert build_runtime_client(active, resolve) is not None
     assert calls == [active.credential_reference]
     changed = run.config.model_copy(update={"installation_generation": 2})
@@ -175,6 +177,49 @@ def test_disabled_canary_explicit_activation_and_new_authority() -> None:
         activate(changed, receipt, explicitly_approved=True)
     with pytest.raises(MiroRejected, match="already complete"):
         run.step()
+
+
+def test_disabled_canary_covers_every_explicit_selected_board() -> None:
+    second = {"id": "board2", "name": "Roadmap", "team": {"id": "10"}}
+    config = authority().model_copy(
+        update={"selected_board_ids": ("board2", "board="), "maximum_pages": 30}
+    )
+    # Model validation keeps selection canonical when produced by onboarding.
+    config = MiroInstallationV1.model_validate(
+        {**config.model_dump(), "selected_board_ids": ("board2", "board=")}
+    )
+    run = Run(config)
+    run.client.responses = [
+        CONTEXT,
+        raw(
+            {
+                "data": [BOARD, second],
+                "total": 2,
+                "size": 2,
+                "offset": 0,
+                "limit": 10,
+            }
+        ),
+        raw(second),
+        raw({"data": [], "size": 0, "limit": 10}),
+        raw(BOARD),
+        raw({"data": [], "size": 0, "limit": 10}),
+    ]
+
+    receipt = run_canary(
+        config,
+        run.initial,
+        client=run.client,
+        objects=run.objects,
+        reader=run.objects,
+        broker=run.broker,
+        checkpoints=run.checkpoints,
+        current_authority=lambda: config,
+    )
+
+    assert receipt.completed_checkpoint.kind == "done"
+    assert receipt.completed_checkpoint.board_index == 2
+    assert len(receipt.raw_digests) == 6
 
 
 @pytest.mark.parametrize("failure", ["objects", "broker", "checkpoint"])
@@ -551,6 +596,32 @@ def test_fixed_native_gets_rate_retry_auth_and_cursor_encoding() -> None:
     assert "test-secret" not in repr(client) + repr(client._http)
 
 
+def test_miro_native_refreshes_once_after_authentication_failure() -> None:
+    config = authority(enabled=True)
+    refreshes: list[str] = []
+    client = MiroReadOnlyClientV1(
+        config,
+        SecretStr("prior-access"),
+        sleep=lambda _: None,
+        credential_refresh=lambda: (
+            refreshes.append("refresh")
+            or SourceRuntimeCredentialV1(secret=SecretStr("successor-access"))
+        ),
+    )
+    opener = Opener([http_error(401), CONTEXT])
+    client._http._opener = opener  # type: ignore[assignment]
+    checkpoint = MiroCheckpointV1(
+        authority_digest=authority_digest(config), run_id="refresh", captured_at=NOW
+    )
+
+    assert client.read(checkpoint) == CONTEXT
+    assert refreshes == ["refresh"]
+    assert [request.get_header("Authorization") for request in opener.requests] == [
+        "Bearer prior-access",
+        "Bearer successor-access",
+    ]
+
+
 @pytest.mark.parametrize(
     "status,error",
     [
@@ -596,7 +667,7 @@ def test_oversize_retry_exhaustion_configuration_and_canary_bounds() -> None:
     with pytest.raises(ValidationError):
         MiroInstallationV1.model_validate({**config.model_dump(), "scopes": ("boards:write",)})
     with pytest.raises(MiroRejected, match="canary requires"):
-        Run(authority(maximum_pages=11)).step()
+        Run(authority().model_copy(update={"selected_board_ids": ()})).step()
 
 
 @pytest.mark.parametrize("status", [400, 410])

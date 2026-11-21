@@ -1,3 +1,4 @@
+import { getAskSurface } from '../test/askSurface';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
@@ -186,8 +187,8 @@ async function submit(surface: HTMLElement, text: string) {
   fireEvent.click(
     within(surface).getByRole("button", { name: "Send to Fyralis" }),
   );
-  const answer = await screen.findByRole("region", { name: "Ask result" });
-  await within(answer).findByRole("heading", { name: text });
+  const answer=await screen.findByRole('main',{name:surface.classList.contains('ask-conversation') ? 'Ask Fyralis conversation' : 'Ask result'});
+  await within(answer).findByText(`Answer to ${text}`);
   return answer;
 }
 
@@ -254,12 +255,12 @@ it("sends selected Work as typed context with clean messages and retains it thro
   await user.click(
     within(work).getByRole("button", { name: "Ask about selected job" }),
   );
-  let dialog = screen.getByRole("dialog", { name: "Ask Fyralis" });
+  let dialog = screen.getByRole("region", { name: "Ask Fyralis" });
   expect(within(dialog).getByText("Selected work")).toBeVisible();
   expect(within(dialog).getByText("Asking about: this work")).toBeVisible();
   let answer = await submit(dialog, "What does this release job still need?");
   expect(
-    screen.getByRole("button", { name: "Back from Ask result" }),
+    screen.getByRole("button", { name: /^Back from Ask result:/ }),
   ).toHaveTextContent("Work");
   answer = await submit(answer, "Which file revision is missing?");
   const bodies = askBodies(fetch);
@@ -274,7 +275,7 @@ it("sends selected Work as typed context with clean messages and retains it thro
   );
   expect(bodies[1].message_context).toContain(first.request.command_id);
   await user.click(
-    screen.getByRole("button", { name: "Back from Ask result" }),
+    screen.getByRole("button", { name: /^Back from Ask result:/ }),
   );
   expect(work).toBeVisible();
   expect(within(work).getByTestId("selected-job")).toHaveTextContent(
@@ -290,7 +291,7 @@ it("clears work context for fresh company and unrelated Goal questions", async (
     within(work).getByRole("button", { name: "Ask about selected job" }),
   );
   await submit(
-    screen.getByRole("dialog", { name: "Ask Fyralis" }),
+    screen.getByRole("region", { name: "Ask Fyralis" }),
     "What is waiting in this job?",
   );
   await user.click(screen.getByRole("button", { name: "Home" }));
@@ -299,15 +300,15 @@ it("clears work context for fresh company and unrelated Goal questions", async (
       await screen.findAllByRole("button", { name: /Ask about your company/ })
     )[0],
   );
-  const company = screen.getByRole("dialog", { name: "Ask Fyralis" });
+  const company = getAskSurface();
   expect(within(company).queryByText("Selected work")).not.toBeInTheDocument();
   await submit(company, "How is the company doing?");
   await user.click(screen.getByRole("button", { name: "Company goals" }));
   act(() => useUI.getState().selectGoal("atlas"));
   await user.click(
-    (await screen.findAllByRole("button", { name: /Ask about this goal/ }))[0],
+    (await screen.findAllByRole("button", { name: /Ask Fyralis about/ }))[0],
   );
-  const goal = screen.getByRole("dialog", { name: "Ask Fyralis" });
+  const goal = getAskSurface();
   expect(within(goal).queryByText("Selected work")).not.toBeInTheDocument();
   await submit(goal, "What blocks the Atlas launch?");
   const bodies = askBodies(fetch);
@@ -330,7 +331,7 @@ it("resumes a private work-scoped draft against its original work after the visi
     within(work).getByRole("button", { name: "Ask about selected job" }),
   );
   const draft = "Keep this question about the original release job.";
-  let dialog = screen.getByRole("dialog", { name: "Ask Fyralis" });
+  let dialog = screen.getByRole("region", { name: "Ask Fyralis" });
   fireEvent.change(
     within(dialog).getByRole("textbox", { name: "Ask Fyralis" }),
     { target: { value: draft } },
@@ -352,7 +353,7 @@ it("resumes a private work-scoped draft against its original work after the visi
   await user.click(
     within(recovery).getByRole("button", { name: "Resume conversation" }),
   );
-  dialog = screen.getByRole("dialog", { name: "Ask Fyralis" });
+  dialog = screen.getByRole("region", { name: "Ask Fyralis" });
   expect(
     within(dialog).getByRole("textbox", { name: "Ask Fyralis" }),
   ).toHaveValue(draft);

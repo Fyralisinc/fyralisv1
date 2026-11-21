@@ -116,6 +116,31 @@ def test_gap_branch_schema_and_parser_bind_only_issued_handles():
     assert "recorded_at\nis arrival time" in prompt
 
 
+def test_goal_completion_basis_survives_the_actual_gap_provider_decoder():
+    value = metadata()
+    value["completion_basis_digest"] = "a" * 64
+    value["conditions"][0].update(completion_key="criterion:1", completion_statement="Complete the admitted original Goal.")
+    details = parsed(answer(value)).goal_gap
+    assert details.completion_basis_digest == "a" * 64
+    assert details.conditions[0].completion_key == "criterion:1"
+    assert details.conditions[0].completion_statement == "Complete the admitted original Goal."
+    properties = _call_schema(request(), SemanticToolName.ANSWER)["properties"]["goal_gap"]["anyOf"][0]["properties"]
+    assert "completion_basis_digest" in properties
+    assert "completion_key" in properties["conditions"]["items"]["properties"]
+
+
+def test_business_achievement_survives_actual_provider_decode_and_rejects_unissued_basis():
+    value = metadata()
+    value["achievement"] = {
+        "status": "not_achieved", "rationale": "Execution improved but conversion stayed at 18%.",
+        "basis_evidence": value["brief"]["basis_evidence"],
+    }
+    details = parsed(answer(value)).goal_gap
+    assert details.achievement.status == "not_achieved"
+    value["achievement"]["basis_evidence"] = ["unissued"]
+    assert parsed(answer(value)).goal_gap is None
+
+
 @pytest.mark.parametrize(
     "change",
     [

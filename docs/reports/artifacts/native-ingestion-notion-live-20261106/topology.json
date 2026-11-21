@@ -1,0 +1,21 @@
+{
+  "canonical_database": {
+    "database_name": "fyralis",
+    "document_heads": 49,
+    "evidence_items": 75,
+    "installations": 2,
+    "raw_receipts": 2601,
+    "resources_disabled": 12,
+    "resources_total": 975
+  },
+  "preserved_interrupted_database": {
+    "database_name": "fyralis_notion_live_20261106",
+    "document_heads": 0,
+    "evidence_items": 0,
+    "installations": 2,
+    "raw_receipts": 93,
+    "resources_disabled": 0,
+    "resources_total": 236
+  },
+  "schema_version": "notion-native-live-topology-v1"
+}

@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
@@ -41,7 +42,11 @@ it("keeps the real Work view recoverable across incomplete context, then opens t
     throw new Error("Unexpected native route " + url.pathname);
   });
   vi.stubGlobal("fetch", fetch);
-  render(<WorkHub selectedWorkId={native.work.request.command_id} />);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <WorkHub selectedWorkId={native.work.request.command_id} />
+    </QueryClientProvider>,
+  );
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "Work context is incomplete",
   );

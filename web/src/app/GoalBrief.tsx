@@ -1,5 +1,8 @@
+import { RequirementUpdate, RequirementRecovery } from "./RequirementUpdate";
+import { decisionTitle } from "./ExactDecisionReview";
 import { GoalCheckMap, CheckIcon, ForwardIcon } from "./GoalVisuals";
 import { GoalWorkLaunch } from "./GoalWorkLaunch";
+import { AchievedGoalResult, GoalAssignments } from "./WorkAssignment";
 import { GoalRecordedWork } from "./GoalRecordedWork";
 import { GoalReadingPoints } from "./GoalReadingPoints";
 import { WorkspaceSetupHelp } from "./WorkspaceSetupHelp";
@@ -40,9 +43,12 @@ import {
   type GoalConversationDock,
 } from "./GoalConversation";
 import "../design/goal-effortless.css";
+import type { SourceContext } from "./SourceReading";
+import { ReadingArrow } from "./ReadingArrow";
 
 interface Props {
   reviewSuspended?: boolean;
+  savedApproaches?: ReactNode;
   goal: GoalSummary;
   decisionAcknowledgements?: DecisionAcknowledgement[];
   personId?: string;
@@ -52,10 +58,12 @@ interface Props {
   loading: boolean;
   failed: boolean;
   waiting: WaitingItem[];
-  onOpenEvidence: (id: string) => void;
+  onOpenEvidence: (id: string, context?: SourceContext) => void;
   onOpenDecision: (id: string) => void;
+  canRecordDecision?: boolean;
   onOpenGoal?: (id: string) => void;
   onOpenWork?: (id: string) => void;
+  canStartAssignment?: boolean;
   onRetry: () => void;
   refresh?: {
     pending: boolean;
@@ -67,6 +75,8 @@ interface Props {
   acceptNext?: { pending: boolean; error?: string; run: () => void };
   feedback?: ReactNode;
   canAsk?: boolean;
+  canUpdate?: boolean;
+  goalRecord?: ReactNode;
   askDock?: GoalConversationDock;
   askSelection?: { id: string; text: string; goalId: string; version: string };
   onConversationChange?: (available: boolean) => void;
@@ -84,8 +94,75 @@ interface Props {
   onResumeDraftHandled?: () => void;
 }
 
+function AssessmentAction({
+  label,
+  guidance,
+  pending,
+  run,
+}: {
+  label: string;
+  guidance: string;
+  pending: boolean;
+  run: () => void;
+}) {
+  const tooltipId = useId();
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <span
+      className="brief-assessment-action"
+      onMouseEnter={() => setVisible(true)}
+      onMouseLeave={() => setVisible(false)}
+    >
+      <button
+        type="button"
+        className="brief-assessment-trigger"
+        aria-label={pending ? "Assessing evidence…" : label}
+        aria-describedby={tooltipId}
+        disabled={pending}
+        onFocus={() => setVisible(true)}
+        onBlur={() => setVisible(false)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && visible) {
+            setVisible(false);
+            event.stopPropagation();
+          }
+        }}
+        onClick={() => {
+          setVisible(false);
+          run();
+        }}
+      >
+        <svg
+          aria-hidden="true"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M20 11a8 8 0 1 0-2 6.3M20 5v6h-6" />
+        </svg>
+      </button>
+      <span
+        id={tooltipId}
+        role="tooltip"
+        className="goal-explain-tooltip brief-assessment-tooltip"
+        hidden={!visible || pending}
+      >
+        <strong aria-hidden="true">{label}</strong>
+        {guidance}
+      </span>
+    </span>
+  );
+}
+
 export function GoalBrief({
   reviewSuspended = false,
+  savedApproaches,
   goal,
   decisionAcknowledgements = [],
   personId,
@@ -97,14 +174,18 @@ export function GoalBrief({
   waiting,
   onOpenEvidence,
   onOpenDecision,
+  canRecordDecision,
   onOpenGoal,
   onOpenWork,
+  canStartAssignment,
   onRetry,
   refresh,
   findNext,
   acceptNext,
   feedback,
   canAsk = false,
+  canUpdate = false,
+  goalRecord,
   askDock,
   askSelection,
   onConversationChange,
@@ -125,6 +206,8 @@ export function GoalBrief({
   const focus = failed ? undefined : loadedFocus;
   const [draftOpen, setDraftOpen] = useState(false);
   const positionId = useId();
+  const assessmentDateId = useId();
+  const [assessmentDateVisible, setAssessmentDateVisible] = useState(false);
   const [mapExpanded, setMapExpanded] = useState(
     () => !window.matchMedia?.("(max-width: 700px)").matches,
   );
@@ -195,6 +278,8 @@ export function GoalBrief({
   const stale = hasAssessment && gap?.freshness !== "current";
   const closed = goal.status === "closed";
   const achieved = closed && goal.close_reason === "achieved";
+  const completion =
+    focus?.goal.version_id === goal.version_id ? focus.completion : undefined;
   const assessmentUpdate = goalAssessmentUpdate(goal, gap);
   const conditions = hasAssessment ? (gap?.conditions ?? []) : [];
   const interventions = personalInterventions(goal, gap, personId);
@@ -226,15 +311,7 @@ export function GoalBrief({
     .sort(
       (a, b) => Number(b.status === "blocked") - Number(a.status === "blocked"),
     );
-  const completionHeading = closed
-    ? "Last recorded checks"
-    : beforeDecision
-      ? "Checks before your decision"
-      : stale
-        ? "Earlier checks"
-        : remainingConditions.length
-          ? "What’s still needed"
-          : "Completion checks";
+  const completionHeading = "Path to completion";
   const checkGroups = [
     ...remainingConditions
       .reduce((groups, condition) => {
@@ -290,12 +367,12 @@ export function GoalBrief({
                       <button
                         className="brief-source"
                         key={id}
-                        onClick={() => onOpenEvidence(id)}
+                        onClick={() => onOpenEvidence(id,{claim:condition?.summary})}
                       >
                         {contextEvidenceIds.length === 1
                           ? "Source"
                           : `Source ${sourceIndex + 1}`}{" "}
-                        ↗
+                        <ReadingArrow/>
                       </button>
                     ))}
                   </span>
@@ -421,20 +498,6 @@ export function GoalBrief({
           `Recorded request: ${item.action}\nWhy: ${item.reason}\nIntended effect: ${item.intended_effect}`,
       ),
     ].join("\n");
-  const openQuestions = hasAssessment
-    ? conditions
-        .filter((item) => item.status === "unknown")
-        .map((item) => item.summary)
-    : [];
-  const blockers = hasAssessment
-    ? conditions
-        .filter((item) => item.status === "blocked")
-        .map((item) => ({
-          title: item.label,
-          detail: item.summary,
-          evidence_ids: item.evidence_ids,
-        }))
-    : [];
   const blockedWork =
     focus?.workstreams.filter((item) => item.status === "blocked") ?? [];
   const movement = company?.state_changes
@@ -442,30 +505,6 @@ export function GoalBrief({
       item.goal_impacts.some((impact) => impact.goal_id === goal.goal_id),
     )
     .sort((a, b) => b.occurred_at.localeCompare(a.occurred_at))[0];
-  const status = achieved
-    ? "Achieved"
-    : closed
-      ? goal.superseded_by_goal_id
-        ? "Consolidated"
-        : "Closed"
-      : assessmentUpdate
-        ? assessmentUpdate.label
-        : stale
-          ? "Earlier assessment"
-          : blockers.length || blockedWork.length
-            ? "Blocker recorded"
-            : openQuestions.length
-              ? "Needs verification"
-              : conditions.some((item) => item.status === "unsatisfied")
-                ? "Work remaining"
-                : conditions.length &&
-                    satisfiedConditions.length === conditions.length
-                  ? "Conditions met"
-                  : hasAssessment
-                    ? "Assessment available"
-                    : gap?.freshness === "unavailable"
-                      ? "Assessment unavailable"
-                      : "Not assessed yet";
   const summary = achieved
     ? "This Goal was closed as achieved."
     : hasAssessment
@@ -595,8 +634,26 @@ export function GoalBrief({
   const nextWhy = next?.rationale;
   const defaultDraft = nextDraft(next, currentInquiry);
   const draft = editedDraft ?? defaultDraft;
+  const decisionAction = (canRecordDecision ?? !readOnly) ? "Review" : "View";
+  const showPersonalNext = personalNext && personalNext.text !== nextTitle;
+  const assignment = onOpenWork && personId && !achieved && (
+    <GoalAssignments
+      goalId={goal.goal_id}
+      onOpenWork={onOpenWork}
+      startVersion={
+        canStartAssignment &&
+        !personalRequest &&
+        !beforeDecision &&
+        goal.status === "active" &&
+        goal.standing === "declared" &&
+        focus?.goal.version_id === goal.version_id
+          ? goal.version_id
+          : undefined
+      }
+    />
+  );
 
-  const sources = (ids: string[], label = "Source") => {
+  const sources = (ids: string[], label = "Source", claim?: string) => {
     const unique = [...new Set(ids)];
     return unique.length ? (
       <span className="brief-source-links">
@@ -604,10 +661,10 @@ export function GoalBrief({
           <button
             className="brief-source"
             key={id}
-            onClick={() => onOpenEvidence(id)}
+            onClick={() => claim ? onOpenEvidence(id,{claim}) : onOpenEvidence(id)}
           >
             {label}
-            {unique.length > 1 ? ` ${index + 1}` : ""} ↗
+            {unique.length > 1 ? ` ${index + 1}` : ""} <ReadingArrow />
           </button>
         ))}
       </span>
@@ -630,18 +687,18 @@ export function GoalBrief({
             Decision on supporting work
           </small>
         )}
-        {item.title}
+        {decisionTitle(item.title)}
       </p>
       {explain(
-        item.title,
+        decisionTitle(item.title),
         [item.title, item.why, item.required_input].filter(Boolean).join("\n"),
       )}
       <button
         className={`brief-request-action ${index === 0 ? "brief-primary" : "brief-secondary"}`}
-        aria-label={`${readOnly ? "View" : "Review"} ${item.type}: ${item.title}`}
+        aria-label={`${decisionAction} ${item.type}: ${decisionTitle(item.title)}`}
         onClick={() => onOpenDecision(item.item_id)}
       >
-        <span>{`${readOnly ? "View" : "Review"} ${item.type}`}</span>
+        <span>{`${decisionAction} ${item.type}`}</span>
         <ForwardIcon />
       </button>
       <details className="brief-request-context">
@@ -674,9 +731,8 @@ export function GoalBrief({
       >
         <div>
           <h3>Suggested next action</h3>
-          {personalNext && next && personalNext.text !== nextTitle && (
+          {showPersonalNext && (
             <div className="brief-personal-suggestion">
-              <h3>Suggested for you</h3>
               <p>{personalNext.text}</p>
               <p className="brief-scope-note">{personalNext.reason}</p>
               {personalNext.sources.map((id, index) => (
@@ -685,11 +741,12 @@ export function GoalBrief({
                   key={id}
                   onClick={() => onOpenEvidence(id)}
                 >
-                  Suggestion source {index + 1} ↗
+                  Suggestion source {index + 1} <ReadingArrow/>
                 </button>
               ))}
             </div>
           )}
+          {showPersonalNext && !personalRequest && assignment}
           {next ? (
             <>
               <div className="brief-next-choice">
@@ -719,21 +776,7 @@ export function GoalBrief({
                 </small>
               )}
             </>
-          ) : personalNext ? (
-            <div className="brief-personal-suggestion">
-              <p>{personalNext.text}</p>
-              <p className="brief-scope-note">{personalNext.reason}</p>
-              {personalNext.sources.map((id, index) => (
-                <button
-                  className="brief-source"
-                  key={id}
-                  onClick={() => onOpenEvidence(id)}
-                >
-                  Suggestion source {index + 1} ↗
-                </button>
-              ))}
-            </div>
-          ) : (
+          ) : !personalNext && (
             <p className="brief-scope-note">
               {goal.standing !== "declared"
                 ? "This is a proposed pursuit. Confirm that it is your Goal before asking for an action recommendation."
@@ -756,6 +799,7 @@ export function GoalBrief({
                             : "A next move has not been generated for this assessment yet."}
             </p>
           )}
+          {!showPersonalNext && !personalRequest && assignment}
           {findNext &&
             !beforeDecision &&
             (!next || draftOpen) &&
@@ -955,9 +999,23 @@ export function GoalBrief({
                 )}
             </p>
           )}
+          {!stale && savedApproaches}
         </div>
       </section>
     );
+
+  const updateRequirement = (condition: (typeof conditions)[number]) => (
+    <RequirementUpdate
+      key={`${goal.goal_id}:${condition.condition_id}`}
+      goal={goal}
+      assessmentId={gap?.assessment_id}
+      condition={condition}
+      allowed={canUpdate}
+      primary={!personalRequest && !closed && condition.status !== "satisfied"}
+      onOpenEvidence={onOpenEvidence}
+      onReview={onRetry}
+    />
+  );
 
   const renderCheckGroups = (groups: typeof checkGroups) => (
     <ol className="goal-thread-list">
@@ -1011,14 +1069,18 @@ export function GoalBrief({
                   ) ? (
                     <>
                       <div className="goal-check-heading">
-                        <CheckIcon status={condition.status} />
+                        {condition.status !== "unknown" ? (
+                          <CheckIcon status={condition.status} />
+                        ) : (
+                          <span aria-hidden="true" />
+                        )}
                         <strong>{condition.label}</strong>
                         <small>
                           {condition.status === "blocked"
                             ? "Blocked"
                             : condition.status === "unsatisfied"
                               ? "Still needed"
-                              : "Needs checking"}
+                              : ""}
                           {!beforeDecision && (
                             <span className="goal-input-label">
                               {interventions
@@ -1059,6 +1121,7 @@ export function GoalBrief({
                         {checkInput(condition.condition_id, shared)}
                       </div>
                       {checkWork(condition)}
+                      {updateRequirement(condition)}
                     </>
                   ) : (
                     <div className="goal-check-disclosure">
@@ -1070,7 +1133,11 @@ export function GoalBrief({
                         )}
                       >
                         <summary>
-                          <CheckIcon status={condition.status} />
+                          {condition.status !== "unknown" ? (
+                            <CheckIcon status={condition.status} />
+                          ) : (
+                            <span aria-hidden="true" />
+                          )}
                           <span className="goal-check-title">
                             <strong>{condition.label}</strong>
                             <small>
@@ -1078,7 +1145,7 @@ export function GoalBrief({
                                 ? "Blocked"
                                 : condition.status === "unsatisfied"
                                   ? "Still needed"
-                                  : "Needs checking"}
+                                  : ""}
                             </small>
                           </span>
                           <ForwardIcon down />
@@ -1086,7 +1153,8 @@ export function GoalBrief({
                         <div className="brief-condition-content">
                           <GoalReadingPoints text={condition.summary} />
                           {checkWork(condition)}
-                          {sources(condition.evidence_ids)}
+                          {sources(condition.evidence_ids,"Source",condition.summary)}
+                          {updateRequirement(condition)}
                           {!closed &&
                             gap &&
                             !beforeDecision &&
@@ -1094,7 +1162,7 @@ export function GoalBrief({
                             interventions.length === 0 && (
                               <div className="goal-check-action">
                                 <button
-                                  className="brief-condition-follow-up brief-primary"
+                                  className="brief-condition-follow-up brief-secondary"
                                   aria-label={`Draft follow-up for ${condition.label}`}
                                   onClick={() => {
                                     selectCheck(condition);
@@ -1167,6 +1235,7 @@ export function GoalBrief({
   useEffect(() => {
     if (
       !attention ||
+      reviewSuspended ||
       attention.goalId !== goal.goal_id ||
       handledAttention.current === attention.request ||
       !briefRef.current
@@ -1215,8 +1284,10 @@ export function GoalBrief({
       requestAnimationFrame(() => {
         if (
           !root.isConnected ||
-          root.closest(".workspace-hidden") ||
-          document.activeElement?.closest('#ask-entry, [role="dialog"]')
+          root.closest(".workspace-hidden, [hidden]") ||
+          document.activeElement?.closest(
+            '#ask-entry, .ask-conversation, [role="dialog"]',
+          )
         )
           return;
         const notice = root.querySelector<HTMLElement>(
@@ -1250,22 +1321,33 @@ export function GoalBrief({
     requestAnimationFrame(() => {
       if (
         !arrived.isConnected ||
-        arrived.closest(".workspace-hidden") ||
-        document.activeElement?.closest('#ask-entry, [role="dialog"]')
+        arrived.closest(".workspace-hidden, [hidden]") ||
+        document.activeElement?.closest(
+          '#ask-entry, .ask-conversation, [role="dialog"]',
+        )
       )
         return;
+      const overview =
+        target.kind === "next"
+          ? root.querySelector<HTMLElement>(".brief-header")
+          : undefined;
       const focusTarget =
         control ??
+        overview?.querySelector<HTMLElement>("h1") ??
         arrived.querySelector<HTMLElement>("[data-goal-request-key]") ??
         arrived.querySelector<HTMLElement>(
           "button:not(.goal-explain-button), summary",
         ) ??
         arrived;
       focusTarget.focus({ preventScroll: true });
-      arrived.scrollIntoView?.({ block: "center", behavior: "auto" });
+      (overview ?? arrived).scrollIntoView?.({
+        block: overview ? "start" : "center",
+        behavior: "auto",
+      });
     });
     onAttentionHandled?.();
   }, [
+    reviewSuspended,
     attention?.request,
     attentionReadPending,
     goal.goal_id,
@@ -1280,38 +1362,25 @@ export function GoalBrief({
   const historicalPosition = Boolean(
     closed || stale || beforeDecision || assessmentUpdate,
   );
-  const positionState = (
-    <span
-      className={`brief-status ${achieved ? "done" : "uncertain"}`}
-      data-tone={
-        stale || beforeDecision || !hasAssessment
-          ? "muted"
-          : achieved
-            ? "complete"
-            : blockers.length || blockedWork.length
-              ? "blocked"
-              : openQuestions.length
-                ? "verification"
-                : "neutral"
-      }
-    >
-      {beforeDecision ? "Overview needs updating" : status}
-    </span>
-  );
-  const positionIcon = (
-    <CheckIcon
-      status={
-        achieved || checksMet
-          ? "satisfied"
-          : blockers.length || blockedWork.length
-            ? "blocked"
-            : openQuestions.length || !hasAssessment || historicalPosition
-              ? "unknown"
-              : "unsatisfied"
-      }
-    />
-  );
-
+  const assessmentAction =
+    refresh && !closed && !loading && (stale || !hasAssessment || beforeDecision)
+      ? refresh
+      : undefined;
+  const assessmentGuidance = [
+    stale && !beforeDecision ? "This is the last known position." : null,
+    gap?.freshness === "unavailable"
+      ? "Company records have changed or this saved assessment cannot be reauthorized as current."
+      : null,
+    "Check the latest evidence to see where this goal stands.",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const assessmentFeedback = assessmentAction?.pending
+    ? assessmentAction.message ??
+      (assessmentUpdate ? undefined : "Assessing evidence…")
+    : hasAssessment || gap?.freshness !== "unavailable"
+      ? assessmentAction?.message
+      : undefined;
   const positionExplanation = explain(
     "Where things stand",
     beforeDecision
@@ -1339,12 +1408,14 @@ export function GoalBrief({
         canAsk={canAsk}
         onOpenEvidence={onOpenEvidence}
         onRefresh={onRetry}
+        onOpenWork={onOpenWork}
         selection={
           askSelection?.goalId === goal.goal_id &&
           askSelection.version === goal.version_id
             ? askSelection
             : undefined
         }
+        goalRecord={goalRecord}
         assessmentTools={
           <>
             {stale && nextMove && (
@@ -1373,7 +1444,7 @@ export function GoalBrief({
                   className="brief-source"
                   onClick={() => onOpenEvidence(id)}
                 >
-                  {hasAssessment ? "Source" : "Goal source"} {index + 1} ↗
+                  {hasAssessment ? "Source" : "Goal source"} {index + 1} <ReadingArrow/>
                 </button>
               ))}
             </div>
@@ -1417,35 +1488,58 @@ export function GoalBrief({
   const header = (
     <header className="brief-header">
       <div className="goal-title-line">
-        <h1>{title}</h1>
+        <h1 tabIndex={-1}>{title}</h1>
         {explain(
           "This goal",
           goal.desired_state,
           "Explain this goal simply: the outcome, why it matters, and what success would look like. Separate recorded facts from uncertainty.",
         )}
       </div>
-      {goal.standing !== "declared" && (
-        <span className="brief-goal-standing">Proposed goal</span>
-      )}
       {(!sameOutcome || outcomeSentences.length > 1) && (
-        <section className="goal-description" aria-label="Goal description">
+        <section
+          className="goal-description"
+          aria-labelledby={`${positionId}-success`}
+        >
+          <h2 id={`${positionId}-success`}>What success looks like</h2>
           {!sameOutcome && <p data-ask-passage>{outcome}</p>}
           {outcomeSentences.length > 1 && (
-            <details className="goal-description-scope">
-              <summary>
-                Scope & success criteria <ForwardIcon down />
-              </summary>
-              <GoalReadingPoints text={outcomeSentences.slice(1).join(" ")} />
-            </details>
+            <GoalReadingPoints text={outcomeSentences.slice(1).join(" ")} />
           )}
         </section>
       )}
+      {focus && !loading && !failed && <RequirementRecovery goal={goal} conditions={conditions}
+        allowed={canUpdate} onOpenEvidence={onOpenEvidence} onReview={onRetry} />}
     </header>
   );
+  const recordedDecisions =
+    !beforeDecision && Boolean(focus?.decision_updates?.length) && (
+      <section
+        className="brief-recorded-decisions"
+        aria-label="Recorded decisions"
+      >
+        {!achieved && <h2>Recorded decisions</h2>}
+        {focus!.decision_updates!.map((update) => (
+          <article key={update.decision_id}>
+            <strong>{decisionTitle(update.question)}</strong>
+            <p>{update.choice}</p>
+            <small>{briefDate(update.committed_at)}</small>
+            <button onClick={() => onOpenDecision(update.decision_id)}>
+              View saved decision
+            </button>
+            {update.evidence_id && (
+              <button onClick={() => onOpenEvidence(update.evidence_id)}>
+                Read decision source
+              </button>
+            )}
+          </article>
+        ))}
+      </section>
+    );
   if ((loading && !focus && !hasAssessment) || failed)
     return (
       <div
         className="founder-brief goal-orientation goal-cohesion"
+        data-goal-reading-id={goal.goal_id}
         ref={briefRef}
       >
         {header}
@@ -1484,11 +1578,13 @@ export function GoalBrief({
             </div>
           )}
         </section>
+        {goalRecord && <section className="brief-assessment-reading" aria-label="How we know">{positionTools}</section>}
       </div>
     );
   return (
     <div
       className="founder-brief goal-orientation goal-cohesion"
+      data-goal-reading-id={goal.goal_id}
       ref={briefRef}
     >
       {header}
@@ -1509,29 +1605,51 @@ export function GoalBrief({
           state.
         </p>
       )}
-      {!beforeDecision && Boolean(focus?.decision_updates?.length) && (
+      {achieved && (
         <section
-          className="brief-recorded-decisions"
-          aria-label="Recorded decisions"
+          className="brief-position goal-achievement"
+          aria-label="Goal completion"
         >
-          <h2>Recorded decisions</h2>
-          {focus!.decision_updates!.map((update) => (
-            <article key={update.decision_id}>
-              <strong>{update.question}</strong>
-              <p>{update.choice}</p>
-              <small>{briefDate(update.committed_at)}</small>
-              <button onClick={() => onOpenDecision(update.decision_id)}>
-                View saved decision
-              </button>
-              {update.evidence_id && (
-                <button onClick={() => onOpenEvidence(update.evidence_id)}>
-                  Read decision source
+          <div className="brief-position-qualification">
+            <span className="goal-position-icon">
+              <CheckIcon status="satisfied" />
+            </span>
+            <span className="brief-status done" data-tone="complete">
+              Achieved
+            </span>
+            {completion && (
+              <time dateTime={completion.recorded_at}>
+                {briefDate(completion.recorded_at)}
+              </time>
+            )}
+          </div>
+          <h2>What was achieved</h2>
+          <AchievedGoalResult
+            goalId={goal.goal_id}
+            reason={completion?.reason}
+            onOpenWork={personId ? onOpenWork : undefined}
+          />
+          {!!completion?.evidence_ids.length && (
+            <div className="brief-basis">
+              {completion.evidence_ids.map((id, index, ids) => (
+                <button
+                  key={id}
+                  className="brief-source"
+                  onClick={() => onOpenEvidence(id)}
+                >
+                  Read completion evidence{ids.length > 1 ? ` ${index + 1}` : ""}
                 </button>
-              )}
-            </article>
-          ))}
+              ))}
+            </div>
+          )}
         </section>
       )}
+      {achieved && recordedDecisions ? (
+        <details className="goal-supporting-details">
+          <summary>Recorded decisions</summary>
+          {recordedDecisions}
+        </details>
+      ) : recordedDecisions}
       <div
         className="goal-working-view"
         data-has-checks={
@@ -1545,196 +1663,168 @@ export function GoalBrief({
           conditions.every((item) => item.status === "unknown")
         }
       >
-        <section
-          className="brief-position"
-          aria-label="Where things stand"
-          data-historical={historicalPosition}
-        >
-          <div className="brief-position-qualification">
-            <span className="goal-position-icon">{positionIcon}</span>
-            {positionState}
-            {positionExplanation}
-            {closed && hasAssessment && (
-              <span className="brief-historical-caption">
-                Earlier assessment
-              </span>
-            )}
-          </div>
-          {!closed &&
-            !personalRequest &&
-            hasAssessment &&
-            !stale &&
-            !beforeDecision && (
-              <section
-                className="brief-reassurance"
-                data-complete={checksMet}
-                aria-label="Your involvement"
-              >
-                <strong>
-                  {checksMet
-                    ? "All saved checks are met"
-                    : "No request for you is recorded"}
-                </strong>
-                {checksMet && (
-                  <>
-                    <p>
-                      No input is requested from you in this assessment. The
-                      goal has not been marked achieved.
-                    </p>
-                    {onReturn && (
-                      <button className="brief-primary" onClick={onReturn}>
-                        Return to priorities
-                      </button>
-                    )}
-                  </>
-                )}
-              </section>
-            )}
-          <div className="brief-section-top">
-            <h2 className={beforeDecision ? undefined : "brief-position-label"}>
-              {beforeDecision
-                ? "Your decision is recorded"
-                : "Where things stand"}
-            </h2>
-          </div>
-          {beforeDecision ? (
-            <>
-              {recordedChoices.map((receipt) => (
-                <div key={receipt.decisionId} className="brief-recorded-choice">
-                  <strong>{receipt.question}</strong>
-                  <p>{receipt.choice}</p>
-                </div>
-              ))}
-              <p className="brief-scope-note">
-                Progress has not yet been updated to reflect this choice.
-              </p>
-              <details className="brief-prior-position">
-                <summary>Assessment before your decision</summary>
-                <GoalReadingPoints className="brief-answer" text={summary} />
-              </details>
-            </>
-          ) : (
-            <GoalReadingPoints
-              className="brief-answer"
-              id={positionId}
-              text={summary}
-            />
-          )}
-
-          <div className="brief-position-support">
-            {conditions.length > 0 && (
-              <nav
-                className="goal-state-map"
-                data-historical={Boolean(
-                  stale || closed || beforeDecision || assessmentUpdate,
-                )}
-                aria-label={
-                  stale || closed || beforeDecision || assessmentUpdate
-                    ? "Earlier completion checks"
-                    : "Completion checks"
-                }
-              >
-                {(
-                  [
-                    ["blocked", "Blocked"],
-                    ["unsatisfied", "Still needed"],
-                    ["unknown", "To verify"],
-                    ["satisfied", "Met"],
-                  ] as const
-                ).map(([state, label]) => {
-                  const checks = conditions.filter(
-                    (item) => item.status === state,
-                  );
-                  return checks.length ? (
-                    <button
-                      key={state}
-                      type="button"
-                      data-status={state}
-                      aria-description={`Show ${state === "satisfied" ? "met" : state === "unsatisfied" ? "remaining" : state === "unknown" ? "unconfirmed" : "blocked"} checks`}
-                      onClick={() => revealCheck(checks[0])}
-                    >
-                      <CheckIcon status={state} />
-                      <span>
-                        {checks.length} {label.toLowerCase()}
-                      </span>
-                      <ForwardIcon down />
-                    </button>
-                  ) : null;
-                })}
-              </nav>
-            )}
-          </div>
-          {!closed &&
-            (stale || !hasAssessment || beforeDecision) &&
-            Boolean(
-              assessmentUpdate?.message ||
-              refresh ||
-              gap?.clarification_replies?.length ||
-              (gap?.refresh_state && gap.refresh_state !== "idle"),
-            ) && (
-              <p className="brief-freshness" role="status">
-                {stale && !beforeDecision
-                  ? "This is the last known position. "
-                  : ""}
-                {assessmentUpdate?.message ??
-                  (!refresh &&
-                  !gap?.clarification_replies?.length &&
-                  (!gap?.refresh_state || gap.refresh_state === "idle")
-                    ? "Assessment updates aren’t available in this workspace."
-                    : gap?.refresh_state === "idle"
-                      ? gap.clarification_replies?.length
-                        ? "Your reply is saved. The assessment has not been updated yet."
-                        : gap.freshness === "unavailable"
-                          ? "Company records have changed or this saved assessment cannot be reauthorized as current. Assess this goal to check its position."
-                          : "Assess this goal when you’re ready to check the latest evidence."
-                      : "Update activity is unavailable.")}
-              </p>
-            )}
-          {!refresh &&
-            !closed &&
-            (stale || !hasAssessment || beforeDecision) &&
-            !["pending", "running"].includes(gap?.refresh_state ?? "") && (
-              <WorkspaceSetupHelp need="assessment" />
-            )}
-          {refresh &&
-            !closed &&
-            !loading &&
-            (stale || !hasAssessment || beforeDecision) && (
-              <div className="brief-refresh brief-visible-refresh">
-                <button
-                  className="brief-primary"
-                  disabled={refresh.pending}
-                  onClick={refresh.run}
+        {!achieved && (
+          <section
+            className="brief-position"
+            aria-label="Where things stand"
+            data-historical={historicalPosition}
+          >
+            {!closed &&
+              !personalRequest &&
+              checksMet &&
+              hasAssessment &&
+              !stale &&
+              !beforeDecision && (
+                <section
+                  className="brief-reassurance"
+                  data-complete={checksMet}
+                  aria-label="Your involvement"
                 >
-                  {refresh.pending
-                    ? "Assessing evidence…"
-                    : hasAssessment
-                      ? "Update assessment"
-                      : "Assess this goal"}
-                </button>
-                {refresh.message &&
-                  !(
-                    !hasAssessment &&
-                    gap?.freshness === "unavailable" &&
-                    !refresh.pending
-                  ) && <p role="status">{refresh.message}</p>}
-                {refresh.error && <p role="alert">{refresh.error}</p>}
-              </div>
+                  <strong>
+                    {checksMet
+                      ? "All saved checks are met"
+                      : "No request for you is recorded"}
+                  </strong>
+                  {checksMet && (
+                    <>
+                      <p>
+                        No input is requested from you in this assessment. The
+                        goal has not been marked achieved.
+                      </p>
+                      {onReturn && (
+                        <button className="brief-primary" onClick={onReturn}>
+                          Return to priorities
+                        </button>
+                      )}
+                    </>
+                  )}
+                </section>
+              )}
+            <div className="brief-section-top">
+              {assessmentAction && (
+                <AssessmentAction
+                  label={hasAssessment ? "Update assessment" : "Assess this goal"}
+                  guidance={assessmentGuidance}
+                  pending={assessmentAction.pending}
+                  run={assessmentAction.run}
+                />
+              )}
+              <span className="goal-assessed-context"
+                onMouseEnter={() => setAssessmentDateVisible(true)}
+                onMouseLeave={() => setAssessmentDateVisible(false)}>
+                <h2 className={beforeDecision ? undefined : "brief-position-label"}>
+                  {date ? <button type="button" className="goal-assessed-heading"
+                    aria-describedby={assessmentDateId}
+                    onFocus={() => setAssessmentDateVisible(true)}
+                    onBlur={() => setAssessmentDateVisible(false)}
+                    onClick={() => setAssessmentDateVisible(true)}
+                    onKeyDown={(event) => { if (event.key === "Escape") { setAssessmentDateVisible(false); event.stopPropagation(); } }}>
+                    {beforeDecision ? "Your decision is recorded" : "Where things stand"}
+                  </button> : beforeDecision ? "Your decision is recorded" : "Where things stand"}
+                </h2>
+                {date && <span role="tooltip" id={assessmentDateId} className="goal-assessed-tooltip" hidden={!assessmentDateVisible}>
+                  Last assessed {briefDate(date)}
+                </span>}
+              </span>
+              {positionExplanation}
+            </div>
+            {(assessmentUpdate || !hasAssessment) && (
+              <p className="goal-position-date">
+                {assessmentUpdate?.label ?? (gap?.freshness === "unavailable" ? "Assessment unavailable" : "Not assessed yet")}
+              </p>
             )}
-          {!loading && gap?.freshness === "unavailable" && (
-            <GoalAssessmentHistory
-              key={`${goal.goal_id}:${goal.version_id}:${gap.refresh_state}`}
-              goalId={goal.goal_id}
-              goalVersionId={goal.version_id}
-              onOpenEvidence={onOpenEvidence}
-            />
-          )}
-          {loading && !focus && (
-            <p className="brief-loading" role="status">
-              Loading related work…
-            </p>
-          )}
-        </section>
+            {beforeDecision ? (
+              <>
+                {recordedChoices.map((receipt) => (
+                  <div key={receipt.decisionId} className="brief-recorded-choice">
+                    <strong>{receipt.question}</strong>
+                    <p>{receipt.choice}</p>
+                  </div>
+                ))}
+                <p className="brief-scope-note">
+                  Progress has not yet been updated to reflect this choice.
+                </p>
+                <details className="brief-prior-position">
+                  <summary>Assessment before your decision</summary>
+                  <GoalReadingPoints className="brief-answer" text={summary} />
+                </details>
+              </>
+            ) : (
+              <GoalReadingPoints
+                className="brief-answer"
+                id={positionId}
+                text={summary}
+              />
+            )}
+
+            {hasAssessment &&
+              !conditions.length &&
+              !beforeDecision &&
+              gap?.freshness !== "unavailable" && (
+                <p className="brief-check-coverage brief-scope-note">
+                  Individual check results are missing from this assessment.
+                </p>
+              )}
+
+            {!closed &&
+              (stale || !hasAssessment || beforeDecision) &&
+              Boolean(
+                assessmentUpdate?.message ||
+                (!assessmentAction && refresh) ||
+                gap?.clarification_replies?.length ||
+                (gap?.refresh_state && gap.refresh_state !== "idle"),
+              ) && (
+                <p className="brief-freshness" role="status">
+                  {stale && !beforeDecision
+                    ? "This is the last known position. "
+                    : ""}
+                  {assessmentUpdate?.message ??
+                    (!refresh &&
+                    !gap?.clarification_replies?.length &&
+                    (!gap?.refresh_state || gap.refresh_state === "idle")
+                      ? "Assessment updates aren’t available in this workspace."
+                      : gap?.refresh_state === "idle"
+                        ? gap.clarification_replies?.length
+                          ? "Your reply is saved. The assessment has not been updated yet."
+                          : gap.freshness === "unavailable"
+                            ? "Company records have changed or this saved assessment cannot be reauthorized as current. Assess this goal to check its position."
+                            : "Assess this goal when you’re ready to check the latest evidence."
+                        : "Update activity is unavailable.")}
+                </p>
+              )}
+            {!refresh &&
+              !closed &&
+              (stale || !hasAssessment || beforeDecision) &&
+              !["pending", "running"].includes(gap?.refresh_state ?? "") && (
+                <WorkspaceSetupHelp need="assessment" />
+              )}
+            {assessmentAction?.error && (
+              <p className="brief-assessment-feedback" role="alert">
+                {assessmentAction.error}
+              </p>
+            )}
+            {assessmentFeedback && (
+              <p className="brief-assessment-feedback" role="status">
+                {assessmentFeedback}
+              </p>
+            )}
+            {!loading && gap?.freshness === "unavailable" && (
+              <GoalAssessmentHistory
+                key={`${goal.goal_id}:${goal.version_id}:${gap.refresh_state}`}
+                goalId={goal.goal_id}
+                goalVersionId={goal.version_id}
+                onOpenEvidence={onOpenEvidence}
+              />
+            )}
+            {loading && !focus && (
+              <p className="brief-loading" role="status">
+                Loading related work…
+              </p>
+            )}
+          </section>
+        )}
+
+        {(!nextMove || personalRequest) && assignment}
 
         <div className="brief-goal-map brief-cohesive-progress">
           {(hasAssessment ||
@@ -1749,7 +1839,10 @@ export function GoalBrief({
               aria-label="Path to completion"
               tabIndex={-1}
             >
-              <div className="brief-check-list">
+              <div
+                className="brief-check-list"
+                hidden={!conditions.length && !waiting.length}
+              >
                 <div className="brief-section-top">
                   <h2>{completionHeading}</h2>
                   {explain(
@@ -1765,6 +1858,87 @@ export function GoalBrief({
                   )}
                 </div>
 
+                {!closed &&
+                  !historicalPosition &&
+                  (conditions.length > 0 || personalRequest) && (
+                    <p
+                      className="goal-completion-involvement"
+                      data-personal={personalRequest && !beforeDecision}
+                    >
+                      {waiting.length
+                        ? "Needs your decision"
+                        : interventions.some(
+                              (item) =>
+                                !replies(
+                                  goal,
+                                  gap,
+                                  replyRequestKey(
+                                    item.conditionId,
+                                    item.interventionIndex,
+                                  ),
+                                ).complete,
+                            ) && !beforeDecision
+                          ? "Needs your input"
+                          : interventions.length && !beforeDecision
+                            ? "Your input is saved"
+                            : "No input requested from you in this assessment."}
+                    </p>
+                  )}
+                <div className="brief-position-support">
+                  {conditions.some(
+                    (condition) => condition.status !== "unknown",
+                  ) && (
+                    <nav
+                      className="goal-state-map"
+                      data-historical={Boolean(
+                        stale || closed || beforeDecision || assessmentUpdate,
+                      )}
+                      aria-label={
+                        stale || closed || beforeDecision || assessmentUpdate
+                          ? "Earlier completion checks"
+                          : "Completion checks"
+                      }
+                    >
+                      {(
+                        [
+                          ["blocked", "Blocked"],
+                          ["unsatisfied", "Still needed"],
+                          ["satisfied", "Met"],
+                        ] as const
+                      ).map(([state, label]) => {
+                        const checks = conditions.filter(
+                          (item) => item.status === state,
+                        );
+                        return checks.length ? (
+                          <button
+                            key={state}
+                            type="button"
+                            data-status={state}
+                            aria-description={`Show ${state === "satisfied" ? "met" : state === "unsatisfied" ? "remaining" : "blocked"} checks`}
+                            onClick={() => revealCheck(checks[0])}
+                          >
+                            <CheckIcon status={state} />
+                            <span>
+                              {checks.length} {label.toLowerCase()}
+                            </span>
+                            <ForwardIcon down />
+                          </button>
+                        ) : null;
+                      })}
+                    </nav>
+                  )}
+                </div>
+                {closed && (
+                  <p className="brief-scope-note">
+                    These are the last recorded requirements for this closed
+                    goal.
+                  </p>
+                )}
+                {beforeDecision && (
+                  <p className="brief-scope-note">
+                    These requirements predate your recorded decision.
+                  </p>
+                )}
                 {waiting.length > 0 && (
                   <section
                     className="goal-wide-requests"
@@ -1877,7 +2051,8 @@ export function GoalBrief({
                                 <small>Met</small>
                                 <GoalReadingPoints text={condition.summary} />
                                 {checkWork(condition)}
-                                {sources(condition.evidence_ids)}
+                                {sources(condition.evidence_ids,"Source",condition.summary)}
+                                {updateRequirement(condition)}
                               </div>
                             </li>
                           ))}
@@ -1891,15 +2066,6 @@ export function GoalBrief({
                     </div>
                   )}
                 </div>
-                {!conditions.length && (
-                  <p className="brief-scope-note">
-                    {achieved
-                      ? "This goal was closed as achieved. See its record for the closure."
-                      : hasAssessment
-                        ? "This assessment has not established completion conditions."
-                        : "Completion checks have not been assessed yet."}
-                  </p>
-                )}
               </div>
               {!closed &&
                 gap &&
@@ -1977,15 +2143,24 @@ export function GoalBrief({
             </section>
           )}
 
+          {(!nextMove || stale) && savedApproaches}
+          {onOpenWork && personId && achieved && (
+            <GoalAssignments
+              goalId={goal.goal_id}
+              onOpenWork={onOpenWork}
+              historical
+            />
+          )}
           <section
             className="brief-assessment-reading"
-            aria-label="Assessment and sources"
+            aria-label="How we know"
           >
             {positionTools}
           </section>
 
           <div className="goal-supporting-actions">
-            {!hasAssessment &&
+              {!closed &&
+              !hasAssessment &&
               !blockedWork.length &&
               !personalRequest &&
               !otherWork.length && (

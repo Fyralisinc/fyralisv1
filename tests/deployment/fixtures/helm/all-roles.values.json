@@ -12,20 +12,117 @@
     "webhookApi": {
       "enabled": true,
       "replicas": 1,
+      "databaseConnectionsPerPod": 1,
       "autoscaling": {"enabled": true, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
-      "podDisruptionBudget": {"enabled": true, "maxUnavailable": 1}
+      "podDisruptionBudget": {"enabled": true, "maxUnavailable": 1},
+      "runtime": {
+        "sourceOnboardingConfigMapName": "source-onboarding",
+        "stateClaimName": "source-onboarding-state",
+        "credentialSecrets": [
+          {
+            "name": "github-webhook",
+            "key": "webhook-secret",
+            "mountPath": "/var/run/secrets/fyralis/sources/github/webhook-secret"
+          },
+          {
+            "name": "fireflies-webhook",
+            "key": "webhook-signing-secret",
+            "mountPath": "/var/run/secrets/fyralis/sources/fireflies/webhook-signing-secret"
+          },
+          {
+            "name": "slack-signing",
+            "key": "signing-secret",
+            "mountPath": "/var/run/secrets/fyralis/sources/slack/signing-secret"
+          },
+          {
+            "name": "grafana-webhook",
+            "key": "webhook-signing-secret",
+            "mountPath": "/var/run/secrets/fyralis/sources/grafana/webhook-signing-secret"
+          }
+        ],
+        "listenHost": "0.0.0.0",
+        "listenPort": 8788,
+        "servicePort": 80,
+        "rawKafkaBootstrapServers": "kafka.fyralis-contract.svc:9093",
+        "rawKafkaSecurityProtocol": "SASL_SSL",
+        "rawKafkaSaslMechanism": "SCRAM-SHA-512",
+        "rawKafkaSaslUsername": "source-webhook",
+        "rawS3Bucket": "fyralis-contract-raw",
+        "rawS3EndpointUrl": "https://s3.fyralis-contract.example",
+        "rawS3Region": "us-east-1",
+        "rawS3AddressingStyle": "path",
+        "rawS3RetentionClass": "raw-30d",
+        "rawS3ServerSideEncryption": "AES256",
+        "rawS3KmsKeyId": "",
+        "databaseConnectTimeoutSeconds": 10,
+        "ingressNetwork": {"namespace": "ingress", "podLabel": "gateway"},
+        "databaseNetwork": {"namespace": "database", "podLabel": "postgres"},
+        "rawTransportNetwork": {"namespace": "kafka", "podLabel": "kafka"},
+        "rawCustodyNetwork": {"namespace": "storage", "podLabel": "s3"}
+      }
     },
     "pollBackfill": {
       "enabled": true,
       "replicas": 1,
       "autoscaling": {"enabled": true, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
-      "podDisruptionBudget": {"enabled": true, "maxUnavailable": 1}
+      "podDisruptionBudget": {"enabled": true, "maxUnavailable": 1},
+      "runtime": {
+        "sourceOnboardingConfigMapName": "source-onboarding",
+        "stateClaimName": "source-onboarding-state",
+        "credentialSecrets": [
+          {
+            "name": "fyralis-contract-poll-backfill-source",
+            "key": "credential",
+            "mountPath": "/var/run/secrets/fyralis/sources/jira/credential"
+          }
+        ],
+        "environmentSecrets": [],
+        "rawKafkaBootstrapServers": "kafka.fyralis-contract.svc:9093",
+        "rawKafkaSecurityProtocol": "SASL_SSL",
+        "rawKafkaSaslMechanism": "SCRAM-SHA-512",
+        "rawKafkaSaslUsername": "source-poll",
+        "rawS3Bucket": "fyralis-contract-raw",
+        "rawS3EndpointUrl": "https://s3.fyralis-contract.example",
+        "rawS3Region": "us-east-1",
+        "rawS3AddressingStyle": "path",
+        "rawS3RetentionClass": "raw-30d",
+        "rawS3ServerSideEncryption": "AES256",
+        "rawS3KmsKeyId": "",
+        "databaseConnectTimeoutSeconds": 10,
+        "jiraBackfillDays": 90,
+        "databaseNetwork": {"namespace": "database", "podLabel": "postgres"},
+        "providerNetwork": {"namespace": "egress", "podLabel": "https-proxy"},
+        "rawTransportNetwork": {"namespace": "kafka", "podLabel": "kafka"},
+        "rawCustodyNetwork": {"namespace": "storage", "podLabel": "s3"}
+      }
     },
     "rawNormalizer": {
       "enabled": true,
       "replicas": 1,
+      "databaseConnectionsPerPod": 1,
       "autoscaling": {"enabled": true, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
-      "podDisruptionBudget": {"enabled": true, "maxUnavailable": 1}
+      "podDisruptionBudget": {"enabled": true, "maxUnavailable": 1},
+      "runtime": {
+        "sourceOnboardingConfigMapName": "source-onboarding",
+        "stateClaimName": "source-onboarding-state",
+        "rawKafkaBootstrapServers": "kafka.fyralis-contract.svc:9093",
+        "rawKafkaSecurityProtocol": "SASL_SSL",
+        "rawKafkaSaslMechanism": "SCRAM-SHA-512",
+        "rawKafkaSaslUsername": "source-normalizer",
+        "rawS3Bucket": "fyralis-contract-raw",
+        "rawS3EndpointUrl": "https://s3.fyralis-contract.example",
+        "rawS3Region": "us-east-1",
+        "rawS3AddressingStyle": "path",
+        "rawS3RetentionClass": "raw-30d",
+        "rawS3ServerSideEncryption": "AES256",
+        "rawS3KmsKeyId": "",
+        "consumerGroupId": "fyralis-source-normalizer-v1",
+        "databaseConnectTimeoutSeconds": 10,
+        "databaseNetwork": {"namespace": "database", "podLabel": "postgres"},
+        "rawTransportNetwork": {"namespace": "kafka", "podLabel": "kafka"},
+        "rawCustodyNetwork": {"namespace": "storage", "podLabel": "s3"},
+        "normalizedTransportNetwork": {"namespace": "kafka", "podLabel": "kafka"}
+      }
     },
     "evidenceCoordinator": {
       "enabled": true,
@@ -39,6 +136,10 @@
       "autoscaling": {"enabled": true, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
       "podDisruptionBudget": {"enabled": true, "maxUnavailable": 1},
       "runtime": {
+        "sourceOnboardingConfigMapName": "source-onboarding",
+        "databaseNetwork": {"namespace": "database", "podLabel": "postgres"},
+        "rawTransportNetwork": {"namespace": "kafka", "podLabel": "kafka"},
+        "rawCustodyNetwork": {"namespace": "storage", "podLabel": "s3"},
         "rawKafkaBootstrapServers": "kafka.fyralis-contract.svc:9093",
         "rawKafkaSecurityProtocol": "SASL_SSL",
         "rawKafkaSaslMechanism": "SCRAM-SHA-512",
@@ -54,11 +155,86 @@
         "databaseConnectTimeoutSeconds": 10
       }
     },
+    "documentProjection": {
+      "enabled": true,
+      "replicas": 1,
+      "autoscaling": {"enabled": true, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
+      "podDisruptionBudget": {"enabled": true, "maxUnavailable": 1},
+      "runtime": {
+        "sourceOnboardingConfigMapName": "source-onboarding",
+        "stateClaimName": "source-onboarding-state",
+        "normalizedKafkaClusterId": "contract-cluster-from-admin",
+        "normalizedKafkaBootstrapServers": "kafka.fyralis-contract.svc:9093",
+        "normalizedKafkaSecurityProtocol": "SASL_SSL",
+        "normalizedKafkaSaslMechanism": "SCRAM-SHA-512",
+        "normalizedKafkaSaslUsername": "document-projection",
+        "consumerGroupId": "fyralis-document-projector-v1",
+        "databaseConnectTimeoutSeconds": 10,
+        "databaseNetwork": {"namespace": "database", "podLabel": "postgres"},
+        "normalizedTransportNetwork": {"namespace": "kafka", "podLabel": "kafka"}
+      }
+    },
+    "documentRoutes": {
+      "enabled": true,
+      "replicas": 1,
+      "databaseConnectionsPerPod": 1,
+      "resources": {
+        "requests": {
+          "cpu": "100m",
+          "memory": "128Mi"
+        },
+        "limits": {
+          "cpu": "500m",
+          "memory": "512Mi"
+        }
+      },
+      "probes": {
+        "initialDelaySeconds": 2,
+        "periodSeconds": 10,
+        "timeoutSeconds": 2,
+        "failureThreshold": 3
+      },
+      "autoscaling": {
+        "enabled": true,
+        "minReplicas": 1,
+        "maxReplicas": 2,
+        "targetCPUUtilizationPercentage": 80
+      },
+      "podDisruptionBudget": {
+        "enabled": true,
+        "maxUnavailable": 1
+      },
+      "runtime": {
+        "sourceOnboardingConfigMapName": "source-onboarding",
+        "sourceOnboardingConfigMapKey": "source-onboarding.json",
+        "stateClaimName": "source-onboarding-state",
+        "databaseConnectTimeoutSeconds": 10,
+        "databaseNetwork": {
+          "namespace": "database",
+          "podLabel": "postgres"
+        }
+      }
+    },
     "identityRepairRedrive": {
       "enabled": true,
       "replicas": 1,
       "autoscaling": {"enabled": true, "minReplicas": 1, "maxReplicas": 2, "targetCPUUtilizationPercentage": 80},
       "podDisruptionBudget": {"enabled": true, "maxUnavailable": 1}
+    },
+    "codeIndex": {
+      "enabled": true,
+      "replicas": 1,
+      "autoscaling": {
+        "enabled": true,
+        "minReplicas": 1,
+        "maxReplicas": 2,
+        "targetCPUUtilizationPercentage": 80
+      },
+      "podDisruptionBudget": {
+        "enabled": true,
+        "maxUnavailable": 1
+      },
+      "databaseConnectionsPerPod": 4
     },
     "assimilation": {
       "enabled": true,

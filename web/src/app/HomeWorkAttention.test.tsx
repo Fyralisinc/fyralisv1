@@ -82,7 +82,26 @@ async function setup() {
               ? []
               : replied
                 ? []
-                : [frame("owned"), frame("external", "external_event")],
+                : [
+                    frame("owned"),
+                    frame("external", "external_event"),
+                    {
+                      ...frame("authorization"),
+                      wait: {
+                        ...frame("authorization").wait!,
+                        native_decision_id: "exact-approval",
+                      },
+                    },
+                    {
+                      ...frame("goal work"),
+                      request: {
+                        ...frame("goal work").request,
+                        goal_step: {
+                          pursuit_id: "goal-pursuit:goal-work",
+                        } as NonNullable<WorkFrame["request"]["goal_step"]>,
+                      },
+                    },
+                  ],
             next_cursor: null,
           });
     if (path.startsWith("/api/capability-requests?"))
@@ -140,9 +159,12 @@ it("UX01 shows only owned human Work and explicitly routed delivery input, opens
     name: /Delivery mine.*What scope for mine/,
   });
   expect(screen.queryByText("Work external")).toBeNull();
+  expect(screen.queryByText("Work authorization")).toBeNull();
   expect(screen.queryByText("Delivery someone-else")).toBeNull();
   fireEvent.click(work);
   expect(s.onOpenWork).toHaveBeenCalledWith("owned");
+  fireEvent.click(screen.getByRole("button", { name: /Work goal work/ }));
+  expect(s.onOpenWork).toHaveBeenLastCalledWith("goal-pursuit:goal-work");
   fireEvent.click(delivery);
   expect(s.onOpenRequest).toHaveBeenCalledWith({
     providerId: "company",

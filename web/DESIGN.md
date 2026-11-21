@@ -1,5 +1,36 @@
 # Fyralis workspace
 
+## Visual role ownership — 2026-11-11
+
+Repeated content must keep the same importance across routes. Use the existing token ramp:
+page28px/phone24px; compact/dialog24px; section/item18px; subordinate heading16px; reading16px;
+control14px; metadata13px. Headings600, controls500/550, reading400. The selected Goal check shares
+the18px section role. Actual editable text is16px independently of its14px label. Keep body leading
+1.6–1.65 and bounded reading measure; code/logs and compact file-type markers are explicit exceptions.
+Where things stand and Path to completion are equal18px/600/ink sections with matching rhythm.
+
+Preserve the single self-hosted Instrument Sans and forest/neutral identity. Use ink for reading,
+muted for secondary dates/locators and forest for deliberate actions; semantic status colors retain
+their meanings. A title, icon or border must not invent urgency. Dialog/source titles are24px and
+must not overpower their content. Main controls/phone targets are44px. Use the authored SVG family
+for rendered controls while preserving literal native text and accessible action names.
+
+Edit the owning rule instead of adding an override layer. Generic modal rules target direct title
+children, never every nested h2. Page-before-dock DOM order must match reading/tab order; preserve
+the same mounted Ask composer. Full Ask temporarily hides the retained updates page, and return
+restores it. [Rendered evidence and limits](../docs/reports/product-visual-system-20261111.md).
+
+## Shared visual and recovery rules — 2026-11-11
+
+Use the authored24px SVG family:1.65px rounded strokes, consistent optical alignment and a drawn F
+monogram. Navigation retains visible labels; hover Explain stays quiet until hover or keyboard
+focus. Avoid text-font glyphs as rendered arrow, close or brand icons. Source-return focus needs
+an8px transcript inset for its2px outline and4px offset; source controls retain44px targets on phone.
+One How we know groups exact document locators while preserving all cited passages and original
+claims. Source dates come from the original, never an answer timestamp. Native private follow-up
+acknowledgement is independent of company updates; show save/conflict/retry truthfully and protect
+unacknowledged writing. [Verification](../docs/reports/founder-refinement-20261111.md).
+
 Fyralis serves cognitively overloaded founders and executives. Visual quality must make their
 obligation, situation and next action easier to see. Preserve exact requests, honest uncertainty,
 source identity and private writing. Neither a quiet interface nor a saved answer implies authority.
@@ -21,6 +52,17 @@ native situation is visible as sentence points before the working area, with act
 uncertainty and exact personal involvement. Points preserve every word and qualification; they are
 reading structure, never generated summaries.
 An earlier decision/assessment remains qualified before any interpretation.
+
+Goal situation leads with the saved content. Its actual saved assessment date is available from
+Where things stand by hover, keyboard focus or tap, with Escape dismissal. Do not add a blanket
+May be out of date line. Specific pending/unavailable and post-decision states remain honest,
+without a separate Earlier assessment strip. Existing-assessment setup/refresh detail belongs in How we know;
+unassessed recovery remains visible. Path to completion is the stable working heading for current,
+stale, closed and post-decision views, with explicit historical qualifications. Its status navigation,
+actual personal-input cue and exact request controls stay together. Requirements with no recorded
+state carry no uncertainty badge, icon or invented assignment. Unselected requirements show a
+bounded two-line literal preview; selected detail retains full wording and sources. Optional generic
+follow-up drafting is secondary. There is one no-input statement in this working region.
 
 The completion map and one focused condition are the working surface. Keep native check order and
 exact check/request IDs. Default to a personal request, then blocked, then the first remaining check
@@ -52,12 +94,16 @@ and duplicated Work toward this goal coverage list. Work without a current condi
 available in Other recorded work; blocked unmatched work opens visibly. Operational Work retains its
 existing roles, receipts and controls. No UI grouping grants execution authority.
 
-One Assessment & sources disclosure holds the full saved reasoning, date, cited passages and all
-additional distinct source IDs. It preserves its expansion across Goal returns. Conversation reading
+One How we know disclosure holds the full saved reasoning, date, cited passages, original Goal
+sources, record/history/context and all additional distinct source IDs. Keep this single entrance
+available when the assessment fails to load. It preserves its expansion across Goal returns. Conversation reading
 is independent, through the same sole Ask dock, with all existing writing/receipt keys unchanged.
 Exact Goal record/history and related goals remain supporting depth after the working content.
-More goal tools groups Review proposed approaches and Review delegated permissions with their actual
-outcomes explained before opening; native review/confirmation and guards remain. There is one
+Saved approaches appear beside the suggested next action only when linked records exist. If there
+is no current next action, their quiet entry follows the completion checks. Empty results add no
+control; read failures offer an inline retry. Load this authorized read after Goal selection without
+blocking the main Goal read. Review delegated permissions belongs in Goal options and loads only
+when requested. Both retain native review, confirmation, version and permission guards. There is one
 next-action generator in the working region, including when other personal requests exist. Every distinct native source uses the existing
 authorized reader. Explicit data-marked description, situation and work passages can enter the sole
 Ask without replacing private writing. Explain marks remain contextual, keyboard reachable and
@@ -65,9 +111,10 @@ visible on coarse pointers. The stable Goal Ask dock aligns with the1008px body 
 viewport space, including local preview banners.
 
 A progress track counts recorded checks, never effort, time or probability. When every check is
-unknown, show an uncertainty icon and an unconfirmed count instead of an empty progress track.
+unknown, show only the requirement count instead of an uncertainty badge or empty progress track.
 Earlier/closed/after-decision snapshots are qualified and muted; mismatched or absent checks cannot
-become a zero-progress chart. Proposed standing remains visible in catalog and expanded Goal.
+become a zero-progress chart. Preserve proposed standing in the catalog and supporting Goal record;
+do not add a badge beneath the expanded Goal title.
 Expanded Goal uses compact, labelled status-count navigation to reveal the real underlying check;
 historical counts stay qualified. Contextual Explain controls recede on fine-pointer hover devices;
 only the hovered title, position, section heading, check or request reveals its F. Keyboard focus
@@ -85,34 +132,52 @@ native item once; review, confirmation and source reading belong inside the Goal
 available Goal context remain in Other requests. Preserve truthful loading, unavailable and
 unconnected states, bounded expansion, the selected filter and return focus.
 
-Home visibly names Open goal within the single row control. Known empty Home has one Browse company
-goals action and no irrelevant empty filter; retained empty data stays calm during reread. Titles use
+Home visibly names Open goal within the single row control. Empty Home places Browse company goals
+and Browse company updates side by side when space allows. Priorities help opens from the heading.
+Retained empty data stays calm during reread. Titles use
 the shared28px/24px roles, item headings18px, reasons16px, controls14px and metadata13px. tokens.css
 owns these rem-based roles across Home, company Goals, Goal detail and Ask.
 
-Ask has one workspace edge: a compact bottom dock expands in place and the answer's follow-up
-stays at that same anchor. The dock reserves layout space and never covers reading controls.
-Expanded Goal has only this Ask entry, names its current Goal and aligns to the Goal surface.
-Assessment detail/history in the body are reading controls. Existing private Goal conversations
-continue through the same dock without replacing their writing or native pending receipt. A visible
-Read reply / Review interrupted reply control reveals a recovered conversation's latest turn without
-stealing scroll while the founder types. New questions use the existing full Ask result surface.
-Navigation remains stable. Writing grows within bounded height; no nested textarea card or giant
-empty header. Pointer motion is short and interruptible; keyboard/Cmd-K and reduced motion are
-immediate. True source, consequential decision and utility dialogs keep their existing protection.
+Ask has one quiet workspace entry. Opening it expands the existing composer beneath Home or the
+selected Goal, in reserved space with explicit scope, quiet Conversations and Close controls. Typing
+keeps the page and bookmark unchanged. Valid Send immediately promotes the same mounted composer
+and question into the chronological conversation; invalid input stays in place. Saved history and
+bookmarks open directly. The workspace stays mounted for return continuity.
+Conversations is secondary history; New conversation starts a separate private thread without
+clearing old writing. Expanded Goal has one Ask dock, aligned with its body and reserving viewport
+space, plus a quiet Conversations history control. Explain passes the exact selected passage into
+this same surface. True source, consequential decision and utility dialogs retain their protection.
 
-Ask reads answer first, then its named goal action. Native summary text has the18px lead role only
-when actually supplied; full answer/citations remain. Continue this conversation names the compact
-inline composer; original issuance scope remains visible. A short literal first line identifies a
-multiline message, with the complete original available below. Never rewrite a backend answer or
-infer a new goal scope from a related Goal link. The global dock consistently names Ask Fyralis and
-uses the same conversation icon and alignment as its goal-scoped form.
+Read the founder's full question followed by the answer. Keep typography at the shared reading
+roles, bounded measure and restrained forest action. Quiet actual As of or Asked dates remain
+visible at rest. Each Ask answer has one How we know disclosure for coverage and every distinct
+summary/detail source. Do not repeat supporting-source dropdowns beneath its paragraphs. Opening
+an original retains all claims linked to that source. Keep prior answers' disclosure state while
+new answers start closed. Comparison answers use readable accessible tables. Never rewrite backend answers or infer a new
+conversation scope from a related Goal link. Recommendations, draft text and actual actions retain
+honest native distinctions; conversation history is never company evidence or action authority.
+
+The composer grows with writing to a bounded height. Use one input surface and one focus outline,
+no nested textarea card or giant empty header. Selected source context is a compact disclosure
+inside the composer. Its exact draft and passage save privately with revision checks. An accepted
+reply clears only its submitted writing generation; new writing remains even if the text matches.
+Save conflict or lost connection preserves writing with actionable recovery. Phone keeps the
+composer and controls reachable at320px without horizontal overflow. Use SVG arrows and named
+controls; keyboard shortcuts and reduced motion remain immediate.
+
+Restore a per-thread visible message anchor/offset after history and Goal detours before any
+follow-end logic. Follow a new answer only when already at the end; otherwise offer a quiet new
+reply control. Reply arrival never steals focus. Reopen native saved/pending records without
+resending; explicit same-ID recovery retains custody. Old saved-answer URLs remain valid and
+may seed a private thread without modifying their original records. Protected legacy RAM drafts
+and Work receipts keep their own deliberate adapters until the preservation gate permits removal.
 
 `tokens.css` owns identity, `workspace.css` owns shared foundations and `goal-orientation.css` owns
 the purpose-specific catalog/Goal compositions. `home-navigation.css` owns Home Goal rows and
 their Goal-arrival emphasis. `goal-cohesion.css` owns condition/action
-threads and the Goal-scoped dock treatment; `ask-dock.css` owns
-the Ask entry and follow-up surface, and existing component styles own their unique controls/states.
+threads and the Goal-scoped dock treatment; `ask-dock.css` owns the compact workspace entry,
+`ask-conversation.css` owns the shared transcript/composer/history, and existing component styles
+own their unique controls/states.
 Both production and synthetic preview load the same composition. The preview embeds the local font
 through esbuild; the production build emits its versioned static asset. No runtime font service.
 
@@ -126,21 +191,30 @@ through one disclosure and exact count navigation. Long position prose uses a qu
 Keep company-search status in one reserved header line, with no false empty result or continuation
 against a pending scope. The authorized index may precede progress, but cannot imply an assessment.
 
-Ask titles identify the latest question; earlier turns identify their issued scope. A folded draft
-is visible, and exact follow-up recovery requires a current matching request. A new source resets
+The conversation header identifies its stable scope; each turn retains its original wording and
+historical date. Exact follow-up recovery requires a current matching native request. A new source resets
 the previous title/claim/query; returning from Ask restores the original reading. Literal matches
 can supply Ask’s bounded reading context without rewriting the original. Small purpose disclosures
 and links need a44px phone target. Work preparation carries Goal context into multiline terms,
 requires review and the actual request role, and shows the effective saved state. Current completion
 outputs lead; source reads, invalidated results and execution provenance remain supporting detail.
 
-For all-unconfirmed expanded Goals, native count navigation carries uncertainty once; mixed progress
-retains its completion total. “Assessment & sources” reveals the full saved reasoning and provenance together. The catalog has one continuation control across local reveal, native loading and
-completion, with guarded aria-disabled behavior to preserve keyboard position. A long Ask message
-shows a bounded literal preview at rest, with its complete original still expandable.
+Expanded Goals show count navigation only for recorded Met, Blocked and Still needed states; mixed
+progress retains its completion total. “How we know” reveals saved reasoning and provenance. Every
+requirement offers an inline Update or correct action when authorized, independent of its state.
+The form asks only for the message, with one Save update action and no Update/Correction choice.
+Save records exact attributed company input; its text and Goal context supply its meaning during
+reassessment. Keep existing command metadata for exact replay. Saving does not directly change
+progress. Private writing and pending/error custody survive closing or changing requirements. The catalog has one continuation control across local reveal, native loading and
+completion, with guarded aria-disabled behavior to preserve keyboard position. Ask keeps the full
+original message in its ordered transcript; history rows use recognizable literal subjects.
 
 A direct Goal opens through its own saved Focus; keep an already admitted matching overview while
 it loads, without fetching the entire catalog for that fallback. An explicit ordinary saved-answer
 link opens the answer directly. Newer writing or deliberate navigation keeps precedence; background
 recovery and operational Work receipts retain their explicit reveal. Saved progress may hydrate
 after the authorized catalog becomes usable, with freshness and native access checks intact.
+
+Goal header: omit the Proposed goal badge. Preserve standing/origin in the supporting record.
+Conversations uses the existing scoped history action, an18px SVG in a44px named target beside
+Goal options. It opens history directly without inference or replacing the current draft.

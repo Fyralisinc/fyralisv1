@@ -1,6 +1,7 @@
 """Explicit host-owned polling. Construction does not start a thread or scheduler."""
 
 from collections.abc import Callable
+from contextlib import suppress
 from datetime import datetime
 from typing import Any
 
@@ -97,7 +98,9 @@ class WorkWorker:
                     if frame.request.maintenance is not None:
                         self.observe(principal, work_id)
                 results.append(self.service.tick(principal, work_id))
-            except (PermissionError, WorkNotFound):
-                # Revocation is not a scheduler instruction to regain access or spend more.
-                continue
+            except PermissionError:
+                with suppress(PermissionError, WorkNotFound):
+                    self.service.record_execution_denial(principal, work_id)
+            except WorkNotFound:
+                pass
         return tuple(results)

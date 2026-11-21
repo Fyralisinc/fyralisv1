@@ -14,9 +14,20 @@ from typing import Annotated, Any, Literal
 from pydantic import Field, model_validator
 
 from fyralis.app import CompanyWorkInstallation, GoalHostPolicy, RuntimeApplication
+from fyralis.app.generated_tools import (
+    IntegerQualificationProfile,
+    IntegerToolInstallation,
+    installed_integer_binding,
+    integer_qualification_bindings,
+)
 from fyralis.app.goal_declarations import GoalDeclarationGrant
+from fyralis.app.maintained_reports import MaintainedReconciliation, reconciliation_probe
+from fyralis.app.operational_accounts import OperationalAccount, operational_bindings
 from fyralis.app.workflow_authoring import WorkflowAuthoringPolicy
-from fyralis.app.workflow_qualification import WorkflowQualificationSource, workflow_qualification_reader
+from fyralis.app.workflow_qualification import (
+    WorkflowQualificationSource,
+    workflow_qualification_reader,
+)
 from fyralis.connectors import repository_bindings
 from fyralis.execution import (
     CapabilityBindingRef,
@@ -38,7 +49,7 @@ from fyralis.foundation import (
 )
 from fyralis.objects import BindEvidenceRequest, Mention, ObjectKind
 from fyralis.semantic_loop import CapabilityReference
-from fyralis.tools import ToolBinding, ToolRef
+from fyralis.tools import ToolBinding, ToolContext, ToolRef
 
 Key = Annotated[str, Field(min_length=1, max_length=200)]
 
@@ -67,23 +78,126 @@ class LocalWorkConfig(Contract):
     workspaces: tuple[LocalWorkspace, ...] = Field(min_length=1, max_length=32)
     tools: tuple[ToolRef, ...] = Field(min_length=1, max_length=100)
     bindings: tuple[CapabilityBindingRef, ...] = Field(default=(), max_length=64)
-    workflow_authoring: WorkflowAuthoringPolicy | None = Field(default=None, exclude_if=lambda value: value is None)
-    workflow_qualifications: tuple[WorkflowQualificationSource, ...] = Field(default=(), max_length=24, exclude_if=lambda value: not value)
+    workflow_authoring: WorkflowAuthoringPolicy | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    workflow_qualifications: tuple[WorkflowQualificationSource, ...] = Field(
+        default=(), max_length=24, exclude_if=lambda value: not value
+    )
     references: tuple[NativeReferenceMapping, ...] = Field(min_length=1, max_length=256)
     max_model_calls: int = Field(ge=1, le=1000)
     max_tool_calls: int = Field(ge=1, le=10000)
     deadline: datetime
     checkout_root: Annotated[str, Field(min_length=1, max_length=4096)] | None = None
+    integer_profiles: tuple[IntegerQualificationProfile, ...] = Field(
+        default=(), max_length=4, exclude_if=lambda value: not value
+    )
+    integer_tools: tuple[IntegerToolInstallation, ...] = Field(
+        default=(), max_length=4, exclude_if=lambda value: not value
+    )
+    operational_accounts: tuple[OperationalAccount, ...] = Field(
+        default=(), max_length=2, exclude_if=lambda value: not value
+    )
+    reply_poll_seconds: int | None = Field(
+        default=None, ge=30, le=3600, exclude_if=lambda value: value is None
+    )
+    maintained_reconciliations: tuple[MaintainedReconciliation, ...] = Field(
+        default=(), max_length=8, exclude_if=lambda value: not value
+    )
+    knowledge_scopes: dict[Key, frozenset[str]] = Field(
+        default_factory=dict, max_length=32, exclude_if=lambda value: not value
+    )
     gap_binding: CapabilityBindingRef | None = None
+    goal_completion_scope: Key | None = None
+    verification_recovery_seconds: int | None = Field(
+        default=None, ge=1, le=300, exclude_if=lambda value: value is None
+    )
+    goal_completion_approvals: dict[Key, Key] = Field(default_factory=dict, max_length=100)
 
     @model_validator(mode="after")
     def reviewed(self) -> LocalWorkConfig:
-        if not self.bindings and self.workflow_authoring is None:
+        if (
+            not self.bindings
+            and self.workflow_authoring is None
+            and self.goal_completion_scope is None
+        ):
             raise ValueError("Install a reviewed binding or an explicit workflow authoring policy")
-        resources = {w.resource_id for w in self.workspaces}
-        if self.workflow_authoring is not None and (not self.workflow_authoring.resource_ids <= resources or not set(self.workflow_authoring.tools) <= set(self.tools) or self.workflow_authoring.expires_at > self.deadline):
-            raise ValueError("Workflow authoring must stay inside the normal work resource/tool/deadline ceiling")
-        if len(resources) != len(self.workspaces) or len(set(self.tools)) != len(self.tools):
+        workspace_resources = {w.resource_id for w in self.workspaces}
+        if self.goal_completion_scope is not None:
+            from fyralis.app.goal_work import ASSESS, READ, VERIFY
+
+            if self.goal_completion_scope not in workspace_resources or not {
+                READ,
+                ASSESS,
+                VERIFY,
+            } <= set(self.tools):
+                raise ValueError(
+                    "Goal completion needs an installed workspace and all native Goal tools"
+                )
+            if not set(self.goal_completion_approvals) <= {t.tool_id for t in self.tools}:
+                raise ValueError("Goal action approvals must name admitted installed tools")
+        elif self.goal_completion_approvals:
+            raise ValueError("Goal action approvals require direct Goal execution")
+        resources = set(workspace_resources)
+        if any(s.resource_id not in resources for s in self.maintained_reconciliations) or len(
+            {(s.resource_id, s.check_key) for s in self.maintained_reconciliations}
+        ) != len(self.maintained_reconciliations):
+            raise ValueError(
+                "Use unique maintained checks in explicitly configured local workspaces"
+            )
+        profiles = {p.profile_id: p for p in self.integer_profiles}
+        if len(profiles) != len(self.integer_profiles) or len(
+            {p.tool for p in self.integer_profiles}
+        ) != len(self.integer_profiles):
+            raise ValueError("Integer profiles require unique identities and exact tool versions")
+        for entry in self.integer_tools:
+            if (
+                entry.profile_id not in profiles
+                or not set(entry.resources) <= workspace_resources
+                or entry.source.resource_id not in workspace_resources
+            ):
+                raise ValueError(
+                    "Integer tools require an installed profile and exact local source/execution scopes"
+                )
+        if len({entry.profile_id for entry in self.integer_tools}) != len(self.integer_tools):
+            raise ValueError("Install each exact integer profile/tool once")
+        accounts = self.operational_accounts
+        if self.reply_poll_seconds is not None and (
+            not any(a.provider == "slack" for a in accounts)
+            or ToolRef(tool_id="slack.dm.thread.read", version=1) not in self.tools
+        ):
+            raise ValueError(
+                "Reply intake requires an explicit Slack account and admitted thread reader"
+            )
+        if len({a.provider for a in accounts}) != len(accounts) or len(
+            {a.connection_id for a in accounts}
+        ) != len(accounts):
+            raise ValueError("Each reviewed host supports one exact account per provider")
+        operational_resources = {r for a in accounts for r in a.resource_labels}
+        if len(operational_resources) != sum(len(a.resource_labels) for a in accounts):
+            raise ValueError("Reviewed operational resource identities must be unambiguous")
+        if resources & operational_resources or any(
+            a.connection_id == CompanyWorkInstallation.connection_id for a in accounts
+        ):
+            raise ValueError(
+                "Operational account resources/connections must be distinct from local workspace identity"
+            )
+        if not self.knowledge_scopes.keys() <= workspace_resources:
+            raise ValueError(
+                "Knowledge scopes require an explicitly configured local company scope"
+            )
+        resources |= operational_resources
+        if self.workflow_authoring is not None and (
+            not self.workflow_authoring.resource_ids <= resources
+            or not set(self.workflow_authoring.tools) <= set(self.tools)
+            or self.workflow_authoring.expires_at > self.deadline
+        ):
+            raise ValueError(
+                "Workflow authoring must stay inside the normal work resource/tool/deadline ceiling"
+            )
+        if len(workspace_resources) != len(self.workspaces) or len(set(self.tools)) != len(
+            self.tools
+        ):
             raise ValueError("Use unique installed resources and exact tool versions")
         if self.deadline.tzinfo is None:
             raise ValueError("Work policy needs an absolute aware deadline")
@@ -92,7 +206,8 @@ class LocalWorkConfig(Contract):
         if any(w.repository_root for w in self.workspaces) and self.checkout_root is None:
             raise ValueError("Repositories require a separate owned checkout root")
         if any(
-            r.native_kind == "workspace" and r.native_id not in resources for r in self.references
+            r.native_kind == "workspace" and r.native_id not in workspace_resources
+            for r in self.references
         ):
             raise ValueError("Workspace references must name installed resources")
         return self
@@ -118,6 +233,9 @@ class ReviewedCompanyWork:
         *,
         clock: Clock | None = None,
         workflow_authoring_model: Any = None,
+        pursuit_gate: Callable[[], None] | None = None,
+        pursuit_provider_free: bool = False,
+        pursuit_restart_authorizer: Callable[..., Any] | None = None,
     ) -> None:
         if policy.actor_object_id is None:
             raise ValueError("Company work requires an attributed existing operator")
@@ -151,7 +269,7 @@ class ReviewedCompanyWork:
         allowed_bindings = frozenset(
             (b.capability_id, b.capability_version, b.binding_version) for b in config.bindings
         )
-        self.installation = CompanyWorkInstallation(
+        self.installation: CompanyWorkInstallation = CompanyWorkInstallation(
             connect,
             tenant_id=policy.principal.tenant_id,
             model=model,
@@ -161,7 +279,12 @@ class ReviewedCompanyWork:
                     config.policy_id,
                     config.policy_version,
                     config.tools,
-                    frozenset(workspaces),
+                    frozenset(
+                        (
+                            *workspaces,
+                            *(r for a in config.operational_accounts for r in a.resource_labels),
+                        )
+                    ),
                     config.max_model_calls,
                     config.max_tool_calls,
                     config.deadline,
@@ -179,11 +302,37 @@ class ReviewedCompanyWork:
                 in allowed_bindings
             ),
             can_manage=lambda p, tenant: False,
-            modules=modules,
+            modules=(
+                *modules,
+                lambda cid, store: self._integer_module(cid, store),
+                *(
+                    lambda cid, store, account=account: operational_bindings(
+                        account,
+                        tenant_id=policy.principal.tenant_id,
+                        read_connection=lambda key: self.installation.authority.connection(
+                            policy.principal.tenant_id, key
+                        ),
+                    )
+                    for account in config.operational_accounts
+                ),
+            ),
+            knowledge_scopes={
+                key: AccessLabel(tenant_id=policy.principal.tenant_id, required_compartments=value)
+                for key, value in config.knowledge_scopes.items()
+            },
+            reply_poll_seconds=config.reply_poll_seconds,
+            goal_completion_scope=config.goal_completion_scope,
+            goal_completion_approvals=config.goal_completion_approvals,
+            pursuit_gate=pursuit_gate,
+            pursuit_provider_free=pursuit_provider_free,
+            pursuit_restart_authorizer=pursuit_restart_authorizer,
+            verification_recovery_seconds=config.verification_recovery_seconds,
             clock=self.clock,
             workflow_authoring_policy=config.workflow_authoring,
             workflow_authoring_model=workflow_authoring_model,
-            workflow_qualify=lambda p, frame: workflow_qualification_reader(self.installation, config.workflow_qualifications)(p, frame),
+            workflow_qualify=lambda p, frame: workflow_qualification_reader(
+                self.installation, config.workflow_qualifications
+            )(p, frame),
             context=lambda p: {
                 "actor_object_id": str(policy.actor_object_id),
                 "provider_object_id": str(policy.capability_provider_object_id)
@@ -195,6 +344,35 @@ class ReviewedCompanyWork:
                 ],
             },
         )
+        self.installation.probes = tuple(
+            reconciliation_probe(self.installation, policy.principal, spec)
+            for spec in config.maintained_reconciliations
+        )
+
+    def _integer_module(self, connection_id: str, store: Any) -> tuple[ToolBinding, ...]:
+        profiles = {p.profile_id: p for p in self.config.integer_profiles}
+        result = list(
+            integer_qualification_bindings(connection_id, store, self.config.integer_profiles)
+        )
+        if self.config.integer_tools:
+            connection = self.installation.authority.connection(
+                self.policy.principal.tenant_id, connection_id
+            )
+            if connection is None:
+                raise PermissionError(
+                    "Restore the native local artifact account before integer-tool installation"
+                )
+            context = ToolContext(
+                self.policy.principal, "reviewed-integer-installation", connection
+            )
+            labels = {key: value[1] for key, value in store.workspaces.items()}
+            result.extend(
+                installed_integer_binding(
+                    connection_id, store, entry, profiles[entry.profile_id], context, labels
+                )
+                for entry in self.config.integer_tools
+            )
+        return tuple(result)
 
     @staticmethod
     def _root(raw: str) -> Path:
@@ -232,7 +410,14 @@ class ReviewedCompanyWork:
                 native_kind=mapping.native_kind,
                 native_id=mapping.native_id,
                 canonical_id=str(obj.object_id),
-                connection_id=self.installation.connection_id,
+                connection_id=next(
+                    (
+                        a.connection_id
+                        for a in self.config.operational_accounts
+                        if mapping.native_id in a.resource_labels
+                    ),
+                    self.installation.connection_id,
+                ),
                 source_reference=str(source.evidence_id),
                 revision=source.candidate.revision_key,
                 source_version=f"{source.stable_payload_digest}:{obj.object_version}:{binding.binding_id}",
@@ -280,6 +465,10 @@ class ReviewedCompanyWork:
         if runtime.work_installation is not self.installation:
             raise ValueError("Use the normal company_work_installation composition slot")
         self.runtime = runtime
+        profiles = {p.profile_id: p for p in self.config.integer_profiles}
+        for entry in self.config.integer_tools:
+            if not entry.enabled:
+                self.installation.dispatcher.withdraw(profiles[entry.profile_id].tool)
         assert self.policy.actor_object_id is not None
         actor = runtime.objects.get(
             self.policy.principal.tenant_id, self.policy.actor_object_id, self.policy.principal
@@ -305,9 +494,10 @@ class ReviewedCompanyWork:
     def demonstration_authorizer(
         self, principal: PrincipalContext, provider: ObjectId
     ) -> GoalDeclarationGrant | None:
-        if (
-            principal != self.policy.principal
-            or str(provider) != (self.config.workflow_authoring.provider_object_id if self.config.workflow_authoring else str(self.policy.capability_provider_object_id))
+        if principal != self.policy.principal or str(provider) != (
+            self.config.workflow_authoring.provider_object_id
+            if self.config.workflow_authoring
+            else str(self.policy.capability_provider_object_id)
         ):
             return None
         assert self.policy.actor_object_id is not None

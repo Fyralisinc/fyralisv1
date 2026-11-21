@@ -106,7 +106,7 @@ it("reopens a bookmarked work quietly, retains it across navigation and dismisse
   await screen.findByRole("complementary", { name: "Your saved answer" });
   fireEvent.click(screen.getByRole("button", { name: /Return to answer/ }));
   await screen.findByText("Waiting for the reviewer");
-  expect(screen.getByText("Asking about: your company")).toBeVisible();
+  expect(screen.getByText("Follow-up · your company")).toBeVisible();
   expect(useUI.getState().selectedWorkId).toBeUndefined();
   fireEvent.click(screen.getByRole("button", { name: "Company goals" }));
   await screen.findByRole("complementary", { name: "Your saved answer" });
@@ -195,10 +195,10 @@ it("restores only server-issued selected Work context on saved recovery and reta
   const { fetch } = setup(true, undefined, true);
   await screen.findByRole("complementary", { name: "Your saved answer" });
   expect(
-    screen.queryByRole("dialog", { name: "Ask Fyralis" }),
+    screen.queryByRole("region", { name: "Ask Fyralis" }),
   ).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: /Return to answer/ }));
-  expect(await screen.findByText("Asking about: this work")).toBeVisible();
+  expect(await screen.findByText("Follow-up · this work")).toBeVisible();
   expect(
     screen.getByText("The original R2 packet was waiting for tests."),
   ).toBeVisible();

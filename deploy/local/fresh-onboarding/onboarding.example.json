@@ -1,0 +1,286 @@
+{
+  "tenant_id": "tenant-fresh-onboarding-20261118",
+  "origin": "https://127.0.0.1:8791",
+  "jira": {
+    "connector_installation_id": "fresh-jira-onboarding-ui",
+    "installation_generation": 1,
+    "source_instance_id": "fresh-jira:onboarding-qualification",
+    "canary_item_limit": 10,
+    "credential_variable_name": "FYRALIS_JIRA_OAUTH_TOKENS",
+    "secret_namespace": "fyralis-fresh-onboarding",
+    "secret_name": "jira-token",
+    "secret_key": "credential",
+    "secret_mount_root": "/var/run/secrets/fyralis/jira",
+    "disabled_configuration_path": "/state/jira/disabled.json",
+    "activation_directory": "/state/jira/active",
+    "publisher_app": {
+      "secret_target": {
+        "namespace": "fyralis-fresh-onboarding",
+        "secret_name": "jira-publisher-app",
+        "secret_key": "credential"
+      },
+      "secret_mount_root": "/var/run/secrets/fyralis/jira-publisher-app",
+      "state_directory": "/state/jira-publisher-app-state"
+    }
+  },
+  "slack_notion": {
+    "installation_generation": 1,
+    "canary_item_limit": 2,
+    "expected_slack_workspace_id": null,
+    "expected_notion_workspace_id": null,
+    "slack_token": {
+      "secret_namespace": "fyralis-fresh-onboarding",
+      "secret_name": "slack-token",
+      "secret_key": "credential",
+      "secret_mount_root": "/var/run/secrets/fyralis/slack"
+    },
+    "slack_signing_secret": {
+      "secret_namespace": "fyralis-fresh-onboarding",
+      "secret_name": "slack-signing-secret",
+      "secret_key": "credential",
+      "secret_mount_root": "/var/run/secrets/fyralis/slack-signing"
+    },
+    "notion_token": {
+      "secret_namespace": "fyralis-fresh-onboarding",
+      "secret_name": "notion-token",
+      "secret_key": "credential",
+      "secret_mount_root": "/var/run/secrets/fyralis/notion"
+    },
+    "disabled_configuration_directory": "/state/slack/disabled",
+    "activation_directory": "/state/slack/active",
+    "slack_oldest_timestamp": "1794392838.000000",
+    "notion_app": {
+      "secret_target": {
+        "namespace": "fyralis-fresh-onboarding",
+        "secret_name": "notion-app",
+        "secret_key": "credential"
+      },
+      "secret_mount_root": "/var/run/secrets/fyralis/notion-app",
+      "state_directory": "/state/notion-app-state"
+    },
+    "slack_app": {
+      "secret_target": {
+        "namespace": "fyralis-fresh-onboarding",
+        "secret_name": "slack-app",
+        "secret_key": "credential"
+      },
+      "secret_mount_root": "/var/run/secrets/fyralis/slack-app",
+      "state_directory": "/state/slack-app-state"
+    }
+  },
+  "machine_sources": [
+    {
+      "source_key": "miro",
+      "source_instance_id": "fresh-miro:local-qualification",
+      "connector_installation_id": "fresh-miro-local-qualification",
+      "installation_generation": 1,
+      "canary_item_limit": 10,
+      "secret_namespace": "fyralis-fresh-onboarding",
+      "secret_name": "miro-token",
+      "secret_key": "credential",
+      "secret_mount_root": "/var/run/secrets/fyralis/miro",
+      "artifact_directory": "/state/miro",
+      "required_compartments": [
+        "company"
+      ],
+      "native_credential_reference": "secret-ref:miro/local-qualification",
+      "run_id": "miro-qualification",
+      "oauth_app": {
+        "secret_target": {
+          "namespace": "fyralis-fresh-onboarding",
+          "secret_name": "miro-app",
+          "secret_key": "credential"
+        },
+        "secret_mount_root": "/var/run/secrets/fyralis/miro-app",
+        "state_directory": "/state/miro-app-state"
+      }
+    },
+    {
+      "source_key": "fireflies",
+      "source_instance_id": "fresh-fireflies:local-qualification",
+      "connector_installation_id": "fresh-fireflies-local-qualification",
+      "installation_generation": 1,
+      "canary_item_limit": 3,
+      "secret_namespace": "fyralis-fresh-onboarding",
+      "secret_name": "fireflies-api-token",
+      "secret_key": "credential",
+      "secret_mount_root": "/var/run/secrets/fyralis/fireflies",
+      "artifact_directory": "/state/fireflies",
+      "credential_variable_name": "FYRALIS_FIREFLIES_API_TOKEN",
+      "webhook_signing_secret_variable_name": "FYRALIS_FIREFLIES_WEBHOOK_SIGNING_SECRET",
+      "webhook_secret_namespace": "fyralis-fresh-onboarding",
+      "webhook_secret_name": "fireflies-webhook",
+      "webhook_secret_key": "webhook-signing-secret",
+      "webhook_secret_mount_root": "/var/run/secrets/fyralis/fireflies-webhook",
+      "webhook_resend_on_change": true,
+      "api_url": "https://api.fireflies.ai"
+    },
+    {
+      "source_instance_id": "fresh-grafana:local-qualification",
+      "connector_installation_id": "fresh-grafana-local-qualification",
+      "installation_generation": 1,
+      "canary_item_limit": 3,
+      "secret_namespace": "fyralis-fresh-onboarding",
+      "secret_name": "grafana-api-token",
+      "secret_key": "credential",
+      "secret_mount_root": "/var/run/secrets/fyralis/grafana",
+      "artifact_directory": "/state/grafana",
+      "source_key": "grafana",
+      "credential_variable_name": "FYRALIS_GRAFANA_TOKEN",
+      "webhook_signing_secret_variable_name": "FYRALIS_GRAFANA_WEBHOOK_SECRET",
+      "webhook_secret_namespace": "fyralis-fresh-onboarding",
+      "webhook_secret_name": "grafana-webhook",
+      "webhook_secret_key": "webhook-signing-secret",
+      "webhook_secret_mount_root": "/var/run/secrets/fyralis/grafana-webhook"
+    },
+    {
+      "source_instance_id": "fresh-figma:local-qualification",
+      "connector_installation_id": "fresh-figma-local-qualification",
+      "installation_generation": 1,
+      "canary_item_limit": 1,
+      "secret_namespace": "fyralis-fresh-onboarding",
+      "secret_name": "figma-api-token",
+      "secret_key": "credential",
+      "secret_mount_root": "/var/run/secrets/fyralis/figma",
+      "artifact_directory": "/state/figma",
+      "required_compartments": [
+        "figma-local-qualification"
+      ],
+      "source_key": "figma",
+      "operator_id": "local-qualification-user",
+      "cycle_id": "13babd9ac5f94035b6440bc834586626",
+      "webhook_secret_namespace": "fyralis-fresh-onboarding",
+      "webhook_secret_name": "figma-webhook",
+      "webhook_secret_key": "webhook-passcode",
+      "webhook_secret_mount_root": "/var/run/secrets/fyralis/figma-webhook"
+    },
+    {
+      "source_key": "ashby",
+      "source_instance_id": "fresh-ashby-local-qualification-20261117",
+      "connector_installation_id": "fresh-ashby-local-qualification-20261117",
+      "installation_generation": 1,
+      "canary_item_limit": 3,
+      "secret_namespace": "fyralis-fresh-onboarding",
+      "secret_name": "ashby-api-token",
+      "secret_key": "credential",
+      "secret_mount_root": "/var/run/secrets/fyralis/ashby",
+      "artifact_directory": "/state/ashby",
+      "required_compartments": [
+        "ashby-qualification-private"
+      ],
+      "operator_id": "local-qualification-operator",
+      "webhook_secret_namespace": "fyralis-fresh-onboarding",
+      "webhook_secret_name": "ashby-webhook",
+      "webhook_secret_key": "webhook-signing-secret",
+      "webhook_secret_mount_root": "/var/run/secrets/fyralis/ashby-webhook",
+      "cycle_id": "87281b02bcf0495fa7c81a6b5403dfee"
+    },
+    {
+      "source_key": "hibob",
+      "source_instance_id": "fresh-hibob-local-qualification-20261117",
+      "connector_installation_id": "fresh-hibob-local-qualification-20261117",
+      "installation_generation": 1,
+      "canary_item_limit": 3,
+      "secret_namespace": "fyralis-fresh-onboarding",
+      "secret_name": "hibob-service-user",
+      "secret_key": "credential",
+      "secret_mount_root": "/var/run/secrets/fyralis/hibob",
+      "artifact_directory": "/state/hibob",
+      "required_compartments": [
+        "hibob-qualification-private"
+      ],
+      "operator_id": "local-qualification-operator",
+      "webhook_secret_namespace": "fyralis-fresh-onboarding",
+      "webhook_secret_name": "hibob-webhook",
+      "webhook_secret_key": "webhook-signing-secret",
+      "webhook_secret_mount_root": "/var/run/secrets/fyralis/hibob-webhook",
+      "run_id": "local-qualification-20261117",
+      "native_credential_reference": "secret-ref:kubernetes/local-qualification/hibob-service-user/credential"
+    }
+  ],
+  "telegram": {
+    "app_credentials": {
+      "secret_target": {
+        "namespace": "fyralis-fresh-onboarding",
+        "secret_name": "telegram-app-credentials",
+        "secret_key": "credential"
+      },
+      "secret_mount_root": "/var/run/secrets/fyralis/telegram-app",
+      "staging_directory": "/var/lib/fyralis/telegram/app-staging"
+    },
+    "authority_path": "/state/telegram/authority.json",
+    "library_path": "/app/native/telegram/libtdjson.so",
+    "native_pin_path": "/app/deploy/telegram/tdlib/native-pin-linux-amd64.json",
+    "session_root": "/var/lib/fyralis/telegram/session",
+    "application_version": "fyralis-local-qualification-v31",
+    "session_secret_reference": {
+      "secret_id": "secret://kubernetes/fyralis-fresh-onboarding/telegram-app-credentials/credential"
+    },
+    "prepared_installation_path": "/state/telegram/prepared.json",
+    "active_installation_path": "/state/telegram/active.json",
+    "canary_item_limit": 3
+  },
+  "discord": {
+    "authority": {
+      "enabled": false,
+      "tenant_id": "tenant-fresh-onboarding-20261118",
+      "source_instance_id": "fresh-discord-local-qualification-20261117",
+      "connector_installation_id": "fresh-discord-local-qualification-20261117",
+      "installation_generation": 1,
+      "application_id": "1",
+      "bot_user_id": "1",
+      "guild_id": "1",
+      "bot_token_reference": {
+        "variable_name": "FYRALIS_DISCORD_BOT_TOKEN"
+      },
+      "granted_intents": [
+        "GUILDS",
+        "GUILD_MESSAGES",
+        "GUILD_MESSAGE_REACTIONS",
+        "MESSAGE_CONTENT"
+      ]
+    },
+    "canary_item_limit": 3,
+    "secret_namespace": "fyralis-fresh-onboarding",
+    "secret_name": "discord-bot-token",
+    "secret_key": "credential",
+    "secret_mount_root": "/var/run/secrets/fyralis/discord",
+    "disabled_authority_path": "/state/discord/disabled.json",
+    "verified_authority_path": "/state/discord/verified.json",
+    "activation_directory": "/state/discord/active"
+  },
+  "github": {
+    "policy": {
+      "tenant_id": "tenant-fresh-onboarding-20261118",
+      "source_instance_id": "fresh-github:local",
+      "connector_installation_id": "fresh-github-local",
+      "installation_generation": 1,
+      "approved_closed_history_days": 7,
+      "enabled_capabilities": [
+        "contents",
+        "issues",
+        "metadata",
+        "pull_requests"
+      ],
+      "normalizer_policy_version": "github-normalizer-v1",
+      "adapter_policy_version": "github-adapter-v1",
+      "graph_policy_version": "github-graph-v1"
+    },
+    "app_name": "Fyralis Fresh Onboarding QA",
+    "http_limits": {
+      "request_timeout_seconds": 20,
+      "max_attempts": 2,
+      "max_retry_after_seconds": 5,
+      "max_response_bytes": 1048576
+    },
+    "canary_item_limit": 3,
+    "private_key_namespace": "fyralis-fresh-onboarding",
+    "private_key_secret_name": "github-app",
+    "private_key_mount_root": "/var/run/secrets/fyralis/github-app",
+    "webhook_namespace": "fyralis-fresh-onboarding",
+    "webhook_secret_name": "github-app",
+    "webhook_mount_root": "/var/run/secrets/fyralis/github-app",
+    "disabled_authority_path": "/state/github/disabled.json",
+    "activation_directory": "/state/github/active"
+  }
+}

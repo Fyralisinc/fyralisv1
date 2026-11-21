@@ -231,13 +231,15 @@ describe("a generated founder Goal brief", () => {
     },
   );
 
-  it("keeps an earlier assessment qualified while its replacement is prepared", () => {
+  it("keeps an earlier assessment qualified while its replacement is prepared", async () => {
     const data = focus();
     data.gap.freshness = "stale";
     data.gap.refresh_state = "running";
     render(<GoalBrief {...props} goal={data.goal} focus={data} />);
     expect(screen.getByText("Updating assessment")).toBeVisible();
     expect(screen.getByText(data.gap.brief!.position)).toBeVisible();
+    expect(screen.queryByText(/May be out of date/)).not.toBeInTheDocument();
+    await userEvent.setup().click(screen.getByText("How we know", {exact:true}));
     expect(screen.getByText(/This is the last known position/)).toBeVisible();
     expect(screen.queryByText("Update needed")).not.toBeInTheDocument();
   });
@@ -457,10 +459,10 @@ describe("a generated founder Goal brief", () => {
     ).not.toBeInTheDocument();
     rerender(<GoalBrief {...props} goal={data.goal} focus={data} />);
     const reading = screen.getByRole("region", {
-      name: "Assessment and sources",
+      name: "How we know",
     });
     await user.click(
-      within(reading).getByText("Assessment & sources", { exact: true }),
+      within(reading).getByText("How we know", { exact: true }),
     );
     expect(
       within(
@@ -488,8 +490,8 @@ describe("a generated founder Goal brief", () => {
     expect(
       screen.queryByRole("region", { name: "Your next move" }),
     ).not.toBeInTheDocument();
-    await user.click(screen.getByText(/Goal sources & assessment/));
-    await user.click(screen.getByRole("button", { name: "Goal source 1 ↗" }));
+    await user.click(screen.getByText(/How we know/));
+    await user.click(screen.getByRole("button", { name: "Goal source 1" }));
     expect(source).toHaveBeenCalledWith("goal-source");
   });
   it("lets the founder review an existing decision even when a Next is missing", async () => {
@@ -578,12 +580,12 @@ describe("a generated founder Goal brief", () => {
       within(checkMap).getByRole("button", {
         name: "Input requested Certificate issued",
       }),
-    ).toHaveAccessibleDescription("Blocked");
+    ).toHaveAccessibleDescription("Blocked. The issuer has not issued it.");
     const reading = screen.getByRole("region", {
-      name: "Assessment and sources",
+      name: "How we know",
     });
     await user.click(
-      within(reading).getByText("Assessment & sources", { exact: true }),
+      within(reading).getByText("How we know", { exact: true }),
     );
     expect(
       within(
@@ -595,9 +597,9 @@ describe("a generated founder Goal brief", () => {
     await user.click(
       within(
         screen.getByRole("region", { name: "Path to completion" }),
-      ).getByRole("button", { name: "Source ↗" }),
+      ).getByRole("button", { name: "Source" }),
     );
-    expect(source).toHaveBeenCalledWith("certificate-source");
+    expect(source).toHaveBeenCalledWith("certificate-source", {claim:data.gap.conditions[0].summary});
     await user.click(screen.getByRole("button", { name: "Update assessment" }));
     expect(refresh).toHaveBeenCalledOnce();
   });
@@ -717,8 +719,8 @@ describe("a generated founder Goal brief", () => {
     expect(
       within(
         screen.getByRole("region", { name: "Where things stand" }),
-      ).getByText("Earlier assessment", { exact: false }),
-    ).toBeVisible();
+      ).getByRole("button", {name: "Where things stand"}),
+    ).toHaveAccessibleDescription(/Last assessed/);
     await user.click(screen.getByText("Connected evidence and State"));
     await user.click(
       within(
@@ -776,7 +778,7 @@ describe("a generated founder Goal brief", () => {
         acceptNext={{ pending: false, run: vi.fn() }}
       />,
     );
-    await user.click(screen.getByText("Assessment & sources"));
+    await user.click(screen.getByText("How we know"));
     await user.click(screen.getByText("Earlier next step"));
     await user.click(screen.getByRole("button", { name: "Review next step" }));
     await user.click(screen.getByText("Prepare a message to share"));
@@ -794,6 +796,52 @@ describe("a generated founder Goal brief", () => {
     expect(
       screen.queryByRole("button", { name: "Open question" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("shows what achieved the goal and links its closure evidence", async () => {
+    const saved = focus();
+    const goal = {
+      ...saved.goal,
+      desired_state: "Publish the approved release brief.",
+      status: "closed",
+      close_reason: "achieved",
+      source_evidence_ids: ["original-request", "publication-proof"],
+    };
+    const data = {
+      ...saved,
+      goal,
+      completion: {
+        reason:
+          "A separate read matched the published brief to the approved version.",
+        recorded_at: "2026-10-14T12:00:00Z",
+        evidence_ids: ["publication-proof"],
+      },
+    };
+    const onOpenEvidence = vi.fn();
+    render(
+      <GoalBrief
+        {...props}
+        goal={goal}
+        focus={data}
+        onOpenEvidence={onOpenEvidence}
+      />,
+    );
+    const completion = within(
+      screen.getByRole("region", { name: "Goal completion" }),
+    );
+    expect(
+      screen.queryByRole("region", { name: "Where things stand" }),
+    ).not.toBeInTheDocument();
+    expect(
+      completion.getByText(
+        "A separate read matched the published brief to the approved version.",
+      ),
+    ).toBeVisible();
+    expect(completion.getByText("Oct 14, 2026")).toBeVisible();
+    await userEvent.click(
+      completion.getByRole("button", { name: "Read completion evidence" }),
+    );
+    expect(onOpenEvidence).toHaveBeenCalledWith("publication-proof");
   });
 });
 
@@ -816,55 +864,29 @@ it("offers assessment recovery beside unavailable status and keeps history expli
     />,
   );
   expect(screen.getByText("Assessment unavailable")).toBeVisible();
-  expect(
-    screen.getByText(
-      /Company records have changed or this saved assessment cannot be reauthorized/,
-    ),
-  ).toBeVisible();
   expect(screen.getByText("Read an earlier assessment")).toBeVisible();
   const button = screen.getByRole("button", { name: "Assess this goal" });
   expect(button).toBeVisible();
+  expect(button).toHaveAccessibleDescription(/check the latest evidence/i);
+  expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
   expect(button.closest("details")).toBeNull();
   expect(screen.queryByText("Assessment updated.")).not.toBeInTheDocument();
   expect(
     screen.queryByRole("region", { name: "Your next move" }),
   ).not.toBeInTheDocument();
-  await userEvent.setup().click(button);
-  expect(run).toHaveBeenCalledOnce();
-});
-
-it("offers assessment recovery beside unavailable status and keeps history explicitly separate", async () => {
-  const data = focus();
-  data.gap = {
-    goal_version_id: data.goal.version_id,
-    freshness: "unavailable",
-    refresh_state: "idle",
-    text: null,
-    conditions: [],
-  };
-  const run = vi.fn();
-  render(
-    <GoalBrief
-      {...props}
-      goal={data.goal}
-      focus={data}
-      refresh={{ pending: false, run, message: "Assessment updated." }}
-    />,
+  const user = userEvent.setup();
+  await user.hover(button);
+  expect(screen.getByRole("tooltip")).toHaveTextContent(
+    /Company records have changed or this saved assessment cannot be reauthorized/,
   );
-  expect(screen.getByText("Assessment unavailable")).toBeVisible();
-  expect(
-    screen.getByText(
-      /Company records have changed or this saved assessment cannot be reauthorized/,
-    ),
-  ).toBeVisible();
-  expect(screen.getByText("Read an earlier assessment")).toBeVisible();
-  const button = screen.getByRole("button", { name: "Assess this goal" });
-  expect(button).toBeVisible();
-  expect(button.closest("details")).toBeNull();
-  expect(screen.queryByText("Assessment updated.")).not.toBeInTheDocument();
-  expect(
-    screen.queryByRole("region", { name: "Your next move" }),
-  ).not.toBeInTheDocument();
-  await userEvent.setup().click(button);
+  await user.unhover(button);
+  expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  await user.tab();
+  expect(button).toHaveFocus();
+  expect(screen.getByRole("tooltip")).toBeVisible();
+  await user.keyboard("{Escape}");
+  expect(button).toHaveFocus();
+  expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  await user.keyboard("{Enter}");
   expect(run).toHaveBeenCalledOnce();
 });

@@ -22,6 +22,7 @@ from fyralis.connectors.google_drive.types import (
 )
 from fyralis.connectors.google_workspace.directory import GoogleWorkspaceDirectoryClientV1
 from fyralis.connectors.google_workspace.dwd import (
+    GOOGLE_DIRECTORY_GROUP_READONLY_SCOPE,
     GOOGLE_DIRECTORY_USER_READONLY_SCOPE,
     GOOGLE_DRIVE_READONLY_SCOPE,
     GoogleWorkspaceDwdError,
@@ -39,8 +40,13 @@ def google_workspace_directory_dwd_client_v1(
     max_pages: int = 1_000,
     page_size: int = 500,
     http_limits: SourceHttpLimitsV1 | None = None,
+    include_groups: bool = False,
 ) -> GoogleWorkspaceDirectoryClientV1:
-    scopes = (GOOGLE_DIRECTORY_USER_READONLY_SCOPE,)
+    scopes = (
+        (GOOGLE_DIRECTORY_GROUP_READONLY_SCOPE, GOOGLE_DIRECTORY_USER_READONLY_SCOPE)
+        if include_groups
+        else (GOOGLE_DIRECTORY_USER_READONLY_SCOPE,)
+    )
     return GoogleWorkspaceDirectoryClientV1(
         base_url=base_url,
         credential=issuer.credential(administrator_subject, scopes),

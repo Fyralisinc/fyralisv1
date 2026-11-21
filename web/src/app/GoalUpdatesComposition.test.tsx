@@ -60,9 +60,9 @@ it("labels an attributed State record honestly and preserves the exact account/s
         element?.tagName === "P" && element.textContent === account,
     ),
   ).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: "Read source ↗" }));
+  fireEvent.click(screen.getByRole("button", { name: "Read source" }));
   expect(source).toHaveBeenCalledWith("source:1");
-  fireEvent.click(screen.getByRole("button", { name: "✦ Ask about this" }));
+  fireEvent.click(screen.getByRole("button", { name: "Ask about this" }));
   expect(ask).toHaveBeenCalledWith(
     expect.objectContaining({ label: "Alpen", text: account }),
   );

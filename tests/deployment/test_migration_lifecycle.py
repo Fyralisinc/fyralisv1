@@ -26,11 +26,13 @@ from scripts.check_deployment import (
 
 ROOT = Path(__file__).resolve().parents[2]
 CHART = ROOT / "deploy" / "helm" / "fyralis"
-FIXTURE = ROOT / "tests" / "deployment" / "fixtures" / "helm" / "migration-attempt.values.json"
+FIXTURE = (
+    ROOT / "tests" / "deployment" / "fixtures" / "helm" / "migration-attempt-20261116.values.json"
+)
 HISTORICAL_FIXTURE = (
     ROOT / "tests" / "deployment" / "fixtures" / "helm" / "migration-attempt-v1.values.json"
 )
-EXPECTED_SET_DIGEST = "31770f6d67f60816acc6759be50988787f7be8980ca3292276cc755e90df633e"
+EXPECTED_SET_DIGEST = "bce15e8422d32f5d757d3a2c78111a0897bc4139c91d3950bc6325b8869c5ebe"
 HISTORICAL_SET_DIGEST = "fe0847da19706c37e7cf00401fcfe0690e4c0fd38ceefaf1a6e7275a78a8a7b5"
 
 

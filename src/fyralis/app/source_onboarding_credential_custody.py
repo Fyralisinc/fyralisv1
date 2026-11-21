@@ -25,9 +25,7 @@ from fyralis.app.source_connection_lifecycle import (
     SourceSecretReferenceV1,
 )
 
-_DNS_SUBDOMAIN = re.compile(
-    r"^[a-z0-9](?:[-a-z0-9.]{0,251}[a-z0-9])?$"
-)
+_DNS_SUBDOMAIN = re.compile(r"^[a-z0-9](?:[-a-z0-9.]{0,251}[a-z0-9])?$")
 _SECRET_KEY = re.compile(r"^[A-Za-z0-9._-]{1,253}$")
 _SOURCE_KEY = re.compile(r"^[a-z][a-z0-9_-]{0,63}$")
 _MAX_CREDENTIAL_BYTES = 65_536
@@ -155,19 +153,12 @@ class KubernetesSourceCredentialStoreV1:
         except SourceCredentialCustodyError:
             raise
         except Exception as error:
-            raise SourceCredentialCustodyError(
-                "source credential could not be stored"
-            ) from error
-        return SourceSecretReferenceV1(
-            secret_id=_target_reference(target)
-        )
+            raise SourceCredentialCustodyError("source credential could not be stored") from error
+        return SourceSecretReferenceV1(secret_id=_target_reference(target))
 
 
 def _target_reference(target: KubernetesSecretTargetV1) -> str:
-    return (
-        "secret://kubernetes/"
-        f"{target.namespace}/{target.secret_name}/{target.secret_key}"
-    )
+    return f"secret://kubernetes/{target.namespace}/{target.secret_name}/{target.secret_key}"
 
 
 class MountedKubernetesSourceCredentialResolverV1:
@@ -215,19 +206,13 @@ class MountedKubernetesSourceCredentialResolverV1:
         except SourceCredentialCustodyError:
             raise
         except OSError as error:
-            raise SourceCredentialCustodyError(
-                "source credential mount is unavailable"
-            ) from error
+            raise SourceCredentialCustodyError("source credential mount is unavailable") from error
         if not raw or len(raw) > _MAX_CREDENTIAL_BYTES:
-            raise SourceCredentialCustodyError(
-                "source credential mount has an invalid byte length"
-            )
+            raise SourceCredentialCustodyError("source credential mount has an invalid byte length")
         try:
             value = raw.decode("utf-8")
         except UnicodeDecodeError as error:
-            raise SourceCredentialCustodyError(
-                "source credential mount is not UTF-8"
-            ) from error
+            raise SourceCredentialCustodyError("source credential mount is not UTF-8") from error
         if not value:
             raise SourceCredentialCustodyError("source credential mount is empty")
         return SecretStr(value)
@@ -272,10 +257,7 @@ class InClusterKubernetesSecretPatchV1:
         namespace = quote(target.namespace, safe="")
         secret_name = quote(target.secret_name, safe="")
         request = Request(
-            (
-                f"{self._api_origin}/api/v1/namespaces/{namespace}"
-                f"/secrets/{secret_name}"
-            ),
+            (f"{self._api_origin}/api/v1/namespaces/{namespace}/secrets/{secret_name}"),
             data=merge_patch,
             method="PATCH",
             headers={
@@ -303,9 +285,7 @@ class InClusterKubernetesSecretPatchV1:
                 "Kubernetes service-account token is unavailable"
             ) from error
         if not raw or len(raw) > _MAX_SERVICE_ACCOUNT_TOKEN_BYTES:
-            raise SourceCredentialCustodyError(
-                "Kubernetes service-account token is invalid"
-            )
+            raise SourceCredentialCustodyError("Kubernetes service-account token is invalid")
         try:
             token = raw.decode("ascii").strip()
         except UnicodeDecodeError as error:
@@ -313,9 +293,7 @@ class InClusterKubernetesSecretPatchV1:
                 "Kubernetes service-account token is invalid"
             ) from error
         if not token or any(character.isspace() for character in token):
-            raise SourceCredentialCustodyError(
-                "Kubernetes service-account token is invalid"
-            )
+            raise SourceCredentialCustodyError("Kubernetes service-account token is invalid")
         return token
 
     def _open(self, request: Request, timeout_seconds: int) -> int:
@@ -340,6 +318,7 @@ class SourceOnboardingCredentialEntryV1:
         lifecycle: SourceConnectionLifecycleV1,
         store: SourceCredentialStore,
         resolve_credential: Callable[[SourceSecretReferenceV1], SecretStr] | None = None,
+        validate_current: Callable[[], None] | None = None,
     ) -> None:
         if _SOURCE_KEY.fullmatch(source_key) is None:
             raise ValueError("source key is invalid")
@@ -347,13 +326,12 @@ class SourceOnboardingCredentialEntryV1:
         self._lifecycle = lifecycle
         self._store = store
         self._resolve_credential = resolve_credential
+        self._validate_current = validate_current
 
-    def submit(
-        self,
-        *,
-        installation_generation: int,
-        credential: SecretStr,
-    ) -> SourceSecretReferenceV1:
+    def validate_submission(self, *, installation_generation: int) -> None:
+        """Fence metadata staging as well as the later external credential write."""
+        if self._validate_current is not None:
+            self._validate_current()
         snapshot = self._lifecycle.snapshot
         if (
             type(installation_generation) is not int
@@ -369,6 +347,15 @@ class SourceOnboardingCredentialEntryV1:
             raise ValueError(
                 "source credential may be submitted only before authority verification"
             )
+
+    def submit(
+        self,
+        *,
+        installation_generation: int,
+        credential: SecretStr,
+    ) -> SourceSecretReferenceV1:
+        self.validate_submission(installation_generation=installation_generation)
+        snapshot = self._lifecycle.snapshot
         reference = self._store.put(
             source_key=self._source_key,
             connector_installation_id=snapshot.connector_installation_id,

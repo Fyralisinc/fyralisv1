@@ -23,6 +23,7 @@ from fyralis.tools import (
     ToolResource,
     canonical_json,
 )
+from fyralis.tools.reconciliation import confirmed_readback
 
 
 class IssueEdit(IssueInput):
@@ -248,7 +249,7 @@ def jira_mutation_bindings(
                 ProviderRecord,
                 resolve,
                 invoke,
-                confirm,
+                confirmed_readback(confirm),
             )
         )
     return tuple(result)
@@ -332,5 +333,5 @@ def slack_edit_binding(
         ProviderRecord,
         _resolver(connection_id, labels, write=True),
         edit,
-        confirm,
+        confirmed_readback(confirm),
     )

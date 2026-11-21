@@ -32,7 +32,7 @@ def test_every_tenant_table_has_one_fail_closed_rls_policy() -> None:
                  AND policy.policyname = 'fyralis_tenant_isolation'
                 WHERE namespace.nspname IN (
                     'connector_runtime', 'evidence', 'ingestion', 'memory', 'objects',
-                    'retrieval', 'semantic_runs', 'workflow_assimilation',
+                    'retrieval', 'semantic_runs', 'tool_execution', 'workflow_assimilation',
                     'workflow_reconciliation'
                 )
                   AND relation.relkind = 'r'

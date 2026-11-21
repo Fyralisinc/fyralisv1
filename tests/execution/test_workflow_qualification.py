@@ -36,6 +36,114 @@ def test_method_digest_preserves_rules_but_allows_fresh_case_source_identity():
     assert workflow_method_digest(changed) != workflow_method_digest(draft)
 
 
+def test_independent_case_requires_objective_or_human_acceptance_basis():
+    from fyralis.app.workflow_qualification import WorkflowQualificationCase
+
+    with pytest.raises(ValueError, match="objective labels or exact native human acceptance"):
+        WorkflowQualificationCase(work_id="no-independent-evidence")
+
+
+def test_native_human_acceptance_pins_exact_rubric_result_and_guarded_effect(
+    connection_factory, tmp_path, tenant, instant
+):
+    from fyralis.execution.decisions import DecisionReply
+    from tests.execution.test_workflow_authoring_native import native_gate_company, repository_draft
+
+    _, host, principal, _, seed, _ = native_gate_company(
+        connection_factory, tmp_path, tenant, instant
+    )
+    raw = repository_draft(str(seed.company.object_id)).model_dump(mode="json")
+    raw["digest"] = ""
+    rubric = "This checked source meets the review criteria; produce its exact packet?"
+    raw["method"]["rules"].append(
+        {
+            "key": "acceptance",
+            "description": rubric,
+            "enforcement": "human_decision",
+            "target": "packet",
+            "explanation": "Requester judgment",
+            "decision": {
+                "key": "acceptance",
+                "question": rubric,
+                "basis_steps": ["check"],
+                "guarded_steps": ["packet"],
+            },
+        }
+    )
+    draft = WorkflowDraft.model_validate_json(canonical_json(raw))
+
+    def approve(work, p, frame):
+        return work.control(
+            p,
+            frame.request.command_id,
+            command_id="native-review-acceptance",
+            expected_version=frame.version,
+            kind="reply",
+            wait_key=frame.wait.key,
+            decision=DecisionReply(choice="approve", basis_digest=frame.wait.decision.basis_digest),
+        )
+
+    case = execute_workflow_trial(
+        host,
+        principal,
+        draft,
+        profiles=repository_profiles(),
+        values={"branch": "fyralis/human-reviewed-case", "output": "human-reviewed-packet.json"},
+        command_id="human-reviewed-case",
+        on_decision=approve,
+    )
+    host.work = case.service
+    labels = {
+        "kind": "workflow_qualification",
+        "method_digest": workflow_method_digest(draft),
+        "cases": [
+            {
+                "work_id": case.frame.request.command_id,
+                "accepted_decisions": [{"requirement_id": "acceptance", "rubric": rubric}],
+            }
+        ],
+    }
+
+    def reader(content, identity):
+        data = canonical_json(content).encode()
+        ref = host.upload(
+            principal,
+            ArtifactUpload(
+                command_id=identity,
+                resource_id="company-files",
+                artifact_id=identity,
+                media_type="application/json",
+                data_base64=base64.b64encode(data).decode(),
+            ),
+            data,
+        )
+        return WorkflowQualificationReader(
+            host,
+            (
+                WorkflowQualificationSource(
+                    evidence_id=ref.evidence_id, payload_digest=ref.payload_digest
+                ),
+            ),
+        )
+
+    current = SimpleNamespace(draft=draft, trial_work_id="different-original-trial")
+    result = reader(labels, "accepted-case-labels")(principal, current)
+    assert result["valid"] and result["case_basis"][0]["objective_outputs"] == []
+    assert result["case_basis"][0]["human_acceptance"] == labels["cases"][0]["accepted_decisions"]
+    wrong = json.loads(canonical_json(labels))
+    wrong["cases"][0]["accepted_decisions"][0]["rubric"] = "A different business quality claim"
+    with pytest.raises(ValueError, match="rubric differs"):
+        reader(wrong, "wrong-rubric-labels")(principal, current)
+    original_read = host.work.read_saved
+    host.work.read_saved = lambda p, key: original_read(p, key).model_copy(
+        update={"decision_receipts": ()}
+    )
+    with pytest.raises(ValueError, match="original checks"):
+        reader(labels, "missing-human-receipt")(principal, current)
+    host.work.read_saved = original_read
+    assert reader(labels, "restored-human-receipt")(principal, current)["valid"]
+
+
 def test_native_case_labels_correct_restore_and_superseded_source_fail_without_reexecution(
     connection_factory,
     tmp_path,

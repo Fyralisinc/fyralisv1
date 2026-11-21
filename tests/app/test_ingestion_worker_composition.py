@@ -231,7 +231,7 @@ def test_raw_role_factory_executes_two_admitted_sources_through_one_registry() -
         closes += 1
 
     process = compose_raw_normalizer_role_process(
-        _environment("raw-normalizer", database_connections=0),
+        _environment("raw-normalizer", database_connections=1),
         capabilities=StaticIngestionCapabilitiesV1((_capability("jira"), _capability("grafana"))),
         consumer=consumer,
         objects=objects,

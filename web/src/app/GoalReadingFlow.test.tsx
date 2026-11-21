@@ -38,11 +38,33 @@ it("states the outcome once and preserves distinct scope, literal situation poin
     "Launch approval is unconfirmed.",
     "This does not authorize launch.",
   ]);
-  await userEvent.setup().click(screen.getByText("Scope & success criteria"));
+  const success = screen.getByRole("region", { name: "What success looks like" });
+  expect(success.compareDocumentPosition(position) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(
-    screen.getByText("Validate version 1.8.0 before launch."),
+    within(success).getByText("Validate version 1.8.0 before launch."),
   ).toBeVisible();
-  expect(screen.getByText("Approval is still required.")).toBeVisible();
+  expect(within(success).getByText("Approval is still required.")).toBeVisible();
+});
+
+it("shows declared success criteria beside a saved assessment with no individual check results", () => {
+  const focus = createScenario().focuses.atlas;
+  focus.goal.desired_state =
+    "Document the supported CLI release. Keep the existing install command intact. Verify the published guide independently.";
+  focus.gap.brief!.title = "Document the supported CLI release";
+  focus.gap.brief!.position = "The guide is missing the supported release link.";
+  focus.gap.conditions = [];
+  focus.workstreams = [];
+  focus.execution_coverage = [];
+  render(<GoalBrief {...handlers} goal={focus.goal} focus={focus} />);
+
+  const success = screen.getByRole("region", { name: "What success looks like" });
+  const assessment = screen.getByRole("region", { name: "Where things stand" });
+  expect(within(success).getByText("Keep the existing install command intact.")).toBeVisible();
+  expect(within(success).getByText("Verify the published guide independently.")).toBeVisible();
+  expect(within(assessment).getByRole("heading", { name: "Where things stand" })).toBeVisible();
+  expect(within(assessment).getByText("The guide is missing the supported release link.")).toBeVisible();
+  expect(within(assessment).getByText("Individual check results are missing from this assessment.")).toBeVisible();
+  expect(screen.queryByRole("heading", { name: "Completion checks" })).toBeNull();
 });
 
 it("finishes a check with its draft action and preserves private writing across checks and source reading", async () => {
@@ -83,8 +105,8 @@ it("finishes a check with its draft action and preserves private writing across 
     "Please confirm issuance before launch.\nKeep the owner’s qualification.",
   );
   await user.click(within(dialog).getByRole("button", { name: /Close/ }));
-  await user.click(within(detail).getByRole("button", { name: "Source ↗" }));
-  expect(source).toHaveBeenCalledWith(check.evidence_ids[0]);
+  await user.click(within(detail).getByRole("button", { name: "Source" }));
+  expect(source).toHaveBeenCalledWith(check.evidence_ids[0], { claim: check.summary });
   const map = screen.getByRole("group", { name: "Goal completion map" });
   await user.click(
     within(map).getByRole("button", { name: /Rollback verification/ }),
@@ -123,12 +145,12 @@ it("keeps the full cited assessment and all source IDs in one disclosure, indepe
     />,
   );
   const reading = screen.getByRole("region", {
-    name: "Assessment and sources",
+    name: "How we know",
   });
   expect(within(reading).queryByText("Sources & assessment date")).toBeNull();
   await userEvent
     .setup()
-    .click(within(reading).getByText("Assessment & sources", { exact: true }));
+    .click(within(reading).getByText("How we know", { exact: true }));
   const full = screen.getByRole("region", { name: "Full saved assessment" });
   expect(full).toHaveTextContent(position);
   const buttons = within(full).getAllByRole("button", { name: /Source/ });

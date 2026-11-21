@@ -1,0 +1,116 @@
+{
+  "schema_version": "notion-v18-managed-connected-v1",
+  "audited_on": "2026-11-16",
+  "live_scope": "Existing approved generation6 Task List text table; no new human authorization or scope change",
+  "current_delivery": {
+    "observed_at": "20261116T052221362804Z",
+    "installation_generation": 6,
+    "lifecycle_state": "healthy",
+    "lifecycle_end_state": "healthy",
+    "current_authority_unchanged": true,
+    "approved_pair_exact": true,
+    "current_eligible_row_head_count": 10,
+    "current_eligible_binding_sections": 13,
+    "marker_current_native_match": {
+      "N1": true,
+      "N2": true,
+      "N3": true,
+      "N4": true
+    },
+    "native_read_surfaces_agree": true,
+    "historical_revision_count": 12,
+    "raw_complete_receipt_total": 422,
+    "raw_receipt_sample_count": 100,
+    "raw_unique_objects_sha_verified": 100,
+    "provider_calls": 0,
+    "database_writes": 0,
+    "think_execution_performed": false,
+    "route_release_performed": false
+  },
+  "deployed_native_coverage_read": {
+    "observed_at": "2026-11-16T05:21:37.289792+00:00",
+    "installation_generation": 6,
+    "observed_resource_count": 11,
+    "limited_resource_count": 0,
+    "limited_issue_count": 0,
+    "truncated": false,
+    "latest_observed_at": "2026-11-16T05:20:08.879340+00:00",
+    "post_v18_poll_start_capture_state_counts": {
+      "complete": 27
+    },
+    "staged_current_response_count": 0,
+    "provider_calls": 0,
+    "database_writes": 0,
+    "native_current_coverage_reader": true,
+    "read_only_exact_source_principal": true,
+    "think_enabled": false,
+    "route_release_enabled": false
+  },
+  "rollout": {
+    "status": "all_eight_aligned_ready",
+    "observed_at": "2026-11-16T05:14:26.903409+00:00",
+    "image": "fyralis-collaboration-qualification:v18",
+    "built_image_digest": "sha256:b495085e1749dcc72e3380c7c6afedde627a58364fd8934da93de424d16c06c6",
+    "running_image_digests": [
+      "sha256:984ac9c7aeb761aac37e3d35cb37b5c612eb3fde617ec90bd817c33b88660d40"
+    ],
+    "config_and_rootfs_match_built_image": true,
+    "source_files_verified": 1204,
+    "active_pods": 8,
+    "container_restarts": 0,
+    "think_enabled": false,
+    "route_release_enabled": false,
+    "old_poll_stopped_before_new_producer": true,
+    "matching_aggregate_readied_before_new_producer": true,
+    "operator_session_may_need_login": true
+  },
+  "migration_upgrade": {
+    "status": "upgraded",
+    "migrations_before": 231,
+    "migrations_after": 234,
+    "historical_checksums_preserved": true,
+    "new_migrations": [
+      "connector_runtime/037_notion_capture_staging.sql",
+      "connector_runtime/038_notion_resource_coverage.sql",
+      "security/022_notion_recovery_coverage_rls.sql"
+    ],
+    "policy_digest": "67cc82f4123ca88638f51e78aaaf692d3994a884dd361d99a75c1d0512ca502c",
+    "roles_created": 0,
+    "provider_credential_mutations": 0,
+    "provider_calls": 0,
+    "retained_raw_generation_groups": 10,
+    "raw_attempts_before": 5788,
+    "raw_attempts_after": 5789,
+    "no_raw_attempt_count_decreased": true,
+    "backup_verified": true,
+    "think_enabled": false,
+    "route_release_enabled": false
+  },
+  "consistent_database_backup": {
+    "status": "backup_verified",
+    "bytes": 3488633,
+    "sha256": "ac8b211a078a317a52761f300c7663061b11f214df4042c5591cb8fcb9ad7043",
+    "restore_list_verified": true,
+    "scope": "consistent PostgreSQL backup; not a coordinated Kafka/S3 restore qualification",
+    "provider_calls": 0,
+    "provider_credential_mutations": 0
+  },
+  "native_core_proof": "docs/reports/artifacts/notion-coverage-recovery-native-proof-20261116.json",
+  "live_unsupported_content_correction_qualified": false,
+  "live_remote_revocation_reconnect_qualified": false,
+  "human_revoke_reconnect": "requested; not observed at this checkpoint",
+  "no_credential_or_checkpoint_reset": true,
+  "no_historical_checksum_or_raw_generation_count_decreased": true,
+  "qualification_limit": "Normal captured text-table shape and managed restart/upgrade; native fault/unsupported proofs remain provider-free",
+  "full_notion_ready": false,
+  "all_source_ready": false,
+  "employee_access": "human_deferred",
+  "domain_cloudflare": "human_deferred",
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "retained_private_receipts": [
+    "notion-mixed-current-proof-20261116T052221362804Z.json",
+    "notion-v18-coverage-20261116T052137289815Z.json",
+    "notion-v18-image-verifier-prefix-failure.json"
+  ]
+}

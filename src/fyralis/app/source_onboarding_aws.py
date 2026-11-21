@@ -39,19 +39,11 @@ LoadStep = Callable[[], AwsStepV1]
 PersistStep = Callable[[AwsStepV1], None]
 
 AWS_ONBOARDING_FIELDS_V1 = (
-    MachineCredentialFieldV1("account_id", "AWS account ID"),
     MachineCredentialFieldV1("role_arn", "Read-only IAM role ARN"),
-    MachineCredentialFieldV1("regions", "Regions (comma-separated)"),
-    MachineCredentialFieldV1(
-        "resource_types",
-        "Resource types (comma-separated)",
-        placeholder="ec2:instance,rds:db,lambda:function",
-    ),
 )
 
-
-def _ids(value: str) -> tuple[str, ...]:
-    return tuple(sorted({item.strip() for item in value.split(",") if item.strip()}))
+_SUPPORTED_RESOURCE_TYPES = ("ec2:instance", "lambda:function", "rds:db")
+_DISCOVERY_REGION = "us-east-1"
 
 
 class _CanaryCheckpointStore:
@@ -147,30 +139,33 @@ class AwsMachineCredentialOperationsV1:
     def verify(
         self, reference: SourceSecretReferenceV1, values: Mapping[str, str]
     ) -> MachineCredentialProviderResultV1:
-        authority = self._authority_from(
-            values, _ids(values["regions"]), _ids(values["resource_types"])
+        provisional = self._authority_from(
+            values, (_DISCOVERY_REGION,), (_SUPPORTED_RESOURCE_TYPES[0],)
         )
-        client = self._assume(authority, reference)
+        client = self._assume(provisional, reference)
+        regions = client.enabled_regions()
         self._reference = reference
-        self._authority = authority
-        self._client = client
+        self._authority = provisional
+        self._client = None
         scopes = tuple(
             sorted(
                 (
                     *(
                         MachineCredentialScopeV1(f"region:{item}", f"Region {item}")
-                        for item in authority.selected_regions
+                        for item in regions
                     ),
                     *(
                         MachineCredentialScopeV1(f"type:{item}", f"Resource type {item}")
-                        for item in authority.selected_resource_types
+                        for item in _SUPPORTED_RESOURCE_TYPES
                     ),
                 ),
                 key=lambda item: item.scope_id,
             )
         )
         return MachineCredentialProviderResultV1(
-            authority_reference=f"account:{authority.account_id}:role:{authority.role_arn}",
+            authority_reference=(
+                f"account:{provisional.account_id}:role:{provisional.role_arn}"
+            ),
             scopes=scopes,
         )
 
@@ -233,16 +228,37 @@ class AwsMachineCredentialOperationsV1:
             raise ValueError("AWS native activation did not produce the reviewed target generation")
         self._write_enabled(enabled)
 
+    def disconnect(
+        self,
+        _reference: SourceSecretReferenceV1,
+        authority_reference: str,
+        scope_ids: tuple[str, ...],
+    ) -> None:
+        """Validate the reviewed role before the shared lifecycle permanently fences it."""
+
+        self._require_authority(authority_reference, scope_ids)
+
     def _authority_from(
         self, values: Mapping[str, str], regions: tuple[str, ...], resource_types: tuple[str, ...]
     ) -> AwsInstallationV1:
+        role_arn = values["role_arn"]
+        arn_parts = role_arn.split(":", 5)
+        if (
+            len(arn_parts) != 6
+            or arn_parts[:2] != ["arn", "aws"]
+            or arn_parts[2] != "iam"
+            or not arn_parts[4].isdigit()
+            or len(arn_parts[4]) != 12
+            or not arn_parts[5].startswith("role/")
+        ):
+            raise ValueError("AWS read-only role ARN is invalid")
         return AwsInstallationV1(
             tenant_id=TenantId(self._tenant_id),
             source_instance_id=SourceInstanceId(self._source_instance_id),
             connector_installation_id=self._connector_installation_id,
             installation_generation=self._canary_generation,
-            account_id=values["account_id"],
-            role_arn=values["role_arn"],
+            account_id=arn_parts[4],
+            role_arn=role_arn,
             credential_reference=self._native_credential_reference,
             selected_regions=regions,
             selected_resource_types=cast(

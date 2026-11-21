@@ -243,6 +243,7 @@ def test_notion_contract_canonicalizes_equivalent_page_uuid_spellings() -> None:
 def test_notion_default_worker_count_keeps_existing_digest_semantics() -> None:
     configuration = config("http://127.0.0.1:7006")
     legacy = configuration.model_dump(mode="json", exclude={"enabled"})
+    legacy.pop("authorized_bot_id")
     legacy["limits"].pop("acquisition_workers")
     legacy["http_limits"].pop("minimum_request_interval_milliseconds")
     legacy["allowed_page_ids"] = sorted(configuration.allowed_page_ids)

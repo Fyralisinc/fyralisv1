@@ -1,0 +1,201 @@
+{
+  "schema_version": "notion-reviewed-successor-live-v1",
+  "audited_on": "2026-11-16",
+  "scope": "Human product disconnect/reconnect, fresh generation7 selected Task List text-table capture/current canonical/pre-Think, managed poll+aggregate restart",
+  "qualification": "live_provider_native_service_principal; no employee serving or all-content qualification",
+  "before_restart": {
+    "observed_at": "20261116T054129791005Z",
+    "installation_generation": 7,
+    "lifecycle_state": "healthy",
+    "lifecycle_end_state": "healthy",
+    "approved_pair_exact": true,
+    "current_authority_unchanged": true,
+    "current_policy_assignments_verified": 1,
+    "current_eligible_row_head_count": 10,
+    "current_eligible_binding_sections": 13,
+    "current_native_eligible_evidence_route_state_counts": {
+      "pending": 13
+    },
+    "historical_revision_count": 12,
+    "marker_current_native_match": {
+      "N1": true,
+      "N2": true,
+      "N3": true,
+      "N4": true
+    },
+    "native_read_surfaces_agree": true,
+    "raw_complete_receipt_total": 47,
+    "raw_receipt_sample_count": 47,
+    "raw_unique_objects_sha_verified": 47,
+    "raw_receipt_sample_complete": true,
+    "provider_calls": 0,
+    "database_writes": 0,
+    "think_execution_performed": false,
+    "route_release_performed": false
+  },
+  "after_restart": {
+    "observed_at": "20261116T054508179139Z",
+    "installation_generation": 7,
+    "lifecycle_state": "healthy",
+    "lifecycle_end_state": "healthy",
+    "approved_pair_exact": true,
+    "current_authority_unchanged": true,
+    "current_policy_assignments_verified": 1,
+    "current_eligible_row_head_count": 10,
+    "current_eligible_binding_sections": 13,
+    "current_native_eligible_evidence_route_state_counts": {
+      "pending": 13
+    },
+    "historical_revision_count": 12,
+    "marker_current_native_match": {
+      "N1": true,
+      "N2": true,
+      "N3": true,
+      "N4": true
+    },
+    "native_read_surfaces_agree": true,
+    "raw_complete_receipt_total": 55,
+    "raw_receipt_sample_count": 55,
+    "raw_unique_objects_sha_verified": 55,
+    "raw_receipt_sample_complete": true,
+    "provider_calls": 0,
+    "database_writes": 0,
+    "think_execution_performed": false,
+    "route_release_performed": false
+  },
+  "current_coverage_after_restart": {
+    "observed_at": "2026-11-16T05:50:40.121701+00:00",
+    "installation_generation": 7,
+    "observed_resource_count": 11,
+    "limited_resource_count": 0,
+    "limited_issue_count": 0,
+    "truncated": false,
+    "latest_observed_at": "2026-11-16T05:48:42.757911+00:00",
+    "post_v18_poll_start_capture_state_counts": {
+      "complete": 18
+    },
+    "staged_current_response_count": 0,
+    "provider_calls": 0,
+    "database_writes": 0,
+    "native_current_coverage_reader": true,
+    "read_only_exact_source_principal": true,
+    "think_enabled": false,
+    "route_release_enabled": false
+  },
+  "identity_invariance": {
+    "status": "observed",
+    "phase": "after-restart",
+    "current_head_count": 10,
+    "head_identity_digest": "f4ecb3b5b7c3d1a10c5916de65ad9b2911b1913483587cb887e29c859c99963e",
+    "current_section_count": 13,
+    "section_identity_digest": "7677d20effc9d7061c4bbc0f97a4cc2395e665c2c88dd00bdd8466fb93463975",
+    "historical_revision_count": 12,
+    "revision_identity_digest": "d3000d7f04ef60c5950ae66c4089bc052296912b5f50b3a561f7b1cb101e6e9b",
+    "route_row_count": 15,
+    "route_identity_digest": "a5b3104a479c96ef83b98cccc3ea9d5ff012e0b783214d3ccc88b6fc4f21a371",
+    "provider_calls": 0,
+    "database_writes": 0,
+    "think_enabled": false,
+    "route_release_enabled": false,
+    "identities_and_counts_unchanged": true
+  },
+  "old_generation_fence": {
+    "frozen_generation": 6,
+    "native_loader": "fenced",
+    "lifecycle": [
+      {
+        "generation": 6,
+        "receipt_sequence": 8,
+        "state": "disconnected",
+        "selected_scope_count": 1
+      },
+      {
+        "generation": 7,
+        "receipt_sequence": 7,
+        "state": "healthy",
+        "selected_scope_count": 1
+      }
+    ],
+    "credential_versions": [
+      {
+        "generation": 6,
+        "version": 1,
+        "state": "reconnect_required",
+        "refresh_lease_present": false
+      },
+      {
+        "generation": 7,
+        "version": 1,
+        "state": "active",
+        "refresh_lease_present": false
+      }
+    ],
+    "read_only_role_guards": true
+  },
+  "managed_restart": {
+    "status": "all_eight_aligned_ready",
+    "observed_at": "2026-11-16T05:44:54.198338+00:00",
+    "image": "fyralis-collaboration-qualification:v18",
+    "built_image_digest": "sha256:b495085e1749dcc72e3380c7c6afedde627a58364fd8934da93de424d16c06c6",
+    "running_image_digests": [
+      "sha256:984ac9c7aeb761aac37e3d35cb37b5c612eb3fde617ec90bd817c33b88660d40"
+    ],
+    "config_and_rootfs_match_built_image": true,
+    "source_files_verified": 1204,
+    "active_pods": 8,
+    "container_restarts": 0,
+    "think_enabled": false,
+    "route_release_enabled": false,
+    "same_protocol_managed_restart": true,
+    "scope": "same approved generation7; no configuration, lifecycle or cursor reset",
+    "operator_session_restarted": false
+  },
+  "kafka_after_restart": {
+    "status": "all_topic_partitions_accounted",
+    "partitions": [
+      {
+        "partition": 0,
+        "current_offset": null,
+        "end_offset": 0,
+        "lag": 0,
+        "empty_uninitialized_partition": true
+      },
+      {
+        "partition": 1,
+        "current_offset": 56,
+        "end_offset": 56,
+        "lag": 0
+      },
+      {
+        "partition": 2,
+        "current_offset": 494,
+        "end_offset": 494,
+        "lag": 0
+      }
+    ],
+    "total_lag": 0,
+    "offsets_or_topics_changed": false,
+    "source": "same protected CLI snapshot; no new broker request"
+  },
+  "provider_revocation_proof_boundary": "Human followed product disconnect/reconnect; native transition/retirement and code-bound revoke confirmation observed through successful flow. No independent retained old-token provider probe, whole-app removal, unexpected external revocation or natural-expiry claim.",
+  "normal_restart_boundary": "Live normal Kubernetes restart; deliberate preparation/object/broker interruptions and unsupported-content correction remain separately native/provider-free.",
+  "no_manual_lifecycle_or_cursor_or_offset_reset": true,
+  "source_bootstrap_self_service_qualified": false,
+  "full_rich_content_qualified": false,
+  "full_notion_ready": false,
+  "all_source_ready": false,
+  "employee_access": "human_deferred",
+  "domain_cloudflare": "human_deferred",
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "observations_are_multi_transaction": true,
+  "private_receipts": [
+    "notion-mixed-current-proof-20261116T054129791005Z.json",
+    "notion-mixed-current-proof-20261116T054508179139Z.json",
+    "notion-reviewed-reconnect-20261116T054546818149Z.json",
+    "notion-v18-coverage-20261116T055040121729Z.json",
+    "notion-g7-database-before-restart-identities.json",
+    "notion-g7-database-after-restart-identities.json",
+    "notion-g7-extra-eligibility-probe-guarded-failure.json"
+  ]
+}

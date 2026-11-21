@@ -25,9 +25,30 @@ MEDIA = {"markdown": "text/markdown", "docx": DOCX, "pdf": PDF}
 
 
 class DocumentHandoffInput(Contract):
-    work_id: str = Field(min_length=1, max_length=200)
+    work_id: str = Field(
+        min_length=1,
+        max_length=200,
+        description=(
+            "At execution use request.command_id from the current Work frame. This identity is "
+            "created by native trial approval, so a workflow proposal must not invent it "
+            "or require "
+            "a pre-existing Work ID. The verifier reads the confirmed owner from the authenticated "
+            "workflow instruction (Owner: Name.), approved owner value, or current requester "
+            "reply. "
+            "This does not require a separate custody-writing tool."
+        ),
+    )
     source: ArtifactRef
-    outputs: tuple[ArtifactRef, ...] = Field(min_length=1, max_length=3)
+    outputs: tuple[ArtifactRef, ...] = Field(
+        min_length=1,
+        max_length=3,
+        description=(
+            "Exact current saved outputs, one per required format. Each must preserve the entire "
+            "extracted original text, include 'Confirmed owner: Name.' using that native confirmed "
+            "owner, and retain exactly the original source as its artifact lineage. Candidate "
+            "arguments cannot establish the owner or grade their own correctness."
+        ),
+    )
     required_formats: tuple[DocumentFormat, ...] = Field(
         default=("markdown", "docx", "pdf"), min_length=1, max_length=3
     )

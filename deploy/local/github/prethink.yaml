@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: github-prethink
+  namespace: fyralis-github
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: github-prethink
+  template:
+    metadata:
+      labels:
+        app: github-prethink
+        fyralis-local-ingestion: 'true'
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 60
+      containers:
+      - name: role
+        image: fyralis-github-qualification:managed-code-v5
+        imagePullPolicy: Never
+        command: [python, /app/scripts/run_local_github_role.py, prethink]
+        env:
+        - name: FYRALIS_DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: local-runtime
+              key: FYRALIS_DATABASE_URL
+        - name: FYRALIS_SOURCE_ONBOARDING_CONFIG
+          value: /config/onboarding.json
+        - name: FYRALIS_THINK_ENABLED
+          value: 'false'
+        - name: FYRALIS_ROUTE_RELEASE_ENABLED
+          value: 'false'
+        startupProbe:
+          exec:
+            command: [python, -c, "from pathlib import Path; assert Path('/tmp/fyralis-role-ready').is_file()"]
+          periodSeconds: 2
+          failureThreshold: 60
+        readinessProbe:
+          exec:
+            command: [python, -c, "from pathlib import Path; assert Path('/tmp/fyralis-role-ready').is_file()"]
+          periodSeconds: 5
+          failureThreshold: 3
+        volumeMounts:
+        - name: config
+          mountPath: /config
+          readOnly: true
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: '2'
+            memory: 1Gi
+      volumes:
+      - name: config
+        configMap:
+          name: onboarding-config

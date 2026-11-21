@@ -10,7 +10,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from fyralis.providers import question_quotes
+from fyralis.providers import goal_next_wire, question_quotes
 from fyralis.providers.codex_cli import (
     CodexCliProvider,
     _parse_transport_response,
@@ -21,6 +21,7 @@ from fyralis.providers.codex_cli import (
 from fyralis.providers.codex_transport import CodexCliConfig, ProcessRunner, _safe_progress_event
 from fyralis.providers.wire_references import IssuedReferenceError
 from fyralis.semantic_loop import (
+    GoalNextAdmissionError,
     GOAL_READING_GUIDANCE,
     SOURCE_CLAIM_PRECISION_GUIDANCE,
     RunMode,
@@ -539,10 +540,14 @@ class ProductAskCliProvider(CodexCliProvider):
                 **payload,
             }
         if request.question_user_message is not None:
-            from fyralis.providers.message_wire import guidance
+            from fyralis.providers.message_wire import guidance, model_context
 
             message_guidance = guidance(request)
-            payload = {"CURRENT_USER_MESSAGE": request.question_user_message, **payload}
+            payload = {
+                "CURRENT_USER_MESSAGE": request.question_user_message,
+                **payload,
+                **model_context(request),
+            }
         else:
             message_guidance = ""
         quote_guidance = question_quotes.GUIDANCE if question_quotes.passages(request) else ""
@@ -554,6 +559,7 @@ class ProductAskCliProvider(CodexCliProvider):
             (STATE_COMPOSITION_GUIDANCE if request.question_state_composition else
              GUIDANCE + (STATE_ANSWER_GUIDANCE if request.question_state_answers
                          else FINDING_GUIDANCE if request.question_findings else ""))
+            + (goal_next_wire.guidance(request) if request.goal_next_context is not None else "")
             + SOURCE_CLAIM_PRECISION_GUIDANCE
             + "\nA correction changes the current claim, not what the earlier source said. "
             "Preserve consequential ambiguous wording from the earlier account literally "
@@ -783,5 +789,7 @@ def parse_product_response(request: SemanticTurnRequest, text: str | bytes) -> S
         raise SemanticModelProtocolError((f"reference:{error.kind}:{error.field}",)) from None
     except ValidationError as error:
         raise SemanticModelProtocolError(_validation_issues(error)) from None
+    except GoalNextAdmissionError as error:
+        raise SemanticModelProtocolError((str(error),)) from None
     except (ValueError, TypeError, KeyError):
         raise SemanticModelProtocolError(("response:invalid_shape",)) from None

@@ -691,6 +691,7 @@ def compose_runtime(
             connect,
             answering=answering,
             store=PostgresGoalGapStore(connect, clock=clock),
+            gaps=goal_gaps,
             authorizer=goal_clarification_authorizer,
             clock=clock,
         ),

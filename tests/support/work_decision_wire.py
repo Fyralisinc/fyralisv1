@@ -40,8 +40,19 @@ def work_wire(decision: WorkDecision) -> dict[str, Any]:
                 ref.target_pointer: ref.source_command_id for ref in decision.input_references
             },
         }
+    elif decision.kind == "inspect":
+        result = {"kind": "inspect", "inspection": value["inspection"]}
+    elif decision.kind == "invoke_parallel":
+        reads = []
+        for read in decision.parallel_reads:
+            branch = work_wire(WorkDecision(kind="invoke", **read.model_dump()))["decision"]
+            branch.pop("kind")
+            branch.pop("correction")
+            reads.append(branch)
+        result = {"kind": "invoke_parallel", "parallel_reads": reads}
     elif decision.kind == "wait":
         value["wait"].pop("key")
+        value["wait"].setdefault("originating_action_id", None)
         result = {"kind": "wait", "step_key": value["step_key"], "wait": value["wait"]}
     else:
         result = {"kind": "complete"}

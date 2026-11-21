@@ -24,6 +24,9 @@ from fyralis.connectors.hibob.native import (
     HiBobStepV1,
     authority_digest,
     capture_next,
+    discover_employee_ids,
+    discover_fields,
+    hibob_reviewed_scope_ids_v1,
     normalize_people,
     replay_control,
     trusted_hibob_authority_v1,
@@ -88,6 +91,15 @@ def test_trusted_hibob_authority_preserves_selected_access_scope() -> None:
     assert trusted.installation.active
     assert trusted.allowed_primary_references == ("101", "102")
     assert trusted.required_compartments == frozenset({"hr-private"})
+
+
+def test_reviewed_scope_groups_exact_provider_derived_workforce() -> None:
+    assert hibob_reviewed_scope_ids_v1(authority()) == (
+        "employees:all-discovered",
+        "field:root.firstName",
+        "field:root.id",
+        "field:work.department",
+    )
 
 
 class Checkpoints:
@@ -249,6 +261,56 @@ def test_metadata_category_change_stops_before_people_read() -> None:
     assert run.client.calls == [()]
     assert run.checkpoints.current.next_batch == 0
     assert run.objects.write_count == 1
+
+
+def test_provider_inventory_derives_supported_fields_and_employee_ids() -> None:
+    assert discover_fields(METADATA) == authority().selected_fields
+    inventory = json.dumps(
+        {
+            "employees": [
+                {"/root/id": {"value": "102"}},
+                {"/root/id": {"value": "101"}},
+            ]
+        }
+    ).encode()
+    assert discover_employee_ids(inventory) == ("101", "102")
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        b'{"employees":[]}',
+        b'{"employees":[{"/root/id":{"value":"101"},"/root/name":{"value":"A"}}]}',
+        b'{"employees":[{"/root/id":{"value":"101"}},{"/root/id":{"value":"101"}}]}',
+        b'{"employees":[{"/root/id":{"value":"not-numeric"}}]}',
+        b'{"employees":[{"/root/id":{"value":"101"}}],"next":"unexpected"}',
+    ],
+)
+def test_employee_inventory_rejects_incomplete_or_ambiguous_scope(raw: bytes) -> None:
+    with pytest.raises(HiBobRejected):
+        discover_employee_ids(raw)
+
+
+def test_field_discovery_rejects_duplicate_or_missing_root_identity() -> None:
+    duplicate = json.dumps([*json.loads(METADATA), json.loads(METADATA)[0]]).encode()
+    with pytest.raises(HiBobRejected, match="duplicate"):
+        discover_fields(duplicate)
+    without_root = json.dumps(
+        [item for item in json.loads(METADATA) if item["id"] != "root.id"]
+    ).encode()
+    with pytest.raises(HiBobRejected, match=r"root\.id"):
+        discover_fields(without_root)
+
+
+def test_field_discovery_omits_unsupported_or_category_mismatched_fields() -> None:
+    metadata = json.loads(METADATA)
+    metadata.extend(
+        (
+            {"id": "work.secret", "categoryId": "private", "type": "text"},
+            {"id": "work.complex", "categoryId": "work", "type": "object"},
+        )
+    )
+    assert discover_fields(json.dumps(metadata).encode()) == authority().selected_fields
 
 
 def test_shared_delivery_controls_dlq_and_duplicate_delivery() -> None:
@@ -447,6 +509,20 @@ def test_official_auth_read_post_retry_and_fixed_origin() -> None:
     assert len(opener.requests) == 3
     with pytest.raises(HiBobRejected, match="selected scope"):
         client.people(config, ("999",))
+
+
+def test_employee_inventory_uses_lightweight_unfiltered_official_search() -> None:
+    config = authority()
+    inventory = b'{"employees":[{"/root/id":{"value":"101"}}]}'
+    client = HiBobReadOnlyClientV1(config, SecretStr("test-secret"), sleep=lambda _: None)
+    opener = Opener([inventory])
+    client._http._opener = opener  # type: ignore[assignment]
+
+    assert client.people_inventory(config) == inventory
+    request = opener.requests[0]
+    assert request.full_url == "https://api.hibob.com/v1/people/search"
+    assert request.method == "POST"
+    assert json.loads(request.data) == {"fields": ["root.id"], "showInactive": True}
 
 
 @pytest.mark.parametrize(

@@ -9,21 +9,17 @@ import pytest
 from pydantic import SecretStr
 
 from fyralis.app import (
-    source_onboarding_ashby,
     source_onboarding_aws,
     source_onboarding_figma,
     source_onboarding_fireflies,
     source_onboarding_grafana,
-    source_onboarding_hibob,
     source_onboarding_miro,
 )
 from fyralis.app.source_connection_lifecycle import SourceSecretReferenceV1
-from fyralis.app.source_onboarding_ashby import AshbyMachineCredentialOperationsV1
 from fyralis.app.source_onboarding_aws import AwsMachineCredentialOperationsV1
 from fyralis.app.source_onboarding_figma import FigmaMachineCredentialOperationsV1
 from fyralis.app.source_onboarding_fireflies import FirefliesMachineCredentialOperationsV1
 from fyralis.app.source_onboarding_grafana import GrafanaMachineCredentialOperationsV1
-from fyralis.app.source_onboarding_hibob import HiBobMachineCredentialOperationsV1
 from fyralis.app.source_onboarding_miro import MiroMachineCredentialOperationsV1
 from fyralis.connectors import (
     FigmaDiscoveredFolderV1,
@@ -39,17 +35,63 @@ def test_fireflies_native_operations_verify_bind_canary_and_activate(monkeypatch
     now = datetime(2026, 11, 7, 12, tzinfo=UTC)
     reads: list[dict[str, object]] = []
 
+    import hashlib
+
+    from fyralis.connectors.fireflies import (
+        FirefliesTranscriptHydrationV1,
+        FirefliesTranscriptPageV1,
+        FirefliesTranscriptReferenceV1,
+        fireflies_transcript_query_digest_v1,
+    )
+    from tests.connectors.test_fireflies_governed_acquisition import _fixture
+
     class Client:
-        def __init__(self, configuration, credential):  # type: ignore[no-untyped-def]
+        def __init__(self, configuration, credential):
+            self.configuration = configuration
             assert configuration.enabled
             assert credential.secret.get_secret_value() == "token"
 
-        def discover_principal(self):  # type: ignore[no-untyped-def]
+        def discover_principal(self):
             return SimpleNamespace(user_id="user-1")
 
-        def fetch_transcript_page(self, **values):  # type: ignore[no-untyped-def]
+        def fetch_transcript_page(self, **values):
             reads.append(values)
-            return SimpleNamespace(transcripts=("a", "b"))
+            raw = (
+                b'{"data":{"transcripts":[{"id":"a","date":1793214000000},'
+                b'{"id":"b","date":1793214000000}]}}'
+            )
+            return FirefliesTranscriptPageV1(
+                installation_generation=1,
+                from_date=values["from_date"],
+                to_date=values["to_date"],
+                request_skip=0,
+                next_skip=None,
+                complete=True,
+                transcripts=(
+                    FirefliesTranscriptReferenceV1(
+                        transcript_id="a", created_at_milliseconds=1793214000000
+                    ),
+                    FirefliesTranscriptReferenceV1(
+                        transcript_id="b", created_at_milliseconds=1793214000000
+                    ),
+                ),
+                raw_response=raw,
+                raw_digest=hashlib.sha256(raw).hexdigest(),
+            )
+
+        def hydrate_transcript(self, reference):
+            body = json.loads(_fixture("transcript_full.json"))
+            body["data"]["transcript"]["id"] = reference.transcript_id
+            raw = json.dumps(body).encode()
+            return FirefliesTranscriptHydrationV1(
+                installation_generation=1,
+                transcript_id=reference.transcript_id,
+                discovered_created_at_milliseconds=reference.created_at_milliseconds,
+                query_digest=fireflies_transcript_query_digest_v1(),
+                variables={"transcriptId": reference.transcript_id},
+                provider_response=raw,
+                provider_response_digest=hashlib.sha256(raw).hexdigest(),
+            )
 
     monkeypatch.setattr(source_onboarding_fireflies, "FirefliesGraphQLClientV1", Client)
     disabled = []
@@ -60,6 +102,8 @@ def test_fireflies_native_operations_verify_bind_canary_and_activate(monkeypatch
         connector_installation_id="fireflies-install",
         installation_generation=1,
         credential_variable_name="FIREFLIES_API_KEY",
+        webhook_signing_secret_variable_name="FIREFLIES_WEBHOOK_SIGNING_SECRET",
+        webhook_resend_on_change=True,
         resolve_secret=lambda _reference: SecretStr("token"),
         write_disabled=disabled.append,
         write_enabled=enabled.append,
@@ -71,11 +115,14 @@ def test_fireflies_native_operations_verify_bind_canary_and_activate(monkeypatch
     result = operations.verify(REFERENCE, values)
     scope = tuple(item.scope_id for item in result.scopes)
     operations.bind_scope(REFERENCE, result.authority_reference, scope, values)
-    assert operations.run_canary(REFERENCE, result.authority_reference, scope, 4) == 2
+    assert operations.run_canary(REFERENCE, result.authority_reference, scope, 4) == 1
     assert reads == [{"from_date": now - timedelta(days=30), "to_date": now, "skip": 0}]
     operations.activate(REFERENCE, result.authority_reference, scope)
+    operations.disconnect(REFERENCE, result.authority_reference, scope)
     assert len(disabled) == len(enabled) == 1
     assert not disabled[0].enabled and enabled[0].enabled
+    assert enabled[0].webhook_enabled is True
+    assert enabled[0].webhook_resend_on_change is True
 
 
 def test_grafana_native_operations_verify_explicit_subset_canary_and_activate(monkeypatch) -> None:  # type: ignore[no-untyped-def]
@@ -108,11 +155,55 @@ def test_grafana_native_operations_verify_explicit_subset_canary_and_activate(mo
                 alert_rules=(),
             )
 
-        def verify_installation(self):  # type: ignore[no-untyped-def]
-            return SimpleNamespace(organization_id=9)
+        def verify_installation(self):
+            return GrafanaServerIdentityV1(
+                version="13.4.0",
+                organization_id=9,
+                organization_name="Example",
+                major_version=13,
+                api_profile=GrafanaApiProfileV1.APP_PLATFORM_V1,
+            )
 
-        def fetch_dashboard_page(self):  # type: ignore[no-untyped-def]
-            return SimpleNamespace(item_count=3)
+        def fetch_selected_resource_page(self, *, kind, uid):
+            import hashlib
+
+            from fyralis.connectors.grafana import GrafanaRawPageV1, grafana_authority_digest_v1
+
+            raw = json.dumps(
+                {"metadata": {"name": uid}, "spec": {"title": "Selected overview"}}
+            ).encode()
+            return GrafanaRawPageV1(
+                installation_generation=1,
+                authority_digest=grafana_authority_digest_v1(self.configuration),
+                kind=kind,
+                resource_id=f"{kind.value}:{uid}",
+                item_count=1,
+                raw_response=raw,
+                raw_digest=hashlib.sha256(raw).hexdigest(),
+            )
+
+        def fetch_annotation_page(self, scope, *, from_milliseconds, to_milliseconds):
+            import hashlib
+
+            from fyralis.connectors.grafana import (
+                GrafanaRawPageKindV1,
+                GrafanaRawPageV1,
+                grafana_annotation_scope_resource_id_v1,
+                grafana_authority_digest_v1,
+            )
+
+            raw = b"[]"
+            return GrafanaRawPageV1(
+                installation_generation=1,
+                authority_digest=grafana_authority_digest_v1(self.configuration),
+                kind=GrafanaRawPageKindV1.ANNOTATIONS,
+                resource_id=grafana_annotation_scope_resource_id_v1(scope),
+                window_from_milliseconds=from_milliseconds,
+                window_to_milliseconds=to_milliseconds,
+                item_count=0,
+                raw_response=raw,
+                raw_digest=hashlib.sha256(raw).hexdigest(),
+            )
 
     monkeypatch.setattr(source_onboarding_grafana, "GrafanaReadOnlyClientV1", Client)
     disabled = []
@@ -123,6 +214,7 @@ def test_grafana_native_operations_verify_explicit_subset_canary_and_activate(mo
         connector_installation_id="grafana-install",
         installation_generation=1,
         credential_variable_name="GRAFANA_TOKEN",
+        webhook_signing_secret_variable_name="GRAFANA_WEBHOOK_SIGNING_SECRET",
         resolve_secret=lambda _reference: SecretStr("token"),
         write_disabled=disabled.append,
         write_enabled=enabled.append,
@@ -133,141 +225,69 @@ def test_grafana_native_operations_verify_explicit_subset_canary_and_activate(mo
     result = operations.verify(REFERENCE, values)
     scope = ("dashboard:dash-1",)
     operations.bind_scope(REFERENCE, result.authority_reference, scope, values)
-    assert operations.run_canary(REFERENCE, result.authority_reference, scope, 2) == 2
+    assert operations.run_canary(REFERENCE, result.authority_reference, scope, 2) == 0
     operations.activate(REFERENCE, result.authority_reference, scope)
+    operations.disconnect(REFERENCE, result.authority_reference, scope)
     assert disabled[0].expected_organization_name == "Example"
     assert disabled[0].expected_major_version == 13
     assert disabled[0].api_namespace == "stacks-9"
     assert disabled[0].selected_dashboard_uids == ("dash-1",)
+    assert tuple(scope.dashboard_uid for scope in disabled[0].annotation_scopes) == ("dash-1",)
+    assert disabled[0].webhook.enabled is True
+    assert len(enabled[0].resource_audiences) == 1
+    assert enabled[0].resource_audiences[0].resource_kind == "dashboard"
+    assert enabled[0].resource_audiences[0].resource_uid == "dash-1"
+    assert enabled[0].resource_audiences[0].required_compartments == frozenset(
+        {"grafana.organization:9"}
+    )
     assert enabled[0].enabled
 
 
-def test_ashby_operation_requires_attestation_read_and_custodied_canary(monkeypatch) -> None:  # type: ignore[no-untyped-def]
+def test_ashby_operation_requires_attestation_read_and_custodied_canary(tmp_path, monkeypatch):
+    from tests.app.test_hr_source_preview import verify_private_hr_source_ops
+
+    verify_private_hr_source_ops("ashby", tmp_path, monkeypatch)
+
+
+def test_hibob_operation_verifies_metadata_and_custodies_selected_people(tmp_path, monkeypatch):
+    from tests.app.test_hr_source_preview import verify_private_hr_source_ops
+
+    verify_private_hr_source_ops("hibob", tmp_path, monkeypatch)
+
+
+def test_figma_operation_verifies_exact_root_and_custodies_canary(
+    monkeypatch, webhooks_enabled
+) -> None:  # type: ignore[no-untyped-def]
     monkeypatch.setattr(
-        source_onboarding_ashby,
-        "AshbyClientV1",
-        lambda *_args, **_kwargs: SimpleNamespace(jobs_page=lambda _position: SimpleNamespace()),
+        source_onboarding_figma,
+        "FigmaWebhookClientV1",
+        lambda *_args, **_kwargs: SimpleNamespace(
+            ensure_paused=lambda authority, **_kwargs: (
+                SimpleNamespace(webhook_id=f"webhook-{authority.file_keys[0]}"),
+            ),
+            activate=lambda _authority, **_kwargs: None,
+            delete=lambda _authority, **_kwargs: None,
+        ),
     )
-    receipt = SimpleNamespace(job_count=2)
-    monkeypatch.setattr(
-        source_onboarding_ashby,
-        "custody_ashby_canary_v1",
-        lambda *_args, **_kwargs: receipt,
-    )
-    monkeypatch.setattr(
-        source_onboarding_ashby,
-        "activate_ashby_v1",
-        lambda authority, _receipt, **_kwargs: authority.model_copy(update={"enabled": True}),
-    )
-    disabled, enabled = [], []
-    operations = AshbyMachineCredentialOperationsV1(
-        tenant_id="tenant-test",
-        source_instance_id="ashby:test",
-        connector_installation_id="ashby-install",
-        installation_generation=1,
-        required_compartments=frozenset({"company"}),
-        resolve_secret=lambda _reference: SecretStr("token"),
-        write_disabled=disabled.append,
-        write_enabled=enabled.append,
-        objects=cast(Any, object()),
-        broker=cast(Any, object()),
-        operator_id="operator-1",
-        cycle_id="0123456789abcdef0123456789abcdef",
-        persist_canary=lambda _receipt: None,
-    )
-    result = operations.verify(
-        REFERENCE,
-        {
-            "organization_id": "org-1",
-            "organization_attestation_reference": "attestation:ticket/1",
-        },
-    )
-    scopes = ("jobs:read",)
-    operations.bind_scope(REFERENCE, result.authority_reference, scopes, {})
-    assert operations.run_canary(REFERENCE, result.authority_reference, scopes, 10) == 2
-    operations.activate(REFERENCE, result.authority_reference, scopes)
-    assert not disabled[0].enabled and enabled[0].enabled
+    from fyralis.connectors.figma import decode_page
+    from tests.connectors.test_figma_native import FILE
 
-
-def test_hibob_operation_verifies_metadata_and_custodies_selected_people(monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    class Client:
-        authority_digest = "digest"
-
-        def __init__(self, *_args, **_kwargs):  # type: ignore[no-untyped-def]
-            pass
-
-        def metadata(self) -> bytes:
-            return b"metadata"
-
-        def people(self, _authority, _ids) -> bytes:  # type: ignore[no-untyped-def]
-            return b"people"
-
-    monkeypatch.setattr(source_onboarding_hibob, "HiBobReadOnlyClientV1", Client)
-    monkeypatch.setattr(source_onboarding_hibob, "verify_metadata", lambda *_args: None)
-    monkeypatch.setattr(
-        source_onboarding_hibob, "normalize_people", lambda *_args: (SimpleNamespace(),)
-    )
-
-    def capture(_authority, checkpoint, **_kwargs):  # type: ignore[no-untyped-def]
-        successor = checkpoint.model_copy(update={"next_batch": checkpoint.next_batch + 1})
-        people = (SimpleNamespace(),) if checkpoint.next_batch else ()
-        return SimpleNamespace(checkpoint=successor, control=SimpleNamespace(people=people))
-
-    monkeypatch.setattr(source_onboarding_hibob, "capture_next", capture)
-    disabled, enabled = [], []
-    operations = HiBobMachineCredentialOperationsV1(
-        tenant_id="tenant-test",
-        source_instance_id="hibob:test",
-        connector_installation_id="hibob-install",
-        installation_generation=1,
-        native_credential_reference="secret-ref:hibob/token",
-        required_compartments=frozenset({"company"}),
-        resolve_secret=lambda _reference: SecretStr("token"),
-        write_disabled=disabled.append,
-        write_enabled=enabled.append,
-        objects=cast(Any, object()),
-        reader=cast(Any, object()),
-        broker=cast(Any, object()),
-        run_id="canary",
-    )
-    values = {
-        "company_id": "7",
-        "company_binding_attestation": "attestation:ticket/HIBOB-1",
-        "service_user_id": "service-user",
-        "employee_ids": "1001",
-        "selected_fields": "root.id|root|text",
-    }
-    result = operations.verify(REFERENCE, values)
-    scopes = tuple(item.scope_id for item in result.scopes)
-    operations.bind_scope(REFERENCE, result.authority_reference, scopes, values)
-    assert operations.run_canary(REFERENCE, result.authority_reference, scopes, 10) == 1
-    operations.activate(REFERENCE, result.authority_reference, scopes)
-    assert not disabled[0].enabled and enabled[0].enabled
-
-
-def test_figma_operation_verifies_exact_root_and_custodies_canary(monkeypatch) -> None:  # type: ignore[no-untyped-def]
     monkeypatch.setattr(
         source_onboarding_figma,
         "FigmaClientV1",
-        lambda *_args, **_kwargs: SimpleNamespace(read=lambda _read: SimpleNamespace()),
-    )
-    monkeypatch.setattr(
-        source_onboarding_figma,
-        "read_figma_canary_v1",
-        lambda *_args, **_kwargs: SimpleNamespace(),
-    )
-    monkeypatch.setattr(
-        source_onboarding_figma,
-        "activate_figma_v1",
-        lambda authority, _canary, **_kwargs: authority.model_copy(update={"enabled": True}),
+        lambda authority, _loader: SimpleNamespace(
+            read=lambda read: decode_page(authority, read, FILE)
+        ),
     )
     disabled, enabled = [], []
+    projected_passcode = ["stale-passcode-value"]
     operations = FigmaMachineCredentialOperationsV1(
         tenant_id="tenant-test",
         source_instance_id="figma:test",
         connector_installation_id="figma-install",
         installation_generation=1,
         required_compartments=frozenset({"company"}),
+        webhooks_enabled=webhooks_enabled,
         resolve_secret=lambda _reference: SecretStr("token"),
         write_disabled=disabled.append,
         write_enabled=enabled.append,
@@ -276,6 +296,10 @@ def test_figma_operation_verifies_exact_root_and_custodies_canary(monkeypatch) -
         operator_id="operator-1",
         cycle_id="0123456789abcdef0123456789abcdef",
         persist_canary=lambda _receipt: None,
+        webhook_endpoint="https://fyralis.example/webhooks/figma",
+        webhook_passcode_reference="secret://kubernetes/fyralis/figma-webhook/passcode",
+        resolve_webhook_passcode=lambda: SecretStr("passcode-long-enough"),
+        resolve_projected_webhook_passcode=lambda: SecretStr(projected_passcode[0]),
     )
     values = {
         "token_kind": "personal_access_token",
@@ -288,8 +312,14 @@ def test_figma_operation_verifies_exact_root_and_custodies_canary(monkeypatch) -
     scopes = ("file:file-1",)
     operations.bind_scope(REFERENCE, result.authority_reference, scopes, values)
     assert operations.run_canary(REFERENCE, result.authority_reference, scopes, 10) == 1
+    if webhooks_enabled:
+        with pytest.raises(ValueError, match="projection is not ready"):
+            operations.activate(REFERENCE, result.authority_reference, scopes)
+        projected_passcode[0] = "passcode-long-enough"
     operations.activate(REFERENCE, result.authority_reference, scopes)
+    operations.disconnect(REFERENCE, result.authority_reference, scopes)
     assert not disabled[0].enabled and enabled[0].enabled
+    assert bool(disabled[0].webhook_ids) is webhooks_enabled
 
 
 def test_figma_operation_parses_folder_url_and_requires_explicit_authority(monkeypatch) -> None:  # type: ignore[no-untyped-def]
@@ -326,6 +356,10 @@ def test_figma_operation_parses_folder_url_and_requires_explicit_authority(monke
         broker=cast(Any, object()),
         operator_id="operator-1",
         cycle_id="0123456789abcdef0123456789abcdef",
+        webhook_endpoint="https://fyralis.example/webhooks/figma",
+        webhook_passcode_reference="secret://kubernetes/fyralis/figma-webhook/passcode",
+        resolve_webhook_passcode=lambda: SecretStr("passcode-long-enough"),
+        resolve_projected_webhook_passcode=lambda: SecretStr("passcode-long-enough"),
     )
     values = {
         "token_kind": "plan_access_token",
@@ -363,7 +397,7 @@ def test_miro_operation_discovers_board_and_runs_full_custodied_canary(monkeypat
     def replay(_authority, checkpoint, _raw, **_kwargs):  # type: ignore[no-untyped-def]
         kind = "discovery" if checkpoint.kind == "context" else "done"
         successor = checkpoint.model_copy(update={"kind": kind, "page_number": 1})
-        ids = ("board-1",) if checkpoint.kind == "discovery" else ()
+        ids = ("board-1", "board-2") if checkpoint.kind == "discovery" else ()
         return SimpleNamespace(checkpoint=successor, control=SimpleNamespace(resource_ids=ids))
 
     monkeypatch.setattr(source_onboarding_miro, "replay_control", replay)
@@ -375,9 +409,12 @@ def test_miro_operation_discovers_board_and_runs_full_custodied_canary(monkeypat
     monkeypatch.setattr(
         source_onboarding_miro,
         "activate",
-        lambda authority, _receipt, **_kwargs: authority.model_copy(update={"enabled": True}),
+        lambda authority, _receipt, **_kwargs: authority.model_copy(
+            update={"enabled": True, "maximum_pages": _kwargs["production_maximum_pages"]}
+        ),
     )
     disabled, enabled = [], []
+    revoked = []
     operations = MiroMachineCredentialOperationsV1(
         tenant_id="tenant-test",
         source_instance_id="miro:test",
@@ -403,14 +440,22 @@ def test_miro_operation_discovers_board_and_runs_full_custodied_canary(monkeypat
         broker=cast(Any, object()),
         run_id="canary",
         persist_canary=lambda _receipt: None,
+        revoke_credential=lambda bundle: revoked.append(
+            source_onboarding_miro.miro_access_token_from_bundle(bundle).get_secret_value()
+        ),
     )
     values = {"team_id": "team-1", "user_id": "user-1"}
     result = operations.verify(REFERENCE, values)
-    scopes = ("board:board-1",)
+    scopes = ("board:board-1", "board:board-2")
     operations.bind_scope(REFERENCE, result.authority_reference, scopes, values)
     assert operations.run_canary(REFERENCE, result.authority_reference, scopes, 10) == 4
     operations.activate(REFERENCE, result.authority_reference, scopes)
+    operations.disconnect(REFERENCE, result.authority_reference, scopes)
     assert not disabled[0].enabled and enabled[0].enabled
+    assert disabled[0].selected_board_ids == ("board-1", "board-2")
+    assert disabled[0].maximum_pages == 30
+    assert enabled[0].maximum_pages == 30
+    assert revoked == ["token"]
 
 
 def test_aws_requires_lifecycle_to_target_successor_generation() -> None:
@@ -436,7 +481,9 @@ def test_aws_requires_lifecycle_to_target_successor_generation() -> None:
 
 
 def test_aws_activation_persists_exact_successor_generation(monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    client = SimpleNamespace(authority_digest="digest")
+    client = SimpleNamespace(
+        authority_digest="digest", enabled_regions=lambda: ("us-east-1", "us-west-2")
+    )
     step = SimpleNamespace(control=SimpleNamespace(resources=("one", "two")))
     monkeypatch.setattr(
         source_onboarding_aws.AwsReadOnlyClientV1,
@@ -471,16 +518,19 @@ def test_aws_activation_persists_exact_successor_generation(monkeypatch) -> None
         run_id="canary",
         persist_canary_step=lambda _step: None,
     )
-    values = {
-        "account_id": "123456789012",
-        "role_arn": "arn:aws:iam::123456789012:role/FyralisRead",
-        "regions": "us-east-1",
-        "resource_types": "ec2:instance",
-    }
+    values = {"role_arn": "arn:aws:iam::123456789012:role/FyralisRead"}
     result = operations.verify(REFERENCE, values)
-    scopes = tuple(item.scope_id for item in result.scopes)
+    assert tuple(item.scope_id for item in result.scopes) == (
+        "region:us-east-1",
+        "region:us-west-2",
+        "type:ec2:instance",
+        "type:lambda:function",
+        "type:rds:db",
+    )
+    scopes = ("region:us-east-1", "type:ec2:instance")
     operations.bind_scope(REFERENCE, result.authority_reference, scopes, values)
     assert operations.run_canary(REFERENCE, result.authority_reference, scopes, 5) == 2
     operations.activate(REFERENCE, result.authority_reference, scopes)
+    operations.disconnect(REFERENCE, result.authority_reference, scopes)
     assert disabled[0].installation_generation == 3 and not disabled[0].enabled
     assert enabled[0].installation_generation == 4 and enabled[0].enabled

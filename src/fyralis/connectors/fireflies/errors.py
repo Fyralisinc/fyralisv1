@@ -1,5 +1,12 @@
+from fyralis.connectors.http import SourceHttpUnavailable
+
+
 class FirefliesAcquisitionError(Exception):
     """Safe Fireflies failure; messages exclude credentials and provider payloads."""
+
+
+class FirefliesAcquisitionUnavailable(SourceHttpUnavailable, FirefliesAcquisitionError):
+    """Bounded transport outage retaining source cleanup and supervised retry semantics."""
 
 
 class FirefliesAuthenticationError(FirefliesAcquisitionError):

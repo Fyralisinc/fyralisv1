@@ -177,6 +177,7 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
         "gmail.mailbox_attachment.identity.v1",
         "google_calendar.event_copy.identity.v1",
         "telegram.dialog.identity.v1",
+        "telegram.dialog.identity.v2",
         "telegram.media.identity.v1",
         "discord.channel.identity.v1",
         "signal.conversation.identity.v1",
@@ -242,7 +243,10 @@ class SourceGroundedPrimaryObjectClaimV1(Contract):
             ):
                 raise ValueError("Google Calendar primary Object claim fields do not match")
             return self
-        if self.reference_namespace == "telegram.dialog.identity.v1":
+        if self.reference_namespace in {
+            "telegram.dialog.identity.v1",
+            "telegram.dialog.identity.v2",
+        }:
             if (
                 self.object_kind != "other"
                 or self.relationship != "message_belongs_to_telegram_dialog"
@@ -354,6 +358,7 @@ class TrustedNativeChatReferenceV1(Contract):
 
     reference_namespace: Literal[
         "telegram.dialog.identity.v1",
+        "telegram.dialog.identity.v2",
         "discord.channel.identity.v1",
         "signal.conversation.identity.v1",
     ]
@@ -382,18 +387,18 @@ class TrustedNativeChatAuthorityV1(Contract):
 
     @model_validator(mode="after")
     def scope_matches_source_and_tenant(self) -> "TrustedNativeChatAuthorityV1":
-        expected_namespace = {
-            "telegram": "telegram.dialog.identity.v1",
-            "discord": "discord.channel.identity.v1",
-            "signal": "signal.conversation.identity.v1",
+        expected_namespaces = {
+            "telegram": {"telegram.dialog.identity.v1", "telegram.dialog.identity.v2"},
+            "discord": {"discord.channel.identity.v1"},
+            "signal": {"signal.conversation.identity.v1"},
         }.get(self.installation.source_type)
-        if expected_namespace is None:
+        if expected_namespaces is None:
             raise ValueError("unsupported native chat source authority")
         if not self.accepted_references:
             raise ValueError("native chat authority requires a selected conversation")
         for reference in self.accepted_references:
             if (
-                reference.reference_namespace != expected_namespace
+                reference.reference_namespace not in expected_namespaces
                 or reference.access.tenant_id != self.installation.tenant_id
             ):
                 raise ValueError("native chat reference differs from installation authority")
@@ -781,6 +786,8 @@ DocumentProjectionContractV1 = Literal[
     "fireflies.transcript.document.v1",
     "gmail.message.document.v1",
     "google_calendar.event.document.v1",
+    "google_drive.document.v1",
+    "google_drive.mixed_content.v1",
 ]
 
 

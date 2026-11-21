@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { ProductIcon } from "./ProductIcon";
 import type { DraftRecovery as Recovery } from "./goalReplies";
 import { useDraftRecovery } from "./GoalDrafts";
 import { useDialogFocus } from "./useDialogFocus";
@@ -49,7 +50,7 @@ export function DraftRecovery({
             </p>
           </div>
           <button aria-label="Close unsent writing" onClick={onClose}>
-            ×
+            <ProductIcon name="close"/>
           </button>
         </header>
         <p role="status">{message}</p>
@@ -198,10 +199,14 @@ export function DraftRecovery({
                     Keep draft
                   </button>
                   <button
-                    onClick={() => {
-                      drafts.discard(key);
-                      setDiscarding(undefined);
-                      setMessage("Draft discarded.");
+                    onClick={async () => {
+                      try {
+                        await drafts.discard(key);
+                        setDiscarding(undefined);
+                        setMessage("Draft discarded.");
+                      } catch {
+                        setMessage("Couldn’t discard the saved draft. Your writing is still here; try again.");
+                      }
                     }}
                   >
                     Confirm discard

@@ -66,3 +66,6 @@ fyralis.v1.raw.slack
 fyralis.v1.normalized.slack
 fyralis.v1.control.slack
 fyralis.v1.dlq.slack
+fyralis.v1.raw.whatsapp
+fyralis.v1.control.whatsapp
+fyralis.v1.dlq.whatsapp

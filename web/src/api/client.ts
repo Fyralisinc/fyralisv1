@@ -1,5 +1,6 @@
 import type {
   AskResponse,
+  GoalPursuitProjection,
   WorkFrame,
   AssessmentCoverage,
   CompanyProjection,
@@ -20,6 +21,33 @@ import type {
   WaitingItem,
 } from "../model";
 import { decodeSession, sessionIdentity } from "./session";
+import type { DraftRecovery } from "../app/goalReplies";
+
+export interface PrivateGoalWriting {
+  key: string;
+  goal_id: string;
+  revision: number;
+  value: unknown;
+  recovery: DraftRecovery | null;
+}
+import type { ReadingContext } from '../app/readingContext';
+export interface AskThreadSummary {
+  thread_id: string;
+  goal_id: string | null;
+  title: string;
+  updated_at: string;
+  has_draft?: boolean;
+}
+export interface AskThreadView extends AskThreadSummary {
+  origin_request_id?: string | null;
+  latest_request_id?: string;
+  latest_request_status?: AskResponse["status"];
+  draft_context?: ReadingContext | null;
+  earlier_cursor?: string | null;
+  draft: string;
+  draft_revision: number;
+  messages: AskResponse[];
+}
 export { sessionIdentity } from "./session";
 
 let csrfToken: string | undefined;
@@ -276,6 +304,7 @@ async function finishAsk(
   initial: Promise<AskResponse>,
   requestId: string,
   scope?: string,
+  bookmarkReply = true,
 ): Promise<AskResponse> {
   const key = pendingKey(scope);
   const epoch = sessionEpoch;
@@ -286,7 +315,7 @@ async function finishAsk(
   };
   let pendingId = requestId;
   const ownsPending = () => sessionStorage.getItem(key) === pendingId;
-  const rememberWork = ownsPending();
+  const rememberReply = ownsPending();
   try {
     let answer = await initial;
     checkSession();
@@ -298,18 +327,12 @@ async function finishAsk(
       answer = await waitForAsk(answer.conversation_id);
       checkSession();
     }
-    const saveWork = rememberWork && ownsPending();
+    const saveReply = rememberReply && ownsPending();
     if (ownsPending()) sessionStorage.removeItem(key);
     if (answer.status === "failed")
       throw new ApiError(422, "answer_unavailable");
     if (answer.status === "cancelled") throw new ApiError(409, "ask_cancelled");
-    if (
-      saveWork &&
-      (answer.work ||
-        answer.message_receipt?.work ||
-        answer.message_receipt?.workflow)
-    )
-      saveAskRequest(answer.conversation_id);
+    if (saveReply && bookmarkReply) saveAskRequest(answer.conversation_id);
     return answer;
   } catch (error) {
     if (currentSession() && error instanceof ApiError) {
@@ -367,10 +390,10 @@ async function waitForAsk(id: string): Promise<AskResponse> {
   }
 }
 
-async function boundStream(path: string, signal: AbortSignal) {
+async function boundResponse(path: string, accept: string, signal?: AbortSignal) {
   if (sessionSuspended) throw new ApiError(401, "session_changed");
   const epoch = sessionEpoch;
-  const headers = new Headers({ Accept: "text/event-stream" });
+  const headers = new Headers({ Accept: accept });
   if (sessionContext) headers.set("X-Fyralis-Session-Context", sessionContext);
   const response = await fetch(`/api${path}`, {
     credentials: "same-origin",
@@ -388,6 +411,18 @@ async function boundStream(path: string, signal: AbortSignal) {
     throw new ApiError(401, "session_changed");
   }
   return response;
+}
+
+const boundStream = (path: string, signal: AbortSignal) =>
+  boundResponse(path, "text/event-stream", signal);
+
+export async function requestFile(path: string, signal: AbortSignal) {
+  const epoch = sessionEpoch;
+  const response = await boundResponse(path, "application/octet-stream", signal);
+  if (!response.ok) throw new ApiError(response.status, "file_unavailable");
+  const file = await response.blob();
+  if (sessionEpoch !== epoch) throw new ApiError(401, "session_changed");
+  return file;
 }
 
 export function subscribeProductEvents(onSequence: (sequence: string) => void) {
@@ -529,6 +564,10 @@ export const api = {
   },
   readWork: (id: string) =>
     request<{ work: WorkFrame }>(`/work/${encodeURIComponent(id)}`),
+  readGoalPursuit: (goalId: string, pursuitId: string) =>
+    request<{ goal_pursuit: GoalPursuitProjection }>(
+      `/goals/${encodeURIComponent(goalId)}/pursuits/${encodeURIComponent(pursuitId)}`,
+    ),
   controlWork: (
     id: string,
     command: {
@@ -537,9 +576,21 @@ export const api = {
       kind: "cancel" | "resume" | "reply" | "steer" | "reconcile";
       message: string;
       wait_key: string | null;
+      decision?: { basis_digest: string; choice: "approve" | "revise" };
     },
   ) =>
-    request<{ work: WorkFrame }>(`/work/${encodeURIComponent(id)}/control`, {
+    request<
+      | { kind: "work"; work: WorkFrame }
+      | {
+          kind: "acknowledgement";
+          work_id: string;
+          command_id: string;
+          operation: string;
+          committed_version: number;
+          status: "committed";
+          details_available: false;
+        }
+    >(`/work/${encodeURIComponent(id)}/control`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(command),
@@ -625,6 +676,8 @@ export const api = {
     mode:
       "auto" | "quick_answer" | "visual_query" | "navigate" | "action" = "auto",
     options?: {
+      thread_id?: string;
+      parent_request_id?: string;
       message_text?: string;
       message_context?: string;
       goal_version_id?: string;
@@ -641,6 +694,8 @@ export const api = {
         | { type: "refresh_goal_next" };
     },
     pendingScope?: string,
+    onAccepted?: () => void,
+    bookmarkReply = true,
   ) => {
     const requestId = crypto.randomUUID();
     sessionStorage.setItem(
@@ -658,9 +713,13 @@ export const api = {
           request_id: requestId,
           ...options,
         }),
+      }).then(answer=>{
+        if(answer.status==='pending'||answer.status==='running'||answer.status==='completed') onAccepted?.();
+        return answer;
       }),
       "product-ask:" + requestId,
       pendingScope,
+      bookmarkReply && !options?.thread_id,
     );
   },
   retryAskReport: (id: string, goalVersionId?: string) =>
@@ -669,11 +728,12 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ goal_version_id: goalVersionId }),
     }),
-  resumeAsk: async (id: string, pendingScope?: string) =>
+  resumeAsk: async (id: string, pendingScope?: string, bookmarkReply = true) =>
     finishAsk(
       request<AskResponse>(`/ask/${encodeURIComponent(id)}`),
       id,
       pendingScope,
+      bookmarkReply && !pendingScope?.startsWith("thread:"),
     ),
   goalConversationHistory: (
     goalId: string,
@@ -689,8 +749,27 @@ export const api = {
       `/ask/history?${query}`,
     );
   },
-  cancelAsk: async (pendingScope?: string) => {
-    const id = pendingAskRequest(pendingScope);
+  askThreads: (goalId?: string, cursor?: string, olderCursor?:string) => {
+    const query = new URLSearchParams();
+    if (goalId) query.set('goal_id',goalId);
+    if (cursor) query.set('cursor',cursor);
+    if(olderCursor) query.set('older_cursor',olderCursor);
+    return request<{threads: AskThreadSummary[]; next_cursor: string | null; older_next_cursor?:string|null; older_answers?: {request_id:string;title:string;updated_at:string}[]}>(`/ask/threads?${query}`);
+  },
+  readAskReply: (id:string) => request<AskResponse>(`/ask/${encodeURIComponent(id)}`),
+  askThread: (id: string, before?: string) => request<AskThreadView>(`/ask/threads/${encodeURIComponent(id)}${before ? '?before='+encodeURIComponent(before) : ''}`),
+  askDraft: (id: string) => request<AskThreadView>(`/ask/threads/${encodeURIComponent(id)}?draft=1`),
+  saveAskDraft: (threadId: string, goalId: string | undefined, draft: string, revision: number, context?:ReadingContext,originRequestId?:string) =>
+    request<{draft_revision: number}>('/ask/threads/draft',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({thread_id:threadId,goal_id:goalId,draft,revision,context:context ?? null,origin_request_id:originRequestId}),
+    }),
+  privateGoalWriting: () => request<{drafts: PrivateGoalWriting[]}>('/ask/follow-up-drafts'),
+  savePrivateGoalWriting: (writing: PrivateGoalWriting) => request<{revision:number}>('/ask/follow-up-drafts',{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(writing),
+  }),
+  cancelAsk: async (pendingScope?: string, requestId?: string) => {
+    const id = requestId ?? pendingAskRequest(pendingScope);
     if (id)
       await request<AskResponse>(`/ask/${encodeURIComponent(id)}/cancel`, {
         method: "POST",

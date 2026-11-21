@@ -29,6 +29,7 @@ from fyralis.connectors import (
     normalize_google_drive_mixed_file_custody_v1,
     replay_google_drive_root_custody_v1,
 )
+from fyralis.connectors.google_drive.transport import capture_google_drive_adaptation_v1
 from fyralis.foundation import Contract
 
 Selection = GoogleDriveCurrentDocumentSelectionV1 | GoogleDriveCurrentFileSelectionV1
@@ -232,6 +233,7 @@ class GoogleDriveCurrentFileAcquisitionService:
             objects=self._objects,
             now=now,
         )
+        self._capture_current_adaptation(authority, file_id, selection)
         return GoogleDriveCurrentFileAcquisitionV1(
             file_id=file_id,
             outcome="selected",
@@ -302,8 +304,24 @@ class GoogleDriveCurrentFileAcquisitionService:
             objects=self._objects,
             now=now,
         )
+        self._capture_current_adaptation(authority, file_id, selection)
         return GoogleDriveCurrentFileAcquisitionV1(
             file_id=file_id,
             outcome="selected",
             selection=selection,
+        )
+
+    def _capture_current_adaptation(
+        self,
+        authority: GoogleDriveInstallationAuthorityV1,
+        file_id: str,
+        selection: Selection,
+    ) -> None:
+        current = self._documents.current_selection_adaptation(
+            authority, file_id, objects=self._objects
+        )
+        if current is None or current[0] != selection:
+            raise RuntimeError("Google Drive selected adaptation is no longer current")
+        capture_google_drive_adaptation_v1(
+            current[1], authority, objects=self._objects, broker=self._broker
         )

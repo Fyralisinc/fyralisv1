@@ -6,7 +6,7 @@ import hashlib
 import json
 from typing import Annotated, Any, Literal
 
-from pydantic import Field, JsonValue, TypeAdapter
+from pydantic import Field, JsonValue, TypeAdapter, model_validator
 
 from fyralis.connectors import (
     CSV,
@@ -17,6 +17,7 @@ from fyralis.execution import (
     WorkflowDraft,
     completion_satisfied,
 )
+from fyralis.execution.decisions import decision_prompt
 from fyralis.foundation import Contract, EvidenceId, PrincipalContext
 from fyralis.tools import ArtifactRef, canonical_json
 
@@ -36,9 +37,27 @@ class WorkflowExpectedArtifact(Contract):
     expected_json: Annotated[str, Field(max_length=1_048_576)]
 
 
+class WorkflowAcceptedDecision(Contract):
+    requirement_id: Key
+    rubric: Annotated[str, Field(min_length=1, max_length=4000)]
+
+
 class WorkflowQualificationCase(Contract):
     work_id: Key
-    expected_artifacts: tuple[WorkflowExpectedArtifact, ...] = Field(min_length=1, max_length=24)
+    expected_artifacts: tuple[WorkflowExpectedArtifact, ...] = Field(default=(), max_length=24)
+    accepted_decisions: tuple[WorkflowAcceptedDecision, ...] = Field(
+        default=(), max_length=12, exclude_if=lambda value: not value
+    )
+
+    @model_validator(mode="after")
+    def evidence_required(self) -> WorkflowQualificationCase:
+        if not self.expected_artifacts and not self.accepted_decisions:
+            raise ValueError(
+                "Independent cases need objective labels or exact native human acceptance"
+            )
+        if len({a.requirement_id for a in self.accepted_decisions}) != len(self.accepted_decisions):
+            raise ValueError("Each accepted requirement must appear once")
+        return self
 
 
 class WorkflowQualificationLabels(Contract):
@@ -160,6 +179,49 @@ class WorkflowQualificationReader:
                 proposals.append(proposal)
         if len(proposals) != 1 or workflow_method_digest(proposals[0]) != expected_method:
             raise ValueError(f"Qualification case {case.work_id} uses a different reviewed method")
+        for acceptance in case.accepted_decisions:
+            rule = next(
+                (
+                    r
+                    for r in frame.request.decision_requirements
+                    if r.key == acceptance.requirement_id and r.question == acceptance.rubric
+                ),
+                None,
+            )
+            if rule is None:
+                raise ValueError(
+                    "The independent acceptance rubric differs from the admitted decision"
+                )
+            receipts = [
+                r
+                for r in frame.decision_receipts
+                if r.choice == "approve"
+                and r.prompt.requirement_id == rule.key
+                and r.actor_id == principal.principal_id
+            ]
+            accepted = False
+            for receipt in receipts:
+                action = receipt.prompt.action
+                basis = frame.model_copy(
+                    update={"pending": action, "active_step_key": receipt.prompt.step_key}
+                )
+                prompt = decision_prompt(basis, rule, receipt.decided_at)
+                if (
+                    prompt == receipt.prompt
+                    and action in frame.invocations
+                    and any(
+                        r.command_id == action.command_id
+                        and r.status == "completed"
+                        and r.command_id not in frame.invalidated_commands
+                        for r in frame.results
+                    )
+                ):
+                    accepted = True
+                    break
+            if not accepted:
+                raise ValueError(
+                    "The independently named result has no matching native human acceptance"
+                )
         outputs: dict[tuple[str, str], ArtifactRef] = {}
         for result in frame.results:
             if result.status != "completed" or result.command_id in frame.invalidated_commands:
@@ -225,6 +287,17 @@ class WorkflowQualificationReader:
             "case_ids": [case.work_id for case in cases],
             "source_refs": list(dict.fromkeys(refs)),
             "method_digest": method,
+            "case_basis": [
+                {
+                    "work_id": case.work_id,
+                    "objective_outputs": [e.artifact_id for e in case.expected_artifacts],
+                    "human_acceptance": [
+                        a.model_dump(mode="json") for a in case.accepted_decisions
+                    ],
+                }
+                for case in cases
+            ],
+            "claim": "Supported on the listed independent cases and declared acceptance basis",
             "label_digest": hashlib.sha256(
                 canonical_json(
                     [

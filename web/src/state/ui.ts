@@ -61,6 +61,7 @@ interface UIState {
   selectGoal: (goalId?: string) => void;
   setSection: (section: "home" | "goals" | "requests" | "work") => void;
   selectWork: (workId?: string) => void;
+  openWork: (workId: string) => void;
   setAskOpen: (open: boolean) => void;
   openDecision: (decisionId?: string) => void;
   setUtility: (utility?: "scenarios" | "delegations" | "notifications") => void;
@@ -108,6 +109,18 @@ export const useUI = create<UIState>((set, get) => ({
     if (get().section === "work") navigate("work", undefined, selectedWorkId);
     set({ selectedWorkId, askOpen: false });
   },
+  openWork: (selectedWorkId) => {
+    navigate("work", undefined, selectedWorkId);
+    set({
+      section: "work",
+      selectedWorkId,
+      selectedGoalId: undefined,
+      inspectorOpen: false,
+      askOpen: false,
+      selectedDecisionId: undefined,
+      utility: undefined,
+    });
+  },
   setAskOpen: (askOpen) => set({ askOpen }),
   openDecision: (selectedDecisionId) =>
     set({
@@ -126,7 +139,7 @@ export const useUI = create<UIState>((set, get) => ({
 
 export function resetIdentityNavigation() {
   const url = new URL(window.location.href);
-  for (const key of ["goal", "work", "ask", "view", "panel", "home"])
+  for (const key of ["goal", "work", "ask", "thread", "view", "panel", "home", "approval"])
     url.searchParams.delete(key);
   window.history.replaceState({}, "", url);
   useUI.setState({

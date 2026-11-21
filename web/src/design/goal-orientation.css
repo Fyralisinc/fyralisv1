@@ -51,7 +51,7 @@
 }
 .goal-check-count {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-meta);
   font-weight: 450;
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
@@ -182,7 +182,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: var(--type-meta);
   color: var(--accent);
 }
 .app-shell .goal-directory.goal-scan-list .goal-card-assessment {
@@ -199,7 +199,6 @@
 .app-shell .inspector .goal-orientation .brief-header h1 {
   max-width: 900px;
   margin-bottom: 10px;
-  font-size: 32px;
 }
 .app-shell .inspector .goal-orientation .brief-header {
   margin-bottom: 24px;
@@ -264,7 +263,7 @@
   line-height: 1.5;
 }
 .app-shell .inspector .goal-orientation .brief-check-row > summary small {
-  font-size: 11px;
+  font-size: var(--type-meta);
   color: var(--muted);
   white-space: nowrap;
 }
@@ -296,7 +295,7 @@
   min-height: 44px;
   display: flex;
   align-items: center;
-  font-size: 12px;
+  font-size: var(--type-meta);
   color: var(--accent);
 }
 .app-shell .inspector .goal-orientation .brief-established li {
@@ -330,7 +329,7 @@
 .app-shell .inspector .goal-orientation .brief-request-context > summary {
   min-height: 44px;
   padding: 8px 0;
-  font-size: 12px;
+  font-size: var(--type-meta);
 }
 .app-shell .inspector .goal-orientation .brief-additional-request {
   margin-top: 16px;
@@ -370,7 +369,6 @@
     padding: 20px;
   }
   .app-shell .inspector .goal-orientation .brief-header h1 {
-    font-size: 27px;
   }
   .app-shell .inspector .goal-orientation .brief-position {
     padding: 20px;
@@ -513,7 +511,7 @@
   border-radius: 8px;
   background: var(--accent-soft);
   color: var(--accent);
-  font-size: 12px;
+  font-size: var(--type-meta);
   font-weight: 600;
 }
 .app-shell .inspector .goal-orientation .brief-request-context {
@@ -642,14 +640,7 @@
   max-width: 100%;
   white-space: normal;
 }
-.app-shell .inspector .goal-orientation .brief-goal-standing {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin: 0 14px 0 0;
-  font-size: 12px;
-  color: var(--muted);
-}
+
 .app-shell .inspector .goal-orientation .brief-full-outcome {
   display: inline-block;
   vertical-align: top;

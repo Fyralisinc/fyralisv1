@@ -24,6 +24,7 @@ from fyralis.foundation import (
     RunId,
     TenantId,
 )
+from fyralis.foundation.pursuit_allowance import PursuitAllowanceView
 from fyralis.memory import MemoryCommit
 from fyralis.retrieval import (
     BootstrapMode,
@@ -38,6 +39,7 @@ from fyralis.retrieval import (
     make_run_handle,
 )
 from fyralis.semantic_loop.capabilities import CapabilityView
+from fyralis.semantic_loop.goal_assessment import GoalAssessmentContext
 from fyralis.semantic_loop.goal_gap import GoalGapAnswerDetails, GoalGapRejection
 from fyralis.semantic_loop.goal_lookup import GoalLookupReceipt
 from fyralis.semantic_loop.goal_next import GoalNextAnswer, GoalNextContext
@@ -445,6 +447,22 @@ class WorkflowControlProposal(Contract):
     passage: Annotated[str, Field(min_length=1, max_length=4000)]
 
 
+class HumanReplyTarget(Contract):
+    """Host-issued question custody, frozen with Ask; never supplied by client prose."""
+
+    kind: Literal["work", "goal_pursuit"]
+    record_id: Annotated[str, Field(min_length=1, max_length=200)]
+    version: Annotated[int, Field(ge=1)]
+    question_key: Annotated[str, Field(min_length=1, max_length=200)]
+    question: Annotated[str, Field(min_length=1, max_length=16000)]
+    basis_digest: Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")] | None = None
+
+
+class GoalReplyProposal(Contract):
+    pursuit_id: Annotated[str, Field(min_length=1, max_length=200)]
+    passage: Annotated[str, Field(min_length=1, max_length=2000)]
+
+
 class MessageInterpretation(Contract):
     """A proposed interpretation of the current user message, never write authority."""
 
@@ -456,6 +474,7 @@ class MessageInterpretation(Contract):
     work_outcome: Annotated[str, Field(min_length=1, max_length=2000)] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    complete_goal: bool = Field(default=False, exclude_if=lambda value: not value)
     work_passage: Annotated[str, Field(min_length=1, max_length=4000)] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -470,6 +489,12 @@ class MessageInterpretation(Contract):
     work_control: Literal["cancel", "resume", "reply", "steer"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    work_decision_choice: Literal["approve", "revise"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    goal_reply: GoalReplyProposal | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     work_id: Annotated[str, Field(min_length=1, max_length=200)] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -479,6 +504,20 @@ class MessageInterpretation(Contract):
 
     @model_validator(mode="after")
     def coherent(self) -> "MessageInterpretation":
+        if self.work_decision_choice is not None and self.work_control != "reply":
+            raise ValueError("Only a Work reply proposes a decision choice")
+        if self.goal_reply is not None and (
+            self.work_control is not None
+            or self.work_outcome is not None
+            or self.workflow_control is not None
+            or self.report_kind != "none"
+            or self.action is not None
+            or self.work_values
+            or self.complete_goal
+        ):
+            raise ValueError("A Goal answer cannot also issue another operation")
+        if self.complete_goal and (self.work_outcome is None or self.work_kind != "execute"):
+            raise ValueError("Goal completion requires an explicit execute work instruction")
         if self.workflow_control is not None and (
             self.work_outcome is not None
             or self.work_control is not None
@@ -1064,7 +1103,9 @@ class SemanticTurnRequest(Contract):
     question_findings: bool = Field(default=False, exclude_if=lambda value: not value)
     question_state_answers: bool = Field(default=False, exclude_if=lambda value: not value)
     question_state_composition: bool = Field(default=False, exclude_if=lambda value: not value)
+    pursuit_allowance: PursuitAllowanceView | None = Field(default=None, exclude_if=lambda v: v is None)
     question_user_message: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    question_reply_target: HumanReplyTarget | None = Field(default=None, exclude_if=lambda v: v is None)
     question_work_available: bool = Field(default=False, exclude_if=lambda v: not v)
     question_work_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
     question_workflow_controls: tuple[WorkflowControlBinding, ...] = Field(
@@ -1086,8 +1127,12 @@ class SemanticTurnRequest(Contract):
     goal_saved_context: SavedGoalContext | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
+    goal_assessment_context: GoalAssessmentContext | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     goal_next_context: GoalNextContext | None = Field(default=None, exclude_if=lambda v: v is None)
     allow_goal_gap: bool = Field(default=False, exclude_if=lambda v: not v)
+    prompt_version: NonEmpty | None = Field(default=None, exclude=True)
     protocol_version: NonEmpty = Field(default="capability-calls-v38", exclude=True)
     provider_attempt_number: Annotated[int, Field(ge=1)] | None = Field(default=None, exclude=True)
     mode: RunMode
@@ -1651,7 +1696,7 @@ class SemanticExecutionConfig(Contract):
     protocol_version: NonEmpty = "capability-calls-v38"
     retrieval_version: NonEmpty = "deterministic-algebra-v2"
     investigation_frontier_version: NonEmpty = "investigation-frontier-v2"
-    bootstrap_max_characters: Annotated[int, Field(ge=256, le=100_000)] = 20_000
+    bootstrap_max_characters: Annotated[int, Field(ge=256, le=500_000)] = 20_000
     max_search_rounds: Annotated[int, Field(ge=0, le=4)] = 2
     max_questions_per_search: Annotated[int, Field(ge=1, le=4)] = 4
     search_max_results: Annotated[int, Field(ge=1, le=100)] = 40
@@ -1671,6 +1716,15 @@ class SemanticExecutionConfig(Contract):
     investigation_inactivity_window: Annotated[int, Field(ge=1)] = 5_000
     investigation_focus_suppression_after_no_progress: Annotated[int, Field(ge=1, le=100)] = 3
 
+    @model_validator(mode="after")
+    def bounded_combined_input(self) -> "SemanticExecutionConfig":
+        # Preserve the previous maximum: a 100k bootstrap plus four 100k Searches.
+        # Funding mandatory originals may move that allowance into the bootstrap.
+        total = self.bootstrap_max_characters + self.max_search_rounds * self.search_max_characters
+        if total > 500_000:
+            raise ValueError("Combined semantic input allowance exceeds 500000 characters")
+        return self
+
 
 class PriorSearch(Contract):
     """Trusted coordinator-issued Search recipe; no source text is duplicated."""
@@ -1684,6 +1738,7 @@ class SemanticRunRequest(Contract):
         default=(), exclude_if=lambda value: not value
     )
     question_user_message: str | None = Field(default=None, exclude_if=lambda v: v is None)
+    question_reply_target: HumanReplyTarget | None = Field(default=None, exclude_if=lambda v: v is None)
     question_work_available: bool = Field(default=False, exclude_if=lambda v: not v)
     question_work_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
     question_workflow_controls: tuple[WorkflowControlBinding, ...] = Field(
@@ -1705,6 +1760,9 @@ class SemanticRunRequest(Contract):
         default=None, exclude_if=lambda v: v is None
     )
     goal_saved_context: SavedGoalContext | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    goal_assessment_context: GoalAssessmentContext | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
     goal_next_context: GoalNextContext | None = Field(default=None, exclude_if=lambda v: v is None)

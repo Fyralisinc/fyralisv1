@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Mapping
+from contextlib import suppress
 from dataclasses import InitVar, dataclass
 from datetime import UTC, datetime
 from itertools import pairwise
@@ -19,7 +20,15 @@ from fyralis.connectors.runtime import (
 )
 from fyralis.foundation import Contract
 
+from .coverage import NotionUnsupportedCoverage
 from .governed import NotionResourcePageV1
+from .inventory import NotionCaptureWindowChanged, notion_metadata_comparison_bytes_v1
+from .rich_values import (
+    notion_file_column_value_v1,
+    notion_relation_reference_v1,
+    notion_rollup_item_v1,
+    notion_rollup_value_v1,
+)
 from .types import NotionDataSourceAuthorityV1, canonical_notion_object_id
 
 Sha256Hex = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
@@ -483,10 +492,12 @@ def build_notion_data_source_row_capture_inventory_v1(
     _row(closing, verified.data_source_id)
     if _identifier(closing.get("id"), "row page ID") != canonical_row_id:
         raise ValueError("Notion row closing metadata identity does not match")
+    opening_semantics = _row_metadata_comparison_bytes_v2(opening)
+    closing_semantics = _row_metadata_comparison_bytes_v2(closing)
     opening_revision = _revision(opening)
     if _revision(closing) != opening_revision:
-        raise ValueError("Notion row revision changed during capture")
-    if _canonical(opening) != _canonical(closing):
+        raise NotionCaptureWindowChanged("Notion row revision changed during capture")
+    if opening_semantics != closing_semantics:
         raise ValueError("Notion same-revision row conflict")
 
     query_orders = [value[1] for value in verified.query_page_digests]
@@ -663,10 +674,12 @@ def build_notion_data_source_property_capture_inventory_v1(
     _row(closing, verified.data_source_id)
     if _identifier(closing.get("id"), "row page ID") != canonical_row_id:
         raise ValueError("Notion row closing metadata identity does not match")
+    opening_semantics = _row_metadata_comparison_bytes_v2(opening)
+    closing_semantics = _row_metadata_comparison_bytes_v2(closing)
     opening_revision = _revision(opening)
     if _revision(closing) != opening_revision:
-        raise ValueError("Notion row revision changed during property capture")
-    if _canonical(opening) != _canonical(closing):
+        raise NotionCaptureWindowChanged("Notion row revision changed during property capture")
+    if opening_semantics != closing_semantics:
         raise ValueError("Notion same-revision row conflict")
 
     query_terminal_order = max(value[1] for value in verified.query_page_digests)
@@ -794,41 +807,69 @@ def prepare_notion_data_source_property_capture_v1(
     if rebuilt != verified:
         raise ValueError("Notion property inventory does not match supplied custody")
 
-    unsupported = sorted(
-        property_type
-        for _property_id, property_type in verified.property_declarations
-        if property_type not in {"people", "rich_text", "title"}
-    )
-    if unsupported:
-        raise ValueError(f"unsupported Notion paginated property semantics: {unsupported[0]}")
-
     grouped: dict[str, list[NotionResourcePageV1]] = {}
     for page in property_pages:
         grouped.setdefault(page.resource_id, []).append(page)
     values: dict[tuple[str, str], bytes] = {}
+    unsupported: list[NotionUnsupportedCoverage] = []
     for property_id, property_type in verified.property_declarations:
         resource_id = (
             f"data_source/{verified.data_source_id}/page/{verified.row_page_id}/item/"
             f"{property_type}/{property_id}"
         )
         items: list[dict[str, object]] = []
-        for page in _complete_chain(
+        final_rollup: object = None
+        rollup_function: str | None = None
+        chain = _complete_chain(
             grouped.get(resource_id), resource_kind="notion_data_source_property_items"
-        ):
+        )
+        for page in chain:
             payload = _decode(page.raw_response)
+            if property_type == "rollup":
+                property_metadata = payload.get("property_item")
+                if type(property_metadata) is not dict:
+                    raise ValueError("Notion rollup property metadata is malformed")
+                metadata = property_metadata.get("rollup")
+                if type(metadata) is not dict or type(metadata.get("function")) is not str:
+                    raise ValueError("Notion rollup metadata is malformed")
+                if rollup_function is not None and rollup_function != metadata["function"]:
+                    raise ValueError("Notion rollup function changed during pagination")
+                rollup_function = metadata["function"]
+                # Validate each metadata shape, but never consume an intermediate aggregate.
+                with suppress(NotionUnsupportedCoverage):
+                    notion_rollup_value_v1(metadata, [])
+                final_rollup = metadata
             raw_items = payload.get("results")
             if type(raw_items) is not list:
                 raise AssertionError("verified Notion property page is internally malformed")
             for raw_item in raw_items:
+                if property_type == "rollup":
+                    try:
+                        items.append(notion_rollup_item_v1(raw_item))
+                    except NotionUnsupportedCoverage as error:
+                        unsupported.append(error)
+                    continue
                 if type(raw_item) is not dict or type(raw_item.get(property_type)) is not dict:
                     raise ValueError("Notion property item value is malformed")
+                if property_type == "relation":
+                    items.append(notion_relation_reference_v1(raw_item[property_type]))
+                    continue
+                if (
+                    property_type in {"title", "rich_text"}
+                    and type(raw_item[property_type].get("plain_text")) is not str
+                ):
+                    raise ValueError("Notion property rich text is malformed")
                 items.append(
-                    cast(
-                        dict[str, object],
-                        _without_transport_volatility(raw_item[property_type]),
-                    )
+                    cast(dict[str, object], _without_transport_volatility(raw_item[property_type]))
                 )
+        if property_type == "rollup":
+            try:
+                items = [notion_rollup_value_v1(final_rollup, items)]
+            except NotionUnsupportedCoverage as error:
+                unsupported.append(error)
         values[(property_id, property_type)] = _canonical(items)
+    if unsupported:
+        raise unsupported[0]
     return NotionPreparedDataSourcePropertyCaptureV1(
         inventory=verified,
         _values=values,
@@ -960,8 +1001,20 @@ def _property_resource(value: str) -> tuple[str, str, PaginatedPropertyType, str
 
 def _resource(value: str) -> tuple[str, str | None, int | None, str | None]:
     parts = value.split("/")
-    if len(parts) == 3 and parts[0] == "data_source" and parts[2] == "query":
+    if len(parts) == 3 and parts[0] == "data_source" and parts[2] in {"query", "schema"}:
         return _identifier(parts[1], "data-source ID"), None, None, None
+    if (
+        len(parts) == 6
+        and parts[0] == "data_source"
+        and parts[2] == "page"
+        and parts[4] == "attachment"
+    ):
+        return (
+            _identifier(parts[1], "data-source ID"),
+            _identifier(parts[3], "row page ID"),
+            0,
+            _identifier(parts[5], "attachment block ID"),
+        )
     if (
         len(parts) == 5
         and parts[0] == "data_source"
@@ -1107,3 +1160,23 @@ def _reject_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
             raise ValueError("duplicate Notion data-source field")
         result[key] = value
     return result
+
+
+def _row_metadata_comparison_bytes_v2(row: dict[str, object]) -> bytes:
+    """Compare validated reference-only files semantically, retaining all original raw digests.
+
+    Source URLs/expiry identify neither canonical file identity nor fetched bytes in this policy.
+    All other metadata continues through the existing strict comparison unchanged.
+    """
+    projected = json.loads(_canonical(row))
+    properties = projected.get("properties")
+    if type(properties) is not dict:
+        raise ValueError("Notion row properties are malformed")
+    for raw in properties.values():
+        if type(raw) is dict and raw.get("type") == "files":
+            if set(raw) != {"id", "type", "files"} or type(raw["id"]) is not str:
+                raise ValueError("Notion files property envelope is malformed")
+            raw["files"] = notion_file_column_value_v1(
+                raw["files"], row_id=projected["id"], property_id=raw["id"]
+            )
+    return notion_metadata_comparison_bytes_v1(projected)

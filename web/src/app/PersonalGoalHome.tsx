@@ -1,5 +1,7 @@
+import { ProductIcon } from "./ProductIcon";
+import { useSavedCompanyAdvice } from "./useProductData";
 import { useAssessmentCoverage } from "./useProductData";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { CompanyProjection, PersonalGoals, WaitingItem } from "../model";
 import { DecisionRequests } from "./DecisionRequests";
 import { HomeGoalCard } from "./HomeGoalCard";
@@ -45,12 +47,10 @@ export function PersonalGoalHome({
   personName,
   decisionAcknowledgements = [],
   companyRecords,
-  companyLoading = false,
   companyFailed = false,
-  onRetryCompany,
-  onReadCompanyContext,
   waitingLoading = false,
   waitingFailed = false,
+  canRecordDecision = true,
   onRetryWaiting,
   loading,
   failed,
@@ -59,22 +59,22 @@ export function PersonalGoalHome({
   onOpenGoal,
   onOpenDecision,
   onBrowseCompany,
+  onBrowseUpdates,
   onCreateGoal,
   readOnly = false,
   additionalAttention,
   hasOperationalAttention = false,
   operationalCount = 0,
+  onReadSavedAdvice,
 }: {
   data?: PersonalGoals;
   personName?: string;
   decisionAcknowledgements?: DecisionAcknowledgement[];
   companyRecords?: CompanyProjection;
-  companyLoading?: boolean;
   companyFailed?: boolean;
-  onRetryCompany?: () => void;
-  onReadCompanyContext?: () => void;
   waitingLoading?: boolean;
   waitingFailed?: boolean;
+  canRecordDecision?: boolean;
   onRetryWaiting?: () => void;
   loading: boolean;
   failed: boolean;
@@ -83,12 +83,14 @@ export function PersonalGoalHome({
   onOpenGoal: (id: string, target?: GoalAttentionTarget) => void;
   onOpenDecision: (id: string) => void;
   onBrowseCompany: () => void;
+  onBrowseUpdates?: () => void;
   onCreateGoal?: () => void;
   readOnly?: boolean;
   additionalAttention?: ReactNode;
   hasOperationalAttention?: boolean;
   operationalCount?: number;
   onAsk?: () => void;
+  onReadSavedAdvice?: (advice:{threadId?:string;requestId?:string;title:string})=>void;
 }) {
   const mainRef = useRef<HTMLElement>(null);
   const focusedEntry = useRef<
@@ -118,10 +120,13 @@ export function PersonalGoalHome({
   const setFilter = useUI((state) => state.setHomeFilter);
   const decisionsOnly = filter === "decisions";
   const [visible, setVisible] = useState(3);
-  const [companyContextOpen, setCompanyContextOpen] = useState(false);
+  const [suggestionsVisible, setSuggestionsVisible] = useState(3);
   const [decisionsVisible, setDecisionsVisible] = useState(3);
   const linked = failed ? [] : (data?.core?.items ?? []);
   const personalMode = linked.length > 0;
+  const homeActive=useUI(state=>state.section==="home" && !state.inspectorOpen && !state.utility);
+  const savedAdvice=useSavedCompanyAdvice(homeActive && !personalMode && Boolean(onReadSavedAdvice));
+  const adviceTitle=savedAdvice.data?.title.match(/^[^?？！]*[?？！]/u)?.[0] ?? savedAdvice.data?.title;
   const allLinkedChecksMet =
     personalMode &&
     linked.every(({ goal, gap }) => {
@@ -145,27 +150,12 @@ export function PersonalGoalHome({
   const allGoals = personalMode
     ? linked.map((item) => item.goal)
     : (companyRecords?.goal_index.goals ?? []);
-  const savedCompanyAssessments = (
-    companyRecords?.goal_index.goals ?? []
-  ).flatMap((goal) => {
-    const gap = companyRecords?.goal_gaps?.find(
-      (entry) => entry.goal_id === goal.goal_id,
-    )?.gap;
-    return gap?.assessment_id &&
-      gap.goal_version_id === goal.version_id &&
-      gap.freshness !== "unavailable"
-      ? [{ goal, gap }]
-      : [];
-  });
   const currentActions = new Set([
     ...eligible.map((item) => item.goal.goal_id),
     ...requestedGoalIds,
   ]);
   const otherLinked = linked.filter(
     (item) => !currentActions.has(item.goal.goal_id),
-  );
-  const partial = Boolean(
-    !personalMode && companyRecords?.goal_index.next_cursor,
   );
   const retryFocus = useRef(false);
   const previousCount = useRef<number | undefined>(undefined);
@@ -185,7 +175,7 @@ export function PersonalGoalHome({
       .filter((element) => !element.closest("[hidden]"))
       [previousCount.current]?.focus();
     previousCount.current = undefined;
-  }, [visible, decisionsVisible]);
+  }, [visible, suggestionsVisible, decisionsVisible]);
   const requestGoals = [
     ...new Map(
       [
@@ -216,16 +206,23 @@ export function PersonalGoalHome({
     pendingChoices.map(({ goal }) => goal.goal_id),
   );
   const decisionAgenda = homeAgenda([], currentRequests, requestGoals);
+  const needsYou = agenda.entries.filter(
+    ({ requests, action }) => requests.length > 0 || Boolean(action?.interventions.length),
+  );
+  const suggestions = agenda.entries.filter((entry) => !needsYou.includes(entry));
   const goalCards = (
     entries: ReturnType<typeof homeAgenda>["entries"],
+    label: string,
     limit: number,
     more: () => void,
+    groupOffset = 0,
   ) =>
     entries.length > 0 && (
       <section
         className="home-interventions"
-        aria-label="Goals needing your attention"
+        aria-label={label}
       >
+        <h2>{label}</h2>
         <div className="home-action-grid">
           {entries.slice(0, limit).map((entry) => (
             <HomeGoalCard
@@ -239,14 +236,9 @@ export function PersonalGoalHome({
                 )?.gap
               }
               assessmentBeforeDecision={pendingGoalIds.has(entry.goal.goal_id)}
-              consequence={
-                data?.view?.freshness === "current"
-                  ? data.view.cards.find(
-                      (card) => card.goal_version_id === entry.goal.version_id,
-                    )?.priority_reason
-                  : undefined
-              }
+              canRecordDecision={canRecordDecision}
               onOpenGoal={onOpenGoal}
+              onOpenDecision={onOpenDecision}
             />
           ))}
         </div>
@@ -254,7 +246,7 @@ export function PersonalGoalHome({
           <button
             className="home-more"
             onClick={() => {
-              previousCount.current = limit;
+              previousCount.current = groupOffset + limit;
               more();
             }}
           >
@@ -297,20 +289,23 @@ export function PersonalGoalHome({
       <div className="goal-home-inner">
         <header className="home-focus-heading">
           <div>
-            <h1>
-              {readOnly
-                ? "For your awareness"
-                : !(loading && !data) &&
-                    !failed &&
-                    !personalMode &&
-                    !currentRequests.length &&
-                    !hasOperationalAttention
-                  ? "Start with a goal"
-                  : "Needs your attention"}
-            </h1>
+            <div className="home-title-row">
+              <h1>
+                {readOnly
+                  ? "For your awareness"
+                  : !(loading && !data) &&
+                      !failed &&
+                      !personalMode &&
+                      !currentRequests.length &&
+                      !hasOperationalAttention
+                    ? "Start with a goal"
+                    : "Your priorities"}
+              </h1>
+              {!decisionsOnly && <PrioritiesHelp />}
+            </div>
             {readOnly && (
               <p className="home-coverage">
-                You can review saved goals. Recording a change requires write
+                You can review saved goals. Decisions and goal changes require write
                 access.
               </p>
             )}
@@ -342,7 +337,7 @@ export function PersonalGoalHome({
         )}
         {decisionsOnly && (
           <>
-            {goalCards(decisionAgenda.entries, decisionsVisible, () =>
+            {goalCards(decisionAgenda.entries, "Decisions to review", decisionsVisible, () =>
               setDecisionsVisible((count) => count + 3),
             )}
             {(waitingLoading ||
@@ -353,6 +348,7 @@ export function PersonalGoalHome({
                 items={decisionAgenda.unlinked}
                 loading={waitingLoading}
                 failed={waitingFailed}
+                canRecordDecision={canRecordDecision}
                 onRetry={onRetryWaiting}
                 onOpen={onOpenDecision}
               />
@@ -360,15 +356,19 @@ export function PersonalGoalHome({
           </>
         )}
         <div hidden={decisionsOnly}>
+          {goalCards(needsYou, "Needs you", visible, () => setVisible((count) => count + 3))}
           {(waitingFailed || waitingLoading || agenda.unlinked.length > 0) && (
             <DecisionRequests
               items={agenda.unlinked}
               loading={waitingLoading}
               failed={waitingFailed}
+              canRecordDecision={canRecordDecision}
               onRetry={onRetryWaiting}
               onOpen={onOpenDecision}
             />
           )}
+          {additionalAttention}
+          {goalCards(suggestions, "Suggested next steps", suggestionsVisible, () => setSuggestionsVisible((count) => count + 3), Math.min(visible, needsYou.length))}
           {failed ? (
             <p className="home-coverage home-coverage-error" role="alert">
               Your personal goals couldn’t be loaded.{" "}
@@ -381,87 +381,64 @@ export function PersonalGoalHome({
                 Try again
               </button>
             </p>
-          ) : loading && !data ? (
+          ) : loading && !data && !savedAdvice.data ? (
             <p className="home-coverage" role="status">
               Reading your goals…
             </p>
           ) : !personalMode && operationalCount === 0 ? (
             <div className="home-no-actions">
               <p>
-                Your personal priorities aren’t available yet. Open a company
-                goal to see its progress and next steps.
+                {savedAdvice.data ? "Start with your saved company conversation." : "Your personal priorities aren’t available yet."}
               </p>
-              <button className="home-primary" onClick={onBrowseCompany}>
-                Browse company goals
-              </button>
-              {onCreateGoal && (
-                <button className="home-refresh" onClick={onCreateGoal}>
-                  Add a goal
-                </button>
+              {savedAdvice.data && (
+                <div className="home-saved-advice">
+                  <p>{adviceTitle}</p>
+                  <p>
+                    <small>Company-wide · Saved </small>
+                    <time dateTime={savedAdvice.data.date}>
+                      {new Date(savedAdvice.data.date).toLocaleDateString(undefined, {
+                        month: "short", day: "numeric",
+                      })}
+                    </time>
+                  </p>
+                  <button
+                    type="button"
+                    className="home-primary"
+                    onClick={() => onReadSavedAdvice?.(savedAdvice.data!)}
+                  >
+                    Read saved company advice <ProductIcon name="forward" size={16} />
+                  </button>
+                </div>
               )}
-              <details className="home-connection-detail">
-                <summary>How personal priorities work</summary>
-                <p>
-                  Fyralis uses recorded ownership, involvement and requests to
-                  establish your priorities. Pin a goal from its options to keep
-                  it easy to find; a pin does not assign responsibility.
-                </p>
+              <div className="home-browse-actions">
                 <button
-                  className="home-refresh"
-                  disabled={loading}
-                  onClick={onRetry}
+                  type="button"
+                  className={savedAdvice.data ? "home-refresh" : "home-primary"}
+                  onClick={onBrowseCompany}
                 >
-                  {loading
-                    ? "Checking saved updates…"
-                    : "Check for updated priorities"}
+                  Browse company goals
                 </button>
-              </details>
+                {onBrowseUpdates && (
+                  <button
+                    type="button"
+                    className="home-refresh"
+                    onClick={onBrowseUpdates}
+                  >
+                    Browse company updates
+                  </button>
+                )}
+                {onCreateGoal && (
+                  <button
+                    type="button"
+                    className="home-refresh"
+                    onClick={onCreateGoal}
+                  >
+                    Add a goal
+                  </button>
+                )}
+              </div>
             </div>
           ) : null}
-          {!personalMode && !loading && !failed && (
-            <details
-              className="home-company-context"
-              role="group"
-              aria-label="Saved company assessments"
-              onToggle={(event) => {
-                if (event.currentTarget.open) {
-                  setCompanyContextOpen(true);
-                  onReadCompanyContext?.();
-                }
-              }}
-            >
-              <summary>Browse saved company context</summary>
-              <p className="brief-scope-note">
-                Company records, shown without a personal priority ranking.
-              </p>
-              {companyLoading && !companyRecords && (
-                <p role="status">Reading available assessments…</p>
-              )}
-              {savedCompanyAssessments.slice(0, 3).map(({ goal, gap }) => (
-                <button
-                  className="home-saved-assessment"
-                  key={goal.goal_id}
-                  onClick={() => onOpenGoal(goal.goal_id)}
-                >
-                  <strong>{goalTitle(goal, gap)}</strong>
-                  <span>
-                    {savedGoalCondition(goal, gap, decisionAcknowledgements)}
-                  </span>
-                </button>
-              ))}
-              {companyRecords &&
-                !companyLoading &&
-                !companyFailed &&
-                !savedCompanyAssessments.length && (
-                  <p>
-                    No saved assessments are available in these loaded records.
-                  </p>
-                )}
-              <button className="home-refresh" onClick={onBrowseCompany}>
-                Explore company goals →
-              </button>
-            </details>
-          )}
           {personalMode &&
             linked.some(
               ({ goal, gap }) =>
@@ -475,10 +452,6 @@ export function PersonalGoalHome({
                 <button onClick={onBrowseCompany}>Review company goals</button>
               </p>
             )}
-          {goalCards(agenda.entries, visible, () =>
-            setVisible((count) => count + 3),
-          )}
-          {additionalAttention}
           {personalMode &&
             !hasOperationalAttention &&
             !actions.length &&
@@ -496,24 +469,6 @@ export function PersonalGoalHome({
                     : "You can review your other goals below, including any that need updated information."}
                 </p>
               </div>
-            )}
-          {companyContextOpen && companyFailed && (
-            <p className="home-coverage home-coverage-error" role="alert">
-              Company context couldn’t be refreshed.{" "}
-              {onRetryCompany && (
-                <button onClick={onRetryCompany}>Try again</button>
-              )}
-            </p>
-          )}
-          {companyContextOpen &&
-            !personalMode &&
-            partial &&
-            companyLoading &&
-            actions.length > 0 && (
-              <p className="home-coverage" role="status">
-                Showing the company goals loaded so far. Explore company goals
-                to load more.
-              </p>
             )}
           {otherLinked.length > 0 && (
             <details className="home-other-goals home-other-summary">
@@ -572,7 +527,7 @@ export function PersonalGoalHome({
                         key={goal.goal_id}
                         onClick={() => onOpenGoal(goal.goal_id)}
                       >
-                        {goalTitle(goal)} →
+                        {goalTitle(goal)} <ProductIcon name="forward" size={16} />
                       </button>
                     ) : null;
                   })}
@@ -581,6 +536,58 @@ export function PersonalGoalHome({
         </div>
       </div>
     </main>
+  );
+}
+
+function PrioritiesHelp() {
+  const id = useId();
+  const [visible, setVisible] = useState(false);
+  return (
+    <span
+      className="home-priorities-help"
+      onMouseEnter={() => setVisible(true)}
+      onMouseLeave={() => setVisible(false)}
+    >
+      <button
+        type="button"
+        aria-label="How personal priorities work"
+        aria-describedby={id}
+        onFocus={() => setVisible(true)}
+        onBlur={() => setVisible(false)}
+        onClick={() => setVisible(true)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && visible) {
+            setVisible(false);
+            event.stopPropagation();
+          }
+        }}
+      >
+        <svg
+          aria-hidden="true"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 11v5m0-8v.1" />
+        </svg>
+      </button>
+      <span
+        id={id}
+        className="home-priorities-tooltip"
+        role="tooltip"
+        hidden={!visible}
+      >
+        <strong aria-hidden="true">How personal priorities work</strong>
+        Fyralis uses recorded ownership, involvement and requests to establish
+        your priorities. Company-wide advice stays separate from requests that
+        specifically need you. Pin a goal from its options to bookmark it.
+      </span>
+    </span>
   );
 }
 

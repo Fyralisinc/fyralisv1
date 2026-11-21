@@ -247,6 +247,20 @@ def test_missing_permissions_and_timeout_have_typed_content_free_failures() -> N
         store.put_if_absent(KEY, BODY, DIGEST)
 
 
+def test_closed_connection_is_transient_without_widening_unknown_errors() -> None:
+    from botocore.exceptions import ConnectionClosedError
+
+    client = FakeS3Client()
+    store = S3RawObjectStore(_configuration(), client=client)
+    client.failure = ConnectionClosedError(endpoint_url="https://synthetic.invalid")
+    with pytest.raises(RawObjectStoreUnavailable):
+        store.read(KEY)
+    client.failure = RuntimeError("unknown private failure")
+    with pytest.raises(RawCustodyError) as failure:
+        store.read(KEY)
+    assert not isinstance(failure.value, RawObjectStoreUnavailable)
+
+
 @pytest.mark.skipif(
     os.environ.get("FYRALIS_S3_INTEGRATION") != "1",
     reason="set FYRALIS_S3_INTEGRATION=1 with the disposable local stack",

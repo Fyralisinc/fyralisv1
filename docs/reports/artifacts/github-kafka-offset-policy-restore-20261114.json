@@ -1,0 +1,186 @@
+{
+  "qualification": "local-real-transport-offset-policy-restore",
+  "date": "2026-11-14",
+  "backup": {
+    "scope": "actual_local_database_and_files_not_release_certification",
+    "restore_database": "fyralis_github_restore_ffbbc75500c2",
+    "backup_directory": "/home/sarthak/.local/share/fyralis-qualification/recovery-20261114/ffbbc75500c2",
+    "pgvector_version": "0.8.7",
+    "database_archive_sha256": "27b95301b38a6ca019de25eae7e972cf0c4eefc47478fe63e329a5752e7f7ff3",
+    "files_archive_sha256": "8a485e876d2a868450a5605370740007b4165dec8bd52e3ea8eee43e1f138ec6",
+    "logical_database_digest": "f064f2505f5923770dffcc3eecd5dea6f0dd65f1462389630806ebc9efe2d4c6",
+    "schema_digest": "e0f020fa627224a2e1c6832cb132213410a84e7fef053f81eb25336c76e71968",
+    "logical_and_schema_restore_match": true,
+    "state_and_credential_files_restored": true,
+    "states": [
+      [
+        1,
+        "disconnected"
+      ],
+      [
+        2,
+        "healthy"
+      ]
+    ],
+    "transport_restore_included": false,
+    "production_grants_reapplied": false
+  },
+  "transport_restore": {
+    "scope": "bounded_local_live_transport_bytes_restore_not_managed_cluster_dr",
+    "backup_directory": "/home/sarthak/.local/share/fyralis-qualification/recovery-20261114/cold-offsets-54b88a5a09f7",
+    "restored_bucket": "fyralis-github-restored-f9634eea2613",
+    "records_exported_and_restored_at_original_offsets": 2274,
+    "objects_exported_restored_and_digest_verified": 514,
+    "raw_object_bytes": 3585605,
+    "source_retention_low_offsets_all_zero": true,
+    "consumer_group_offsets_restored": true,
+    "topic_configuration_restored": true,
+    "consumer_groups": 2,
+    "group_partitions": 9,
+    "unset_group_positions_preserved": 1,
+    "effective_topic_policy_entries": 132,
+    "record_keys_headers_and_timestamps_preserved": true,
+    "source_state_unchanged_during_export": true,
+    "kafka_state_sha256": "e9963d03f4c47b22462a6314ee63b4988a910df130c3ea1d5ecc1b1a02efa249",
+    "original_object_version_ids_preserved": false,
+    "records_archive_sha256": "419771037cddfe6336c2591d8a762cbd9b901e4f93feef1a9011886224c5e062",
+    "archive_source_directory": "/home/sarthak/.local/share/fyralis-qualification/recovery-20261114/transports-f9634eea2613",
+    "restored_records_from_archive_verified": 2274,
+    "target_broker": "127.0.0.1:59092"
+  },
+  "restart_replay": {
+    "scope": "isolated_restore_of_live_data_with_actual_consumer_groups",
+    "initial_resume_read_no_old_records": true,
+    "restored_group_positions_survived_broker_restart": true,
+    "topic_policies_survived_restart": true,
+    "raw_replay_records": 5,
+    "raw_commit_boundary_read_then_replayed": [
+      [
+        "fyralis.v1.raw.github",
+        2,
+        161
+      ]
+    ],
+    "raw_restart_deliveries": 5,
+    "evidence_restart_deliveries": 193,
+    "canonical_commit_boundary_reads": 1,
+    "baseline": {
+      "items": 45,
+      "appends": 45,
+      "receipts": 1309,
+      "quarantined": 1
+    },
+    "final": {
+      "items": 45,
+      "appends": 45,
+      "receipts": 1501,
+      "quarantined": 1
+    },
+    "unset_control_partition_first_record_completed": true,
+    "no_new_dlq_records": true,
+    "restored_database": "fyralis_github_restore_8d5ab64016de",
+    "restored_bucket": "fyralis-github-restored-f9634eea2613",
+    "active_member_assignments_observed": true,
+    "exactly_once_broker_publication_claimed": false,
+    "production_ha_qualified": false,
+    "think_enabled": false
+  },
+  "live_deployment": {
+    "live_roles_running": [
+      "kafka-proxy",
+      "poll",
+      "raw",
+      "evidence",
+      "webhook"
+    ],
+    "live_states": [
+      [
+        1,
+        "disconnected"
+      ],
+      [
+        2,
+        "healthy"
+      ]
+    ],
+    "live_canonical_counts": {
+      "items": 45,
+      "appends": 45
+    },
+    "restored_broker_default_retention_ms": "3600000",
+    "restored_topic_retention_ms": "604800000",
+    "target_policy_overrides_different_broker_default": true,
+    "live_groups_not_reset": true
+  },
+  "preserved_source_dlq": {
+    "records": 441,
+    "all_reference_empty_json_arrays": true,
+    "redriven_or_deleted": false
+  },
+  "failed_attempts_preserved": [
+    "failed-offset-replay-first.err",
+    "failed-offset-replay-second.err"
+  ],
+  "limits": [
+    "single broker, replication factor 1, plaintext, disposable local identities",
+    "untruncated contiguous CreateTime logs, maximum 5000 records",
+    "no managed-cluster HA, IAM/ACL/TLS, off-host encrypted PITR or production SLO proof",
+    "current local pgvector 0.8.7 does not meet existing release gate 0.8.6",
+    "original S3 version IDs not preserved; content digest and key preserved",
+    "existing empty-page DLQ classification needs internal review; no claim all-source readiness"
+  ],
+  "final_position_restart": {
+    "both_final_group_positions_policies_ranges_identical_after_additional_restart": true,
+    "group_positions": {
+      "fyralis-source-normalizer-v1": [
+        {
+          "topic": "fyralis.v1.raw.github",
+          "partition": 0,
+          "next_offset": 166
+        },
+        {
+          "topic": "fyralis.v1.raw.github",
+          "partition": 1,
+          "next_offset": 191
+        },
+        {
+          "topic": "fyralis.v1.raw.github",
+          "partition": 2,
+          "next_offset": 166
+        }
+      ],
+      "github-local-canonical-v1": [
+        {
+          "topic": "fyralis.v1.control.github",
+          "partition": 0,
+          "next_offset": 1
+        },
+        {
+          "topic": "fyralis.v1.control.github",
+          "partition": 1,
+          "next_offset": 3
+        },
+        {
+          "topic": "fyralis.v1.control.github",
+          "partition": 2,
+          "next_offset": 3
+        },
+        {
+          "topic": "fyralis.v1.normalized.github",
+          "partition": 0,
+          "next_offset": 696
+        },
+        {
+          "topic": "fyralis.v1.normalized.github",
+          "partition": 1,
+          "next_offset": 417
+        },
+        {
+          "topic": "fyralis.v1.normalized.github",
+          "partition": 2,
+          "next_offset": 388
+        }
+      ]
+    }
+  }
+}

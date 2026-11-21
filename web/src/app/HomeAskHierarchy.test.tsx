@@ -1,3 +1,4 @@
+import { findAskSurface } from '../test/askSurface';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
@@ -109,29 +110,30 @@ it("puts the answer before a named goal action and retains an unsent follow-up t
   await user.click(
     await screen.findByRole("button", { name: /Ask about your company/ }),
   );
-  fireEvent.change(screen.getByRole("textbox", { name: "Ask Fyralis" }), {
+  fireEvent.change(await screen.findByRole("textbox", { name: "Ask Fyralis" }), {
     target: { value: "What prevents Atlas launch?" },
   });
   await user.click(screen.getByRole("button", { name: "Send to Fyralis" }));
-  const result = await screen.findByRole("main", { name: "Ask result" });
+  const result = await findAskSurface();
   const goal = await within(result).findByRole("button", {
     name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
   });
   expect(
-    result.querySelector(".query-answer")!.compareDocumentPosition(goal) &
+    result.querySelector(".conversation-answer")!.compareDocumentPosition(goal) &
       Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy();
-  expect(within(goal).getByText("Open goal")).toBeVisible();
-  expect(within(result).getByText("Continue this conversation")).toBeVisible();
+  expect(goal).toHaveTextContent("Open goal");
+  expect(within(result).getByRole("textbox")).toBeVisible();
   fireEvent.change(
     within(result).getByRole("textbox", { name: "Ask Fyralis" }),
     { target: { value: "What still needs my decision?\nKeep this draft." } },
   );
   await user.click(goal);
   await screen.findByRole("main", { name: "Goal detail" });
-  await user.click(screen.getByRole("button", { name: /Return to answer/ }));
+  await user.click(screen.getByRole("button", { name: /Return to conversation/ }));
+  const returned = await findAskSurface();
   expect(
-    within(result).getByRole("textbox", { name: "Ask Fyralis" }),
+    await within(returned).findByRole("textbox", { name: "Ask Fyralis" }),
   ).toHaveValue("What still needs my decision?\nKeep this draft.");
   expect(
     fetch.mock.calls.filter(
@@ -139,16 +141,15 @@ it("puts the answer before a named goal action and retains an unsent follow-up t
     ),
   ).toHaveLength(1);
   await user.click(
-    within(result).getByRole("button", { name: "Send to Fyralis" }),
+    within(returned).getByRole("button", { name: "Send to Fyralis" }),
   );
-  await within(result).findByRole("heading", {
-    name: "What still needs my decision?",
-  });
+  await within(returned).findByText(/What still needs my decision\?\s+Keep this draft\./,{selector:'.conversation-question'});
   const posts = fetch.mock.calls.filter(
     ([path, init]) => String(path) === "/api/ask" && init?.method === "POST",
   );
   expect(posts).toHaveLength(2);
   const body = JSON.parse(String(posts[1][1]?.body));
-  expect(body.message_context).toContain("What prevents Atlas launch?");
-  expect(body.message_context).toContain("certification route");
+  expect(body.thread_id).toBe(JSON.parse(String(posts[0][1]?.body)).thread_id);
+  expect(body.parent_request_id).toMatch(/^product-ask:/);
+  expect(body.message_context).toBeUndefined();
 });

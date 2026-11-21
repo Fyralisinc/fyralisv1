@@ -12,16 +12,16 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  backdrop-filter: blur(6px);
+  backdrop-filter: blur(3px);
 }
 .follow-up-backdrop > .follow-up-dialog {
   display: flex;
   flex-direction: column;
 
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 0;
 
-  border-radius: 20px;
+  border-radius: 16px;
 
   box-shadow: var(--shadow-dialog);
   width: 680px;
@@ -42,16 +42,17 @@
   flex-shrink: 0;
 }
 .follow-up-dialog header h2 {
-  font-size: 30px;
+  font-size: var(--type-dialog-title);
 
-  line-height: 1.15;
+  line-height: 1.3;
   margin: 6px 0 0;
   font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: -0.025em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
 }
 .follow-up-dialog small {
-  font-size: 12px;
+  font-size: var(--type-meta);
   color: var(--muted);
   line-height: 1.6;
 }
@@ -68,9 +69,9 @@
   padding: 0 28px 24px;
 }
 .follow-up-dialog .brief-follow-up p {
-  font-size: 14px;
-  line-height: 1.6;
-  color: var(--muted);
+  font-size: var(--type-reading);
+  line-height: 1.65;
+  color: var(--ink);
 }
 .follow-up-dialog > footer {
   padding: 18px 28px;
@@ -92,11 +93,14 @@
   color: #46614d;
   cursor: pointer;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--type-control);
+  font-weight: 500;
+  line-height: 1.4;
+  min-height: 44px;
 }
 .follow-up-dialog footer p {
   margin: 10px 0 0;
-  font-size: 12px;
+  font-size: var(--type-meta);
   line-height: 1.5;
   color: var(--muted);
 }
@@ -113,9 +117,10 @@
   display: grid;
   gap: 7px;
   margin: 16px 0;
-  font-size: 12px;
+  font-size: var(--type-control);
   text-transform: none;
   letter-spacing: normal;
+  font-weight: 500;
 }
 
 .brief-follow-up input,
@@ -130,6 +135,7 @@
   color: var(--ink);
   font: inherit;
   line-height: 1.65;
+  font-size: var(--type-reading);
 }
 .brief-follow-up select {
   text-overflow: ellipsis;
@@ -144,16 +150,16 @@
   color: var(--muted);
 }
 .follow-up-context summary {
-  font-size: 12px;
+  font-size: var(--type-meta);
   font-weight: 500;
 }
 .follow-up-context p {
-  font-size: 12px;
+  font-size: var(--type-meta);
   line-height: 1.6;
 }
 .follow-up-context small {
   display: block;
-  font-size: 11px;
+  font-size: var(--type-meta);
   line-height: 1.6;
 }
 .follow-up-context button {
@@ -170,7 +176,7 @@
   margin: 0;
 }
 .follow-up-details summary {
-  font-size: 12px;
+  font-size: var(--type-meta);
   font-weight: 500;
 }
 .follow-up-dialog .brief-primary {
@@ -194,7 +200,7 @@
 .follow-up-dialog .brief-follow-up textarea,
 .follow-up-dialog .brief-follow-up input,
 .follow-up-dialog .brief-follow-up select {
-  font-size: 14px;
+  font-size: var(--type-reading);
 }
 @media (max-width: 600px) {
   .follow-up-backdrop {
@@ -210,10 +216,12 @@
   .follow-up-dialog .brief-follow-up textarea,
   .follow-up-dialog .brief-follow-up input,
   .follow-up-dialog .brief-follow-up select {
-    font-size: 16px;
+    font-size: var(--type-reading);
   }
   .follow-up-dialog .brief-follow-up p {
-    font-size: 14px;
+    font-size: var(--type-reading);
+    line-height: 1.65;
+    color: var(--ink);
   }
 }
 
@@ -296,7 +304,7 @@
   margin-top: 14px;
 }
 .goal-feedback-focused .clarification-context summary {
-  font-size: 12px;
+  font-size: var(--type-meta);
   font-weight: 400;
 }
 .follow-up-dialog .goal-feedback-focused button[type="submit"],

@@ -41,6 +41,7 @@ def event_database(action_database):
         conn.execute(Path("migrations/tool_execution/002_work.sql").read_text())
         conn.execute(Path("migrations/tool_execution/005_external_events.sql").read_text())
         conn.execute(Path("migrations/tool_execution/007_external_followups.sql").read_text())
+        conn.execute(Path("migrations/tool_execution/015_provider_inbox_scan.sql").read_text())
     return action_database
 
 
@@ -340,6 +341,7 @@ def test_register_origin_expiry_conflict_and_early_event_recovery(event_database
                 expected_version=current.version,
             )
     events.register(P, "early-event", expectation, expected_version=current.version)
+    assert work.read(P, "early-event").status == "queued"
     events.register(P, "early-event", expectation, expected_version=current.version)
     with pytest.raises(WorkConflict, match="different response work"):
         events.register(
@@ -353,6 +355,142 @@ def test_register_origin_expiry_conflict_and_early_event_recovery(event_database
         work, authorize_event=lambda p, e: True, authorize_expectation=lambda p, f, e: True
     )
     assert restarted.replay(P, early.connection_id, early.native_event_id).status == "delivered"
+
+
+@pytest.mark.parametrize("first", ["register", "ingest"])
+def test_first_reply_and_registration_race_consumes_one_event(event_database, monkeypatch, first):
+    from threading import Event
+
+    from fyralis.product.work import ProductWorkHttpApp
+    from tests.execution.test_work_authority import http
+
+    work_id = "reply-registration-race-" + first
+    work, events, _ = event_service(
+        event_database, [WorkDecision(kind="invoke", invocation=request(command="request")), wait()],
+    )
+    work.submit(P, frame(command_id=work_id, planning_required=False).request)
+    work.tick(P, work_id)
+    current = work.tick(P, work_id)
+    expectation = expected(current)
+    incoming = response("racing-first-reply-" + first, expectation)
+    got_lock, contender_ready = Event(), Event()
+    acquire = events._lock_thread
+
+    def coordinate(conn, principal, event_or_expectation):
+        command = "register" if isinstance(event_or_expectation, ExternalExpectation) else "ingest"
+        if command == first:
+            acquire(conn, principal, event_or_expectation)
+            got_lock.set()
+            assert contender_ready.wait(5)
+        else:
+            assert got_lock.wait(5)
+            contender_ready.set()
+            acquire(conn, principal, event_or_expectation)
+
+    monkeypatch.setattr(events, "_lock_thread", coordinate)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        registration = pool.submit(events.register, P, work_id, expectation,
+                                   expected_version=current.version)
+        ingestion = pool.submit(events.ingest, P, incoming)
+        assert registration.result(timeout=10) == expectation
+        assert ingestion.result(timeout=10).status == ("pending" if first == "ingest" else "delivered")
+    app = ProductWorkHttpApp(work, authenticate=lambda _: P)
+    status, data = http(app, "GET", "/work/" + work_id)
+    assert status == 200 and data["work"]["status"] == "queued"
+    assert len(data["work"]["inputs"]) == 1 and data["work"]["inputs"][0]["key"] == incoming.inputs[0].key
+    assert data["work"]["model_calls"] == 2 and data["work"]["tool_calls"] == 1
+    with event_database() as conn:
+        assert conn.execute(
+            "SELECT count(*) FROM tool_execution.work_events WHERE work_id=%s AND event='external_response'",
+            (work_id,),
+        ).fetchone() == (1,)
+
+
+@pytest.mark.parametrize("recovery", ["registration", "inbox-replay"])
+def test_reply_backlog_can_reach_valid_event_behind_revoked_originals(
+    event_database, recovery, record_testsuite_property,
+):
+    from fyralis.product.work import ProductWorkHttpApp
+    from tests.execution.test_work_authority import http
+
+    work_id = "reply-behind-revoked-items-" + recovery
+    principal = P.model_copy(update={"principal_id": PrincipalId(work_id)})
+    work, events, provider = event_service(
+        event_database, [WorkDecision(kind="invoke", invocation=request(command="request")), wait()],
+    )
+    provider["grant"] = provider["grant"].model_copy(update={"principal_id": principal.principal_id})
+    check = CompletionCheck(
+        key="current-report", description="Read back the current report", tool=REF,
+        pointer="/content_json", equals_json=json.dumps(canonical_json({"revision": "R3"})),
+    )
+    work.submit(principal, frame(command_id=work_id, planning_required=False, checks=(check,)).request)
+    work.tick(principal, work_id)
+    current = work.tick(principal, work_id)
+    api = ProductWorkHttpApp(work, authenticate=lambda _: principal)
+    link = "/work/" + work_id
+    status, waiting_view = http(api, "GET", link)
+    assert status == 200 and waiting_view["work"]["status"] == "waiting"
+    expectation = expected(current)
+    backlog = tuple(
+        response(f"{work_id}-{i}", expectation, received_at=NOW + timedelta(seconds=i))
+        for i in range(17)
+    )
+    for event in backlog:
+        assert events.ingest(principal, event).status == "pending"
+    valid = backlog[-1]
+
+    def authorize(_, event):
+        return event.native_event_id == valid.native_event_id
+
+    events.authorize_event = authorize
+    events.register(principal, work_id, expectation, expected_version=current.version)
+    assert work.read(principal, work_id) == current
+
+    for index in range(2):
+        # Cold workers must continue behind the last page examined by their predecessor.
+        events = WorkEventService(work, authorize_event=authorize, authorize_expectation=lambda *_: True)
+        if recovery == "registration":
+            events.register(principal, work_id, expectation, expected_version=current.version)
+        else:
+            page = events.retry_pending(principal, limit=8)
+            assert tuple(delivery.native_event_id for delivery in page) == (
+                (valid.native_event_id,) if index == 1 else ()
+            )
+        if index == 0:
+            assert work.read(principal, work_id) == current
+    opened = work.read(principal, work_id)
+    assert opened.status == "queued"
+    assert opened.inputs == valid.inputs
+    assert (opened.model_calls, opened.tool_calls) == (2, 1)
+    with pytest.raises(PermissionError):
+        events.replay(principal, backlog[0].connection_id, backlog[0].native_event_id)
+    assert events.replay(principal, valid.connection_id, valid.native_event_id).frame == opened
+
+    provider["artifact"] = json.loads(opened.inputs[0].content_json)["revision"]
+    work.runner.model = Script([
+        WorkDecision(kind="invoke", invocation=request('{"resource_id":"F-1","count":3}', "verify-report")),
+        WorkDecision(kind="complete", evidence_commands=("verify-report",)),
+    ])
+    worker = WorkWorker(work, principal=lambda _, actor: principal if actor == principal.principal_id else None)
+    worker.run_once(limit=100)
+    worker.run_once(limit=100)
+    status, final = http(api, "GET", link)
+    assert status == 200 and final["work"]["status"] == "completed"
+    assert final["work"]["request"]["command_id"] == work_id
+    assert len(final["work"]["inputs"]) == 1 and len(provider["calls"]) == 2
+    with event_database() as conn:
+        assert conn.execute(
+            "SELECT status,count(*) FROM tool_execution.provider_event_inbox "
+            "WHERE native_event_id LIKE %s GROUP BY status ORDER BY status",
+            (work_id + "-%",),
+        ).fetchall() == [("delivered", 1), ("pending", 16)]
+        assert conn.execute(
+            "SELECT count(*) FROM tool_execution.work_events WHERE work_id=%s AND event='external_response'",
+            (work_id,),
+        ).fetchone() == (1,)
+    record_testsuite_property(
+        "verified_reply_" + recovery, f"{link} waiting -> queued -> completed; recovery used 0 tool calls"
+    )
 
 
 def test_ambiguous_response_does_not_choose_work_or_grant_authority(event_database):

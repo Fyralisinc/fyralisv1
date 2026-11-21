@@ -20,7 +20,12 @@ from fyralis.answering import (
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import EvidenceId, FyralisError, PrincipalContext, RunId
 from fyralis.retrieval import RetrievalSnapshot
-from fyralis.semantic_loop import GoalFeedbackContext, GoalFeedbackEpisode, goal_digest
+from fyralis.semantic_loop import (
+    GoalFeedbackContext,
+    GoalFeedbackEpisode,
+    SemanticExecutionConfig,
+    goal_digest,
+)
 
 GOAL_FEEDBACK_SOURCES = (
     "fyralis:human-feedback:v1",
@@ -28,6 +33,30 @@ GOAL_FEEDBACK_SOURCES = (
     "fyralis:human-goal-outcomes:v1",
     "fyralis:human-goal-decisions:v1",
 )
+
+
+def _original_packet_config(
+    config: SemanticExecutionConfig, *, search_rounds: int
+) -> SemanticExecutionConfig:
+    """Fund known originals from optional Search, preserving the total allowance."""
+    search_rounds = min(search_rounds, config.max_search_rounds)
+    retired = (config.max_search_rounds - search_rounds) * config.search_max_characters
+    reserved = min(
+        retired + (config.search_max_characters // 2 if search_rounds else 0),
+        retired + search_rounds * (config.search_max_characters - 256),
+    )
+    borrowed = max(0, reserved - retired)
+    per_search = config.search_max_characters - (
+        (borrowed + search_rounds - 1) // search_rounds if search_rounds else 0
+    )
+    return SemanticExecutionConfig.model_validate(
+        config.model_dump()
+        | {
+            "bootstrap_max_characters": config.bootstrap_max_characters + reserved,
+            "search_max_characters": per_search,
+            "max_search_rounds": search_rounds,
+        }
+    )
 
 
 def load_feedback_sources(

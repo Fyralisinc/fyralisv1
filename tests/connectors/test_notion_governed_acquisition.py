@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from pydantic import SecretStr
 
-from fyralis.connectors.http import SourceHttpLimitsV1
+from fyralis.connectors.http import SourceHttpLimitsV1, SourceRuntimeCredentialV1
 from fyralis.connectors.notion import (
     NotionAcquisitionError,
     NotionGovernedAcquisitionWorker,
@@ -133,6 +133,51 @@ def test_selected_page_resources_are_deterministic_and_authority_bound() -> None
     changed = authority.model_copy(update={"installation_generation": 3})
     with pytest.raises(ValueError, match="authority does not match"):
         notion_selected_page_resources_v1(installation, authority=changed)
+
+
+def test_production_api_origin_is_exact() -> None:
+    assert _config("https://api.notion.com").base_url == "https://api.notion.com"
+    for value in (
+        "https://api.notion.com.attacker.invalid",
+        "https://api.notion.com:443",
+        "https://api.notion.com/v1",
+    ):
+        with pytest.raises(ValueError, match="literal loopback HTTP origin"):
+            _config(value)
+
+
+def test_governed_notion_refreshes_oauth_credential_once_after_401() -> None:
+    with mock_source(
+        [
+            (401, {}, b'{"object":"error"}'),
+            (200, {}, _fixture("me.json")),
+            (200, {}, _fixture("page.json")),
+        ]
+    ) as (base_url, requests):
+        configuration = _config(base_url)
+        authority = configuration.authority
+        resource = notion_selected_page_resources_v1(
+            _installation(authority), authority=authority
+        )[0]
+        refreshes: list[bool] = []
+
+        page = NotionResourceClientV1(
+            configuration,
+            _credential(),
+            current_authority=lambda: authority,
+            credential_refresh=lambda: (
+                refreshes.append(True)
+                or SourceRuntimeCredentialV1(secret=SecretStr("rotated-notion-token"))
+            ),
+        ).fetch(resource, cursor=None)
+
+    assert page.resource_kind == "notion_page_metadata"
+    assert refreshes == [True]
+    assert requests == [
+        ("/v1/users/me", "Bearer synthetic-notion-token"),
+        ("/v1/users/me", "Bearer rotated-notion-token"),
+        ("/v1/pages/page-root", "Bearer rotated-notion-token"),
+    ]
 
 
 def test_governed_notion_custodies_complete_nested_block_pagination(connection_factory) -> None:
@@ -531,6 +576,7 @@ def test_governed_notion_custodies_discovered_attachment_bytes(connection_factor
         "/v1/blocks/block-file",
         "/download/block-file",
     ]
+    assert requests[-1][1] is None
 
 
 def test_governed_notion_rejects_untrusted_attachment_origin_before_download() -> None:

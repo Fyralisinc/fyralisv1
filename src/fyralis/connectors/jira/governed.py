@@ -3,10 +3,10 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from datetime import datetime, timedelta
-from typing import Annotated, Any, Protocol
+from datetime import UTC, datetime, timedelta
+from typing import Annotated, Any, Literal, Protocol, cast
 
 from pydantic import Field, SecretStr
 
@@ -16,10 +16,12 @@ from fyralis.connectors.http import (
     SourceHttpClient,
     SourceHttpError,
     SourceHttpLimitsV1,
+    SourceHttpUnavailable,
     SourceMalformedResponse,
     SourceRuntimeCredentialV1,
 )
 from fyralis.connectors.runtime import (
+    AcquisitionCaptureAttemptV1,
     AcquisitionCaptureResultV1,
     AcquisitionInstallationV1,
     AcquisitionLaneV1,
@@ -28,6 +30,7 @@ from fyralis.connectors.runtime import (
     PostgresAcquisitionState,
     RawBroker,
     RawCaptureCommandV3,
+    RawCustodyReceiptV3,
     RawObjectStore,
     capture_raw_page_v3,
 )
@@ -36,8 +39,15 @@ from fyralis.foundation import Contract
 from .errors import (
     JiraAccessOrExistenceUnknown,
     JiraAcquisitionError,
+    JiraAcquisitionUnavailable,
     JiraAuthenticationError,
     JiraMalformedResponse,
+)
+from .observation import (
+    JiraKnownIssueObservationV1,
+    JiraObservationReceiptV1,
+    deserialize_jira_known_issue_observation_v1,
+    serialize_jira_known_issue_observation_v1,
 )
 from .types import JiraAuthModeV1, JiraInstallationConfigV1, JiraRuntimeCredentialV1
 
@@ -60,16 +70,31 @@ class JiraResourcePageV1(Contract):
 
 
 class JiraResourceClientV1:
-    """Bounded mock-only Jira resource reader for governed local qualification."""
+    """Bounded Jira resource reader fenced to one reviewed configuration generation."""
 
     def __init__(
         self,
         configuration: JiraInstallationConfigV1,
         credential: JiraRuntimeCredentialV1,
+        *,
+        credential_refresh: Callable[[], SourceRuntimeCredentialV1] | None = None,
+        current_configuration: Callable[[], JiraInstallationConfigV1] | None = None,
+        live_updated_since: Mapping[str, datetime] | None = None,
     ) -> None:
         self._configuration = configuration
+        self._current_configuration = current_configuration
+        self._live_updated_since = (
+            {project: _epoch_millis(value) for project, value in live_updated_since.items()}
+            if live_updated_since is not None
+            else None
+        )
+        if (
+            self._live_updated_since is not None
+            and set(self._live_updated_since) != configuration.allowed_project_ids
+        ):
+            raise ValueError("Jira live cutoff must cover exactly the selected Projects")
         runtime_credential = SourceRuntimeCredentialV1(secret=credential.secret)
-        authorization_scheme = "Bearer"
+        authorization_scheme: Literal["Bearer", "Basic"] = "Bearer"
         if configuration.auth_mode is JiraAuthModeV1.BASIC_API_TOKEN:
             if configuration.account_email is None:
                 raise ValueError("Jira Basic compatibility authority is incomplete")
@@ -89,6 +114,7 @@ class JiraResourceClientV1:
                 max_response_bytes=limits.max_response_bytes,
             ),
             authorization_scheme=authorization_scheme,
+            credential_refresh=credential_refresh,
         )
 
     @property
@@ -100,7 +126,13 @@ class JiraResourceClientV1:
         resource: AcquisitionResourceV1,
         *,
         cursor: str | None,
+        max_items: int | None = None,
     ) -> JiraResourcePageV1:
+        if (
+            self._current_configuration is not None
+            and self._current_configuration() != self._configuration
+        ):
+            raise JiraAcquisitionError("Jira activation generation changed during acquisition")
         if not self._configuration.enabled:
             raise JiraAcquisitionError("Jira connector is disabled")
         expected = (
@@ -122,7 +154,7 @@ class JiraResourceClientV1:
                 resource.resource_id.startswith("project/")
                 and "/issue/" not in resource.resource_id
             ):
-                return self._fetch_issues(resource, cursor=cursor)
+                return self._fetch_issues(resource, cursor=cursor, max_items=max_items)
             if resource.resource_id.startswith("project/") and "/issue/" in resource.resource_id:
                 return self._fetch_comments(resource, cursor=cursor)
             raise JiraAcquisitionError("unsupported Jira resource identity")
@@ -132,34 +164,57 @@ class JiraResourceClientV1:
             raise JiraAuthenticationError("Jira authentication failed") from error
         except SourceMalformedResponse as error:
             raise JiraMalformedResponse(str(error)) from error
+        except SourceHttpUnavailable as error:
+            raise JiraAcquisitionUnavailable(
+                "Jira provider is temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except SourceHttpError as error:
             raise JiraAcquisitionError(str(error)) from error
 
     def _fetch_issues(
-        self, resource: AcquisitionResourceV1, *, cursor: str | None
+        self, resource: AcquisitionResourceV1, *, cursor: str | None, max_items: int | None = None
     ) -> JiraResourcePageV1:
+        ceiling = self._configuration.limits.max_issues if max_items is None else max_items
+        if ceiling < 1:
+            raise JiraAcquisitionError(
+                "Jira cycle issue ceiling reached; review a narrower scope/window"
+            )
         project_id = _project_resource_id(resource.resource_id)
         if project_id not in self._configuration.allowed_project_ids:
             raise JiraAcquisitionError("Jira Project resource is outside the allowlist")
         query: dict[str, str | int] = {
             "jql": f'project = "{project_id}" ORDER BY updated ASC, id ASC',
-            "maxResults": self._configuration.limits.page_size,
+            "maxResults": min(self._configuration.limits.page_size, ceiling),
             "fields": (
                 "assignee,comment,created,description,issuetype,labels,priority,project,"
                 "reporter,status,summary,updated"
             ),
         }
+        live_since: int | None = None
+        live_maximum: int | None = None
+        provider_cursor = cursor
         if resource.lane is AcquisitionLaneV1.BACKFILL:
             assert resource.range_start is not None and resource.range_end is not None
             query["jql"] = (
-                f'project = "{project_id}" AND updated >= "{resource.range_start:%Y-%m-%d %H:%M}" '
-                f'AND updated < "{resource.range_end:%Y-%m-%d %H:%M}" '
+                f'project = "{project_id}" AND updated >= {_epoch_millis(resource.range_start)} '
+                f"AND updated < {_epoch_millis(resource.range_end)} "
                 "ORDER BY updated ASC, id ASC"
             )
-        if cursor is not None:
-            query["nextPageToken"] = cursor
-        response = self._http.get("/rest/api/3/search/jql", query=query)
+        elif self._live_updated_since is not None:
+            initial = self._live_updated_since[project_id]
+            live_since, provider_cursor, live_maximum = _decode_live_cursor(cursor, initial)
+            query["jql"] = (
+                f'project = "{project_id}" AND updated >= {live_since} ORDER BY updated ASC, id ASC'
+            )
+        if provider_cursor is not None:
+            query["nextPageToken"] = provider_cursor
+        response = self._http.get(
+            self._configuration.provider_path("/rest/api/3/search/jql"), query=query
+        )
         issues = _list(response.payload.get("issues"), "issues")
+        if len(issues) > ceiling:
+            raise JiraMalformedResponse("Jira response exceeded the remaining cycle issue ceiling")
         is_last = response.payload.get("isLast")
         next_cursor = response.payload.get("nextPageToken")
         if type(is_last) is not bool or (next_cursor is not None and type(next_cursor) is not str):
@@ -177,12 +232,26 @@ class JiraResourceClientV1:
             comment = _object(fields.get("comment"), "comment summary")
             if type(comment.get("total")) is not int or int(comment["total"]) < 0:
                 raise JiraMalformedResponse("Jira returned malformed comment summary")
+            if live_since is not None:
+                updated = _updated_millis(fields.get("updated"))
+                if updated < live_since:
+                    raise JiraMalformedResponse("Jira issue escaped the live updated cutoff")
+                assert live_maximum is not None
+                live_maximum = max(live_maximum, updated)
+        successor = None if bool(is_last) else str(next_cursor)
+        if live_since is not None:
+            assert live_maximum is not None
+            successor = _encode_live_cursor(
+                live_maximum if bool(is_last) else live_since,
+                None if bool(is_last) else str(next_cursor),
+                live_maximum,
+            )
         return _page(
             self._configuration.installation_generation,
             "jira_project_issues",
             resource.resource_id,
             cursor,
-            None if bool(is_last) else str(next_cursor),
+            successor,
             bool(is_last),
             response.raw,
         )
@@ -194,10 +263,55 @@ class JiraResourceClientV1:
         if project_id not in self._configuration.allowed_project_ids:
             raise JiraAcquisitionError("Jira comment resource is outside the allowlist")
         offset = int(cursor or "0")
-        response = self._http.get(
-            f"/rest/api/3/issue/{issue_id}/comment",
-            query={"startAt": offset, "maxResults": self._configuration.limits.page_size},
-        )
+        # Child resources survive parent searches: recheck current containment before body I/O.
+        try:
+            metadata = self._http.get(
+                self._configuration.provider_path(f"/rest/api/3/issue/{issue_id}"),
+                query={"fields": "project"},
+            )
+        except SourceAccessOrExistenceUnknown as error:
+            return self._observation_page(
+                resource,
+                cursor,
+                issue_id,
+                project_id,
+                metadata_status=error.status_code,
+                metadata_raw=None,
+                comments_status=None,
+                comments_raw=None,
+                complete=True,
+                next_cursor=None,
+            )
+        parent = metadata.payload
+        fields = _object(parent.get("fields"), "comment parent fields")
+        project = _object(fields.get("project"), "comment parent Project")
+        if parent.get("id") != issue_id or project.get("id") != project_id:
+            raise JiraAcquisitionError("Jira comment parent left its approved Project resource")
+        if (
+            self._current_configuration is not None
+            and self._current_configuration() != self._configuration
+        ):
+            raise JiraAcquisitionError(
+                "Jira activation generation changed before comment acquisition"
+            )
+        try:
+            response = self._http.get(
+                self._configuration.provider_path(f"/rest/api/3/issue/{issue_id}/comment"),
+                query={"startAt": offset, "maxResults": self._configuration.limits.page_size},
+            )
+        except SourceAccessOrExistenceUnknown as error:
+            return self._observation_page(
+                resource,
+                cursor,
+                issue_id,
+                project_id,
+                metadata_status=200,
+                metadata_raw=metadata.raw,
+                comments_status=error.status_code,
+                comments_raw=None,
+                complete=True,
+                next_cursor=None,
+            )
         comments = _list(response.payload.get("comments"), "comments")
         start = response.payload.get("startAt")
         maximum = response.payload.get("maxResults")
@@ -205,20 +319,64 @@ class JiraResourceClientV1:
         if not all(type(value) is int and int(value) >= 0 for value in (start, maximum, total)):
             raise JiraMalformedResponse("Jira returned malformed comment pagination")
         assert isinstance(start, int) and isinstance(maximum, int) and isinstance(total, int)
-        if start != offset or maximum < 1 or start + len(comments) > total:
+        if (
+            start != offset
+            or maximum < 1
+            or start + len(comments) > total
+            or len(comments) > self._configuration.limits.page_size
+        ):
             raise JiraMalformedResponse("Jira returned inconsistent comment pagination")
         next_offset = start + len(comments)
         complete = next_offset >= total
         if not complete and next_offset <= offset:
             raise JiraMalformedResponse("Jira comment pagination made no progress")
+        return self._observation_page(
+            resource,
+            cursor,
+            issue_id,
+            project_id,
+            metadata_status=200,
+            metadata_raw=metadata.raw,
+            comments_status=200,
+            comments_raw=response.raw,
+            complete=complete,
+            next_cursor=None if complete else str(next_offset),
+        )
+
+    def _observation_page(
+        self,
+        resource: AcquisitionResourceV1,
+        cursor: str | None,
+        issue_id: str,
+        project_id: str,
+        *,
+        metadata_status: int,
+        metadata_raw: bytes | None,
+        comments_status: int | None,
+        comments_raw: bytes | None,
+        complete: bool,
+        next_cursor: str | None,
+    ) -> JiraResourcePageV1:
+        value = JiraKnownIssueObservationV1(
+            issue_id=issue_id,
+            project_id=project_id,
+            metadata_status=cast(Literal[200, 403, 404], metadata_status),
+            metadata_body=metadata_raw.decode("utf-8") if metadata_raw is not None else None,
+            comments_status=cast(Literal[200, 403, 404] | None, comments_status),
+            comments_body=comments_raw.decode("utf-8") if comments_raw is not None else None,
+            complete=complete,
+        )
+        raw = serialize_jira_known_issue_observation_v1(
+            value, maximum_bytes=self._configuration.limits.max_response_bytes
+        )
         return _page(
             self._configuration.installation_generation,
-            "jira_issue_comments",
+            "jira_known_issue_observation",
             resource.resource_id,
             cursor,
-            None if complete else str(next_offset),
+            next_cursor,
             complete,
-            response.raw,
+            raw,
         )
 
 
@@ -265,9 +423,31 @@ class JiraGovernedAcquisitionWorker:
                         "current Jira capture cannot resume a pre-V3 prepared attempt"
                     )
                 captured_at = prior_command.captured_at
+            previous, active = self.state.cycle_attempt_history(
+                self.installation,
+                resource,
+                allow_audited_restart="/issue/" not in resource.resource_id,
+            )
+            issue_count = 0
+            if "/issue/" not in resource.resource_id:
+                issue_count = sum(
+                    len(_list(json.loads(raw).get("issues"), "issues"))
+                    for raw in self._verified_pages(active)
+                )
             resumed = self._resume_page(resource, capture_id)
             if resumed is None:
-                page = self.client.fetch(resource, cursor=cursor.cursor_value)
+                if "/issue/" not in resource.resource_id:
+                    remaining = self.client._configuration.limits.max_issues - issue_count
+                    if remaining < 1:
+                        raise JiraAcquisitionError(
+                            "Jira cycle issue ceiling reached; review a narrower scope/window"
+                        )
+                    page = self.client.fetch(
+                        resource, cursor=cursor.cursor_value, max_items=remaining
+                    )
+                else:
+                    page = self.client.fetch(resource, cursor=cursor.cursor_value)
+                    page = self._attest_comment_cycle(page, previous, active)
                 next_eligible = (
                     prior_attempt.next_eligible_at
                     if prior_attempt is not None
@@ -275,6 +455,14 @@ class JiraGovernedAcquisitionWorker:
                 )
             else:
                 page, next_eligible = resumed
+            if (
+                page.resource_kind == "jira_project_issues"
+                and issue_count + len(_list(json.loads(page.raw_response).get("issues"), "issues"))
+                > self.client._configuration.limits.max_issues
+            ):
+                raise JiraAcquisitionError(
+                    "Jira captured cycle exceeds the issue ceiling; review a narrower scope/window"
+                )
             command = RawCaptureCommandV3(
                 tenant_id=self.installation.tenant_id,
                 source_instance_id=self.installation.source_instance_id,
@@ -335,9 +523,9 @@ class JiraGovernedAcquisitionWorker:
             or len(raw) != attempt.receipt.object_receipt.content_length
         ):
             raise JiraAcquisitionError("durable Jira raw custody failed integrity verification")
-        kind = (
-            "jira_issue_comments" if "/issue/" in resource.resource_id else "jira_project_issues"
-        )
+        if not isinstance(attempt.receipt, RawCustodyReceiptV3):
+            raise JiraAcquisitionError("current Jira resume requires V3 custody")
+        kind = attempt.receipt.resource_kind
         return (
             _page(
                 self.installation.installation_generation,
@@ -349,6 +537,143 @@ class JiraGovernedAcquisitionWorker:
                 raw,
             ),
             attempt.next_eligible_at,
+        )
+
+    def _verified_pages(self, attempts: tuple[AcquisitionCaptureAttemptV1, ...]) -> list[bytes]:
+        if len(attempts) > self.client.max_pages:
+            raise JiraAcquisitionError("Jira cycle history exceeds the configured page ceiling")
+        pages = []
+        for attempt in attempts:
+            receipt = attempt.receipt
+            if not isinstance(receipt, RawCustodyReceiptV3):
+                raise JiraAcquisitionError("Jira cycle requires immutable V3 raw receipts")
+            raw = self.objects.read(receipt.object_receipt.object_key)
+            if (
+                hashlib.sha256(raw).hexdigest() != attempt.page_digest
+                or len(raw) != receipt.object_receipt.content_length
+            ):
+                raise JiraAcquisitionError("Jira cycle raw custody failed integrity verification")
+            pages.append(raw)
+        return pages
+
+    def _attest_comment_cycle(
+        self,
+        page: JiraResourcePageV1,
+        previous: tuple[AcquisitionCaptureAttemptV1, ...],
+        active: tuple[AcquisitionCaptureAttemptV1, ...],
+    ) -> JiraResourcePageV1:
+        observation = deserialize_jira_known_issue_observation_v1(page.raw_response)
+        prior_raw = self._verified_pages(previous)
+        active_raw = self._verified_pages(active)
+
+        def inventory(raw_pages: list[bytes]) -> set[str]:
+            ids: set[str] = set()
+            offset = 0
+            total = None
+            for raw in raw_pages:
+                payload = json.loads(raw)
+                if payload.get("schema_version") == "jira-known-issue-observation-v1":
+                    item = deserialize_jira_known_issue_observation_v1(raw)
+                    if (
+                        item.issue_id != observation.issue_id
+                        or item.project_id != observation.project_id
+                    ):
+                        raise JiraAcquisitionError(
+                            "Jira cycle observation changed resource identity"
+                        )
+                    body = (
+                        json.loads(item.comments_body)
+                        if item.comments_body is not None
+                        else {"comments": []}
+                    )
+                else:
+                    body = payload  # Historical bare V3 pages remain recoverable mid-cycle.
+                values = _list(body.get("comments"), "comments")
+                if not values and "startAt" not in body:
+                    continue  # A typed unknown-status observation is not a provider inventory.
+                start = body.get("startAt")
+                count = body.get("total")
+                if (
+                    type(start) is not int
+                    or start != offset
+                    or type(count) is not int
+                    or (total is not None and count != total)
+                ):
+                    raise JiraAcquisitionError(
+                        "Jira comment inventory lacks a consistent complete page chain"
+                    )
+                total = count
+                offset += len(values)
+                page_ids = {
+                    _identifier(_object(c, "comment").get("id"), "comment ID") for c in values
+                }
+                if len(page_ids) != len(values) or ids & page_ids:
+                    raise JiraAcquisitionError("Jira comment inventory repeats an identity")
+                ids.update(page_ids)
+            return ids
+
+        prior = inventory(prior_raw)
+        seen = inventory(active_raw)
+        if observation.comments_body is not None:
+            current_body = json.loads(observation.comments_body)
+            current_values = _list(current_body.get("comments"), "comments")
+            expected = len(seen)
+            if active_raw:
+                last = json.loads(active_raw[-1])
+                if last.get("schema_version") == "jira-known-issue-observation-v1":
+                    last = json.loads(
+                        cast(
+                            str,
+                            deserialize_jira_known_issue_observation_v1(
+                                active_raw[-1]
+                            ).comments_body,
+                        )
+                    )
+                if last.get("total") != current_body.get("total"):
+                    raise JiraAcquisitionError(
+                        "Jira comment inventory total changed during pagination"
+                    )
+            if current_body.get("startAt") != expected:
+                raise JiraAcquisitionError(
+                    "Jira current comment page is not contiguous with durable custody"
+                )
+            current_ids = {
+                _identifier(_object(c, "comment").get("id"), "comment ID") for c in current_values
+            }
+            if seen & current_ids or len(current_ids) != len(current_values):
+                raise JiraAcquisitionError("Jira comment inventory repeats an identity")
+            seen.update(
+                _identifier(_object(c, "comment").get("id"), "comment ID")
+                for c in _list(json.loads(observation.comments_body).get("comments"), "comments")
+            )
+        ceiling = self.client.max_pages * self.client._configuration.limits.page_size
+        if len(prior) > ceiling or len(seen) > ceiling:
+            raise JiraAcquisitionError("Jira comment inventory exceeds the existing cycle ceiling")
+        references = tuple(
+            JiraObservationReceiptV1(
+                object_key=cast(RawCustodyReceiptV3, a.receipt).object_receipt.object_key,
+                digest=a.page_digest,
+            )
+            for a in (*previous, *active)
+        )
+        restore_issue = not active and any(
+            json.loads(raw).get("schema_version") == "jira-known-issue-observation-v1"
+            and deserialize_jira_known_issue_observation_v1(raw).metadata_status != 200
+            for raw in prior_raw
+        )
+        observation = observation.model_copy(
+            update={
+                "restore_issue_access": restore_issue,
+                "prior_comment_ids": tuple(sorted(prior)),
+                "observed_comment_ids": tuple(sorted(seen)),
+                "receipt_references": references,
+            }
+        )
+        raw = serialize_jira_known_issue_observation_v1(
+            observation, maximum_bytes=self.client._configuration.limits.max_response_bytes
+        )
+        return page.model_copy(
+            update={"raw_response": raw, "raw_digest": hashlib.sha256(raw).hexdigest()}
         )
 
     def _register_comment_resources(
@@ -363,9 +688,7 @@ class JiraGovernedAcquisitionWorker:
         for raw_issue in _list(value.get("issues"), "issues"):
             issue = _object(raw_issue, "issue")
             fields = _object(issue.get("fields"), "issue fields")
-            comment = _object(fields.get("comment"), "comment summary")
-            if int(comment.get("total", 0)) < 1:
-                continue
+            _object(fields.get("comment"), "comment summary")
             issue_id = _identifier(issue.get("id"), "issue ID")
             child = AcquisitionResourceV1(
                 tenant_id=parent.tenant_id,
@@ -378,6 +701,17 @@ class JiraGovernedAcquisitionWorker:
                 range_end=parent.range_end,
             )
             self.state.register_resource(child, now=now)
+            if child.lane is AcquisitionLaneV1.BACKFILL:
+                self.state.register_resource(
+                    child.model_copy(
+                        update={
+                            "lane": AcquisitionLaneV1.LIVE,
+                            "range_start": None,
+                            "range_end": None,
+                        }
+                    ),
+                    now=now,
+                )
 
 
 def jira_acquisition_installation_v1(
@@ -460,6 +794,59 @@ def _capture_id(
         separators=(",", ":"),
     ).encode()
     return hashlib.sha256(basis).hexdigest()[:32]
+
+
+def _epoch_millis(value: datetime) -> int:
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise ValueError("Jira updated cutoff must be timezone-aware")
+    elapsed = value - datetime(1970, 1, 1, tzinfo=UTC)
+    micros = (elapsed.days * 86400 + elapsed.seconds) * 1_000_000 + elapsed.microseconds
+    # JQL numeric date operands are epoch milliseconds, independent of member timezone.
+    return (micros + 999) // 1000
+
+
+def _updated_millis(value: object) -> int:
+    if not isinstance(value, str):
+        raise JiraMalformedResponse("Jira returned malformed issue updated time")
+    try:
+        return _epoch_millis(datetime.fromisoformat(value))
+    except ValueError as error:
+        raise JiraMalformedResponse("Jira returned malformed issue updated time") from error
+
+
+def _decode_live_cursor(cursor: str | None, initial: int) -> tuple[int, str | None, int]:
+    if cursor is None:
+        return initial, None, initial
+    try:
+        value = json.loads(cursor)
+    except (ValueError, TypeError) as error:
+        raise JiraAcquisitionError(
+            "Jira live cursor predates bounded polling; pause and explicitly reset the "
+            "reviewed live resource cursor before retrying"
+        ) from error
+    if (
+        type(value) is not dict
+        or set(value) != {"schema", "since", "page", "maximum"}
+        or value["schema"] != "jira-live-updated-v1"
+        or type(value["since"]) is not int
+        or type(value["maximum"]) is not int
+        or value["since"] < initial
+        or value["maximum"] < value["since"]
+        or (value["page"] is not None and (type(value["page"]) is not str or not value["page"]))
+    ):
+        raise JiraAcquisitionError("Jira bounded live cursor is invalid")
+    return value["since"], value["page"], value["maximum"]
+
+
+def _encode_live_cursor(since: int, page: str | None, maximum: int) -> str:
+    value = json.dumps(
+        {"schema": "jira-live-updated-v1", "since": since, "page": page, "maximum": maximum},
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    if len(value) > 4096:
+        raise JiraMalformedResponse("Jira bounded live cursor exceeds the durable cursor limit")
+    return value
 
 
 def _project_resource_id(value: str) -> str:

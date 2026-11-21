@@ -19,10 +19,17 @@ from fyralis.connectors import (
     deserialize_raw_capture_message,
     ingestion_topic_v1,
 )
+from fyralis.connectors.http import SourceHttpUnavailable
 
 
 class RawDeliveryConsumer(RawOffsetStore, Protocol):
     def poll(self) -> RawDeliveryV1 | None: ...
+
+    def retry_uncommitted(self, delivery: RawDeliveryV1) -> None: ...
+
+
+class _RetryableSourceNormalization(Exception):
+    """Only a source normalizer may request an uncommitted delivery retry."""
 
 
 @dataclass(frozen=True)
@@ -106,13 +113,26 @@ class RawNormalizerWorker:
         if delivery is None:
             return None
         registration = self.registry.resolve(delivery)
-        return deliver_raw_message_v1(
-            delivery,
-            objects=self.objects,
-            broker=self.broker,
-            offsets=self.consumer,
-            normalizer=registration.normalizer,
-        )
+
+        def normalize(
+            message: RawCaptureMessage, raw_page: bytes, delivery: RawDeliveryV1
+        ) -> tuple[NormalizationOutputV1, ...]:
+            try:
+                return registration.normalizer(message, raw_page, delivery)
+            except SourceHttpUnavailable:
+                raise _RetryableSourceNormalization from None
+
+        try:
+            return deliver_raw_message_v1(
+                delivery,
+                objects=self.objects,
+                broker=self.broker,
+                offsets=self.consumer,
+                normalizer=normalize,
+            )
+        except _RetryableSourceNormalization:
+            self.consumer.retry_uncommitted(delivery)
+            return None
 
     def run_bounded(self, *, max_messages: int) -> tuple[NormalizationDeliveryReceiptV1, ...]:
         if max_messages < 1:

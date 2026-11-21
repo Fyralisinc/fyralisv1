@@ -7,6 +7,7 @@ import type {
   DelegationVersion,
   StateContext,
 } from "../model";
+import type { AssignmentDetail } from "../api/work";
 import {
   company,
   createScenario,
@@ -24,8 +25,9 @@ const json = (status: number, value: unknown) =>
     status,
     headers: { "Content-Type": "application/json" },
   });
-export function createPreviewApi() {
+export function createPreviewApi(founderHandoff = false) {
   const data = createScenario();
+  const privateWriting = new Map<string, import('../api/client').PrivateGoalWriting>();
   let revision = 1;
   const listeners = new Set<(sequence: string) => void>();
   const changed = () => {
@@ -41,12 +43,58 @@ export function createPreviewApi() {
     inquiry: true,
     goal_create: true,
     goal_revise: true,
+    feedback: true,
     clarification: true,
     outcome_observation: true,
     outcome_evaluate: false,
     decision_commit: true,
     route_transition: true,
     delegation_transition: true,
+    work: founderHandoff,
+  };
+  let retentionWork: AssignmentDetail | undefined;
+  const startReplies = new Map<string, AskResponse>();
+  const personalRead = (incomplete: boolean) => {
+    const read = personal(data, incomplete);
+    const { goal } = data.focuses.retention;
+    if (!founderHandoff || incomplete || goal.status !== "active") return read;
+    const proof = [{
+      evidence_id: "synthetic-retention-source",
+      quote: "Enterprise retention is 96%.",
+      source_locator: "preview://rook/retention",
+      source_created_at: scenarioDate,
+      source_updated_at: scenarioDate,
+    }];
+    read.view = {
+      person_id: founder,
+      person_name: "Alex Morgan",
+      view_id: "synthetic-founder-handoff",
+      prepared_at: scenarioDate,
+      freshness: "current",
+      coverage: "Synthetic founder handoff example",
+      unresolved_goal_count: 1,
+      reviewed_goal_count: 1,
+      cards: [{
+        goal_id: goal.goal_id,
+        goal_version_id: goal.version_id,
+        person_id: founder,
+        rank: 1,
+        title: goal.desired_state,
+        standing: "declared",
+        relationship: "You’re following the portfolio’s retention target.",
+        relationship_support: proof,
+        priority: "next",
+        priority_reason: "The October 22 checkpoint is next.",
+        priority_support: proof,
+        status: "moving",
+        position: "Retention is at 96% against a 95% target.",
+        status_support: proof,
+        next_move: "Prepare a short brief for the October 22 renewal review.",
+        next_reason: "Maya can compare the latest 96% result with the 95% target and flag accounts that could bring it below target.",
+        next_support: proof,
+      }],
+    };
+    return read;
   };
   const question = {
     investigation_id: "synthetic-onboarding-question",
@@ -185,6 +233,7 @@ export function createPreviewApi() {
     next_cursor: null,
     complete: true,
   });
+  const askThreads = new Map<string, import('../api/client').AskThreadView>();
   let authenticated = true;
   let personalFailure = false;
   let incomplete = false;
@@ -270,7 +319,25 @@ export function createPreviewApi() {
     if (path === "/api/company/personal-goals")
       return personalFailure
         ? json(503, { error: "synthetic_personal_read_failure" })
-        : json(200, personal(data, incomplete));
+        : json(200, personalRead(incomplete));
+    if (founderHandoff && path === "/api/work/context")
+      return json(200, { actor_object_id: founder, provider_object_id: "rook", workspace_ids: [] });
+    if (founderHandoff && path === "/api/work")
+      return json(200, { items: [], next_cursor: null });
+    if (founderHandoff && path === "/api/work/assignments") {
+      const goal = url.searchParams.get("goal_id");
+      const item = retentionWork?.assignment;
+      return json(200, {
+        items: item && (!goal || goal === item.goal_id) ? [item] : [],
+        next_cursor: null,
+      });
+    }
+    if (founderHandoff && retentionWork && path === `/api/work/assignments/${retentionWork.assignment.assignment_id}`)
+      return json(200, retentionWork);
+    if (founderHandoff && path.startsWith("/api/ask/") && method === "GET") {
+      const reply = startReplies.get(path.slice("/api/ask/".length));
+      if (reply) return json(200, reply);
+    }
     if (path === "/api/company/assessment-coverage")
       return json(200, personal(data, incomplete).core?.assessment_coverage);
     if (
@@ -346,7 +413,7 @@ export function createPreviewApi() {
         : json(404, { error: "source_not_found" });
     }
     if (path === "/api/ask/feedback" && method === "POST") {
-      if (!operations.clarification)
+      if (!operations.feedback)
         return json(403, { error: "feedback_denied" });
       const prior = feedbackCommands.get(body.command_id);
       if (prior && prior.body !== JSON.stringify(body))
@@ -384,16 +451,89 @@ export function createPreviewApi() {
         status: "saved_for_processing",
       });
     }
+    if(path === '/api/ask/follow-up-drafts') {
+      if(method==='GET') return json(200,{drafts:[...privateWriting.values()]});
+      const existing=privateWriting.get(body.key);
+      if((existing?.revision ?? 0)!==body.revision) return json(409,{error:'draft_changed'});
+      const revision=body.revision+1;
+      privateWriting.set(body.key,{...body,revision});
+      return json(200,{revision});
+    }
+    if (path === '/api/ask/threads/draft' && method === 'POST') {
+      const existing=askThreads.get(body.thread_id);
+      if(existing && existing.draft_revision!==body.revision) return json(409,{error:'draft_changed'});
+      const view: import('../api/client').AskThreadView=existing ?? {thread_id:body.thread_id,goal_id:body.goal_id ?? null,title:'',updated_at:new Date().toISOString(),draft:'',draft_revision:0,messages:[]};
+      view.draft=body.draft;view.draft_context=body.context ?? null;view.draft_revision++;view.updated_at=new Date().toISOString();askThreads.set(view.thread_id,view);
+      return json(200,{draft_revision:view.draft_revision});
+    }
+    if(path === '/api/ask/threads' && method === 'GET') return json(200,{
+      threads:[...askThreads.values()].filter(t=>t.goal_id===(url.searchParams.get('goal_id') ?? null)).reverse().map(t=>({...t,has_draft:Boolean(t.draft)})),next_cursor:null,
+    });
+    if(path.startsWith('/api/ask/threads/') && method === 'GET') {
+      const view=askThreads.get(decodeURIComponent(path.split('/').at(-1)!));
+      return view ? json(200,url.searchParams.get('draft')==='1' ? {...view,messages:[],latest_request_id:view.messages.at(-1)?.conversation_id,latest_request_status:view.messages.at(-1)?.status} : view) : json(403,{error:'navigation_denied'});
+    }
     if (path === "/api/ask" && method === "POST") {
       const query = String(body.question ?? "");
-      const text = query.toLowerCase();
+      const text = String(body.message_text ?? query).toLowerCase();
       const goalId =
         body.goal_id ??
         data.goals.find((g) => text.includes(g.goal_id))?.goal_id;
+      if (founderHandoff && goalId === "retention" && body.message_text === "Complete this goal.") {
+        if (body.goal_version_id !== data.focuses.retention.goal.version_id)
+          return json(409, { error: "goal_changed" });
+        const pursuit: NonNullable<AskResponse["goal_pursuit"]> = {
+          pursuit_id: "goal-pursuit:synthetic-retention",
+          goal_id: goalId,
+          goal_version: body.goal_version_id,
+          version: 1,
+          status: "active",
+          phase: "assess",
+          work_id: null,
+          wait_reason: null,
+          message: null,
+        };
+        retentionWork ??= {
+          assignment: {
+            ...pursuit,
+            assignment_id: pursuit.pursuit_id,
+            title: data.focuses.retention.goal.desired_state,
+            instruction: body.message_text,
+            current_goal: true,
+          },
+          earlier_runs: [],
+          jobs: [],
+          active_work_id: null,
+          decision_id: null,
+          baseline: null,
+          observation: null,
+          history_limited: false,
+        };
+        const answer: AskResponse = {
+          conversation_id: `product-ask:${body.request_id}`,
+          mode: "work",
+          query,
+          goal_id: goalId,
+          message_receipt: { goal_pursuit: pursuit },
+        };
+        startReplies.set(answer.conversation_id, answer);
+        return json(200, answer);
+      }
       const result = {
-        conversation_id: `synthetic-${requests.length}`,
+        conversation_id: body.thread_id && body.request_id ? `product-ask:${body.request_id}` : `synthetic-${requests.length}`,
         query: String(body.message_text ?? query),
         goal_id: goalId ?? null,
+      };
+      const respond = (answer: AskResponse) => {
+        answer.status ??='completed';
+        answer.requested_at ??=new Date().toISOString();
+        if(body.thread_id) {
+          const view: import('../api/client').AskThreadView=askThreads.get(body.thread_id) ?? {thread_id:body.thread_id,goal_id:body.goal_id ?? null,title:answer.query.slice(0,140),updated_at:new Date().toISOString(),draft:'',draft_revision:0,messages:[]};
+          answer.thread_id=body.thread_id;
+          if(!view.messages.some(m=>m.conversation_id===answer.conversation_id)) view.messages.push(answer);
+          view.title ||= answer.query.slice(0,140);view.updated_at=new Date().toISOString();askThreads.set(view.thread_id,view);
+        }
+        return json(200,answer);
       };
       const requestsFor = (id: string) => {
         const { goal, gap } = data.focuses[id];
@@ -415,7 +555,7 @@ export function createPreviewApi() {
       if (body.mode === "navigate") {
         if (!goalId || !data.focuses[goalId])
           return json(422, { error: "navigation_unavailable" });
-        return json(200, {
+        return respond({
           ...result,
           mode: "navigate",
           visual_result: { type: "goal_focus", goal_id: goalId },
@@ -442,7 +582,7 @@ export function createPreviewApi() {
           (attentionIntent || changeIntent))
       ) {
         const projection = company(data);
-        return json(200, {
+        return respond({
           ...result,
           mode: "visual_query",
           visual_result:
@@ -489,16 +629,16 @@ export function createPreviewApi() {
           return json(422, { error: "action_unavailable" });
         const action =
           body.action.type === "set_goal_pin"
-            ? { type: "set_goal_pin", pinned: Boolean(body.action.pinned) }
+            ? { type: "set_goal_pin" as const, pinned: Boolean(body.action.pinned) }
             : body.action.type === "refresh_goal_next" &&
                 focus.gap.assessment_id
               ? {
-                  type: "refresh_goal_next",
+                  type: "refresh_goal_next" as const,
                   gap_assessment_id: focus.gap.assessment_id,
                 }
               : null;
         if (!action) return json(422, { error: "action_unavailable" });
-        return json(200, {
+        return respond({
           ...result,
           mode: "action",
           proposed_action: {
@@ -539,17 +679,15 @@ export function createPreviewApi() {
         };
       });
       const answer: AskResponse = {
-        conversation_id: `synthetic-${requests.length}`,
+        ...result,
         mode: "quick_answer",
-        query: String(body.message_text ?? query),
-        goal_id: goalId ?? null,
         answer: segments.length
           ? segments.map((s) => s.text).join("\n\n")
           : "This synthetic preview has no authored answer for that question. Try “What needs my attention first?” or ask from a goal. No model call was made.",
         segments,
         replayed: false,
       };
-      return json(200, answer);
+      return respond(answer);
     }
     const decisionMatch = path.match(/^\/api\/decisions\/([^/]+)(\/commit)?$/);
     if (decisionMatch) {

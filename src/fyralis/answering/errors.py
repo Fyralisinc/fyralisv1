@@ -9,6 +9,10 @@ class QuestionCoverageChanged(QuestionAnsweringError):
     """Reconciliation coverage changed while the answer was being formed."""
 
 
+class QuestionInputsChanged(QuestionAnsweringError):
+    """Authorized original inputs no longer describe the current situation."""
+
+
 class QuestionNotAnswered(QuestionAnsweringError):
     """The semantic run did not produce a releasable grounded answer."""
 

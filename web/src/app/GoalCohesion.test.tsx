@@ -1,3 +1,5 @@
+import { getAskReturn } from '../test/askSurface';
+import { findAskSurface } from '../test/askSurface';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -64,9 +66,9 @@ it("has one Goal Ask entry at the sticky bar and preserves the Goal conversation
     }),
   );
   const input = screen.getByRole("textbox", { name: "Ask Fyralis" });
-  expect(input.closest(".ask-dock")).not.toBeNull();
+  expect(input.closest(".ask-conversation")).not.toBeNull();
   await user.type(input, "What is holding this renewal back?{Enter}");
-  const turn = await screen.findByRole("main", { name: "Ask result" });
+  const turn = await findAskSurface();
   expect(turn).toHaveTextContent("What is holding this renewal back?");
   const request = fetch.mock.calls.find(
     ([url, init]) => String(url) === "/api/ask" && init?.method === "POST",
@@ -95,8 +97,8 @@ it("has one Goal Ask entry at the sticky bar and preserves the Goal conversation
             String(url) === "/api/ask" && init?.method === "POST",
         )[1][1]?.body,
       ),
-    ).question,
-  ).toContain("What is holding this renewal back?");
+    ).parent_request_id,
+  ).toBeTruthy();
 });
 it("keeps the blocker and the exact personal action in one progress thread", async () => {
   const { user } = setup();
@@ -112,7 +114,7 @@ it("keeps the blocker and the exact personal action in one progress thread", asy
     within(thread).getByRole("button", { name: /Review blocker: Review Maya/ }),
   ).toBeVisible();
   expect(
-    screen.queryByRole("heading", { name: "How you can help" }),
+    screen.queryByRole("heading",{name:"How you can help"}),
   ).toBeNull();
   const position = screen.getByRole("region", { name: "Where things stand" });
   expect(
@@ -146,7 +148,7 @@ it("carries a selected Goal passage through the sole Ask entry without replacing
     screen.getByRole("textbox", { name: "Ask Fyralis" }),
     "Help me understand this",
   );
-  await user.click(screen.getByRole("button", { name: "Close Ask Fyralis" }));
+  await user.click(getAskReturn(/^← /));
   const passage = screen
     .getByRole("region", { name: "Where things stand" })
     .querySelector("[data-ask-passage]")!;
@@ -162,9 +164,9 @@ it("carries a selected Goal passage through the sole Ask entry without replacing
   await user.click(screen.getByRole("button", { name: /Ask Fyralis about/ }));
   const input = screen.getByRole("textbox", { name: "Ask Fyralis" });
   expect(input).toHaveValue("Help me understand this");
-  expect(screen.getByText("Selected goal passage")).toBeVisible();
+  expect(await screen.findByText("Selected goal passage")).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Send to Fyralis" }));
-  await screen.findByRole("main", { name: "Ask result" });
+  await findAskSurface();
   const request = fetch.mock.calls.find(
     ([url, init]) => String(url) === "/api/ask" && init?.method === "POST",
   )!;

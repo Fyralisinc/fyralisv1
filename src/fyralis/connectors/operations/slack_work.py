@@ -15,6 +15,7 @@ from pydantic import Field, model_validator
 
 from fyralis.connectors.http import SourceHttpError
 from fyralis.connectors.operations.company import OperationalHttpClient
+from fyralis.connectors.operations.read_feedback import with_source_read_feedback
 from fyralis.foundation import AccessLabel, Contract
 from fyralis.tools import (
     ToolBinding,
@@ -24,6 +25,7 @@ from fyralis.tools import (
     ToolResource,
     canonical_json,
 )
+from fyralis.tools.reconciliation import confirmed_readback
 
 UserId = Annotated[str, Field(pattern=r"^[UW][A-Z0-9]{1,40}$")]
 ConversationId = Annotated[str, Field(pattern=r"^[CGD][A-Z0-9]{1,40}$")]
@@ -178,13 +180,13 @@ def slack_work_bindings(
     def read(path: str, query: Mapping[str, str | int]) -> dict[str, object]:
         try:
             return result(client.get(path, query=query).payload)
-        except SourceHttpError:
+        except SourceHttpError as error:
             # Before the write this proves no effect; after acknowledgment the
             # common journal keeps the action uncertain for reconciliation.
             raise ToolRejected(
                 "slack_read_unavailable",
                 "Slack verification is unavailable; restore the read path.",
-            ) from None
+            ) from error
 
     def entity(native_id: str, *, user: bool) -> dict[str, object]:
         key = "user" if user else "channel"
@@ -511,8 +513,8 @@ def slack_work_bindings(
             input_type,
             SlackSearchResult if is_search else SlackDmRecord,
             resolver(write=effect == "write", search=is_search),
-            invoke,
-            reconcile,
+            with_source_read_feedback(invoke) if effect == "read" else invoke,
+            confirmed_readback(reconcile),
         )
         for name, description, effect, input_type, invoke, reconcile, is_search in specs
     )

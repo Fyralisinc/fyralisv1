@@ -260,7 +260,7 @@ it("renders the exact saved assessment once across newline encodings while retai
   );
   await userEvent
     .setup()
-    .click(screen.getByText("Assessment & sources", { exact: true }));
+    .click(screen.getByText("How we know", { exact: true }));
   const region = screen.getByRole("region", { name: "Full saved assessment" });
   for (const segment of segments)
     expect((region.textContent ?? "").split(segment.text).length - 1).toBe(1);
@@ -300,7 +300,7 @@ it("keeps genuinely distinct fallback assessment prose and unavailable-source bo
   const view = render(page(focus));
   await userEvent
     .setup()
-    .click(screen.getByText("Assessment & sources", { exact: true }));
+    .click(screen.getByText("How we know", { exact: true }));
   expect(screen.getByText(extra)).toBeVisible();
   view.rerender(
     page({ ...focus, gap: { ...focus.gap, freshness: "unavailable" } }),

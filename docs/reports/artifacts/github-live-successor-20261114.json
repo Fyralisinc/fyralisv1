@@ -1,0 +1,44 @@
+{
+  "qualification_date": "2026-11-14",
+  "environment": "local-kind-development",
+  "generation": 2,
+  "lifecycle_state": "healthy",
+  "selected_repository_count": 1,
+  "audit_snapshot": {
+    "completed_captures_verified": 25,
+    "s3_digest_checks": 25,
+    "raw_kafka_digest_checks": 25,
+    "normalized_kafka_digest_checks": 376,
+    "generation_normalized_deliveries": 57,
+    "generation_canonical_evidence_items": 43,
+    "evidence_items": 43,
+    "append_receipts": 43,
+    "incomplete_backfill_resources": 0,
+    "quarantined_normalized_deliveries": 0,
+    "canonical_outcome": "EVIDENCE_STORED_PENDING_GROUNDING"
+  },
+  "recovery": {
+    "observed_failure": "lifecycle_snapshot_receipt_read_committed_race_stopped_poll",
+    "correction": "repeatable_read_read_only_lifecycle_load",
+    "focused_checks_passed": 8,
+    "ruff_and_scoped_mypy": "passed",
+    "graceful_poll_restart": "passed",
+    "completed_backfill_cursor_version_window_preserved": true,
+    "development_image_rebuilt_loaded": true,
+    "onboarding_replaced_and_healthy": true,
+    "native_onboarding_restored_generation": 2
+  },
+  "predecessor": {
+    "generation": 1,
+    "state": "disconnected",
+    "completed_captures_unchanged": 123,
+    "poll_binding_empty_twice": true,
+    "webhook_rejected_before_secret_resolution": true,
+    "activation_rejected": true,
+    "proof_boundary": "native_handlers_with_live_persisted_artifact_and_database",
+    "provider_signed_old_event_redelivery_qualified": false
+  },
+  "historical_control_quarantine_preserved": true,
+  "remaining": ["replacement_app_signed_webhook_delivery", "broader_outage_recovery", "grounding"],
+  "think_enabled": false
+}

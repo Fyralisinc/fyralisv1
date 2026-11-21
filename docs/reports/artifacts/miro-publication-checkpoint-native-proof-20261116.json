@@ -1,0 +1,35 @@
+{
+  "checks": {
+    "diff_check": true,
+    "mypy_source": true,
+    "ruff": true
+  },
+  "current_live_evidence": "v23 observed one raw restart then recovered; repair is not yet deployed",
+  "frozen_at": "2026-11-16T13:28:48.239465+00:00",
+  "live_deployment_performed": false,
+  "migration_bundle_count": 241,
+  "migration_bundle_digest": "84192baa780f6a224b341cb41faf6917fe58c29775c53ec36b618ddf243d0be9",
+  "new_schema_grants_queue_or_allowances": false,
+  "preserved": "Historical captures, migrations, failure logs; current normalizer business/parser rules and broker/checkpoint progression order.",
+  "private_receipt_sha256": "2d1b4c2f5ac8730e2a5844c942fca0fed242d2d61fb92fc86283cf2b6861de43",
+  "producer_or_raw_wire_changes": false,
+  "production_files_changed": 1,
+  "production_provider_calls": 0,
+  "proofs": {
+    "core_positive_and_negative_no_ack_2_native": "miro-publication-checkpoint-RED-native-20261116T132112Z.log",
+    "existing_immutable_checkpoint_lookup_1_native": "miro-immutable-checkpoint-compatibility-native-20261116T132654Z.log",
+    "full_canonical_current_reads_routes_1_native": "miro-publication-canonical-native-20261116T132646Z.log",
+    "global_google_regression_red": "miro-publication-canonical-native-20261116T131809Z.log",
+    "named_red": "miro-publication-checkpoint-RED-native-20261116T131103Z.log"
+  },
+  "qualification": "provider_free_native_existing_producer_and_canonical_owner_boundaries",
+  "remaining": "Root integrates/deploys; post-deploy actual operation not yet proved. Missing/corrupt/ambiguous non-reconstructible context stays hard/noACK; no fabricated receipt or generic retry.",
+  "schema_version": "miro-publication-checkpoint-recovery-v1",
+  "scope": "Missing immutable capture context only; unique exact current native runtime checkpoint fallback in one DB statement/snapshot. Existing capture row takes precedence and corruption remains hard. Existing full raw message/body validation remains authoritative.",
+  "source_files": [
+    {
+      "path": "src/fyralis/app/miro_runtime_checkpoint.py",
+      "sha256": "017608c5150d8ffa17f94f37ac0a0c776c22d9ebbd23712dcaafecf5272a0343"
+    }
+  ]
+}

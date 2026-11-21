@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ipaddress
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Self
@@ -13,9 +14,11 @@ from pydantic import Field, field_validator, model_validator
 from fyralis.app.source_connection_lifecycle import (
     SourceConnectionLifecycleV1,
     SourceConnectionSnapshotV1,
+    SourceConnectionStateV1,
 )
 from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
 from fyralis.app.source_onboarding_admin import SourceOnboardingBinding
+from fyralis.app.source_onboarding_admin_http import SourceOnboardingAdminHttpResponse
 from fyralis.app.source_onboarding_credential_custody import (
     KubernetesSecretTargetV1,
     MountedKubernetesSourceCredentialResolverV1,
@@ -132,6 +135,7 @@ def compose_google_gmail_source_onboarding_runtime_v1(
     origin: str,
     store: PostgresSourceConnectionStoreV1,
     route_prefix: str = "/sources/google_workspace/setup",
+    credential_ready: Callable[[], None] | None = None,
 ) -> GoogleGmailSourceOnboardingRuntimeV1:
     """Bind the exact projected DWD key to the durable Gmail onboarding lifecycle."""
     if not config.secret_mount_root.is_dir():
@@ -141,41 +145,120 @@ def compose_google_gmail_source_onboarding_runtime_v1(
         targets={"google_workspace": target},
         mount_roots={"google_workspace": config.secret_mount_root},
     )
-    lifecycle = store.load(
-        connector_installation_id=config.gmail.connector_installation_id,
-        installation_generation=config.gmail.installation_generation,
-    )
-    if lifecycle is None:
-        lifecycle = SourceConnectionLifecycleV1(
+    # Import locally: the current-authority helper also owns this configuration contract.
+    from fyralis.app.google_gmail_current_authority import google_gmail_runtime_generation_v1
+
+    cached: GoogleGmailSourceOnboardingHttpApp | None = None
+
+    def current_lifecycle() -> SourceConnectionLifecycleV1:
+        generation = store.latest_generation(
             connector_installation_id=config.gmail.connector_installation_id,
-            installation_generation=config.gmail.installation_generation,
-            canary_item_limit=config.canary_item_limit,
-            commit_transition=store.commit_transition,
+            minimum_generation=config.gmail.installation_generation,
         )
-    elif lifecycle.snapshot.canary_item_limit != config.canary_item_limit:
-        raise ValueError("Google Workspace canary bound changed for the saved generation")
-    bridge = GoogleGmailSourceOnboardingBridgeV1(
-        lifecycle=lifecycle,
-        authority=config.authority,
-        current_authority=lambda: config.authority,
-        resolve_secret=resolver.resolve,
-        configuration=config.gmail,
-        directory_base_url=config.directory_base_url,
-        directory_customer_id=config.directory_customer_id,
-        administrator_subject=config.administrator_subject.casefold(),
-        disabled_configuration_path=config.disabled_configuration_path,
-        activation_directory=config.activation_directory,
-        directory_max_pages=config.directory_max_pages,
-    )
-    return GoogleGmailSourceOnboardingRuntimeV1(
-        binding=SourceOnboardingBinding(lifecycle, _MountedGoogleActions()),
-        mounted_app=GoogleGmailSourceOnboardingHttpApp(
+        lifecycle = store.load(
+            connector_installation_id=config.gmail.connector_installation_id,
+            installation_generation=generation,
+        )
+        if lifecycle is None:
+            lifecycle = SourceConnectionLifecycleV1(
+                connector_installation_id=config.gmail.connector_installation_id,
+                installation_generation=generation,
+                canary_item_limit=config.canary_item_limit,
+                commit_transition=store.commit_transition,
+            )
+        if lifecycle.snapshot.canary_item_limit != config.canary_item_limit:
+            raise ValueError("Google Workspace canary bound changed for the saved generation")
+        return lifecycle
+
+    def current_app() -> GoogleGmailSourceOnboardingHttpApp:
+        nonlocal cached
+        lifecycle = current_lifecycle()
+        if cached is not None and cached.lifecycle.snapshot == lifecycle.snapshot:
+            return cached
+        generation = lifecycle.snapshot.installation_generation
+        effective = google_gmail_runtime_generation_v1(config, generation)
+
+        def validate_current() -> None:
+            latest = current_lifecycle()
+            if latest.snapshot != lifecycle.snapshot or latest.snapshot.state in {
+                SourceConnectionStateV1.DISCONNECTED,
+                SourceConnectionStateV1.ACTION_REQUIRED,
+            }:
+                raise ValueError("Gmail setup generation is no longer current")
+
+        def reconnect() -> None:
+            latest = current_lifecycle()
+            if latest.snapshot != lifecycle.snapshot:
+                raise ValueError("Gmail reconnect generation is stale")
+            if latest.snapshot.state is SourceConnectionStateV1.SETUP:
+                raise ValueError("Gmail setup is already awaiting verification")
+            if latest.snapshot.state is not SourceConnectionStateV1.DISCONNECTED:
+                latest.disconnect(installation_generation=generation)
+            store.start_successor(
+                connector_installation_id=config.gmail.connector_installation_id,
+                predecessor_generation=generation,
+            )
+
+        bridge = GoogleGmailSourceOnboardingBridgeV1(
+            lifecycle=lifecycle,
+            authority=effective.authority,
+            current_authority=lambda: config.authority,
+            resolve_secret=resolver.resolve,
+            configuration=effective.gmail,
+            directory_base_url=effective.directory_base_url,
+            directory_customer_id=effective.directory_customer_id,
+            administrator_subject=effective.administrator_subject.casefold(),
+            disabled_configuration_path=effective.disabled_configuration_path,
+            activation_directory=effective.activation_directory,
+            directory_max_pages=effective.directory_max_pages,
+            validate_current=validate_current,
+        )
+        cached = GoogleGmailSourceOnboardingHttpApp(
             bridge,
-            installation_generation=config.gmail.installation_generation,
+            installation_generation=generation,
             origin=origin,
             route_prefix=route_prefix,
+            reconnect=reconnect,
+            credential_ready=credential_ready,
+        )
+        return cached
+
+    lifecycle = current_lifecycle()
+    return GoogleGmailSourceOnboardingRuntimeV1(
+        binding=SourceOnboardingBinding(
+            lifecycle,
+            _MountedGoogleActions(),
+            lifecycle_provider=current_lifecycle,
         ),
+        mounted_app=_CurrentGmailHttpApp(current_app, current_lifecycle),
     )
+
+
+class _CurrentGmailHttpApp(GoogleGmailSourceOnboardingHttpApp):
+    """Resolve current native generation for each authenticated request, including restarts."""
+
+    def __init__(
+        self,
+        current: Callable[[], GoogleGmailSourceOnboardingHttpApp],
+        lifecycle: Callable[[], SourceConnectionLifecycleV1],
+    ) -> None:
+        self._current = current
+        self._lifecycle = lifecycle
+
+    @property
+    def lifecycle(self) -> SourceConnectionLifecycleV1:
+        return self._lifecycle()
+
+    def handle(
+        self,
+        method: str,
+        path: str,
+        headers: Mapping[str, str],
+        body: bytes,
+        *,
+        csrf_token: str,
+    ) -> SourceOnboardingAdminHttpResponse:
+        return self._current().handle(method, path, headers, body, csrf_token=csrf_token)
 
 
 __all__ = [

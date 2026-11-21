@@ -278,3 +278,45 @@ def test_v3_data_source_replay_rejects_omitted_or_unrelated_returned_row() -> No
             authority=AUTHORITY,
             data_source_id="data-source-atlas",
         )
+
+
+def test_v3_replay_validates_custodied_schema_without_rendering_it_as_a_row() -> None:
+    schema = {"object": "data_source", "id": "data-source-atlas", "properties": {}}
+    capture = _capture(
+        "data_source/data-source-atlas/schema",
+        "notion_data_source_schema",
+        json.dumps(schema).encode(),
+        offset=12,
+    )
+    original = _complete_capture()
+    prepared = prepare_notion_data_source_capture_from_v3(
+        (*original[:2], capture, *original[2:]),
+        authority=AUTHORITY,
+        data_source_id="data-source-atlas",
+    )
+    assert prepared.inventory.row_page_ids == ("row-one",)
+    for changes in ({"id": "foreign"}, {"object": "page"}, {"properties": []}):
+        malformed = _capture(
+            "data_source/data-source-atlas/schema",
+            "notion_data_source_schema",
+            json.dumps(dict(schema, **changes)).encode(),
+            offset=12,
+        )
+        with pytest.raises(ValueError, match="schema does not match"):
+            prepare_notion_data_source_capture_from_v3(
+                (*original[:2], malformed, *original[2:]),
+                authority=AUTHORITY,
+                data_source_id="data-source-atlas",
+            )
+    unknown = _capture(
+        "data_source/data-source-atlas/schema",
+        "unknown_schema_kind",
+        json.dumps(schema).encode(),
+        offset=12,
+    )
+    with pytest.raises(ValueError, match="unsupported resource"):
+        prepare_notion_data_source_capture_from_v3(
+            (*original[:2], unknown, *original[2:]),
+            authority=AUTHORITY,
+            data_source_id="data-source-atlas",
+        )

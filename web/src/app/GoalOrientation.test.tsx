@@ -69,9 +69,7 @@ it("shows the goal situation and remaining checks before asking for the founder'
       hidden: true,
     }),
   ).not.toBeVisible();
-  await user.click(
-    screen.getByRole("button", { name: "1 blocked" }),
-  );
+  await user.click(screen.getByRole("button", { name: "1 blocked" }));
   const check = within(path).getByRole("article", {
     name: "Certification route chosen",
   });
@@ -153,10 +151,10 @@ it("qualifies earlier check counts and never presents mismatched counts as curre
     await screen.findByRole("region", { name: "Path to completion" }),
   ).toHaveAttribute("data-historical", "true");
   expect(
-    within(screen.getByRole("main", { name: "Goal detail" })).getByText(
+    within(screen.getByRole("main", { name: "Goal detail" })).queryByText(
       "Proposed goal",
     ),
-  ).toBeVisible();
+  ).not.toBeInTheDocument();
 });
 it("returns to the updated goal overview after cancelling and correcting an unconfirmed choice", async () => {
   const { user, fetch } = setup();
@@ -216,7 +214,7 @@ it("returns to the updated goal overview after cancelling and correcting an unco
   ).toHaveLength(1);
 });
 
-it("presents unconfirmed checks as uncertainty rather than a zero-progress bar", async () => {
+it("keeps requirements neutral without inventing a completion state", async () => {
   const { user } = setup((preview) => {
     for (const condition of preview.data.focuses.atlas.gap.conditions)
       condition.status = "unknown";
@@ -229,13 +227,13 @@ it("presents unconfirmed checks as uncertainty rather than a zero-progress bar",
   const position = await screen.findByRole("region", {
     name: "Where things stand",
   });
-  expect(
-    within(position).getByRole("button", {
-      name: "4 to verify",
-    }),
-  ).toBeVisible();
+  expect(screen.queryByRole("button", { name: "4 unconfirmed" })).toBeNull();
   expect(within(position).queryByText("0 of 4 checks met")).toBeNull();
   expect(position.querySelector(".goal-check-track")).toBeNull();
   const path = screen.getByRole("region", { name: "Path to completion" });
-  expect(within(path).getAllByText("Needs checking")).toHaveLength(4);
+  expect(
+    within(path)
+      .getByRole("group", { name: "Goal completion map" })
+      .querySelectorAll('button[data-status="unknown"]'),
+  ).toHaveLength(4);
 });

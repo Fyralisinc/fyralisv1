@@ -937,6 +937,7 @@ def trusted_instructions(
     state_only: bool = False,
     repair_has_additions: bool = True,
     evidence_detail_required: bool = False,
+    legacy_work_goal: bool = False,
 ) -> str:
     if repair_code is not None and state_only and mode == RunMode.ASSIMILATE:
         return (
@@ -962,20 +963,33 @@ def trusted_instructions(
             _QUESTION_COMMON,
             "Mode: answer read-only from visible context; Memory mutation is forbidden.",
         ]
-        if (
-            config is not None
-            and config.goal_gap
-            and config.prompt_version.endswith(":goal-gap-v14")
-        ):
-            from fyralis.semantic_loop.goal_gap_admission import CURRENT_GAP_GROUNDING
+        if config is not None and config.goal_gap:
+            from fyralis.semantic_loop.goal_gap_admission import (
+                CURRENT_GAP_GROUNDING, PURSUIT_GAP_GROUNDING,
+            )
 
-            sections.insert(0, CURRENT_GAP_GROUNDING)
-        if config is not None and config.prompt_version.endswith(
+            if config.prompt_version.endswith(":goal-gap-v16"):
+                sections.insert(0, PURSUIT_GAP_GROUNDING)
+            elif config.prompt_version.endswith(":goal-gap-v14") and not legacy_work_goal:
+                sections.insert(0, CURRENT_GAP_GROUNDING)
+        if config is not None and config.prompt_version.endswith(":goal-next-v20"):
+            sections.insert(0, "Host structured Goal grounding: v2 (goal-next-v20).")
+        elif config is not None and config.prompt_version.endswith(
             (":goal-next-v16", ":goal-outcome-v2")
         ):
             sections.insert(0, "Host structured Goal grounding: v1.")
         if config is not None and config.product_question:
             sections.append(
+                "Lead with the direct answer to the current user message. Use only enough "
+                "detail to make that answer useful and trustworthy; a brief answer is appropriate "
+                "for a brief question. Use short lists or a compact comparison when useful. "
+                "For a follow-up, retain the founder's earlier constraints and explicit corrections, "
+                "answer what changed, and avoid repeating the full Goal introduction or prior answer. "
+                "Earlier assistant interpretations are not independent company evidence. "
+                "Clarify only ambiguity that materially changes the answer. Place consequential "
+                "uncertainty beside the affected conclusion. Distinguish a recommendation or draft "
+                "from an action actually completed. End when the question is resolved; do not append "
+                "a routine invitation, engagement question, or mandatory next step. "
                 "Answer every requested facet, retaining dates, attribution, exclusions and "
                 "material objections. A related State statement may answer only part of the "
                 "question. Search for the missing parts within the issued budget; explicitly "
@@ -1023,7 +1037,8 @@ def trusted_instructions(
             "scope exactly. Frozen siblings are already accepted and must not be regenerated."
         )
     separator = "\n" if mode == RunMode.QUESTION else "\n\n"
-    sections.append(SOURCE_CLAIM_PRECISION_GUIDANCE.rstrip())
+    if not legacy_work_goal:
+        sections.append(SOURCE_CLAIM_PRECISION_GUIDANCE.rstrip())
     prompt = separator.join(sections)
     if mode != RunMode.QUESTION:
         prompt += "\n"
@@ -1053,6 +1068,8 @@ def _default_prompt_tools(mode: RunMode) -> tuple[SemanticToolName, ...]:
 
 
 def _repair_guidance(code: str, *, has_additions: bool = True) -> str:
+    if "work_passage_not_verbatim" in code:
+        return _repair_diagnostic_guidance(code)
     additions = (
         (
             "Account for each original ADD using the same Object and dimension, or withdraw_add "
@@ -1089,9 +1106,25 @@ def _repair_diagnostic_guidance(code: str) -> str:
     if "message_workflow_binding_not_issued" in code:
         return "Select only a currently issued workflow review choice, or omit that control. " \
             "The host binds its exact saved revision; do not supply copied versions or digests."
+    if "work_passage_not_verbatim" in code:
+        return (
+            "Return a complete Answer replacement for the issued invalid call, not a field-only "
+            "patch. The original Answer and its message_interpretation are in repair_scope. "
+            "Copy work_passage verbatim from CURRENT_USER_MESSAGE. Preserve the proposed "
+            "work_outcome, work_kind, work_values and unaffected Answer/citation fields while "
+            "correcting this passage. Required fields inside this rejected call are not frozen "
+            "sibling operations to omit. A work proposal requires outcome, passage and kind "
+            "together; do not null the other fields or discard its case values. If the message "
+            "does not actually instruct work, withdraw the whole work proposal coherently "
+            "with all three fields null and work_values empty; explain the decision. For an "
+            "existing Work control instead preserve work_control and work_id, correct its "
+            "passage, and keep outcome/kind null and values empty."
+        )
     if "message_passage_not_verbatim" in code or "message_interpretation_required" in code:
         return ("Supply message_interpretation. Copy report_passages verbatim from the current "
                 "user message, preserving negation; never copy quoted context or prior dialogue. "
+                "A goal_reply.passage must also be a verbatim current answer "
+                "to the issued question. "
                 "Use report_kind=none and no passages when there is no clear authored report. "
                 "Preserve the other answer and citation fields.")
     scoped = tuple(re.split(r",(?=call_\d+:)", code))

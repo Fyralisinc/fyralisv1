@@ -139,3 +139,47 @@ def test_source_identity_is_canonical_json_not_ambiguous_concatenation() -> None
         "team-calendar@example.invalid",
         "event-series-1",
     ]
+
+
+@pytest.mark.parametrize("fault", [None, "contract", "order", "key", "naive"])
+def test_managed_observation_namespace_is_strict_and_legacy_order_preserved(fault):
+    from fyralis.connectors.google_calendar_documents import (
+        GOOGLE_CALENDAR_OBSERVATION_CONTRACT_ATTRIBUTE,
+        adapt_google_calendar_event_observation_v2,
+    )
+
+    configuration = _configuration()
+    dossier = normalize_google_calendar_event_page_v1(_bundle(), configuration)
+    observed = adapt_google_calendar_event_observation_v2(dossier, "event-series-1", configuration)
+    legacy = adapt_google_calendar_event_v1(
+        dossier, "event-series-1", configuration, revision_order=9
+    )
+    assert legacy.occurrence.revision_order == 9
+    assert legacy.occurrence.revision_key.startswith("google-calendar-event-v1:")
+    assert observed.occurrence.document_key == legacy.occurrence.document_key
+    assert observed.semantic_revision_sha256 == legacy.semantic_revision_sha256
+    assert observed.occurrence.revision_key.startswith("google-calendar-observation-v2:")
+    if fault is None:
+        assert (
+            GoogleCalendarEventDocumentV1.model_validate_json(observed.model_dump_json())
+            == observed
+        )
+        return
+    occurrence = observed.occurrence
+    if fault == "contract":
+        attributes = dict(occurrence.attributes)
+        attributes[GOOGLE_CALENDAR_OBSERVATION_CONTRACT_ATTRIBUTE] = "unknown-version"
+        occurrence = occurrence.model_copy(update={"attributes": tuple(sorted(attributes.items()))})
+    elif fault == "order":
+        occurrence = occurrence.model_copy(update={"revision_order": 9})
+    elif fault == "key":
+        occurrence = occurrence.model_copy(update={"revision_key": legacy.occurrence.revision_key})
+    else:
+        occurrence = occurrence.model_copy(
+            update={"source_updated_at": occurrence.source_updated_at.replace(tzinfo=None)}
+        )
+    with pytest.raises(ValueError):
+        GoogleCalendarEventDocumentV1.model_validate(
+            observed.model_copy(update={"occurrence": occurrence}).model_dump(mode="python"),
+            strict=True,
+        )

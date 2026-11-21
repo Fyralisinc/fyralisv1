@@ -24,9 +24,16 @@ from fyralis.ingestion.api import RejectedNormalizedEnvelopeV1
 from fyralis.ingestion.bounded_sources import adapt_bounded_source_snapshot_v1
 from fyralis.ingestion.commands import derive_evidence_append_command_v1
 from fyralis.ingestion.github import adapt_github_snapshot_v1
-from fyralis.ingestion.grafana import adapt_grafana_snapshot_v1
+from fyralis.ingestion.grafana import (
+    adapt_grafana_snapshot_v1,
+    reconcile_grafana_managed_revision_v2,
+)
+from fyralis.ingestion.hr_revision import reconcile_hr_managed_revision_v2
 from fyralis.ingestion.jira import adapt_jira_snapshot_v1
-from fyralis.ingestion.native_chat import adapt_native_chat_snapshot_v1
+from fyralis.ingestion.native_chat import (
+    adapt_native_chat_snapshot_v1,
+    reconcile_telegram_managed_revision_v2,
+)
 from fyralis.ingestion.outcomes import (
     EvidenceStoredPendingGroundingV1,
     IngestionDeliveryOutcomeV1,
@@ -47,6 +54,14 @@ from fyralis.ingestion.types import (
 from fyralis.ingestion.wire import deserialize_normalized_envelope, normalized_wire_digest
 
 ConnectionFactory = Callable[[], Connection[Any]]
+_GROUNDING_POLICIES = {
+    "jira": "jira-project-v1",
+    "github": "github-repository-v1",
+    "slack": "slack-channel-v1",
+    "miro": "miro-board-v1",
+    "figma": "figma-file-v1",
+    "grafana": "grafana-occurrence-v1",
+}
 type TrustedCoordinatorAuthorityV1 = (
     TrustedJiraAuthorityV1
     | TrustedGitHubAuthorityV1
@@ -75,13 +90,16 @@ class IngestionCoordinator:
         *,
         clock: Callable[[], datetime],
         source_authority_version: int = 1,
-        source_grounding_policy_version: str = "jira-project-v1",
+        source_grounding_policy_version: str | None = None,
         accepted_normalizer_version: str = "jira-normalizer-v1",
         fault_injector: CoordinatorFaultInjector | None = None,
     ) -> None:
         if (
             source_authority_version < 1
-            or not source_grounding_policy_version.strip()
+            or (
+                source_grounding_policy_version is not None
+                and not source_grounding_policy_version.strip()
+            )
             or not accepted_normalizer_version.strip()
         ):
             raise ValueError("coordinator policy versions must be explicit and valid")
@@ -190,8 +208,18 @@ class IngestionCoordinator:
         authority: TrustedCoordinatorAuthorityV1,
         active_descriptor: SourceDescriptor,
         source_type: Literal[
-            "jira", "github", "slack", "grafana", "ashby", "aws", "figma", "hibob", "miro",
-            "telegram", "discord", "signal"
+            "jira",
+            "github",
+            "slack",
+            "grafana",
+            "ashby",
+            "aws",
+            "figma",
+            "hibob",
+            "miro",
+            "telegram",
+            "discord",
+            "signal",
         ],
     ) -> IngestionDeliveryOutcomeV1:
         try:
@@ -258,6 +286,23 @@ class IngestionCoordinator:
             )
         if not isinstance(adapted, AdaptedEvidenceCommandV1):
             raise IngestionCoordinatorError("adapter returned an unsupported result")
+        if (
+            source_type == "grafana"
+            and producer_versions.get("normalizer_version") == "grafana-normalizer-v2"
+        ):
+            adapted = reconcile_grafana_managed_revision_v2(self._connect, adapted)
+        if (
+            source_type == "telegram"
+            and producer_versions.get("normalizer_version") == "telegram-native-v2"
+        ):
+            adapted = reconcile_telegram_managed_revision_v2(self._connect, adapted)
+        if (
+            source_type in {"ashby", "hibob"}
+            and producer_versions.get("normalizer_version") == f"{source_type}-envelope-v2"
+        ):
+            adapted = reconcile_hr_managed_revision_v2(
+                self._connect, adapted, observed_at=envelope.normalized_at
+            )
         command = derive_evidence_append_command_v1(authority.installation, adapted.candidate)
         if (
             str(command.command_id) != adapted.command_id
@@ -326,6 +371,12 @@ class IngestionCoordinator:
         command_basis: dict[str, object],
         result: AppendResult,
     ) -> IngestionDeliveryOutcomeV1:
+        # Derive the default from the trusted source, never from the normalizer's name
+        # or the first source supported by this shared coordinator. Unsupported policies
+        # remain explicit and fail closed in grounding, while retaining canonical custody.
+        policy = self._grounding_policy_for(
+            authority.installation.source_type, producer_versions.get("normalizer_version")
+        )
         tenant_id = str(authority.installation.tenant_id)
         evidence_id = str(result.evidence.evidence_id)
         wire_digest = normalized_wire_digest(delivery.envelope_bytes)
@@ -400,7 +451,7 @@ class IngestionCoordinator:
                     "primary_object_claim": adapted.primary_object_claim.model_dump(mode="json"),
                     "captured_primary_reference": adapted.primary_object_claim.reference_value,
                     "arrival_access_assertion": arrival_access_assertion,
-                    "source_grounding_policy_version": self._source_grounding_policy_version,
+                    "source_grounding_policy_version": policy,
                     "source_instance_id": str(authority.installation.source_instance_id),
                     "connector_installation_id": authority.installation.connector_installation_id,
                     "source_descriptor_version": result.evidence.source_descriptor_version,
@@ -433,6 +484,9 @@ class IngestionCoordinator:
                 "route_event_id": route_id,
                 "grounding_work_id": work_id,
                 "quarantine_reason": None,
+                "validated_authority": authority.installation.model_dump(
+                    mode="json", exclude={"active"}
+                ),
             }
             stored = self._insert_or_compare_delivery(cursor, delivery_values, now)
             self._hit("after_delivery_receipt")
@@ -507,6 +561,7 @@ class IngestionCoordinator:
             "route_event_id": None,
             "grounding_work_id": None,
             "quarantine_reason": reason,
+            "validated_authority": None,
         }
         with (
             self._connect() as connection,
@@ -532,6 +587,18 @@ class IngestionCoordinator:
             identity=("tenant_id", "command_id"),
             now=now,
         )
+
+    def _grounding_policy_for(self, source_type: str, normalizer_version: object = None) -> str:
+        configured = self._source_grounding_policy_version
+        if configured is not None:
+            return configured
+        if source_type in {"ashby", "hibob"} and normalizer_version == f"{source_type}-envelope-v2":
+            return "ashby-job-v1" if source_type == "ashby" else "hibob-profile-v1"
+        if source_type == "discord" and normalizer_version == "discord-native-v2":
+            return "discord-channel-v1"
+        if source_type == "telegram" and normalizer_version == "telegram-native-v2":
+            return "telegram-dialog-v2"
+        return _GROUNDING_POLICIES.get(source_type, f"{source_type}-unconfigured-v1")
 
     def _insert_or_compare_work(
         self, cursor: Any, values: dict[str, object], now: datetime
@@ -583,6 +650,7 @@ class IngestionCoordinator:
             values=values,
             identity=("cluster_id", "stream_name", "partition_id", "offset_id"),
             now=now,
+            legacy_nullable_fields=("validated_authority",),
         )
 
     def _verify_guarded_route(
@@ -621,6 +689,7 @@ def _insert_or_compare(
     created_field: str = "committed_at",
     extra_insert_values: dict[str, object] | None = None,
     mutable_fields: tuple[str, ...] = (),
+    legacy_nullable_fields: tuple[str, ...] = (),
 ) -> dict[str, Any]:
     stored_values = {**values, created_field: now, **(extra_insert_values or {})}
     columns = tuple(stored_values)
@@ -640,7 +709,11 @@ def _insert_or_compare(
     stored = cast(dict[str, Any] | None, cursor.fetchone())
     if stored is None:
         raise IngestionCoordinatorError(f"{table} insert disappeared")
-    immutable_values = {key: value for key, value in values.items() if key not in mutable_fields}
+    immutable_values = {
+        key: value
+        for key, value in values.items()
+        if key not in mutable_fields and not (key in legacy_nullable_fields and stored[key] is None)
+    }
     comparable = {key: _json_value(stored[key]) for key in immutable_values}
     if comparable != {key: _json_value(value) for key, value in immutable_values.items()}:
         label = "delivery position" if table.endswith("normalized_delivery_receipts") else table

@@ -6,7 +6,7 @@ import json
 import platform
 import threading
 import time
-from collections import deque
+from collections import Counter, deque
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -16,7 +16,100 @@ from pydantic import Field, ValidationError
 
 from fyralis.foundation import Contract
 
-from .errors import TelegramProcessRuntimeError
+from .errors import (
+    TelegramOwnerFailureCodeV1,
+    TelegramProcessRuntimeError,
+    TelegramUpdateCategoryV1,
+)
+
+# Pinned td_api.tl: connection-display, notification preferences and client UI
+# presentation/catalog settings only, including the pinned authenticated-startup
+# catalogs: folder ordering, aggregate download/unread badges, story stealth
+# settings and paid-story message level tiers (not actual messages). No consumer
+# uses these as chat scope, credentials, source authority or captured work.
+# Entity, membership, read, permission, message, authorization
+# and all unknown updates deliberately remain bounded work.
+TDLIB_NON_WORK_UPDATE_TYPES_V1 = frozenset(
+    {
+        "updateOption",
+        "updateConnectionState",
+        "updateChatNotificationSettings",
+        "updateScopeNotificationSettings",
+        "updateReactionNotificationSettings",
+        "updateDefaultBackground",
+        "updateLanguagePackStrings",
+        "updateDefaultReactionType",
+        "updateAccentColors",
+        "updateActiveEmojiReactions",
+        "updateAllowedBotUsernamePremiumSuffixes",
+        "updateAnimationSearchParameters",
+        "updateAttachmentMenuBots",
+        "updateAvailableMessageEffects",
+        "updateChatFolders",
+        "updateDefaultPaidReactionType",
+        "updateDiceEmojis",
+        "updateEmojiChatThemes",
+        "updateFileDownloads",
+        "updateGroupCallMessageLevels",
+        "updateProfileAccentColors",
+        "updateSpeechRecognitionTrial",
+        "updateTextCompositionStyles",
+        "updateTrustedMiniAppBots",
+        "updateUnreadChatCount",
+        "updateWebBrowserSettings",
+        "updateStoryStealthMode",
+    }
+)
+
+_UPDATE_CATEGORIES = {
+    "updateOption": TelegramUpdateCategoryV1.OPTION,
+    "updateConnectionState": TelegramUpdateCategoryV1.CONNECTION,
+    **dict.fromkeys(
+        (
+            "updateChatNotificationSettings",
+            "updateScopeNotificationSettings",
+            "updateReactionNotificationSettings",
+        ),
+        TelegramUpdateCategoryV1.NOTIFICATION,
+    ),
+    **dict.fromkeys(
+        ("updateDefaultBackground", "updateLanguagePackStrings", "updateDefaultReactionType"),
+        TelegramUpdateCategoryV1.PRESENTATION,
+    ),
+    "updateAuthorizationState": TelegramUpdateCategoryV1.AUTH,
+    **dict.fromkeys(
+        ("updateUser", "updateUserFullInfo", "updateUserStatus"), TelegramUpdateCategoryV1.USER
+    ),
+    "updateNewChat": TelegramUpdateCategoryV1.CHAT,
+    **dict.fromkeys(
+        (
+            "updateBasicGroup",
+            "updateBasicGroupFullInfo",
+            "updateSupergroup",
+            "updateSupergroupFullInfo",
+        ),
+        TelegramUpdateCategoryV1.GROUP,
+    ),
+    **dict.fromkeys(("updateChatReadInbox", "updateChatReadOutbox"), TelegramUpdateCategoryV1.READ),
+    **dict.fromkeys(
+        ("updateChatPermissions", "updateChatHasProtectedContent", "updateUserPrivacySettingRules"),
+        TelegramUpdateCategoryV1.ACCESS,
+    ),
+    **dict.fromkeys(
+        ("updateNewMessage", "updateMessageContent", "updateMessageEdited"),
+        TelegramUpdateCategoryV1.MESSAGE,
+    ),
+    "updateDeleteMessages": TelegramUpdateCategoryV1.DELETE,
+}
+
+
+def _update_category(value: dict[str, object]) -> TelegramUpdateCategoryV1:
+    kind = value.get("@type")
+    return (
+        _UPDATE_CATEGORIES.get(kind, TelegramUpdateCategoryV1.OTHER)
+        if type(kind) is str
+        else TelegramUpdateCategoryV1.OTHER
+    )
 
 
 class TelegramTDLibRuntimeError(TelegramProcessRuntimeError):
@@ -157,6 +250,8 @@ class TDLibJsonClientV1:
         *,
         max_response_bytes: int,
         max_buffered_updates: int,
+        discard_non_work_updates: bool = False,
+        inventory_only: bool = False,
     ) -> None:
         if not 1_024 <= max_response_bytes <= 67_108_864:
             raise ValueError("TDLib response-size limit is invalid")
@@ -166,8 +261,12 @@ class TDLibJsonClientV1:
         self._client_id = binding.create_client_id()
         self._max_response_bytes = max_response_bytes
         self._max_buffered_updates = max_buffered_updates
+        self._discard_non_work_updates = discard_non_work_updates
+        self._inventory_only = inventory_only
         self._updates: deque[TDLibExactResponseV1] = deque()
         self._request_sequence = 0
+        self._pending_request: tuple[bytes, str] | None = None
+        self._pending_response: TDLibExactResponseV1 | None = None
         self._lock = threading.Lock()
 
     @property
@@ -193,27 +292,72 @@ class TDLibJsonClientV1:
         value = dict(payload)
         if not value or "@type" not in value or "@extra" in value or "@client_id" in value:
             raise ValueError("TDLib request payload is invalid")
+        identity = _tdlib_request_bytes(value)
         with self._lock:
-            self._request_sequence += 1
-            token = f"fyralis:{self._client_id}:{self._request_sequence}"
-            value["@extra"] = token
-            request = _tdlib_request_bytes(value)
-            self._binding.send(self._client_id, request)
+            if self._pending_request is None:
+                self._request_sequence += 1
+                token = f"fyralis:{self._client_id}:{self._request_sequence}"
+                value["@extra"] = token
+                self._pending_request = (identity, token)
+                self._binding.send(self._client_id, _tdlib_request_bytes(value))
+            else:
+                pending_identity, token = self._pending_request
+                if identity != pending_identity:
+                    raise TelegramTDLibRuntimeError(
+                        "TDLib must complete the outstanding request before another command"
+                    )
+            if self._pending_response is not None:
+                retained_response = self._pending_response
+                self._pending_request = self._pending_response = None
+                return retained_response
             deadline = time.monotonic() + timeout_seconds
             while True:
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
-                    raise TelegramTDLibRuntimeError("TDLib request timed out")
+                    raise TelegramTDLibRuntimeError(
+                        "TDLib request timed out", failure_code=TelegramOwnerFailureCodeV1.TIMEOUT
+                    )
                 response = self._receive_object(remaining)
                 if response is None:
-                    raise TelegramTDLibRuntimeError("TDLib request timed out")
+                    raise TelegramTDLibRuntimeError(
+                        "TDLib request timed out", failure_code=TelegramOwnerFailureCodeV1.TIMEOUT
+                    )
                 extra = response.value.get("@extra")
                 if extra == token:
+                    self._pending_request = None
                     return response
-                if extra is not None:
+                if "@extra" in response.value:
                     raise TelegramTDLibRuntimeError("TDLib response correlation changed")
+                # TDLib sends option housekeeping bursts during bootstrap. These are
+                # not message/lifecycle updates; preserve the content buffer's bound
+                # and the existing per-request deadline while awaiting its response.
+                kind = response.value.get("@type")
+                if self._inventory_only and kind != "updateAuthorizationState":
+                    # Authority-only owners never capture history/update work. Their
+                    # explicit replies build the current picker; notifications are
+                    # not an ingestion queue. Finalized clients never enter this mode.
+                    if type(kind) is not str or not kind.startswith("update") or len(kind) <= 6:
+                        raise TelegramTDLibRuntimeError(
+                            "TDLib inventory received an unexpected uncorrelated response"
+                        )
+                    continue
+                if kind == "updateOption" or (
+                    self._discard_non_work_updates
+                    and type(kind) is str
+                    and kind in TDLIB_NON_WORK_UPDATE_TYPES_V1
+                ):
+                    continue
                 if len(self._updates) >= self._max_buffered_updates:
-                    raise TelegramTDLibRuntimeError("TDLib update buffer exceeded configured limit")
+                    raise TelegramTDLibRuntimeError(
+                        "TDLib update buffer exceeded configured limit",
+                        failure_code=TelegramOwnerFailureCodeV1.BUFFER_LIMIT,
+                        buffer_counts=dict(
+                            Counter(
+                                [_update_category(item.value) for item in self._updates]
+                                + [_update_category(response.value)]
+                            )
+                        ),
+                    )
                 self._updates.append(response)
 
     def poll_update(self, *, timeout_seconds: float) -> dict[str, object] | None:
@@ -228,6 +372,13 @@ class TDLibJsonClientV1:
                 return self._updates.popleft()
             response = self._receive_object(timeout_seconds)
             if response is not None and "@extra" in response.value:
+                if (
+                    self._pending_request is not None
+                    and self._pending_response is None
+                    and response.value["@extra"] == self._pending_request[1]
+                ):
+                    self._pending_response = response
+                    return None
                 raise TelegramTDLibRuntimeError("TDLib returned an unclaimed command response")
             return response
 

@@ -300,7 +300,7 @@ describe("founder orientation, intervention and closure", () => {
     await user.click(screen.getByRole("button", { name: "Goal updates" }));
     expect(await screen.findAllByRole("article")).toHaveLength(1);
     expect(screen.getByText(/500 recorded updates/)).toBeVisible();
-    await user.click(screen.getByRole("button", { name: "Open goal →" }));
+    await user.click(screen.getByRole("button", { name: "Open goal" }));
     expect(open).toHaveBeenCalledWith(original.goal_id);
     await user.click(screen.getByRole("button", { name: "Mark latest read" }));
     expect(read).toHaveBeenCalledOnce();

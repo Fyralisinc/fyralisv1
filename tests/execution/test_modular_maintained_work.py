@@ -3,13 +3,18 @@
 import json
 from datetime import timedelta
 
+from fyralis.app import GoalHostPolicy, compose_runtime
 from fyralis.connectors.operations.local_formats import read_table
+from fyralis.execution import CapabilityBindingRef
+from fyralis.foundation import FrozenClock
+from fyralis.tools import canonical_json
+from scripts.company_work_preview import LocalWorkConfig, ReviewedCompanyWork
 from tests.execution.test_modular_company_preparation import installed_company
 from tests.support.modular_company_conditions import (
     REPORT,
-    install_supplier_condition,
     wrap_maintained_model,
 )
+from tests.support.modular_company_seed import NoSemanticCalls
 from tests.support.modular_company_workflows import default_seed_abilities
 
 
@@ -35,14 +40,85 @@ def test_native_worker_keeps_supplier_report_current_with_original_mandate(
     tenant,
     instant,
 ):
-    _, host, p, model, _, upload = installed_company(
+    source_runtime, source_host, p, model, seed, upload = installed_company(
         connection_factory,
         tmp_path,
         tenant,
         instant,
         wrap_model=wrap_maintained_model,
     )
-    install_supplier_condition(host, p)
+    source = source_runtime.evidence.get(tenant, seed.sources[0], p)
+    name = seed.company.canonical_name
+    start = source.candidate.content.index(name)
+    config = LocalWorkConfig.model_validate_json(
+        canonical_json(
+            {
+                "policy_id": "normal-maintained-report",
+                "policy_version": 1,
+                "workspaces": [
+                    {"resource_id": "company-files", "root": str(tmp_path / "workspace")}
+                ],
+                "tools": [
+                    b.ref.model_dump()
+                    for b in source_host.bindings
+                    if b.ref.tool_id.startswith(("artifact.", "table."))
+                ],
+                "bindings": [
+                    CapabilityBindingRef(
+                        capability_id=b.capability.capability_id,
+                        capability_version=b.capability.version,
+                        binding_version=b.version,
+                    ).model_dump()
+                    for b in seed.bindings[:1]
+                ],
+                "references": [
+                    {
+                        "key": "workspace",
+                        "native_kind": "workspace",
+                        "native_id": "company-files",
+                        "canonical_id": str(seed.company.object_id),
+                        "evidence_id": str(source.evidence_id),
+                        "payload_digest": source.stable_payload_digest,
+                        "mention": {"text": name, "start": start, "end": start + len(name)},
+                    }
+                ],
+                "maintained_reconciliations": [
+                    {
+                        "resource_id": "company-files",
+                        "check_key": "reconciliation",
+                        "orders_id": "purchase-orders.csv",
+                        "receipts_id": "goods-receipts.csv",
+                        "report_id": REPORT,
+                        "report_sheet": "Results",
+                    }
+                ],
+                "max_model_calls": 50,
+                "max_tool_calls": 32,
+                "deadline": (instant + timedelta(hours=2)).isoformat(),
+            }
+        )
+    )
+    policy = GoalHostPolicy(
+        principal=p,
+        actor_object_id=seed.actor.object_id,
+        capability_provider_object_id=seed.company.object_id,
+    )
+
+    def reopen():
+        reviewed = ReviewedCompanyWork(
+            connection_factory, config, policy, model, clock=FrozenClock(instant)
+        )
+        runtime = compose_runtime(
+            connection_factory,
+            NoSemanticCalls(),
+            clock=FrozenClock(instant),
+            company_work_installation=reviewed.installation,
+            demonstration_authorizer=reviewed.demonstration_authorizer,
+        )
+        reviewed.bind(runtime)
+        return reviewed.installation
+
+    host = reopen()
     ability = default_seed_abilities()[0]
     current = host.work.prepare_intent(
         p,
@@ -50,7 +126,7 @@ def test_native_worker_keeps_supplier_report_current_with_original_mandate(
         ability.definition.name,
         ability.definition.outcome,
         "maintain_outcome",
-        values={"ends_at": (instant + timedelta(hours=2)).isoformat()},
+        values={"ends_at": (instant + timedelta(hours=2)).isoformat(), "workspace": name},
     )
     worker = host.worker(
         principal=lambda tenant, actor: (
@@ -79,6 +155,8 @@ def test_native_worker_keeps_supplier_report_current_with_original_mandate(
     assert changed.outcome.condition == "needs_work"
     assert original_reconciliation in changed.invalidated_commands
     assert changed.request == current.request
+    host = reopen()
+    worker = host.worker(principal=lambda t, a: p if a == p.principal_id else None)
     repaired, second = ready(
         host, worker, p, current.request.command_id, after_revision=first.logical_revision
     )

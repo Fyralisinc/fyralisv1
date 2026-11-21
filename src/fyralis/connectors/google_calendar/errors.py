@@ -1,5 +1,12 @@
+from fyralis.connectors.http import SourceHttpUnavailable
+
+
 class GoogleCalendarAcquisitionError(Exception):
     """Safe Calendar acquisition failure without credentials or provider content."""
+
+
+class GoogleCalendarAcquisitionUnavailable(SourceHttpUnavailable, GoogleCalendarAcquisitionError):
+    """Bounded provider transport retries exhausted; retain worker cleanup semantics."""
 
 
 class GoogleCalendarAccessOrExistenceUnknown(GoogleCalendarAcquisitionError):

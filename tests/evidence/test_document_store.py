@@ -1261,3 +1261,27 @@ def test_revision_must_advance_from_current_document_head(
     )
     with pytest.raises(DocumentHeadConflict, match="predecessor"):
         ledger.append_document_revision(invalid, "doc-r2")
+
+
+def test_document_coordinator_requires_event_and_source_to_match(
+    connection_factory, instant, tenant
+):
+    from fyralis.workflows import DocumentRouteCoordinator
+
+    ledger = _ledger(connection_factory, instant, tenant)
+    receipt = ledger.append_document_revision(
+        normalize_document(_occurrence(tenant, _first_blocks(), revision="r1")), "plant-document"
+    )
+    event_id = receipt.route_event_id
+    assert event_id is not None
+    coordinator = DocumentRouteCoordinator(ledger, clock=FrozenClock(instant))
+    source = SourceInstanceId("docs")
+    wrong_source = coordinator.run_once(
+        tenant, "route", event_ids=(event_id,), source_instance_id=SourceInstanceId("other")
+    )
+    assert wrong_source == ()
+    assert coordinator.run_once(tenant, "route", event_ids=(), source_instance_id=source) == ()
+    claimed = coordinator.run_once(tenant, "route", event_ids=(event_id,), source_instance_id=source)
+    assert tuple(event.event_id for event in claimed) == (event_id,)
+    replay = coordinator.run_once(tenant, "restart", event_ids=(event_id,), source_instance_id=source)
+    assert replay == ()

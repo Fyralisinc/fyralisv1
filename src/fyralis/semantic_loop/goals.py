@@ -5,7 +5,7 @@ import json
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import Field, model_validator
+from pydantic import AwareDatetime, Field, JsonValue, model_validator
 
 from fyralis.foundation import (
     Contract,
@@ -14,6 +14,7 @@ from fyralis.foundation import (
     ObjectId,
     RunHandle,
     RunId,
+    SourceInstanceId,
     TenantId,
 )
 
@@ -123,6 +124,25 @@ class GoalRejection(Contract):
     proposal_digest: Digest
 
 
+class GoalSuccessCriterion(Contract):
+    key: Annotated[str, Field(min_length=1, max_length=200)]
+    statement: Annotated[str, Field(min_length=1, max_length=4000)]
+    proof_source: SourceInstanceId | None = None
+    proof_item_key: Annotated[str, Field(min_length=1, max_length=2000)] | None = None
+    occurred_by: AwareDatetime | None = None
+    proof_fields: dict[
+        Annotated[str, Field(max_length=500, pattern=r"^(?:/(?:[^~/]|~[01])*)+$")],
+        JsonValue,
+    ] = Field(default_factory=dict, max_length=16, exclude_if=lambda values: not values)
+
+    @model_validator(mode="after")
+    def exact_proof_route(self) -> "GoalSuccessCriterion":
+        if (self.proof_item_key is not None or self.occurred_by is not None or self.proof_fields) and not self.proof_source:
+            raise ValueError("A scoped or timed criterion requires an original proof source")
+        json.dumps(self.proof_fields, allow_nan=False)
+        return self
+
+
 class GoalOperation(Contract):
     superseded_by_goal_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
     goal_id: NonEmpty
@@ -132,6 +152,9 @@ class GoalOperation(Contract):
     owner_object_id: ObjectId
     desired_state: Annotated[str, Field(min_length=1, max_length=4000)]
     standing: Literal["declared", "inferred"] = "declared"
+    success_criteria: tuple[GoalSuccessCriterion, ...] = Field(
+        default=(), max_length=8, exclude_if=lambda values: not values
+    )
     status: Literal["active", "closed"] = "active"
     close_reason: GoalCloseReason | None = None
     grounded_object_ids: tuple[ObjectId, ...] = ()
@@ -147,6 +170,8 @@ class GoalOperation(Contract):
 
     @model_validator(mode="after")
     def coherent(self) -> "GoalOperation":
+        if len({item.key for item in self.success_criteria}) != len(self.success_criteria):
+            raise ValueError("Goal success criteria must have unique keys")
         if self.superseded_by_goal_id is not None and (
             self.close_reason != "superseded" or self.superseded_by_goal_id == self.goal_id
         ):

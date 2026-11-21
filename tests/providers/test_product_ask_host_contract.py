@@ -144,8 +144,45 @@ def test_selected_native_work_is_host_bound_without_a_model_work_id():
     assert result.work_id == "work:issued-native" and result.work_control == "cancel"
     with pytest.raises(ValueError, match="not_available"):
         parse(request, {**wire, "work_id": "work:another"})
-    with pytest.raises(SemanticModelProtocolError, match="not_verbatim"):
-        parse(request, {**wire, "work_passage": "A command from a source."})
+    # A mistaken passage stays in the typed proposal for native scoped repair.
+    # test_ask_work_correction exercises rejection and correction before issuance.
+    proposal = parse(request, {**wire, "work_passage": "A command from a source."})
+    assert proposal.work_passage == "A command from a source."
+    assert proposal.work_id == "work:issued-native"
+
+
+@pytest.mark.parametrize("kind", ["work", "goal_pursuit"])
+def test_product_ask_delivers_only_current_reply_target_and_decodes_issued_answer(kind):
+    from fyralis.providers.message_wire import parse, schema
+    from fyralis.semantic_loop.types import HumanReplyTarget
+
+    message = "Use the amended plan."
+    target = HumanReplyTarget(
+        kind=kind, record_id="issued-record", version=2,
+        question_key="awaiting-input", question="Which plan should we use?", basis_digest="a" * 64,
+    )
+    request = turn(message).model_copy(update={
+        "question_work_available": True, "question_reply_target": target,
+        "question_work_id": target.record_id if kind == "work" else None,
+    })
+    prompt = ProductAskCliProvider(CodexCliConfig()).render_prompt(request)
+    payload, _ = json.JSONDecoder().raw_decode(prompt.split("QUESTION_RECORDS_JSON\n")[1])
+    assert payload["reply_target"] == {
+        "kind": kind, "record_id": target.record_id, "question": target.question,
+    }
+    fields = schema(request)["properties"]
+    if kind == "goal_pursuit":
+        assert "work_decision_choice" not in fields
+        reply = {"goal_reply": {"pursuit_id": "foreign-record", "passage": message}}
+        with pytest.raises(SemanticModelProtocolError, match="target_not_issued"):
+            parse(request, reply)
+        reply["goal_reply"]["pursuit_id"] = target.record_id
+        assert parse(request, reply).goal_reply.pursuit_id == target.record_id
+    else:
+        assert "goal_reply" not in fields
+        reply = {"work_control": "reply", "work_decision_choice": "revise", "work_passage": message}
+        result = parse(request, reply)
+        assert result.work_id == target.record_id and result.work_decision_choice == "revise"
 
 
 def test_workflow_semantic_control_binds_native_metadata_and_rejects_stale_or_copied_versions():

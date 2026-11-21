@@ -63,7 +63,7 @@ it("arrives with the goal and situation visible and joins native work to its exa
     .click(within(check).getByText("Work details & sources"));
   await userEvent
     .setup()
-    .click(within(check).getByRole("button", { name: "Work source ↗" }));
+    .click(within(check).getByRole("button", { name: "Work source" }));
   expect(source).toHaveBeenCalledWith("synthetic-atlas-source");
   expect(screen.queryByText("Work toward this goal")).not.toBeInTheDocument();
   expect(
@@ -71,21 +71,15 @@ it("arrives with the goal and situation visible and joins native work to its exa
   ).not.toBeInTheDocument();
 });
 
-it("gives the literal outcome prominence and preserves every scope sentence, including version numbers and qualifications", async () => {
+it("shows the literal outcome and every written criterion, including versions and qualifications", () => {
   const focus = createScenario().focuses.atlas;
   const outcome = "Make Atlas available to enterprise customers.";
   const scope =
     "Validate rollback on version 1.8.0 before launch. A route choice does not approve launch.";
   focus.goal.desired_state = `${outcome} ${scope}`;
   render(<GoalBrief {...handlers} goal={focus.goal} focus={focus} />);
-  const description = screen.getByRole("region", { name: "Goal description" });
+  const description = screen.getByRole("region", { name: "What success looks like" });
   expect(within(description).getByText(outcome, { exact: true })).toBeVisible();
-  expect(description.querySelector(".goal-reading-points")).not.toBeVisible();
-  await userEvent.setup().click(
-    within(description).getByText("Scope & success criteria", {
-      exact: true,
-    }),
-  );
   expect(description.querySelector(".goal-reading-points")).toBeVisible();
   expect(description.querySelector(".goal-reading-points")).toHaveTextContent(
     scope,

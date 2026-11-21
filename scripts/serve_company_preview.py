@@ -4,10 +4,11 @@
 import argparse
 import asyncio
 import fcntl
+import hashlib
 import json
 import logging
 import os
-import time
+import re
 from collections.abc import Callable
 from pathlib import Path
 from threading import Lock, RLock
@@ -20,14 +21,24 @@ from fyralis.answering.errors import QuestionNotAnswered
 from fyralis.app import GoalHostPolicy, compose_runtime
 from fyralis.app.migrations import load_migration_bundle
 from fyralis.evidence import signal_type_catalog
-from fyralis.foundation import ObjectId, PrincipalContext, PrincipalId, TenantId
+from fyralis.foundation import (
+    ObjectId,
+    PrincipalContext,
+    PrincipalId,
+    PursuitDispatchDenied,
+    TenantId,
+)
 from fyralis.product import ProductGoalBrowserHttpApp
 from fyralis.product.session import BrowserSessionView, ProductOperatorRouter
 from fyralis.providers.codex_transport import CodexCliConfig, _run_process
 from fyralis.providers.conversation_usage import (
+    ConversationAllowanceExceeded,
     ConversationBudget,
     ConversationUsage,
+    http_usage,
+    settled_http_usage,
     stage_contact_minimum,
+    validated_http_usage,
 )
 from fyralis.providers.product_ask_cli import ProductAskCliProvider
 from fyralis.semantic_loop import (
@@ -71,7 +82,14 @@ class AskCalls:
     def __init__(
         self, directory: Path, *, calls: int, runner: Any = _run_process, resume: bool = False,
         input_bytes: int = 20_000_000, input_tokens: int = 2_000_000,
+        before_contact: Any = lambda: None,
     ) -> None:
+        before_contact()
+        self.before_contact = before_contact
+        self.call_limit, self._closed, self._blocked = calls, False, False
+        self.pursuit_gate = self.pursuit_transport = None
+        self._http_contacts: dict[str, Any] = {}
+        self._http_events: set[int] = set()
         self.budget = ConversationBudget(
             calls=calls, input_bytes=input_bytes, input_tokens=input_tokens
         )
@@ -86,7 +104,16 @@ class AskCalls:
             if resume:
                 if json.loads((directory / "allowance.json").read_text()) != allowance:
                     raise ValueError("Ask restart must preserve the original allowance")
-                usage = json.loads((directory / "usage.json").read_text())
+                checkpoint = directory / "accounting.json"
+                if not checkpoint.exists():
+                    raise ValueError(
+                        "Legacy Ask accounting requires explicit receipt reconciliation"
+                    )
+                saved = json.loads(checkpoint.read_text())
+                if saved.get("version") != 1 or not isinstance(saved.get("http_contacts"), dict):
+                    raise ValueError("Invalid saved Ask accounting")
+                usage = saved["usage"]
+                self._http_contacts = saved["http_contacts"]
                 if any(v is not None and (type(v) is not int or v < 0) for v in usage.values()):
                     raise ValueError("Invalid saved Ask usage")
                 self.budget.usage = ConversationUsage(**usage)
@@ -110,15 +137,107 @@ class AskCalls:
             raise
         self.directory, self.runner = directory, runner
         self._dispatch_lock, self._receipt_lock = Lock(), RLock()
+        if resume:
+            try:
+                journal = directory / "events.jsonl"
+                if journal.exists():
+                    self._http_events = {
+                        e["ordinal"]
+                        for line in journal.read_text().splitlines()
+                        if (e := json.loads(line)).get("event") == "provider_completed"
+                        and type(e.get("ordinal")) is int
+                    }
+                known_inputs = known_outputs = known_contacts = held = 0
+                for contact, record in self._http_contacts.items():
+                    if (
+                        not contact.isdigit()
+                        or not 1 <= int(contact) <= spent
+                        or record.get("state") not in {"reserved", "known", "unknown"}
+                        or type(record.get("reserved")) is not int
+                        or record["reserved"] < 0
+                    ):
+                        raise ValueError("Invalid saved HTTP reservation")
+                    if record["state"] == "reserved":
+                        response = directory / f"call-{int(contact):04d}-failure.json"
+                        if not response.exists():
+                            response = directory / f"call-{int(contact):04d}-response.json"
+                        if not response.exists():
+                            raise ValueError(
+                                "Unsettled Ask dispatch; preserve receipts before restart"
+                            )
+                        receipt = json.loads(response.read_text())
+                        self.budget.restore_call(int(contact), input_token_reservation=record["reserved"])
+                        self.finish_http(
+                            contact, receipt["body"].encode(), receipt["status"],
+                            receipt.get("failure"),
+                        )
+                    elif record["state"] == "unknown":
+                        self._blocked = True
+                    if record["state"] == "known":
+                        receipt = json.loads(
+                            (directory / f"call-{int(contact):04d}-response.json").read_text()
+                        )
+                        raw = receipt["body"].encode()
+                        measured = http_usage(raw)
+                        fingerprint = hashlib.sha256(
+                            json.dumps([receipt["status"], receipt.get("failure")]).encode() + raw
+                        ).hexdigest()
+                        if (
+                            measured is None
+                            or measured != validated_http_usage(receipt["usage"])
+                            or settled_http_usage(raw, receipt["status"], receipt.get("failure"))
+                            is None
+                            or not 200 <= receipt["status"] < 300
+                            or fingerprint != record.get("fingerprint")
+                        ):
+                            raise ValueError(
+                                "Known HTTP receipt differs from its accounting checkpoint"
+                            )
+                        if receipt.get("failure") is not None:
+                            self._blocked = True
+                        known_inputs += measured["input_tokens"]
+                        known_outputs += measured["output_tokens"]
+                        known_contacts += 1
+                    else:
+                        held += record["reserved"]
+                current = self.budget.snapshot()
+                if (
+                    (current["input_tokens"] or 0) < known_inputs
+                    or (current["output_tokens"] or 0) < known_outputs
+                    or current["reported_turns"] < known_contacts
+                    or current["reserved_input_tokens"] < held
+                    or (
+                        len(self._http_contacts) == spent
+                        and (
+                            current["reserved_input_tokens"] != held
+                            or (current["input_tokens"] or 0) != known_inputs
+                            or (current["output_tokens"] or 0) != known_outputs
+                            or current["reported_turns"] != known_contacts
+                        )
+                    )
+                ):
+                    raise ValueError("HTTP usage differs from its contact receipts")
+                self.save("usage.json", self.budget.snapshot())
+            except BaseException:
+                self.close()
+                raise
         if not resume:
             self.save("allowance.json", allowance)
             self.save_budget()
 
     def close(self) -> None:
+        self._closed = True
         self._lease.close()
 
     def save(self, name: str, value: Any) -> None:
         with self._receipt_lock:
+            if name == "usage.json":
+                # One atomic authority for aggregate counters and applied contact identities.
+                # usage.json remains the existing read projection, rebuilt after a crash.
+                self.save(
+                    "accounting.json",
+                    {"version": 1, "usage": value, "http_contacts": self._http_contacts},
+                )
             path = self.directory / name
             temporary = path.with_suffix(".next")
             descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
@@ -149,6 +268,100 @@ class AskCalls:
         # independent review; conditional semantic corrections are not mandatory minima.
         self.budget.require_calls(stage_contact_minimum(stage), stage)
 
+    def check_host_contact(self) -> None:
+        if self._closed or self._blocked or (self.directory / "blocked.json").exists():
+            raise PermissionError("The shared host transport is closed or has unknown usage")
+        self.before_contact()
+
+    def check_pursuit_contact(self, pursuit_id: str = "") -> None:
+        if self.pursuit_gate is None or self._closed or self._blocked or (self.directory / "blocked.json").exists():
+            raise PermissionError("Pursuit transport is closed, unqualified or has unknown usage")
+        self.pursuit_gate()
+        self.check_host_contact()
+        if self.budget.snapshot()["physical_calls"] >= self.call_limit:
+            raise PursuitDispatchDenied("The shared host allowance is exhausted", reason="model_limit")
+
+    def configure_pursuits(self, config: Any, require_proof: Any, *, auth_source: Path | None = None) -> None:
+        from fyralis.providers.qualified_transport import QualifiedPursuitTransport
+        require_proof()
+        self.pursuit_gate = require_proof
+        self.pursuit_transport = QualifiedPursuitTransport(model=config.model, require_proof=require_proof,
+            authorize_contact=self.check_pursuit_contact, receipts=self.directory / "pursuit-http",
+            auth_source=auth_source or Path.home() / ".codex/auth.json", call_timeout=config.timeout_seconds,
+            host_reserve=self.reserve_http, host_finish=self.finish_http)
+
+    def reserve_http(self, raw: bytes) -> str:
+        with self._dispatch_lock, self._receipt_lock:
+            self.check_pursuit_contact()
+            try:
+                self.budget.begin_call(raw.decode(), b"{}", input_token_reservation=len(raw) + 1024)
+            except ConversationAllowanceExceeded as error:
+                raise PursuitDispatchDenied(str(error), reason="model_limit") from error
+            ordinal = self.budget.snapshot()["physical_calls"]
+            self.save(f"call-{ordinal:04d}-request.json", json.loads(raw))
+            self._http_contacts[str(ordinal)] = {
+                "state": "reserved",
+                "reserved": len(raw) + 1024,
+                "request_sha256": hashlib.sha256(raw).hexdigest(),
+            }
+            self.save("usage.json", self.budget.snapshot())
+            return str(ordinal)
+
+    def finish_http(self, contact: str, raw: bytes, status: int | None, failure: str | None) -> None:
+        usage = http_usage(raw)
+        fingerprint = hashlib.sha256(json.dumps([status, failure]).encode() + raw).hexdigest()
+        with self._receipt_lock:
+            ordinal = int(contact)
+            record = self._http_contacts.get(contact)
+            if record is None:
+                raise ValueError("HTTP completion has no native reservation")
+            if record["state"] != "reserved":
+                if record.get("fingerprint") != fingerprint:
+                    self._blocked = True
+                    self.save(
+                        "blocked.json", {"reason": "conflicting_http_receipt", "ordinal": ordinal}
+                    )
+                    raise ValueError("Conflicting HTTP settlement; preserve the original receipt")
+                return
+            known = settled_http_usage(raw, status, failure) is not None
+            receipt = {
+                "body": raw.decode(errors="replace"),
+                "usage": usage,
+                "status": status,
+                "failure": failure,
+                **({"type": failure} if failure is not None else {}),
+            }
+            if not known:
+                self.budget.finish_call(ordinal)
+                self._blocked = True
+            self.save(f"call-{ordinal:04d}-{'response' if known else 'failure'}.json", receipt)
+            record.update(state="known" if known else "unknown", fingerprint=fingerprint)
+            if not known:
+                self.save("blocked.json", {"reason": "unknown_model_usage", "ordinal": ordinal})
+                self.save_budget()
+                return
+            self.budget.record_output(raw)
+            event = {
+                "event": "provider_completed",
+                "ordinal": ordinal,
+                "usage": usage,
+                "reserved_input_tokens": record["reserved"],
+            }
+            self.budget.observe(event)
+            if ordinal not in self._http_events:
+                descriptor = os.open(
+                    self.directory / "events.jsonl", os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600
+                )
+                with os.fdopen(descriptor, "a") as stream:
+                    stream.write(json.dumps(event, sort_keys=True) + "\n")
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                self._http_events.add(ordinal)
+            self.save_budget()
+            if failure is not None:
+                self._blocked = True
+                self.save("blocked.json", {"reason": "model_delivery_failed", "ordinal": ordinal})
+
     def invoke(
         self,
         command: Any,
@@ -158,12 +371,18 @@ class AskCalls:
         environment: Any = None,
         abort: Any = None,
     ) -> Any:
+        from fyralis.providers.pursuit_dispatch import current_pursuit_id
+        if current_pursuit_id() is not None:
+            self.check_pursuit_contact()
+            assert self.pursuit_transport is not None
+            return self.pursuit_transport.runner("work_A")(command, prompt, workspace, timeout, environment, abort)
         ordinal = None
         primary_error: BaseException | None = None
         # Maintenance's CLI process must not block independent Product API dispatch.
         # Both lanes reserve through the same short lock and the same durable allowance.
         try:
             with self._dispatch_lock, self._receipt_lock:
+                self.check_host_contact()
                 schema = Path(command[command.index("--output-schema") + 1]).read_bytes()
                 ordinal = self.budget.begin_call(prompt, schema)
                 self.save_budget()
@@ -219,68 +438,77 @@ class AskCalls:
                     )
 
     def invoke_response(self, body: dict[str, Any], send: Any) -> dict[str, Any]:
+        from uuid import uuid4
+
+        from fyralis.providers.pursuit_dispatch import current_dispatch
+        scope = current_dispatch()
+        if scope is None:
+            # Ordinary Ask reports an unsettled charge to its caller as an allowance hold.
+            if self.budget.snapshot()["unknown_input_calls"]:
+                self.budget.require_calls(1, "Ask")
+            return self._invoke_response(body, send)
+        self.check_pursuit_contact()
+        if scope.require_live_gate is None:
+            raise PermissionError("Missing native pursuit proof")
+        scope.require_live_gate()
+        request_id = "responses:" + uuid4().hex
+        scope.reserve(request_id, "model")
+        sent = False
+        def checked_send(value):
+            nonlocal sent
+            sent = True
+            return send(value)
+        try:
+            result = self._invoke_response(body, checked_send)
+        except BaseException as error:
+            scope.settle(request_id, known=not sent, receipt={"provider_dispatched": sent})
+            if sent:
+                self._blocked = True
+                self.save("blocked.json", {"reason": "unknown_model_usage"})
+            if not sent and isinstance(error, ConversationAllowanceExceeded):
+                raise PursuitDispatchDenied(str(error), reason="model_limit") from error
+            raise
+        known = validated_http_usage(result.get("usage")) is not None
+        scope.settle(request_id, known=known, receipt={"usage": result.get("usage"), "provider_dispatched": True})
+        if not known:
+            self._blocked = True
+            self.save("blocked.json", {"reason": "unknown_model_usage"})
+        return result
+
+    def _invoke_response(self, body: dict[str, Any], send: Any) -> dict[str, Any]:
         """Reserve durably under the lock; independent HTTP calls may then overlap."""
         schema = json.dumps(body["text"]["format"]["schema"]).encode()
         # UTF-8 bytes conservatively bound text tokens; include envelope headroom.
         # An indeterminate transport failure retains this reservation across restart.
         reserved = len(json.dumps(body).encode()) + 1024
-        started = time.perf_counter()
-        ordinal = None
-        primary_error: BaseException | None = None
+        with self._dispatch_lock, self._receipt_lock:
+            self.check_host_contact()
+            ordinal = self.budget.begin_call(
+                body.get("instructions", "") + body["input"], schema, input_token_reservation=reserved
+            )
+            self.save(f"call-{ordinal:04d}-request.json", body)
+            self._http_contacts[str(ordinal)] = {
+                "state": "reserved", "reserved": reserved,
+                "request_sha256": hashlib.sha256(json.dumps(body).encode()).hexdigest(),
+            }
+            self.save_budget()
         try:
-            with self._dispatch_lock, self._receipt_lock:
-                ordinal = self.budget.begin_call(
-                    body.get("instructions", "") + body["input"], schema,
-                    input_token_reservation=reserved,
-                )
-                self.save_budget()
-                self.save(f"call-{ordinal:04d}-request.json", body)
-            result: dict[str, Any] = send(body)
-            self.save(f"call-{ordinal:04d}-response.json", result)
-            self.budget.record_output(json.dumps(result).encode())
-            usage = result.get("usage")
-            usage = usage if isinstance(usage, dict) else {}
-            input_details = usage.get("input_tokens_details")
-            output_details = usage.get("output_tokens_details")
-            self.event({
-                "event": "provider_completed", "ordinal": ordinal,
-                "elapsed_seconds": time.perf_counter() - started,
-                "request_id": result.get("request_id"), "response_id": result.get("id"),
-                "model": result.get("model"), "effort": body["reasoning"]["effort"],
-                "reserved_input_tokens": reserved,
-                "usage": {
-                    "input_tokens": usage.get("input_tokens"),
-                    "cached_input_tokens": input_details.get("cached_tokens")
-                    if isinstance(input_details, dict) else None,
-                    "output_tokens": usage.get("output_tokens"),
-                    "reasoning_output_tokens": output_details.get("reasoning_tokens")
-                    if isinstance(output_details, dict) else None,
-                },
-            })
-            return result
+            result = send(body)
         except BaseException as error:
-            primary_error = error
-            if ordinal is not None:
-                try:
-                    self.save(f"call-{ordinal:04d}-failure.json", {
-                        "type": type(error).__name__,
-                        "message": str(error),
-                        "elapsed_seconds": time.perf_counter() - started,
-                    })
-                except BaseException as receipt_error:
-                    error.add_note("Failure receipt also failed: " + type(receipt_error).__name__)
+            try:
+                self.finish_http(str(ordinal), b"", None, type(error).__name__)
+            except BaseException as receipt_error:
+                error.add_note("Failure receipt also failed: " + type(receipt_error).__name__)
             raise
+        raw = json.dumps(result).encode()
+        try:
+            self.finish_http(str(ordinal), raw, 200, None)
+            if settled_http_usage(raw, 200, None) is None:
+                # The provider did respond. Keep its exact answer alongside the unknown-usage receipt.
+                self.save(f"call-{ordinal:04d}-response.json", result)
         finally:
-            if ordinal is not None:
-                self.budget.finish_call(ordinal)
-                try:
-                    self.save_budget()
-                except BaseException as receipt_error:
-                    if primary_error is None:
-                        raise
-                    primary_error.add_note(
-                        "Final call receipt also failed: " + type(receipt_error).__name__
-                    )
+            self.budget.finish_call(ordinal)
+        return result
 
 
 def preview_host(
@@ -290,6 +518,7 @@ def preview_host(
     company_writes: bool = False,
     work_writes: bool = False,
     settings_writes: bool = False,
+    feedback_writes: bool = False,
     human_report_writes: bool = False,
     on_shutdown: Callable[[], None] | None = None,
     release_manifest: Path | None = None,
@@ -323,27 +552,23 @@ def preview_host(
     # Portfolio traversals must not occupy every executor worker and DB connection.
     # A single admitted bulk read leaves room for a Goal, original source and Ask.
     bulk_reads = asyncio.Semaphore(1)
+    catalog_reads = asyncio.Semaphore(1)
     bulk_paths = {
-        "/goals",
-        "/company/home",
-        "/company/projection",
-        "/company/cards",
-        "/company/personal-goals",
-        "/company/review-queue",
-        "/company/context",
+        "/company/home", "/company/projection", "/company/cards",
+        "/company/personal-goals", "/company/review-queue", "/company/context",
         "/company/assessment-coverage",
     }
 
-    async def admit_bulk(receive: Any) -> bool:
-        if not bulk_reads.locked():
-            await bulk_reads.acquire()
+    async def admit_bulk(receive: Any, lane: asyncio.Semaphore) -> bool:
+        if not lane.locked():
+            await lane.acquire()
             return True
 
         async def disconnected() -> None:
             while (await receive())["type"] != "http.disconnect":
                 await asyncio.sleep(0)
 
-        turn = asyncio.create_task(bulk_reads.acquire())
+        turn = asyncio.create_task(lane.acquire())
         gone = asyncio.create_task(disconnected())
         claimed = False
         try:
@@ -358,7 +583,7 @@ def preview_host(
                     task.cancel()
             await asyncio.gather(turn, gone, return_exceptions=True)
             if not claimed and not turn.cancelled() and turn.exception() is None:
-                bulk_reads.release()
+                lane.release()
 
     async def host(scope: Any, receive: Any, send: Any) -> None:
         if scope["type"] != "http":
@@ -377,31 +602,20 @@ def preview_host(
         if path.startswith("/api/"):
             api_path = path[4:]
             route = api_path.strip("/").split("/")
-            admitted_work_write = (
-                work_writes
-                and method == "POST"
-                and (
-                    api_path == "/work"
-                    or api_path.startswith("/work/")
-                    or api_path == "/artifacts"
-                    or api_path.startswith("/artifacts/")
-                    or api_path == "/demonstrations"
-                    or api_path.startswith("/demonstrations/")
-                    or (
-                        len(route) == 5
-                        and route[0] == "goals"
-                        and route[2] == "next"
-                        and route[4] == "work"
-                        and bool(route[1])
-                        and bool(route[3])
-                    )
-                    or (
-                        len(route) == 3
-                        and route[0] == "capability-requests"
-                        and route[2] == "work"
-                        and bool(route[1])
-                    )
+            admitted_work_write = work_writes and method == "POST" and (
+                api_path == "/work" or api_path.startswith("/work/")
+                or api_path == "/artifacts" or api_path.startswith("/artifacts/")
+                or api_path == "/demonstrations" or api_path.startswith("/demonstrations/")
+                or (len(route) == 5 and route[0] == "goals" and route[2] == "next"
+                    and route[4] == "work" and bool(route[1]) and bool(route[3]))
+                or re.fullmatch(
+                    r"/goals/[^/]+/pursuits/goal-pursuit:[0-9a-f]{64}/commands", api_path
                 )
+                or (len(route) == 3 and route[0] == "capability-requests"
+                    and route[2] == "work" and bool(route[1]))
+                or (len(route) == 4 and route[:2] == ["workflows", "authoring"]
+                    and bool(route[2]) and route[3] == "commands")
+                or re.fullmatch(r"/decisions/work-decision:[0-9a-f]{64}/commit", api_path)
             )
             if (
                 not company_writes
@@ -423,13 +637,14 @@ def preview_host(
                         )
                     )
                 )
+                and not (feedback_writes and api_path == "/ask/feedback" and method == "POST")
                 and not (settings_writes and api_path == "/runtime-settings" and method == "PATCH")
                 and method not in {"GET", "HEAD"}
                 and api_path != "/session"
                 and not (
                     method == "POST"
                     and (
-                        api_path == "/ask"
+                        api_path in {"/ask", "/ask/threads/draft", "/ask/follow-up-drafts"}
                         or (api_path.startswith("/ask/") and api_path.endswith("/cancel"))
                     )
                 )
@@ -456,14 +671,19 @@ def preview_host(
                         b"".join(message.get("body", b"") for message in messages[1:])
                     )
                     operations = body.get("operations", {})
+                    permitted = {"ask", "understanding", "human_attention"}
+                    if settings_writes:
+                        permitted.add("runtime_settings")
+                    if feedback_writes:
+                        permitted.add("feedback")
+                    if human_report_writes:
+                        permitted.add("human_reports")
+                    if work_writes:
+                        permitted.update(
+                            ("work", "decision_commit", "work_navigation", "decisions_navigation")
+                        )
                     body["operations"] = {
-                        key: value
-                        if key == "ask"
-                        or (work_writes and key == "work")
-                        or (settings_writes and key == "runtime_settings")
-                        or key in {"understanding", "human_attention"}
-                        or (human_report_writes and key == "human_reports")
-                        else False
+                        key: value if key in permitted else False
                         for key, value in operations.items()
                     } | {"company_write": False}
                     body["goal_owner_options"] = []
@@ -488,13 +708,14 @@ def preview_host(
                     for message in messages:
                         await send(message)
                 return
-            if method == "GET" and api_path in bulk_paths:
-                if not await admit_bulk(receive):
+            if method == "GET" and (api_path in bulk_paths or api_path == "/goals"):
+                lane = catalog_reads if api_path == "/goals" else bulk_reads
+                if not await admit_bulk(receive, lane):
                     return
                 try:
                     await product({**scope, "path": api_path}, receive, send)
                 finally:
-                    bulk_reads.release()
+                    lane.release()
             else:
                 await product({**scope, "path": api_path}, receive, send)
             return
@@ -544,6 +765,7 @@ def compose_company_profile(
     runtime = compose_runtime(
         connect,
         model,
+        clock=reviewed_work.clock if reviewed_work else None,
         runtime_settings=runtime_settings,
         learning_semantic_config=learning_semantic_config,
         question_embedding_transport=question_embeddings,
@@ -621,11 +843,11 @@ def main() -> None:
     parser.add_argument("--manage-runtime-settings", action="store_true")
     parser.add_argument("--authorize-automation", action="store_true")
     parser.add_argument("--work-config", type=Path)
-    parser.add_argument(
-        "--work-worker-seconds",
-        type=int,
-        help="Explicitly poll eligible saved work for 1 to 3600 seconds",
-    )
+    parser.add_argument("--goal-loop-proof", type=Path)
+    parser.add_argument("--work-proof", type=Path)
+    parser.add_argument("--work-proof-run-id")
+    parser.add_argument("--work-worker-seconds", type=int,
+                        help="Explicitly poll eligible saved work for 1 to 3600 seconds")
     parser.add_argument(
         "--authorize-company",
         action="store_true",
@@ -784,14 +1006,28 @@ def main() -> None:
                 "--authorize-work requires authorized Ask, an existing actor and --work-config"
             )
         from scripts.company_work_preview import read_work_config
+        from scripts.work_system_gate import require_work_proof
 
         work_config, work_config_digest = read_work_config(args.work_config)
+        if args.work_proof is None or not args.work_proof_run_id:
+            parser.error("--authorize-work requires --work-proof and its exact --work-proof-run-id")
+
+        def work_guard() -> None:
+            from scripts.work_system_gate import config_digest
+
+            if config_digest(args.work_config) != work_config_digest:
+                raise PermissionError("The reviewed Work configuration changed; dispatch is blocked")
+            require_work_proof(args.work_proof, run_id=args.work_proof_run_id,
+                               configuration_sha256=frozenset({work_config_digest}))
+
+        work_guard()
         assert args.max_calls is not None
         if work_config.max_model_calls > args.max_calls:
             parser.error(
                 "Work per-request model ceiling cannot exceed the existing global allowance"
             )
-    elif args.work_config is not None or args.work_worker_seconds is not None:
+    elif any((args.work_config is not None, args.work_worker_seconds is not None,
+              args.work_proof is not None, args.work_proof_run_id is not None)):
         parser.error("Work configuration and polling require --authorize-work")
     if args.work_worker_seconds is not None and not 1 <= args.work_worker_seconds <= 3600:
         parser.error("Choose a finite --work-worker-seconds between 1 and 3600")
@@ -839,6 +1075,7 @@ def main() -> None:
         return pool.connection()
 
     if operators:
+        assert release is not None
         from scripts.company_host_config import validate_operator_records
 
         team_calls = automatic = None
@@ -849,7 +1086,7 @@ def main() -> None:
             signal_type_catalog()
             team_model = None
             if team_processing is not None:
-                from scripts.company_human_processing import validate_processing, start_processing
+                from scripts.company_human_processing import start_processing, validate_processing
 
                 validate_processing(team_processing, operators, tenant=args.tenant)
                 team_calls, team_model, automatic = start_processing(
@@ -1074,6 +1311,7 @@ def main() -> None:
             args.receipts,
             calls=args.max_calls,
             resume=args.resume_ask,
+            before_contact=work_guard if args.authorize_work else lambda: None,
             **(
                 {
                     "input_bytes": active_settings.provider.input_bytes,
@@ -1109,6 +1347,11 @@ def main() -> None:
         )
     reviewed_work = None
     if work_config is not None:
+        if work_config.goal_completion_scope is not None:
+            if args.goal_loop_proof is None:
+                parser.error("Goal execution requires --goal-loop-proof in addition to the existing Work proof")
+            from scripts.qualify_goal_work_loop import require_goal_loop_proof
+            calls.configure_pursuits(config, lambda: require_goal_loop_proof(args.goal_loop_proof))
         from fyralis.providers import CodexWorkModel
         from fyralis.providers.workflow_authoring import CodexWorkflowAuthoringModel
         from scripts.company_work_preview import ReviewedCompanyWork
@@ -1118,6 +1361,7 @@ def main() -> None:
             work_config,
             policy,
             CodexWorkModel(config, runner=calls.invoke),
+            pursuit_gate=calls.pursuit_gate,
             workflow_authoring_model=CodexWorkflowAuthoringModel(config, runner=calls.invoke)
             if work_config.workflow_authoring
             else None,

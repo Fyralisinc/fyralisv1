@@ -45,6 +45,7 @@ from fyralis.providers.local_speech import (
     LocalSpeechError,
     LocalSpeechTransport,
     LocalSpeechUnavailable,
+    SpeechReading,
 )
 from fyralis.providers.model_budget import (
     BudgetedModelAdapter,
@@ -109,6 +110,7 @@ __all__ = [
     "IssuedPassage",
     "LocalSpeechTransport",
     "LocalSpeechUnavailable",
+    "SpeechReading",
     "ModelCallRecord",
     "ModelPricing",
     "OpenAIEmbeddingError",

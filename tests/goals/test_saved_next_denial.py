@@ -2,11 +2,11 @@
 
 import pytest
 
-from fyralis.answering import GoalNextDenied
+from fyralis.answering import GoalNextDenied, QuestionNotAnswered
 from fyralis.app.goal_gap_http import GoalGapHttpApp
 from fyralis.foundation import RunId
 from fyralis.product.goals import ProductGoalService
-from fyralis.semantic_loop import SemanticRunConflict
+from fyralis.semantic_loop import SemanticInputDenied, SemanticRunConflict
 from tests.app.test_goal_gap_http import invoke
 from tests.goals.test_goal_next_core import next_core as next_core
 from tests.goals.test_goal_next_core import resolve_next
@@ -94,7 +94,8 @@ def test_saved_next_uncited_inquiry_withdrawal_maps_denial_and_restores_exact_an
     assert first.answer.rendered_text not in unavailable["answer"]
     with pytest.raises(GoalNextDenied) as denied:
         service.read(reader, goal.goal_id, first.run_id)
-    assert isinstance(denied.value.__cause__, SemanticRunConflict)
+    assert isinstance(denied.value.__cause__, QuestionNotAnswered)
+    assert isinstance(denied.value.__cause__.__cause__, SemanticInputDenied)
     assert str(denied.value.__cause__) == "historical inquiry input is inaccessible"
     assert invoke(http, path=path)[::2] == (403, {"error": "goal_gap_denied"})
     rights([])
@@ -108,11 +109,11 @@ def test_saved_next_uncited_inquiry_withdrawal_maps_denial_and_restores_exact_an
     original_authorize = app.answering.reauthorize
     next_id = stored.released.answer.question_run_id
 
-    def current_progress(principal, released, *, require_current_coverage=True):
+    def current_progress(principal, released, *, require_current_coverage=True, **kwargs):
         if released.answer.question_run_id == next_id and require_current_coverage:
             raise SemanticRunConflict("question inquiry input changed or became inaccessible")
         return original_authorize(
-            principal, released, require_current_coverage=require_current_coverage
+            principal, released, require_current_coverage=require_current_coverage, **kwargs
         )
 
     with monkeypatch.context() as scoped:
@@ -123,7 +124,7 @@ def test_saved_next_uncited_inquiry_withdrawal_maps_denial_and_restores_exact_an
         defect = SemanticRunConflict("question input receipt snapshot mismatch")
 
         def broken(principal, released, *, require_current_coverage=True,
-                   branch=historical_branch, error=defect):
+                   branch=historical_branch, error=defect, **kwargs):
             if released.answer.question_run_id == next_id:
                 if branch and require_current_coverage:
                     raise SemanticRunConflict(
@@ -131,7 +132,7 @@ def test_saved_next_uncited_inquiry_withdrawal_maps_denial_and_restores_exact_an
                     )
                 raise error
             return original_authorize(
-                principal, released, require_current_coverage=require_current_coverage
+                principal, released, require_current_coverage=require_current_coverage, **kwargs
             )
 
         with monkeypatch.context() as scoped:

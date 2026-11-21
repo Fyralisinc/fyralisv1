@@ -24,6 +24,7 @@ from fyralis.connectors.figma.native import (
     FigmaRawNormalizerV1,
     FigmaReadV1,
     FigmaRetryLater,
+    FigmaWebhookClientV1,
     activate_figma_v1,
     capture_and_advance_figma_page_v1,
     capture_command,
@@ -685,7 +686,7 @@ def test_official_passcode_webhook_is_custodied_wakeup_only(event_type: str) -> 
             "file_key": "Selected",
             "file_name": "Design",
             "timestamp": "2026-11-06T00:00:00Z",
-            "webhook_id": "22",
+            "webhook_id": 22,
             "passcode": "passcode",
         }
     ).encode()
@@ -699,7 +700,7 @@ def test_official_passcode_webhook_is_custodied_wakeup_only(event_type: str) -> 
     assert objects.write_count == broker.publish_count == 1
     for bad in (
         raw.replace(b'"passcode": "passcode"', b'"passcode": "wrong"'),
-        raw.replace(b'"webhook_id": "22"', b'"webhook_id": "23"'),
+        raw.replace(b'"webhook_id": 22', b'"webhook_id": 23'),
         raw.replace(b'"file_key": "Selected"', b'"file_key": "Outside"')
         if event_type != "PING"
         else b"{}",
@@ -707,3 +708,162 @@ def test_official_passcode_webhook_is_custodied_wakeup_only(event_type: str) -> 
         with pytest.raises(FigmaError):
             custody_figma_webhook_v1(auth, bad, lambda _: SecretStr("passcode"), **kwargs)
     assert broker.publish_count == 1
+
+
+def test_prepared_authority_accepts_only_provider_ping() -> None:
+    auth = authority(
+        enabled=False, webhook_ids=("22",), webhook_passcode_reference="secret://figma/webhook"
+    )
+    ping = json.dumps(
+        {
+            "event_type": "PING",
+            "timestamp": "2026-11-06T00:00:00Z",
+            "webhook_id": 22,
+            "passcode": "passcode",
+        }
+    ).encode()
+    objects, broker = InMemoryRawObjectStore(), InMemoryRawBroker()
+    kwargs: CustodyKwargs = dict(captured_at=NOW, objects=objects, broker=broker)
+
+    custody_figma_webhook_v1(auth, ping, lambda _: SecretStr("passcode"), **kwargs)
+    custody_figma_webhook_v1(
+        auth.model_copy(update={"enabled": True}),
+        ping,
+        lambda _: SecretStr("passcode"),
+        **kwargs,
+    )
+    with pytest.raises(FigmaError, match="selected contract"):
+        custody_figma_webhook_v1(
+            auth,
+            ping.replace(b'"PING"', b'"FILE_UPDATE"'),
+            lambda _: SecretStr("passcode"),
+            **kwargs,
+        )
+
+    assert objects.write_count == broker.publish_count == 1
+
+
+def test_webhook_client_idempotently_prepares_then_activates_selected_context() -> None:
+    prepared = {
+        "id": 22,
+        "event_type": "FILE_UPDATE",
+        "context": "FILE",
+        "context_id": "Selected",
+        "endpoint": "https://fyralis.example/webhooks/figma",
+        "status": "PAUSED",
+        "description": "Fyralis figma-installation generation 1",
+    }
+    active = prepared | {"status": "ACTIVE"}
+    native = FigmaWebhookClientV1(SecretStr("token"))
+    native._opener = Mock()
+    native._opener.open.side_effect = (
+        response(b'{"webhooks":[],"pagination":{}}'),
+        response(json.dumps(prepared).encode()),
+        response(json.dumps(active).encode()),
+    )
+
+    subscriptions = native.ensure_paused(
+        authority(),
+        endpoint="https://fyralis.example/webhooks/figma",
+        passcode=SecretStr("0123456789abcdef"),
+    )
+    assert subscriptions[0].webhook_id == "22"
+    create = cast(Mock, native._opener).open.call_args_list[1].args[0]
+    assert create.full_url == "https://api.figma.com/v2/webhooks"
+    assert json.loads(create.data) == {
+        "event_type": "FILE_UPDATE",
+        "context": "file",
+        "context_id": "Selected",
+        "endpoint": "https://fyralis.example/webhooks/figma",
+        "passcode": "0123456789abcdef",
+        "status": "PAUSED",
+        "description": "Fyralis figma-installation generation 1",
+    }
+
+    prepared_authority = authority(
+        webhook_ids=("22",),
+        webhook_passcode_reference="secret://figma/webhook",
+    )
+    native.activate(
+        prepared_authority, endpoint="https://fyralis.example/webhooks/figma"
+    )
+    activate = cast(Mock, native._opener).open.call_args_list[2].args[0]
+    assert activate.full_url == "https://api.figma.com/v2/webhooks/22"
+    assert json.loads(activate.data) == {"status": "ACTIVE"}
+
+
+def test_webhook_client_reuses_exact_prepared_subscription_after_restart() -> None:
+    existing = {
+        "id": 22,
+        "event_type": "FILE_UPDATE",
+        "context": "FILE",
+        "context_id": "Selected",
+        "endpoint": "https://fyralis.example/webhooks/figma",
+        "status": "PAUSED",
+        "description": "Fyralis figma-installation generation 1",
+    }
+    native = FigmaWebhookClientV1(SecretStr("token"))
+    native._opener = Mock()
+    native._opener.open.return_value = response(
+        json.dumps(
+            {
+                "webhooks": [
+                    {
+                        "id": "unrelated",
+                        "event_type": "LIBRARY_PUBLISH",
+                        "context": "TEAM",
+                    },
+                    existing,
+                ],
+                "pagination": {},
+            }
+        ).encode()
+    )
+
+    subscriptions = native.ensure_paused(
+        authority(),
+        endpoint="https://fyralis.example/webhooks/figma",
+        passcode=SecretStr("0123456789abcdef"),
+    )
+
+    assert tuple(item.webhook_id for item in subscriptions) == ("22",)
+    assert cast(Mock, native._opener).open.call_count == 1
+
+
+def test_webhook_client_restart_safely_deletes_exact_bound_subscriptions() -> None:
+    deleted = {
+        "id": 23,
+        "event_type": "FILE_UPDATE",
+        "context": "FILE",
+        "context_id": "Second",
+        "endpoint": "https://fyralis.example/webhooks/figma",
+        "status": "ACTIVE",
+        "description": "Fyralis figma-installation generation 1",
+    }
+    native = FigmaWebhookClientV1(SecretStr("token"))
+    native._opener = Mock()
+    native._opener.open.side_effect = (
+        HTTPError(
+            "https://api.figma.com/v2/webhooks/22",
+            404,
+            "missing",
+            Message(),
+            io.BytesIO(b"private-body"),
+        ),
+        response(json.dumps(deleted).encode()),
+    )
+    bound = authority(
+        enabled=True,
+        file_keys=("Selected", "Second"),
+        webhook_ids=("22", "23"),
+        webhook_passcode_reference="secret://figma/webhook",
+    )
+
+    native.delete(bound, endpoint="https://fyralis.example/webhooks/figma")
+
+    requests = [item.args[0] for item in cast(Mock, native._opener).open.call_args_list]
+    assert [item.method for item in requests] == ["DELETE", "DELETE"]
+    assert [item.full_url for item in requests] == [
+        "https://api.figma.com/v2/webhooks/22",
+        "https://api.figma.com/v2/webhooks/23",
+    ]

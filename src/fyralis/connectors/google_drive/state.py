@@ -54,7 +54,9 @@ class PostgresGoogleDriveRootCustody:
         if now.tzinfo is None:
             raise ValueError("Google Drive custody clock must be timezone-aware")
         _validate_receipt_authority(authority, receipt)
-        replay_google_drive_root_custody_v1(receipt, authority, objects=objects)
+        incoming_inventory = replay_google_drive_root_custody_v1(
+            receipt, authority, objects=objects
+        )
         payload = receipt.model_dump(mode="json")
         receipt_digest = _payload_digest(payload)
         key = (
@@ -108,7 +110,7 @@ class PostgresGoogleDriveRootCustody:
             )
             cursor.execute(
                 """
-                SELECT receipt_digest
+                SELECT receipt_digest, receipt_payload
                 FROM connector_runtime.google_drive_root_custody
                 WHERE tenant_id = %s AND source_instance_id = %s
                   AND connector_installation_id = %s AND installation_generation = %s
@@ -122,8 +124,34 @@ class PostgresGoogleDriveRootCustody:
                 ),
             )
             stored = cursor.fetchone()
-            if stored is None or stored["receipt_digest"] != receipt_digest:
+            if stored is None:
                 raise GoogleDriveAcquisitionError("Google Drive custody identity collided")
+            if stored["receipt_digest"] != receipt_digest:
+                # Kafka appends repeated captures at new offsets. The immutable root
+                # identity is the complete verified inventory, not a delivery offset.
+                original_payload = stored["receipt_payload"]
+                if type(original_payload) is not dict or (
+                    _payload_digest(original_payload) != stored["receipt_digest"]
+                ):
+                    raise GoogleDriveAcquisitionError("Google Drive stored custody is corrupted")
+                original = GoogleDriveRootCustodyReceiptV1.model_validate_json(
+                    json.dumps(
+                        original_payload, ensure_ascii=True, sort_keys=True, separators=(",", ":")
+                    ),
+                    strict=True,
+                )
+                _validate_receipt_authority(authority, original)
+                original_inventory = replay_google_drive_root_custody_v1(
+                    original, authority, objects=objects
+                )
+                if (
+                    original.root_file_id != receipt.root_file_id
+                    or original.stable_inventory_digest != receipt.stable_inventory_digest
+                    or original_inventory != incoming_inventory
+                ):
+                    raise GoogleDriveAcquisitionError("Google Drive custody identity collided")
+                receipt = original
+                receipt_digest = stored["receipt_digest"]
             cursor.execute(
                 """
                 SELECT installation_generation, stable_inventory_digest
@@ -186,7 +214,9 @@ class PostgresGoogleDriveRootCustody:
                   USING (tenant_id, source_instance_id, connector_installation_id,
                          installation_generation, root_file_id, stable_inventory_digest)
                 JOIN connector_runtime.ingestion_installations AS i
-                  USING (tenant_id, source_instance_id, connector_installation_id)
+                  ON i.tenant_id=h.tenant_id AND i.source_instance_id=h.source_instance_id
+                 AND i.connector_installation_id=h.connector_installation_id
+                 AND i.installation_generation=h.installation_generation
                 WHERE h.tenant_id = %s AND h.source_instance_id = %s
                   AND h.connector_installation_id = %s AND h.root_file_id = %s
                   AND h.receipt_digest = c.receipt_digest
@@ -258,9 +288,7 @@ class PostgresGoogleDriveDocumentState:
             authority,
             selection,
             content_receipt_digest=_payload_digest(document_receipt.model_dump(mode="json")),
-            permission_receipt_digest=_payload_digest(
-                permission_receipt.model_dump(mode="json")
-            ),
+            permission_receipt_digest=_payload_digest(permission_receipt.model_dump(mode="json")),
             root_receipt=root_receipt,
             expected_previous_digest=expected_previous_digest,
             now=now,
@@ -302,9 +330,7 @@ class PostgresGoogleDriveDocumentState:
             authority,
             selection,
             content_receipt_digest=_payload_digest(file_receipt.model_dump(mode="json")),
-            permission_receipt_digest=_payload_digest(
-                permission_receipt.model_dump(mode="json")
-            ),
+            permission_receipt_digest=_payload_digest(permission_receipt.model_dump(mode="json")),
             root_receipt=root_receipt,
             expected_previous_digest=expected_previous_digest,
             now=now,
@@ -411,18 +437,36 @@ class PostgresGoogleDriveDocumentState:
                 raise GoogleDriveAcquisitionError("Google Drive document state identity collided")
             cursor.execute(
                 """
-                SELECT installation_generation, selection_digest
-                FROM connector_runtime.current_google_drive_document_state
-                WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s
-                  AND file_id=%s FOR UPDATE
+                SELECT head.installation_generation, head.selection_digest,
+                       selected.root_receipt_digest, selected.stable_inventory_digest,
+                       bound.receipt_digest AS current_root_receipt_digest,
+                       bound.stable_inventory_digest AS current_root_stable_inventory_digest
+                FROM connector_runtime.current_google_drive_document_state AS head
+                JOIN connector_runtime.google_drive_document_state AS selected
+                  USING (tenant_id, source_instance_id, connector_installation_id,
+                         installation_generation, file_id, selection_digest)
+                LEFT JOIN connector_runtime.current_google_drive_root_custody AS bound
+                  ON bound.tenant_id=head.tenant_id
+                 AND bound.source_instance_id=head.source_instance_id
+                 AND bound.connector_installation_id=head.connector_installation_id
+                 AND bound.installation_generation=head.installation_generation
+                 AND bound.root_file_id=selected.root_file_id
+                WHERE head.tenant_id=%s AND head.source_instance_id=%s
+                  AND head.connector_installation_id=%s AND head.file_id=%s
+                FOR UPDATE OF head
                 """,
                 (*key, selection.file_id),
             )
             current = cursor.fetchone()
+            # Match the current getters: a pointer bound to an obsolete root is not
+            # a current predecessor. The installation lock serializes root/head writers.
             actual_previous = (
                 None
                 if current is None
                 or current["installation_generation"] != authority.installation_generation
+                or current["root_receipt_digest"] != current["current_root_receipt_digest"]
+                or current["stable_inventory_digest"]
+                != current["current_root_stable_inventory_digest"]
                 else current["selection_digest"]
             )
             if actual_previous != expected_previous_digest:
@@ -521,9 +565,7 @@ class PostgresGoogleDriveDocumentState:
             connection.cursor(row_factory=dict_row) as cursor,
         ):
             cursor.execute(_LOCKED_CURRENT_SELECTION_SQL, (*key, file_id))
-            yield _selection_and_adaptation_from_row(
-                authority, cursor.fetchone(), objects=objects
-            )
+            yield _selection_and_adaptation_from_row(authority, cursor.fetchone(), objects=objects)
 
     def current(
         self,
@@ -818,7 +860,9 @@ _CURRENT_SELECTION_SQL = """
       USING (tenant_id, source_instance_id, connector_installation_id,
              installation_generation, file_id, selection_digest)
     JOIN connector_runtime.ingestion_installations AS i
-      USING (tenant_id, source_instance_id, connector_installation_id)
+      ON i.tenant_id=h.tenant_id AND i.source_instance_id=h.source_instance_id
+     AND i.connector_installation_id=h.connector_installation_id
+     AND i.installation_generation=h.installation_generation
     JOIN connector_runtime.current_google_drive_root_custody AS r
       ON r.tenant_id=s.tenant_id AND r.source_instance_id=s.source_instance_id
      AND r.connector_installation_id=s.connector_installation_id

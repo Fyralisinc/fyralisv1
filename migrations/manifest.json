@@ -35,11 +35,11 @@
         "objects/012_attributed_bindings.sql",
         "objects/013_identity_label_search.sql",
         "objects/014_source_decision_bindings.sql",
+        "objects/007_repository_kind.sql",
+        "objects/008_meeting_kind.sql",
         "objects/015_native_binding_provenance.sql",
         "objects/016_native_identity_support.sql",
-        "objects/017_native_identity_display_grouping.sql",
-        "objects/007_repository_kind.sql",
-        "objects/008_meeting_kind.sql"
+        "objects/017_native_identity_display_grouping.sql"
       ]
     },
     {
@@ -50,7 +50,8 @@
         "ingestion/003_pipeline_delivery_receipts.sql",
         "ingestion/004_grounding_attempts.sql",
         "ingestion/005_current_authorization.sql",
-        "ingestion/006_authority_transition_receipts.sql"
+        "ingestion/006_authority_transition_receipts.sql",
+        "ingestion/007_verified_recapture.sql"
       ]
     },
     {
@@ -80,7 +81,37 @@
         "connector_runtime/022_slack_mcp_observations.sql",
         "connector_runtime/023_github_mcp_ingestion.sql",
         "connector_runtime/024_mcp_near_live_runtime.sql",
-        "connector_runtime/025_source_connection_lifecycle.sql"
+        "connector_runtime/025_source_connection_lifecycle.sql",
+        "connector_runtime/026_source_oauth_authorization_states.sql",
+        "connector_runtime/027_source_credential_versions.sql",
+        "connector_runtime/028_miro_runtime_checkpoints.sql",
+        "connector_runtime/029_google_drive_initial_hydration.sql",
+        "connector_runtime/030_native_current_authority.sql",
+        "connector_runtime/031_native_authority_unknown_state.sql",
+        "connector_runtime/032_native_unrouted_authority.sql",
+        "connector_runtime/033_shared_native_current_authority.sql",
+        "connector_runtime/034_notion_document_current_authority.sql",
+        "connector_runtime/035_miro_current_authority.sql",
+        "connector_runtime/036_notion_managed_resources.sql",
+        "connector_runtime/037_notion_capture_staging.sql",
+        "connector_runtime/038_notion_resource_coverage.sql",
+        "connector_runtime/039_google_gmail_current_authority.sql",
+        "connector_runtime/040_google_calendar_current_authority.sql",
+        "connector_runtime/041_google_drive_current_authority.sql",
+        "connector_runtime/042_gmail_current_mailbox_availability.sql",
+        "connector_runtime/043_calendar_current_availability.sql",
+        "connector_runtime/044_google_drive_managed_document_epoch.sql",
+        "connector_runtime/045_google_native_lazy_source_dispatch.sql",
+        "connector_runtime/046_fireflies_current_authority.sql",
+        "connector_runtime/047_figma_grafana_native_current_authority.sql",
+        "connector_runtime/048_figma_folder_inventory.sql",
+        "connector_runtime/049_chat_hr_native_current_authority.sql",
+        "connector_runtime/050_whatsapp_gateway_messages.sql",
+        "connector_runtime/051_whatsapp_gateway_durable_custody.sql",
+        "connector_runtime/052_whatsapp_product_questions.sql",
+        "connector_runtime/053_whatsapp_product_question_constraints.sql",
+        "connector_runtime/054_whatsapp_media_jobs.sql",
+        "connector_runtime/055_whatsapp_media_ask.sql"
       ]
     },
     {
@@ -105,7 +136,10 @@
         "retrieval/005_code_references.sql",
         "retrieval/006_code_pull_overlays.sql",
         "retrieval/007_signal_index_jobs.sql",
-        "retrieval/008_code_index_jobs.sql"
+        "retrieval/008_code_index_jobs.sql",
+        "retrieval/009_github_code_acquisition.sql",
+        "retrieval/010_github_code_request_integrity.sql",
+        "retrieval/011_github_code_coverage.sql"
       ]
     },
     {
@@ -220,7 +254,12 @@
         "semantic_runs/104_learning_execution_profile.sql",
         "semantic_runs/105_configured_learning_cadence.sql",
         "semantic_runs/106_human_requests.sql",
-        "semantic_runs/107_media_contributions.sql"
+        "semantic_runs/107_media_contributions.sql",
+        "semantic_runs/106_ask_threads.sql",
+        "semantic_runs/107_ask_history_index.sql",
+        "semantic_runs/108_ask_control_requests.sql",
+        "semantic_runs/109_ask_draft_context.sql",
+        "semantic_runs/110_private_goal_writing.sql"
       ]
     },
     {
@@ -255,7 +294,13 @@
         "tool_execution/006_work_admissions.sql",
         "tool_execution/007_external_followups.sql",
         "tool_execution/008_artifact_qualifications.sql",
-        "tool_execution/009_workflow_authoring_events.sql"
+        "tool_execution/009_workflow_authoring_events.sql",
+        "tool_execution/010_action_reconciliation.sql",
+        "tool_execution/011_goal_completion.sql",
+        "tool_execution/012_goal_pursuits.sql",
+        "tool_execution/013_goal_pursuit_admissions.sql",
+        "tool_execution/014_effect_identity.sql",
+        "tool_execution/015_provider_inbox_scan.sql"
       ]
     },
     {
@@ -278,7 +323,12 @@
         "security/015_notion_single_operator_authorization_rls.sql",
         "security/016_slack_mcp_projection_rls.sql",
         "security/017_github_mcp_ingestion_rls.sql",
-        "security/018_mcp_near_live_runtime_rls.sql"
+        "security/018_mcp_near_live_runtime_rls.sql",
+        "security/019_google_drive_initial_hydration_rls.sql",
+        "security/020_tool_execution_rls.sql",
+        "security/021_github_code_acquisition_rls.sql",
+        "security/022_notion_recovery_coverage_rls.sql",
+        "security/023_pilot_consolidation_rls.sql"
       ]
     }
   ]

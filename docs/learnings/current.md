@@ -1,5 +1,9 @@
 # Current implementation context
 
+## Current pilot position — 2026-11-20 — Consolidate on an isolated branch
+
+The candidate captures the manufacturing source-wording repair, founder reading design, Goal-to-Work recovery and incoming native sources. Original branch qualification and combined installed-build proof are tracked separately. [Requirements and current evidence](../reports/pilot-consolidation-20261120.md)
+
 ## Current position — 2026-11-20 — Repair scoped Slack, exact feedback delivery and Ask wording
 
 Governed Slack groups now pass scoped intake under their exact processor/current source authority.
@@ -656,6 +660,206 @@ reply-to-direction guidance. The new synthetic full loop includes source intake,
 employee, no-State-change review, native colleague Ask and restart replay. Live model quality,
 actual employees/sources and deployment remain unqualified; no old allowance or pause changed.
 [Implementation, proof and limits](../reports/learning-from-people-20261109.md).
+
+## Current position — 2026-11-11 — Unified visual roles active in r21
+
+Frozen r21 serves5294 on the same Alpen database/OID and unchanged bounded Ask-only allowance.
+Equal Goal sections now share18px/600/ink; page, dialog, reading, field and metadata roles are
+consistent across current surfaces. Fixed oversized Updates cards, page/dock order, account stacking
+and Updates → Ask promotion/return while preserving the mounted composer and exact writing.
+Affected successful/custody/source/icon cases, TypeScript/build/consolidation, source-bound preflight
+and actual saved-Alpen desktop/375px checks pass within their named scope. Sampled fixture axe
+captures have zero violations with recorded incomplete contrast checks. Exact saved request/thread/
+writing and ledger hashes remain; no model call, company write, DB copy or deployment. Work/Learning/
+sync stay off. Native displayed-title search mismatch is a newly reproduced open finding; heavy-read
+latency and physical phone/AT/font/zoom qualification remain. Owned fixture/tabs retired; final Goal
+tab and r21 host retained. [Findings, affected paths, proof and limits](../reports/product-visual-system-20261111.md).
+
+## Current position — 2026-11-11 — Simplified Goal header and one How we know
+
+Frozen r16 now serves5294 on the same Alpen DB/OID and unchanged Ask-only allowance. Removed the
+Proposed goal badge and blanket freshness warning; the actual assessment date is a hover/focus/tap
+tooltip. Conversations is an18px history icon in a44px target beside Goal options. One How we know
+retains assessment reasoning, originals, Goal history/context and failed-read access. Native/runtime/
+schema bytes equal r15. Scoped tooltip/history/source-return/error tests, typecheck/build,
+consolidation, packaged preflight and actual desktop/375px/320px checks pass in their named scope.
+Saved requests, threads, writing and ledger hashes are exact; no model call, copy or deployment.
+Original user tab remains untouched. [Proof, preservation and limits](../reports/goal-header-simplification-20261111.md).
+
+## Current position — 2026-11-11 — Founder refinement active in r15
+
+The five approved improvements and coherent SVG/icon refinement are active at5294r15. Home opens
+real saved company advice; Ask distinguishes local writing from native receipt, preserves reading
+and Stop recovery, and groups originals without losing passages. Goal correction remains reachable
+after an unassessed revision; purpose-specific private follow-ups survive cold reopening. Bounded
+catalog admission and same-result source visibility optimization reduce measured waits, although
+heavy assessment refresh still takes7.4s. Native/consumer, typed build, consolidation and rendered
+desktop/375px/320px checks pass within their named scope. Final scripted Home/Ask/Goal axe captures
+have zero violations, with incomplete contrast checks; no WCAG/physical-phone certification.
+Same DB/OID,634requests/5threads/5turns and existing authorization/holds/allowance/usage hashes remain
+exact. No verification model call, new copy, company command or deployment. Work/Learning/sync stay
+off. Owned fixture/tabs retired; final host retained. [Proof and limits](../reports/founder-refinement-20261111.md).
+
+## Current position — 2026-11-11 — Fifty founder journeys audited; r10 unchanged
+
+Completed50distinct journeys across native saved Alpen and an isolated scripted workspace,
+with independent design/evidence reviews and candidate pruning. Retained14findings:3High,
+10Medium,1Low. Priorities: truthful Ask save/admission state, reachable correction after an
+unassessed Goal revision, measured company-read delays, useful Home fallback and recognizable
+evidence. No product fix or new model/company action.634requests/5threads/5turns and existing
+allowance/authorization/holds/usage hashes remain exact. Owned audit host/tabs retired;5294r10
+remains. Formal technical qualification is incomplete; native writes, model semantics, full
+accessibility/Web Vitals and production claims are separate.
+[Findings,50journeys, preservation and limits](../reports/founder-50-journeys-20261111.md).
+
+## Current position — 2026-11-10 — Plain requirement input and one answer evidence disclosure
+
+Frozen r10 serves5294 on the same Alpen database/OID and existing approved Ask ledger. The requirement
+form is one message and Save update, without classification. Ask uses one shared How we know per
+answer across transcripts, saved results and earlier answers; every unique summary/detail source
+and its claim context remain. Private native command kind stays internal for exact replay. Thirty-
+three affected UI cases and typed build/consolidation pass, plus packaged provider-free saved-read
+preflight and sampled desktop/390px source-return/save checks. No backend/schema/prompt change,
+verification model call, automatic reassessment or new allowance. Work/Learning/sync stay off.
+[Requirement, preservation, proof and limits](../reports/ask-simplification-20261110.md).
+
+## Current position — 2026-11-10 — Contextual goal tools
+
+Frozen r9 serves5294 with More goal tools removed. Linked saved approaches appear beside the next
+action (or after checks when no current action exists); empty results add nothing and failed reads
+have a local retry. Delegated permissions are in Goal options. Eight affected journey/transition/
+error checks, TypeScript/build, consolidation, native saved-data preflight and desktop/phone checks
+pass. Same Alpen DB/OID and Ask ledger; saved requests, conversations and drafts remain exact.
+No backend/schema/prompt/policy change, new model call or data copy. Work/Learning/sync remain off.
+[Scope, preservation and proof](../reports/goal-tools-20261110.md).
+
+## Current position — 2026-11-10 — Requirements can be updated or corrected
+
+Frozen r8 serves5294 on the same Alpen database/OID and unchanged approved Ask ledger.
+Requirement uncertainty labels, counts and icons are removed. Every requirement has an authorized
+inline update/correction action; existing native human feedback saves exact attributed company
+input without silently changing progress. Draft, pending, retry, stale-version correction, replay,
+cold read and permission checks pass; desktop/phone checks cover the affected form. No verification
+model calls, new data copy, schema or automatic reassessment. Work/Learning/sync remain off.
+[Requirement, affected paths, proof and limits](../reports/requirement-updates-20261110.md).
+
+## Current position — 2026-11-10 — Goal situation and Path to completion simplified
+
+Frozen r6 serves5294 on the same Alpen DB/OID643360055 and unchanged approved Ask ledger. A quiet
+dated qualification replaces the standalone Earlier assessment strip. Path to completion pairs
+literal requirements/known state with exact personal requests; unknown stays distinct from blocked.
+Existing-assessment setup/refresh detail is disclosed; unassessed recovery and all native guards stay.
+Affected UI/source/draft/decision checks, TypeScript/build/consolidation and actual saved-Alpen
+desktop/phone selection/source/keyboard verification pass. Final633requests/4threads/4turns and
+allowance hashes are exact;0paid contacts. Visual proof caught and repaired an overriding generic
+follow-up primary style in r6. No backend/schema/prompt/policy/model changes. Existing Work,
+Learning, sync, real-phone-keyboard, latency and production limits remain.
+[Requirement, affected paths, executed proof and limits](../reports/goal-path-20261110.md).
+
+## Current position — 2026-11-10 — Compose Ask before entering the conversation
+
+Frozen r4 now serves5294 on the same Alpen DB/OID643360055 and approved10-session/1M/10MB ledger.
+Home/Goal Ask opens the same composer in place; valid Send opens its chronological conversation.
+Private draft-only metadata retains exact writing/context/parent without hydrating old answer bodies.
+Native continuation/owner/pending gates, affected UI preservation/recovery, TypeScript/build,
+consolidation and desktop/phone entry checks pass. Saved633 requests/4threads/4turns remain exact;
+no paid verification contact. Existing open writing was not reloaded or sent. Original5288/5293,
+old allowances/pauses and deferred Work stay untouched. Real phone keyboard, full-read latency and
+production remain unqualified. [Proof and lifecycle](../reports/ask-compose-20261110.md).
+
+## Current position — 2026-11-10 — Normal Ask enabled in updated Alpen preview
+
+The human approved a fresh10-session/1M-input-token/10MB allowance for their own questions.
+Updated frozen r3 now serves normal company/Goal Ask at5294 on the same database/OID643360055;
+all saved conversations/drafts remain. Source-bound provider-free preflight and successful/denied
+physical-runner probes pass. Acceptance-template restriction is removed only in the new host.
+The old four-call grant/usage/closure remain exact. Initial new usage is0calls; no qualification
+call spent from the user allowance. Work/Learning/source sync stay off, original5288/5293 stay
+untouched. Old unfinished-request holds are pinned separately from new native continuation.
+The known8.5s three-reply reopen gap remains; no new latency or production claim.
+[Activation evidence](../reports/artifacts/ask-threads-20261110/alpen-check-r1/interactive-demo/activation.json).
+
+## Current position — 2026-11-10 — Four-session Alpen Ask check complete
+
+All four approved real-model Goal/follow-up/correction/company questions complete on frozen r2:
+454,522 input tokens,0unknown/in-flight; the live allowance is closed. Private-draft preview
+routing and cited list numbering are repaired. Final r3 saved reads retain exact answers/drafts,
+source withdrawal/restoration and old bookmarks through a SQL-write/provider-forbidden restart.
+22 native and6 focused frontend cases, TypeScript/build and consolidation pass. Three-reply
+reopen improves10.6→8.5s but remains too slow; no fast/production qualification. Six baseline
+Work/prototype failures remain. Saved-only current-Alpen review runs5294; original5288 and
+user-visible5293 stay untouched. Work/Learning/source sync remain off.
+[Actual proof, retained copies and remaining limits](../reports/ask-conversation-threads-20261110.md).
+
+## Current position — 2026-11-10 — Continuous Ask candidate passes provider-free journey
+
+The isolated pilot candidate has one chronological Ask surface, durable private Goal/company
+threads, native continuation context, CAS-saved writing and exact source/Goal return behavior.
+Legacy answer bookmarks, requests, protected drafts and deferred Work receipts remain supported.
+Native correction/cold-read/authorization gates, focused App recovery, TypeScript/build,
+consolidation and scoped desktop/phone accessibility checks pass. Three finish-review corrections
+(reading anchor, visible dates, SVG arrows) are resolved. Six reproduced baseline Work/prototype
+frontend failures remain outside this scope; no entire-suite-green claim. Frozen candidate
+ask-threads-20261110-r1 is packaged. Native fictional review uses5293; original real-Alpen r19
+on5288 and its data/ledgers/pauses are unchanged. No paid contact or full Alpen copy was made.
+Fresh bounded current-runtime Alpen semantic qualification needs explicit approval; old grants
+cannot be repurposed. [Requirement, proof, lifecycle and remaining limits](../reports/ask-conversation-threads-20261110.md).
+
+## Current position — 2026-11-10 — Real-Alpen Home/Goals/Ask live; Work deferred
+
+The human approved a fresh Ask-only10-session/1M-input-token allowance. The existing real-Alpen
+copy and frozen r19 run at port5288 (PID74261), with no Work service/worker or Learning/source
+sync. Actual Goal -> live Ask -> saved reload succeeds; one call settles78,464 input tokens,
+0 unknown/in flight,9 sessions remain. Cold native reads reopen three replies twice with SQL
+writes/providers forbidden; old replies and closed ledgers remain exact. Work writes return403.
+A host-policy identity change left the old tab's private writing protected behind sign-in; its
+known unsent question was manually recreated in a separate tab in its original goal, never sent.
+Original tab/other protected writing remain undiscarded; general policy-change draft recovery is
+not qualified. Company records are read-only; new Ask results save only into the existing demo.
+[Executed scope, preservation limits and receipts](../reports/alpen-interactive-demo-20261110.md).
+
+## Current position — 2026-11-10 — Work retry held; native repairs qualified, PDF gap open
+
+The explicitly bounded real-Alpen trial used20 physical contacts in total. New handoff usage is
+settled; one earlier provider schema refusal remains unreported and preserved in its original
+ledger. Work is `needs_attention`, with two source reads and no output files. Its two planning
+contacts, original failed request, approvals, drafts and ledgers remain intact. Repairs cover
+retired case inputs, approved-trial continuation, exact native selectors, composed provider
+schemas, typed defaults and nested source handoffs. Native lifecycle and cold saved-read checks
+pass; replay of a retained real-model correction now materializes the exact original while
+protecting title/owner. Pure Markdown/DOCX readback preserves the source; PDF changes an emoji
+and long-link text. Full live Work and three-format completion are **not qualified**. The current
+preview is saved-only; no Work/Learning/source worker or additional model call is started.
+[Requirement, fixes, actual evidence and remaining gates](../reports/alpen-interactive-demo-20261110.md).
+
+## Current position — 2026-11-10 — Real-Alpen interactive demo; Ask verified, Work held
+
+The accepted founder UI runs at `http://127.0.0.1:5288/` against one isolated real-Alpen copy,
+upgraded from143 to224 migrations. Original company data/hosts, saved requests, drafts, closed
+allowances and Learning pauses remain preserved. A fresh human-approved20-session/2M-input-token
+allowance enables native Ask/follow-ups and local Work; source sync and Learning do not run.
+Actual browser Goal -> Ask -> cited original -> follow-up -> saved reopening succeeds. Work UI,
+local tools and finite approved-job runner are integrated with independent incoming fixes retained.
+The saved GRANDVISION handoff stops at its original4-call planning/1-repair boundary; no trial or
+output file was created. A pure diagnostic correction of one misplaced field compiles but is not
+an issued plan or execution proof. No budget reset/replenishment or new retry is implied.
+[Actual evidence, corrections, preservation and limits](../reports/alpen-interactive-demo-20261110.md).
+
+## Current position — 2026-11-09 — Packaged founder journey verified locally
+
+Current handoff r8 combines the latest native repairs and accepted UI in one hashed source,
+frontend and schema package. Actual desktop/phone Home -> Goal -> Ask -> source -> follow-up,
+ordinary answer reopening and restart/relogin pass. Two approved real-model browser sessions
+settle 45,577 input tokens, 0 unknown/in flight; aggregate qualification is 24/24 sessions.
+All 12 saved replies reopen exactly in a fresh process with providers/SQL writes forbidden and
+other-principal reads denied. Ordinary reply bookmarks, restored Goal scope, unavailable-catalog
+labels and per-answer supporting disclosures are repaired. 43 affected frontend checks and
+TypeScript pass; existing Work-read tests retain their assertions with current composer labels.
+Work integration stays deferred. Original company data, requests/drafts, old ledgers and pauses
+remain untouched. The active preview is read-only and is the sole owned synthetic DB consumer.
+Generation r6 and final read r8 are separately pinned; only frontend disclosure keys differ.
+No real-source, participant, team-inference, deployment or production qualification is implied.
+[Build, executed evidence, retention and limits](../reports/founder-pilot-browser-20261109.md).
 
 ## Current position — 2026-11-09 — Simulated-source real-model founder journey qualified
 
@@ -4695,6 +4899,2400 @@ one owned copy, temporary dump and test credentials are retired after compact re
 product code/schema/policy changed. See [exact paths, semantic results, usage, human gates and
 cleanup](../reports/alpen-request-live-model-20261024.md).
 
+
+## Current Work position — 2026-11-20 — Exercise the pilot driver before model contact
+
+The versioned driver checks Work identity across Home, Ask and Goal and uses
+the isolated workspace grant manager for revocation and restoration. Its
+controlled preflight uses the same browser journey and finished in one process.
+The earlier real-model Work link remains available and its holds matched.
+[Driver repair and proof](../reports/work-pilot-driver-20261120.md).
+
+## Current Work position — 2026-11-20 — Real-model replay from Home
+
+GPT‑6.2 Sol completed OPS-100 with simulated Slack and Jira. The pilot
+exercised a late reply, exact approval from Home, revoked verification access,
+restored resume and verified closure on the original Work link. The local
+review workspace remains available in read-only mode. Existing holds matched.
+[Real-model pilot evidence](../reports/work-assignment-real-20261120.md).
+
+## Current Work position — 2026-11-20 — Follow the same assignment across surfaces
+
+Home, Ask, expanded Goal and Work reflect the authorized current assignment.
+One Chrome and native Slack-to-Jira journey exercised a late reply, pause,
+exact approval, interrupted verification, revoked access and restored resume.
+The original Work link displayed the achieved Goal and its independent source.
+The earlier run and existing usage holds were retained.
+[Cross-surface proof](../reports/work-assignment-continuity-20261120.md).
+
+## Current Work position — 2026-11-20 — Resume verification from the original Work page
+
+A workspace-authorized verification window is available through the normal
+Work control for a settled capacity stop. A fresh simulated teammate started
+RC-640 from Home and resumed verification on the original link. One Jira
+read and one GPT‑6.2 Sol assessment closed the Goal with zero replanning or
+reposting during recovery. Existing holds matched. Home still leaves the
+verification interruption out of its attention list.
+[Pilot and verification](../reports/work-product-verification-20261120.md).
+
+## Current Work position — 2026-11-20 — Resume exact verification without replanning
+
+A one-read restart can inherit a completed approved write and execute its
+bound verifier. Saved approval evidence now follows the committed basis
+across a narrower installation. A fresh simulated Jira handover recovered
+with one read, one real Goal assessment and zero reposts. The original
+assignment closed and retained its preceding run and usage holds.
+[Recovery and proof](../reports/work-exact-verification-recovery-20261120.md).
+
+## Current Work position — 2026-11-20 — Saved export Goal achieved
+
+The original RC-638 assignment continued with a one-tool read-only window.
+Fyralis reused the verified export and exact approval, independently checked
+Jira comment 800 and closed the Goal without reposting. The original Work
+link retained both runs. Existing usage holds and pauses matched.
+[Readback and closure evidence](../reports/work-wait-export-readback-20261120.md).
+
+## Current Work position — 2026-11-20 — Real-model export and reply recovery
+
+Two fresh Goals recovered without added tool calls. Slack admitted the valid
+reply behind 16 revoked receipts, obtained exact approval, independently
+verified Jira and closed the Goal on the original bookmark. The other
+bookmark shows the verified export and posted approved comment, with its
+separate Jira check pending at the shared Goal tool cap. All prior holds
+matched and the first Slack Ask usage reservation remains held.
+[Real-model qualification](../reports/work-wait-real-20261120.md).
+
+## Current Work position — 2026-11-20 — Recover published results and eligible replies
+
+Deferred exports now settle from authorized saved receipts before checking the
+allowance for another poll. Inbox registration and replay rotate scanned receipts
+durably, so a revoked prefix cannot hold back a later authorized reply.
+[Native recovery on the original Work routes](../reports/work-wait-recovery-20261120.md).
+
+## Current Work position — 2026-11-20 — Reviewer regression audit
+
+Native fault injection confirmed late-write fencing, serialization rollback and
+receipt-driven reopen. A fresh real-model delivery check reported missing
+receiver proof on its original Work link. Two progress failures reproduced.
+A saved job can stay waiting when its remaining budget covers only the approved
+write’s readback, and a valid reply can starve behind revoked inbox entries.
+[Audit results and remaining gates](../reports/work-review-native-audit-20261120.md).
+
+## Current Work position — 2026-11-20 — Keep proof attached to the assignment
+
+Work now distinguishes an unavailable route from a real wait. A declared
+Goal condition can require an independently observed source, item, event
+deadline and payload fields. Required tool results retain their producer,
+query and latest issued attempt. An exact readback settles in Work without
+another model turn. Previously received replies reconcile when expectations
+are registered. External waits require a confirmed outgoing request and
+current reply access. One fresh real-model Jira-to-Todoist Goal reached exact
+approval, independent readback and canonical closure on its original link.
+Aster remains open pending recipient delivery evidence.
+[Review, implementation and verification](../reports/work-resilience-20261120.md).
+
+## Current Work position — 2026-11-20 — Aster awaits recipient delivery evidence
+
+The expanded real-model window finished Cedar's exact approval and readback
+and recovered Aster's earlier sent-copy receipt without resending. The
+original Work link retains both prior runs. All five simulated publications
+were independently read back. The canonical Goal is open because its
+success criterion requires recipient delivery, while the simulation exposes
+only outbound Sent records. The run used 28 of 42 additional model calls and
+preserved prior usage holds. [Run evidence](../../artifacts/alpen-aster-final-window-20261120/closeout.md).
+
+## Current Work position — 2026-11-20 — Carry required tool results through Work
+
+Goal Next checks required output fields against the issued tool schemas.
+One-off compilation and saved-method adoption check that the selected
+method can produce them. Work completion now keeps their confirmed result
+receipts. The real-model Aster continuation cleared the Calendar mismatch,
+recovered stale approval and verified Jira, Calendar and Boreal. It reached
+the Aster sent-copy receipt at that window's model cap.
+[Handoff coverage and run evidence](../reports/goal-to-work-handoff-coverage-20261120.md).
+
+## Current Work position — 2026-11-20 — Cold Aster reached a staffing capability mismatch
+
+A fresh real-model Aster pilot delegated from the expanded Goal, verified the
+deferred export, and resumed on Mina’s Slack reply. Goal Next requested
+per-window staffing, while the admitted Calendar tool only provides aggregate
+Friday hours and a revision. Authoring asked for a source with that detail.
+The original cold Work link shows the active Goal and the blocker. The
+controlled staged pilot verified all five simulated publications and closed.
+All historical usage holds matched. [Cold pilot evidence](../../artifacts/alpen-aster-cold-20261120/closeout.md).
+
+## Current Work position — 2026-11-20 — Aster passed the Outcome wait with a real model
+
+In one bounded continuation, Aster again received an open Jira Outcome.
+This time Next selected Calendar. Exact approvals and independent
+readback verified the Calendar schedule and Boreal notice on the original
+assignment. The following provider request disconnected without usage
+and remains held. The other notices and canonical closure are pending.
+[Single-run evidence](../../artifacts/alpen-aster-outcome-live-20261120/closeout.md).
+
+## Current Work position — 2026-11-20 — Continue execution while an Outcome remains open
+
+The Goal coordinator no longer creates an assignment wait from an open
+attribution result. It reassesses and uses Next to determine whether more
+Work is possible. A controlled verified write advanced to a distinct
+follow-up and closed the same Goal from independent evidence while the
+first Outcome stayed open. The two real-model Alpen runs remain historical.
+[Acceptance and evidence](../plans/goal-outcome-execution-continuation-20261120.md).
+
+## Current Work position — 2026-11-20 — Real-model three-partner continuation verified Jira and exposed a planning wait
+
+Both original Alpen assignments used fresh bounded GPT-6.2 Sol windows
+with simulated tools. Aster published and independently verified the
+seven-hour Jira plan. Cedar blocked a ten-hour approval after capacity
+changed, replanned without operator steering, and independently verified
+the replacement eight-hour plan. Both outcome checks then waited for
+the Calendar and mail records that the remaining Work was supposed to
+produce. Both canonical Goals remain open. The original Work links keep
+the verified Jira results and earlier runs.
+[Pilot evidence](../../artifacts/alpen-three-partner-fresh-20261120/closeout.md).
+
+## Current Work position — 2026-11-20 — Preserve the current decision through Work handoffs
+
+Selected originals stay together within the context byte limit. The native
+Goal coordinator can replan a proven stale, undispatched action on the same
+assignment and require a fresh exact approval. Installed exact verification
+follows the approved arguments and provider receipt through independent
+readback, Goal evidence and the Work view. The repaired boundaries have
+provider-free proof. The historical Aster and Cedar real-model Goals remain
+open. [State analysis and acceptance evidence](../plans/goal-work-handoff-continuity-20261120.md).
+
+## Current Work position — 2026-11-20 — Three-partner Alpen stress test
+
+Both controlled variants closed with exact approvals and independent readback.
+The real-model runs resumed on late Slack replies and preserved all prior
+usage holds. Aster blocked a stale approval and reached a feasible revised
+decision before the exact-verifier gap. Cedar acquired the stricter verifier
+and exhausted its model allowance while rereading four original records.
+Both real Goals remain open on their original links.
+[Run evidence](../../artifacts/alpen-three-partner-20261120/closeout.md).
+
+## Current Work position — 2026-11-19 — Compact reassessment and verified Alpen closure
+
+Execution reassessment returns a short cited decision from the already
+admitted originals and leaves any new read to Next. The lagging Alpen
+assignment closed on its original Work URL. Both exact publications
+were approved and independently verified. Compact checks took 34–40
+seconds in this run. The original usage hold and prior ledgers matched.
+[Reassessment and closure proof](../reports/alpen-execution-check-20261119.md).
+
+## Current Work position — 2026-11-19 — Preserve closure, publication and wake conditions
+
+The canonical closure fence rejects an explicit percentage claim that the
+cited measurement contradicts. Approved publications recheck their live
+basis across Work items. Independent deferred jobs can settle during an
+external reply wait. Recovered reads and verified questions can return
+to planning. The native tests also preserve the model budget during a
+sole read's cooldown and expose an authorized execution-access blocker.
+The provider-free expanded Alpen Goal closed after exact approval and
+independent readback of both publications. The real model resumed on the
+Slack reply and verified a fresh alarm read after bounded recovery from a
+timeout. The deadline gate stopped it before publication approval. The
+original Work link remains readable and all prior holds match.
+[Native evidence and model qualification](../reports/goal-work-system-recovery-20261119.md).
+
+## Current Work position — 2026-11-19 — Read Remaining actions and their done conditions
+
+Each closed Remaining row shows the action, prerequisites, and what the
+saved plan expects to count as done. Expansion shows admitted input transfers,
+fixed references, and exact output checks. The pending onboarding demo showed
+the proposed settings and retest check. A separate Wave 7 demo was paused
+after native plan preparation with no tool calls, and all 12 planned rows
+were checked in the browser.
+
+## Current Work position — 2026-11-19 — Read the result and its follow-through before opening a row
+
+Completed rows show the saved result and the next recorded use together.
+They distinguish tool inputs, approval evidence, replacements, provider
+follow-ups, plan dependencies, and verified Work completion. Opening a step
+links matched input values back to the exact source row. Current repeats the
+saved finding it is acting on. All 24 rows were checked closed on the
+original Wave 7 link, and a fresh synthetic onboarding run showed the closed
+blue-queue row feeding the live retest before the verified result settled.
+
+## Current Work position — 2026-11-19 — Follow evidence into the action it supported
+
+The Wave 7 view now connects the blocked North-only draft, changed alarm, and
+approved hold. The Ramp step shows the earlier throttled read and the exact
+approvals that included the cleared transaction. Links open the cited step
+within the same assignment. The original instruction, exact decision, and
+verified outcome were checked on the saved Work link.
+
+## Current Work position — 2026-11-19 — Show the actual records when a step opens
+
+Wave 7 tool steps now show the saved inputs and findings in the selected
+panel. The export shows the revision and job, the Slack check shows the reply,
+and Jira and Slack delivery show the actual text with a matching approval
+where readable. Verified result stays above Completed, with long assignment
+scope available under its own disclosure. The original saved Wave 7 link
+was checked across all 24 tool rows.
+
+## Current Work position — 2026-11-19 — Wave 7 rehearsal closed and real model reached an observation wait
+
+The provider-free expanded-Goal rehearsal handled a deferred export, a late
+Slack reply, a stale approval and a lost Jira response, then independently
+verified both handoffs and achieved the Goal. GPT-6.2 Sol separately planned
+three Work items and verified the same packet and cohort evidence. It waited
+after the reply instead of planning the required publications. The original
+Work link retains that result. [Pilot proof](../../artifacts/alpen-partner-launch-live-20261119/closeout.md).
+
+## Current Work position — 2026-11-19 — Inspect a step beside the assignment result
+
+Current or Verified result leads the assignment. Each recorded tool row shows
+its outcome and opens a single step panel beside the path on desktop or below
+the status on narrow screens. Reload restores that receipt in the same tab.
+The saved synthetic assignment stayed on its original link while the rule,
+exact committed approval and configuration readback were opened and checked.
+
+## Current Work position — 2026-11-19 — Condense the onboarding steps in the reading view
+
+The saved onboarding assignment shows one short explanation per completed
+step. The route row explains the rule, matched approval, and readback. The
+retest names the original cases and measured result. The original policy,
+proposal, approval and receipt are grouped under the step’s evidence control.
+The same Work page was checked in the open viewport and at 390px.
+
+## Current Work position — 2026-11-19 — Trace the routing policy, proposal, and approval
+
+The saved onboarding assignment shows the policy rule, the submitted queue
+and handover changes, and the approval that authorized that exact write.
+The policy reference is attributed to the configuration receipt in this
+scripted replay. Both original records were opened from the same Work page.
+
+## Current Work position — 2026-11-19 — Recover a lost Jira comment response by exact readback
+
+After a dropped response to an approved Jira comment, the native adapter can
+recover the saved comment by its effect token and exact body. It verifies the
+record by ID and records the acknowledgment through the existing action journal.
+An inconclusive lookup leaves the effect uncertain. The loopback acceptance
+reproduced both cases and checked one provider write. [Native recovery proof](../../tests/product/test_hard_work_cases.py).
+
+## Current Work position — 2026-11-19 — Show how each recorded step ran
+
+Completed shows the onboarding write and retest methods beside their results.
+The write explanation matches the exact saved inputs to the returned settings.
+The retest identifies the fixed cohort and the routing rule. Bound inputs from
+earlier tools are visible without opening the receipt. The same saved demo
+link was checked in the browser and at 390px.
+
+## Current Work position — 2026-11-19 — Read each tool step as one unit
+
+Completed presents the starting point, numbered actions, and their results in
+one reading sequence. Tool IDs and short dependency links stay visible beside
+one evidence disclosure per call. The completed onboarding demo now shows the
+starting point, both calls, and the verified result in the same viewport.
+
+## Current Work position — 2026-11-19 — Follow the tool calls into Current
+
+Completed lists each saved Work operation in receipt order. It shows the tool,
+purpose, result and disposition, along with links for saved prerequisites and
+outputs passed between tools. Current uses the same links for its active
+operation. The original onboarding demo link shows both tools and the link
+from retesting back to the route it checked, followed by the verified result.
+
+## Current Work position — 2026-11-19 — Recheck live decision inputs before delivery
+
+Work keeps historical observations and uses the latest observation of each
+configured live record. Before a new delivery it rereads those exact records
+under the existing Work and Goal allowances. A changed record invalidates its
+dependent results and sends the same assignment back for a fresh proposal and
+approval. A provider job holds its dependent steps while independent steps
+continue. Supported HTTP reads preserve retry timing through Work replay.
+[Implementation and scoped proof](../plans/alpen-tool-expansion-20261119.md#work-engine-correction-after-the-stress-audit).
+
+## Current Work position — 2026-11-19 — Explain the result in Completed
+
+The achieved assignment shows the saved starting assessment beside its work.
+In the onboarding replay, the routing step explains the policy behind the blue
+queue, and the retest explains that the original cases were run independently.
+Source links open the authorized reader. Technical receipts remain inspectable
+inside their steps. The saved assignment was verified in the updated demo.
+
+## Current Work position — 2026-11-19 — Show the operation running right now
+
+Current reads running plan steps from the active native operation and its step
+binding. Completed and Remaining show the saved result or intended action.
+In a fresh synthetic replay, exact approval applied the routing change, Current
+showed the verifier running during its 100-case loop, and the same Work link
+then showed zero failures and Goal achieved.
+
+## Current Work position — 2026-11-19 — Twenty Alpen reads in one verified assignment
+
+The existing Work dispatcher can install 20 new account-scoped reads for
+Alpen's stack. The controlled partner-launch case used all 20, kept reading
+while an export ran, retried one throttled branch, and revised its plan when
+CloudWatch changed. A revised draft invalidated its earlier approval. One
+approved Jira hold was independently verified on the original Work link.
+[Operations and stress proof](../plans/alpen-tool-expansion-20261119.md).
+
+## Current Work position — 2026-11-19 — Read the plan without opening a row
+
+Completed and Remaining show each result or intended action at rest. Individual
+rows open their receipts, proposal, or prerequisites. Current gives the approver
+the exact consequence, the latest short assessment, and the dependent next step
+when it is saved. The original synthetic onboarding bookmark shows its prepared
+change, pending approval, and 100-case retest. Browser checks covered the exact
+review handoff, all three closed rows on desktop, and wrapping at 390px.
+
+## Current Work position — 2026-11-19 — One Goal composed Jira and Todoist
+
+GPT-6.2 Sol authored Work from a fresh expanded Goal. It read the source
+paragraph from simulated Jira, requested exact approval, updated only the
+Todoist description, and verified the saved text independently. The closed
+Goal cited both provider receipts and rendered on the original Work link.
+Runtime source and previous usage holds matched their starting snapshots.
+[Pilot proof](../../artifacts/jira-todoist-pilot-20261119/closeout.md).
+
+## Current Work position — 2026-11-19 — Inspect each step in the assignment
+
+Completed and Remaining open into independently expandable rows. Completed
+shows the saved proposal, the reason for a revision and requester direction,
+or the operations recorded against a step. Remaining names the prerequisites
+from the saved plan. The synthetic onboarding bookmark still leads with its
+pending approval. Mouse and keyboard expansion passed in the local browser,
+including the 390px view. The assignment regression also inspected a recorded
+result after Goal closure and kept invalidated results out of current progress.
+
+## Current Work position — 2026-11-19 — Todoist qualifies a new MCP provider
+
+The Todoist connector binds one authorized task to a read, a description
+update, and an independent verifier. GPT-6.2 Sol authored Work from a fresh
+expanded Goal, received exact approval, and verified one saved change on the
+original Work URL. The pilot used the official Todoist MCP server with an
+isolated simulated API. Shared runtime bytes and prior holds matched.
+[Pilot proof](../../artifacts/todoist-mcp-pilot-20261119/closeout.md).
+
+## Current Work position — 2026-11-19 — Real-model pilot closed a two-account MCP Goal
+
+GPT-6.2 Sol at high effort started from a fresh expanded Goal with no saved
+workflow. It drafted the method, read both simulated MCP accounts in parallel,
+retried the failed South read, and followed North's next page. The simulated
+reviewer approved the exact publication. One write saved revision 2, and a
+separate read verified both amounts. The canonical Goal closed and the original
+Work URL rendered the verified result. The pilot took 7m 10s and used 13 of 24
+model contacts. Prior holds matched before and after.
+[Pilot proof](../../artifacts/mcp-real-model-pilot-20261119/closeout.md).
+
+## Current Work position — 2026-11-19 — Scoped MCP accounts, ordered effects, and deferred results
+
+Work can discover the same structured MCP reader on two accounts, authorize
+each account and record separately, and pass checked results to later steps.
+The runner enforces required predecessors, runs independent reads concurrently,
+and can resume a deferred provider job on a correlated result. A signed Ask
+assignment recovered one approved publication by exact readback and verified
+Goal achievement on its original Work link. This proof used real MCP sessions,
+simulated ledgers, and controlled model decisions. Prior usage holds matched.
+[Implementation and qualification](../plans/work-tool-integration-lifecycle-20261119.md#implementation-and-proof).
+
+## Current Home position — 2026-11-19 — Priorities help and company browsing
+
+Home’s heading has a priorities tooltip. The empty state links directly to
+Company goals and Company updates in one row. The saved company context panel
+was removed. Both routes were exercised in the local demo, and the two actions
+fit side by side at 390px.
+
+## Current Goal position — 2026-11-19 — Assessment is a compact status action
+
+An unassessed or stale Goal offers a small assessment button beside its status.
+Its label and guidance appear on hover or keyboard focus. Active assessment
+feedback remains visible. The recovery test covers hover, keyboard dismissal and
+activation, and the local demo was checked at desktop and phone widths.
+
+## Repository position — 2026-11-19 — Removed redundant source copies and generated files
+
+Removed three stale numbered test modules, four wholly retained document copies,
+and generated files: 7,746 files / 178.2 MB logical, mostly cloud-only bytecode.
+All 17 canonical tool tests passed, including correction, recovery, replay and
+revocation. Protected runtime/canonical source, proof and the Git index remain
+unchanged. Original removed authored files are recoverable outside the repo.
+Unique conflict versions and the archived codec's unmet removal gate remain.
+[Second cleanup pass and preservation evidence](../reports/repository-cleanup-20261119.md).
+
+## Current Work position — 2026-11-19 — Keep recovery assessments under their own admission
+
+Every pursuit phase owns its exact Goal Gap command and frozen request. Ordinary
+advisory refreshes share only advisory execution. A fresh admission with saved
+evidence gets its own request even if the previous assessment is still recorded
+as running. If another worker holds the Goal view lease, the pursuit stays
+active for the next worker poll under its original deadline. Earlier charges,
+approvals, Work results, and the original bookmark retain their custody.
+[Recovery regression](../../tests/product/test_goal_work_boundary_recovery.py).
+
+## Current Work position — 2026-11-19 — Verified a conflicting onboarding handoff
+
+From the expanded ONB-742 Goal, GPT-6.2 Sol reconciled conflicting reports against
+the live simulated ledger, obtained exact approval, and independently verified
+one Jira comment. The original final assessment timed out. A saved-evidence
+continuation initially attached to its expired assessment and stopped before
+model contact. One resume within that same admission let a single settled call
+close the canonical Goal with the verified readback. The original Work link
+shows the verified result and earlier run. All usage holds matched.
+[Journey, timings, and the remaining recovery gap](../../artifacts/onboarding-conflict-pilot-20261119/closeout.md).
+
+## Current Work position — 2026-11-19 — Stop unproductive active Goal search
+
+Active Goal assessments end Search when a round supplies no new original
+Evidence. The model assesses the available facts and carries forward any
+needed fresh observation. A productive round can continue within its cap.
+In the Alpen Jira replay GPT-6.2 Sol searched once, then assessed the gap.
+Installing the simulator’s complete-list check let the worker resume from
+that same assessment. The model read Jira, obtained exact approval, posted
+once, verified the saved text, and closed the Goal on the original Work link.
+All 18 contacts settled and previous holds matched.
+[Cause, scoped tests, and real-model proof](../../artifacts/alpen-str4366-search-progress-20261119/proof.md).
+
+## Current Work position — 2026-11-19 — Plan from the current evidence and executable offer
+
+Next and one-off authoring now receive the same scoped verification rules,
+including what the checks prove and which tools can reach the target. One-off
+authoring receives resource references without a synthetic workspace slot. A
+waiting assignment compares the offer it declined with the current offer. A
+new executable route can restart selection from its still-current assessment.
+Evidence arriving before the wait is saved triggers reassessment against the
+new source. Exact approvals, tool grants, and usage limits still apply on the
+original assignment. This change has controlled native proof.
+[Handoff regressions](../../tests/product/test_goal_work_authoring_handoffs.py).
+
+## Current Work position — 2026-11-19 — Verified Alpen STR-4366 on its original Work link
+
+GPT-6.2 Sol finished the same incident assignment in one fresh admission.
+Two operator evidence handoffs resolved the old Jira issue identity and made a
+new exact verifier available to the planner. The model transferred the confirmed
+comment ID and text into an independent Jira check. A simulated reviewer approved
+the exact text, Jira saved one comment, and the verified result closed the Goal.
+Safari reopened the original Work link with Goal achieved and Verified result.
+All 17 new model calls settled inside the 24-call cap, and the earlier usage
+holds matched. The recovery from old Jira evidence still required assistance.
+[Run, approval, and readback](../../artifacts/alpen-str4366-fresh-window-20261119/verified-window/result.json).
+
+## Repository position — 2026-11-19 — Cache cleanup and partial Git audit
+
+Removed 2.606 GB of reproducible caches and duplicate module archives. Original
+proof, source, active runtimes, databases and the Git index remain; a concurrent
+test edit was preserved. Added narrow generated-file ignore rules. Nine resident
+Git packs passed integrity checks; historical large logs belong to archived
+branches. Cloud-only files/history still prevent a complete publication gate.
+The main checkout remains `codex/company-harness-20261023`, whose existing HEAD
+matches GitHub. Nothing was staged, committed or pushed.
+[Cleanup, preservation checks and publication inventory](../reports/repository-cleanup-20261119.md).
+
+## Current Work position — 2026-11-18 — Repair after the Alpen path tests
+
+Scoped Jira read evidence carries the checked issue key. Read adapters can
+recheck current authority between provider requests. Active Goal reassessment
+uses supplied originals first and a settled read-only job can advance without
+an extra causal evaluation. Known host budget denials reach the original Work
+route, including during execution. Work exposes the saved result index for
+older controllers and stops a repeated rejected command. Controlled checks
+covered successful continuation, the human-pause race, revocation and restore,
+and exact approval with independent readback. The repaired path still needs its
+own real-model qualification.
+[Causes, system impact, and test evidence](../reports/goal-work-deep-repair-20261118.md).
+
+## Current Work position — 2026-11-18 — Approval replay during a revoked write retry
+
+The focused GPT-6.2 Sol case used saved Alpen evidence and simulated Jira. Jira
+saved comment 800 and dropped the response. The retry reached its permission
+check while the write grant was revoked and the exact signed approval was
+replayed. Jira received zero requests during revocation, the approval replay
+returned the same receipt, and the Goal stayed open. Restoring the exact grant
+permitted readback of that same action. A separate Jira comments read matched
+the approved text, and the original Work link showed Goal achieved and Verified
+result. All ten calls settled and prior usage holds matched.
+
+The broader attempt uncovered an undeclared-input handoff and later hit its
+30-call cap before approval. The fix checks the proposed names against the
+compiled slots before adoption. Tests proved bounded correction and closure.
+The live model repeated the bad input in its later Jira draft and corrected it
+from native feedback. The broader original link is retained and shows Needs
+attention. Controlled tests also closed after rotating an in-flight reviewer and
+after an independently admitted child's recovery.
+[Coverage map and evidence](../reports/goal-work-path-coverage-20261118.md).
+
+## Current founder experience — 2026-11-18 — Success criteria and checked progress on the Goal
+
+The expanded Goal now shows what success looks like before what Fyralis has
+checked. It keeps the assessment’s findings visible and says when individual
+check results are missing. Opening from Home brings the reader to the Goal
+overview. A fresh agent independently explained the expected CLI guide change,
+the missing release link, and the limits of the assessment before delegating.
+The controlled run verified exact approval, one simulated publication, and Goal
+closure. After a revoked provider token and a recovery blocked by the old
+deadline, a fresh bounded GPT-6.2 Sol window completed the same assignment.
+The simulated maintainer approved the exact release-link insertion. One
+publication matched an independent read, the original Work link shows Goal
+achieved and Verified result, and the earlier runs and usage holds are retained.
+[Founder observation and run outcome](../../artifacts/alpen-goal-clarity-20261118/founder-observation.json).
+
+## Current founder experience — 2026-11-18 — Unaided Alpen handoff on the fixed build
+
+A fresh agent received the Home URL and a neutral walkthrough task. Before
+delegating, it correctly identified the notice-placement decision, why the
+maintainer was waiting, and the separate CLI release-link update. It also
+noticed the view-only decision and incomplete assessment coverage. It opened
+the suggested Goal, checked its scope, started work, and opened the assignment
+without guidance. It found the written success criteria alongside an assessment
+that had established no completion checks, and still completed the handoff.
+
+GPT-6.2 Sol used simulated tools, paused for exact maintainer approval, published
+once, and independently verified the approved content. Safari reopened the
+agent’s original Work link with Goal achieved and Verified result. All 11 model
+calls settled and prior holds matched. This validates one unaided agent
+walkthrough. Human first-use comprehension remains open.
+[Founder observation and proof](../../artifacts/alpen-fresh-founder-20261118/founder-observation.json).
+
+## Current founder experience — 2026-11-18 — Alpen walkthrough and approval access
+
+In Safari, the founder role opened Alpen Home, identified the notice-placement
+choice and its consequence, then opened and delegated the separate CLI release
+Goal. GPT-6.2 Sol planned the update using saved Alpen records and simulated
+tools. The maintainer approved the exact change from their Home. One simulated
+publication matched an independent read, and the Goal closed on the original
+Work link. All 12 model calls settled and existing holds matched.
+
+Home and Goal show when a decision can only be viewed, closing a Home review
+returns focus to its opener, and Work leaves the draft readable while approval
+waits with the authorized person. The UI repairs were checked with a separate
+provider-free replay. The Home scenario used a sourced, prepared priority view.
+Codex played the founder role, so first-time human comprehension remains open.
+[Live run evidence](../../artifacts/alpen-cold-founder-20261118/live/result.json).
+
+## Current founder experience — 2026-11-18 — From priorities to an assignment
+
+Home puts requests that need the viewer ahead of supported suggestions and shows
+the recorded effect or rationale. A suggestion opens at its current context. An
+eligible expanded Goal offers **Start work on this goal** or opens its existing
+assignment. The button sends the exact Goal version through the authorized Ask
+route. An interrupted reply checks the original request, and the button uses a
+separate recovery scope from private Ask writing.
+
+Safari exercised the Home and Goal paths. On the isolated Alpen CLI simulation,
+the new button issued an assignment, the maintainer approved the exact edit,
+one publication matched an independent read, and the original Work link showed
+Goal achieved and Verified result. Existing usage holds matched. Targeted UI
+checks, TypeScript and build passed. This is local proof with simulated tools
+and zero model calls. Founder comprehension and production operation are untested.
+[Original Work result](http://127.0.0.1:61282/?view=work&work=goal-pursuit%3Af3609c35b514cd1883701afab5be925252fbc84d8e100f75f01f2288edd3b4ce).
+
+## Current Work position — 2026-11-18 — Alpen handover adapted to a changed release decision
+
+GPT-6.2 Sol took the expanded STR-4366 Goal with conflicting rollout reports
+and the saved local replay. It asked Mina to reconcile the reports, waited after
+an empty Slack check and resumed the same Work when the simulator delivered
+her revised decision. The new plan routed the handover to
+`alpen-alerting-acceptance`, identified the earlier report as staging and
+recorded the independent production alert-delivery receipt required for Mina
+to review the hold.
+
+One exact approval through the signed reviewer session enabled one simulated
+Jira comment. A separate read matched the approved text and the Goal closed.
+Chrome reopened the original Work URL with “Goal achieved” and “Verified result”.
+The native journal shows zero operator controls and one approval. All 24 model
+calls settled within the 32-call cap, and prior holds matched.
+[Reopen proof](../../artifacts/alpen-evidence-change-20261118/live/reopen-proof.json).
+
+## Current Work position — 2026-11-18 — Fresh Alpen CLI docs run finished with one approval
+
+In Chrome, “Complete this goal” from the expanded Goal launched one assignment.
+GPT-6.2 Sol authored a plan from an empty workflow catalog and drafted one
+v0.3.7 release paragraph. The simulated maintainer approved the exact edit.
+Fyralis published once, independently read the approved bytes and closed the
+Goal. The original Work link showed “Goal achieved” and “Verified result”.
+The native records show only the approval command and zero manual recovery
+actions. All 11 model calls settled within the 32-call cap. Historical holds
+and the prior CLI usage ledgers matched.
+[Reopen proof](../../artifacts/alpen-cli-docs-pilot-20261118/fresh-real-model/reopen-proof.json).
+
+## Current Work position — 2026-11-18 — Real model verified the simulated Alpen CLI guide
+
+GPT-6.2 Sol accepted “Complete this goal” from the expanded CLI docs Goal,
+authored a plan from an empty workflow catalog and drafted its own release
+link. The simulator initially rejected a removed blank line before the
+unchanged install command. The controlled test exercised the captured draft
+through exact approval, publication and byte-for-byte readback. The same
+live assignment and pending decision then reopened on the original URLs.
+
+The simulated maintainer approved the exact draft in Chrome. One publication
+and a separate matching read closed the Goal. Chrome and a fresh signed
+session reopened the original Work link as achieved. The completed assignment
+used 11 settled model calls. An earlier setup attempt used three settled calls
+before its proof binding was corrected. All 14 stayed within the aggregate
+cap of 32, and prior usage holds matched.
+[Reopen proof](../../artifacts/alpen-cli-docs-pilot-20261118/continue-approval/reopen-proof.json).
+
+## Current Work position — 2026-11-18 — Simulated Alpen CLI guide verified in Work
+
+A simulated teammate started “Complete this goal” in Chrome from the expanded
+CLI docs Goal. The test used public Alpen source and release evidence with
+scripted decisions and a local publisher. A separate simulated maintainer
+session reviewed and confirmed the exact text. The publisher saved the
+v0.3.7 link to one simulated page, and an independent read matched the
+approved bytes and the unchanged Testnet III installation command. The same
+Work URL showed “Goal achieved” and “Verified result” after reopening in Chrome.
+The local workspace remains available, and existing usage holds matched.
+[Reopen proof](../../artifacts/alpen-cli-docs-pilot-20261118/simulation/reopen-proof.json).
+
+## Current Work position — 2026-11-18 — Original Alpen Work link shows Goal achieved
+
+From the expanded STR-4366 Goal in Chrome, “Complete this goal” started one
+assignment. GPT-6.2 Sol planned from saved Alpen evidence and an empty workflow
+catalog. The native worker recorded an empty Slack check, accepted Mina's later
+simulated reply and resumed the same Work. The only successful operator action
+after delegation was approving the exact simulated Jira comment. A separate Jira
+read verified comment 800 as the sole publication. The Goal closed with evidence
+for the replay pass, current receiving queue and production rollout hold.
+
+The first preview hid Work navigation. A local read-only viewer reopened the
+same URL against the retained database, and Chrome showed “Goal achieved” and
+“Verified result”. The controlled run passed, all 21 real-model calls settled,
+and the previous usage holds matched before and after. This qualifies the Alpen
+journey with simulated Slack and Jira.
+[Run receipt](../../artifacts/alpen-product-acceptance-20261118/live/result.json)
+and [retained Work proof](../../artifacts/alpen-product-acceptance-20261118/live/browser-reopen-proof.json).
+
+## Current Work position — 2026-11-18 — Goal assessment uses the worker resume audit
+
+Goal reassessment now publishes the matched reply and queued Work transition
+from the native inbox and Work event journal. It carries the authorized audit as
+execution evidence through later Goal checks. Canonical closure still requires
+a separate outcome observation. The controlled native journey closed with the
+resume audit and independent Jira readback in its basis.
+
+The previous scratch database was retired, so the original Work link could not
+be updated. A fresh assessment-only replay used the archived worker audit, the
+exact Jira approval, the saved Jira readback and the original local replay.
+GPT-6.2 Sol closed the replay Goal. The first check correctly identified missing
+approval and local replay in the initial packet. Both requests settled, neither
+made a tool call, and the four historical holds matched.
+[Replay receipt](../../artifacts/alpen-resume-goal-closure-20261118/live/result.json).
+
+## Current Work position — 2026-11-18 — Late Slack reply resumes the original Work
+
+Goal Next and one-off authoring now disclose automatic Slack reply handling when
+the worker is installed and the scoped send and read grants share a Slack connection
+and recipient. The controlled journey and existing pause, sender and approval checks
+passed. In the real-model rerun, an empty poll left Work waiting. A second poll
+recorded Mina's matching reply and queued the same Work with zero resume commands.
+
+The simulated reviewer approved the exact text. Jira received one POST, and a
+separate read verified comment 800. The signed original Work response showed the
+Jira job complete. The parent Goal remained open because the test put a runtime
+resume criterion in its desired state and the final assessment could not find the
+native lifecycle event. The read-only audit confirmed that event independently.
+All 39 model calls across both runs settled and all four historical usage holds
+matched. Both owned live test databases were retired.
+[Verified Work receipt](../../artifacts/alpen-late-reply-disclosure-20261118/live/verified-work-result.json).
+
+## Current Work position — 2026-11-18 — Alpen Goal achieved from an empty workflow catalog
+
+From the expanded STR-4366 incident-review Goal, GPT-6.2 Sol authored a Slack
+plan and read Mina's simulated reply. It used her updated queue and rollout hold
+to author a Jira plan. The model corrected an invalid approval rule after native
+compiler feedback. The signed reviewer approved the exact comment. One Jira
+POST and a separate comments read verified comment 800. A fresh signed session
+reopened the original Work route with the Goal achieved. The Goal-filtered Work
+list returned the same assignment.
+
+An earlier run sent and checked the request as separate jobs. The simulator only
+delivered a reply after a formal wait, so that run stopped with missing evidence and
+zero Jira comments. The successful fixture delivers a reply after confirmed sending.
+Both runs settled 20 model calls, preserved four historical usage holds, and retired
+their isolated scratch databases. [Result](../../artifacts/alpen-unbuilt-reply-20261118/live/result.json).
+
+## Current Work position — 2026-11-18 — Two Ask assignments verify one Alpen Jira publication
+
+Direct Ask instructions beginning with “post” or “publish” can now prepare Work. The
+verbatim current-message check still rejects quoted instructions. In the Alpen simulator,
+a reviewed workflow mapped the current saved handover to a publication ID without requiring
+the operator to enter it. Two GPT-6.2 Sol Ask requests led to separate plans and exact approvals.
+Both original Work routes completed on separate Jira readbacks of comment 800. Jira received
+one POST. The successful run settled 12 model calls, and two calls in an earlier stopped attempt
+settled. All four historical holds matched. [Result](../../artifacts/alpen-ask-publication-20261118/test_alpen_ask_shared_publication-live/result.json).
+
+The harder follow-up let GPT-6.2 Sol plan the STR-4366 handover, resolve conflicting
+status reports, and revise its plan when the release decision changed. Work rejected
+approval for the earlier draft. The final approval published the revised comment once,
+and the original Work route showed an independent Jira readback. In a separate
+40-account migration, controlled setup revoked access after 18 moves. After three
+simulated manual moves and restored access, the model read current state, moved
+only the remaining 19, and verified all 40 on the same Work route. Both model lanes
+settled, with all four historical holds unchanged.
+[Handover result](../../artifacts/alpen-adaptive-work-20261118/test_alpen_handoff_conflict_and_reapproval-live/result.json)
+[Migration result](../../artifacts/alpen-adaptive-work-20261118/test_account_migration_replans_from_current_readback-live/result.json).
+
+## Current Work position — 2026-11-18 — Lost Jira responses and shared publications recover
+
+The action journal now reserves a durable correlation token before dispatch. Jira
+uses it to recover the exact comment after a dropped response. Tools that declare
+a stable publication identity share one dispatch across separately approved Work
+items on the same installed account. Each Work completion cites an authorized
+readback. A changed payload under the same identity is refused. Ordinary Jira
+comment creation still supports intentional repeats.
+
+The controlled checks recovered both original failures, including concurrent Work.
+GPT‑6.2 Sol posted the simulated STR‑4366 comment and completed from the recovered
+comment 800. It independently verified both original Work records after one simulated
+delivery. All six requests settled and all four existing usage holds matched.
+The migration smoke recovered an older receipt with a saved Jira ID and preserved
+an older unacknowledged effect as uncertain. [Proof](../../artifacts/shared-effect-recovery-20261118/summary.json).
+
+## Current Work position — 2026-11-18 — Five hard recovery scenarios exercised
+
+GPT‑6.2 Sol routed conflicting customer reports to the release owner, and a separate
+Work run recovered delivery after the current wording changed. The real model reopened
+the migration record after a grant interruption, read the current IDs, and moved only
+the remaining 19 accounts. The onboarding assessment first held a Goal open at 3/100
+and then with conflicting undated reports. A dated 1/100 retest closed its original
+assignment route. Exact delivery and queue-change boundaries also passed provider-free.
+
+Two controlled scenarios exposed remaining product gaps. Jira held one saved comment
+after dropping its response. Fyralis stopped after restart because the connector had
+no returned comment ID for readback. Separate operators could not read the other's
+assignment or approve on their behalf, but two independently approved Work records
+delivered the same business update twice. The pause and approval checks exercised
+their independent scopes. All 15 requests settled and four earlier usage holds matched
+before and after. [Campaign receipts](../../artifacts/hard-work-qualification-20261118/campaign.json).
+
+## Current Work position — 2026-11-18 — Alpen Ask change and pause recovery verified
+
+Started an isolated STR-4366 assignment from the saved Alpen replay. GPT‑6.2 Sol
+interpreted both Ask messages. Fyralis told the operator that the revised instruction
+had not changed the existing assignment. The original Work bookmark kept the accepted
+instruction. While paused, the correlated Slack reply arrived in the simulator and the
+worker made zero model or tool calls. Resume restored the exact wait and picked up the reply.
+
+The controlled Work steps obtained exact simulated approval, posted one Jira comment,
+and independently read back comment 800. GPT‑6.2 Sol then cited that native readback.
+A fresh signed session returned Goal achieved and the verified result on the original
+assignment route. All three requests settled. The four earlier usage holds matched before
+and after, and both owned scratch databases were retired. [Work result](../../artifacts/alpen-instruction-pause-recovery-20261118/result.json)
+and [usage preservation](../../artifacts/alpen-instruction-pause-recovery-20261118/holds-after.json).
+
+## Current Work position — 2026-11-18 — Goal closure requires outcome evidence
+
+An approval or execution receipt alone cannot close a business Goal. Goal assessment
+and closure classify the same native sources, and Work exposes a reassessment action
+when the outcome needs independent evidence. A changed instruction in Ask reports
+that the existing assignment still has its original instructions. Evidence delivery
+checks the current pursuit version and preserves a human pause and the saved wait.
+
+Goal questions and Work use the tool actions that fit their remaining allowance.
+An explicitly authorized saved-evidence recovery can assess or wait for evidence,
+with zero tool grants. Contact-window denials keep their deadline reason through the
+gateway and Work. A fresh authorization can continue on the original link, with
+its prior runs and usage holds retained.
+
+In one isolated test assignment, GPT-6.2 Sol kept a 25% conversion Goal open at 18%
+after exact approval. GPT-6.1 Sol used the new independent 26% retest, and Fyralis
+closed the Goal on the original Work route. Both provider requests settled. The
+successor used zero tools, repeated zero effects, and retained the predecessor's
+unknown usage hold. [Original Work readback](../../artifacts/goal-work-boundary-repair-20261118/original-work-result.json).
+The final controlled regression also uses the separately published human decision and
+a generated workflow draft as false completion evidence. The closure gate rejects both
+sources and still recovers on the same assignment from the independent measurement.
+[Controlled proof](../../artifacts/goal-work-boundary-repair-20261118/controlled-final.xml).
+
+## Current Work position — 2026-11-18 — Onboarding Goal closed from the saved retest
+
+The bounded final check reused the exact saved result for O001–O100. The first
+GPT-6.2 Sol request proposed a memory search, which the zero-tool limit denied
+before lookup. A second request restricted to the issued evidence cited the existing
+retest and confirmed that 0/100 failures meets the below-2% target. The canonical
+Goal closed with the retest as an original in its operation evidence.
+
+Both model requests settled and all four earlier usage holds were verified. The
+queue configuration, Work and approval journals, and retest remained intact. A
+fresh signed session and the browser showed Goal achieved and Verified result on
+the original Work link. The read-only preview exposes Work and refused a Work
+control command. [Native result](../../artifacts/goal-work-sequential-recovery-20261118/onboarding-final-check-evidence-only/result.json)
+and [original link receipt](../../artifacts/goal-work-sequential-recovery-20261118/onboarding-final-check-evidence-only/original-work-reopen.json).
+
+## Current Work position — 2026-11-18 — Sequential real-model recoveries verified three changes
+
+The original Alpen, customer update, and onboarding assignments received one bounded
+successor each, in that order. Each used GPT-6.2 Sol with simulated tools and reviewers.
+Alpen resumed on Mina's same-thread Slack reply, approved one exact STR-4366 Jira
+comment, and independently read back comment 800. The CU-204 reviewer approved the
+exact internal draft and independent readback matched the saved bytes. Both original
+Work links show Goal achieved and Verified result.
+
+Onboarding exposed an expired grant on an optional saved method blocking unrelated
+authoring. Discovery now skips that method, and an explicit attempt to use it still
+fails. The focused expired-grant journey and signed recovery journey passed after the
+fix. Onboarding resumed the same successor with four settled contacts and the original
+deadline. Bob approved the queue change and the independent O001–O100 retest fell from
+18 failures to zero. Its original link records the completed work and shows Needs
+attention for the open Goal. The final reassessment had 176 seconds left and required
+a 180-second contact window, so the gateway stopped before calling the provider.
+
+All fresh contacts settled. The four original unknown holds and the three original
+assignment databases were preserved. [Alpen readback](../../artifacts/goal-work-sequential-recovery-20261118/alpen/independent-readback.json),
+[CU-204 readback](../../artifacts/goal-work-sequential-recovery-20261118/customer/independent-readback.json),
+[onboarding retest](../../artifacts/goal-work-sequential-recovery-20261118/onboarding-resumed/independent-readback.json),
+[assessment stop](../../artifacts/goal-work-sequential-recovery-20261118/onboarding-resumed/final-assessment-stop.json),
+and [preserved usage](../../artifacts/goal-work-sequential-recovery-20261118/preserved-usage.json).
+
+## Current Work position — 2026-11-18 — Controlled recovery verified on the original assignment
+
+Goal and Workflow authoring disclose current typed references for exact tool scopes. A
+one-off verifier scope mismatch reaches proposal correction before Work issuance.
+The native reply reader shares the assignment's tool allowance and observes its pause.
+In one controlled signed journey, Ask opened the original Work link, a bad scope was
+corrected, a wrong Slack sender was refused, pause made no calls, and resume accepted
+the correct reply. An unauthorized reviewer and stale version were refused. The exact
+approval produced one Jira comment and independent readback verified the saved effect.
+A fresh product session saw the achieved Goal on the original assignment. The Work-only
+preview now routes exact assignment controls through the existing session and Goal checks.
+[Controlled proof](../../artifacts/goal-to-work-e2e-20261117/controlled-work-preview.json).
+
+The three GPT-6.2 Sol canaries started from their expanded Goals. Provider HTTP 429
+stopped Alpen and the internal customer update in Next. Onboarding completed its
+investigation, kept the unmet Goal open, and prepared the blue-queue repair. The first
+repair turn then received HTTP 429. All live Work links reopen with Needs attention.
+The three runs used 28 requests, 25 with settled usage, and made zero approvals and
+zero writes. Their three unknown holds and the earlier Alpen hold remain intact.
+[Alpen and customer results](../../artifacts/goal-work-journey-canary-20261118/current/live-outcome.json)
+and [onboarding result](../../artifacts/goal-work-onboarding-canary-20261118/live/blocked-outcome.json).
+
+## Current Work position — 2026-11-17 — Alpen Slack reply resumes Work, Jira preparation stops
+
+GPT-6.2 Sol high started the same Alpen follow-up from the expanded Goal and issued the
+original Work URL. A version-bound native correction supplied the installed Slack reference
+kind without supplying the business facts. The real model sent one simulated DM and waited.
+Native intake matched Mina's reply to the original outgoing request and resumed the same
+Work step. The step completed and stayed visible on the original URL after cold read.
+Jira preparation rejected checks pointing at Company files instead of issue resource 100.
+Zero Jira approvals and comments exist. The original hold of 85,461 input tokens remains.
+The combined run used 26 provider requests and 9 tool calls within the original cap.
+[Executed result](../../artifacts/alpen-followup-real-20261117/gpt62-followup-outcome.json).
+
+## Current Work position — 2026-11-17 — Alpen incident follow-up blocked at Ask
+
+The isolated STR-4366 follow-up used the saved Alpen replay, one simulated Slack
+recipient and one simulated Jira issue. Current native reply, exact approval,
+authoring and usage checks passed before egress. From the expanded Goal, Ask sent
+one real gpt-6.1-sol request. The provider rejected it at capacity and returned
+no usage. The host closed the run and preserved the 85,461-token reservation.
+The browser kept the original request. Native readback confirmed zero Work or
+pursuit records and zero simulator calls. Retained the local Goal preview at OID
+669709922. [Attempt and hold receipt](../../artifacts/alpen-followup-real-20261117/first-attempt.json).
+
+## Current Work position — 2026-11-17 — Original Alpen Work link shows verified Goal closure
+
+The fresh bounded real-model recovery on the existing STR-4366 assignment drafted one
+exact edit to `erpc/networks.go`. The synthetic release reviewer approved the validated
+change in the isolated workspace. The saved source matched the approval and the independent
+Go, RPC, Loki and Grafana replay passed on that same revision. Both unsupported-method
+probes returned −32601, healthy and retrying traffic passed, and one alert was delivered.
+The native Goal closed as achieved after 26 settled model contacts and 18 tool calls.
+The original Work link shows Goal achieved, Verified result, and the independent check.
+Both earlier runs and their allowances remain in history.
+[Verified closure receipt](../../artifacts/planner-real-work-20261117/alpen-verified-closure.json).
+
+## Current Work position — 2026-11-17 — Bound the evidence sent with each Work decision
+
+The Work projection separately limits inline source bodies, tool results, invocation
+arguments and tool schemas. It gives the current Goal and Next priority and issues
+descriptive, revision-pinned references to the saved records. The native inspection
+route still reads the original content under current access. Work carries up to two
+earlier exact pages alongside the latest inspection, with each revision checked again.
+The rejected Alpen
+Work turn was reconstructed in its recorded provider envelope. The request fell from
+413,420 to 135,480 bytes and passed the same host budget check with all 31 originals
+available. The native multi-turn regression renders the provider prompt, exercises the
+host meter, compares two omitted originals and completes a checked action after store reopen.
+The stopped Alpen recovery and its recorded usage remain available for later qualification.
+[Budget replay](../../artifacts/planner-real-work-20261117/work-context-budget-replay.json).
+
+## Current Work position — 2026-11-17 — Plan model-authored content after source inspection
+
+Goal one-off authoring now tells Work when to draft required tool content from confirmed
+evidence. Native resource and revision bindings and exact approvals still govern writes.
+The focused native gate passed, including correction, approval and independent checks.
+Both real-model assignments reopened from Ask, the expanded Goal and the Work queue.
+The customer update closed after exact approval and byte-for-byte readback. Its original
+Work link shows the saved text and independent check. In the isolated Alpen replay, the
+model drafted and validated four edits, saved a revised plan after steering, and applied
+the exact approved patch. Alert delivery recovered, but the fixed replay caught an RPC
+code mismatch. The input allowance stopped the run with all known usage settled. The
+original Work link shows Needs attention, and the precise observation is attached to
+that assignment. [Customer receipt](../../artifacts/planner-real-work-20261117/customer-result.json)
+and [Alpen receipt](../../artifacts/planner-real-work-20261117/alpen-result.json).
+
+The authorized Alpen recovery reopened the original link and retained the first run, its
+approval and its measurement. An undersized source packet stopped the first recovery
+start before any model contact. Restoring the original source capacity resumed the same
+run with its deadline and allowance preserved. The model saved a focused correction plan.
+The next Work request exceeded the remaining input allowance before dispatch after 13
+settled provider contacts. The correction has no second approval, source write, retest
+or verified Goal closure. The original link shows the latest task and earlier run history.
+[Recovery receipt](../../artifacts/planner-real-work-20261117/alpen-recovery-result.json).
+
+## Current Work position — 2026-11-17 — Real-model Alpen browser trial stops before approval
+
+“Finish this goal” in the expanded STR-4366 Goal used the real model and admitted one
+local assignment. Ask, Work, and the expanded Goal reopened it. Steering produced
+plan version 2, and two source investigations completed. During the third, the Goal
+used its 44 model requests after one settled Ask request. All 45 contacts settled.
+The reviewer queue was empty, the replay had zero source effects, and the Goal is active.
+The original Work link shows Needs attention and the investigation history. The actual
+allowance reason is in the native record. Both browser sandboxes have independent live
+databases. [Result](../../artifacts/alpen-ask-model-browser-20261117/result.json)
+
+## Current Work position — 2026-11-17 — Alpen patch approval explains the change
+
+The isolated STR-4366 review shows the reason for the proposed source edit, what the
+replay will check after approval, and the exact before and after code. The localhost
+preview reopened the same Work assignment and decision. The approved patch from the
+earlier round is still in the replay, and the logging patch is pending at decision version 1.
+
+## Current Work position — 2026-11-17 — Alpen STR-4366 browser sandbox prepared
+
+The expanded Goal opens with Alpen's saved incident evidence and an isolated tool workspace.
+The requester can say “Finish this goal.” The separate synthetic approver receives the exact
+change. The first post-change alert is deliberately dropped at the simulated destination.
+The disposable HTTP smoke reached approval without edits. The handoff workspace has zero
+assignments and effects. Semantic choices are scripted and the verifier uses the local replay.
+
+## Current Work position — 2026-11-17 — Team Work approval and PR #20 verification
+
+The Work-enabled preview accepts exact native Work approvals through the named reviewer
+profile. A real model delegated the PR #20 rollout handoff from Ask. Work and the expanded
+Goal reopened the original assignment, and steering produced plan version 2. Akalakheti
+approved the exact file. The publication and independent Work verifier completed, and an
+authenticated download matched the approved 943 bytes. The original link shows Needs
+attention and Check the result against the goal. The 20-request native Goal allowance ended
+before reassessment could close it. The live local workspace retains the result and history.
+
+## Current Work position — 2026-11-17 — Completed Work shows the approved content
+
+The original PR #19 Work link now shows the approved release recommendation, the complete
+approved brief on demand, the independent verification source, and the original assignment.
+The expired file grant is enforced. Work resolves the version of the consumed approval through
+the authorized Decision reader. The approved text matched the independent read-back digest.
+
+## Current Work position — 2026-11-17 — Completed results are visible from Work
+
+Work groups assignments by attention and progress. The first completed result in the visible
+queue shows its authorized outcome, and View result opens the original assignment. The completed
+detail leads with the result and its verification. The original request and history are available
+below. This was checked from the PR #19 workspace's Work landing page.
+
+## Current Goal position — 2026-11-17 — Achieved Goals explain the outcome
+
+The completed Goal shows what was achieved, the recorded completion date and the exact closure
+evidence. If the current Goal has matching verified Work, its observed result and a link to the
+original assignment lead the view. Original scope, work, decisions and tracked action outcomes
+remain available. The Goal Focus payload obtains closure details from the authorized canonical
+history.
+
+## Current Work position — 2026-11-17 — Goal Next preserves publication order
+
+Goal Next receives the exact requester instruction from the authorized pursuit. For an approved
+publication followed by verification, its guidance uses current evidence to determine which
+version exists. Authoring carries the requested order into the write and independent readback.
+The native regression exercises exact approval by the named actor, publication and readback in
+order. The PR #19 capture showed the prior Next input dropped the original instruction and
+released verification against a missing file. A fresh real-model pilot in the team workspace
+is still open. The available team launcher rejects model and Work activation.
+
+## Current Work position — 2026-11-17 — Delegation, exact review and results read as one journey
+
+Ask acknowledges an admitted assignment and explains the next checkpoint. Work shows who moves
+next, with completed and remaining steps available around the active card. Home opens a waiting
+decision directly, and Work filters assignment rows with the visible ledger. Exact confirmation
+holds the reviewed version and requires another choice when it changes. Verified Markdown results
+can lead with their first paragraph and keep the independent check one step away. The scoped native
+browser run and the original local PR #19 preview were checked. [Acceptance](../reports/fyralis-founder-work-redesign-20261117.md)
+
+## Current Work position — 2026-11-17 — Real-model PR #19 checklist verified
+
+Ask Fyralis delegated a merge-readiness checklist for PR #19 at GitHub head d4933e0. Work
+and the expanded Goal reopened the same assignment. The first plan attempted verification
+before publication. A corrected run retained the original Work link and incorporated steering
+to lead with confirmed GitHub signals and give the author and reviewer one action each.
+Repository admin akalakheti approved the exact text. A separate read-back and an authenticated
+browser download matched the approved bytes of pr-19-merge-checks.md in Company files.
+The original Work link shows Goal achieved, Verified result, Nothing left and both runs in
+history. The scoped local pilot used a real model and read-only GitHub access.
+
+## Current Work position — 2026-11-17 — PR #19 verified on its original Work link
+
+The live PR #19 pilot recorded akalakheti's approval of the exact brief at head d4933e0.
+Fyralis published revision 1 of pr-19-review-brief.md to Company files. A separate verification
+command and the browser's authenticated download matched the approved 1,320 bytes. The original
+Ask-to-Work link reopened and reloaded with Goal achieved, the verified result and its source,
+and Nothing left. Work now uses the active browser session context for artifact downloads.
+The pilot uses a fixed local workflow and the completed workspace remains available.
+
+## Current Work position — 2026-11-17 — Work reads as Completed, Current step, and Remaining
+
+An assignment opens with the request and two expandable plan sections around its current step.
+The current action and its blocker carry the strongest visual weight. The PR #19 page shows the
+prepared draft and updated plan, publishing blocked on approval, and verification still to do.
+Review approval opens the exact pending request in the approver's queue. Returning reopens the
+same Work bookmark. A read-only browser replay of the earlier achieved assignment showed the
+verified result, its original source and nothing remaining. The result and retained usage hold
+fingerprints matched before and after the replay. The live PR #19 approval is pending.
+
+## Current Work position — 2026-11-17 — Work opens on the request and next action
+
+Assignments now have their own reading view from Ask, Work, the expanded Goal and the original
+bookmark. The live PR #19 page shows the request, the proposed brief’s release call and the path
+to its pending approval. Later, the verified result, original sources and created files lead.
+Earlier assessments, the saved plan, step controls and run history remain available. The live
+pilot was checked at desktop and phone widths, with approval still pending. A separate native,
+provider-free browser run delegated, returned from Work and Goal, steered the saved plan, recorded
+one exact approval, measured 18 to 0 failures and reopened the verified result and original
+evidence on the same bookmark.
+
+## Current Work position — 2026-11-17 — Work and Decisions are linked in the PR #19 pilot
+
+The approver’s navigation links to Work, and Work links back to Decisions. The local preview
+advertises the links for its two profiles. The browser follows the handoff, opens the original
+PR #19 assignment, and returns to Decisions. Native operation checks and the pending exact
+approval remain in force.
+
+## Current Work position — 2026-11-17 — Exact approval opens as a readable brief
+
+Work approvals show the proposed content, destination, and revision before the action controls.
+The existing native action record stays available under Exact approval record. Confirmation
+sends the original decision ID, version and choice. The live PR #19 pilot reopened its original
+pending decision after the frontend swap. Browser checks covered desktop and 390px widths and
+opening and cancelling confirmation. A fixture committed the exact version and checked the
+receipt. The pilot approval remains with its named approver.
+
+## Current Work position — 2026-11-17 — Recovery keeps the original Work bookmark
+
+The original Work bookmark now opens the latest run of its native restart chain. Work and
+expanded Goal show one assignment with earlier runs in history. Commands keep their native
+run identities. On the original synthetic company, the saved Ask-to-Work link opens the
+real-model recovery result at0/100, and the prior plan remains readable. The Goal, Work,
+Evidence and provider accounting fingerprints match before and after the browser check.
+[Implementation and acceptance](../reports/work-recovery-link-20261117.md)
+
+## Current Work position — 2026-11-17 — Real-model assignment closes after authorized recovery
+
+An explicitly authorized native successor finished the same synthetic onboarding Goal in the
+original database. Real gpt-6.1-sol recovery used10 known requests and4 tool calls. Bob approved
+the exact blue-queue change in Work. The independent retest measured18/100→0/100. Canonical
+achievement, saved Work and expanded Goal reopen, original-source read, and native cold read
+passed. The previous unknown usage and host accounting are preserved. Recovery host and helper
+stopped. OID669455786 remains with zero clients to retain both the hold and closure.
+[Executed recovery proof](../reports/work-assignment-real-model-recovery-20261117.md)
+
+## Current Work position — 2026-11-17 — Real-model assignment proves steering and stops before approval
+
+Real gpt-6.1-sol/medium admitted the synthetic Goal through Ask and saved a revised Work
+plan after browser steering. Work and expanded Goal reopened the same assignment before
+issuance and after the hold. The independent investigation measured18/100. Physical request18
+ended with an incomplete provider stream during reassessment, retaining one unknown receipt
+and133,528 reserved input tokens. No approval or repair occurred. Owned runtime stopped.
+The unfinished synthetic DB remains at OID669455786 with zero clients.
+[Exact evidence and recovery boundary](../reports/work-assignment-real-model-20261117.md)
+
+## Current Work position — 2026-11-17 — Assignments connect Ask, Work, and Goal
+
+The Work page follows one native Goal pursuit across preparation, issued jobs, steering, exact
+approval, observation, and closure. Ask and expanded Goal open the same saved assignment.
+Standalone Work IDs still resolve. Results pair the published Goal assessment with the starting
+point and original evidence. [Implementation and acceptance](../reports/work-assignment-redesign-20261117.md)
+
+## Current Work position — 2026-11-17 — Premature Work-detail reads fixed
+
+Handoff reserves a Work ID before creating its record. The browser now honors native launch
+phase before reading details. Focused native HTTP/publication/recovery and frontend tests pass;
+the actual provider-free browser flow holds/reloads before issuance with0 premature reads, then
+completes approval,18/100→0/100, Goal closure, reload and cold read with0 failed API requests.
+No model requests, permission changes or deployment. Owned test runtime/DB retired; earlier
+charged bundles preserved. [Root cause and proof](../reports/work-detail-publication-20261117.md).
+
+## Current Work position — 2026-11-17 — One Goal completes through Ask in the frontend
+
+A fresh synthetic onboarding Goal passed actual React Ask → native pursuit → model-derived
+investigation/repair → exact Bob approval in the browser → 18/100 to0/100 → canonical achieved
+closure, browser reload and native cold read. Used29 known requests/12 tools/994.5s within32/
+32/1500s; unused capacity closed, seven owned DBs retired, owned runtimes stopped. Browser title,
+pursuit rendering/bookmark and approval handoff gaps are repaired with focused regressions.
+Four transitional Work-detail404s recovered; full UX/production qualification is not claimed.
+Company accounts disconnected; no deployment. [Proof and limits](../reports/goal-ask-browser-20261117.md).
+
+## Current Work position — 2026-11-17 — Alpen Goal closes with the real model
+
+The same abstract Alpen alerting Goal now passes actual-model assessment → Next → authoring →
+exact native approval → model-written three-file patch → real Go/RPC/Loki/Grafana tests →
+achieved reassessment → canonical Goal closure and cold read. Alert delivered, healthy RPC
+passed, query200;4,407→459 log bytes and5,623→0.733ms ignored-method execution in the fixed replay.
+Final pool used12 known requests/6 tools/15m16s; unused8 requests/6 tools closed. All134 cumulative
+Alpen contacts and the185,522/137,502-unit earlier holds remain. No old pool was reopened.
+Current source-bound proof reuses88 unchanged native checks/retained-history closure plus25
+focused registration/actual-CLI/timeout controls. New core regressions are registered in the
+standard gate. Completed owned DBs, including working OID668881465, are absent;4,586 predecessor
+files and credential bytes are preserved, private model homes removed. A tested review patch
+reconstructs the verified source exactly. Company disconnected/frontend and production unqualified.
+[Audit, root fixes, failed attempts, actual result and cleanup](../reports/goal-work-system-audit-20261117.md).
+
+## Current Work position — 2026-11-17 — Capacity/native closure pass; model stops on plan step identity
+
+Mandatory originals can use their explicitly admitted bootstrap/Search pool, preserving
+the prior500k total maximum and100k per-Search/optional-page limits. Focused packet checks
+and the captured118k same-Goal native repair pass:1→1→0, two approvals, final reassessment,
+canonical Goal closure and cold read. Its isolated DB is retired. The real-model continuation
+passed the capacity handoff, then invented WorkPlan step IDs despite correct version/final
+check keys. Five repeated generic rejections exposed a separate recovery/feedback gap.
+Dispatch stopped;16 new known requests/6 tools, cumulative60/29, zero model source writes
+or autonomous closure. All unused allowance is closed; old conservative reservation/receipts
+remain. Owner helper/private homes are closed/absent. Keep only unfinished working DB
+`fyralis_alpen_goal_bc342036deb5`/OID668881465, zero clients. Company disconnected, frontend
+deferred. [Exact proof, remaining gap and cleanup](../reports/alpen-goal-capacity-and-model-20261116.md).
+
+## Current Work position — 2026-11-16 — Native Alpen closure passes; phase-budget continuation active
+
+Mandatory Goal originals now use spare Search capacity within the same total; full native
+Alpen1→1→0, exact approvals/restart, final reassessment, canonical closure and cold read pass.
+The initial38-check source-bound basis is retained. A real-model inspection-only choice exposed a
+missing synthetic-host read verification profile; its additive repair passes captured native
+inspection→reassessment→repair-authoring and restart checks. First6 settled requests/1 tool stay
+consumed. That continuation completed inspection, then exposed capacity discarded when Outcome
+reduced Search rounds. The repaired central allocation preserves the original60k phase envelope;
+42 fresh native checks pass including Goal closure/cold read and50k cross-phase delivery. A
+captured same-Goal replay releases the formerly blocked Outcome and authors repair without writes.
+The third admission is active at21 requests/20 minutes/24 tools, retaining19 prior calls/8 tools.
+Cumulative request/tool ceilings stay40/32. Company
+disconnected/frontend deferred. Keep working DB `fyralis_alpen_goal_bc342036deb5`/OID668881465:
+it holds the active case and all admission histories. [Scope, current receipts and limits](../reports/alpen-goal-capacity-and-model-20261116.md).
+
+## Current Work position — 2026-11-16 — Alpen native Work succeeds; final assessment exceeds text capacity
+
+Current sources are downloaded and verified; required folders are pinned Keep Downloaded.
+The scoped Go binding now traverses ordinary Goal/Next/authoring/exact approval/Work and restart.
+Real independent replay gives1→1→0: the first repair is insufficient, the second restores the
+alert while preserving RPC controls. Final reassessment stops at8 mandatory originals exceeding
+the30,000-character packet; canonical closure/cold read and paid-entry qualification remain
+unproved. No model/company contact or allowance opened; both owned native test DBs are absent
+and all owned runtimes are stopped. [Exact failure and retained receipts](../reports/alpen-alerting-native-20261116.md#native-goal-attempt--2026-11-16).
+
+## Current storage position — 2026-11-16 — Aggressive cleanup leaves seven working/source datasets
+
+Deleted25 obsolete DBs and81 old full backup bodies after saving77 selected failure/repair rows,
+historical budgets/leases/pursuits and3,921 observation records. All4,773 indexed evidence files,
+62 retained canonical cores, ten keeper identities, seven protected read roots and ten preview
+HEADs pass. System Settings110 GB available. Current apps/original source/three actual Work
+sources remain; full old checkpoint restoration is deliberately retired. No backup/model call,
+client forcing, human-pause or runtime policy change.
+[Exact inventory, failures, proof and limits](../reports/database-aggressive-cleanup-20261116.md).
+
+## Current storage position — 2026-11-16 — Additional four copies and five export bodies retired
+
+On “more”, retired the unused October workspace/contract/nine/integrated physical copies and
+five successful completed-worker routing supplements. Storage now50.25 GB available; all35
+keeper identities, retained metadata/core hashes, six protected read roots and ten previews pass.
+Original subject/current pilot/Nov10/Work datasets, failures and human pauses remain; retired
+full-copy/full117-table restoration is no longer guaranteed. No backup/model/runtime change.
+[Exact additional cleanup proof](../reports/database-cleanup-20261116.md#additional-cleanup-after-more--2026-11-16).
+
+## Current storage position — 2026-11-16 — Five obsolete Learning copies retired
+
+Renewed lesson-first cleanup removed five October30–31 full Learning copies after owner OID,
+terminal receipt, successor, process and zero-client checks. All39 remaining identities and107
+original metadata hashes match; protected read roots match and all ten previews return200.
+Storage shows33.51 GB available. Original bundles/holds/ledgers remain; no backup/model call or
+runtime policy change. Manual cleanup is proved; automatic growth prevention is unverified.
+[Deletion evidence and limits](../reports/database-cleanup-20261116.md).
+
+## Current Work position — 2026-11-16 — Runner sources restored; environment download pending
+
+The three current runner files now match the saved native hashes exactly. Immediate10s import
+smoke fails because other required source modules and Python dependencies are still cloud-only.
+Requested code/environment Keep Downloaded, excluding artifacts/database history. No Go binding,
+native Goal trial or model execution started; original standalone incident proof is preserved.
+Company disconnected/frontend deferred. [Readiness evidence](../reports/alpen-alerting-native-20261116.md#runner-files-restored--environment-gate-still-blocked).
+
+## Current Work position — 2026-11-16 — Alpen incident replay and recovery proved; Goal trial blocked
+
+Real public eRPC reproduces STR-4366's ignored-method retries/log duplication. The pinned-source
+reference repair reduces5.62s/4,407 bytes to1.08ms/437 bytes; another ignored method, mixed eligible
+routing and actual transient503 recovery pass. Real Loki/Grafana show the same30-request replay
+loses the injected-error alert before repair and delivers it after repair at the fixed32KiB limit.
+This is a scaled local replay, not Alpen's deployed version or production qualification. Full
+Goal-to-Work preparation stops before spending: three current runner sources are iCloud dataless
+and fail2s reads. No Work Go binding/native Goal case, model run, company/frontend operation or
+production deployment is claimed. All owned runtimes/readers stopped; no PostgreSQL copy/model
+allowance opened. [Evidence and remaining gate](../reports/alpen-alerting-native-20261116.md).
+
+## Current Work position — 2026-11-16 — Three synthetic model cases complete; AC admission removed
+
+The same unsuccessful-attempt Goal now closes/achieves after exact copper approval/Work,
+independent18→18→0 and cold read. Alongside the original already-achieved and first-fix/pause-
+recovery successes, all three fresh business cases have actual-model completion evidence; the
+third needed explicit continuation. Used11 continuation requests/5 tools/20m34s, including the
+user-requested AC-policy hold/requalification; no extra requests beyond14. Campaign cumulative
+57 known/24 tools, zero unknowns/reservations; unused11 of the hard continuation ceiling closed.
+AC is no longer required; owned-helper/liveness/diagnostic/deadline checks remain. Battery red→
+green and29 fresh admission/host controls pass; selected handoff survives same-job transport
+replacement without resetting its4 consumed calls. Completed archive contracts/replay and source
+mapping pass. All1557 old files/auth/charges and44 other DB identities preserved; owned copies/
+helpers retired. Company disconnected/frontend deferred; broad regression/production unverified.
+[Combined completion proof and exact changes](../reports/goal-work-multicase-completion-20261116.md).
+
+## Current Work position — 2026-11-16 — Fresh multi-case model campaign: two pass, third held at deadline
+
+All three native rehearsals and current source/entry/accounting controls pass. Actual model closes
+the already-achieved case without Work and the first-fix case after exact approval/pause/resume,
+independent18→0 and cold read. The fresh unsuccessful case completes approved blue Work, remains
+18/100, performs a diagnostic verification and prepares copper; its20-minute case deadline then
+blocks Work issuance. No second write/approval. Used46 known requests/19 tools/27m31s overall,
+zero unknowns/reservations; unused14/29 closed. The rigid subcase allocation did not accommodate
+the model's longer valid route despite time remaining in the35-minute shared bound. Full fresh
+multi-case qualification is incomplete. Completed exports replay unchanged; completed/preparation
+DBs retired. One unfinished owned DB retained with0 clients; all44 original DB identities/571 old
+files/auth preserved; own helpers closed. Company disconnected/frontend deferred; no retry.
+[Exact result, trajectory and remaining proof](../reports/goal-work-multicase-20261116.md).
+
+## Current Work position — 2026-11-16 — Same-Goal real-model continuation passed
+
+The fixed-host continuation completed the same synthetic Goal: approved copper Work, independent
+0/100 failures, fresh achieved assessment, canonical closure and fresh-process readback. Aggregate
+history18→18→0 retains both approvals/effects. Used11 new known requests/5 tools/8m13s; cumulative
+28 requests/13 tools. Unused12/19 closed; zero unknowns/reservations. Current scoped native proof,
+28 fresh host/admission controls and entry/CLI preflights pass. Completed case/preparation DBs
+retired; all44 other baseline identities/340 predecessor files/auth preserved; owned helper closed.
+One synthetic continuation is qualified; broader multi-case/company/frontend operation remains
+unverified and no follow-on run is started. Company disconnected; frontend deferred.
+[Result, exact scope and cleanup](../reports/goal-work-fixed-host-continuation-20261116.md).
+
+## Current Work position — 2026-11-16 — Exact trial-host failure repaired offline
+
+Reproduced `AssertionError: Awake powered host required` through the actual transport callback.
+The new helper died with its setup command; an unrelated older helper masked this until expiry.
+The versioned repaired trial entry owns AwakeTrialHost in its long-lived process, checks its own
+PID, and preserves typed host diagnostics. Captured native Search→Next answer→stored replay passes;
+deliberate helper loss persists pursuit_stopped plus the exact host cause. Eight focused checks
+pass. No Goal/Work business-runtime change, model/company requests or broad suite. Replay copy
+retired; all45 original DBs/340 closed-trial files/native state and credentials preserved. Original
+case remains18/100/held; unused23 requests closed, live rerun unverified, frontend deferred.
+[Exception, proof and scope](../reports/goal-next-search-replay-20261116.md).
+
+## Current Work position — 2026-11-16 — Scoped admission fast; model trial stops after Search
+
+Scenario admission measured 0.13s, reusing matching native lifecycle receipts and qualifying only
+the two new admission files. Current entry controls, native preparation and CLI loopback pass;
+company-host/full-regression consumers and the native business driver remain unchanged.
+The approved single trial closes at 17 known requests/8 tools/~7m50s, zero unknowns. One exact-
+approved blue Work completes; independent failures remain18/100. Fresh assessment keeps the Goal
+open. Second Next Search completes, but its following local provider turn fails before request18
+with generic provider_call_failed. Exact underlying exception remains unverified; source proof
+and the configured CLI pin still pass. Next proof: captured offline Search continuation, no calls.
+Unused23 requests/24 tools closed; one new zero-client unfinished case retained. Original44 DBs,
+credentials/old ledgers/unknown hold preserved, no private home remains, awake assertion stopped.
+Company disconnected/frontend deferred. [Evidence and limits](../reports/goal-work-trial-admission-20261116.md).
+
+## Current Work position — 2026-11-16 — One model-trial proposal; first paid gate blocked
+
+One fresh unsuccessful-attempt case is prepared natively with a proposed shared cap of
+40 requests/25 minutes/32 tools, gpt-6.1-sol/medium, 120s/contact, 20MB/4M input units.
+Fresh native Ask/Goal admission, bounds, cold read and exact approval/entry controls pass;
+preparation DB retired, all 44 baseline identities/credentials/runtime bytes preserved.
+The actual paid entry stops before construction because full current-source native proof is
+missing. No broad suite, CLI preflight, authorization file or model request was started. Following
+the user's renewed fail-fast instruction, stop preparation here; the trial is not execution-ready.
+Company disconnected, frontend deferred, old pools/unknown holds unchanged.
+[Proposal and exact readiness](../reports/goal-work-limit-trial-preparation-20261116.md).
+
+## Current Work position — 2026-11-16 — Inherited-limit native repair; broader goal remains paused
+
+The authorized repair aligns mandatory-source delivery, typed 32/39-source consumers, native
+execution/approval/child offers, final Work payload fitting and live claim ownership. Focused
+boundary/correction and full two-intervention Goal checks pass on frozen source. All 58 critical
+cases and 21 final source/context checks pass; fixture cleanup and preservation checks are complete. The 422-case orchestrator was stopped before its broad phase to remove avoidable
+verification time. Focused proof does not satisfy full model-dispatch admission. Zero new model/
+company contacts; all closed allowances and the separately held unknown remain unchanged.
+Company accounts disconnected; frontend deferred. The broader current-source multi-case actual-
+model qualification remains paused and unfinished. [Repair and proof](../reports/goal-work-limit-contracts-20261116.md).
+
+## Current Work position — 2026-11-16 — Resumed full core completion across multiple cases
+
+The history handoff now retains all confirmed native effects/approvals across Work. Focused
+native proof passes the two-attempt Goal with both approval chains and both factual branches.
+Gap, Next and Outcome share unchanged total packet capacity; immutable Work input provenance
+keeps source selection stable across publication. The strengthened original-packet/selection
+checks pass 13 cases; gate/contract checks pass seven. The frozen-source full gate is running.
+All 110 physical contacts (109 known, one separately held unknown) and closed pools are retained.
+No model contact until current complete proof. The known Goal remains active at0/100 for explicit
+native source recovery; three fresh autonomous same-source cases remain required. Company
+accounts disconnected; frontend deferred.
+[Current evidence](../reports/goal-work-system-completion-20261116.md).
+
+## Current Work position — 2026-11-16 — Publication/consumption implementation paused before final qualification
+
+Implemented the fixed lifecycle plan: separate saved custody from current applicability, recognize
+only exact native own-settlement effects, fence publication/closure, resolve current question IDs
+and reuse committed Gap/Next identities on explicit acknowledgement recovery. Captured read-only
+replay is current/history-readable without rewriting its receipt or resuming the held trial.
+Focused synthetic settlement → Next/Work → 18→18→0 → canonical closure/cold read passes; current
+question/reply and achieving/open-attribution branches pass. The user paused the final source-bound 354-case gate before completion. Partial proof is
+retained and failed/unfinished; no final native qualification is claimed. Resume only on instruction.
+No real model/company contacts; frontend deferred. Original unfinished Goal remains held18/100,
+22 same-Goal/127 recent known charges and all closed allowances preserved. No schema/configuration
+or temporary compatibility path was added. [Implementation and evidence](../reports/goal-work-publication-consumption-20261116.md).
+
+## Current Work position — 2026-11-16 — Same-Goal continuation held on its own inquiry settlement
+
+The minimal unissued-Work restart repair passes focused native recovery and the current323-case
+source gate. Zero-contact restore/CLI controls pass. Powered real-model continuation admitted the
+same Goal/version, preserving19 old charges and blue/18. Three new settled requests correctly
+assessed not_achieved and resolved an old inquiry. Immediate consumption then rejected that same
+assessment's own inquiry change as stale. Read-only native reproduction confirms the self-change;
+original visibility remains authorized. Held before Next/new Work; full loop unfinished18/100.
+Unused29 requests/22m48.683s/30 tools CLOSED;22 same-Goal/127 recent known charges, zero new
+unknown/reservations. Original280 trial files,3,877 older files,41 original DB identities/auth
+preserved; same unfinished owned DB retained with0 clients. No more runtime/model retries; company
+disconnected, frontend deferred. [Exact cause, proof and cleanup](../reports/goal-work-next-contract-continuation-20261116.md).
+
+## Current Work position — 2026-11-15 — Model trial held after low-battery hibernation
+
+The fresh below-1% Goal trial used19 known requests/9 tools. One exact Bob approval and blue write
+completed; independent failures stayed18/100. The model correctly reassessed not_achieved and
+selected a read-only Action; its draft compiled/adoption committed, but Work was not issued.
+At1% battery the Mac hibernated00:43:20–07:34:26UTC; the original00:52:38 deadline elapsed while
+asleep. All19 model responses finished before sleep; zero later contacts. Trial held on wake,
+Goal active [18,18], full-loop success unverified. Unused21 requests/0s/23 tools CLOSED; recent124
+known charges, zero new unknown/reservations. Native322 proof remains current. Original41 DB
+identities/3,877 protected files preserved; one new unfinished owned DB retained with0 clients.
+Private-home empty skeleton removed; auth unchanged. No runtime fix/retry; company disconnected,
+frontend deferred. [Observed progress, power evidence, bounds and cleanup](../reports/goal-work-next-contract-model-trial-20261115.md).
+
+## Current Work position — 2026-11-15 — Fresh repaired-loop model trial prepared; budget unapproved
+
+One fresh below-1% synthetic onboarding Goal variant is prepared against the unchanged current
+322-case native proof. Proposed shared cap:40 physical requests/25 minutes/32 tools,
+gpt-6.1-sol/medium,120s/contact,20M input bytes/4M conservative input units. Zero-contact native
+admission/current-offer/cold-read/bounds and missing-authority denial pass; installed-CLI plain/MCP
+loopback and egress controls pass. Model/Work/authoring adapters are the normal qualified providers.
+No scripted planner, authorization file, live model/company contact or runtime change. The owned
+preparation DB is retired;41 original DB identities,3,877 protected files,105 charges and all closed
+allowances remain intact. Frontend deferred; initial/reply intent interpretation is outside this
+core trial. [Exact budget, case, scope and preparation](../reports/goal-work-next-contract-trial-preparation-20261115.md).
+
+## Current Work position — 2026-11-15 — Next execution contract passes final native acceptance
+
+Current execution offers, provider wires and native admission share eligibility; saved preparation
+stays inside frozen grants and managed-child adoption is atomic/acyclic. Correction is bounded per
+completed assessment; pause preserves native waits and attention. Final four-worker core-v4 passes
+322 cases with zero failures/errors/skips, accepted by the current proof consumer. Captured
+18→18→0, exact approvals, paused-event continuation, cold replay and scoped authority checks pass.
+All owned test DBs are retired; 41 original DB identities, 3,661 protected files, 105 charges and
+closed 18/763s/22, 12/895s/22 and 5/550s/21 are preserved. Held trials have zero clients. Failed
+fixture/verification attempts remain evidence; original four-worker configuration is restored.
+Zero model/company contacts; no model spending authorized. Actual-model semantic progress,
+frontend and company production remain unverified.
+[Changes, native proof, retained failures and cleanup](../reports/goal-next-execution-contract-20261115.md).
+
+## Current Work position — 2026-11-15 — Real-model trial stopped at unmanaged child Goal
+
+Approved fresh40/1,500s/32 synthetic trial stops after22 known requests/737s/10 tools. Unsupported
+write authoring feeds back to Next; read-only Action completes after an unissued-source correction.
+Gap later becomes undetermined; Next proposes an unmanaged child Goal for cohort facts. Native
+handoff rejects it; the automatic Next correction was already used. Goal remains active18/100,
+zero configuration writes/approvals. Unused18/763s/22 CLOSED; recent105 known charges, zero unknown
+usage/reservations. Current261-check native proof unchanged; all40 prior DB identities/3,367 files
+preserved. One new original held DB has zero clients; cache-only private remainder removed,
+credentials unchanged. No post-stop retry/fix/model call; company disconnected/frontend deferred.
+[Observed route, qualification boundary and closure](../reports/goal-work-feasibility-model-trial-20261115.md).
+
+## Current Work position — 2026-11-14 — Feasibility-repaired model trial prepared; budget unapproved
+
+One fresh synthetic S3 trial is prepared against the unchanged current261-check core proof.
+Proposed shared cap:40 physical requests/25 minutes/32 tools, gpt-6.1-sol/medium,120s/contact,
+20M input bytes/4M conservative input units. New-trial uncertainty opt-in is explicit/checkpoint-pinned.
+Zero-contact bounds/admission/cold-read and installed-CLI plain/MCP loopback/egress checks pass.
+No authorization file, live model/company contacts or runtime changes. The owned preparation DB
+is retired;40 original identities,3,367 protected files,83 charges and closed12/895s/22 plus5/550s/21
+are preserved. Frontend deferred. [Exact proposal and preparation](../reports/goal-work-feasibility-trial-preparation-20261114.md).
+
+## Current Work position — 2026-11-14 — Feasibility correction closes both native branches
+
+The existing coordinator returns settled unsupported authoring feedback to bounded Next correction.
+Factual Questions have read-only scope at fresh/restored authoring and native execution. The shared
+trial runner's new uncertainty opt-in is explicit and checkpoint-pinned; old default/held policy stays
+unchanged. Final current-source gate: 261 passed, zero failures/skips. Both branches complete factual
+Work, measure 0/100 and close/cold replay: copper still needed gets its new exact approval/write;
+already-applied copper adds no system write. These are controlled native mechanics, not model proof.
+Zero model/company contacts; frontend deferred. All 83 charges, closed 12/895s/22 and 5/550s/21,
+40 original DB identities and 3,271 protected prior files preserved; no temporary test DB remains.
+The original paid case stays held. [Changes, proof, failed attempts and cleanup](../reports/goal-work-feasibility-20261114.md).
+
+## Current Work position — 2026-11-14 — Real-model S3 stops at conditional Next/authoring mismatch
+
+First actual-model Work compiles, obtains Bob approval, executes and verifies blue; independent
+failures stay18/100 and all three Gap assessments remain not_achieved. Next proposes copper only
+if fresh readback shows it outstanding; authoring declares that conditional write unsupported and
+suggests separate read-only reconciliation. Fail-fast stop precedes second Work/write; no Goal
+closure.20 known requests/605s/10 tools, zero unknowns or reserved input; unused12/895s/22 CLOSED.
+Recent known83; old5/550s/21 untouched.251-check native proof current;39 prior DB identities/2,838
+files preserved. One new owned held DB has zero clients; private homes/credential copies absent.
+No fix/retry/model call after stop; company disconnected/frontend deferred.
+[Exact failure, receipts and remaining gap](../reports/goal-work-repaired-unsuccessful-model-20261114.md).
+
+## Current Work position — 2026-11-14 — Fresh repaired S3 trial prepared; budget unapproved
+
+One fresh synthetic unsuccessful-attempt case is prepared under the unchanged current251-check
+native proof and normal qualified model adapters. Zero-contact setup/cold read, exact installed
+bounds, absent-authority denial, scoped participant checks and installed-CLI plain/MCP loopback
+confinement pass. Proposed new shared cap:32 physical requests/25 minutes/32 tools, gpt-6.1-sol/
+medium,120s/contact,4M input units/20M input bytes. No model/company contacts or authorization
+file; frontend deferred. Both owned preparation DBs retired,39 originals/all protected receipts
+and63 charges preserved; old5/550s/21 stays CLOSED. Await exact cap approval before any spending.
+[Proposal, preparation and limits](../reports/goal-work-repaired-trial-preparation-20261114.md).
+
+## Current Work position — 2026-11-14 — Assumption repair passes the complete native gate
+
+The fixed-scope repair passes all251 source-bound native checks with no failures/skips. Current
+instructions, full correction feedback, exact host-frozen Work/Goal replies, finite runner waits
+and once-only HTTP settlement traverse actual native interfaces and durable recovery. Same-Goal
+18→18→0 survives fresh-host reconstruction; committed action replay adds no write or charge.
+Type/contract checks and scoped lint pass. No model/company contacts;63 known charges, closed
+5/550s/21,39 database identities and2,692 frozen files preserved. All owned test DBs retired.
+Actual-model requirement necessity/reply choices remain unqualified; frontend/company deferred.
+[Changes, executable proof and cleanup](../reports/goal-work-assumption-closure-20261113.md).
+
+## Current Work position — 2026-11-13 — Requester failure isolated across planning, replies and proof
+
+Forensics confirms the authorer turned conditional copper reconciliation into a requester guard;
+Work model invoked copper, native executor correctly enforced that guard after Bob's approval,
+and trial driver rejected the other supported wait form. Fresh native replay reproduces stop,
+then exact typed requester reply completes same Goal/action18→18→0 with both Bob approvals and
+all checks intact. Core conversation reply separately fails because it never carries DecisionReply.
+Native proof missed this allowed program variant by reusing the first no-requester template.
+Also reproduced known-HTTP-reservation leak (2,527,792 units stuck after22 settled calls), not the
+stop cause. No runtime/prompt changes or model requests. Two fresh probe DBs retired;39 existing
+identities/1,336 files unchanged. Known63 and5/550s/21 CLOSED; paid case remains held.
+Company accounts disconnected, frontend execution deferred.
+[Deep cause, source mapping, causal probes and minimal closure](../reports/goal-work-requester-root-cause-20261113.md).
+
+## Current Work position — 2026-11-13 — Repaired S3 model adapts, then requester wait stops trial
+
+The actual model authors all four trusted checks twice. Blue Work completes but independent
+failures stay18; Goal assessment remains not achieved and Outcome parent benefit not supported.
+It derives copper Work and obtains a second exact Bob approval. Its new method also requires
+requester reconciliation confirmation; shared runner handles native_decision_id but not this
+wait.decision form, so fail-fast stops before copper's effect. Full loop remains unverified.
+22 known requests/767s/10 tools; unused5/550s/21 CLOSED; recent known total63. Input guard238,747
+units remains (not the stop cause). Current owned checkpoint retained with zero clients;38 prior
+DB identities/973 historical files/auth preserved;2 setup DBs/private homes retired. No runtime
+fix/retry. Company accounts disconnected/frontend deferred.
+[Observed progress, precise wait gap, accounting and next native gate](../reports/goal-work-repaired-model-20261113.md).
+
+## Current Work position — 2026-11-13 — Trusted S3 checks repaired and full loop passes natively
+
+Versioned synthetic fixture installs exact blue/copper queue, retained handover and full100-case
+profiles with required companions. Captured malformed proposal reproduces rejection, receives
+native current-draft feedback and explicitly corrects without removing its method/checks. Full
+native18→18→0 loop passes with two exact approvals, current assessment/Next, canonical closure,
+cold read and no duplicate effects; healthy contrast18→0 uses one intervention. Eight focused
+checks pass in parallel; unchanged177-check core proof stays current. No runtime/compiler change
+or new model request. All4 owned native DBs retired;38 existing identities/734 historical files
+preserved, including the original paid failure checkpoint. Known total41;27/1,317s/31 CLOSED.
+Company accounts disconnected/frontend deferred. Real-model S3 remains unverified.
+[Changes, exact gates, cleanup and limits](../reports/goal-work-trusted-checks-20261113.md).
+
+## Current Work position — 2026-11-13 — S3 model trial stops at missing verifier coverage
+
+Approved32/1,500s/32 actual-model S3 trial stops after5 known requests/183s/1 Search,
+zero unknown usage, Work jobs or configuration writes. The model proposes separate queue,
+handover-preservation and full-cohort checks; the synthetic policy installs only generic
+/done=true. Native compilation rejects their missing trusted coverage; one bounded correction
+returns unsupported. No retry. Scripted native proof missed these stronger authoring predicates;
+full real-model adaptation remains unverified. Core/case proofs stay current; no runtime change.
+Remaining27/1,317s/31 tools CLOSED; recent known total41. One owned failed checkpoint retained
+with zero clients;37 originals/435 historical files/auth preserved, private homes/processes retired.
+Company accounts disconnected/frontend deferred. Next: specific verifier coverage and captured
+native authoring/correction proof before any separately authorized model continuation.
+[Actual failure, evidence, accounting and narrow next step](../reports/goal-work-unsuccessful-attempt-20261113.md).
+
+## Current Work position — 2026-11-13 — Unsuccessful-intervention native stress case passes
+
+New S3 case passes through the unchanged native loop: first exact-approved Work completes but
+100-case failures stay18; new original incident → fresh assessment/Next → different Work with
+new exact approval →0 failures →canonical Goal closure and cold read. Healthy contrast closes
+after one intervention. Eight focused checks pass in parallel; 177-check core proof stays current.
+Scripted semantics only; actual-model S3 remains unqualified. Normal-adapter preparation and
+installed-CLI loopback/confinement pass with zero live-model/company contacts. Proposed fresh
+budget32 requests/25 minutes/32 tools,4M conservative input units; no approval or spending.
+Five owned test/setup DBs retired;37 originals/435 historical files/auth and all closed allowances
+preserved. Company accounts disconnected/frontend deferred. No runtime change.
+[Native proof, exact proposal and remaining scope](../reports/goal-work-unsuccessful-attempt-20261113.md).
+
+## Current Work position — 2026-11-13 — Actual model completes the synthetic Goal loop
+
+The approved24-request/25-minute/32-tool trial passes in11 known requests,314s and5 tools.
+The model derives routing correction from the abstract below-2% Goal, authors its workflow/plan,
+reads policy, gets exact native Bob approval, changes the route and verifies100 cases. Independent
+failures18→0; actual reassessment cites the new original measurement and native canonical Goal
+closure commits. Fresh-process readback and independent approval/effect/usage review pass; causal
+attribution remains open. No runtime repair/retry. Owned completed DB/private homes retired;
+37 originals/218 historical files/auth/old charges preserved. Recent known total36; unused
+13/1,186s/27 tools CLOSED. Company accounts disconnected, frontend deferred. One synthetic actual-
+model case is qualified; broad reliability/initial Ask interpretation/production are not.
+[Exact result and remaining limits](../reports/goal-work-model-trial-20261113.md).
+
+The proposed stronger core test strategy covers genuine Ask intent, missing information/people,
+unsuccessful-intervention adaptation, composition/reuse, changing authority/sources, full-process
+recovery, independent achievement/causal truth and an actual patch/test/handover capstone.
+It is design only; no further tests, spending or runtime changes are recorded by it.
+[Case contracts and acceptance gates](../plans/goal-work-core-stress-tests-20261113.md).
+
+## Current Work position — 2026-11-13 — Real-model Goal trial prepared; exact budget pending
+
+Prepared one fresh synthetic onboarding Goal through the proven shared runner and normal real
+adapters. Proposed fresh cap:24 physical requests/25 minutes/32 tools, gpt-6.1-sol/medium. Current
+177-check proof remains valid; actual installed-CLI plain/MCP loopback, confinement, native bounds,
+original facts, cold read and no-authority paid-entry rejection pass with zero external model/company
+contacts. Preparation DB/private homes retired;37 originals/218 historical files/auth preserved.
+No authorization created or requests spent; prior25 charges and old5/652s/26 tools stay CLOSED.
+Company accounts disconnected and frontend deferred. [Exact reviewable proposal](../reports/goal-work-model-trial-20261113.md).
+
+## Current Work position — 2026-11-13 — Seven boundaries implemented and native loop qualified
+
+Implemented the seven audited handoff/recovery gaps, shared capability composition and independent
+Goal achievement/causal attribution through the existing coordinator/executor. Focused native
+success/correction/authority gates pass. The current source-bound combined gate passes177 checks,
+zero failures/skips: native Ask→Goal/Next→Work→18→18→0→canonical closure, exact composed approval,
+typed transfer, checkpoint holds/cold read and ordinary saved-method host reconstruction/reuse.
+All37 original DB identities preserved; owned fixture DBs retired. Actual-model completion remains
+unverified. Company accounts stay disconnected, frontend deferred, recent25 known charges and
+remaining5/652s/26 tools CLOSED. No model/company calls, migration, merge or deployment.
+[Changes, gates, cleanup and limits](../reports/goal-work-seven-gaps-20261113.md).
+
+## Current Work position — 2026-11-12 — End-to-end failure causes investigated; no runtime change
+
+Deep source/receipt investigation identifies a shared handoff/qualification problem. An exact
+provider-free replay reproduces the paid runner's approval assertion, then the unchanged native
+worker completes the same Goal (18→18→0, two writes, canonical closure, no duplicate effects).
+Captured paid correction packets omit current_draft; source/outcome checks still conceal compiler
+findings until later. Native probes also reproduce settled binder error→false-unsettled resume
+(manual preparation correction succeeds), exhausted capacity→stale Next classification, and a
+63,999-character original→64,711-character invalid WorkInput. Trial cleanup removes the executable
+checkpoint after failure; receipts alone are not a supported native continuation. No runtime fix,
+paid/company call or frontend test;131-check proof stays current, all25 recent charges/37 original
+DB identities/authentication preserved. Smallest closure order and proof limits are documented.
+[End-to-end investigation and evidence](../reports/goal-work-root-cause-audit-20261112.md).
+
+## Current Work position — 2026-11-12 — Actual Work reaches approval; runner fails after resume
+
+Reused the passing131-check source gate and normal zero-contact preflight; no runtime change.
+The actual model passes source handoff, bounded compiler correction and Work admission, then obtains
+native exact Bob approval. Work correctly records waiting→queued/tool_reserved with wait cleared;
+the trial runner's unconditional wait assertion stops before the pursuit's next worker wake.
+No configuration effect/completion/reassessment; full autonomous loop remains unverified. Closed
+at7 new known requests/25 cumulative,248s and1 Search;5/652s/26 tools CLOSED. All earlier charges,
+authentication and37 original DB identities preserved; owned synthetic DBs/private homes retired.
+Company accounts disconnected, frontend deferred. No additional model trial started.
+[Actual progress, runner failure and accounting](../reports/goal-work-model-approval-resume-20261112.md).
+
+## Current Work position — 2026-11-12 — Native gate refreshed; six model requests preserved
+
+Refreshed the unchanged source-bound native gate:131 checks passed, zero skips/failures; current
+source, runtime, log/JUnit hashes and catalog verify. The scripted causal loop obtains exact native
+approvals, measures18→18→0 failures and closes the Goal. Preflight found a fresh actual case needs
+at least8 physical requests even without searches, planning or corrections; six cannot reach full
+reassessment. The user explicitly chose “Preserve the 6 requests.” No model preparation or trial
+was executed; the prepared runner rejects paid dispatch under that hold. All6 requests/640s/27 trial
+tools remain untouched;18 prior known charges,37 database identities and authentication unchanged.
+Company accounts remain disconnected; frontend deferred; full autonomous completion still unverified.
+[Focused repair and refreshed proof](../reports/goal-work-source-handoff-20261112.md).
+
+## Current Work position — 2026-11-12 — Source-reference handoff repaired natively
+
+Fixed the evidenced one-off source handoff with guidance and actionable native feedback only.
+The current draft ID is the instruction reference; originals keep exact issued IDs. Outcome and
+source errors are reported together within the existing single correction. Focused16-check proof
+covers mistaken source→correction→completed native Work, combined errors, retained receipts and
+second-invalid rejection without effects. No schema, authority, retry-limit or executor changes.
+Zero model/company contacts; closed ledgers and37 original DB identities unchanged; owned test DBs
+retired. Full-source proof is correctly stale after this edit and was not rerun. Actual model
+completion remains unqualified; frontend deferred.
+[Small patch and focused proof](../reports/goal-work-source-handoff-20261112.md).
+
+## Current Work position — 2026-11-12 — Native gate passes; actual workflow handoff still fails
+
+The refreshed native gate passes128 checks with no skips; normal installed-CLI/MCP loopback and
+exact-case real-adapter preparation also pass. Actual model Next now selects the approved local
+routing intervention. Authoring corrects the exact outcome, then fails native source admission by
+using `instruction` instead of an issued reference. No Work job, approval, write or reassessment.
+Full autonomous Goal-to-Work completion remains unqualified. Closed this instruction at8 new known
+requests/18 cumulative,280s and2 Search tools;6 requests/640s/27 tools remain CLOSED. Preserved all
+charges/receipts, authentication and37 original database identities; owned synthetic DBs/private
+homes retired. Company accounts stay disconnected and frontend stays deferred.
+[Actual result, repair and remaining boundary](../reports/goal-work-approval-loop-20261112.md).
+
+## Current Work position — 2026-11-12 — Actual Next failure isolated; native correction feedback repaired
+
+The approved fresh synthetic trial stopped before Work: assessment correctly recognized18/100
+failures, but Next labeled factual discovery as Action. Native rejection was correct; both adapters
+hid its specific rule behind `response:invalid_shape`, leaving the retry unactionable. Added a typed
+static Next-rule error forwarded through the existing bounded protocol feedback in CLI and API.
+Native mistaken Action→corrected Question→read-only Work completion passes; no semantic relabeling,
+extra retry or authority relaxation. Five known new contacts/10 cumulative;155s used. Remaining
+14 requests/920s/29 tools CLOSED; old charges intact. Old full proof is retained and correctly
+rejects changed source; focused native proof passes. Full gate/preflight and actual-model correction
+remain pending; frontend deferred. Owned DB/private homes retired; original37 OIDs/auth unchanged.
+[Actual behavior, repair, proof and exact bounds](../reports/goal-work-model-feedback-20261112.md).
+
+## Current Work position — 2026-11-12 — Goal pursuit recovery and normal composition repaired
+
+Implemented the agreed fixed-scope repair through the existing coordinator/executor. Settled
+proposal/Next correction, stale and partial Work replan, wake/expiry, original instruction custody,
+per-request normal transport accounting and fresh separately authorized admission are implemented.
+The causal native case reads policy, obtains exact Bob approvals and executes configuration changes;
+independent 100-case failures move18→18→0 before canonical Goal closure. Semantic choices are scripted.
+Final source-bound native qualification passed; autonomous/model and frontend gates remain pending.
+Normal installed-CLI plain/MCP loopback and bounded real-adapter installation/cold-read preflight
+passed. Missing fresh authority blocks paid mode before construction. No new paid/model/company
+contacts, no closed-allowance reopening or company migration/deployment.
+[Changes, executed proof, cleanup and remaining gates](../reports/goal-work-repair-20261112.md).
+
+## Current Work position — 2026-11-12 — Actual Next misroutes factual discovery to child Goal
+
+The corrected actual assessment recognizes current18/100 below25%. Next searches, then ultimately
+labels finding the conversion blocker as a child Goal. Native adoption succeeds and the pursuit
+waits for that child; no Work job/action or business reassessment runs. Model-driven Goal-to-Work
+completion remains unqualified. A local native-wire tripwire reproduces the missing Question/Goal
+purpose check; explicit Question parses. Preserve the current core's existing Question Work path
+and legitimate independent child Goals; repair/qualify purpose routing before more model calls.
+The fixture also lacks opportunity-level reasons/conversion-route proof; do not force an Action.
+Five known requests cumulative, one native Search, zero Work tools;19 requests/17m55s/31 tools
+conservatively remain inside24/20min/32, all ledgers closed. Owned DB/private home retired, original37
+OIDs/authentication unchanged; no company/frontend activation. Runtime unchanged, native69-case
+mechanics proof still current; it does not prove autonomous decision quality.
+[Actual failure, native reproduction, accounting and smallest next repair](../reports/goal-work-model-trial-20261112.md).
+
+## Current Work position — 2026-11-12 — Actual model identifies missing current measurement
+
+The fresh approved24-request/20-minute trial stops after one known request: the actual assessor
+correctly treats an undated18% baseline as insufficient for present conversion and requests dated
+counts/cohort. No Work action runs. The corrected synthetic case supplies those facts; native
+same-case/CLI/MCP/current-authority/confinement/cold-read and original-delivery checks pass without
+further paid calls. Core runtime/reasoning policy unchanged; current69-case proof remains valid.
+One charge retained,23 requests/19m25s/32 tools remain inside the original cap; correction awaits
+explicit continuation authority because the trial stopped/closed. All owned databases/private homes
+retired; original37 OIDs/authentication/older ledgers unchanged. Frontend/company accounts deferred.
+[Original model reasoning, actual accounting and corrected-input proof](../reports/goal-work-model-trial-20261112.md).
+
+## Current Work position — 2026-11-12 — Fresh model qualification prepared
+
+The native Goal-loop proof remains current. A fresh synthetic24-request/20-minute/32-tool-call
+trial is prepared with exact-case native execution, actual CLI plain/MCP loopback capture,
+per-request current authority/revocation, shared metering, confinement and cold readback checks.
+Zero paid/company contacts; original37 OIDs unchanged, owned preparation databases/private homes
+retired. Actual model execution awaits an explicit fresh spending cap: the old closed allowance
+has one Work request and no assessment capacity. Frontend remains deferred; no runtime change.
+[Reviewable proposal, executed preparation and limits](../reports/goal-work-model-trial-20261112.md).
+
+## Current Work position — 2026-11-12 — Abstract Goal pursuit core integrated
+
+Normal Goal Ask now admits a durable pursuit of the declared business outcome. Existing Gap/Next
+selects bounded interventions; existing Work executes them; Outcome and fresh assessment distinguish
+operational completion from parent benefit before canonical achieved closure. Source-bound synthetic
+native qualification is recorded in the linked report and receipt. Required originals, exact approval,
+shared allowance, pause/recovery and native Question/Decision/child handoffs are covered. Normal Ask
+no longer admits the frozen whole-Goal Work shortcut; old jobs remain recoverable. Real transports
+still require separate current proof and spending authority. No paid calls, company contact, frontend
+test, migration of active company databases or production qualification. Existing unfinished trials,
+closed ledgers and pauses remain unchanged.
+[Lifecycle, executable proof and limits](../reports/goal-work-loop-20261112.md).
+
+## Current Work position — 2026-11-12 — Exact business proof confirmed; final assessment loop unresolved
+
+Core verification precedes frontend testing. The approved same-job continuation confirms the
+complete handover/instructions, exact native approval and matching tracker effect in real-model
+assessment. It still reports overall completion unknown: an older Work-authored verification report
+is treated as requiring prior final assessment/goal.verify, while the original declaration was not
+delivered. Stopped on that first fresh incomplete assessment at45/46 known requests/1201.530821s.
+One Work request/298.469179s remains, with no assessment capacity; all ledgers are closed. Native
+repair now prioritizes original Goal terms even for derived-criterion admission and states the
+assessment-before-verification protocol without weakening business proof or final completion.
+Same-job original/protocol issuance passes with no frame/model/effect changes. Latest native gates
+and limits are in the report; actual-model repair closure is unverified. Original75/80 history,
+pauses and company accounts remain unchanged. No frontend, company activation or production claim.
+[Core finding → repaired boundaries → proof → pending real-model closure](../reports/goal-work-core-qualification-20261112.md).
+
+## Current Work position — 2026-11-12 — Direct Goal completion on the existing executor
+
+Explicit Goal Ask completion now admits/reuses one persistent Goal-version Work job with immutable
+acceptance, scope and limits. Native Goal tools read the current position, related Work and company
+authority; exact outgoing-message waits and native version-pinned Decisions support continuation,
+revision and correct-person approval. Attributed action readbacks feed the ordinary Goal assessment;
+all keyed criteria and current original effects must pass a transactional completion fence. Stale
+completion preserves usage and returns to correction. Frozen source custody and named-document scope
+are enforced on admission/output/replay. Existing executor, worker, journals, origins and pauses remain.
+Synthetic native/API journeys and affected typed/receipt contracts are the qualification boundary;
+no new model contact, company activation, complete G15 live proof or deployment. Original paid balance
+remains5 contacts/27m13s, all ledgers closed.
+[Requirement → paths → executed proof → remaining qualification](../reports/goal-work-completion-20261112.md).
+
+## Current Work position — 2026-11-11 — Model authors code patch; actual sandbox tests and handover pass
+
+The model receives buggy WAT source and actual failing results, with no supplied solution diff/opcode.
+It authors repair.patch; a fixed native Work sequence applies it and runs eight actual Wasmtime cases
+against immutable host tests. Baseline1/8 becomes8/8. The model writes a truthful source/hash/result
+handover; independent review and a fresh process prove identical files/frame and no repeated effect.
+The source-bound native gate also exercises a wrong patch → failed tests → corrected patch → pass.
+Two paid contacts;75/80 cumulative,5 remain under unchanged lanes,27m13s execution rounded. Three owned
+journals/checkouts/private home retired; original35 OIDs/staging/company data/pauses remain. Existing
+Wasmtime sandbox uses a task-specific typed binding; normal repository.check stays static-only. No
+generic Python/project-test, real-company, full application or deployment qualification, and no core
+runtime/public-contract change.
+[Authored patch, actual results, handover and precise limits](../reports/work-model-authored-patch-20261111.md).
+
+## Current Work position — 2026-11-11 — Real model completes synthetic cross-tool release handoff
+
+Using synthetic source/accounts/participants, native host preparation supplies an owned checkout,
+complete baseline, approved patch and initial plan. The real model applies/checks the patch, updates
+Jira, requests Slack review, waits, inspects the correlated reply, revises its plan and writes the
+accepted handover in eight contacts/five Work tools. Wrong reviewer cannot resume, duplicate reply
+cannot mutate the frame, and a fresh process reads identical Work/artifact without calls/effects.
+Independent configuration/message/source/output review passes.73/80 cumulative contacts;7 remain under
+unchanged lanes (authoring0),28m28s execution rounded. Four owned empty journals and execution checkouts
+are retired; receipts, original35 OIDs/staging/company data/pauses remain. No core/runtime policy change,
+live account, application/staging test, merge or deployment. Real-company setup remains blocked.
+[Deliverables, requirement → paths → proof → limits](../reports/work-synthetic-release-20261111.md).
+
+## Current Work position — 2026-11-11 — Broader release workflow fails fast at live-account setup
+
+The user authorized broader release readiness and did not know internal setup details. Native
+preflight reuses the unchanged STR-4366 source and confirms zero installed company Slack/Jira
+connections. The normal operational module call supplies no live-qualification callback, so its
+actual default rejects live account construction before credentials/HTTP; a matching native component
+control reproduces it. Actual repository/approver remain unavailable. Prepared a blocked acceptance
+package and unsent status/questions; no release success, new Work-model execution or policy change.
+Zero new spend/copies/effects;15 contacts/31m42s execution remain and all earlier charges/pauses persist.
+[Requirement → paths → preflight → blocked package](../reports/work-release-readiness-20261111.md).
+
+## Current Work position — 2026-11-11 — One real-company local job passes
+
+The actual Work model produces a useful 611-word implementation brief for Alpen STR-4366 through
+native planning, recorded-company search, complete original read, managed file creation/head and
+completion. Independent factual review and a fresh provider-free process confirm the output, exact
+source, authority rejection and unchanged Work/effect counters. Direct trusted native admission is
+explicit: no Ask/selection/authoring or company-host UI qualification. Six new known-usage contacts;
+cumulative65/80,15 remain under unchanged lanes (authoring0),31m42s execution rounded. The original
+company DB is read-only; both owned empty journals/private home are retired, original35 OIDs/staging/
+pauses remain. No core code, company API/write or deployment. Live execution takes10m03s versus62s
+metered HTTP response time; repeated source-currentness reads are an observed latency limitation.
+[Deliverable, requirements, actual proof, accounting and limits](../reports/work-real-company-20261111.md).
+
+## Current Work position — 2026-11-11 — Actual failure recovery and current native/app proof pass
+
+The real model receives one declared no-effect tool rejection, links a new corrected command and
+finishes the same job with independent outputs, using six new contacts after six historical prefix
+decisions replayed natively. Fresh-process readback adds no calls/effects. The current fixed native
+gate passes153 cases; a fresh actual browser completes correction, exact approval, lost committed
+response recovery, report preview, reload, isolation and return. TypeScript/build/contracts/changed
+native types pass. Nine untracked numbered copies causing stale-contract compiler errors are preserved
+outside the active tree; canonical bytes remain. An explicit source-delta map reuses the fresh native/
+browser results after this non-runtime cleanup, and unchanged81 frontend cases are reused. The current
+proof validates for the exercised synthetic configuration. Cumulative59/80 contacts;21 remain under
+unchanged caps (authoring/selection0),41m45s execution. Three owned databases/private homes/hosts are
+retired; original35 OIDs/staging/history remain. No canonical runtime or policy change, company-account
+contact or deployment. General reliability and production remain unqualified.
+[Current proof, actual outcomes, source delta and custody](../reports/work-final-verification-20261111.md).
+
+## Current Work position — 2026-11-11 — Fresh real-model method reuse passes end to end
+
+Reconstructed the retired A trial through native interfaces from its saved actual-model responses,
+with zero new provider contacts. The real proposal lane retains the method's exact meaning on Leah's
+independent B inputs; Work and all four independent outputs pass. Native qualification/Learning save
+and activate the same two-component method. In a fresh process, real Ask/selection chooses that exact
+capability/version/binding for Soren's new C inputs, without another draft. Real Work and independent
+original-byte/full-content/owner/revision/lineage checks pass. A further provider-free process reads
+identical A/B/C Work, binding and files, reopens saved workflows and preserves native effect/command/
+event counts. This stage uses25 known-usage contacts; cumulative53/80,27 remain under unchanged lane
+caps (authoring/selection0), with48m08s execution. Both owned databases/private model homes are retired;
+original35 OIDs/staging remain. No runtime code change or company account connection. This proves the
+fixed synthetic normal reuse family; general reliability, fault campaign and production remain separate.
+[Fresh outputs, executed proof, accounting and limits](../reports/work-reuse-20261111.md).
+
+## Current Work position — 2026-11-11 — One real-model Work job completes with independent outputs
+
+Changed the iteration unit from repeated three-case campaigns to one normal checkpointed job.
+Typed input binding and whole-outcome selection repairs pass their focused native gates; an actual
+one-request selector replay passes. A zero-call job stops/resumes across processes and independently
+verifies four files. The clean real-model job now completes request/draft approval, plan, repository
+checks, packet, exact owner/action replies, all three document formats and native verification.
+Independent original-byte checks and a separate-process saved HTTP reopen pass with no new model
+contact, repeated effect or changed Work/action/command/event count. The same job survives all three
+decision continuations. Its14 contacts have known usage; all28 charges remain counted,52 contacts/
+66m02s execution remain, and every allowance is closed. The completed owned database is retired;
+original35 OIDs/staging remain and company accounts stay disconnected. This is one synthetic normal
+job; original A/B/C mistake-correction/promotion/reuse and production qualification remain unclaimed.
+[Outputs, fixes, independent proof and limits](../reports/work-fast-loop-20261111.md).
+
+## Current Work model-trial position — 2026-11-11 — Provider schema fixed; unknown-usage continuation gated
+
+The authorized real model produced a native-admitted method and applied the explicit source/owner
+correction, then its first Work call failed HTTP400: inspection's provider schema contained `oneOf`.
+No Work tool or independent output acceptance occurred; B/C were not reached. Five requests remain
+charged, four with usage and one unknown; the allowance is closed. A three-line wire-only encoder
+repair preserves the native contract/prompt, and actual provider-adapter inspection, stale-reference
+correction, planning, business read and completion pass. Provider/allowance gates19 and context10
+pass; the current native proof explicitly reuses unchanged controlled A/B/C evidence. G0 now requires
+the provider regression. Source/account/budget/pause controls are unchanged, including the exact
+unknown-usage exception requirement.75 contacts/84m28s execution remain, pending that exception.
+Owned live data/credentials are retired; original35 OIDs/staging remain. [Actual trial -> fix -> executed proof -> remaining authority](../reports/work-model-trial-20261111.md).
+
+## Current Work model-trial position — 2026-11-11 — Fresh native G0 ready; allowance unopened
+
+The next-stage three-case runner passes current-source native correction, actual repository/document
+outputs, independent qualification, publication and fresh-process reuse. Its first rehearsal exposed
+a context projection including nine results with only eight step IDs; the smallest repair keeps
+visible originals and their step/invalidation metadata together under the existing byte bound.
+Context checks10 pass; retained-frame comparison1,611 preserves all other projected data, and the
+saved browser projection is identical. The previous aggregate proof remains historical and rejects
+the changed source; it is not silently reissued. Current family G0 is ready for a separately authorized
+finite model trial, with no allowance opened. Original35 database OIDs/staging/pauses remain; both
+owned synthetic databases are retired. [Scope, exact proposed limits, proof and remaining gates](../reports/work-model-readiness-20261111.md).
+
+## Current Work position — 2026-11-11 — Integrated and native/app end-to-end verified
+
+The fixed-scope implementation is integrated into the current working checkout. Ordinary execution,
+explicit input correction, required approvals, source authority, uncertain-write recovery, native
+reply/maintenance continuation, reuse and two-person isolation pass the integrated native gate.
+The actual browser completes correction -> exact approval -> lost-response recovery -> verified
+report -> saved reopen -> original conversation. Native149/UI81 and normal-environment17 cases,
+TypeScript/native types/contracts/build pass, with no aggregate source drift. The source-bound
+native proof is issued. Original staged work, company database OIDs, budgets and pauses are preserved;
+owned test hosts/databases are retired. Standard package loading is repaired at locked versions.
+Advanced native compatibility interfaces remain explicit and tested; normal hosts use common
+preparation. Autonomous model quality, live company accounts and production deployment remain
+unqualified and inactive. [Closeout and exact evidence](../reports/work-system-integration-20261111.md).
+
+## Current Work audit — 2026-11-11 — Core exists; authority, continuation and capability gaps remain
+
+End-to-end source/native audit reproduces nine findings: revoked-source disclosure through control
+responses, lost result restrictions after operator reconciliation, three skipped-prefix progress
+failures, oversized-context dead end, missing known-no-effect settlement, authored human-decision
+limitation and UI control retry identity loss. Nine selected existing native gates pass, including
+the three-case Ask/binding/correction/reuse journey; maintained supplier work is blocked by a local
+spreadsheet dependency load failure. No runtime fix or live-model/company/production qualification.
+Recommended direction: one result/authority/acceptance contract over the existing executor, native
+company knowledge tools, optional reusable methods and exact human waits. Original source/data,
+allowances and pauses remain. [Requirements → paths → reproductions → priorities → limits](../reports/work-system-audit-20261110.md).
+
+## Current founder acceptance — 2026-11-09 — Three saved Goals; six friction repairs
+
+Funding, ERPC and GRANDVISION journeys now start with remaining work, restore nested source/search
+after unsent Ask, format original matches, recover remounted decision focus and expose current
+directory matches during progress reads. State captions remain readable. Exact native facts/order/
+IDs, denial/confirmation authority and writing custody remain.121 affected tests/14 files and final
+TypeScript/build pass; final CSS-only polish has its own render/build gate. Saved reads, cross-Goal
+draft resume, fictional answer controls and320/768/1280 layouts are recorded. Human comprehension,
+physical AT/phone/zoom, native model/work and production remain separate. Original work is preserved.
+[Requirements → paths → proof → limits](../reports/founder-real-work-acceptance-20261109.md).
+
+## Current founder verification — 2026-11-09 — Frontend failures closed; bounded accessibility verified
+
+The final frozen frontend run passes86 files/578 tests, TypeScript and build. Replaced stale UI/
+identity/EventSource test assumptions while retaining successful correction, access restoration,
+writing custody and exact return assertions; whole-App journeys have a finite15s deadline with
+bounded workers and unchanged short assertion waits. Home/catalog/check/Ask names now agree with
+visible labels, retain supporting descriptions and independent Preview, and keyboard Ask close
+returns to a visible inset focus ring. Actual desktop/390px phone/320px reflow source, follow-up,
+Home/catalog/Goal/Ask/Work/Delivery scenes have zero observed axe violations; incomplete checks retain
+their manual adjudication. Final source manifests match, company reads are GET-only and original
+work/previews remain. Physical AT, real company mutations, model and production remain separate.
+[Requirement → affected paths → executed proof → limits](../reports/founder-journey-verification-20261109.md).
+
+## Current founder journey repair — 2026-11-09 — All22 findings implemented with bounded acceptance
+
+Home includes principal-owned human Work waits and explicitly routed delivery input, with fresh
+acknowledgement/return and visible incomplete coverage. Work/Request private writing shares existing
+identity custody; denied/stale reads release no cached details or dispatch, exact uncertain receipts
+and reconciliation remain recoverable. Failed logout revalidates context before event continuation;
+actual pending-save focus, optional contribution/file semantics, source/answer return, typed correction
+and disabled operator completion are repaired. Latest TS/build and focused lifecycle gates pass;
+desktop/390px phone saved-read and isolated-fiction action/correction/return paths are recorded.
+The wider historical frontend suite is not claimed green; raw auxiliary-description axe flags,
+physical AT, real native company writes, model behavior and production remain unqualified.
+Company records, source truth, drafts/IDs, allowances/pauses and original5194 preview remain.
+[22 requirements, affected paths, executed proof and limits](../reports/founder-journey-repair-20261109.md).
+
+## UX audit baseline — 2026-11-09 — Findings before the authorized repair
+
+Audit-only handoff reconstructs60 named surfaces/306 semantic action groups and25 major journeys.
+Actual saved-read/synthetic UI and isolated boundary probes retain22 adjudicated findings: sixHigh,
+15Medium, oneLow. Highest concerns are fragmented attention, uneven private-writing custody,
+cross-Request source identity/denied cached state, failed-logout continuity and pending modal focus.
+Independent coverage/findings/root reviews removed false positives and corrected responsive labels
+against actual image/DOM dimensions.43 surfaces have some executed transition evidence; none is
+fully runtime-qualified. Native writes, real roles/model/external work, manual assistive technology
+and production readiness remain unqualified. No production code/company records/requests/drafts/
+budgets/pauses changed; original5194 preview retained. Proposed fixes are not implemented.
+[Full audit, evidence, priorities and remaining gates](../audits/ux/2026-11-08-founder-journey/README.md).
+
+## Current Goal prototype — 2026-11-08 — Add missing requirements and supporting work
+
+The separate5194 prototype now has one native/local requirements list and an inline wording/review/
+save flow. Browser-local additions persist by canonical tenant/person/Goal ID across assessment
+changes. Required/helpful saved-goal links and local draft goals/actions stay with their requirement;
+company records and requests remain read-only. Edit/earlier wording, archive/restore, storage failure
+and competing-tab correction preserve input and IDs. Scope moved into How we know.22 affected
+React cases, TypeScript/build, actual saved-source/no-write HTTP and source preservation checks pass.
+Actual desktop1280×800/phone390×844 browser interactions now cover all13 saved requirements, source
+return, Ask and local add/edit/reload/restore. A reproduced phone reading-position defect is fixed;
+23 focused cases, TS/build and saved-read/no-write gates pass. No horizontal overflow or browser
+console warnings/errors observed. Real phone keyboard, native integration and model/production
+behavior remain unqualified.
+[Requirements, paths, corrections, evidence and limits](../reports/goal-additions-prototype-20261108.md).
+
+## Current design prototype — 2026-11-08 — Whole-Goal landscape before check detail
+
+Separate read-only5194 preview retains the approved split view, adds a compact proposed overview
+and keeps all checks visible on phone. Two or three short context points beneath each title
+orient the founder to the goal's scope and criteria before the current situation.
+The situation itself now leads with its implication and
+actual Your part requests; supporting How we know uses the existing reader, with source/disclosure/
+focus/writing return intact. Not yet verified stays distinct from blocked work, and current-person
+labels agree across stale/closed/completed-check cases. Four unchanged saved Focus responses retain13 checks,
+8 interventions and original scope/assessment/recommendation evidence. Actual viewer reads avoid
+fabricated obligations; quiet other-person suggestions remain suggestions. Existing production
+files/drafts/requests and hosts are preserved. Source-bound React recovery, actual source GETs,
+write rejection, TypeScript/build and scoped layout checks pass. Rendered desktop/phone verification
+was subsequently completed for this prototype; see the latest acceptance evidence above. Native
+integration and founder comprehension remain unqualified.
+[Requirements, paths, evidence and remaining gate](../reports/goal-landscape-prototype-20261108.md).
+
+## Current Work repair — 2026-11-08 — Shared binding/correction and native proof pass
+
+Original instructions now bind after the selected method's typed inputs are disclosed. Bounded
+model proposals still pass native grounding/authority; use-only employees can explicitly correct
+case inputs without authoring a method. Shared Workflow/Goal/Request fields preserve preparation
+feedback and distinguish clarification, denial, absence and actual Work. Native selection validates
+issued metadata/citations and settles known bad responses; rejected values add no accepted Evidence.
+All three bad-handoff API cases complete with effect/source checks, same-operation recovery and exact
+method reuse. Five independent bad-output controls fail. Frozen final TS/build, source/config guards
+and public-contract checks pass; native proof is reused only with explicit identical-source mapping.
+Company APIs, existing work/closed allowances/pauses remain; all30 original DB identities remain and
+no owned proof DB remains. Zero paid contacts. User chose native-only proof: browser rendering,
+new-process app restart, autonomous semantic quality and production operation remain unqualified.
+[Requirements → paths → proof → limits](../reports/work-contract-repair-20261108.md).
+
+## Current product position — 2026-11-08 — Expanded Goal reading and action alignment
+
+Distinct outcome remains prominent; repeated outcome wording is suppressed. Literal situation/check
+points, an in-flow end-of-check follow-up, one assessment/source disclosure and one next-action
+route reduce competing context. Optional approach/permission tools explain their purpose; confirmation
+names its outcome. Exact source/fallback text, requests and draft/receipt keys remain. Scoped React
+journeys, React/synthetic API generation/confirmation/utility paths, TS/build and saved reads pass.
+Preview5192 is rebuilt. Live rendered desktop/phone audit remains Incomplete because browser use is
+still disabled; no new visual/a11y/performance or founder acceptance claim.
+[Requirements, paths, executed evidence and gaps](../reports/goal-reading-flow-20261108.md).
+
+## Current core audit — 2026-11-07 — Binding, correction and result contracts need repair
+
+Deep provider-free audit confirms the unhinted failures share missing contract-aware case binding
+after semantic selection. Native reproductions also show unknown-key/use-only correction dead ends,
+structured preparation feedback lost at projection, invalid selection stuck as unsettled, absence
+reported as permission denial, and rejected answers appending Evidence without a workflow transition.
+Actual Request component tests hide all three preparation statuses while reporting a saved request.
+The trial method can mechanically complete a requested Jira create after one search and no write;
+its installed predicate is too weak for that business outcome. Native authority is not bypassed.
+Adapter-only disclosure checks and incomplete/overbroad source manifests are additional findings.
+Existing origin locks, preparer, typed handoffs and journals remain useful. No runtime fix or new
+model contact; all three owned empty audit DBs retired, prior allowances/work/pauses preserved.
+[Eight findings, horizontal coverage and ordered core repair gates](../reports/work-contract-core-audit-20261107.md).
+
+## Current product position — 2026-11-07 — Home and Ask action hierarchy
+
+Home visibly names Open goal; empty Home has a single browsing start and stable reread state. Ask
+leads with its answer, then Goal action and compact continuation. Shared type roles now span Home,
+Goals, Goal detail and Ask. Literal first-line headings preserve short multiline context; complete
+messages/citations remain. Saved original/draft/Home returns and fictional phone continuation pass,
+as do focused journey/citation/empty-state regressions, normal preview producer/consumer and TS/build.
+Requests, private keys, native scope/access and human authority remain; no actual company/model send.
+This is local proof, separate from founder acceptance or broad live reliability.
+[Evidence and lifecycle](../reports/home-ask-hierarchy-20261107.md).
+
+## Current qualification — 2026-11-07 — Unhinted selection works; input binding blocks execution
+
+Three fresh real-model app requests name no saved method or binding. All three choose suitable
+methods, but no task completes unassisted: A proposes `permitted_resources` instead of `resources`;
+B/C omit the required list. B's operator prose clarification is rejected by the JSON-list parser.
+C's exact original resource list and explicit app continuation preserve instruction/method/scope,
+then complete real Work and pass full independent source/output review. This qualifies one assisted
+success, not an autonomous batch. Source drift from concurrent Goal UI work correctly closes the
+first ledger; an isolated snapshot/build passes new G0 before C, retaining all 5 known prior debits.
+Spend 20/80, all usage known and unused 60 closed. Five owned synthetic DBs retired; original work,
+concurrent edits, proof, closed allowances and pauses remain. Company APIs stay disconnected.
+Next repair boundary is post-selection input binding/usable clarification; no runtime fix is made
+in this evaluation. [Actual outcomes, limits and proof](../reports/unseen-app-qualification-20261107.md).
+
+## Current product position — 2026-11-07 — Named action and readable Goal hierarchy
+
+Following founder rejection, Goals visibly names Open goal; selected-check navigation sits beside
+its detail and named action. Literal outcome/status remain; phone broad context folds in place.
+Requests precede supporting work. Saved-data desktop/phone/draft/source returns, synthetic keyboard
+review,12 scoped tests and TS/build pass. The owned preview now uses canonical current sessions
+around its unchanged schema-matched read app; strict production decoding and no-send/no-model guards
+remain. Original data,5176 and user tabs remain. This is local rendering/mechanics, not founder
+acceptance or whole-product qualification. [Proof and lifecycle](../reports/goal-action-hierarchy-20261107.md).
+
+## Current qualification — 2026-11-07 — Actual-app Slack/Jira cases pass
+
+The current React app now carries real Ask interpretation, recorded-method selection and native
+Work through all three cases. Browser recipient clarification, external reply/restart, sourced
+ticket creation, same-command app reconciliation/resume and fresh-process exact-method reuse pass.
+Independent full-output review verifies all six source texts/hashes and accepts the results.
+Source/build-bound zero-call G0 passes before the paid batch on the same executable source.
+Spend 43/80; all usage known and unused 37 closed. Four owned synthetic DBs are retired; prior work,
+proof, closed allowances and human pauses remain. Company APIs stay disconnected. Supplied method
+names/resource scopes and local simulator files limit this proof; actual company delivery,
+unguided discovery, whole-app UX and broad reliability remain unqualified.
+[Requirements, actual app evidence and remaining gaps](../reports/slack-jira-app-qualification-20261107.md).
+
+## Current qualification — 2026-11-07 — Native Slack/Jira research cases pass
+
+Real-model A resolves an ambiguous Slack recipient, receives the correlated reply after restart
+and preserves its canary condition. B researches current files and creates a complete sourced Jira
+ticket; declared same-command readback recovery adds no duplicate. Fresh-process C reuses the exact
+recorded method on new files, updates the existing issue and notifies the correct person. Full
+independent source/output review passes. Spend is 35/80 contacts with known usage; unused 45 are
+closed. Final source-bound provider-free G0 also covers preserved title-only v1 journal replay and
+uncertain recovery. Actual live schema/non-null create intents are unchanged by that final repair.
+Seven owned synthetic DBs are retired. Prior allowances, proof, work and pauses remain. Company
+APIs stay disconnected; local research/native Work proof does not qualify real delivery, public-web
+research, Ask UI or broad reliability. [Proof and remaining gaps](../reports/slack-jira-work-qualification-20261107.md).
+
+## Current qualification — 2026-11-07 — Real-model A/B/C passes the finite local task
+
+The model composes the two recorded methods, preserves the exact draft through case correction,
+executes native Work and corrects A's injected no-effect rejection. Independent checks accept all
+A/B/C packets and full Word/PDF/Markdown guidance with fresh owners/source revisions. A/B qualify
+native activation; after restart, C's real selector chooses that exact version/binding and its fresh
+outputs pass. A further saved readback adds zero model contacts/effects. C also corrects a typed
+handoff argument before dispatch within its original allowance. G0 v6 covers the native boundaries.
+
+Total across this continuation authorization is 54/80 physical contacts (42 in the successful run),
+with one explicitly authorized historical usage unknown retained and no new unknown. Active campaign
+time totals 34m51.72s. All allowances are closed, including the unused 26 contacts. Company APIs,
+original work/rights and human pauses remain; all eight owned campaign databases are retired after
+compact receipts/outputs. This qualifies only the named synthetic local task family, not authentic
+company work, general reliability, production operation or economics/latency.
+[Requirements, actual outputs, bounds and cleanup](../reports/unfamiliar-work-completion-20261106.md).
+
+## Earlier checkpoint — 2026-11-07 — Native lifecycle passes; paid continuation held
+
+Early review now retains the selector's actual reasons and accepts attributed correction before
+any draft. Declared `work_id` is supplied by native issuance, locked against foreign values, and
+preserved through publication/fresh reuse. G0 v4 passes the complete controlled A/B/C lifecycle.
+Real Ask, selection and proposals run, but the correction stream is truncated by a 120-second
+owned-runner timeout. One contact's usage remains unknown; no live Work or B/C is completed.
+The owned transport now supports a campaign-bounded 300-second call and drains charged streams
+through consumer disconnect before closing the ledger. Fourteen scoped checks and actual plain/MCP
+startup pass. The source-bound gate still rejects the old unknown receipt. Eight contacts are
+charged; 72 remain under original lane/time/tool limits. A human exception to the explicit unknown-
+usage stopping rule is required before further paid inference. No exception or budget reset is
+inferred. Company APIs, old allowances/pauses and original data remain; all owned DBs are retired.
+[Requirements, proof, exact hold and preservation](../reports/unfamiliar-work-completion-20261106.md).
+
+## Current qualification — 2026-11-06 — Ask fields retained; early review is unhandled
+
+Work-passage validation now reaches the existing native Question finalizer with the complete typed
+Answer, so semantic/protocol repair retains its original interpretation. The CLI now receives the
+explicit current user message and its guidance. Both provider adapters recover through the recorded
+bad passage and bad missing-field correction; the original fields persist after native Ask and saved
+replay adds no inference. G0 v2 requires this proof and passes the nominal full controlled lifecycle.
+Verbatim custody, coherence, product admission and original budgets remain.
+
+The fresh real Ask succeeds in one call with all required fields and the full verbatim request.
+The selector then correctly requests review of the initial incomplete guidance/unconfirmed owner
+and partial-method composition. Native `needs_input` is not handled before the runner's draft-review
+assertion, so A stops before proposal/Work and B/C remain unrun. The fresh allowance closes at 2/80
+(Ask 1, selection 1), with known usage and no company destination. No live Work/file/promotion/reuse
+or actual correction-quality claim is qualified. Owned resources are retired; previous allowances,
+work and human pauses remain preserved. The next gate is native early-review continuation using the
+predeclared approved source/owner response, not another Ask field repair.
+[Requirements, proof and remaining sequence](../reports/ask-correction-repair-20261106.md).
+
+## Earlier qualification — 2026-11-06 — CLI startup repaired; real Ask correction failed
+
+The actual installed plain/MCP CLI now completes its permitted Responses route through the same
+metered gateway in G0. Opaque exact-model-host tunnels stay denied without poisoning that route;
+other destinations remain fatal, and analytics/exporters are disabled only for the owned processes.
+The new source-bound G0 also passes the unchanged controlled native A/B/C lifecycle and restart.
+
+The human authorized a fresh allowance under the original80-call/lane/tool/90-minute limits.
+Two actual provider HTTP200 responses have known usage. Real A first paraphrases the required
+verbatim passage, then supplies the passage while dropping the required work outcome/kind/values.
+The actual native parser reproduces both rejections; Ask fails before authoring/Work. B/C are held
+by the stop rule. This fresh allowance closes at2/80; the prior0/80 allowance is not reopened.
+Company APIs remain disconnected. No live composition, tool correction, checked outputs, activation,
+reuse or production reliability is qualified. Owned DBs are retired; work and pauses remain.
+[Transport proof, actual outputs, remaining Ask gap and cleanup](../reports/cli-gateway-transport-repair-20261106.md).
+
+## Earlier qualification — 2026-11-06 — Component references repaired; live transport blocked
+
+Exact current component/binding references now pass from authoring through compilation, reviewed
+canonical publication and native reuse. Selected-method preparation retains the current authenticated
+instruction/source inputs, including use-only employees. The final controlled G0 passes A/B files,
+explicit correction, denied/restored access, qualification/activation, separate-process C reuse,
+read-only readback and retired-child rejection. Typed/public-contract checks pass; this is bounded
+mechanical proof with authored semantic decisions.
+
+The first real-model Ask fails before inference: the installed CLI's opaque model-host CONNECT
+attempts are denied by the actual gateway, which then stops the Responses request. The separate
+zero-call capture missed that combined startup path. Actual upstream contacts remain0/80;11 local
+proxy attempts were refused, with no company destination. B/C remain unrun, the allowance is closed,
+and no automatic retry is authorized. No live semantic or production qualification is claimed.
+Owned DBs are retired; existing work, original hosts/allowances/pauses and historical proof remain.
+[Requirement, affected paths, executed proof, transport gap and cleanup](../reports/capability-reference-repair-20261106.md).
+
+## Implemented pilot slice — 2026-11-06 — Unified release and individual access
+
+The human resumed implementation with models disabled and deployment excluded. One hashed
+source/frontend/schema artifact now serves complete explicit per-person native profiles through
+one shared pool. Typed final sessions/context binding, deferred account switching, full cache cleanup
+and suspended same-person writing have successful native and actual two-user browser proof. Saved
+answers/originals/Next remain readable without generation or company writes; pending Ask cannot resume.
+The frozen local release is `unified-access-20261106-06`. Original data, preview PIDs, grants,
+allowances and human pauses remain. Owned synthetic databases/credentials/hosts and superseded
+artifacts are retired after compact receipts. Real-user/data/HTTPS/Linux/restore and live-model
+qualification remain outside this delivery. [Requirements, evidence, known test limits and lifecycle](../reports/unified-release-individual-access-20261106.md).
+The remaining migration fixture is now repaired: genuine139-prefix rejection → committed forward
+upgrade/replay/reconnect, strict gap rejection and the populated143-baseline rollback/control all pass.
+[Focused correction and resource proof](../reports/migration-fixture-20261106.md); runtime/release/data/pauses remain unchanged.
+
+## Historical result — 2026-11-06 — Initial unfamiliar-work G0 blocked
+
+The authorized real-model experiment reaches a failing zero-call core gate: native selection
+discloses three supplied method controls but their exact references do not reach new-method
+authoring, and WorkflowStep rejects a child reference accepted by canonical CapabilityStep.
+The source/environment-bound entry refuses dispatch; seven focused guard checks pass, without
+claiming workflow success. Cases A/B/C remain unstarted at0/80 physical contacts. Later native
+lifecycle, independent outputs and live isolation/accounting remain unimplemented/unqualified.
+Production source and preexisting work are preserved; the owned empty database is retired.
+[Executed proof, exact blockers and limits](../reports/unfamiliar-company-work-real-model-20261106.md).
+
+## Current product position — 2026-11-06 — Completion, work and action together
+
+Expanded Goal now leads with the literal outcome and visible native situation. Each selected check
+joins its explicitly linked work and exact personal request; compact work status avoids repeating
+its full narrative before the action. Full work/history/sources/coverage remain inline. Goal-wide
+suggestions retain their scope inside the working region; empty next panels and repeated coverage
+lists retire. Original scope, requests, private drafts, sources and authority remain. Independent
+review F1/F2 are resolved in desktop/phone captures. Saved-company source/Ask/catalog returns,
+synthetic Home/draft/corrected-decision flows, scoped native gates and TS/build evidence are in
+[the report](../reports/goal-unified-journey-20261106.md). No model/company command or backend change.
+
+## Planned qualification — 2026-11-06 — Unfamiliar real-model company work
+
+The human requests an end-to-end test plan with company APIs disconnected. The proposed customer
+handover task combines repository evidence and source-preserving documents, with real selection,
+authoring and Work inference, explicit correction, independent file checks, a second qualification
+case and fresh reuse. A source-bound zero-call gate must establish actual capability visibility,
+supported composition, authority, isolation and aggregate call accounting before any later paid run.
+The plan distinguishes tool composition from explicit reuse of recorded capability components.
+This is documentation only: no implementation, provider contact, database/process/configuration,
+allowance or pause change. [Detailed gates and limits](../plans/unfamiliar-company-work-real-model-20261106.md).
+
+## Current product position — 2026-11-05 — A Goal is one working surface
+
+Following founder rejection of the split report, expanded Goal now presents a native check map with
+one focused detail. A recorded personal request leads; other native panels stay mounted and selectable.
+Reading selection survives goal detours under the existing goal/version/assessment-scoped private
+provider. No-request reassurance belongs to state; assessment/provenance follow the work. Phone check
+browsing folds after selection, and the saved-data preview reserves its banner's real viewport space.
+All distinct check/assessment sources are reachable. Selected assessment text still enters the sole
+Ask with the original question intact. A fresh reviewer scored four visual fixes resolved; native
+saved/synthetic, targeted contract and build proof are in
+[the scoped report](../reports/goal-working-view-20261105.md). No model/company command or backend change.
+
+## Current product position — 2026-11-05 — Goal state and completion in one glance
+
+Expanded Goal exposes its actual status instead of hiding it in provenance. Situation and native
+completion checks share the laptop view and stack on phone; long literal reading and saved explanation
+use one assessment control. Compact unknown rows keep each accessible state without repeated visual
+labels. Requests, sources, private writing, Ask scope and all native command boundaries remain.
+Saved-company source/Ask/draft returns and synthetic request/earlier/unassessed/met states have rendered
+proof;49 targeted frontend checks and TypeScript/build pass. No model/company command or backend change.
+[Requirements, visual proof and limits](../reports/goal-visual-clarity-20261105.md).
+
+## Current product position — 2026-11-04 — Fast saved reads in the current preview
+
+Current5192 first views measure Home1.268s, catalog0.396s, direct Goal0.960s and saved Ask0.648s.
+Card hydration is2.550s; bounded native overlap retains the same1,898 SQL reads and fresh authority.
+Direct Goal skips the unrelated catalog; an explicit ordinary saved answer opens directly while new
+writing/navigation retain precedence. Original data, roles, requests, drafts and write host remain.
+A schema-matched, provider-forbidden read release serves exactly the current personal/card methods;
+no migration or original-host restart. Native/frontend/build and actual desktop/phone returns pass.
+[Requirements, lifecycle, proof and qualification limits](../reports/first-read-latency-20261104.md).
+
+## Current product position — 2026-11-03 — Fresh saved-company founder acceptance
+
+Actual saved-company Home → funding search → Goal/check/source → Ask and completed-answer returns
+now have fresh rendered proof. The Goal removes its duplicate all-unconfirmed count and distinguishes
+full assessment from source/date reading. Catalog continuation uses one stable guarded control across
+local rows, native loading and completion; long Ask messages remain recognizable without expansion.
+Existing source identity, requests, draft keys and native command/admission remain. Targeted frontend
+checks and TS/build pass; sampled accessibility/console are clean. Frozen-service Home14.2s and saved
+answer8.3s document LCP remain outside the current UI fixes; full UX Audit/production qualification
+is not claimed. [Findings, preservation and bounded proof](../reports/founder-acceptance-20261103.md).
+
+## Current product position — 2026-11-03 — Founder relief across the seventeen findings
+
+Home pairs each goal’s literal request with an existing consequence. Goal purpose moves near its
+overview; personal contributions lead and independent checks remain reachable without an invented
+decision binding. Ask identifies each question, restores source reading, and resumes exact drafts
+only after a fresh matching request read. Source search carries its visible original passages;
+new-source opens clear prior source context. Work preparation retains the goal, reviews full terms,
+checks the actual request role, and promotes current completion outputs. Search keeps one stable
+status line and prevents continuation against a pending scope. The isolated personal-read change
+measured 11.871s → 1.257s; the existing authorized catalog index becomes usable before slower cards.
+No company/model command, budget, policy, schema, pause or frozen-host change. Provider-free native,
+frontend and rendered proof plus their qualification limits are in
+[the implementation report](../reports/founder-findings-implementation-20261103.md).
+
+## Current product position — 2026-11-03 — Expanded Goal as one working page
+
+Expanded Goal distinguishes actual requests from flat informational checks, removes the read-only
+Review blocker caption, deduplicates exact-context sources while keeping distinct/saved-reply sources,
+and aligns related goals. Heading/Ask/return titles now agree during loading. Pin success is local
+with a live announcement; assessment dates require an assessment. Requests, drafts, sources and
+native authority remain.73 focused checks and TS/build pass; native correction, source/Ask/draft/
+Home/related returns and responsive states succeed. Saved-company GET/source proof succeeds, but
+catalog LCP8.408s/first read8.178s fails the strict audit performance gate. Production/full-matrix
+qualification remains open. [Requirements, lifecycle and bounded proof](../reports/expanded-goal-review-20261103.md).
+
+## Current product position — 2026-11-03 — Help appears at the point of attention
+
+Repeated F help marks recede on fine-pointer hover devices. Only the specific hovered context or
+keyboard-focused control appears; non-hover/coarse devices retain visible compact controls. The
+resting tinted badge is removed. JSX, requests, Ask, private drafts and all existing assertions stay
+unchanged.16 relevant checks, TS/build, native hover/keyboard/explanation/draft return and selected
+accessibility pass. Touch hardware and production remain unqualified.
+[Requirement, affected paths and proof](../reports/goal-selective-help-20261103.md).
+
+## Current product position — 2026-11-03 — The recorded contribution leads
+
+What’s still needed now gives the literal personal request visual priority, with the native check,
+blocked status and Needs you/Reply saved marker together. No-request reassurance precedes informational
+checks; goal-wide decisions retain their actual scope and explicit confirmation. Exact request keys,
+sources, private writing and the single contextual Ask are preserved.34 affected checks and TS/build
+pass; native phone/tablet/laptop, draft/source/Ask return and corrected synthetic decision succeed.
+Selected accessibility scans are clean. No company/model command, data, policy, budget or pause change.
+[Requirement, affected paths, proof and limits](../reports/goal-needed-clarity-20261103.md).
+
+## Current product position — 2026-11-03 — Situation before instrumentation
+
+The expanded Goal now leads with its unchanged situation narrative in a calm reading highlight.
+Check navigation, native totals, sources/date and Explain form a quieter supporting row; historical
+and unassessed qualification stays ahead of interpretation. A first larger-type pass displaced the
+request; the final composition keeps the fresh laptop action above the Ask footer. Current/earlier/
+unassessed/after-decision, phone, tablet and actual saved long-summary checks succeed. Selected32
+existing checks and TypeScript/build pass; no data, policy, provider, pause or draft change.
+[Requirements, visual proof and limits](../reports/goal-position-highlight-20261103.md).
+
+## Current product position — 2026-11-03 — Founder interaction continuity
+
+Deep native interaction auditing repaired source-to-Ask review handoffs, async keyboard position,
+unknown pin state, unavailable-assessment guidance, tablet navigation and interrupted Ask scope.
+Private writing, unconfirmed choices, native sources and explicit commitments remain intact; the
+advanced Goal's leftover Ask shortcut is removed. Actual saved-company source/search return and
+synthetic correction/recovery flows succeed. Focused regressions and TypeScript/build pass, with
+separate bounded rechecks for four existing five-second test deadlines. Selected axe/console gates
+are clean. Saved first read remains8.216s; exhaustive controls, physical-device/contrast, founder
+comprehension and production qualification remain open. No model/company command, frozen-host,
+DB, policy, budget or pause change. [Requirements, fixes, evidence and limits](../reports/founder-deep-audit-20261103.md).
+
+## Current product position — 2026-11-03 — Goal orientation and contextual depth
+
+Expanded Goal has a compact position and navigable native check counts. Branded Explain more controls
+open a read-only Ask about the exact item without replacing writing or requests. Same-context follow-up,
+source/Goal return, interrupted receipt recovery and active-writing protection succeed. The 14 new
+checks, serial continuity recovery and TypeScript/build pass; selected desktop/phone/saved-data
+accessibility, console and API checks pass. Saved first-read latency remains 8.384s; model quality,
+exhaustive UX Audit and production remain
+unqualified. [Requirement, corrections, lifecycle and proof](../reports/goal-effortless-20261103.md).
+
+## Current product position — 2026-11-03 — Home leads to the relevant Goal
+
+Home now uses one Goal row with a brief native reason, across All and Decisions. It opens the Goal
+at the exact recorded item, preserving independent requests, source/review flows and private
+writing. Navigation is one-shot and version/assessment-bound for checks; changed targets show the
+latest state and loading/refresh does not take focus from Ask. Unlinked requests remain accessible.
+Final95 focused checks and TypeScript/build pass; desktop/phone native review, corrected decision,
+scoped draft save and Home return succeed. Selected axe/console/API gates pass; exhaustive UX Audit
+and participant/production qualification remain open. Existing work, saved data and pauses remain.
+[Requirements, lifecycle and scoped proof](../reports/home-goal-navigation-20261103.md).
+
+## Current product position — 2026-11-03 — One Goal thread, one Ask entry
+
+Expanded Goal now joins each check with its recorded personal request in one card. Review blocker
+belongs beside that request; Goal-wide decisions retain their own native scope in the same progress
+area. The sole sticky Ask names the current Goal, preserves existing drafts/history/receipts and
+provides explicit reply reveal for recovered conversations. No backend, worker, policy, data or
+budget changes. [Requirements, executed proof, corrections and limits](../reports/goal-cohesion-20261103.md).
+
+## Current product position — 2026-11-03 — Orientation before contribution
+
+Home now separates Goal navigation from explicit Review; the catalog exposes saved status/check
+state and keeps prose in Preview. Expanded Goal leads with outcome/standing and position, then a
+visible remaining-check map beside personal help. Unknown checks are unconfirmed rather than a
+zero-progress track; earlier/closed/after-decision snapshots stay qualified. Actual saved Alpen
+labels receive bounded column spacing and visible proposed standing. Native source/draft/copy/
+search return and explicit corrected decision succeed; same-Goal commit restores the overview.
+Affected frontend gates and TypeScript/build pass; selected native accessibility/geometry gates
+pass. Existing data, pauses, budgets, Ask/Work and independent dirty work remain. Full UX Audit,
+participant comprehension and production qualification remain open; native first-read latency is
+not repaired. [Requirements, paths, proof and limits](../reports/goal-orientation-20261103.md).
+
+## Current product position — 2026-11-03 — Coherent founder workspace after visual rejection
+
+The founder rejects the functional-but-disjoint expanding Ask header. Replace it with a compact
+bottom dock and the answer's persistent composer at the same edge; retain scope-owned writing,
+source/turn context, exact requests and all authority boundaries. Self-hosted variable Instrument
+Sans, shared760px alignment and restrained neutral/forest composition unify Home, catalog, Goal and
+Ask. Independent visual review caught excess Goal spacing; the corrected position summary remains
+visible while composing, and its44px review action fits above the resting dock at1280×720. Full364
+frontend tests, final affected16 and TypeScript/build pass. Native static font delivery is repaired
+and isolated ASGI/test-body checks pass; full pytest stalled before results. Native24 layouts and four nominal selected
+axe/console/API gates pass. A declared phone503 preserves writing and correction succeeds; the
+preview's separate unsupported saved-request501 is recorded, not promoted as native qualification.
+No new model/company command, DB copy, budget/pause change or frozen-host modification. Strict full
+UX Audit remains Incomplete; founder comprehension, physical phone and production quality remain
+unqualified. [Direction, external skills, corrections and proof](../reports/design-rethink-20261103.md).
+
+## Current product position — 2026-11-03 — Ask expands within the workspace
+
+Global Ask now expands/folds the existing header with one240ms transition, leaving the page visible
+and operable. Navigation folds it without rebinding private company/Goal/Work writing; explicit
+close and source/answer handoffs preserve focus. Existing contextual sends, citations, pending reply,
+error/cancel and inline follow-up contracts remain. Removed only global Ask's overlay/focus trap and
+its old popup animation. Full362 frontend tests pass; final affected10 checks and TypeScript/build
+pass. Native six-width geometry, source return, actual motion frames, nominal axe/console/performance
+and declared phone503→correction→200 pass locally. Existing work/frozen hosts/data/pauses preserved;
+no new model/company command. Strict full UX Audit remains Incomplete; device keyboard, OS reduced
+motion, fresh model semantics, founder comprehension and production operation are not inferred.
+[Design choice, affected paths, proof and limits](../reports/ask-entry-20261103.md).
+
+## Current product position — 2026-11-02 — Saved Alpen work acceptance
+
+Walk actual saved Alpen Home→mainnet search→roadmap checks→source→private follow-up→copy→return,
+and replay the existing completed company answer without new generation. Home now explains missing
+personal goal connections without denying independent decisions. An impossible condition no longer
+blocks optional per-check drafting: open/focus the exact message, keep source context below, infer
+no recipient or assignment and send nothing. Initial saved reads retain known scope or neutral
+company/server-selected Work across bookmark, pending recovery and explicit retry. Full360 frontend
+tests, normal TypeScript/build and real native copy/return pass. Five selected surfaces have axe/
+console/API failure0;15 phone/tablet/desktop layouts do not overflow. Usage/allowance files remain
+exact. Personal requests are not established in this saved snapshot; some native reads take7–9s.
+Selected source review is not fresh model quality or participant comprehension. No company command,
+DB copy, frozen-host/pause/budget change, commit or deployment.
+[Actual job, corrections, proof and limits](../reports/real-work-acceptance-20261102.md).
 
 ## 2026-10-24 — Modular company harness local implementation qualified
 

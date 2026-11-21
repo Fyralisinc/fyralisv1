@@ -224,6 +224,7 @@ def capture_fireflies_transcript_v1(
     _assert_current_authority(configuration, current_configuration)
     page = _FirefliesCustodyPage(hydration, configuration)
     capture_basis = {
+        "captured_at": captured_at.astimezone(UTC).isoformat(),
         "authority_sha256": fireflies_authority_digest_v1(configuration),
         "provider_response_sha256": hydration.provider_response_digest,
         "transcript_id": hydration.transcript_id,

@@ -36,6 +36,10 @@
   --red: #a33c3e;
   --shadow-card: 0 2px 4px #243b2d03, 0 8px 24px #243b2d04;
   --shadow-dialog: 0 24px 80px #14251c28, 0 4px 16px #14251c12;
+  --type-dialog-title: 1.5rem;
+  --type-subheading: 1rem;
+  --type-leading-reading: 1.65;
+  --overlay: #14251c3d;
 }
 * {
   box-sizing: border-box;
@@ -63,6 +67,10 @@ textarea {
 button {
   color: inherit;
   cursor: pointer;
+  font-size: var(--type-control);
+  font-weight: 500;
+  line-height: 1.4;
+  min-height: 44px;
 }
 button:disabled {
   cursor: default;
@@ -87,3 +95,8 @@ select {
     outline-color: Highlight;
   }
 }
+:where(h1) { font-size: var(--type-page-title); font-weight: 600; line-height: 1.25; text-wrap: balance; }
+:where(h2) { font-size: var(--type-section-title); font-weight: 600; line-height: 1.4; text-wrap: balance; }
+:where(h3) { font-size: var(--type-subheading); font-weight: 600; line-height: 1.4; }
+:where(p, li) { text-wrap: pretty; }
+input, textarea, select { font-size: var(--type-reading); }

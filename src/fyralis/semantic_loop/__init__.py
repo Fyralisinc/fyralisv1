@@ -176,7 +176,7 @@ from fyralis.semantic_loop.goal_next import (
     GoalNextGoalCandidate,
     GoalNextQuestion,
 )
-from fyralis.semantic_loop.goal_next_admission import validate_goal_next
+from fyralis.semantic_loop.goal_next_admission import GoalNextAdmissionError, validate_goal_next
 from fyralis.semantic_loop.goal_outcomes import (
     GoalExpectationDraft,
     GoalFeedbackContext,
@@ -202,6 +202,7 @@ from fyralis.semantic_loop.goals import (
     GoalHandle,
     GoalLookupCall,
     GoalOperation,
+    GoalSuccessCriterion,
     GoalReceipt,
     GoalRejection,
     GoalSnapshot,
@@ -439,6 +440,7 @@ from fyralis.semantic_loop.types import (
     InvestigationEffectReceipt,
     InvestigationHandle,
     InvestigationSelection,
+    HumanReplyTarget,
     MessageInterpretation,
     NoChange,
     NoChangeCall,
@@ -608,6 +610,7 @@ __all__ = [
     "GoalLookupCall",
     "GoalLookupReceipt",
     "GoalNextAction",
+    "GoalNextAdmissionError",
     "GoalNextAnswer",
     "GoalNextConditionCandidate",
     "GoalNextContext",
@@ -618,6 +621,7 @@ __all__ = [
     "GoalNextGoalCandidate",
     "GoalNextQuestion",
     "GoalOperation",
+    "GoalSuccessCriterion",
     "GoalOutcomeAnswer",
     "GoalOutcomeContext",
     "GoalOutcomeLayer",
@@ -708,6 +712,7 @@ __all__ = [
     "LearningTrajectory",
     "MemoryToolCall",
     "MemoryToolName",
+    "HumanReplyTarget",
     "MessageInterpretation",
     "NativeLearningCorrection",
     "NativeLearningPassOutcome",
@@ -928,7 +933,7 @@ from fyralis.semantic_loop.goal_next import (
     GoalNextGoalCandidate,
     GoalNextQuestion,
 )
-from fyralis.semantic_loop.goal_next_admission import validate_goal_next
+from fyralis.semantic_loop.goal_next_admission import GoalNextAdmissionError, validate_goal_next
 from fyralis.semantic_loop.goal_reading import GOAL_READING_GUIDANCE
 from fyralis.semantic_loop.goal_review import (
     GOAL_REVIEW_PROMPT,
@@ -945,6 +950,7 @@ from fyralis.semantic_loop.goals import (
     GoalHandle,
     GoalLookupCall,
     GoalOperation,
+    GoalSuccessCriterion,
     GoalReceipt,
     GoalRejection,
     GoalSnapshot,

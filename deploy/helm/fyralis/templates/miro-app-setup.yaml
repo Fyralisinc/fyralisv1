@@ -1,0 +1,35 @@
+{{- $name := include "fyralis.resourceName" (dict "root" . "suffix" "source-onboarding") }}
+{{- $appName := include "fyralis.resourceName" (dict "root" . "suffix" "miro-app-setup") }}
+{{- if .Values.miroAppSetup.enabled }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ $appName }}
+  labels:
+    {{- include "fyralis.labels" . | nindent 4 }}
+    fyralis.io/role: "source-onboarding"
+    fyralis.io/miro-app-setup: "true"
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: [{{ .Values.miroAppSetup.secretName | quote }}]
+    verbs: ["patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ $appName }}
+  labels:
+    {{- include "fyralis.labels" . | nindent 4 }}
+    fyralis.io/role: "source-onboarding"
+    fyralis.io/miro-app-setup: "true"
+subjects:
+  - kind: ServiceAccount
+    name: {{ $name }}
+    namespace: {{ .Release.Namespace }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ $appName }}
+{{- end }}

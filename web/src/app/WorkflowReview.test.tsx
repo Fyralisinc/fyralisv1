@@ -190,6 +190,75 @@ async function mount(initial = ready) {
   await screen.findByRole("heading", { name: "Supplier exceptions" });
 }
 
+it("keeps a proposal validation failure calm and explicitly revises the same saved plan", async () => {
+  const detail =
+    "Correct the workflow proposal: preparation: reference slot 'workspace' requires field native_id";
+  const blocked: WorkflowProjection = {
+    ...ready,
+    phase: "blocked",
+    draft: null,
+    message: `The proposal needs correction: ${detail}`,
+    feedback: [
+      {
+        path: "provider.proposal",
+        code: "proposal_failed",
+        message: detail,
+        correction: "Correct the declared slot within the original allowance.",
+      },
+    ],
+  };
+  vi.mocked(workflowsApi.read).mockResolvedValue({ workflow: blocked });
+  vi.mocked(workflowsApi.command).mockResolvedValue({ workflow: ready });
+  render(<WorkflowReview initial={blocked} actorId="employee-1" />);
+  expect(
+    await screen.findByText(
+      "Fyralis needs to revise this plan. Your request and files are saved.",
+    ),
+  ).toBeVisible();
+  expect(screen.getByText(detail)).not.toBeVisible();
+  expect(workflowsApi.command).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Revise the plan" }));
+  await screen.findByRole("button", { name: "Run this plan" });
+  expect(workflowsApi.command).toHaveBeenCalledWith(
+    ready.authoring_id,
+    expect.objectContaining({
+      operation: "advance",
+      expected_revision: blocked.revision,
+    }),
+  );
+});
+
+it("continues an approved trial whose admission was interrupted without approving or planning again", async () => {
+  const pending: WorkflowProjection = {
+    ...ready,
+    phase: "trial",
+    revision: 4,
+    trial_work_id: "trial-1",
+    trial_work: null,
+  };
+  vi.mocked(workflowsApi.read).mockResolvedValue({ workflow: pending });
+  vi.mocked(workflowsApi.command).mockResolvedValue({ workflow: pending });
+  render(<WorkflowReview initial={pending} actorId="employee-1" />);
+  const resume = await screen.findByRole("button", {
+    name: "Continue starting this work",
+  });
+  await waitFor(() => expect(resume).toBeEnabled());
+  expect(
+    screen.queryByRole("button", { name: "Run this plan" }),
+  ).not.toBeInTheDocument();
+  expect(workflowsApi.command).not.toHaveBeenCalled();
+  fireEvent.click(resume);
+  await waitFor(() => expect(workflowsApi.command).toHaveBeenCalledTimes(1));
+  expect(workflowsApi.command).toHaveBeenCalledWith(
+    pending.authoring_id,
+    expect.objectContaining({
+      operation: "advance",
+      expected_revision: pending.revision,
+      payload: {},
+    }),
+  );
+});
+
 it("reads the native method without advancing and shows concise review, five parts and original sources", async () => {
   const open = vi.fn();
   render(<WorkflowReview initial={ready} onOpenEvidence={open} />);
@@ -200,7 +269,7 @@ it("reads the native method without advancing and shows concise review, five par
   fireEvent.click(screen.getByText("Full method and sources"));
   for (const part of ["Outcome", "Context", "Method", "Checks", "Limits"])
     expect(screen.getByRole("heading", { name: part })).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Read source 1 ↗" }));
+  fireEvent.click(screen.getByRole("button", { name: "Read source 1" }));
   expect(open).toHaveBeenCalledWith("native-teaching-1");
   fireEvent.click(screen.getByRole("button", { name: "Refresh method" }));
   await waitFor(() => expect(workflowsApi.read).toHaveBeenCalledTimes(2));
@@ -927,11 +996,12 @@ it("loads authorized examples directly and previews the exact revision before at
   expect(within(preview).getByText("Accepted stock: 4 kg")).toBeInTheDocument();
   expect(workApi.preview).toHaveBeenCalledWith(report);
   expect(
-    within(preview).getByRole("link", { name: "Download original file" }),
+    within(preview).getByRole("button", { name: "Download original file" }),
   ).toHaveAttribute(
-    "href",
-    "/api/artifacts/shared/accepted-example.csv?revision=3&download=1",
+    "title",
+    "accepted-example.csv",
   );
+  expect(screen.getByRole("heading", {name: "accepted-example.csv · revision 3"})).toBeVisible();
   fireEvent.click(select);
   fireEvent.change(
     screen.getByRole("textbox", {
@@ -1199,13 +1269,14 @@ it("keeps the exact original download available when a text preview cannot be pr
   await screen.findByText(/This example could not be previewed/);
   expect(
     within(screen.getByRole("region", { name: "Example preview" })).getByRole(
-      "link",
+      "button",
       { name: "Download original file" },
     ),
   ).toHaveAttribute(
-    "href",
-    "/api/artifacts/shared/accepted-example.csv?revision=3&download=1",
+    "title",
+    "accepted-example.csv",
   );
+  expect(screen.getByRole("heading", {name: "accepted-example.csv · revision 3"})).toBeVisible();
   expect(workflowsApi.command).not.toHaveBeenCalled();
 });
 

@@ -736,6 +736,11 @@ def test_concurrent_inquiry_acceptance_does_not_duplicate(next_core, connection_
 
 def test_existing_inquiry_is_discovered_and_reused(next_core, connection_factory):
     _app, model, reader, goal, gap, service = next_core
+    from types import SimpleNamespace
+
+    from tests.support.goal_work_loop import seed_published_inquiry
+
+    seed_id = seed_published_inquiry(SimpleNamespace(goal_gaps=gap), reader, goal, model)
     service._inquiry_authorizer = lambda p, g: True
     first, command = resolve_next(next_core)
     accepted = service.accept(reader, goal.goal_id, first.run_id, accept_request(first, command))
@@ -772,7 +777,12 @@ def test_existing_inquiry_is_discovered_and_reused(next_core, connection_factory
     assert result.acceptance.destination_id == inquiry
     assert result.acceptance.status == "inquiry"
     with connection_factory() as conn:
-        assert conn.execute("SELECT count(*) FROM semantic_runs.investigations").fetchone() == (1,)
+        assert conn.execute(
+            "SELECT count(*) FROM semantic_runs.investigations WHERE status='open'"
+        ).fetchone() == (1,)
+        assert conn.execute(
+            "SELECT status FROM semantic_runs.investigations WHERE investigation_id=%s", (seed_id,)
+        ).fetchone() == ("resolved",)
 
     from fyralis.app.goal_clarifications import (
         GoalClarificationService,
@@ -789,6 +799,7 @@ def test_existing_inquiry_is_discovered_and_reused(next_core, connection_factory
         connection_factory,
         answering=_app.answering,
         store=PostgresGoalGapStore(connection_factory),
+        gaps=gap,
         authorizer=lambda p, owner: GoalDeclarationGrant(actor_object_id=actor.object_id),
     )
     calls = len(model.requests)

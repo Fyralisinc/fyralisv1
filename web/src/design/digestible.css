@@ -75,11 +75,6 @@
 .updates-page .feed-card {
   padding: 1.2rem 1.4rem;
 }
-.updates-page .feed-card h3 {
-  font-family: inherit;
-  font-size: 1.1rem;
-  line-height: 1.55;
-}
 .source-content {
   padding: 0;
   background: transparent;
@@ -124,7 +119,7 @@
 }
 .account-menu {
   position: relative;
-  font-size: 0.8rem;
+  font-size: var(--type-meta);
 }
 .account-menu > summary {
   cursor: pointer;
@@ -170,7 +165,6 @@
     display: none;
   }
   .home-focus-heading h1 {
-    font-size: 2rem;
   }
   .home-focus-heading {
     margin-bottom: 1rem;
@@ -191,9 +185,6 @@
   .updates-page .feed-card {
     padding: 1rem;
   }
-  .updates-page .company-news-panel > h2 {
-    font-size: 1.9rem;
-  }
   .updates-page .feed-filters {
     gap: 0.15rem;
     margin-bottom: 1rem;
@@ -205,36 +196,13 @@
     padding: 1rem;
   }
   .ask-panel .ask-composer-hint {
-    font-size: 0.75rem;
+    font-size: var(--type-meta);
   }
 }
 
 .brief-answer {
   white-space: pre-line;
 }
-.home-saved-assessment {
-  display: flex;
-  width: 100%;
-  justify-content: space-between;
-  gap: 1rem;
-  text-align: left;
-  padding: 1rem 0;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  background: transparent;
-  cursor: pointer;
-}
-.home-saved-assessment span {
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-@media (max-width: 640px) {
-  .home-saved-assessment {
-    flex-direction: column;
-    gap: 0.4rem;
-  }
-}
-
 .brief-recorded-work h4 {
   margin: 1rem 0 0.6rem;
   font-size: 0.9rem;
@@ -242,8 +210,12 @@
 .authority-dates {
   margin: 0.6rem 0;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: var(--type-meta);
 }
 .authority-dates summary {
   cursor: pointer;
 }
+
+/* Account actions stay reachable above the shared dock. */
+.topbar .account-menu > div > button { min-height: 44px; width: 100%; padding: 8px 12px; font-size: var(--type-control); line-height: 1.4; border: 0; border-radius: 8px; background: transparent; text-align: start; }
+.topbar .account-menu > div > button:hover { background: var(--accent-soft); }

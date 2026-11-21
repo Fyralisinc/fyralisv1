@@ -9,7 +9,7 @@ import "../design/app.css";
 import "../design/workspace.css";
 import "./preview.css";
 
-const preview = createPreviewApi();
+const preview = createPreviewApi(true);
 // This entry is built separately. No request falls through to Alpen or a model.
 window.fetch = preview.fetch;
 window.EventSource = class extends EventTarget {

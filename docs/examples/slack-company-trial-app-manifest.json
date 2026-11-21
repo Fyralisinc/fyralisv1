@@ -1,0 +1,31 @@
+{
+  "_metadata": {
+    "major_version": 2
+  },
+  "display_information": {
+    "description": "Read-only, user-authorized Fyralis company trial",
+    "name": "Fyralis Company Trial"
+  },
+  "oauth_config": {
+    "scopes": {
+      "user": [
+        "channels:history",
+        "channels:read",
+        "files:read",
+        "groups:history",
+        "groups:read",
+        "im:history",
+        "im:read",
+        "mpim:history",
+        "mpim:read",
+        "team:read",
+        "users:read"
+      ]
+    }
+  },
+  "settings": {
+    "org_deploy_enabled": false,
+    "socket_mode_enabled": false,
+    "token_rotation_enabled": true
+  }
+}

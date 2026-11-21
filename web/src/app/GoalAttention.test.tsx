@@ -198,6 +198,6 @@ describe("attention uses saved facts and leads to action", () => {
         name: "Draft follow-up for Legal approval",
       }),
     ).toBeVisible();
-    expect(screen.getByText("No request for you is recorded")).toBeVisible();
+    expect(screen.getByText("No input requested from you in this assessment.")).toBeVisible();
   });
 });

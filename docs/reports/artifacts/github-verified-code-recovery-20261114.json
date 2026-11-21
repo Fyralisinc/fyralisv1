@@ -1,0 +1,1082 @@
+{
+  "actual_large_blob": {
+    "additional_GitHub_requests": 0,
+    "base64_byte_count": 1134468,
+    "blob_sha": "17b6a942805962fec46a87cd79c488a63616b833",
+    "byte_size": 850849,
+    "content_digest": "2b2706c30bf36a02c1451ab5754272161adf6c103012648500a0ea15b6960d6e",
+    "custody_sha256_verified": true,
+    "git_blob_sha_verified": true,
+    "object_key": "raw/v3/a65f555ea8d88baa3a6404c1bafd7799b9519baa08d97584cf3b2b836775995e",
+    "proof": "Actual managed provider response from S3; no source content emitted",
+    "raw_byte_count": 850849,
+    "think_enabled": false,
+    "unchanged_response_ceiling": 1048576
+  },
+  "actual_onboarding_policy": {
+    "authenticated_HTTP_policy_visible": true,
+    "credentials_or_cookies_written": false,
+    "source_title": "GitHub connected"
+  },
+  "coverage_policy": {
+    "excluded_reason": "file_too_large",
+    "final_coverage_manifest_sealed": false,
+    "full_metadata_inventory": {
+      "all_tree_requests_completed": true,
+      "bytes": 91483760,
+      "excluded_bytes": 4833235,
+      "excluded_files": 2,
+      "files": 4778,
+      "no_blob_requests_for_excluded_files": true
+    },
+    "full_repository_content_claim": false,
+    "policy": "regular-file metadata retained; body acquisition at most 1,000,000 bytes; existing file/resource/total/HTTP ceilings preserved",
+    "provider_reference": "https://docs.github.com/en/rest/git/blobs?apiVersion=2022-11-28#get-a-blob",
+    "raw_blob_media": "application/vnd.github.raw+json; exact size and Git SHA verified; old sealed JSON/base64 responses remain readable",
+    "scope": "repository for defaults, changed paths for PR heads"
+  },
+  "design_partner_ready": false,
+  "domain_cloudflare": "human_deferred_unchanged",
+  "executed_proof": {
+    "affected_core": "68 passed in 109.96s across acquisition/scheduler/lifecycle/verified recovery/runtime/shared GitHub SDK",
+    "explicit_metadata_bounds": "3 passed, 12 deselected in 6.95s",
+    "final_UI_policy": "4 passed in 8.43s; overlaps native recovery tests",
+    "final_boundary": "31 passed in 50.08s after PR coverage and recovery eligibility correction; overlaps core, do not add counts",
+    "final_reviewed_scope_removal": "1 passed, 3 deselected in 2.53s after correcting the fixture to remove reviewed repository 501 rather than unselected 902",
+    "large_transport_boundary": "850,849 raw bytes accepted within 1,048,576 response bytes; Base64 alone exceeds that ceiling",
+    "private_logs": {
+      "fyralis-code-coverage-bounds-tests.log": {
+        "bytes": 113,
+        "sha256": "7b218f6d1e23fddde2642649757302fcd3969156c4b5e6aed2ba7036cf347939"
+      },
+      "fyralis-code-live-readiness-tests.log": {
+        "bytes": 112,
+        "sha256": "737442a0fae714ad20c5d86c43128faa966280c7ad0c78b86ec59210c5165ea6"
+      },
+      "fyralis-code-recovery-boundary-tests.log": {
+        "bytes": 100,
+        "sha256": "0ab112bb1d034cee7257353298545b0db264eb7554f5d81d4ad340175efdb895"
+      },
+      "fyralis-code-recovery-final-mypy.log": {
+        "bytes": 43,
+        "sha256": "050c52a2b0c61e8b681ef5c485e0bc03340b8d55148e0acef27d744c8be42033"
+      },
+      "fyralis-code-recovery-final-tests.log": {
+        "bytes": 111,
+        "sha256": "1bca0f51c729fe3492209be6045d28e0ba227d550718a4ac35bb488e11d5074a"
+      },
+      "fyralis-code-recovery-release-tests.log": {
+        "bytes": 115,
+        "sha256": "6593f26caeda84e748af1dcbb9ec3c5b1516f4d2d4c32ce38df8b68765f8187b"
+      },
+      "fyralis-code-recovery-ui-policy-tests.log": {
+        "bytes": 98,
+        "sha256": "2ee117b17b8c204b0293ce386097cf04a509375380564789b7a3aa6ed3ebe09e"
+      },
+      "fyralis-code-running-readiness-proof.log": {
+        "bytes": 957,
+        "sha256": "36ac473cc8f39f95869278564f58831107a72c7f1a24c21846b359bc4ba679e1"
+      },
+      "fyralis-live-blob-restart.log": {
+        "bytes": 356,
+        "sha256": "6e1aa5034179dbf7733a1d9d38fe16e1c8755ab7602a329b7c0b40acf7345205"
+      },
+      "fyralis-live-code-positive-restart.log": {
+        "bytes": 483,
+        "sha256": "7a5824c37e0576df52dabf92a2490d01a02f0c725249811fe442b6db8079bf43"
+      },
+      "fyralis-live-coverage-ui.log": {
+        "bytes": 121,
+        "sha256": "526354aeff4130ef1417f12bd8a75777174ae95a28621b2f462650fa22d0876c"
+      },
+      "fyralis-recovery-selected-scope-test.log": {
+        "bytes": 112,
+        "sha256": "df27e41ec101d13aa132c995c3372c32984942750ebe2f795093c5531b4a2a7a"
+      }
+    },
+    "release_bundle": "10 passed, 32 deselected in 35.64s",
+    "running_readiness_regression": "1 passed, 3 deselected in 0.86s; live dependency false/error->503, recovery->200, stale marker ignored, listener closes",
+    "static": "Ruff all changed Python, mypy seven affected source files and git diff --check passed"
+  },
+  "external_blockers_for_this_step": [],
+  "external_deferrals": [
+    "Owned domain/Cloudflare remains explicitly deferred; no new GitHub consent requirement identified."
+  ],
+  "live_acquisition": {
+    "acquisition_id": "57fb502b68d0408aa4ce84f7ba0b555e",
+    "failure_code": null,
+    "full_capture_or_live_index_qualified": false,
+    "index_job_id": null,
+    "next_eligible_at": "2026-11-14T17:37:24.537202+00:00",
+    "private_progress_receipt": "/home/sarthak/.local/share/fyralis-qualification/code-recovery-v08tfz0n/current-live-progress.json",
+    "status": "acquiring",
+    "tasks": [
+      {
+        "completed": 2733,
+        "kind": "blob",
+        "total": 4016
+      },
+      {
+        "completed": 1,
+        "kind": "branch",
+        "total": 1
+      },
+      {
+        "completed": 1,
+        "kind": "open_pulls",
+        "total": 1
+      },
+      {
+        "completed": 1,
+        "kind": "repository",
+        "total": 1
+      },
+      {
+        "completed": 588,
+        "kind": "tree",
+        "total": 588
+      }
+    ]
+  },
+  "local_tick_configuration": {
+    "current_native_default": 10,
+    "prior_qualification_bound": 1,
+    "role_cadence_seconds": 5,
+    "unchanged_hard_ceiling": 1000
+  },
+  "migrations": {
+    "backup_bytes": 2662394,
+    "backup_sha256": "58d3e9dae231fd21e0acd969ed20c6c59918830ef85da7d21af461a1bdbefe57",
+    "count": 227,
+    "historical_SQL_hashes_preserved": 226,
+    "new": "retrieval/011_github_code_coverage.sql"
+  },
+  "model_calls": 0,
+  "model_downloads": 0,
+  "observed_at": "2026-11-14T17:44:40.845047+00:00",
+  "onboarding_session_note": "Qualification authenticated with the one-use bootstrap; restarted onboarding afterward to leave that existing bootstrap available again. No credential value changed/emitted.",
+  "preserved_state": {
+    "canonical_sha256": "5a831cf6ed04f51e72d6f7607035e7f3a3c39bf74d41db2da4fa8c10e6dc249b",
+    "code_jobs": 0,
+    "current_native_authority_valid_items": 43,
+    "evidence_items": 47,
+    "managed_deployments_ready": 7,
+    "route_states": [
+      {
+        "n": 47,
+        "status": "pending"
+      }
+    ],
+    "source_states": [
+      {
+        "canary_items": "3",
+        "installation_generation": 1,
+        "state": "disconnected"
+      },
+      {
+        "canary_items": "3",
+        "installation_generation": 2,
+        "state": "healthy"
+      }
+    ]
+  },
+  "private_proof_directory": "/home/sarthak/.local/share/fyralis-qualification/code-recovery-v08tfz0n",
+  "provider_permission_or_approved_ceiling_increases": false,
+  "recorded_on": "2026-11-14",
+  "remaining_qualification": [
+    "Full real-provider blob capture, immutable snapshot handoff, actual CocoIndex/minimal tree/lexical generation and replay are still running/unqualified, not an external approval blocker.",
+    "Live PR overlays and shared-head/reopen/base-change identity, pinned embeddings, employee ACL retrieval, target-cloud release/IAM/KMS and code-adjunct restore remain open.",
+    "Unchanged-head refresh currently reacquires the bounded repository; avoid unnecessary full reacquisition and qualify branch-revert/current-head behavior before production closure."
+  ],
+  "restart_proofs": {
+    "blob": {
+      "acquisition_id": "57fb502b68d0408aa4ce84f7ba0b555e",
+      "actual_s3_bodies_git_hash_verified": 36,
+      "after": {
+        "completed_blobs": 36,
+        "failure_code": null,
+        "references": [
+          {
+            "content_digest": "a96b9454028947fae7e7c12f66d379e0ef7574f6488ac71e5edcf174c026ff79",
+            "context": {
+              "sha": "000519fac210f4f436a23c7f59c7268ea335618b",
+              "size": 13377
+            },
+            "object_key": "raw/v3/dacbf49b6dee31584290cd21c989bdbc63d91f9c6aaf93afd80c04f3d71f7f1c",
+            "request_id": "blob:/repositories/1353755231/git/blobs/000519fac210f4f436a23c7f59c7268ea335618b:{}"
+          },
+          {
+            "content_digest": "baec5a5ca3a66e3aba5aec7f846787cb5b9041af3fbb12bec59076cd698ed5cb",
+            "context": {
+              "sha": "000e79edb1bfbe2746c110ebb6b023f10bf520ab",
+              "size": 26422
+            },
+            "object_key": "raw/v3/c9c8b210da91e0d691bbb981af652d140963303df8a03c2815df0eb10fb4641b",
+            "request_id": "blob:/repositories/1353755231/git/blobs/000e79edb1bfbe2746c110ebb6b023f10bf520ab:{}"
+          },
+          {
+            "content_digest": "ced33a55de604c2a5a8b965f8b8f3ecfbc67fcdec8956d6242ce093ffe7de1a4",
+            "context": {
+              "sha": "00280dd21efeae61791dfbb5f72c2841372e7c26",
+              "size": 709
+            },
+            "object_key": "raw/v3/98608ffd84fcd7e8ea68e23089dee280db5c2456f5351b7c3d250ba702e36d0a",
+            "request_id": "blob:/repositories/1353755231/git/blobs/00280dd21efeae61791dfbb5f72c2841372e7c26:{}"
+          },
+          {
+            "content_digest": "be121ec913fdc720fdc7eb17d3a3628fadad8cb80a23cbeba0d368bc4bcca7ed",
+            "context": {
+              "sha": "004ee01358db177fba97f7c096034f00c7fecb14",
+              "size": 1915
+            },
+            "object_key": "raw/v3/5ac8858910a25f42c10770252083c1ccc90a3614489220fc35123be768690895",
+            "request_id": "blob:/repositories/1353755231/git/blobs/004ee01358db177fba97f7c096034f00c7fecb14:{}"
+          },
+          {
+            "content_digest": "5348bd28687f13482d0746ce73f277da8ca3a533f4cd72c2fed1d6ffb2f976e8",
+            "context": {
+              "sha": "004f7862244c66902f960f70556af82fed667e12",
+              "size": 274
+            },
+            "object_key": "raw/v3/0b5c81c766c2ae571437bf541bb080044b1024ebbf974d0f04b9b9b729dc1b99",
+            "request_id": "blob:/repositories/1353755231/git/blobs/004f7862244c66902f960f70556af82fed667e12:{}"
+          },
+          {
+            "content_digest": "94a5c09ad0f0d472b5e388abeed85e25c1c8f863be6bee56e11404ef690f9049",
+            "context": {
+              "sha": "0056330ccf6a1247303ab1f7b07d03d0c5a1ab5d",
+              "size": 2549
+            },
+            "object_key": "raw/v3/4192494f667d3ef4d2736b626ad50f617da8d9dc06f0c0888d0e415a619d1e15",
+            "request_id": "blob:/repositories/1353755231/git/blobs/0056330ccf6a1247303ab1f7b07d03d0c5a1ab5d:{}"
+          },
+          {
+            "content_digest": "65af5ce487f1a55840c1b9965820f2db6008098ce127185bef186557b9de5815",
+            "context": {
+              "sha": "006c748424710e27a7c90c29837e152c89a7335f",
+              "size": 830
+            },
+            "object_key": "raw/v3/d2ff375b9b4d5bb09779d6d406b34e3963d3edacb4d556781526f4996ac17e8d",
+            "request_id": "blob:/repositories/1353755231/git/blobs/006c748424710e27a7c90c29837e152c89a7335f:{}"
+          },
+          {
+            "content_digest": "fa6884797d132543df1449003a0638420283bf93afdb7d82cd0bd7317394d1d4",
+            "context": {
+              "sha": "008fb1be5e445b69dc40ce7c1c1b292fdaa67be0",
+              "size": 966
+            },
+            "object_key": "raw/v3/7be5a37bb16e34a27c74194cb5961a93af7256c5115a01008db7cc16f6b2ef34",
+            "request_id": "blob:/repositories/1353755231/git/blobs/008fb1be5e445b69dc40ce7c1c1b292fdaa67be0:{}"
+          },
+          {
+            "content_digest": "ca16d6d1a06c6903f5407ba5268cb8b5eb5d8c7811b7532282916ec31807c328",
+            "context": {
+              "sha": "00cf9889c8418b1092e4177948403084b6d300d1",
+              "size": 44
+            },
+            "object_key": "raw/v3/28a7e103b8ab395fb02f9f600a5fcfdbb80c56031e0b45ec579182d3d8bf2eaa",
+            "request_id": "blob:/repositories/1353755231/git/blobs/00cf9889c8418b1092e4177948403084b6d300d1:{}"
+          },
+          {
+            "content_digest": "8e9493274b71b1a4be6496f432516272fff2adfe5362a7395a990e0cb037615a",
+            "context": {
+              "sha": "00e8491cf3ec947c08431b6771ee73f3a35202e8",
+              "size": 936
+            },
+            "object_key": "raw/v3/b151bf5f6730f74027de9ae5840443dfb42cd0b2e21ba982940052c8f66b6d51",
+            "request_id": "blob:/repositories/1353755231/git/blobs/00e8491cf3ec947c08431b6771ee73f3a35202e8:{}"
+          },
+          {
+            "content_digest": "25d52a17cd6c7627c0a458f4ebae699807624b8d3beb262fdffb607546077bd5",
+            "context": {
+              "sha": "00f3a66a83b59b22827a6c656182875aad28f0ac",
+              "size": 6477
+            },
+            "object_key": "raw/v3/316903da32f94c64c20d4784c5ebf6f59034a5c153984bf8dce1f55042928d2c",
+            "request_id": "blob:/repositories/1353755231/git/blobs/00f3a66a83b59b22827a6c656182875aad28f0ac:{}"
+          },
+          {
+            "content_digest": "a5b5683df15ffdf16c4cbcb90acefc75ed847dbbbd804786baea9c1f58aa1ea6",
+            "context": {
+              "sha": "00f6eda491bbc34ffdea8cc96110f7476a96ed07",
+              "size": 1246
+            },
+            "object_key": "raw/v3/bc3766dc117eb8c1d9b4da2991c6ed19b147f549388c0ec81429fea53df27ef8",
+            "request_id": "blob:/repositories/1353755231/git/blobs/00f6eda491bbc34ffdea8cc96110f7476a96ed07:{}"
+          },
+          {
+            "content_digest": "eb3c67626faf50135c7a48ffed0d6e02a1b7595b6898ca61a0dfb02850159466",
+            "context": {
+              "sha": "00f7c9c2f2df6a23f4fae76a4ebba1bbace99ef8",
+              "size": 22168
+            },
+            "object_key": "raw/v3/9a6bd9569aa6a848eb9b685a2903c915c443e8f67c7fab71dc27cf4dfbff586c",
+            "request_id": "blob:/repositories/1353755231/git/blobs/00f7c9c2f2df6a23f4fae76a4ebba1bbace99ef8:{}"
+          },
+          {
+            "content_digest": "b51c274e846435e4935b55742f57fa36a0723366ec2872214ae581daaa54375b",
+            "context": {
+              "sha": "00fe4e1ce3c3e510b126d014d048ea54dbfa4125",
+              "size": 14283
+            },
+            "object_key": "raw/v3/729e2d1819030d405c305cfeb2cef94e447ce392bbb64a4b5c7ebecf577c6e44",
+            "request_id": "blob:/repositories/1353755231/git/blobs/00fe4e1ce3c3e510b126d014d048ea54dbfa4125:{}"
+          },
+          {
+            "content_digest": "b0d9257c419686f05fd1c68e90980a50bcc5acf379ace9166f42678b97ac5582",
+            "context": {
+              "sha": "010a5cb37d2cb4611445e2ccce59e45a4d7c9db6",
+              "size": 3354
+            },
+            "object_key": "raw/v3/672ad19f99b9f589bacb6b1d94b2d23ea67a3a5b6422ec7a06a58c9c3e277cbb",
+            "request_id": "blob:/repositories/1353755231/git/blobs/010a5cb37d2cb4611445e2ccce59e45a4d7c9db6:{}"
+          },
+          {
+            "content_digest": "cfe39e97c8ab3aa9eeaeaa2b776984c6ccd0fb81e9c403b668f903934e64bfd5",
+            "context": {
+              "sha": "0110c49e2e071eacfdceed5adb3d4b4088b4853d",
+              "size": 1335
+            },
+            "object_key": "raw/v3/cecc60b9339fe60464ca934e98c1c76f4df8f343b8d9aaa48627032ce2318436",
+            "request_id": "blob:/repositories/1353755231/git/blobs/0110c49e2e071eacfdceed5adb3d4b4088b4853d:{}"
+          },
+          {
+            "content_digest": "7002c3616043d3adcac0ccb083b48f906f8594f978a0f1546d92ba3211b4dd52",
+            "context": {
+              "sha": "01506c212a255c68bf645c74d8ce653fb92f7fae",
+              "size": 206
+            },
+            "object_key": "raw/v3/93637c12039669d854b9cc5581c3b18e4046e33a6247d14927a568bfa10206e3",
+            "request_id": "blob:/repositories/1353755231/git/blobs/01506c212a255c68bf645c74d8ce653fb92f7fae:{}"
+          },
+          {
+            "content_digest": "284bd76a57fc098230b0bdcfebd2e3ab6227876096d5efd0e5620724f2613e39",
+            "context": {
+              "sha": "0164764bc29a0435eec3e501dc1421bf2ae2e913",
+              "size": 1607
+            },
+            "object_key": "raw/v3/98eb11463304b6cb66faf94927550ace04f4ee3bcf4049a8dd17a0e7a4010876",
+            "request_id": "blob:/repositories/1353755231/git/blobs/0164764bc29a0435eec3e501dc1421bf2ae2e913:{}"
+          },
+          {
+            "content_digest": "2c34c78e0a2548e79f720ae72b55c00fee936af160a4bec33bf9e091b50672f3",
+            "context": {
+              "sha": "016ac39b6bcd90fef1a44554ca27675b14413d27",
+              "size": 3512
+            },
+            "object_key": "raw/v3/f1054ac30d2576b8b8aef66e24b54787419e019c73b45edfbd711802570db754",
+            "request_id": "blob:/repositories/1353755231/git/blobs/016ac39b6bcd90fef1a44554ca27675b14413d27:{}"
+          },
+          {
+            "content_digest": "33acd26aef2ab43d5cfe6d70f5b0e114580d2dd92b7315a3358151a70e9cad9d",
+            "context": {
+              "sha": "017fe98b9be93500c0b5ac812af3bcc230ce0225",
+              "size": 74674
+            },
+            "object_key": "raw/v3/75d27b4d7ae348d0d39cd90e842e4ffdaed1f635e3259ad7b33d1effa5b4abd4",
+            "request_id": "blob:/repositories/1353755231/git/blobs/017fe98b9be93500c0b5ac812af3bcc230ce0225:{}"
+          },
+          {
+            "content_digest": "1f950892fa07c08bf4980b6e912a1fb4110202675214546af3f00bfa426c9313",
+            "context": {
+              "sha": "0190c1fd902c350caca6b1b972b286d394e9160c",
+              "size": 8528
+            },
+            "object_key": "raw/v3/3c3388908b4eba4ef28a42dbc4df2044e9d3d72a667209a0b8ef26236f9e8654",
+            "request_id": "blob:/repositories/1353755231/git/blobs/0190c1fd902c350caca6b1b972b286d394e9160c:{}"
+          },
+          {
+            "content_digest": "cbfa484b7116a8d28cde384523863a36f2b713f6ed13cd72bc02b7104c610f21",
+            "context": {
+              "sha": "01b1f6ae5e173efb35a2fcd5fb4c7250d039e0fa",
+              "size": 474
+            },
+            "object_key": "raw/v3/f213e6d142d5977dbbd803f413e1040f6432ace1ad68654e306f2e26f829fcac",
+            "request_id": "blob:/repositories/1353755231/git/blobs/01b1f6ae5e173efb35a2fcd5fb4c7250d039e0fa:{}"
+          },
+          {
+            "content_digest": "43817e158f2e3b4d1f3c00f3cf55d76bd86c10fbc0a30d0f225ce8483b2e086a",
+            "context": {
+              "sha": "01b28c8d96eb221d2de47e3de6116bd0ab1e2aca",
+              "size": 9075
+            },
+            "object_key": "raw/v3/2ac6cd84fba80ceb12e3a671e0853f1404aa72a3147944af868bb1eaf12f43dd",
+            "request_id": "blob:/repositories/1353755231/git/blobs/01b28c8d96eb221d2de47e3de6116bd0ab1e2aca:{}"
+          },
+          {
+            "content_digest": "c6bbdd43ff5df6148ff9e154577c6cf816b231361dd2bcd0a7a8573afcd8bc06",
+            "context": {
+              "sha": "01cc2b01d8ae74ec66bc95ff74d5defcdd43f100",
+              "size": 1537
+            },
+            "object_key": "raw/v3/4f23b7f6b1a991ceba91e6b7096a641a8767490ed7b64568bff3a9ec8b7ec23d",
+            "request_id": "blob:/repositories/1353755231/git/blobs/01cc2b01d8ae74ec66bc95ff74d5defcdd43f100:{}"
+          },
+          {
+            "content_digest": "44dadec5b35290a9e92e808451939f31d22995d554404ee624044baedc7107ab",
+            "context": {
+              "sha": "01cfda34e30ba3678d3e52df8a2f568cf529cf5f",
+              "size": 42322
+            },
+            "object_key": "raw/v3/15fe4c940a3b15fccb9595adcd9b0efb25282510e5c2ae04f0264681190b66da",
+            "request_id": "blob:/repositories/1353755231/git/blobs/01cfda34e30ba3678d3e52df8a2f568cf529cf5f:{}"
+          },
+          {
+            "content_digest": "a7ea793c0de98a968d19e3e64cf4187e00f8c91e1801aa9c4109561149018329",
+            "context": {
+              "sha": "01cffaa4cfe15502214804289083a5ecdf8e389a",
+              "size": 9433
+            },
+            "object_key": "raw/v3/9942ac13fae9a2ff6ba4d81f2ac210aabf98f67b716079108c1026487b7ec9a8",
+            "request_id": "blob:/repositories/1353755231/git/blobs/01cffaa4cfe15502214804289083a5ecdf8e389a:{}"
+          },
+          {
+            "content_digest": "fd721ad4a0f42cdde1d6e6b5bd85f51592a3ceef178501a0dde7a3f1ec17eec0",
+            "context": {
+              "sha": "01ddb07b809e0495b10e1156453bca42246f39e6",
+              "size": 6932
+            },
+            "object_key": "raw/v3/81a82359b9b267d3e95f9ceb845862faa93713a9f3f16f99af306e7a5ac055ab",
+            "request_id": "blob:/repositories/1353755231/git/blobs/01ddb07b809e0495b10e1156453bca42246f39e6:{}"
+          },
+          {
+            "content_digest": "8b49e4bcec621bb3cc425536f7da4d9b8c5d4c1539ff84dac267f2ef9c7483ef",
+            "context": {
+              "sha": "01de64a82a15a92c357964e6263830fcf9cca8dc",
+              "size": 811
+            },
+            "object_key": "raw/v3/1db8cdba02df9fa2c66db09f1a65f2084f083dd1aafd9244036751fefefa6ea8",
+            "request_id": "blob:/repositories/1353755231/git/blobs/01de64a82a15a92c357964e6263830fcf9cca8dc:{}"
+          },
+          {
+            "content_digest": "cd62db9e6f68fdd55e9041321a385dcba5b31a4fb3ddc85905f7d0ab80987583",
+            "context": {
+              "sha": "01e7210b9c9ebd50102423c6bca3d5127abbb1fd",
+              "size": 9972
+            },
+            "object_key": "raw/v3/e659391ce63768092d2af1b8883eee36a6d7cbd849d9e8cc3e7d5117814e2035",
+            "request_id": "blob:/repositories/1353755231/git/blobs/01e7210b9c9ebd50102423c6bca3d5127abbb1fd:{}"
+          },
+          {
+            "content_digest": "6db398968d0db51d6301925582dfc6cd35fa754ff5cba3e119218613bac6c8c6",
+            "context": {
+              "sha": "021941f4f5c7316fc675e29439f0331d11150d2d",
+              "size": 9062
+            },
+            "object_key": "raw/v3/f248f68efd51ae25913942c72e76813c577d435e4ae6b5de72bfe1fe988874c2",
+            "request_id": "blob:/repositories/1353755231/git/blobs/021941f4f5c7316fc675e29439f0331d11150d2d:{}"
+          },
+          {
+            "content_digest": "aedae6433879db3891ec3926b7c76cfd4fe9c2711a0a413bdef0f3de00d4f80b",
+            "context": {
+              "sha": "022eb45efb858231feff28b9f6408817023a82ad",
+              "size": 181719
+            },
+            "object_key": "raw/v3/368d0514457dfb26b4a25b0d7f0a8def7befbe4b48db3de6f2d18429d45aeebe",
+            "request_id": "blob:/repositories/1353755231/git/blobs/022eb45efb858231feff28b9f6408817023a82ad:{}"
+          },
+          {
+            "content_digest": "df9ccf3433534af1745790712edb15652cc9ab916c8220c85a9837eb9a70ff55",
+            "context": {
+              "sha": "02817dbc5825ab688565c1e8b840b603bd0e87ad",
+              "size": 789
+            },
+            "object_key": "raw/v3/f315327713e6ebeeaf69b9a1559164d29579e1b4caccffd6476d7106e614430a",
+            "request_id": "blob:/repositories/1353755231/git/blobs/02817dbc5825ab688565c1e8b840b603bd0e87ad:{}"
+          },
+          {
+            "content_digest": "65943024604d153cf4bf8eb258e6db7bd5f73bb14e3697935041f44496a1e51f",
+            "context": {
+              "sha": "028effc6fcd63ade6a6ae47d321bdeeae0ad07d0",
+              "size": 3041
+            },
+            "object_key": "raw/v3/ae7875d124881ddf968b8e2fb4e1d7a8ec7e6afa50110e6a6f6e5ab02cb15bd1",
+            "request_id": "blob:/repositories/1353755231/git/blobs/028effc6fcd63ade6a6ae47d321bdeeae0ad07d0:{}"
+          },
+          {
+            "content_digest": "bc24b8938f4dee3a6ae223eaa25edf574be8d937d5c1b2162bac3f2179ec85de",
+            "context": {
+              "sha": "02aafd1a8daf8d6a6442696d41bc8c0d2a0685bc",
+              "size": 84238
+            },
+            "object_key": "raw/v3/47bdcfe35ee29a9a49a5693d033a6a07448f737043abe97d24d5563cda0bbb49",
+            "request_id": "blob:/repositories/1353755231/git/blobs/02aafd1a8daf8d6a6442696d41bc8c0d2a0685bc:{}"
+          },
+          {
+            "content_digest": "1446e8ff74fd760f752a5806f7926bf8fa8f7323288de9adfb07f57a5cc2652d",
+            "context": {
+              "sha": "02aecc25bc231f0a62d87c447d1b41b321f3c190",
+              "size": 385
+            },
+            "object_key": "raw/v3/9a4dcd0d35b46389147691a19a6e28bfcc2d08bff9f1f725634a225cec9606fe",
+            "request_id": "blob:/repositories/1353755231/git/blobs/02aecc25bc231f0a62d87c447d1b41b321f3c190:{}"
+          },
+          {
+            "content_digest": "b4df6021022d3987edeb6383554fd023a2c56fb59a5612468228e2492fca9d06",
+            "context": {
+              "sha": "02b51700f5be57225f90c0e462b05ec23a1860b8",
+              "size": 13553
+            },
+            "object_key": "raw/v3/b9d7294ffb5e61b48ad6797f5ebfa2f8be95a10c5e173c2622865a2f4e219d19",
+            "request_id": "blob:/repositories/1353755231/git/blobs/02b51700f5be57225f90c0e462b05ec23a1860b8:{}"
+          }
+        ],
+        "status": "acquiring"
+      },
+      "all_body_refs_preserved": true,
+      "before": {
+        "completed_blobs": 26,
+        "failure_code": null,
+        "references": [
+          {
+            "content_digest": "a96b9454028947fae7e7c12f66d379e0ef7574f6488ac71e5edcf174c026ff79",
+            "context": {
+              "sha": "000519fac210f4f436a23c7f59c7268ea335618b",
+              "size": 13377
+            },
+            "object_key": "raw/v3/dacbf49b6dee31584290cd21c989bdbc63d91f9c6aaf93afd80c04f3d71f7f1c",
+            "request_id": "blob:/repositories/1353755231/git/blobs/000519fac210f4f436a23c7f59c7268ea335618b:{}"
+          },
+          {
+            "content_digest": "baec5a5ca3a66e3aba5aec7f846787cb5b9041af3fbb12bec59076cd698ed5cb",
+            "context": {
+              "sha": "000e79edb1bfbe2746c110ebb6b023f10bf520ab",
+              "size": 26422
+            },
+            "object_key": "raw/v3/c9c8b210da91e0d691bbb981af652d140963303df8a03c2815df0eb10fb4641b",
+            "request_id": "blob:/repositories/1353755231/git/blobs/000e79edb1bfbe2746c110ebb6b023f10bf520ab:{}"
+          },
+          {
+            "content_digest": "ced33a55de604c2a5a8b965f8b8f3ecfbc67fcdec8956d6242ce093ffe7de1a4",
+            "context": {
+              "sha": "00280dd21efeae61791dfbb5f72c2841372e7c26",
+              "size": 709
+            },
+            "object_key": "raw/v3/98608ffd84fcd7e8ea68e23089dee280db5c2456f5351b7c3d250ba702e36d0a",
+            "request_id": "blob:/repositories/1353755231/git/blobs/00280dd21efeae61791dfbb5f72c2841372e7c26:{}"
+          },
+          {
+            "content_digest": "be121ec913fdc720fdc7eb17d3a3628fadad8cb80a23cbeba0d368bc4bcca7ed",
+            "context": {
+              "sha": "004ee01358db177fba97f7c096034f00c7fecb14",
+              "size": 1915
+            },
+            "object_key": "raw/v3/5ac8858910a25f42c10770252083c1ccc90a3614489220fc35123be768690895",
+            "request_id": "blob:/repositories/1353755231/git/blobs/004ee01358db177fba97f7c096034f00c7fecb14:{}"
+          },
+          {
+            "content_digest": "5348bd28687f13482d0746ce73f277da8ca3a533f4cd72c2fed1d6ffb2f976e8",
+            "context": {
+              "sha": "004f7862244c66902f960f70556af82fed667e12",
+              "size": 274
+            },
+            "object_key": "raw/v3/0b5c81c766c2ae571437bf541bb080044b1024ebbf974d0f04b9b9b729dc1b99",
+            "request_id": "blob:/repositories/1353755231/git/blobs/004f7862244c66902f960f70556af82fed667e12:{}"
+          },
+          {
+            "content_digest": "94a5c09ad0f0d472b5e388abeed85e25c1c8f863be6bee56e11404ef690f9049",
+            "context": {
+              "sha": "0056330ccf6a1247303ab1f7b07d03d0c5a1ab5d",
+              "size": 2549
+            },
+            "object_key": "raw/v3/4192494f667d3ef4d2736b626ad50f617da8d9dc06f0c0888d0e415a619d1e15",
+            "request_id": "blob:/repositories/1353755231/git/blobs/0056330ccf6a1247303ab1f7b07d03d0c5a1ab5d:{}"
+          },
+          {
+            "content_digest": "65af5ce487f1a55840c1b9965820f2db6008098ce127185bef186557b9de5815",
+            "context": {
+              "sha": "006c748424710e27a7c90c29837e152c89a7335f",
+              "size": 830
+            },
+            "object_key": "raw/v3/d2ff375b9b4d5bb09779d6d406b34e3963d3edacb4d556781526f4996ac17e8d",
+            "request_id": "blob:/repositories/1353755231/git/blobs/006c748424710e27a7c90c29837e152c89a7335f:{}"
+          },
+          {
+            "content_digest": "fa6884797d132543df1449003a0638420283bf93afdb7d82cd0bd7317394d1d4",
+            "context": {
+              "sha": "008fb1be5e445b69dc40ce7c1c1b292fdaa67be0",
+              "size": 966
+            },
+            "object_key": "raw/v3/7be5a37bb16e34a27c74194cb5961a93af7256c5115a01008db7cc16f6b2ef34",
+            "request_id": "blob:/repositories/1353755231/git/blobs/008fb1be5e445b69dc40ce7c1c1b292fdaa67be0:{}"
+          },
+          {
+            "content_digest": "ca16d6d1a06c6903f5407ba5268cb8b5eb5d8c7811b7532282916ec31807c328",
+            "context": {
+              "sha": "00cf9889c8418b1092e4177948403084b6d300d1",
+              "size": 44
+            },
+            "object_key": "raw/v3/28a7e103b8ab395fb02f9f600a5fcfdbb80c56031e0b45ec579182d3d8bf2eaa",
+            "request_id": "blob:/repositories/1353755231/git/blobs/00cf9889c8418b1092e4177948403084b6d300d1:{}"
+          },
+          {
+            "content_digest": "8e9493274b71b1a4be6496f432516272fff2adfe5362a7395a990e0cb037615a",
+            "context": {
+              "sha": "00e8491cf3ec947c08431b6771ee73f3a35202e8",
+              "size": 936
+            },
+            "object_key": "raw/v3/b151bf5f6730f74027de9ae5840443dfb42cd0b2e21ba982940052c8f66b6d51",
+            "request_id": "blob:/repositories/1353755231/git/blobs/00e8491cf3ec947c08431b6771ee73f3a35202e8:{}"
+          },
+          {
+            "content_digest": "25d52a17cd6c7627c0a458f4ebae699807624b8d3beb262fdffb607546077bd5",
+            "context": {
+              "sha": "00f3a66a83b59b22827a6c656182875aad28f0ac",
+              "size": 6477
+            },
+            "object_key": "raw/v3/316903da32f94c64c20d4784c5ebf6f59034a5c153984bf8dce1f55042928d2c",
+            "request_id": "blob:/repositories/1353755231/git/blobs/00f3a66a83b59b22827a6c656182875aad28f0ac:{}"
+          },
+          {
+            "content_digest": "a5b5683df15ffdf16c4cbcb90acefc75ed847dbbbd804786baea9c1f58aa1ea6",
+            "context": {
+              "sha": "00f6eda491bbc34ffdea8cc96110f7476a96ed07",
+              "size": 1246
+            },
+            "object_key": "raw/v3/bc3766dc117eb8c1d9b4da2991c6ed19b147f549388c0ec81429fea53df27ef8",
+            "request_id": "blob:/repositories/1353755231/git/blobs/00f6eda491bbc34ffdea8cc96110f7476a96ed07:{}"
+          },
+          {
+            "content_digest": "eb3c67626faf50135c7a48ffed0d6e02a1b7595b6898ca61a0dfb02850159466",
+            "context": {
+              "sha": "00f7c9c2f2df6a23f4fae76a4ebba1bbace99ef8",
+              "size": 22168
+            },
+            "object_key": "raw/v3/9a6bd9569aa6a848eb9b685a2903c915c443e8f67c7fab71dc27cf4dfbff586c",
+            "request_id": "blob:/repositories/1353755231/git/blobs/00f7c9c2f2df6a23f4fae76a4ebba1bbace99ef8:{}"
+          },
+          {
+            "content_digest": "b51c274e846435e4935b55742f57fa36a0723366ec2872214ae581daaa54375b",
+            "context": {
+              "sha": "00fe4e1ce3c3e510b126d014d048ea54dbfa4125",
+              "size": 14283
+            },
+            "object_key": "raw/v3/729e2d1819030d405c305cfeb2cef94e447ce392bbb64a4b5c7ebecf577c6e44",
+            "request_id": "blob:/repositories/1353755231/git/blobs/00fe4e1ce3c3e510b126d014d048ea54dbfa4125:{}"
+          },
+          {
+            "content_digest": "b0d9257c419686f05fd1c68e90980a50bcc5acf379ace9166f42678b97ac5582",
+            "context": {
+              "sha": "010a5cb37d2cb4611445e2ccce59e45a4d7c9db6",
+              "size": 3354
+            },
+            "object_key": "raw/v3/672ad19f99b9f589bacb6b1d94b2d23ea67a3a5b6422ec7a06a58c9c3e277cbb",
+            "request_id": "blob:/repositories/1353755231/git/blobs/010a5cb37d2cb4611445e2ccce59e45a4d7c9db6:{}"
+          },
+          {
+            "content_digest": "cfe39e97c8ab3aa9eeaeaa2b776984c6ccd0fb81e9c403b668f903934e64bfd5",
+            "context": {
+              "sha": "0110c49e2e071eacfdceed5adb3d4b4088b4853d",
+              "size": 1335
+            },
+            "object_key": "raw/v3/cecc60b9339fe60464ca934e98c1c76f4df8f343b8d9aaa48627032ce2318436",
+            "request_id": "blob:/repositories/1353755231/git/blobs/0110c49e2e071eacfdceed5adb3d4b4088b4853d:{}"
+          },
+          {
+            "content_digest": "7002c3616043d3adcac0ccb083b48f906f8594f978a0f1546d92ba3211b4dd52",
+            "context": {
+              "sha": "01506c212a255c68bf645c74d8ce653fb92f7fae",
+              "size": 206
+            },
+            "object_key": "raw/v3/93637c12039669d854b9cc5581c3b18e4046e33a6247d14927a568bfa10206e3",
+            "request_id": "blob:/repositories/1353755231/git/blobs/01506c212a255c68bf645c74d8ce653fb92f7fae:{}"
+          },
+          {
+            "content_digest": "284bd76a57fc098230b0bdcfebd2e3ab6227876096d5efd0e5620724f2613e39",
+            "context": {
+              "sha": "0164764bc29a0435eec3e501dc1421bf2ae2e913",
+              "size": 1607
+            },
+            "object_key": "raw/v3/98eb11463304b6cb66faf94927550ace04f4ee3bcf4049a8dd17a0e7a4010876",
+            "request_id": "blob:/repositories/1353755231/git/blobs/0164764bc29a0435eec3e501dc1421bf2ae2e913:{}"
+          },
+          {
+            "content_digest": "2c34c78e0a2548e79f720ae72b55c00fee936af160a4bec33bf9e091b50672f3",
+            "context": {
+              "sha": "016ac39b6bcd90fef1a44554ca27675b14413d27",
+              "size": 3512
+            },
+            "object_key": "raw/v3/f1054ac30d2576b8b8aef66e24b54787419e019c73b45edfbd711802570db754",
+            "request_id": "blob:/repositories/1353755231/git/blobs/016ac39b6bcd90fef1a44554ca27675b14413d27:{}"
+          },
+          {
+            "content_digest": "33acd26aef2ab43d5cfe6d70f5b0e114580d2dd92b7315a3358151a70e9cad9d",
+            "context": {
+              "sha": "017fe98b9be93500c0b5ac812af3bcc230ce0225",
+              "size": 74674
+            },
+            "object_key": "raw/v3/75d27b4d7ae348d0d39cd90e842e4ffdaed1f635e3259ad7b33d1effa5b4abd4",
+            "request_id": "blob:/repositories/1353755231/git/blobs/017fe98b9be93500c0b5ac812af3bcc230ce0225:{}"
+          },
+          {
+            "content_digest": "1f950892fa07c08bf4980b6e912a1fb4110202675214546af3f00bfa426c9313",
+            "context": {
+              "sha": "0190c1fd902c350caca6b1b972b286d394e9160c",
+              "size": 8528
+            },
+            "object_key": "raw/v3/3c3388908b4eba4ef28a42dbc4df2044e9d3d72a667209a0b8ef26236f9e8654",
+            "request_id": "blob:/repositories/1353755231/git/blobs/0190c1fd902c350caca6b1b972b286d394e9160c:{}"
+          },
+          {
+            "content_digest": "cbfa484b7116a8d28cde384523863a36f2b713f6ed13cd72bc02b7104c610f21",
+            "context": {
+              "sha": "01b1f6ae5e173efb35a2fcd5fb4c7250d039e0fa",
+              "size": 474
+            },
+            "object_key": "raw/v3/f213e6d142d5977dbbd803f413e1040f6432ace1ad68654e306f2e26f829fcac",
+            "request_id": "blob:/repositories/1353755231/git/blobs/01b1f6ae5e173efb35a2fcd5fb4c7250d039e0fa:{}"
+          },
+          {
+            "content_digest": "43817e158f2e3b4d1f3c00f3cf55d76bd86c10fbc0a30d0f225ce8483b2e086a",
+            "context": {
+              "sha": "01b28c8d96eb221d2de47e3de6116bd0ab1e2aca",
+              "size": 9075
+            },
+            "object_key": "raw/v3/2ac6cd84fba80ceb12e3a671e0853f1404aa72a3147944af868bb1eaf12f43dd",
+            "request_id": "blob:/repositories/1353755231/git/blobs/01b28c8d96eb221d2de47e3de6116bd0ab1e2aca:{}"
+          },
+          {
+            "content_digest": "c6bbdd43ff5df6148ff9e154577c6cf816b231361dd2bcd0a7a8573afcd8bc06",
+            "context": {
+              "sha": "01cc2b01d8ae74ec66bc95ff74d5defcdd43f100",
+              "size": 1537
+            },
+            "object_key": "raw/v3/4f23b7f6b1a991ceba91e6b7096a641a8767490ed7b64568bff3a9ec8b7ec23d",
+            "request_id": "blob:/repositories/1353755231/git/blobs/01cc2b01d8ae74ec66bc95ff74d5defcdd43f100:{}"
+          },
+          {
+            "content_digest": "44dadec5b35290a9e92e808451939f31d22995d554404ee624044baedc7107ab",
+            "context": {
+              "sha": "01cfda34e30ba3678d3e52df8a2f568cf529cf5f",
+              "size": 42322
+            },
+            "object_key": "raw/v3/15fe4c940a3b15fccb9595adcd9b0efb25282510e5c2ae04f0264681190b66da",
+            "request_id": "blob:/repositories/1353755231/git/blobs/01cfda34e30ba3678d3e52df8a2f568cf529cf5f:{}"
+          },
+          {
+            "content_digest": "a7ea793c0de98a968d19e3e64cf4187e00f8c91e1801aa9c4109561149018329",
+            "context": {
+              "sha": "01cffaa4cfe15502214804289083a5ecdf8e389a",
+              "size": 9433
+            },
+            "object_key": "raw/v3/9942ac13fae9a2ff6ba4d81f2ac210aabf98f67b716079108c1026487b7ec9a8",
+            "request_id": "blob:/repositories/1353755231/git/blobs/01cffaa4cfe15502214804289083a5ecdf8e389a:{}"
+          }
+        ],
+        "status": "acquiring"
+      },
+      "new_pod_uid": "20137231-b7ed-40cc-87df-04d08c6d7658",
+      "old_pod_uid": "14b0e69e-b1ab-4b48-a3df-6acad58f2b4b",
+      "route_release_enabled": false,
+      "think_enabled": false
+    },
+    "metadata": {
+      "after": {
+        "acquisition": {
+          "acquisition_id": "57fb502b68d0408aa4ce84f7ba0b555e",
+          "failure_code": null,
+          "metadata": {
+            "branch": "main",
+            "commit_sha": "e376cb59abce8a81739a0f30899e61be0169cc9b",
+            "complete_open_inventory": true,
+            "coverage_policy_digest": "3ec332d8b35c790c2e7fc13d099da20922b4d7d1e8ba40bd4298f69c829d8489",
+            "expected_head_sha": null,
+            "open_pulls": [
+              {
+                "head_sha": "d4933e02640c3ff6c05d199a7370f3733540f190",
+                "number": 19
+              },
+              {
+                "head_sha": "8d8da3b24e7f3ec487bcb67b7e7360233654fa32",
+                "number": 12
+              },
+              {
+                "head_sha": "d434db476b335140dd72b40d32423acdb2cb3067",
+                "number": 3
+              },
+              {
+                "head_sha": "b551fa82adc5d3f35987e80f0cdd4f0f187a14cd",
+                "number": 2
+              },
+              {
+                "head_sha": "abb264d4c0ee8550552ec041cbb229390f4978d2",
+                "number": 1
+              }
+            ],
+            "tree_sha": "79ff2227ead554f7d23b2c8ff000d9bf20af6c8d"
+          },
+          "status": "acquiring"
+        },
+        "completed": 6,
+        "references": [
+          {
+            "content_digest": "f25803ab222c770ee6d69de918dac0789a909786baebb7daf79006fecd1b0a84",
+            "object_key": "raw/v3/e02121d713a6a4d40a9c331ab3db286c40c0b6442efa5c87dc91447ad2b60e6a",
+            "request_id": "branch:/repositories/1353755231/branches/main:{}"
+          },
+          {
+            "content_digest": "a4506933c257eba90be511fb3fa4780353dcb2ee1a75d3ce1b31fdf6fbca6ef8",
+            "object_key": "raw/v3/715a71fef8dac8f8fb4adef70b3ca28c1c5f8e5dc60bd5ad8ed93a07cf286faa",
+            "request_id": "open_pulls:/repositories/1353755231/pulls:{\"page\": 1, \"per_page\": 100, \"state\": \"open\"}"
+          },
+          {
+            "content_digest": "a33703355a59a9b5919e5ab2fec7f30e8ee8e565fc550feaadbe2794905a1153",
+            "object_key": "raw/v3/18bfd199e01dcffd3b24a41243ac913d24b0fd5b69fe7435292ef96129133ef0",
+            "request_id": "repository:/repositories/1353755231:{}"
+          },
+          {
+            "content_digest": "01a939b3f87f81abaa157c245af3bf479ad1a6bfad250575d2bd9acbb7b6f653",
+            "object_key": "raw/v3/1723714dcf9227e937521fce2d7e71a310a2edc79973c9c0d2efaae8a4f1aeec",
+            "request_id": "tree:architecture"
+          },
+          {
+            "content_digest": "b4d0e78d1dd6031d6a9144824462ef1069b235f03a9565e6ca49937ff755f254",
+            "object_key": "raw/v3/36c87f5cdca9263b1628a51686869720f1b05513f437d937ac1922366655cde2",
+            "request_id": "tree:artifacts"
+          },
+          {
+            "content_digest": "9bc796efbfa44f6ba9392c4d8585493264a774764cee5552f21230714db2256c",
+            "object_key": "raw/v3/7a9d460d33fed696efe524c4a7a53be33b17a39d354743727bc496bbec3d6493",
+            "request_id": "tree:/repositories/1353755231/git/trees/79ff2227ead554f7d23b2c8ff000d9bf20af6c8d:{}"
+          }
+        ],
+        "source_state": "healthy"
+      },
+      "all_committed_references_preserved": true,
+      "before": {
+        "acquisition": {
+          "acquisition_id": "57fb502b68d0408aa4ce84f7ba0b555e",
+          "failure_code": null,
+          "metadata": {
+            "branch": "main",
+            "commit_sha": "e376cb59abce8a81739a0f30899e61be0169cc9b",
+            "complete_open_inventory": true,
+            "coverage_policy_digest": "3ec332d8b35c790c2e7fc13d099da20922b4d7d1e8ba40bd4298f69c829d8489",
+            "expected_head_sha": null,
+            "open_pulls": [
+              {
+                "head_sha": "d4933e02640c3ff6c05d199a7370f3733540f190",
+                "number": 19
+              },
+              {
+                "head_sha": "8d8da3b24e7f3ec487bcb67b7e7360233654fa32",
+                "number": 12
+              },
+              {
+                "head_sha": "d434db476b335140dd72b40d32423acdb2cb3067",
+                "number": 3
+              },
+              {
+                "head_sha": "b551fa82adc5d3f35987e80f0cdd4f0f187a14cd",
+                "number": 2
+              },
+              {
+                "head_sha": "abb264d4c0ee8550552ec041cbb229390f4978d2",
+                "number": 1
+              }
+            ],
+            "tree_sha": "79ff2227ead554f7d23b2c8ff000d9bf20af6c8d"
+          },
+          "status": "acquiring"
+        },
+        "completed": 4,
+        "references": [
+          {
+            "content_digest": "f25803ab222c770ee6d69de918dac0789a909786baebb7daf79006fecd1b0a84",
+            "object_key": "raw/v3/e02121d713a6a4d40a9c331ab3db286c40c0b6442efa5c87dc91447ad2b60e6a",
+            "request_id": "branch:/repositories/1353755231/branches/main:{}"
+          },
+          {
+            "content_digest": "a4506933c257eba90be511fb3fa4780353dcb2ee1a75d3ce1b31fdf6fbca6ef8",
+            "object_key": "raw/v3/715a71fef8dac8f8fb4adef70b3ca28c1c5f8e5dc60bd5ad8ed93a07cf286faa",
+            "request_id": "open_pulls:/repositories/1353755231/pulls:{\"page\": 1, \"per_page\": 100, \"state\": \"open\"}"
+          },
+          {
+            "content_digest": "a33703355a59a9b5919e5ab2fec7f30e8ee8e565fc550feaadbe2794905a1153",
+            "object_key": "raw/v3/18bfd199e01dcffd3b24a41243ac913d24b0fd5b69fe7435292ef96129133ef0",
+            "request_id": "repository:/repositories/1353755231:{}"
+          },
+          {
+            "content_digest": "9bc796efbfa44f6ba9392c4d8585493264a774764cee5552f21230714db2256c",
+            "object_key": "raw/v3/7a9d460d33fed696efe524c4a7a53be33b17a39d354743727bc496bbec3d6493",
+            "request_id": "tree:/repositories/1353755231/git/trees/79ff2227ead554f7d23b2c8ff000d9bf20af6c8d:{}"
+          }
+        ],
+        "source_state": "healthy"
+      },
+      "control": {
+        "generation": 2,
+        "new_acquisition_id": "57fb502b68d0408aa4ce84f7ba0b555e",
+        "old_acquisition_id": "983272e2ce0d4f08bb559562ddb837bf",
+        "provider_reads_by_control": 0,
+        "think_enabled": false
+      },
+      "new_pod_uid": "afa14218-80a0-4746-8efa-d80925681ce9",
+      "old_pod_uid": "63a07e07-7cb7-456a-b0f7-bb3274281f8e",
+      "proof": "positive real-provider durable cursor continuation after actual Kubernetes pod replacement",
+      "replacement_ready": true,
+      "route_release_enabled": false,
+      "think_enabled": false
+    }
+  },
+  "route_release_enabled": false,
+  "running_process_readiness": {
+    "acquisition_id": "57fb502b68d0408aa4ce84f7ba0b555e",
+    "after_completed_blobs": 2443,
+    "before_completed_blobs": 2430,
+    "image": "fyralis-github-qualification:managed-code-v8",
+    "kubernetes_ready": true,
+    "new_probe": "running RoleProcess.probe(READY) over private pod HTTP; same native DB and both storage checks, no ready-file or child CLI process",
+    "old_probe": "fresh native CLI import exceeded ten-second timeout under live backfill; manual import=10.0459s total=10.8978s and dependencies still ready",
+    "pod_uid": "124d7446-1cc6-42d6-bb82-cd161352ffbf",
+    "restarts": 0,
+    "route_release_enabled": false,
+    "samples": [
+      {
+        "seconds": 0.032031053997343406,
+        "status": 200
+      },
+      {
+        "seconds": 0.025135024996416178,
+        "status": 200
+      },
+      {
+        "seconds": 0.027683996995619964,
+        "status": 200
+      },
+      {
+        "seconds": 0.027259048001724295,
+        "status": 200
+      }
+    ],
+    "think_enabled": false
+  },
+  "schema_version": "github-verified-code-recovery-qualification-v1",
+  "source_data_mutation_requests": 0,
+  "source_recovery": {
+    "authenticated_http": {
+      "authenticated_http_recovery": [
+        {
+          "action": "recover",
+          "generation": 2,
+          "title": "GitHub scope saved"
+        },
+        {
+          "action": "canary",
+          "generation": 2,
+          "title": "GitHub canary passed"
+        },
+        {
+          "action": "ready",
+          "generation": 2,
+          "title": "GitHub is ready"
+        },
+        {
+          "action": "activate",
+          "generation": 2,
+          "title": "GitHub connected"
+        }
+      ],
+      "secrets_or_cookie_written": false
+    },
+    "direct_SQL_lifecycle_reset": false,
+    "fresh_canary_items": 3,
+    "historical_ACTION_REQUIRED_cause": "unknown; preserved, not retroactively attributed",
+    "installation_generation": 2,
+    "installation_id": 181840899,
+    "lifecycle_receipts": [
+      {
+        "from_state": "setup",
+        "sequence": 1,
+        "to_state": "authorization_ready"
+      },
+      {
+        "from_state": "authorization_ready",
+        "sequence": 2,
+        "to_state": "authority_verified"
+      },
+      {
+        "from_state": "authority_verified",
+        "sequence": 3,
+        "to_state": "scope_selected"
+      },
+      {
+        "from_state": "scope_selected",
+        "sequence": 4,
+        "to_state": "canary_passed"
+      },
+      {
+        "from_state": "canary_passed",
+        "sequence": 5,
+        "to_state": "ready"
+      },
+      {
+        "from_state": "ready",
+        "sequence": 6,
+        "to_state": "active"
+      },
+      {
+        "from_state": "active",
+        "sequence": 7,
+        "to_state": "healthy"
+      },
+      {
+        "from_state": "healthy",
+        "sequence": 8,
+        "to_state": "paused"
+      },
+      {
+        "from_state": "paused",
+        "sequence": 9,
+        "to_state": "ready"
+      },
+      {
+        "from_state": "ready",
+        "sequence": 10,
+        "to_state": "active"
+      },
+      {
+        "from_state": "active",
+        "sequence": 11,
+        "to_state": "healthy"
+      },
+      {
+        "from_state": "healthy",
+        "sequence": 12,
+        "to_state": "action_required"
+      },
+      {
+        "from_state": "action_required",
+        "sequence": 13,
+        "to_state": "scope_selected"
+      },
+      {
+        "from_state": "scope_selected",
+        "sequence": 14,
+        "to_state": "canary_passed"
+      },
+      {
+        "from_state": "canary_passed",
+        "sequence": 15,
+        "to_state": "ready"
+      },
+      {
+        "from_state": "ready",
+        "sequence": 16,
+        "to_state": "active"
+      },
+      {
+        "from_state": "active",
+        "sequence": 17,
+        "to_state": "healthy"
+      }
+    ],
+    "new_GitHub_App_or_consent": false,
+    "repository_ids": [
+      1353755231
+    ],
+    "same_authority_and_scope": true
+  },
+  "status": "verified_source_recovery_and_live_acquisition_restart_pass_full_backfill_in_progress",
+  "think_enabled": false
+}

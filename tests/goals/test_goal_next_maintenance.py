@@ -60,6 +60,10 @@ def test_worker_prepares_assessment_and_next_then_reads_and_idle_spend_nothing(m
     assert view.latest_next.status == "completed" and view.latest_next.freshness == "current"
     assert view.latest_next.answer.goal_next.recommendation.question
     assert view.latest_next.acceptance is None
+    row = runtime.goal_next._store.get(reader, run_id=view.latest_next.run_id)
+    frozen = runtime.goal_next._store.frozen(row)
+    assert frozen.gap.released.receipt.request.config.prompt_version.endswith(":goal-gap-v14")
+    assert frozen.question.config.prompt_version.endswith(":goal-next-v20")
     calls = len(model.requests)
     assert focus(runtime, reader, goal).latest_next == view.latest_next
     idle = runtime.goal_gap_worker.run_once(reader)

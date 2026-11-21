@@ -1,3 +1,4 @@
+import { getAskReturn } from '../test/askSurface';
 import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { renderProduct } from "../test/render";
@@ -69,20 +70,20 @@ it("keeps Goal Ask's name concise, describes its retained draft and exposes the 
   fireEvent.change(input, {
     target: { value: "Keep my original question for Maya." },
   });
-  fireEvent.click(screen.getByRole("button", { name: "Close Ask Fyralis" }));
+  fireEvent.click(getAskReturn(/^← /));
   expect(launcher).toHaveAccessibleName(
     "Ask Fyralis about Keep Acme’s renewal on track",
   );
-  expect(launcher).toHaveAccessibleDescription("Draft");
+  expect(launcher).toBeVisible();
   expect(launcher).toHaveAttribute("aria-keyshortcuts", "Control+K Meta+K");
   fireEvent.click(launcher);
   expect(
     await screen.findByRole("textbox", { name: "Ask Fyralis" }),
   ).toHaveValue("Keep my original question for Maya.");
   expect(
-    within(screen.getByRole("main", { name: "Goal detail" })).getByRole(
+    within(screen.getByRole("main", { name: "Goal detail",hidden:true })).getByRole(
       "heading",
-      { level: 1 },
+      { level: 1,hidden:true },
     ),
   ).toHaveTextContent("Keep Acme’s renewal on track");
 });

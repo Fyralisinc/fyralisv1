@@ -241,3 +241,46 @@ def test_telegram_mounted_posts_require_hub_csrf_origin_and_form_content_type(
     assert rejected_csrf.status == 403
     assert rejected_origin.status == 403
     assert bridge.lifecycle_snapshot.state is SourceConnectionStateV1.SETUP
+
+
+def test_busy_session_feedback_allows_explicit_owner_handoff_and_setup_completion(
+    tmp_path, monkeypatch
+):
+    from fyralis.app.telegram_session_ownership import TelegramSessionBusyError
+
+    application, bridge, activated = _application(tmp_path)
+    cookie = _login(application)
+    refresh = bridge.refresh
+
+    def busy(**kwargs):
+        raise TelegramSessionBusyError("Telegram session is in use")
+
+    monkeypatch.setattr(bridge, "refresh", busy)
+    response = application.handle(
+        "POST",
+        "/sources/telegram/setup/refresh",
+        {"Cookie": cookie, "Origin": ORIGIN, "Content-Type": "application/x-www-form-urlencoded"},
+        urlencode({"csrf_token": "csrf-secret"}).encode(),
+    )
+    assert response.status == 400
+    assert b"Pause current capture" in response.body and b"then retry" in response.body
+    assert not activated
+    monkeypatch.setattr(bridge, "refresh", refresh)
+    assert _post(application, cookie, "/refresh") == 303
+    assert (
+        _post(
+            application,
+            cookie,
+            "/selection",
+            {
+                "dialog_id": ["-102"],
+                "audience_principal_id": "principal:team",
+                "telegram_terms_acknowledged": "yes",
+            },
+        )
+        == 303
+    )
+    assert _post(application, cookie, "/canary") == 303
+    assert _post(application, cookie, "/ready") == 303
+    assert _post(application, cookie, "/activate") == 303
+    assert len(activated) == 1

@@ -281,7 +281,7 @@ describe("Home makes supported intervention directly available", () => {
       "atlas-gap-1:condition:2",
     );
   });
-  it("offers saved company assessments when personal connections are empty without inventing personal actions", async () => {
+  it("keeps saved company assessments out of an empty personal priorities view", () => {
     const data = records();
     const item = data.core!.items[0];
     const company = {
@@ -289,34 +289,19 @@ describe("Home makes supported intervention directly available", () => {
       goal_gaps: [{ goal_id: item.goal.goal_id, gap: item.gap }],
       goal_index: { ...fixtureCompany.goal_index, next_cursor: "more" },
     };
-    const onReadCompanyContext = vi.fn();
     render(
       <PersonalGoalHome
-        onReadCompanyContext={onReadCompanyContext}
         data={{ ...data, core: { ...data.core!, items: [] } }}
         companyRecords={company}
         {...handlers()}
       />,
     );
-    expect(onReadCompanyContext).not.toHaveBeenCalled();
-    await userEvent
-      .setup()
-      .click(screen.getByText("Browse saved company context", { exact: true }));
-    await waitFor(() => expect(onReadCompanyContext).toHaveBeenCalledOnce());
     expect(
       screen.queryByRole("button", { name: /Review confirmation:/ }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("group", { name: "Saved company assessments" }),
-    ).toBeVisible();
-    expect(
-      screen.getByRole("button", { name: "Explore company goals →" }),
-    ).toBeVisible();
-    expect(
-      screen.getByText(
-        "Company records, shown without a personal priority ranking.",
-      ),
-    ).toBeVisible();
+      screen.queryByRole("group", { name: "Saved company assessments" }),
+    ).not.toBeInTheDocument();
     for (const freshness of ["stale", "unavailable", "unassessed"] as const)
       expect(
         homeAttention({
@@ -356,41 +341,6 @@ describe("Home makes supported intervention directly available", () => {
       );
     },
   );
-  it("explains an empty company fallback when saved assessments belong to earlier Goal versions", async () => {
-    const data = records();
-    const item = data.core!.items[0];
-    render(
-      <PersonalGoalHome
-        {...handlers()}
-        data={{ ...data, core: { ...data.core!, items: [] } }}
-        companyRecords={{
-          ...fixtureCompany,
-          goal_index: { ...fixtureCompany.goal_index, goals: [item.goal] },
-          goal_gaps: [
-            {
-              goal_id: item.goal.goal_id,
-              gap: { ...item.gap, goal_version_id: "earlier-goal-version" },
-            },
-          ],
-        }}
-      />,
-    );
-    await userEvent
-      .setup()
-      .click(screen.getByText("Browse saved company context", { exact: true }));
-    const context = within(
-      screen.getByRole("group", { name: "Saved company assessments" }),
-    );
-    expect(
-      context.getByText(
-        "No saved assessments are available in these loaded records.",
-      ),
-    ).toBeVisible();
-    expect(context.getAllByRole("button")).toHaveLength(1);
-    expect(
-      context.getByRole("button", { name: "Explore company goals →" }),
-    ).toBeVisible();
-  });
   it("keeps owned but unassigned checks out of personal attention and retires resolved interventions", () => {
     const data = records();
     const item = data.core!.items[0];
@@ -416,7 +366,7 @@ describe("Home makes supported intervention directly available", () => {
     }));
     render(<PersonalGoalHome data={data} {...handlers()} />);
     const region = screen.getByRole("region", {
-      name: "Goals needing your attention",
+      name: "Needs you",
     });
     expect(within(region).getAllByRole("article")).toHaveLength(3);
     await userEvent.setup().click(

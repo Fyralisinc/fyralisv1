@@ -24,6 +24,9 @@ from fyralis.semantic_loop import (
     SemanticExecutionConfig,
     normalize_investigation_question,
 )
+from fyralis.semantic_loop.goal_gap import GoalInquiryAnswer
+from fyralis.semantic_loop.investigations import InvestigationDecisionEffect
+from fyralis.semantic_loop.types import InvestigationDisposition, InvestigationDurability
 
 
 class GapSupportingQuestion(Contract):
@@ -39,6 +42,47 @@ class GapInquiryAdmission(Contract):
     status: Literal["none", "admitted", "rejected"]
     questions: tuple[GapSupportingQuestion, ...] = ()
     rejection_code: str | None = None
+
+
+def settlement_effects(
+    released: ReleasedQuestionAnswer,
+    settlements: tuple[GoalInquiryAnswer, ...],
+    originals: Any,
+    *,
+    first_ordinal: int,
+) -> tuple[InvestigationDecisionEffect, ...]:
+    """One deterministic effect construction for publication and verified consumption."""
+    snapshot = released.receipt.request.snapshot
+    assert snapshot is not None
+    evidence = {
+        make_run_handle(
+            released.answer.tenant_id, snapshot, HandleKind.EVIDENCE, str(e.evidence_id)
+        ): e
+        for e in originals
+    }
+    factual = {
+        c.handle
+        for segment in released.answer.segments
+        if segment.factual
+        for c in segment.citations
+    }
+    effects = []
+    for ordinal, item in enumerate(settlements, first_ordinal):
+        if not set(item.basis_evidence) <= factual:
+            raise ValueError("Inquiry answer is not factually cited")
+        cited = tuple(evidence[h] for h in item.basis_evidence)
+        effects.append(
+            InvestigationDecisionEffect(
+                effect_ordinal=ordinal,
+                investigation_id=item.investigation_id,
+                disposition=InvestigationDisposition.RESOLVED,
+                reason=item.answer,
+                evidence_ids=tuple(e.evidence_id for e in cited),
+                matched_evidence_sequence=max(e.evidence_sequence for e in cited),
+                durability=InvestigationDurability.LOCAL_ONLY,
+            )
+        )
+    return tuple(effects)
 
 
 def _inquiry_openings(
@@ -103,6 +147,7 @@ def admit_inquiry_proposals(
     clock: Clock,
     extra_evidence_ids: tuple[EvidenceId, ...] = (),
     extra_object_ids: tuple[ObjectId, ...] = (),
+    settlements: tuple[GoalInquiryAnswer, ...] = (),
 ) -> GapInquiryAdmission:
     """Shared canonical opening; caller owns the outer transaction and origin receipt."""
     answer = released.answer
@@ -147,11 +192,14 @@ def admit_inquiry_proposals(
                     evidence_cutoff_sequence=snapshot.evidence_cutoff_sequence,
                     snapshot=snapshot,
                 )
+            decisions = settlement_effects(
+                released, settlements, originals, first_ordinal=len(openings) + 1
+            )
             store.apply_effects(
                 principal.tenant_id,
                 answer.question_run_id,
                 tuple(openings),
-                (),
+                tuple(decisions),
                 max_open=config.max_open_investigations_per_tenant,
                 inactivity_window=config.investigation_inactivity_window,
                 principal=principal,
@@ -214,12 +262,13 @@ def admit_supporting_inquiries(
         result = GapInquiryAdmission(
             status="rejected", rejection_code=answer.goal_gap_rejection.error_code
         )
-    elif details is not None and details.supporting_inquiries:
+    elif details is not None and (details.supporting_inquiries or details.answered_inquiries):
         result = admit_inquiry_proposals(
             connect,
             principal,
             assessment.released,
             details.supporting_inquiries,
+            settlements=details.answered_inquiries,
             config=config,
             clock=clock,
         )

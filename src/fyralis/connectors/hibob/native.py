@@ -9,7 +9,7 @@ import math
 import time
 from collections.abc import Callable
 from datetime import date
-from typing import Annotated, Literal, Protocol
+from typing import Annotated, Literal, Protocol, cast
 
 from pydantic import AwareDatetime, Field, SecretStr, model_validator
 
@@ -18,6 +18,7 @@ from fyralis.connectors.http import (
     SourceHttpLimitsV1,
     SourceRuntimeCredentialV1,
 )
+from fyralis.connectors.runtime.acquisition import AcquisitionInstallationV1
 from fyralis.connectors.runtime.custody import (
     RawBroker,
     RawObjectStore,
@@ -109,11 +110,39 @@ class HiBobInstallationV1(Contract):
             raise ValueError("HiBob search requests must stay below 50 per minute")
         return self
 
+    def acquisition_installation(self) -> AcquisitionInstallationV1:
+        ledger_credential_reference = (
+            "secret://native/" + self.credential_reference.removeprefix("secret-ref:")
+        )
+        return AcquisitionInstallationV1(
+            tenant_id=self.tenant_id,
+            source_instance_id=self.source_instance_id,
+            connector_installation_id=self.connector_installation_id,
+            installation_generation=self.installation_generation,
+            source_type="hibob",
+            authority_digest=authority_digest(self),
+            credential_reference=ledger_credential_reference,
+            enabled=self.enabled,
+        )
+
 
 def authority_digest(authority: HiBobInstallationV1) -> str:
     value = authority.model_dump(mode="json")
     value["required_compartments"] = sorted(authority.required_compartments)
     return hashlib.sha256(_canonical(value)).hexdigest()
+
+
+def hibob_reviewed_scope_ids_v1(authority: HiBobInstallationV1) -> tuple[str, ...]:
+    """Lifecycle scope issued for one exact provider-derived workforce authority."""
+
+    return tuple(
+        sorted(
+            (
+                "employees:all-discovered",
+                *(f"field:{field.id}" for field in authority.selected_fields),
+            )
+        )
+    )
 
 
 def trusted_hibob_authority_v1(
@@ -190,6 +219,14 @@ class HiBobReadOnlyClientV1:
             },
         ).raw
 
+    def people_inventory(self, authority: HiBobInstallationV1) -> bytes:
+        if authority_digest(authority) != self.authority_digest:
+            raise HiBobRejected("HiBob client authority changed")
+        return self._http.post_json_bytes(
+            "/v1/people/search",
+            {"fields": ["root.id"], "showInactive": True},
+        ).raw
+
 
 def _json(raw: bytes) -> object:
     def pairs(items: list[tuple[str, object]]) -> dict[str, object]:
@@ -246,6 +283,69 @@ def verify_metadata(authority: HiBobInstallationV1, raw: bytes) -> None:
             selected.category_id,
         ):
             raise HiBobRejected("HiBob selected field metadata changed or is inaccessible")
+
+
+def discover_fields(raw: bytes) -> tuple[HiBobSelectedFieldV1, ...]:
+    value = _json(raw)
+    if not isinstance(value, list) or len(value) > 10_000:
+        raise HiBobRejected("HiBob metadata exceeds supported schema")
+    try:
+        fields = tuple(HiBobMetadataFieldV1.model_validate(item) for item in value)
+    except ValueError as error:
+        raise HiBobRejected("HiBob metadata exceeds supported schema") from error
+    if len({field.id for field in fields}) != len(fields):
+        raise HiBobRejected("HiBob duplicate metadata identity")
+    supported: list[HiBobSelectedFieldV1] = []
+    for field in fields:
+        if field.type not in {"text", "text-area", "list", "date", "number"}:
+            continue
+        if field.id.partition(".")[0] != field.categoryId:
+            continue
+        try:
+            supported.append(
+                HiBobSelectedFieldV1(
+                    id=field.id,
+                    category_id=field.categoryId,
+                    type=cast(
+                        Literal["text", "text-area", "list", "date", "number"],
+                        field.type,
+                    ),
+                )
+            )
+        except ValueError:
+            # The current canonical profile supports simple category.field scalar paths only.
+            continue
+    result = tuple(sorted(supported, key=lambda item: item.id))
+    if not result or "root.id" not in {field.id for field in result}:
+        raise HiBobRejected("HiBob root.id metadata is unavailable")
+    return result
+
+
+def discover_employee_ids(raw: bytes, *, maximum: int = 1_000) -> tuple[str, ...]:
+    if not 1 <= maximum <= 10_000:
+        raise ValueError("HiBob employee discovery bound is invalid")
+    payload = _object(_json(raw))
+    if set(payload) != {"employees"} or not isinstance(payload["employees"], list):
+        raise HiBobRejected("HiBob unknown employee inventory schema")
+    employees = payload["employees"]
+    if not employees or len(employees) > maximum:
+        raise HiBobRejected("HiBob employee inventory is empty or exceeds its bound")
+    identities: list[str] = []
+    for item in employees:
+        employee = _object(item)
+        if set(employee) != {"/root/id"}:
+            raise HiBobRejected("HiBob employee inventory returned unexpected fields")
+        wrapper = _object(employee["/root/id"])
+        if set(wrapper) != {"value"} or not isinstance(wrapper["value"], str):
+            raise HiBobRejected("HiBob employee inventory identity is malformed")
+        identity = wrapper["value"]
+        if not identity.isascii() or not identity.isdecimal() or len(identity) > 40:
+            raise HiBobRejected("HiBob employee inventory identity is malformed")
+        identities.append(identity)
+    result = tuple(sorted(identities))
+    if len(result) != len(set(result)):
+        raise HiBobRejected("HiBob employee inventory contains duplicate identity")
+    return result
 
 
 class HiBobPersonV1(Contract):
@@ -366,9 +466,25 @@ def _command(authority: HiBobInstallationV1, checkpoint: HiBobCheckpointV1) -> R
         captured_at=checkpoint.captured_at,
         ingress_kind="native_poll",
         resource_kind="hibob_metadata" if checkpoint.next_batch == 0 else "hibob_people",
-        resource_id=identity,
+        resource_id="selected-people",
         stream_name="fyralis.v1.raw.hibob",
     )
+
+
+def hibob_capture_command_v1(
+    authority: HiBobInstallationV1, checkpoint: HiBobCheckpointV1
+) -> RawCaptureCommandV3:
+    """Return the exact restart-stable command for one metadata or people batch."""
+
+    return _command(authority, checkpoint)
+
+
+def hibob_batch_ids_v1(
+    authority: HiBobInstallationV1, batch_index: int
+) -> tuple[str, ...]:
+    """Return the selected employee IDs in one bounded production batch."""
+
+    return _batch(authority, batch_index)
 
 
 def replay_control(

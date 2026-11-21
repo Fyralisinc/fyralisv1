@@ -219,9 +219,23 @@
       "methods": [],
       "proof": [
         "tests/providers/test_workflow_authoring.py",
-        "tests/execution/test_workflow_authoring_native.py"
+        "tests/execution/test_workflow_authoring_native.py",
+        "tests/execution/test_workflow_authoring_service.py"
       ],
       "gap": "Static classification does not qualify live authoring or Work execution"
+    },
+    "qualified_pursuit_transport": {
+      "methods": [
+        "models"
+      ],
+      "status": "supported_optional",
+      "owner": "Goal to Work dispatch maintainers",
+      "description": "The pilot host can explicitly install this bounded Ask, Work and authoring transport. Dispatch rechecks the source-bound proof, native pursuit gate and allowances.",
+      "proof": [
+        "tests/execution/test_goal_work_loop_gate.py",
+        "tests/providers/test_pursuit_contact_window.py"
+      ],
+      "gap": "The static map and provider-free dispatch gates do not establish live model quality."
     }
   },
   "producer_families": {
@@ -257,7 +271,9 @@
     "CompanyTrialProvider.reconcile_identity_batch": "embeddings_and_wrappers",
     "CompanyTrialProvider.rebased_identity_turn": "embeddings_and_wrappers",
     "CodexWorkflowAuthoringModel.select": "workflow_authoring",
-    "CodexWorkflowAuthoringModel.propose": "workflow_authoring"
+    "CodexWorkflowAuthoringModel.propose": "workflow_authoring",
+    "CodexWorkflowAuthoringModel.bind": "workflow_authoring",
+    "QualifiedPursuitTransport.models": "qualified_pursuit_transport"
   },
   "mcp_scopes": {
     "_register_search": [
@@ -534,6 +550,11 @@
       "status": "qualification_only",
       "owner": "Ask completeness qualification",
       "purpose": "Explicit bounded records-only actual-Ask benchmark; no product-host selection or reviewer"
+    },
+    "scripts/run_whatsapp_gateway_core.py": {
+      "status": "supported_optional",
+      "owner": "WhatsApp gateway maintainers",
+      "purpose": "The gateway explicitly enables bounded Product Ask under restricted bot admission. The default gateway runs metadata only."
     }
   },
   "current_bindings": {
@@ -552,6 +573,10 @@
     ],
     "scripts/serve_company_preview.py": [
       "ProductAskCliProvider"
+    ],
+    "scripts/run_whatsapp_gateway_core.py": [
+      "CodexCliProvider",
+      "AskCalls"
     ]
   },
   "product_forbidden_imports": [

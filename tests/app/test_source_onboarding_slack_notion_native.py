@@ -11,10 +11,13 @@ from fyralis.connectors import (
     EnvironmentSecretReferenceV1,
     NotionInstallationConfigV1,
     NotionTrialLimitsV1,
+    NotionTrustedPageV1,
     SlackInstallationConfigV1,
     SlackTrialLimitsV1,
+    SlackTrustedChannelV1,
     SourceHttpLimitsV1,
 )
+from fyralis.foundation import AccessLabel
 from tests.connectors.test_source_http import mock_source
 
 
@@ -29,6 +32,14 @@ def _slack(base_url: str) -> SlackInstallationConfigV1:
         expected_workspace_id="T-SYNTHETIC",
         credential_reference=EnvironmentSecretReferenceV1(variable_name="FYRALIS_SLACK_TOKEN"),
         allowed_channel_ids=frozenset({"C-ALLOWED"}),
+        authorized_user_id="U-1",
+        selected_conversations=(
+            SlackTrustedChannelV1(
+                channel_id="C-ALLOWED",
+                display_name="general",
+                access=AccessLabel(tenant_id="tenant-synthetic", required_compartments=frozenset()),
+            ),
+        ),
         oldest_timestamp="1704067200.000000",
         http_limits=SourceHttpLimitsV1(),
         limits=SlackTrialLimitsV1(),
@@ -46,6 +57,13 @@ def _notion(base_url: str) -> NotionInstallationConfigV1:
         expected_workspace_identity="notion-workspace-synthetic",
         credential_reference=EnvironmentSecretReferenceV1(variable_name="FYRALIS_NOTION_TOKEN"),
         allowed_page_ids=frozenset({"page-root"}),
+        selected_pages=(
+            NotionTrustedPageV1(
+                page_id="page-root",
+                display_name="Root",
+                access=AccessLabel(tenant_id="tenant-synthetic"),
+            ),
+        ),
         notion_version="2022-06-28",
         http_limits=SourceHttpLimitsV1(),
         limits=NotionTrialLimitsV1(),
@@ -70,7 +88,8 @@ def test_slack_native_canary_and_activation_use_exact_disabled_generation(tmp_pa
         (
             200,
             {},
-            b'{"ok":true,"messages":[{"ts":"1.0"}],"has_more":false,'
+            b'{"ok":true,"messages":[{"ts":"1704067300.0","text":"Actual work",'
+            b'"user":"U-1"}],"has_more":false,'
             b'"response_metadata":{"next_cursor":""}}',
         ),
     ]
@@ -96,7 +115,12 @@ def test_notion_native_canary_and_activation_use_exact_disabled_generation(tmp_p
             {},
             b'{"bot":{"workspace_id":"notion-workspace-synthetic"}}',
         ),
-        (200, {}, b'{"id":"page-root"}'),
+        (
+            200,
+            {},
+            b'{"id":"page-root","created_time":"2026-01-01T00:00:00Z",'
+            b'"last_edited_time":"2026-01-02T00:00:00Z","properties":{}}',
+        ),
         (
             200,
             {},
@@ -109,9 +133,7 @@ def test_notion_native_canary_and_activation_use_exact_disabled_generation(tmp_p
         operations = _operations(tmp_path / "active")
         assert operations.run_bounded_canary("notion", disabled, 3) == 0
 
-    operations.activate_installation(
-        "notion", disabled, 7, "notion-workspace-synthetic"
-    )
+    operations.activate_installation("notion", disabled, 7, "notion-workspace-synthetic")
     active = NotionInstallationConfigV1.model_validate_json(
         (tmp_path / "active" / "notion-installation.json").read_bytes(), strict=True
     )
@@ -127,13 +149,9 @@ def test_restart_validates_exact_enabled_artifact_for_slack_and_notion(tmp_path)
     write_private_contract(slack_disabled, _slack("http://127.0.0.1:7001"))
     write_private_contract(notion_disabled, _notion("http://127.0.0.1:7006"))
     operations.activate_installation("slack", slack_disabled, 7, "T-SYNTHETIC")
-    operations.activate_installation(
-        "notion", notion_disabled, 7, "notion-workspace-synthetic"
-    )
+    operations.activate_installation("notion", notion_disabled, 7, "notion-workspace-synthetic")
 
-    operations.validate_active_installation(
-        "slack", slack_disabled, 7, "T-SYNTHETIC"
-    )
+    operations.validate_active_installation("slack", slack_disabled, 7, "T-SYNTHETIC")
     operations.validate_active_installation(
         "notion", notion_disabled, 7, "notion-workspace-synthetic"
     )
@@ -145,9 +163,7 @@ def test_restart_validates_exact_enabled_artifact_for_slack_and_notion(tmp_path)
     active_path.unlink()
     write_private_contract(active_path, changed)
     with pytest.raises(TrialOnboardingError, match="validation failed safely"):
-        operations.validate_active_installation(
-            "slack", slack_disabled, 7, "T-SYNTHETIC"
-        )
+        operations.validate_active_installation("slack", slack_disabled, 7, "T-SYNTHETIC")
 
 
 def test_native_operations_fail_closed_on_broad_file_or_changed_authority(tmp_path) -> None:

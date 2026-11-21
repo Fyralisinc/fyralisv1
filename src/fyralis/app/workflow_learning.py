@@ -59,8 +59,18 @@ if TYPE_CHECKING:
 def _definition(draft: WorkflowDraft, observation: LearningObservation) -> CapabilityDefinition:
     descriptions = canonical_workflow_descriptions(draft)
     edges: dict[tuple[str, str], list[str]] = defaultdict(list)
+
+    def parent(key: str) -> str:
+        return next(
+            (s.key for s in draft.method.steps if s.component and key.startswith(s.key + "::")),
+            key,
+        )
+
     for transfer in draft.preparation.handoffs:
-        edges[(transfer.source_step, transfer.target_step)].append(
+        source, target = parent(transfer.source_step), parent(transfer.target_step)
+        if source == target:
+            continue  # The exact child definition already owns its internal transfers.
+        edges[(source, target)].append(
             f"{transfer.source_tool.tool_id} v{transfer.source_tool.version} "
             f"{transfer.output_pointer or '<root>'} -> "
             f"{transfer.target_tool.tool_id} v{transfer.target_tool.version} "
@@ -81,6 +91,12 @@ def _definition(draft: WorkflowDraft, observation: LearningObservation) -> Capab
                 role=step.role,
                 inputs=step.inputs,
                 outputs=step.outputs,
+                component=CapabilityReference(
+                    capability_id=step.component.capability_id,
+                    version=step.component.capability_version,
+                )
+                if step.component
+                else None,
                 support=(observation,),
             )
             for step in draft.method.steps
@@ -147,13 +163,28 @@ class _ReviewedWorkflowLearning:
         ):
             raise PermissionError("Native capability publication tools are not available")
         base = self.draft.base_method
+        references = {
+            CapabilityReference(
+                capability_id=s.component.capability_id,
+                version=s.component.capability_version,
+            )
+            for s in self.draft.method.steps
+            if s.component
+        }
+        if base is not None:
+            references.add(
+                CapabilityReference(
+                    capability_id=base.capability_id, version=base.capability_version
+                )
+            )
         question.read_capabilities(
             {
                 "references": [
-                    {"capability_id": base.capability_id, "version": base.capability_version}
+                    ref.model_dump(mode="json")
+                    for ref in sorted(references, key=lambda r: (r.capability_id, r.version))
                 ]
             }
-            if base is not None
+            if references
             else {}
         )
         if base is not None:

@@ -13,6 +13,8 @@ from fyralis.app.notion_aggregate_composition import (
     build_persisted_notion_aggregate_capability,
 )
 from fyralis.app.notion_aggregate_worker import (
+    NotionAggregateDeliveryStatusV1,
+    NotionAggregateWorker,
     PostgresNotionAcquisitionInstallationLoader,
     compose_notion_aggregate_role_process,
 )
@@ -172,6 +174,9 @@ def test_latest_v3_page_family_projects_once_through_existing_aggregate_transact
             raw = (FIXTURES / fixture).read_bytes()
         else:
             raw = raw_override
+        metadata = json.loads(raw)
+        metadata["request_id"] = f"00000000-0000-4000-8000-{index:012d}"
+        raw = json.dumps(metadata, sort_keys=True, separators=(",", ":")).encode()
         capture_and_advance_raw_page_v3(
             state,
             installation,
@@ -202,7 +207,18 @@ def test_latest_v3_page_family_projects_once_through_existing_aggregate_transact
         )
         state.release_lease(installation, lease, now=observed_at)
 
-    capture("page/page-root/metadata", "page.json", "notion_page_metadata", index=0)
+    opening_before_edit = (
+        (FIXTURES / "page.json")
+        .read_bytes()
+        .replace(b"2026-09-01T00:00:00.000Z", b"2026-08-31T00:00:00.000Z")
+    )
+    capture(
+        "page/page-root/metadata",
+        None,
+        "notion_page_metadata",
+        index=0,
+        raw_override=opening_before_edit,
+    )
     capture(
         "page/page-root/depth/1/block/page-root",
         "blocks_page_1.json",
@@ -269,6 +285,48 @@ def test_latest_v3_page_family_projects_once_through_existing_aggregate_transact
         partition=0,
         offset=4,
         message=broker.messages[4],
+    )
+    changed_consumer = _AggregateConsumer(closing_delivery)
+    changed = NotionAggregateWorker(
+        changed_consumer,
+        PostgresNotionAcquisitionInstallationLoader(connection_factory),
+        capability,
+    ).process_one()
+    assert changed.status is NotionAggregateDeliveryStatusV1.NOT_READY
+    assert changed.projection_count == 0
+    assert [receipt.outcome for receipt in changed_consumer.commits] == ["NO_ROUTE_COMPLETE"]
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT count(*) FROM evidence.document_revisions"
+        ).fetchone() == (0,)
+        assert connection.execute(
+            "SELECT count(*) FROM evidence.document_route_outbox"
+        ).fetchone() == (0,)
+    # The next regular captured family starts at the prior closing fence and seals one stable
+    # provider revision. No cursor reset, fabricated timestamp or provider reread is required.
+    capture(
+        "page/page-root/depth/1/block/page-root",
+        "blocks_page_1.json",
+        "notion_block_children",
+        index=5,
+        cursor_after="blocks-next",
+        complete=False,
+    )
+    capture(
+        "page/page-root/depth/1/block/page-root",
+        "blocks_page_2.json",
+        "notion_block_children",
+        index=6,
+    )
+    capture(
+        "page/page-root/depth/2/block/block-child",
+        "nested_blocks.json",
+        "notion_block_children",
+        index=7,
+    )
+    capture("page/page-root/metadata", "page.json", "notion_page_metadata", index=8)
+    closing_delivery = RawDeliveryV1(
+        stream_name="fyralis.v1.raw.notion", partition=0, offset=8, message=broker.messages[8]
     )
     with connection_factory() as connection:
         empty_counts = (
@@ -360,21 +418,13 @@ def test_latest_v3_page_family_projects_once_through_existing_aggregate_transact
         is None
     )
 
-    changed_metadata = json.loads((FIXTURES / "page.json").read_bytes())
-    changed_metadata["last_edited_time"] = "2026-11-04T00:00:00.000Z"
-    changed_raw = json.dumps(changed_metadata, sort_keys=True, separators=(",", ":")).encode()
-    capture(
-        "page/page-root/metadata",
-        None,
-        "notion_page_metadata",
-        index=5,
-        raw_override=changed_raw,
-    )
+    # A fresh same-generation V3 window has new delivery orders, raw IDs and diagnostic IDs,
+    # but the exact provider revision/body must reuse canonical IDs through the same owner.
     capture(
         "page/page-root/depth/1/block/page-root",
         "blocks_page_1.json",
         "notion_block_children",
-        index=6,
+        index=9,
         cursor_after="blocks-next",
         complete=False,
     )
@@ -382,19 +432,66 @@ def test_latest_v3_page_family_projects_once_through_existing_aggregate_transact
         "page/page-root/depth/1/block/page-root",
         "blocks_page_2.json",
         "notion_block_children",
-        index=7,
+        index=10,
     )
     capture(
         "page/page-root/depth/2/block/block-child",
         "nested_blocks.json",
         "notion_block_children",
-        index=8,
+        index=11,
+    )
+    capture("page/page-root/metadata", "page.json", "notion_page_metadata", index=12)
+    fresh = capability.project_page(
+        installation=installation, assertion=assertion, page_id="page-root"
+    )
+    assert fresh.capture_inventory_digest != first.capture_inventory_digest
+    assert {item.evidence_id for item in fresh.document.inserted_evidence} == {
+        item.evidence_id for item in first.document.inserted_evidence
+    }
+    assert all(
+        evidence.get(tenant, item.evidence_id, principal) is not None
+        for item in fresh.document.inserted_evidence
+    )
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT count(*) FROM evidence.document_revisions"
+        ).fetchone() == (1,)
+
+    changed_metadata = json.loads((FIXTURES / "page.json").read_bytes())
+    changed_metadata["last_edited_time"] = "2026-11-04T00:00:00.000Z"
+    changed_raw = json.dumps(changed_metadata, sort_keys=True, separators=(",", ":")).encode()
+    capture(
+        "page/page-root/metadata",
+        None,
+        "notion_page_metadata",
+        index=13,
+        raw_override=changed_raw,
+    )
+    capture(
+        "page/page-root/depth/1/block/page-root",
+        "blocks_page_1.json",
+        "notion_block_children",
+        index=14,
+        cursor_after="blocks-next",
+        complete=False,
+    )
+    capture(
+        "page/page-root/depth/1/block/page-root",
+        "blocks_page_2.json",
+        "notion_block_children",
+        index=15,
+    )
+    capture(
+        "page/page-root/depth/2/block/block-child",
+        "nested_blocks.json",
+        "notion_block_children",
+        index=16,
     )
     capture(
         "page/page-root/metadata",
         None,
         "notion_page_metadata",
-        index=9,
+        index=17,
         raw_override=changed_raw,
     )
     changed_entitlement = entitlement.model_copy(

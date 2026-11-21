@@ -1,3 +1,4 @@
+import base64
 import hashlib
 import hmac
 import json
@@ -14,6 +15,7 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 from pydantic import SecretStr
 
+from fyralis.app.github_installation_authority import trusted_github_authority_v1
 from fyralis.connectors.github import (
     GitHubAccessOrExistenceUnknown,
     GitHubAcquisitionConflict,
@@ -24,11 +26,13 @@ from fyralis.connectors.github import (
     GitHubRateLimitSnapshotV1,
     GitHubRuntimeCredentialV1,
     GitHubWebhookDeliveryGuardV1,
+    custody_github_webhook_v1,
     discover_github_repositories_v1,
     github_acquisition_installation_v1,
     github_collection_resource_v1,
     inspect_github_default_branch_v1,
     inspect_github_rate_limit_v1,
+    normalize_github_webhook_control_v1,
     poll_github_collection_v1,
     poll_github_initial_history_v1,
     verify_github_webhook_v1,
@@ -41,7 +45,14 @@ from fyralis.connectors.github.types import (
     GitHubSecretReferenceV1,
 )
 from fyralis.connectors.http import SourceHttpLimitsV1
-from fyralis.connectors.runtime import AcquisitionResourceV1
+from fyralis.connectors.runtime import (
+    AcquisitionResourceV1,
+    InMemoryRawBroker,
+    InMemoryRawObjectStore,
+    NormalizationOutputKindV1,
+    RawDeliveryV1,
+    deserialize_raw_capture_message_v3,
+)
 
 FIXTURES = Path(__file__).parent / "fixtures" / "github" / "acquisition_v1"
 NOW = datetime(2026, 9, 16, 12, 30, tzinfo=UTC)
@@ -185,10 +196,12 @@ def test_default_branch_and_rate_limit_inspection_are_bounded_and_exact() -> Non
             "owner": {"id": 7001, "type": "Organization"},
         }
     ).encode()
-    branch = json.dumps({"name": "main", "commit": {"sha": "a" * 40}}).encode()
+    branch = json.dumps(
+        {"name": "main", "commit": {"sha": "a" * 40, "commit": {"tree": {"sha": "d" * 40}}}}
+    ).encode()
     tree = json.dumps(
         {
-            "sha": "a" * 40,
+            "sha": "d" * 40,
             "truncated": False,
             "tree": [
                 {"path": "README.md", "type": "blob", "sha": "b" * 40, "size": 42},
@@ -254,7 +267,7 @@ def test_default_branch_and_rate_limit_inspection_are_bounded_and_exact() -> Non
     assert [item["path"].split("?")[0] for item in server.requests] == [
         "/repositories/501",
         "/repositories/501/branches/main",
-        f"/repositories/501/git/trees/{'a' * 40}",
+        f"/repositories/501/git/trees/{'d' * 40}",
         "/rate_limit",
     ]
 
@@ -270,8 +283,10 @@ def test_default_branch_inspection_rejects_truncated_tree_and_authority_change()
             "owner": {"id": 7001, "type": "Organization"},
         }
     ).encode()
-    branch = json.dumps({"name": "main", "commit": {"sha": "a" * 40}}).encode()
-    tree = json.dumps({"sha": "a" * 40, "truncated": True, "tree": []}).encode()
+    branch = json.dumps(
+        {"name": "main", "commit": {"sha": "a" * 40, "commit": {"tree": {"sha": "d" * 40}}}}
+    ).encode()
+    tree = json.dumps({"sha": "d" * 40, "truncated": True, "tree": []}).encode()
     with mock_github([(200, {}, repository), (200, {}, branch), (200, {}, tree)]) as (
         base_url,
         _,
@@ -775,6 +790,74 @@ def test_webhook_uses_exact_body_signature_authority_and_guid_dedupe() -> None:
         )
 
 
+def test_webhook_custody_is_idempotent_and_normalizes_only_to_control() -> None:
+    trusted = authority()
+    body = fixture("webhook_issue.json")
+    secret = SecretStr("synthetic-webhook-secret")
+    headers = {
+        "X-GitHub-Delivery": "8c5c9d52-73f9-4d41-aab3-2af2a7c93d20",
+        "X-GitHub-Event": "issues",
+        "X-Hub-Signature-256": "sha256="
+        + hmac.new(secret.get_secret_value().encode(), body, hashlib.sha256).hexdigest(),
+    }
+    objects, broker = InMemoryRawObjectStore(), InMemoryRawBroker()
+
+    first_delivery, first = custody_github_webhook_v1(
+        trusted,
+        headers=headers,
+        body=body,
+        secret=secret,
+        captured_at=NOW,
+        objects=objects,
+        broker=broker,
+    )
+    second_delivery, second = custody_github_webhook_v1(
+        trusted,
+        headers=headers,
+        body=body,
+        secret=secret,
+        captured_at=NOW,
+        objects=objects,
+        broker=broker,
+    )
+
+    assert first_delivery == second_delivery
+    assert first == second
+    assert objects.write_count == broker.publish_count == 1
+    raw = objects.read(first.object_receipt.object_key)
+    custody_envelope = json.loads(raw)
+    assert base64.b64decode(custody_envelope["body_base64"], validate=True) == body
+    message = deserialize_raw_capture_message_v3(broker.messages[0])
+    output = normalize_github_webhook_control_v1(
+        message,
+        raw,
+        RawDeliveryV1(
+            stream_name=message.stream_name,
+            partition=0,
+            offset=0,
+            message=broker.messages[0],
+        ),
+        authority=trusted_github_authority_v1(trusted),
+    )
+    assert output.kind is NormalizationOutputKindV1.CONTROL
+    control = json.loads(output.payload)
+    assert control["delivery_id"] == first_delivery.delivery_id
+    assert control["canonical_eligible"] is False
+    assert first_delivery.payload_digest in output.payload.decode()
+    with pytest.raises(GitHubAcquisitionError, match="authority differs"):
+        normalize_github_webhook_control_v1(
+            message,
+            raw + b" ",
+            RawDeliveryV1(
+                stream_name=message.stream_name,
+                partition=0,
+                offset=0,
+                message=broker.messages[0],
+            ),
+            authority=trusted_github_authority_v1(trusted),
+        )
+
+
 def test_verified_webhook_wakes_only_exact_native_api_resources() -> None:
     trusted = authority()
     installation = github_acquisition_installation_v1(
@@ -794,9 +877,9 @@ def test_verified_webhook_wakes_only_exact_native_api_resources() -> None:
         separators=(",", ":"),
     ).encode()
     secret = SecretStr("synthetic-webhook-secret")
-    signature = "sha256=" + hmac.new(
-        secret.get_secret_value().encode(), body, hashlib.sha256
-    ).hexdigest()
+    signature = (
+        "sha256=" + hmac.new(secret.get_secret_value().encode(), body, hashlib.sha256).hexdigest()
+    )
     delivery = verify_github_webhook_v1(
         trusted,
         headers={

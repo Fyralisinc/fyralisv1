@@ -1,0 +1,137 @@
+{
+  "schema_version": "jira-slack-admin-ingestion-local-proof-v1",
+  "qualified_on": "2026-11-15",
+  "scope": "Approved Jira3projects and Slack6publicchannels; administrator ingestion service only",
+  "all_source_or_cloud_production_qualified": false,
+  "employee_access": "human_deferred",
+  "domain_cloudflare": "human_deferred",
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "image": {
+    "tag": "fyralis-collaboration-qualification:v11",
+    "digest": "sha256:6b3f73fc79c4abb0b70af5831937e7b6b947a52c3c6132f23c81305b14b540d7",
+    "source_script_files_matched": 942,
+    "managed_ready_deployments": 6
+  },
+  "jira": {
+    "generation": 2,
+    "lifecycle_state": "healthy",
+    "current_ready_head_count": 4,
+    "historical_work_count": 8,
+    "denied_count": 4,
+    "superseded_count": 1,
+    "verified_successor_recaptured_legacy_work_count": 0,
+    "native_single_bulk_visible_ids_agree": true,
+    "native_current_ready_reads_and_routes_valid": true,
+    "native_denied_reads_and_routes_fenced": true,
+    "marker_present_in_current_ready_head": true,
+    "additional_marker_present_in_current_ready_head": true,
+    "verified_current_ready_raw_objects": 66,
+    "raw_sha256_valid": true,
+    "observed_think_and_route_release_controls_off": true,
+    "qualified": true
+  },
+  "slack": {
+    "generation": 5,
+    "lifecycle_state": "healthy",
+    "current_ready_head_count": 2,
+    "historical_work_count": 3,
+    "denied_count": 1,
+    "superseded_count": 1,
+    "verified_successor_recaptured_legacy_work_count": 2,
+    "native_single_bulk_visible_ids_agree": true,
+    "native_current_ready_reads_and_routes_valid": true,
+    "native_denied_reads_and_routes_fenced": true,
+    "marker_present_in_current_ready_head": true,
+    "additional_marker_present_in_current_ready_head": true,
+    "verified_current_ready_raw_objects": 2,
+    "raw_sha256_valid": true,
+    "observed_think_and_route_release_controls_off": true,
+    "qualified": true
+  },
+  "restart": {
+    "phase": "after-v11",
+    "resource_count": 712,
+    "capture_counts": [
+      {
+        "source_instance_id": "jira:onboarding-qualification",
+        "installation_generation": 1,
+        "count": 386
+      },
+      {
+        "source_instance_id": "jira:onboarding-qualification",
+        "installation_generation": 2,
+        "count": 139
+      },
+      {
+        "source_instance_id": "trial-slack-T0BV4FW35E1",
+        "installation_generation": 4,
+        "count": 186
+      },
+      {
+        "source_instance_id": "trial-slack-T0BV4FW35E1",
+        "installation_generation": 5,
+        "count": 12
+      }
+    ],
+    "read_only": true,
+    "provider_calls": 0,
+    "mutations": 0,
+    "all_prior_resources_preserved": true,
+    "all_prior_bounds_preserved": true,
+    "all_prior_cursors_nondecreasing": true,
+    "predecessor_capture_counts_unchanged": true
+  },
+  "canonical": {
+    "jira_history_count_unchanged": true,
+    "jira_current_hashes_unchanged": true,
+    "slack_history_count_unchanged": true,
+    "slack_current_hashes_unchanged": true
+  },
+  "slack_rotation": {
+    "generation": 4,
+    "before_version": 1,
+    "after_version": 2,
+    "real_refresh_exchanges": 1,
+    "identity_verified_before_after": true,
+    "secret_mount_and_durable_active_digest_match": true,
+    "confirmation_owner": "ordinary managed poll",
+    "manual_confirmation": false
+  },
+  "jira_automatic_expiry_refresh": {
+    "generation": 2,
+    "expired_version": 3,
+    "active_successor_version": 4,
+    "expired_at": "2026-11-15T11:27:06Z",
+    "successor_staged_at": "2026-11-15T11:27:39Z",
+    "active_successor_expiry": "2026-11-15T12:27:39Z",
+    "no_forced_refresh_or_new_consent": true
+  },
+  "slack_predecessor_fence": {
+    "predecessor_generation": 4,
+    "successor_generation": 5,
+    "historical_rows": 3,
+    "single_bulk_visible_id_reads_and_routes_denied_during_setup": true
+  },
+  "managed_webhook": {
+    "scope": "Locally signed replay of actual provider-derived A2 message; NOT actual provider Events delivery",
+    "generations": [
+      4,
+      5
+    ],
+    "provider_writes": 0,
+    "provider_history_reads_per_run": 1,
+    "invalid_signature_status": 503,
+    "challenge_status": 200,
+    "event_status": 200,
+    "retry_status": 200,
+    "canonical_duplicates_added": 0
+  },
+  "remaining": [
+    "Public Slack provider Events delivery awaits deferred owned ingress.",
+    "Private/DM earlier-message edit/delete and file lifecycle Events are not implemented by the current public-message handler.",
+    "Representative live permission removal/regrant and enterprise/account coverage unqualified; no disposable second accounts.",
+    "Target-cloud operator identity, Secrets/IAM/KMS, release/retention/restore/load remain shared gates.",
+    "Other sources and GitHub memory-bounded indexing remain open."
+  ]
+}

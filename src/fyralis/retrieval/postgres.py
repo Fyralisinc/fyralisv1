@@ -13,6 +13,7 @@ from psycopg.rows import dict_row
 
 from fyralis.evidence import EvidenceLedger, resolve_native_signal_type
 from fyralis.foundation import (
+    AccessLabel,
     Clock,
     EvidenceId,
     HandleKind,
@@ -1854,6 +1855,57 @@ class PostgresRetrieval:
             lambda selected: self.hydrate_evidence(tenant_id, principal, snapshot, selected),
             source_scope_id=source_scope_id, read_scope=scope,
         )
+
+    def source_scope_basis(
+        self,
+        tenant_id: TenantId,
+        principal: PrincipalContext,
+        snapshot: RetrievalSnapshot,
+        source_locator: str,
+    ) -> tuple[AccessLabel, str]:
+        """Execution labels include complete-scope metadata, not only this page's text.
+
+        Reuse the same native exact-scope and permission readers. Only labels are loaded
+        for undelivered originals; source paging must not hydrate the whole document.
+        """
+        _same_tenant(tenant_id, principal)
+        request = SearchRequest(
+            questions=("Read the complete authorized source",),
+            source_reads=(source_locator,),
+            snapshot=snapshot,
+            anchors=SearchAnchorSet(mode=BootstrapMode.ANSWER),
+        )
+        with (
+            self._connect() as connection,
+            connection.transaction(),
+            connection.cursor(row_factory=dict_row) as cursor,
+        ):
+            self._prepare_read(cursor)
+            _validate_snapshot(cursor, tenant_id, principal, snapshot)
+            scopes, _ = _exact_source_reads(cursor, tenant_id, principal, request, complete=True)
+            ids = _resolve_context_handles(
+                cursor,
+                tenant_id,
+                principal,
+                snapshot,
+                scopes[request.questions[0]],
+                HandleKind.EVIDENCE,
+            )
+            rows = cursor.execute(
+                "SELECT access_compartments FROM evidence.items WHERE tenant_id=%s "
+                "AND evidence_id=ANY(%s)",
+                (str(tenant_id), list(ids)),
+            ).fetchall()
+            if len(rows) != len(ids):
+                raise RetrievalHandleError("Complete source restriction closure is unavailable")
+            label = AccessLabel(
+                tenant_id=tenant_id,
+                required_compartments=frozenset(
+                    c for row in rows for c in row["access_compartments"]
+                ),
+            )
+        digest = hashlib.sha256(json.dumps(sorted(ids), separators=(",", ":")).encode()).hexdigest()
+        return label, digest
 
     def make_search_replay_payload(
         self,

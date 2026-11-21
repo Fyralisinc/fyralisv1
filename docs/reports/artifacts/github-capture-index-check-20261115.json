@@ -1,0 +1,71 @@
+{
+  "recorded_at": "2026-11-15T06:10:17.813206+00:00",
+  "capture": "complete",
+  "acquisition_id": "57fb502b68d0408aa4ce84f7ba0b555e",
+  "tasks": [
+    {
+      "kind": "blob",
+      "total": 4016,
+      "completed": 4016
+    },
+    {
+      "kind": "branch",
+      "total": 1,
+      "completed": 1
+    },
+    {
+      "kind": "open_pulls",
+      "total": 1,
+      "completed": 1
+    },
+    {
+      "kind": "repository",
+      "total": 1,
+      "completed": 1
+    },
+    {
+      "kind": "tree",
+      "total": 588,
+      "completed": 588
+    }
+  ],
+  "coverage": {
+    "policy_digest": "3ec332d8b35c790c2e7fc13d099da20922b4d7d1e8ba40bd4298f69c829d8489",
+    "acquired_files": 4776,
+    "excluded_files": 2,
+    "inventory_bytes": 91483760,
+    "inventory_files": 4778,
+    "content_complete_for_repository": false
+  },
+  "coverage_manifest_sha256": "8c986cb5a0e4722f301d2b5fe549d87171a89b870f1f4366120271b8fab31b28",
+  "coverage_manifest_bytes": 2055690,
+  "snapshot_archive_sha256": "97dc736ce0db57e99bbe9a55bf236403c1d23e46a6c9bcb6c13d4e42dc0fcca9",
+  "snapshot_archive_bytes": 90347520,
+  "job_id": "cix_v1_33488c635d78085aa66031aab0cc7ed00d4b9628945b35aac26f5c8ebe7d30be",
+  "index_state": "QUEUED",
+  "index_attempts": [
+    {
+      "attempt_number": 1,
+      "state": "FAILED",
+      "failure_code": "lease_expired"
+    },
+    {
+      "attempt_number": 2,
+      "state": "FAILED",
+      "failure_code": "lease_expired"
+    },
+    {
+      "attempt_number": 3,
+      "state": "FAILED",
+      "failure_code": "worker_shutdown"
+    }
+  ],
+  "visible_code_heads": 0,
+  "index_qualified": false,
+  "internal_blocker": "actual index pod OOMKilled exit137 at unchanged 2Gi limit; representative full index not qualified",
+  "code_deployment_replicas": 0,
+  "pause_reason": "avoid repeated failed index attempts; retain custody/job/checkpoints and move to Jira/Slack per user scope",
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "domain_cloudflare": "deferred_unchanged"
+}

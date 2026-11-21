@@ -1,7 +1,7 @@
 import {
   act,
   fireEvent,
-  render,
+  render as renderDOM,
   screen,
   waitFor,
   within,
@@ -10,6 +10,17 @@ import { afterEach, expect, it, vi } from "vitest";
 import nativeEnvelope from "../api/fixtures/native-improvement.json";
 import { workApi } from "../api/work";
 import { WorkHub } from "./WorkHub";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { ReactNode } from "react";
+
+const render = (ui: ReactNode) => {
+  const client = new QueryClient();
+  return renderDOM(ui, {
+    wrapper: ({ children }) => (
+      <QueryClientProvider client={client}>{children}</QueryClientProvider>
+    ),
+  });
+};
 
 // Exact native response copied from the controlled app's matched-improvement.json.
 // These gates use the real client request/adapter; only the HTTP transport is replaced.
@@ -85,6 +96,10 @@ function setup(envelope: unknown = nativeEnvelope) {
 }
 afterEach(() => vi.unstubAllGlobals());
 async function readComparison() {
+  const advanced = (
+    await screen.findByText("Advanced tools & comparisons", { exact: true })
+  ).closest("details")!;
+  if (!advanced.open) fireEvent.click(advanced.querySelector("summary")!);
   const panel = (
     await screen.findByText("Compare methods and results", { exact: true })
   ).closest("details")!;
@@ -240,5 +255,8 @@ it("discards late comparison and source reads after authority is cleared and ano
   await screen.findByLabelText("Installed comparison");
   await act(async () => finishComparison(json(nativeEnvelope)));
   expect(screen.queryByText(/observed on cases/)).not.toBeInTheDocument();
+  fireEvent.click(
+    screen.getByText("Compare methods and results", { exact: true }),
+  );
   expect(screen.getByRole("button", { name: "Read comparison" })).toBeEnabled();
 });

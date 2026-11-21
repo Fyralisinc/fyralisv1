@@ -76,7 +76,10 @@ def test_chart_defaults_are_strict_digest_pinned_and_fully_off() -> None:
         "rawNormalizer",
         "evidenceCoordinator",
         "notionAggregate",
+        "documentProjection",
+        "documentRoutes",
         "identityRepairRedrive",
+        "codeIndex",
         "assimilation",
         "reconciliation",
     }
@@ -108,6 +111,11 @@ def test_chart_defaults_are_strict_digest_pinned_and_fully_off() -> None:
     assert notion["replicas"] == 0
     assert notion["databaseConnectionsPerPod"] == 1
     assert notion["runtime"] == {
+        "sourceOnboardingConfigMapName": "",
+        "sourceOnboardingConfigMapKey": "source-onboarding.json",
+        "databaseNetwork": {"namespace": "", "podLabel": ""},
+        "rawTransportNetwork": {"namespace": "", "podLabel": ""},
+        "rawCustodyNetwork": {"namespace": "", "podLabel": ""},
         "rawKafkaBootstrapServers": "",
         "rawKafkaSecurityProtocol": "SSL",
         "rawKafkaSaslMechanism": "PLAIN",
@@ -125,6 +133,21 @@ def test_chart_defaults_are_strict_digest_pinned_and_fully_off() -> None:
     assert "notionAggregate" in schema["properties"]["roles"]["required"]
     assert schema["properties"]["roles"]["properties"]["notionAggregate"] == {
         "$ref": "#/$defs/notionAggregateRole"
+    }
+    normalizer = values["roles"]["rawNormalizer"]
+    assert normalizer["databaseConnectionsPerPod"] == 1
+    assert normalizer["runtime"]["consumerGroupId"] == (
+        "fyralis-source-normalizer-v1"
+    )
+    assert schema["properties"]["roles"]["properties"]["rawNormalizer"] == {
+        "$ref": "#/$defs/sourceNormalizerRole"
+    }
+    webhook = values["roles"]["webhookApi"]
+    assert webhook["databaseConnectionsPerPod"] == 1
+    assert webhook["runtime"]["listenHost"] == "0.0.0.0"
+    assert webhook["runtime"]["listenPort"] == 8788
+    assert schema["properties"]["roles"]["properties"]["webhookApi"] == {
+        "$ref": "#/$defs/sourceWebhookRole"
     }
 
 
@@ -255,10 +278,151 @@ def test_notion_aggregate_chart_contract_is_explicit_and_uses_no_provider_or_mod
     assert "FYRALIS_DATABASE_URL" in deployments
     assert "FYRALIS_RAW_TRANSPORT_CREDENTIAL" in deployments
     notion_definition = deployments.split('"key" "notionAggregate"', 1)[1].split(
-        '"key" "identityRepairRedrive"', 1
+        '"key" "documentProjection"', 1
     )[0]
     assert "FYRALIS_SOURCE_CREDENTIAL" not in notion_definition
     assert "FYRALIS_MODEL_CREDENTIAL" not in notion_definition
+
+
+def test_document_projection_chart_contract_is_independently_supervised() -> None:
+    deployments = (CHART / "templates" / "deployments.yaml").read_text(encoding="utf-8")
+    network = (CHART / "templates" / "networkpolicies.yaml").read_text(encoding="utf-8")
+
+    assert '"key" "documentProjection"' in deployments
+    assert '"name" "document-projection"' in deployments
+    assert 'value: "document-projection"' in deployments
+    for name in (
+        "FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD",
+        "FYRALIS_SOURCE_ONBOARDING_CONFIG",
+        "FYRALIS_DOCUMENT_PROJECTION_CONSUMER_GROUP",
+        "FYRALIS_NORMALIZED_TRANSPORT_CREDENTIAL",
+        "FYRALIS_DATABASE_URL",
+    ):
+        assert name in deployments
+    assert "documentProjection.runtime.databaseNetwork" in network
+    assert "documentProjection.runtime.normalizedTransportNetwork" in network
+
+
+@pytest.mark.skipif("FYRALIS_HELM" not in os.environ, reason="set FYRALIS_HELM to pinned Helm")
+def test_source_poll_chart_mounts_exact_authority_and_bounded_egress() -> None:
+    rendered = render_chart(Path(os.environ["FYRALIS_HELM"]), CHART, ALL_ROLES)
+    documents = parse_rendered_documents(rendered)
+    selected = [
+        item
+        for item in documents
+        if item.get("metadata", {}).get("labels", {}).get("fyralis.io/role")
+        == "poll-backfill"
+    ]
+    by_kind = {item["kind"]: item for item in selected}
+    assert {"Deployment", "NetworkPolicy", "Role", "RoleBinding", "ServiceAccount"} <= set(
+        by_kind
+    )
+    pod = by_kind["Deployment"]["spec"]["template"]["spec"]
+    assert pod["automountServiceAccountToken"] is True
+    assert {item["name"] for item in pod["volumes"]} == {
+        "source-onboarding-configuration",
+        "source-onboarding-state",
+        "source-credential-0",
+    }
+    container = pod["containers"][0]
+    by_name = {item["name"]: item for item in container["env"]}
+    assert by_name["FYRALIS_DATABASE_CONNECTIONS_PER_POD"]["value"] == "2"
+    assert by_name["FYRALIS_JIRA_BACKFILL_DAYS"]["value"] == "90"
+    assert "FYRALIS_MODEL_CREDENTIAL" not in by_name
+    assert by_kind["Role"]["rules"] == [
+        {
+            "apiGroups": [""],
+            "resources": ["secrets"],
+            "resourceNames": ["fyralis-contract-poll-backfill-source"],
+            "verbs": ["patch"],
+        }
+    ]
+    egress = by_kind["NetworkPolicy"]["spec"]["egress"]
+    assert len(egress) == 5
+    assert by_kind["NetworkPolicy"]["spec"]["ingress"] == []
+
+
+@pytest.mark.skipif("FYRALIS_HELM" not in os.environ, reason="set FYRALIS_HELM to pinned Helm")
+def test_source_normalizer_mounts_read_only_authority_and_bounded_egress() -> None:
+    rendered = render_chart(Path(os.environ["FYRALIS_HELM"]), CHART, ALL_ROLES)
+    documents = parse_rendered_documents(rendered)
+    selected = [
+        item
+        for item in documents
+        if item.get("metadata", {}).get("labels", {}).get("fyralis.io/role")
+        == "raw-normalizer"
+    ]
+    by_kind = {item["kind"]: item for item in selected}
+    pod = by_kind["Deployment"]["spec"]["template"]["spec"]
+    assert pod["automountServiceAccountToken"] is False
+    assert {item["name"] for item in pod["volumes"]} == {
+        "source-onboarding-configuration",
+        "source-onboarding-state",
+    }
+    container = pod["containers"][0]
+    mounts = {item["name"]: item for item in container["volumeMounts"]}
+    assert mounts["source-onboarding-configuration"]["readOnly"] is True
+    assert mounts["source-onboarding-state"]["readOnly"] is True
+    by_name = {item["name"]: item for item in container["env"]}
+    assert by_name["FYRALIS_DATABASE_CONNECTIONS_PER_POD"]["value"] == "1"
+    assert by_name["FYRALIS_RAW_NORMALIZER_CONSUMER_GROUP"]["value"] == (
+        "fyralis-source-normalizer-v1"
+    )
+    assert "FYRALIS_SOURCE_CREDENTIAL" not in by_name
+    assert len(by_kind["NetworkPolicy"]["spec"]["egress"]) == 5
+    assert by_kind["NetworkPolicy"]["spec"]["ingress"] == []
+
+
+@pytest.mark.skipif("FYRALIS_HELM" not in os.environ, reason="set FYRALIS_HELM to pinned Helm")
+def test_github_webhook_role_has_exact_ingress_secret_and_database_authority() -> None:
+    rendered = render_chart(Path(os.environ["FYRALIS_HELM"]), CHART, ALL_ROLES)
+    documents = parse_rendered_documents(rendered)
+    selected = [
+        item
+        for item in documents
+        if item.get("metadata", {}).get("labels", {}).get("fyralis.io/role")
+        == "webhook-api"
+    ]
+    by_kind = {item["kind"]: item for item in selected}
+    pod = by_kind["Deployment"]["spec"]["template"]["spec"]
+    assert pod["automountServiceAccountToken"] is False
+    assert {item["name"] for item in pod["volumes"]} == {
+        "source-onboarding-configuration",
+        "source-onboarding-state",
+        "source-credential-0",
+        "source-credential-1",
+        "source-credential-2",
+        "source-credential-3",
+    }
+    container = pod["containers"][0]
+    mounts = {item["name"]: item for item in container["volumeMounts"]}
+    assert mounts["source-onboarding-configuration"]["readOnly"] is True
+    assert mounts["source-onboarding-state"]["readOnly"] is True
+    assert mounts["source-credential-0"]["readOnly"] is True
+    assert mounts["source-credential-1"]["readOnly"] is True
+    assert mounts["source-credential-2"]["readOnly"] is True
+    assert mounts["source-credential-3"]["readOnly"] is True
+    by_name = {item["name"]: item for item in container["env"]}
+    assert by_name["FYRALIS_DATABASE_CONNECTIONS_PER_POD"]["value"] == "1"
+    assert by_name["FYRALIS_WEBHOOK_LISTEN_PORT"]["value"] == "8788"
+    assert "FYRALIS_DATABASE_URL" in by_name
+    assert "FYRALIS_SOURCE_CREDENTIAL" not in by_name
+    assert "FYRALIS_RAW_CUSTODY_CREDENTIAL" in by_name
+    assert "FYRALIS_RAW_TRANSPORT_CREDENTIAL" in by_name
+    assert by_kind["Service"]["spec"] == {
+        "type": "ClusterIP",
+        "selector": {
+            "app.kubernetes.io/name": "fyralis",
+            "app.kubernetes.io/instance": "fyralis-contract",
+            "fyralis.io/role": "webhook-api",
+        },
+        "ports": [
+            {"name": "http", "port": 80, "targetPort": 8788, "protocol": "TCP"}
+        ],
+    }
+    policy = by_kind["NetworkPolicy"]["spec"]
+    assert len(policy["ingress"]) == 1
+    assert len(policy["egress"]) == 4
 
 
 def test_deployment_check_rejects_manifest_changed_during_validation(
@@ -342,7 +506,11 @@ def test_pinned_helm_render_proves_role_and_secret_isolation() -> None:
         for doc in documents
         if doc["kind"] == "Deployment"
     }
-    assert set(deployments) == {role.value for role in RuntimeRole} | {"notion-aggregate"}
+    assert set(deployments) == {role.value for role in RuntimeRole} | {
+        "notion-aggregate",
+        "document-projection",
+        "document-routes",
+    }
     assert all(doc["spec"]["replicas"] == 1 for doc in deployments.values())
     assert "think" not in deployments
     assert {
@@ -376,6 +544,29 @@ def test_pinned_helm_render_proves_role_and_secret_isolation() -> None:
                 "AWS_ACCESS_KEY_ID",
                 "AWS_SECRET_ACCESS_KEY",
             }.issubset(by_name)
+            assert "FYRALIS_SOURCE_CREDENTIAL" not in by_name
+            assert "FYRALIS_MODEL_CREDENTIAL" not in by_name
+        elif role == "document-routes":
+            assert secret_classes == {"database"}
+            by_name = {item["name"]: item for item in container["env"]}
+            assert by_name["FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD"]["value"] == "document-routes"
+            assert by_name["FYRALIS_DATABASE_URL"]["valueFrom"]["secretKeyRef"]["name"].endswith(
+                "document-projection-database"
+            )
+            assert "FYRALIS_SOURCE_CREDENTIAL" not in by_name
+            assert "FYRALIS_MODEL_CREDENTIAL" not in by_name
+        elif role == "document-projection":
+            assert secret_classes == {"database", "normalized_transport"}
+            by_name = {item["name"]: item for item in container["env"]}
+            assert container["command"] == [
+                "fyralis",
+                "role",
+                "run",
+                "evidence-coordinator",
+            ]
+            assert by_name["FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD"]["value"] == (
+                "document-projection"
+            )
             assert "FYRALIS_SOURCE_CREDENTIAL" not in by_name
             assert "FYRALIS_MODEL_CREDENTIAL" not in by_name
         else:
@@ -440,7 +631,7 @@ def test_default_render_has_no_pods_secrets_jobs_or_autoscalers(tmp_path: Path) 
 
     assert validate_rendered_documents(documents) == []
     deployments = [document for document in documents if document["kind"] == "Deployment"]
-    assert len(deployments) == len(RuntimeRole) + 1
+    assert len(deployments) == len(RuntimeRole) + 3
     assert all(document["spec"]["replicas"] == 0 for document in deployments)
     assert not any(
         document["kind"] in {"Job", "HorizontalPodAutoscaler", "PodDisruptionBudget"}
@@ -469,11 +660,13 @@ def test_intake_and_think_switches_leave_drain_and_storage_placements_independen
         for document in documents
         if document["kind"] == "Deployment"
     }
-    stopped = {"webhook-api", "poll-backfill", "assimilation", "reconciliation"}
+    stopped = {"webhook-api", "poll-backfill", "code-index", "assimilation", "reconciliation"}
     draining = {
         "raw-normalizer",
         "evidence-coordinator",
         "notion-aggregate",
+        "document-projection",
+        "document-routes",
         "identity-repair-redrive",
     }
     assert {role for role, item in deployments.items() if item["spec"]["replicas"] == 0} == stopped
@@ -869,12 +1062,14 @@ def test_deployment_validator_rejects_identity_and_selector_substitution() -> No
         if item["kind"] == "Deployment"
         and item["metadata"]["labels"]["fyralis.io/role"] == "webhook-api"
     )
-    source_credential = next(
+    database_credential = next(
         item
         for item in webhook["spec"]["template"]["spec"]["containers"][0]["env"]
-        if item["name"] == "FYRALIS_SOURCE_CREDENTIAL"
+        if item["name"] == "FYRALIS_DATABASE_URL"
     )
-    source_credential["valueFrom"]["secretKeyRef"]["name"] = "another-release-webhook-api-source"
+    database_credential["valueFrom"]["secretKeyRef"]["name"] = (
+        "another-release-webhook-api-database"
+    )
     cases.append(("cross-release secret", cross_release_secret))
 
     coordinated_account_substitution = deepcopy(original)

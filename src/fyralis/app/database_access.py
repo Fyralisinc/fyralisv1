@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from copy import deepcopy
 from importlib.resources import files
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
@@ -17,11 +18,14 @@ DATABASE_ROLE_NAMES = (
     "grafana-runtime",
     "evidence-coordinator",
     "notion-aggregate",
+    "document-projection",
     "identity-repair-redrive",
     "assimilation",
     "reconciliation",
+    "code-index",
+    "source-runtime",
 )
-_EXPECTED_POLICY_DIGEST = "012cbfc35561e646327d95a776e383a5555b486f4865efe05c1fc20a6c46ee2d"
+_EXPECTED_POLICY_DIGEST = "1e5d027aa8f73f2229db3bdafe08148d2a03306b9b5148e3ae98e228f80c6a80"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -32,7 +36,7 @@ _PRINCIPAL_FIELDS = {
     "search_path",
 }
 _DATABASE_PRIVILEGES = {"CONNECT", "CREATE"}
-_TABLE_PRIVILEGES = {"SELECT", "INSERT", "UPDATE"}
+_TABLE_PRIVILEGES = {"SELECT", "INSERT", "UPDATE", "DELETE"}
 _SEQUENCE_PRIVILEGES = {"SELECT", "USAGE"}
 _FUNCTION_PRIVILEGES = {"EXECUTE"}
 _ALL_TABLE_PRIVILEGES = (
@@ -149,8 +153,15 @@ def load_database_access_policy(path: Path | None = None) -> dict[str, Any]:
     function_inventory: list[tuple[str, str, str]] = []
     for raw_function in functions:
         item = _object(raw_function, context="database function")
-        if set(item) != {"schema", "name", "arguments"}:
+        if set(item) not in (
+            {"schema", "name", "arguments"},
+            {"schema", "name", "arguments", "security_definer_sha256"},
+        ):
             raise ValueError("database function fields are not exact")
+        if "security_definer_sha256" in item and not re.fullmatch(
+            r"[0-9a-f]{64}", str(item["security_definer_sha256"])
+        ):
+            raise ValueError("database security-definer function requires its exact definition digest")
         if (
             item["schema"] not in schemas
             or not isinstance(item["name"], str)
@@ -231,10 +242,10 @@ def _specified_principal_policy() -> dict[str, object]:
             "retrieval.proposition_embeddings": ["SELECT"],
         },
         "sequences": {"semantic_runs": ["SELECT", "USAGE"]},
-        "functions": {"evidence": ["EXECUTE"]},
+        "functions": {"evidence": ["EXECUTE"], "objects": ["EXECUTE"]},
         "search_path": ["pg_catalog"],
     }
-    return {
+    policies: dict[str, object] = {
         "migrator": {
             "database": ["CONNECT", "CREATE"],
             "tables": {},
@@ -299,8 +310,10 @@ def _specified_principal_policy() -> dict[str, object]:
                 "ingestion.grounding_readiness_work": ["SELECT", "INSERT"],
                 "ingestion.normalized_delivery_receipts": ["SELECT", "INSERT"],
                 "ingestion.pipeline_delivery_receipts": ["SELECT", "INSERT"],
+                "objects.evidence_object_postings": ["SELECT"],
+                "semantic_runs.goal_gap_changes": ["INSERT"],
             },
-            "sequences": {},
+            "sequences": {"semantic_runs.goal_gap_changes_change_id_seq": ["USAGE"]},
             "functions": {},
             "search_path": ["pg_catalog"],
         },
@@ -308,6 +321,10 @@ def _specified_principal_policy() -> dict[str, object]:
             "database": ["CONNECT"],
             "tables": {},
             "table_overrides": {
+                "connector_runtime.notion_capture_staging": ["SELECT"],
+                "connector_runtime.notion_resource_coverage_current": [
+                    "SELECT", "INSERT", "UPDATE"
+                ],
                 "connector_runtime.ingestion_installations": ["SELECT"],
                 "connector_runtime.notion_installation_authorities": ["SELECT"],
                 "connector_runtime.notion_single_operator_authorizations": ["SELECT"],
@@ -336,6 +353,9 @@ def _specified_principal_policy() -> dict[str, object]:
                 "objects.evidence_binding_decisions": ["SELECT", "INSERT"],
                 "objects.evidence_binding_objects": ["SELECT", "INSERT"],
                 "objects.evidence_object_postings": ["SELECT", "INSERT", "UPDATE"],
+                "objects.identity_definition_support": ["SELECT"],
+                "objects.identity_reference_support": ["SELECT"],
+                "objects.contextual_binding_support": ["SELECT"],
                 "objects.object_aliases": ["SELECT"],
                 "objects.object_command_receipts": ["SELECT", "INSERT"],
                 "objects.object_merges": ["SELECT"],
@@ -343,9 +363,10 @@ def _specified_principal_policy() -> dict[str, object]:
                 "objects.object_source_refs": ["SELECT", "INSERT"],
                 "objects.objects": ["SELECT", "INSERT"],
                 "objects.registry_versions": ["SELECT", "INSERT", "UPDATE"],
+                "semantic_runs.goal_gap_changes": ["INSERT"],
             },
-            "sequences": {},
-            "functions": {"evidence": ["EXECUTE"]},
+            "sequences": {"semantic_runs.goal_gap_changes_change_id_seq": ["USAGE"]},
+            "functions": {"evidence": ["EXECUTE"], "objects": ["EXECUTE"]},
             "search_path": ["pg_catalog"],
         },
         "identity-repair-redrive": {
@@ -384,14 +405,212 @@ def _specified_principal_policy() -> dict[str, object]:
                 "objects.object_source_refs": ["SELECT"],
                 "objects.objects": ["SELECT"],
                 "objects.registry_versions": ["SELECT"],
+                "semantic_runs.goal_gap_changes": ["INSERT"],
             },
-            "sequences": {},
-            "functions": {"evidence": ["EXECUTE"]},
+            "sequences": {"semantic_runs.goal_gap_changes_change_id_seq": ["USAGE"]},
+            "functions": {"evidence": ["EXECUTE"], "objects": ["EXECUTE"]},
             "search_path": ["pg_catalog"],
         },
         "assimilation": read_write,
         "reconciliation": read_write,
     }
+    document_projection = deepcopy(policies["notion-aggregate"])
+    assert isinstance(document_projection, dict)
+    overrides = document_projection["table_overrides"]
+    assert isinstance(overrides, dict)
+    for name in tuple(overrides):
+        if name.startswith("connector_runtime."):
+            del overrides[name]
+    overrides["evidence.document_route_outbox"] = ["SELECT", "INSERT", "UPDATE"]
+    overrides["ingestion.pipeline_delivery_receipts"] = ["SELECT", "INSERT"]
+    for table in (
+        "connector_runtime.current_google_drive_document_state",
+        "connector_runtime.google_drive_document_state",
+        "connector_runtime.current_google_drive_root_custody",
+    ):
+        overrides[table] = ["SELECT"]
+    overrides["connector_runtime.source_connection_transition_receipts"] = ["SELECT"]
+    policies["document-projection"] = document_projection
+    # Invoker-rights current-authority checks need only these metadata reads.
+    native_reads = (
+        "connector_runtime.ingestion_installations",
+        "connector_runtime.source_connection_snapshots",
+        "connector_runtime.notion_installation_authorities",
+        "connector_runtime.notion_single_operator_authorizations",
+        "objects.current_evidence_bindings",
+        "objects.evidence_binding_decisions",
+        "objects.evidence_binding_objects",
+        "objects.object_source_refs",
+        "objects.objects",
+        "evidence.source_descriptors",
+        "evidence.evidence_authorization_heads",
+        "ingestion.grounding_readiness_work",
+        "ingestion.normalized_delivery_receipts",
+        "ingestion.installation_authorization_heads",
+        "ingestion.primary_lifecycle_heads",
+        "ingestion.item_lifecycle_heads",
+        "ingestion.scope_authorization_heads",
+    )
+    for name in (
+        "notion-aggregate",
+        "document-projection",
+        "identity-repair-redrive",
+        "assimilation",
+        "reconciliation",
+    ):
+        principal = cast(dict[str, Any], policies[name])
+        for table in native_reads:
+            if table.split(".")[0] not in principal["tables"]:
+                principal["table_overrides"].setdefault(table, ["SELECT"])
+    identity = cast(dict[str, Any], policies["identity-repair-redrive"])["table_overrides"]
+    policies["assimilation"] = deepcopy(policies["assimilation"])
+    for name in ("document-projection", "assimilation"):
+        overrides = cast(dict[str, Any], policies[name])["table_overrides"]
+        for table in (
+            "connector_runtime.current_gmail_mailbox_state",
+            "connector_runtime.gmail_mailbox_state_revisions",
+            "connector_runtime.current_google_calendar_lifecycle",
+            "connector_runtime.google_calendar_lifecycle_revisions",
+        ):
+            overrides[table] = ["SELECT"]
+    assimilation = cast(dict[str, Any], policies["assimilation"])["table_overrides"]
+    for table in (
+        "connector_runtime.current_google_drive_document_state",
+        "connector_runtime.google_drive_document_state",
+        "connector_runtime.current_google_drive_root_custody",
+    ):
+        assimilation[table] = ["SELECT"]
+    identity["evidence.source_descriptors"] = ["SELECT", "INSERT"]
+    identity["connector_runtime.github_installation_authorities"] = ["SELECT"]
+    identity["connector_runtime.jira_installation_authorities"] = ["SELECT"]
+    identity["connector_runtime.slack_installation_authorities"] = ["SELECT"]
+    identity["connector_runtime.miro_runtime_checkpoints"] = ["SELECT"]
+    identity["connector_runtime.miro_capture_checkpoints"] = ["SELECT"]
+    identity["connector_runtime.source_connection_transition_receipts"] = ["SELECT"]
+    for table in ("objects.object_aliases", "objects.objects"):
+        identity[table] = ["SELECT", "INSERT"]
+    identity["objects.registry_versions"] = ["SELECT", "INSERT", "UPDATE"]
+    identity["objects.object_source_refs"] = ["SELECT", "INSERT"]
+    identity["objects.identity_definition_support"] = ["SELECT"]
+    identity["objects.identity_reference_support"] = ["SELECT"]
+    identity["objects.identity_alias_support"] = ["SELECT"]
+    identity["objects.contextual_binding_support"] = ["SELECT"]
+    for table in (
+        "evidence.document_revision_sections",
+        "evidence.document_head_transitions",
+        "evidence.document_entitlement_transitions",
+        "evidence.document_entitlement_acl_entries",
+        "evidence.document_catalog_versions",
+        "evidence.document_entitlement_versions",
+    ):
+        identity[table] = ["SELECT"]
+    code_tables = (
+        "code_blob_analyses",
+        "code_index_generations",
+        "code_repository_heads",
+        "code_generation_files",
+        "code_chunks",
+        "code_symbols",
+        "code_edges",
+        "code_embedding_cache",
+        "code_chunk_embeddings",
+        "code_references",
+        "code_pull_overlays",
+        "code_index_jobs",
+        "code_index_attempts",
+        "code_index_controls",
+        "github_code_acquisitions",
+        "github_code_requests",
+        "github_code_files",
+    )
+    code_reads = (
+        *native_reads,
+        "connector_runtime.github_installation_authorities",
+        "evidence.items",
+        "evidence.source_items",
+        "evidence.route_outbox",
+        "evidence.route_readiness",
+    )
+    policies["code-index"] = {
+        "database": ["CONNECT"],
+        "tables": {},
+        "table_overrides": {
+            **{f"retrieval.{table}": ["SELECT", "INSERT", "UPDATE"] for table in code_tables},
+            **{table: ["SELECT"] for table in code_reads},
+        },
+        "sequences": {},
+        "functions": {"evidence.current_native_source_authority_valid": ["EXECUTE"]},
+        "search_path": ["pg_catalog"],
+    }
+    policies["source-runtime"] = {
+        "database": ["CONNECT"],
+        "tables": {},
+        "table_overrides": {
+            "connector_runtime.current_google_calendar_lifecycle": [
+                "SELECT", "INSERT", "UPDATE"
+            ],
+            "connector_runtime.google_calendar_lifecycle_revisions": ["SELECT", "INSERT"],
+            "connector_runtime.current_gmail_mailbox_state": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.gmail_mailbox_state_revisions": ["SELECT", "INSERT"],
+            "connector_runtime.google_drive_root_custody": ["SELECT", "INSERT"],
+            "connector_runtime.current_google_drive_root_custody": [
+                "SELECT", "INSERT", "UPDATE"
+            ],
+            "connector_runtime.google_drive_document_state": ["SELECT", "INSERT"],
+            "connector_runtime.current_google_drive_document_state": [
+                "SELECT", "INSERT", "UPDATE"
+            ],
+            "connector_runtime.google_drive_initial_hydration_work": [
+                "SELECT", "INSERT", "UPDATE"
+            ],
+            "connector_runtime.notion_capture_staging": ["SELECT", "INSERT", "DELETE"],
+            "connector_runtime.notion_resource_coverage_current": ["SELECT"],
+            "connector_runtime.ingestion_installations": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.ingestion_operator_events": ["SELECT", "INSERT"],
+            "connector_runtime.ingestion_resources": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.jira_installation_authorities": ["SELECT", "INSERT"],
+            "connector_runtime.jira_source_onboarding_contexts": [
+                "SELECT", "INSERT", "UPDATE", "DELETE"
+            ],
+            "connector_runtime.miro_runtime_checkpoints": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.miro_capture_checkpoints": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.notion_installation_authorities": ["SELECT", "INSERT"],
+            "connector_runtime.notion_single_operator_authorizations": ["SELECT", "INSERT"],
+            "connector_runtime.raw_capture_attempts": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.slack_installation_authorities": ["SELECT", "INSERT"],
+            "connector_runtime.source_connection_snapshots": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.source_connection_transition_receipts": ["SELECT", "INSERT"],
+            "connector_runtime.source_credential_versions": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.source_oauth_authorization_states": ["SELECT", "INSERT", "UPDATE"],
+        },
+        # The pinned inventory has one sequence in this schema: operator event identity.
+        "sequences": {"connector_runtime": ["USAGE"]},
+        "functions": {},
+        "search_path": ["pg_catalog"],
+    }
+    for role in (
+        "document-projection", "evidence-coordinator", "identity-repair-redrive",
+        "assimilation", "reconciliation",
+    ):
+        selected_principal = policies[role]
+        assert isinstance(selected_principal, dict)
+        selected_principal["table_overrides"]["connector_runtime.fireflies_transcript_custody"] = ["SELECT"]
+    for role in (
+        "evidence-coordinator", "identity-repair-redrive", "assimilation", "reconciliation",
+    ):
+        selected_principal = policies[role]
+        assert isinstance(selected_principal, dict)
+        selected_principal["table_overrides"]["connector_runtime.raw_capture_attempts"] = ["SELECT"]
+        selected_principal["table_overrides"]["connector_runtime.figma_folder_inventory_heads"] = ["SELECT"]
+    source_runtime = policies["source-runtime"]
+    assert isinstance(source_runtime, dict)
+    source_runtime["table_overrides"]["connector_runtime.fireflies_transcript_custody"] = ["SELECT", "INSERT", "UPDATE"]
+    source_runtime["table_overrides"]["connector_runtime.figma_folder_inventory_heads"] = ["SELECT"]
+    source_runtime["table_overrides"]["connector_runtime.grafana_webhook_replay_claims"] = ["SELECT", "INSERT"]
+    evidence_owner = policies["evidence-coordinator"]
+    assert isinstance(evidence_owner, dict)
+    evidence_owner["table_overrides"]["connector_runtime.figma_folder_inventory_heads"] = ["SELECT", "INSERT", "UPDATE"]
+    return policies
 
 
 def database_access_policy_digest(path: Path | None = None) -> str:
@@ -418,10 +637,11 @@ def validate_database_object_inventory(
 
 def validate_database_function_inventory(
     policy: dict[str, Any],
-    actual: tuple[tuple[str, str, str, bool], ...],
+    actual: tuple[tuple[str, str, str, str | bool], ...],
 ) -> tuple[str, ...]:
     expected = tuple(
-        (item["schema"], item["name"], item["arguments"], False) for item in policy["functions"]
+        (item["schema"], item["name"], item["arguments"], item.get("security_definer_sha256", False))
+        for item in policy["functions"]
     )
     violations: list[str] = []
     if len(actual) != len(set(actual)):
@@ -466,11 +686,14 @@ def database_function_inventory(
     connection: Connection[tuple[object, ...]],
     *,
     schemas: tuple[str, ...] | None = None,
-) -> tuple[tuple[str, str, str, bool], ...]:
+) -> tuple[tuple[str, str, str, str | bool], ...]:
     selected_schemas = schemas or tuple(load_database_access_policy()["schemas"])
     rows = connection.execute(
         """
-        SELECT n.nspname, p.proname, pg_get_function_identity_arguments(p.oid), p.prosecdef
+        SELECT n.nspname, p.proname, pg_get_function_identity_arguments(p.oid),
+               CASE WHEN p.prosecdef THEN
+                   encode(sha256(convert_to(pg_get_functiondef(p.oid), 'UTF8')), 'hex')
+               END
         FROM pg_proc p
         JOIN pg_namespace n ON n.oid = p.pronamespace
         WHERE n.nspname = ANY(%s)
@@ -478,7 +701,7 @@ def database_function_inventory(
         """,
         (list(selected_schemas),),
     ).fetchall()
-    return tuple((str(row[0]), str(row[1]), str(row[2]), bool(row[3])) for row in rows)
+    return tuple((str(row[0]), str(row[1]), str(row[2]), str(row[3]) if row[3] else False) for row in rows)
 
 
 def _validate_role_mapping(role_names: dict[str, str]) -> None:
@@ -510,9 +733,9 @@ def _object_privileges(
     return tuple(privileges)
 
 
-def _function_privileges(principal: dict[str, Any], *, schema: str) -> tuple[str, ...]:
+def _function_privileges(principal: dict[str, Any], *, schema: str, name: str) -> tuple[str, ...]:
     policy = cast(dict[str, list[str]], principal["functions"])
-    return tuple(policy.get(schema, policy.get("*", [])))
+    return tuple(policy.get(f"{schema}.{name}", policy.get(schema, policy.get("*", []))))
 
 
 def _function_identifier(schema: str, name: str, arguments: str) -> sql.Composed:
@@ -937,7 +1160,10 @@ def _inspect_database_access_policy(
                 for object_schema, object_name, kind in inventory
                 if object_schema == schema_name
             )
-            has_function_grant = bool(_function_privileges(principal, schema=schema_name))
+            has_function_grant = any(
+                _function_privileges(principal, schema=schema_name, name=entry["name"])
+                for entry in policy["functions"] if entry["schema"] == schema_name
+            )
             expected_usage = (
                 principal_name == "migrator" or has_relation_grant or has_function_grant
             )
@@ -1002,7 +1228,7 @@ def _inspect_database_access_policy(
         )
         for schema_name, name, arguments in expected_functions:
             expected_execute = principal_name == "migrator" or bool(
-                _function_privileges(principal, schema=schema_name)
+                _function_privileges(principal, schema=schema_name, name=name)
             )
             function_oid = _function_oid(
                 connection,
@@ -1147,7 +1373,10 @@ def apply_database_access_policy(
                     for object_schema, object_name, kind in inventory
                     if object_schema == schema_name
                 )
-                if has_object_grant:
+                if has_object_grant or any(
+                    _function_privileges(principal, schema=schema_name, name=entry["name"])
+                    for entry in policy["functions"] if entry["schema"] == schema_name
+                ):
                     connection.execute(
                         sql.SQL("GRANT USAGE ON SCHEMA {} TO {}").format(
                             schema_identifier,
@@ -1240,7 +1469,7 @@ def apply_database_access_policy(
                 function_privileges = (
                     ("EXECUTE",)
                     if principal_name == "migrator"
-                    else _function_privileges(principal, schema=function["schema"])
+                    else _function_privileges(principal, schema=function["schema"], name=function["name"])
                 )
                 if function_privileges:
                     connection.execute(

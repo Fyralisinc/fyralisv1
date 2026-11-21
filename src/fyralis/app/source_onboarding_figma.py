@@ -2,14 +2,22 @@
 
 from __future__ import annotations
 
+import hmac
+import tempfile
 from collections.abc import Callable, Mapping
 from datetime import UTC, date, datetime, timedelta
+from pathlib import Path
 from typing import Literal
 from urllib.parse import unquote, urlparse
 
 from pydantic import SecretStr
 
 from fyralis.app.source_connection_lifecycle import SourceSecretReferenceV1
+from fyralis.app.source_onboarding_figma_canary import (
+    FigmaPreviewCanaryReceiptV1,
+    capture_figma_preview_v1,
+    verify_figma_preview_v1,
+)
 from fyralis.app.source_onboarding_machine import (
     MachineCredentialFieldV1,
     MachineCredentialProviderResultV1,
@@ -21,19 +29,20 @@ from fyralis.connectors import (
     FigmaClientV1,
     FigmaFolderDiscoveryV1,
     FigmaReadV1,
+    FigmaWebhookClientV1,
     RawBroker,
     RawObjectStore,
-    activate_figma_v1,
     discover_figma_folders_v1,
-    read_figma_canary_v1,
 )
+from fyralis.connectors.figma import FigmaQuotaBlocked
 from fyralis.foundation import SourceInstanceId, TenantId
 
 ResolveSecret = Callable[[SourceSecretReferenceV1], SecretStr]
 WriteAuthority = Callable[[FigmaAuthorityV1], None]
 LoadAuthority = Callable[[], FigmaAuthorityV1]
-LoadCanary = Callable[[], FigmaCanaryV1]
-PersistCanary = Callable[[FigmaCanaryV1], None]
+LoadCanary = Callable[[], FigmaCanaryV1 | FigmaPreviewCanaryReceiptV1]
+PersistCanary = Callable[[FigmaPreviewCanaryReceiptV1], None]
+ResolveWebhookPasscode = Callable[[], SecretStr]
 
 FIGMA_ONBOARDING_FIELDS_V1 = (
     MachineCredentialFieldV1(
@@ -52,14 +61,14 @@ FIGMA_ONBOARDING_FIELDS_V1 = (
     MachineCredentialFieldV1(
         "resource_urls",
         "Figma team, folder or file URLs (comma-separated)",
-        placeholder=(
-            "https://www.figma.com/files/.../team/... , "
-            "https://www.figma.com/design/..."
-        ),
+        placeholder=("https://www.figma.com/files/.../team/... , https://www.figma.com/design/..."),
     ),
     MachineCredentialFieldV1(
         "organization_authority_confirmed",
-        "I confirm these resources belong to this company and I am authorized to connect them",
+        (
+            "I am authorized to connect these selected resources "
+            "(personal-token qualification or company-plan deployment)"
+        ),
         input_type="checkbox",
     ),
 )
@@ -119,11 +128,17 @@ class FigmaMachineCredentialOperationsV1:
         load_disabled: LoadAuthority | None = None,
         load_canary: LoadCanary | None = None,
         persist_canary: PersistCanary | None = None,
-        objects: RawObjectStore,
-        broker: RawBroker,
+        objects: RawObjectStore | None = None,
+        broker: RawBroker | None = None,
         operator_id: str,
         cycle_id: str,
+        webhook_endpoint: str,
+        webhook_passcode_reference: str,
+        resolve_webhook_passcode: ResolveWebhookPasscode,
+        resolve_projected_webhook_passcode: ResolveWebhookPasscode,
+        webhooks_enabled: bool = True,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
+        canary_directory: Path | None = None,
     ) -> None:
         self._tenant_id = tenant_id
         self._source_instance_id = source_instance_id
@@ -136,13 +151,19 @@ class FigmaMachineCredentialOperationsV1:
         self._load_disabled = load_disabled
         self._load_canary = load_canary
         self._persist_canary = persist_canary
-        self._objects = objects
-        self._broker = broker
+        # Legacy transport constructor arguments remain accepted; previews never use them.
+        self._canary_directory = canary_directory
+        self._canary_error: str | None = None
         self._operator_id = operator_id
         self._cycle_id = cycle_id
+        self._webhooks_enabled = webhooks_enabled
+        self._webhook_endpoint = webhook_endpoint
+        self._webhook_passcode_reference = webhook_passcode_reference
+        self._resolve_webhook_passcode = resolve_webhook_passcode
+        self._resolve_projected_webhook_passcode = resolve_projected_webhook_passcode
         self._now = now
         self._authority: FigmaAuthorityV1 | None = None
-        self._canary: FigmaCanaryV1 | None = None
+        self._canary: FigmaPreviewCanaryReceiptV1 | None = None
 
     def recover(
         self,
@@ -154,13 +175,9 @@ class FigmaMachineCredentialOperationsV1:
     ) -> None:
         if not scope_ids:
             return
-        files = tuple(
-            item.removeprefix("file:") for item in scope_ids if item.startswith("file:")
-        )
+        files = tuple(item.removeprefix("file:") for item in scope_ids if item.startswith("file:"))
         folders = tuple(
-            item.removeprefix("project:")
-            for item in scope_ids
-            if item.startswith("project:")
+            item.removeprefix("project:") for item in scope_ids if item.startswith("project:")
         )
         self._authority = self._authority_from(
             reference,
@@ -169,42 +186,66 @@ class FigmaMachineCredentialOperationsV1:
             folders=folders,
         )
         selected = self._selected(authority_reference, scope_ids)
-        if self._load_disabled is None or self._load_disabled() != selected:
+        if self._load_disabled is None:
             raise ValueError("Figma reviewed disabled authority is unavailable")
-        self._authority = selected
+        loaded = self._load_disabled()
+        if (
+            loaded.model_copy(update={"webhook_ids": (), "webhook_passcode_reference": None})
+            != selected
+        ):
+            raise ValueError("Figma reviewed disabled authority is unavailable")
+        self._authority = loaded
         if canary_item_count is not None:
             if self._load_canary is None or canary_item_count != 1:
                 raise ValueError("Figma reviewed canary receipt is unavailable")
-            self._canary = self._load_canary()
+            try:
+                receipt = self._load_canary()
+                if not isinstance(receipt, FigmaPreviewCanaryReceiptV1):
+                    raise ValueError("The previous Figma canary was not a private body preview")
+                self._canary = receipt
+                self.validate_canary()
+            except (ValueError, OSError):
+                self._canary = None
+                self._canary_error = (
+                    "The previous Figma canary did not verify a sealed private file "
+                    "body. Read and review a fresh sample."
+                )
 
     def verify(
         self, reference: SourceSecretReferenceV1, values: Mapping[str, str]
     ) -> MachineCredentialProviderResultV1:
-        files, explicit_folders, teams = _resource_roots(values["resource_urls"])
-        discovery = (
-            discover_figma_folders_v1(
-                self._resolve_secret(reference),
-                team_ids=teams,
-                folder_ids=explicit_folders,
+        self._canary_error = None
+        try:
+            files, explicit_folders, teams = _resource_roots(values["resource_urls"])
+            discovery = (
+                discover_figma_folders_v1(
+                    self._resolve_secret(reference),
+                    team_ids=teams,
+                    folder_ids=explicit_folders,
+                )
+                if teams or explicit_folders
+                else FigmaFolderDiscoveryV1(folders=())
             )
-            if teams or explicit_folders
-            else FigmaFolderDiscoveryV1(folders=())
-        )
-        folder_names = {item.folder_id: item.name for item in discovery.folders}
-        folders = tuple(sorted(folder_names))
-        authority = self._authority_from(
-            reference,
-            values,
-            files=files,
-            folders=folders,
-        )
-        enabled = authority.model_copy(update={"enabled": True})
-        read = FigmaReadV1(
-            kind="file" if authority.file_keys else "project",
-            resource_id=authority.file_keys[0] if authority.file_keys else authority.project_ids[0],
-            cycle_id=self._cycle_id,
-        )
-        FigmaClientV1(enabled, lambda _reference: self._resolve_secret(reference)).read(read)
+            folder_names = {item.folder_id: item.name for item in discovery.folders}
+            folders = tuple(sorted(folder_names))
+            authority = self._authority_from(
+                reference,
+                values,
+                files=files,
+                folders=folders,
+            )
+            enabled = authority.model_copy(update={"enabled": True})
+            read = FigmaReadV1(
+                kind="file" if authority.file_keys else "project",
+                resource_id=authority.file_keys[0]
+                if authority.file_keys
+                else authority.project_ids[0],
+                cycle_id=self._cycle_id,
+            )
+            FigmaClientV1(enabled, lambda _reference: self._resolve_secret(reference)).read(read)
+        except FigmaQuotaBlocked as error:
+            self._canary_error = str(error)
+            raise
         self._authority = authority
         scopes = tuple(
             sorted(
@@ -235,7 +276,48 @@ class FigmaMachineCredentialOperationsV1:
         scope_ids: tuple[str, ...],
         _values: Mapping[str, str],
     ) -> None:
-        self._write_disabled(self._selected(authority_reference, scope_ids))
+        if self._authority is None:
+            # The common bridge has restored verified discovery and checked this exact
+            # subset before this explicit selection. Rebuild metadata, never re-read
+            # the provider or infer approval during cold construction.
+            if not scope_ids or any(
+                not item.startswith(("file:", "project:")) for item in scope_ids
+            ):
+                raise ValueError("Figma selection must identify verified files or folders")
+            self._authority = self._authority_from(
+                _reference,
+                _values,
+                files=tuple(
+                    item.removeprefix("file:") for item in scope_ids if item.startswith("file:")
+                ),
+                folders=tuple(
+                    item.removeprefix("project:")
+                    for item in scope_ids
+                    if item.startswith("project:")
+                ),
+            )
+        selected = self._selected(authority_reference, scope_ids)
+        if not self._webhooks_enabled:
+            if selected.webhook_ids:
+                raise ValueError(
+                    "Figma configured subscriptions must be removed before polling-only review"
+                )
+            self._authority = selected
+            self._write_disabled(selected)
+            return
+        subscriptions = FigmaWebhookClientV1(self._resolve_secret(_reference)).ensure_paused(
+            selected,
+            endpoint=self._webhook_endpoint,
+            passcode=self._resolve_webhook_passcode(),
+        )
+        prepared = selected.model_copy(
+            update={
+                "webhook_ids": tuple(item.webhook_id for item in subscriptions),
+                "webhook_passcode_reference": self._webhook_passcode_reference,
+            }
+        )
+        self._authority = prepared
+        self._write_disabled(prepared)
 
     def run_canary(
         self,
@@ -245,18 +327,88 @@ class FigmaMachineCredentialOperationsV1:
         item_limit: int,
     ) -> int:
         authority = self._selected(authority_reference, scope_ids)
-        self._canary = read_figma_canary_v1(
-            authority,
-            lambda _reference: self._resolve_secret(reference),
-            cycle_id=self._cycle_id,
-            captured_at=self._now(),
-            objects=self._objects,
-            broker=self._broker,
+        self._canary = None
+        self._canary_error = None
+        directory = self._canary_directory
+        if directory is None:
+            directory = Path(tempfile.mkdtemp(prefix="fyralis-figma-preview-"))
+            self._canary_directory = directory
+        directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+        if (
+            not directory.is_absolute()
+            or directory.is_symlink()
+            or directory.stat().st_mode & 0o077
+        ):
+            raise ValueError("Figma preview directory must be protected and private")
+        root = Path(tempfile.mkdtemp(prefix=f"review-{self._generation}-", dir=directory))
+        try:
+            self._canary = capture_figma_preview_v1(
+                configuration=authority,
+                make_client=lambda value: FigmaClientV1(
+                    value, lambda _credential_reference: self._resolve_secret(reference)
+                ),
+                current_configuration=self._load_disabled
+                if self._load_disabled is not None
+                else lambda: authority,
+                root=root,
+                item_limit=item_limit,
+                cycle_id=self._cycle_id,
+                captured_at=self._now(),
+            )
+            if self._persist_canary is not None:
+                self._persist_canary(self._canary)
+        except FigmaQuotaBlocked as error:
+            self._canary_error = str(error)
+            raise
+        except Exception:
+            self._canary_error = (
+                "Figma needs a readable complete file body, including a child file "
+                "for folder selections. Check the reviewed access and retry the "
+                "preview."
+            )
+            raise
+        return self._canary.item_count
+
+    def validate_canary(self) -> None:
+        if self._canary_error is not None:
+            raise ValueError(self._canary_error)
+        if self._canary is None or self._canary_directory is None or self._authority is None:
+            raise ValueError(
+                "Figma needs a fresh private file-body preview before review or activation"
+            )
+        authority = self._authority
+        try:
+            receipt = self._load_canary() if self._load_canary is not None else self._canary
+            if receipt != self._canary:
+                raise ValueError("Figma preview receipt changed")
+            verify_figma_preview_v1(
+                configuration=self._authority,
+                receipt=self._canary,
+                directory=self._canary_directory,
+                current_configuration=self._load_disabled
+                if self._load_disabled is not None
+                else lambda: authority,
+            )
+        except (ValueError, OSError):
+            self._canary_error = (
+                "The sealed Figma file-body preview is no longer valid. Reconnect "
+                "and review a fresh sample."
+            )
+            raise ValueError(self._canary_error) from None
+
+    def preview_summary(self) -> str | None:
+        if self._canary_error is not None:
+            return self._canary_error
+        if self._canary is None:
+            return None
+        return (
+            f"Verified 1 complete Figma file body: “{self._canary.sample_name}”. "
+            "Folder selections include a file from the reviewed folder. "
+            "This is a private preview; ingestion starts after activation."
         )
-        if self._persist_canary is None:
-            raise ValueError("Figma canary receipt persistence is required")
-        self._persist_canary(self._canary)
-        return min(1, item_limit)
+
+    def preview_failure(self) -> str | None:
+        return self._canary_error
 
     def activate(
         self,
@@ -265,10 +417,30 @@ class FigmaMachineCredentialOperationsV1:
         scope_ids: tuple[str, ...],
     ) -> None:
         authority = self._selected(authority_reference, scope_ids)
-        if self._canary is None:
-            raise ValueError("Figma activation requires its reviewed canary")
-        self._write_enabled(
-            activate_figma_v1(authority, self._canary, operator_id=self._operator_id)
+        if not self._operator_id.strip():
+            raise ValueError("Figma activation requires its reviewed operator")
+        self.validate_canary()
+        if self._webhooks_enabled:
+            expected = self._resolve_webhook_passcode().get_secret_value()
+            projected = self._resolve_projected_webhook_passcode().get_secret_value()
+            if not expected or not hmac.compare_digest(expected.encode(), projected.encode()):
+                raise ValueError("Figma webhook passcode projection is not ready")
+            FigmaWebhookClientV1(self._resolve_secret(_reference)).activate(
+                authority, endpoint=self._webhook_endpoint
+            )
+        self._write_enabled(authority.model_copy(update={"enabled": True}))
+
+    def disconnect(
+        self,
+        reference: SourceSecretReferenceV1,
+        authority_reference: str,
+        scope_ids: tuple[str, ...],
+    ) -> None:
+        authority = self._selected(authority_reference, scope_ids)
+        if not authority.webhook_ids:
+            return
+        FigmaWebhookClientV1(self._resolve_secret(reference)).delete(
+            authority, endpoint=self._webhook_endpoint
         )
 
     def _authority_from(
@@ -280,7 +452,7 @@ class FigmaMachineCredentialOperationsV1:
         folders: tuple[str, ...],
     ) -> FigmaAuthorityV1:
         if values["organization_authority_confirmed"] != "yes":
-            raise ValueError("Figma organization authority must be confirmed")
+            raise ValueError("Authority to connect the selected Figma resources must be confirmed")
         try:
             expires_on = date.fromisoformat(values["credential_expires_on"])
         except ValueError:
@@ -308,7 +480,9 @@ class FigmaMachineCredentialOperationsV1:
             installation_generation=self._generation,
             organization_id=self._tenant_id,
             organization_attestation_reference=(
-                f"attestation:source-onboarding/{self._operator_id}"
+                f"attestation:source-onboarding/personal-access-qualification/{self._operator_id}"
+                if token_kind == "personal_access_token"
+                else f"attestation:source-onboarding/{self._operator_id}"
             ),
             credential_reference=reference.secret_id,
             token_kind=token_kind,

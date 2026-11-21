@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import html
 import secrets
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from urllib.parse import parse_qs, urlsplit
 
+from pydantic import SecretStr
+
+from fyralis.app.jira_publisher_app import JiraPublisherAppStoreV1
 from fyralis.app.source_connection_lifecycle import SourceConnectionStateV1
 from fyralis.app.source_onboarding import TrialOnboardingError
 from fyralis.app.source_onboarding_admin_http import SourceOnboardingAdminHttpResponse
@@ -14,8 +17,13 @@ from fyralis.app.source_onboarding_credential_custody import (
     SourceCredentialCustodyError,
     SourceCredentialProjectionPendingError,
 )
-from fyralis.app.source_onboarding_jira import JiraSourceOnboardingBridgeV1
-from fyralis.app.source_onboarding_jira_oauth import JiraOAuthError
+from fyralis.app.source_onboarding_jira import (
+    JiraAdministratorRequiredError,
+    JiraCredentialHandoffBusyError,
+    JiraSourceOnboardingBridgeV1,
+)
+from fyralis.app.source_onboarding_jira_oauth import JIRA_OAUTH_SCOPES, JiraOAuthError
+from fyralis.app.source_onboarding_jira_refresh import JiraOAuthRefreshError
 
 _FORM_CONTENT_TYPE = "application/x-www-form-urlencoded"
 _MAX_FORM_BYTES = 65_536
@@ -30,12 +38,18 @@ class JiraSourceOnboardingHttpApp:
         *,
         installation_generation: int,
         origin: str | None = None,
+        reconnect: Callable[[], None] | None = None,
+        review_current_grant: Callable[[], None] | None = None,
+        publisher_app: JiraPublisherAppStoreV1 | None = None,
     ) -> None:
         if type(installation_generation) is not int or installation_generation < 1:
             raise ValueError("Jira onboarding installation generation is invalid")
         self._bridge = bridge
         self._generation = installation_generation
         self._origin = origin.rstrip("/") if origin is not None else None
+        self._reconnect = reconnect
+        self._review_current_grant = review_current_grant
+        self._publisher_app = publisher_app
 
     @staticmethod
     def allows_unauthenticated(method: str, path: str) -> bool:
@@ -60,10 +74,16 @@ class JiraSourceOnboardingHttpApp:
                 return self._redirect(
                     self._bridge.begin_oauth(installation_generation=self._generation)
                 )
-            except (JiraOAuthError, TrialOnboardingError, ValueError):
+            except (JiraOAuthError, TrialOnboardingError, SourceCredentialCustodyError, ValueError):
                 return self._html(
                     400,
-                    self._page(csrf_token, failure="Jira authorization failed safely."),
+                    self._page(
+                        csrf_token,
+                        failure=(
+                            "Jira authorization did not start. Configure or explicitly reuse the "
+                            "Fyralis publisher app, wait for protected Secret projection and retry."
+                        ),
+                    ),
                 )
         if method == "GET" and parsed.path == "/" and not parsed.query:
             return self._html(200, self._page(csrf_token))
@@ -76,6 +96,10 @@ class JiraSourceOnboardingHttpApp:
                 "/canary",
                 "/ready",
                 "/activate",
+                "/reconnect",
+                "/review-grant",
+                "/publisher/save",
+                "/publisher/reuse",
             }
             and not parsed.query
         ):
@@ -105,6 +129,10 @@ class JiraSourceOnboardingHttpApp:
                 "/canary": common,
                 "/ready": common,
                 "/activate": common,
+                "/reconnect": common,
+                "/review-grant": common,
+                "/publisher/save": common | {"client_id", "client_secret"},
+                "/publisher/reuse": common,
             }[path]
             if set(form) != expected:
                 raise ValueError("Jira source form fields are invalid")
@@ -114,6 +142,41 @@ class JiraSourceOnboardingHttpApp:
             if generation != self._generation:
                 raise ValueError("Jira source generation is stale")
             self._apply(path, form)
+        except JiraOAuthRefreshError:
+            return self._html(
+                400,
+                self._page(
+                    csrf_token,
+                    failure=(
+                        "Jira credential refresh could not complete. Wait for any current refresh "
+                        "and retry, or reauthorize with Atlassian if the grant needs renewal. "
+                        "Review has not enabled a successor."
+                    ),
+                ),
+            )
+        except JiraCredentialHandoffBusyError:
+            return self._html(
+                400,
+                self._page(
+                    csrf_token,
+                    failure=(
+                        "Jira credential handoff is pending. Wait for the current credential "
+                        "refresh or Secret projection, then retry reconnect "
+                        "or current grant review."
+                    ),
+                ),
+            )
+        except JiraAdministratorRequiredError:
+            return self._html(
+                400,
+                self._page(
+                    csrf_token,
+                    failure=(
+                        "Reconnect Jira with an account that has the Administer Jira permission. "
+                        "This installation remains disabled."
+                    ),
+                ),
+            )
         except SourceCredentialProjectionPendingError:
             return self._html(
                 400,
@@ -121,7 +184,7 @@ class JiraSourceOnboardingHttpApp:
                     csrf_token,
                     failure=(
                         "The credential mount has not updated yet. Wait for the Secret projection, "
-                        "then submit the same credential again. This installation remains disabled."
+                        "then retry this step. This installation remains disabled."
                     ),
                 ),
             )
@@ -134,11 +197,50 @@ class JiraSourceOnboardingHttpApp:
         ):
             return self._html(
                 400,
-                self._page(csrf_token, failure="Jira setup failed safely."),
+                self._page(
+                    csrf_token,
+                    failure=(
+                        "Current Jira grant review failed safely. Restore the previous account "
+                        "and project access or reauthorize with Atlassian, then retry review. "
+                        "Review has not enabled a successor."
+                        if path in {"/reconnect", "/review-grant"}
+                        else (
+                            "Jira work sample validation failed. Keep this source disabled, "
+                            "review provider access and the preserved canary diagnostics, "
+                            "then retry Run bounded canary. This action did not activate ingestion."
+                            if path == "/canary"
+                            else (
+                                "Publisher app setup did not complete. Correct the Client ID and "
+                                "secret, save, wait for protected projection and retry "
+                                "authorization. "
+                                "App changes after authorization require reviewed reconnect."
+                                if path.startswith("/publisher/")
+                                else "Jira setup failed safely."
+                            )
+                        )
+                    ),
+                ),
             )
         return self._redirect("/sources/jira/setup")
 
     def _apply(self, path: str, form: Mapping[str, list[str]]) -> None:
+        if path.startswith("/publisher/"):
+            if self._publisher_app is None:
+                raise ValueError("Publisher app configuration is unavailable.")
+            if path == "/publisher/reuse":
+                self._publisher_app.reuse()
+            else:
+                self._publisher_app.save(
+                    client_id=self._one(form, "client_id"),
+                    client_secret=SecretStr(self._one(form, "client_secret")),
+                )
+            return
+        if path in {"/reconnect", "/review-grant"}:
+            callback = self._reconnect if path == "/reconnect" else self._review_current_grant
+            if callback is None:
+                raise TrialOnboardingError("Jira current grant review is unavailable")
+            callback()
+            return
         if path == "/site":
             self._bridge.select_site(
                 installation_generation=self._generation,
@@ -171,9 +273,25 @@ class JiraSourceOnboardingHttpApp:
         if snapshot.state in {
             SourceConnectionStateV1.SETUP,
         }:
-            content = self._connect()
+            content = self._connect(csrf_token)
+            if self._review_current_grant is not None:
+                content += self._step(
+                    "Review current Jira grant",
+                    "Reuse the previously approved account and projects.",
+                    "/review-grant",
+                    "Review current grant",
+                    csrf_token,
+                )
         elif snapshot.state is SourceConnectionStateV1.AUTHORIZATION_READY:
             content = self._site_selection(csrf_token)
+            if self._review_current_grant is not None:
+                content += self._step(
+                    "Retry current grant review",
+                    "This installation remains disabled.",
+                    "/review-grant",
+                    "Retry review",
+                    csrf_token,
+                )
         elif snapshot.state is SourceConnectionStateV1.AUTHORITY_VERIFIED:
             content = self._selection(csrf_token)
         elif snapshot.state is SourceConnectionStateV1.SCOPE_SELECTED:
@@ -203,19 +321,93 @@ class JiraSourceOnboardingHttpApp:
         elif snapshot.state in {
             SourceConnectionStateV1.ACTIVE,
             SourceConnectionStateV1.HEALTHY,
+            SourceConnectionStateV1.ACTION_REQUIRED,
         }:
-            content = "<h1>Jira connected</h1><p>Initial native acquisition may now run.</p>"
+            needs_review = snapshot.state is SourceConnectionStateV1.ACTION_REQUIRED
+            content = (
+                "<h1>Jira ingestion needs review</h1>"
+                "<p>Acquisition has stopped for this generation.</p>"
+                if needs_review
+                else "<h1>Jira connected</h1><p>Initial native acquisition may now run.</p>"
+            )
+            guidance = (
+                " If capture reached its configured ceiling, select fewer projects or ask the "
+                "deployment operator to narrow the backfill window. Existing limits stay in place."
+                if needs_review
+                else ""
+            )
+            if self._reconnect is not None:
+                content += self._step(
+                    "Reconnect and review Jira",
+                    "Fence this generation and review the current grant in a disabled successor. "
+                    "A fresh canary and approval are required before ingestion restarts."
+                    + guidance,
+                    "/reconnect",
+                    "Reconnect and review current grant",
+                    csrf_token,
+                )
         else:
             content = "<h1>Jira needs attention</h1><p>Review it from the Sources hub.</p>"
         return self._document(f"{failure_html}{content}")
 
-    def _connect(self) -> str:
-        return (
+    def _connect(self, csrf_token: str) -> str:
+        ready = True
+        if self._publisher_app is not None:
+            try:
+                self._publisher_app.load()
+            except SourceCredentialCustodyError:
+                ready = False
+        content = (
             "<h1>Connect Jira</h1>"
             "<p>Authorize the Fyralis app. No Jira URL, email or API token is required.</p>"
-            '<p><a class="button" href="/sources/jira/setup/oauth/start">'
-            "Continue with Atlassian</a></p>"
+            "<p>Use an account with the Administer Jira global permission.</p>"
+            "<p>The grant reads only Jira sites, projects and issues visible to the authorizing "
+            "Atlassian user; Jira administrator status does not bypass issue security.</p>"
+            + (
+                '<p><a class="button" href="/sources/jira/setup/oauth/start">'
+                "Continue with Atlassian</a></p>"
+                if ready
+                else (
+                    "<p>The Fyralis publisher app must be configured and projected "
+                    "before authorization.</p>"
+                )
+            )
+            + '<p><a href="https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/" '
+            'target="_blank" rel="noopener noreferrer">How Atlassian 3LO access works</a>.</p>'
         )
+        callback = (self._origin or "") + "/oauth/jira/callback"
+        content += (
+            "<details><summary>Fyralis app publisher configuration</summary>"
+            "<p>Company administrators do not create a separate 3LO app or provide its secret. "
+            "They authorize the published Fyralis integration above.</p>"
+            "<p>Only the Fyralis app publisher configures the distributable integration in "
+            '<a href="https://developer.atlassian.com/console/myapps/" target="_blank" '
+            'rel="noopener noreferrer">Atlassian developer console</a>. '
+            "Enable Jira API permissions "
+            "<code>read:jira-work</code> and <code>read:jira-user</code>; request "
+            "<code>offline_access</code> for rotating refresh tokens. Configure OAuth 2.0 (3LO), "
+            "distribution/sharing and the exact callback:</p>"
+            f"<pre>{html.escape(callback)}</pre>"
+            f"<pre>{html.escape(' '.join(JIRA_OAUTH_SCOPES))}</pre>"
+            "<p>Production publisher registration/distribution and the direct deployment callback "
+            "model still require policy qualification. A local test app is "
+            "not production approval.</p>"
+        )
+        if self._publisher_app is not None:
+            content += (
+                '<form method="post" action="/sources/jira/setup/publisher/save">'
+                f"{self._hidden(csrf_token)}"
+                '<label>Fyralis publisher Client ID<input name="client_id" required></label>'
+                '<label>Publisher Client secret<input name="client_secret" type="password" '
+                'autocomplete="new-password" required></label>'
+                "<button>Save publisher app</button></form>"
+                '<form method="post" action="/sources/jira/setup/publisher/reuse">'
+                f"{self._hidden(csrf_token)}<button>Reuse mounted publisher app</button></form>"
+                "<p>After saving, wait for protected credential projection and "
+                "retry authorization. "
+                "App changes after authorization require reviewed reconnect.</p>"
+            )
+        return content + "</details>"
 
     def _site_selection(self, csrf_token: str) -> str:
         if not self._bridge.sites:
@@ -259,7 +451,13 @@ class JiraSourceOnboardingHttpApp:
                 409,
                 "credential projection pending; restart authorization after propagation\n",
             )
-        except (JiraOAuthError, TrialOnboardingError, UnicodeDecodeError, ValueError):
+        except (
+            SourceCredentialCustodyError,
+            JiraOAuthError,
+            TrialOnboardingError,
+            UnicodeDecodeError,
+            ValueError,
+        ):
             return self._text(400, "source callback failed safely\n")
         return self._redirect("/sources/jira/setup")
 

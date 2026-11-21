@@ -1,6 +1,7 @@
 """Product socket delivery uses the protected reader, including just-finished work."""
 
 import asyncio
+import hashlib
 import json
 from types import SimpleNamespace
 
@@ -8,7 +9,7 @@ import pytest
 
 from fyralis.answering import QuestionRequest
 from fyralis.foundation import TenantId
-from fyralis.product.ask import ProductAskHttpApp
+from fyralis.product.ask import ProductAskHttpApp, ProductAskRequest
 from fyralis.semantic_loop import SemanticExecutionConfig
 from tests.retrieval.conftest import principal
 
@@ -31,7 +32,8 @@ def test_fresh_delivery_rechecks_authority_and_restoration_reads_without_rerun(o
         def __init__(self):
             self.row = {"request_id": str(request.question_run_id), "status": "pending",
                         "question_request": request.model_dump(mode="json"), "elapsed_ms": 12,
-                        "release_receipt": {} if origin == "synthesis" else None}
+                        "release_receipt": {} if origin == "synthesis" else None,
+                        "body_digest": hashlib.sha256(ProductAskRequest(question=request.question,request_id='delivery').resolved().model_copy(update={'request_id':None}).model_dump_json().encode()).hexdigest()}
 
         def read(self, viewer, request_id):
             assert viewer == actor and request_id == self.row["request_id"]

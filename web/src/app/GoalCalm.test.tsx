@@ -90,7 +90,7 @@ it("keeps the known position readable and reveals check evidence through the exi
   const route = screen.getByRole("article", { name: "Route chosen" });
   expect(within(route).getByText("Route chosen")).toBeVisible();
   expect(screen.getByText("A route must be recorded.")).toBeVisible();
-  await user.click(screen.getByText("Assessment & sources", { exact: true }));
+  await user.click(screen.getByText("How we know", { exact: true }));
   expect(screen.getByText("The release needs a route choice.")).toBeVisible();
   await user.click(
     screen.getByRole("button", { name: "1 blocked" }),
@@ -101,8 +101,8 @@ it("keeps the known position readable and reveals check evidence through the exi
       within(route).getByText("Route chosen").closest("summary"),
     ).toHaveFocus(),
   );
-  await user.click(screen.getByRole("button", { name: "Source ↗" }));
-  expect(onOpenEvidence).toHaveBeenCalledWith("route-source");
+  await user.click(screen.getByRole("button", { name: "Source" }));
+  expect(onOpenEvidence).toHaveBeenCalledWith("route-source", expect.objectContaining({claim: "A route must be recorded."}));
 });
 
 it("presents a decision as one named request while preserving why and exact decision identity", async () => {

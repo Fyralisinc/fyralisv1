@@ -1,3 +1,5 @@
+import { ProductIcon } from "./ProductIcon";
+import { decisionTitle } from "./ExactDecisionReview";
 import { CheckProgress, ForwardIcon } from "./GoalVisuals";
 import { useEffect, useRef, useState } from "react";
 import { fixtureInsights } from "../data/executiveFixture";
@@ -496,7 +498,7 @@ export function GoalHome({
           <div className="home-message">
             <span>Last opened · </span>
             <button onClick={() => onOpenGoal(lastOpened.goal.goal_id)}>
-              {goalTitle(lastOpened.goal, lastOpened.gap)} →
+              {goalTitle(lastOpened.goal, lastOpened.gap)} <ProductIcon name="forward" size={16} />
             </button>
             <p>More company goals are available below.</p>
           </div>
@@ -727,7 +729,7 @@ export function GoalHome({
                               {item.blocking_goal_ids.includes(goal.goal_id)
                                 ? "Your decision"
                                 : "Decision on supporting work"}{" "}
-                              · {item.title}
+                              · {decisionTitle(item.title)}
                             </span>
                             <span aria-hidden="true">→</span>
                           </button>
@@ -737,14 +739,14 @@ export function GoalHome({
                             className="goal-card-decision"
                             onClick={() => onOpenGoal(goal.goal_id)}
                           >
-                            View all {decisions.length} requests for this goal →
+                            View all {decisions.length} requests for this goal <ProductIcon name="forward" size={16} />
                           </button>
                         )}
                         {(sourceId || activity || insight) && (
                           <div className="goal-card-context">
                             {sourceId && (
                               <button onClick={() => onOpenEvidence(sourceId)}>
-                                Read source ↗
+                                Read source <ProductIcon name="external" size={16} />
                               </button>
                             )}
                             {activity && (
@@ -753,7 +755,7 @@ export function GoalHome({
                                   setSelectedChangeId(activity.change_id)
                                 }
                               >
-                                Recorded change ↗
+                                Recorded change <ProductIcon name="external" size={16} />
                               </button>
                             )}
                             {insight && (
@@ -762,7 +764,7 @@ export function GoalHome({
                                   setSelectedInsightId(insight.insight_id)
                                 }
                               >
-                                Connected finding ↗
+                                Connected finding <ProductIcon name="external" size={16} />
                               </button>
                             )}
                           </div>
@@ -900,7 +902,7 @@ export function GoalHome({
                 }}
                 aria-label="Close investigation"
               >
-                ×
+                <ProductIcon name="close" size={18} />
               </button>
             </div>
             {selectedInsight ? (
@@ -974,7 +976,7 @@ function InsightDetail({
               <p>{event.event}</p>
               {event.evidence_ids[0] && (
                 <button onClick={() => onOpenEvidence(event.evidence_ids[0])}>
-                  Read source ↗
+                  Read source <ProductIcon name="external" size={16} />
                 </button>
               )}
             </li>
@@ -1023,7 +1025,7 @@ function InsightDetail({
       </section>
       <div className="home-investigation-actions">
         <button className="home-primary" onClick={onAsk}>
-          Challenge this with Fyralis ↗
+          Challenge this with Fyralis <ProductIcon name="external" size={16} />
         </button>
         {insight.related_goal_ids[0] &&
           goalNames.has(insight.related_goal_ids[0]) && (

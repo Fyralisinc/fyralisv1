@@ -1,4 +1,5 @@
 import ipaddress
+import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -12,13 +13,16 @@ class WebhookIngressRequestV1:
     body: bytes
 
 
-WebhookHandlerV1 = Callable[[WebhookIngressRequestV1], None]
+WebhookHandlerV1 = Callable[
+    [WebhookIngressRequestV1], "WebhookIngressResponseV1 | None"
+]
 
 
 @dataclass(frozen=True)
 class WebhookRouteBindingV1:
     path: str
     handler: WebhookHandlerV1
+    nonce_suffix: bool = False
 
     def __post_init__(self) -> None:
         if (
@@ -27,8 +31,10 @@ class WebhookRouteBindingV1:
             or "?" in self.path
             or "#" in self.path
             or not callable(self.handler)
+            or type(self.nonce_suffix) is not bool
+            or (self.nonce_suffix and not self.path.endswith("/"))
         ):
-            raise ValueError("Webhook binding requires an exact absolute path and handler")
+            raise ValueError("Webhook binding requires an absolute path and bounded handler route")
 
 
 @dataclass(frozen=True)
@@ -55,7 +61,7 @@ _EMPTY_HEADERS: Mapping[str, str] = MappingProxyType(
 
 
 class WebhookIngressV1:
-    """Bounded exact-route dispatcher; provider handlers own verification and custody."""
+    """Exact routes by default, with explicit one-segment setup nonces when requested."""
 
     def __init__(
         self,
@@ -64,15 +70,20 @@ class WebhookIngressV1:
         limits: WebhookIngressLimitsV1 | None = None,
     ) -> None:
         routes: dict[str, WebhookHandlerV1] = {}
+        nonce_routes: dict[str, WebhookHandlerV1] = {}
         for binding in bindings:
             if type(binding) is not WebhookRouteBindingV1:
                 raise TypeError("Webhook bindings must be WebhookRouteBindingV1 values")
-            if binding.path in routes:
+            if binding.path in routes or binding.path in nonce_routes:
                 raise ValueError("Webhook paths must be unique")
-            routes[binding.path] = binding.handler
-        if not routes:
+            if binding.nonce_suffix:
+                nonce_routes[binding.path] = binding.handler
+            else:
+                routes[binding.path] = binding.handler
+        if not routes and not nonce_routes:
             raise ValueError("At least one webhook binding is required")
         self._routes = MappingProxyType(routes)
+        self._nonce_routes = MappingProxyType(nonce_routes)
         self._limits = limits or WebhookIngressLimitsV1()
 
     def handle(
@@ -94,6 +105,13 @@ class WebhookIngressV1:
             return self._response(405, allow_post=True)
         handler = self._routes.get(path)
         if handler is None:
+            for prefix, candidate in self._nonce_routes.items():
+                if path.startswith(prefix) and re.fullmatch(
+                    r"[A-Za-z0-9_-]{1,1024}", path[len(prefix) :]
+                ):
+                    handler = candidate
+                    break
+        if handler is None:
             return self._response(404)
         request = WebhookIngressRequestV1(
             path=path,
@@ -101,10 +119,34 @@ class WebhookIngressV1:
             body=body,
         )
         try:
-            handler(request)
+            response = handler(request)
         except Exception:
             return self._response(503)
+        if response is not None:
+            try:
+                return self._handler_response(response)
+            except (AttributeError, TypeError, UnicodeEncodeError, ValueError):
+                return self._response(503)
         return self._response(204)
+
+    def _handler_response(
+        self, response: WebhookIngressResponseV1
+    ) -> WebhookIngressResponseV1:
+        if type(response) is not WebhookIngressResponseV1 or not 200 <= response.status <= 299:
+            raise ValueError("webhook handler response is invalid")
+        if type(response.body) is not bytes or len(response.body) > self._limits.max_body_bytes:
+            raise ValueError("webhook handler response body is invalid")
+        headers = dict(self._bounded_headers(response.headers))
+        folded = {name.casefold() for name in headers}
+        if "content-length" in folded or "transfer-encoding" in folded:
+            raise ValueError("webhook handler cannot control response framing")
+        headers["Content-Length"] = str(len(response.body))
+        headers.setdefault("Cache-Control", "no-store")
+        return WebhookIngressResponseV1(
+            status=response.status,
+            headers=MappingProxyType(headers),
+            body=response.body,
+        )
 
     def _bounded_headers(self, headers: Mapping[str, str]) -> Mapping[str, str]:
         items = tuple(headers.items())
@@ -141,21 +183,26 @@ def build_webhook_ingress_server_v1(
     *,
     host: str = "127.0.0.1",
     port: int = 0,
+    allow_non_loopback: bool = False,
 ) -> ThreadingHTTPServer:
-    """Serve only the bounded webhook dispatcher on a literal loopback listener."""
+    """Serve the bounded dispatcher on loopback or an explicitly approved wildcard listener."""
 
     try:
         address = ipaddress.ip_address(host)
     except ValueError as error:
         raise ValueError("webhook ingress must bind to a literal loopback IP") from error
-    if not address.is_loopback:
-        raise ValueError("webhook ingress must bind to a literal loopback IP")
+    if not address.is_loopback and (not allow_non_loopback or not address.is_unspecified):
+        raise ValueError("webhook ingress requires loopback or an approved wildcard listener")
     if not 0 <= port <= 65_535:
         raise ValueError("webhook ingress port is invalid")
 
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self) -> None:
-            raw_length = self.headers.get("Content-Length", "")
+            headers = self._headers()
+            if headers is None:
+                self._send(application._response(431))
+                return
+            raw_length = headers.get("Content-Length", "")
             if not raw_length.isascii() or not raw_length.isdigit():
                 self._send(application._response(400))
                 return
@@ -163,22 +210,36 @@ def build_webhook_ingress_server_v1(
             if length > application._limits.max_body_bytes:
                 self._send(application._response(413))
                 return
-            self._dispatch(self.rfile.read(length))
+            self._dispatch(self.rfile.read(length), headers)
 
         def do_GET(self) -> None:
-            self._dispatch(b"")
+            self._dispatch(b"", self._headers())
 
         def do_DELETE(self) -> None:
-            self._dispatch(b"")
+            self._dispatch(b"", self._headers())
 
         def do_PATCH(self) -> None:
-            self._dispatch(b"")
+            self._dispatch(b"", self._headers())
 
         def do_PUT(self) -> None:
-            self._dispatch(b"")
+            self._dispatch(b"", self._headers())
 
-        def _dispatch(self, body: bytes) -> None:
-            self._send(application.handle(self.command, self.path, dict(self.headers), body))
+        def _headers(self) -> dict[str, str] | None:
+            values: dict[str, str] = {}
+            seen: set[str] = set()
+            for name, value in self.headers.items():
+                folded = name.casefold()
+                if folded in seen:
+                    return None
+                seen.add(folded)
+                values[name] = value
+            return values
+
+        def _dispatch(self, body: bytes, headers: dict[str, str] | None) -> None:
+            if headers is None:
+                self._send(application._response(431))
+                return
+            self._send(application.handle(self.command, self.path, headers, body))
 
         def _send(self, response: WebhookIngressResponseV1) -> None:
             self.send_response(response.status)

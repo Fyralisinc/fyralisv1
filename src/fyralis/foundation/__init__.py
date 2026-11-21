@@ -25,6 +25,8 @@ from fyralis.foundation.ids import (
     SourceInstanceId,
     TenantId,
 )
+from fyralis.foundation.pursuit_allowance import PursuitDispatchDenied
+from fyralis.foundation.schema_fields import declared_schema_at
 
 __all__ = [
     "AccessLabel",
@@ -43,6 +45,7 @@ __all__ = [
     "PrincipalContext",
     "PrincipalId",
     "PropositionId",
+    "PursuitDispatchDenied",
     "RedactedProviderError",
     "RunHandle",
     "RunId",
@@ -52,6 +55,7 @@ __all__ = [
     "TenantId",
     "UsageAccounting",
     "can_read",
+    "declared_schema_at",
 ]
 
 from fyralis.foundation.bearer import parse_bearer_authorization

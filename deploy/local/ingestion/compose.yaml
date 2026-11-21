@@ -1,6 +1,26 @@
 name: fyralis-v1-ingestion-local
 
 services:
+  postgres:
+    image: pgvector/pgvector:0.8.6-pg16-bookworm@sha256:eac621400b7b7ff52493883e41e930e3d104695fea5b68cc0c42370cf7880067
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:54329:5432"
+    environment:
+      POSTGRES_DB: "${FYRALIS_LOCAL_DATABASE_NAME:-fyralis_whatsapp}"
+      POSTGRES_USER: "${FYRALIS_LOCAL_DATABASE_USER:-fyralis}"
+      POSTGRES_PASSWORD: "${FYRALIS_LOCAL_DATABASE_PASSWORD:?set a synthetic local database password}"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
+
   kafka:
     image: apache/kafka@sha256:836cafdad9f4825880d7cf1d5a21202915ae2527bd0ef1c3600c526ed7814d1f
     restart: unless-stopped
@@ -107,5 +127,6 @@ services:
           --bucket "$${FYRALIS_LOCAL_RAW_BUCKET}" --query Status --output text | grep -x Enabled
 
 volumes:
+  postgres-data: {}
   kafka-data: {}
   s3-data: {}

@@ -94,6 +94,7 @@ from fyralis.providers.learning_wire import (
 )
 from fyralis.providers.wire_references import IssuedReferenceError, resolve_handles
 from fyralis.semantic_loop import (
+    GoalNextAdmissionError,
     GOAL_REVIEW_PROMPT,
     IDENTITY_REVIEW_PROMPT,
     INLINE_SEARCH_GUIDANCE,
@@ -2472,6 +2473,8 @@ treat an existing Object as new.
                 return _parse_transport_response(request, response_bytes)
             except ValidationError as error:
                 raise SemanticModelProtocolError(_validation_issues(error)) from None
+            except GoalNextAdmissionError as error:
+                raise SemanticModelProtocolError((str(error),)) from None
             except (ValueError, TypeError, KeyError, json.JSONDecodeError):
                 raise SemanticModelProtocolError(("response:invalid_shape",)) from None
 
@@ -7787,6 +7790,8 @@ def _provider_payload(request: SemanticTurnRequest) -> dict[str, object]:
             "Gap conditions or Next; do not invent resolution or discard supported knowledge. "
             "The per-run opening operation limit still applies independently."
         )
+    if request.question_user_message is not None:
+        result["CURRENT_USER_MESSAGE"] = request.question_user_message
     if request.company_state_fallback_handle is not None:
         result["company_state_fallback_handle"] = request.company_state_fallback_handle.token
     compact_search_results = [
@@ -9390,6 +9395,20 @@ def _call_schema(request: SemanticTurnRequest, tool: SemanticToolName) -> dict[s
     elif tool in (SemanticToolName.NO_CHANGE, SemanticToolName.ABSTAIN):
         properties["reason"] = string
     elif tool == SemanticToolName.ANSWER:
+        if goal_gap_wire.is_execution_check(request):
+            context = request.goal_assessment_context
+            assert context is not None
+            properties["goal_gap"] = goal_gap_wire.schema(
+                evidence_tokens,
+                object_tokens,
+                sorted(
+                    item.investigation_id for item in request.question_uncertainties
+                    if item.investigation_id is not None
+                ),
+                execution_check=True,
+                criterion_keys=tuple(item.key for item in context.success_criteria),
+            )
+            return _object_schema(properties)
         if request.question_user_message is not None:
             from fyralis.providers.message_wire import schema as message_schema
 
@@ -10130,6 +10149,10 @@ def _parse_transport_call(
     if tool == SemanticToolName.ABSTAIN:
         return AbstainCall(reason=_required_string(raw, "reason"))
     if tool == SemanticToolName.ANSWER:
+        if goal_gap_wire.is_execution_check(request):
+            if set(raw) != {"tool", "goal_gap"}:
+                raise ValueError("Execution check answers use only tool and goal_gap")
+            return goal_gap_wire.execution_answer(request, raw["goal_gap"], evidence)
         segments = raw.get("segments")
         if not isinstance(segments, list):
             raise TypeError("answer segments must be an array")

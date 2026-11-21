@@ -47,7 +47,7 @@ it("shows recorded downstream goals without merging their independent needs", as
   );
   const user = userEvent.setup();
   const queue = within(
-    screen.getByRole("region", { name: "Goals needing your attention" }),
+    screen.getByRole("region", { name: "Needs you" }),
   );
   expect(queue.getAllByRole("article")).toHaveLength(3);
   await user.click(screen.getByRole("button", { name: "Show 2 more" }));

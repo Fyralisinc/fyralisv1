@@ -1,3 +1,4 @@
+import { ProductIcon } from "./ProductIcon";
 import type { ReactNode } from "react";
 import { ForwardIcon } from "./GoalVisuals";
 import type { GoalIntervention } from "../model";
@@ -37,7 +38,7 @@ export function GoalInterventionDetails({
         key={id}
         onClick={() => onOpenSource(id)}
       >
-        Intervention source {index + 1} ↗
+        Intervention source {index + 1} <ProductIcon name="external" size={16} />
       </button>
     ));
   const label = replySaved
@@ -63,7 +64,7 @@ export function GoalInterventionDetails({
           aria-label={`Review reply: ${intervention.action}`}
           onClick={onPrepare}
         >
-          Review reply →
+          Review reply <ProductIcon name="forward" size={16} />
         </button>
         <details>
           <summary>Request you replied to</summary>
@@ -117,7 +118,7 @@ export function GoalInterventionDetails({
           aria-label={`${label}: ${intervention.action}`}
           onClick={onPrepare}
         >
-          {label} →
+          {label} <ProductIcon name="forward" size={16} />
         </button>
       )}
       <details>

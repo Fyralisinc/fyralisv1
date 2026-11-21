@@ -1,3 +1,4 @@
+import { findAskSurface, getAskReturn, queryAskSurface } from '../test/askSurface';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -49,20 +50,18 @@ it("keeps Ask outside navigation and puts the follow-up at the same workspace ed
   expect(trigger.closest("footer")).not.toBeNull();
   expect(trigger.closest("header")).toBeNull();
   await user.click(trigger);
-  const entry = screen.getByRole("region", { name: "Ask Fyralis" });
-  expect(entry.closest("footer")).not.toBeNull();
-  fireEvent.change(within(entry).getByRole("textbox"), {
+  const entry = await findAskSurface();
+  expect(entry.closest(".app-shell")).not.toBeNull();
+  fireEvent.change(await within(entry).findByRole("textbox"), {
     target: { value: "What does Atlas need from me?" },
   });
   await user.click(
     within(entry).getByRole("button", { name: "Send to Fyralis" }),
   );
-  const answer = await screen.findByRole("main", { name: "Ask result" });
-  await within(answer).findByRole("heading", {
-    name: "What does Atlas need from me?",
-  });
+  const answer = await findAskSurface();
+  await within(answer).findByText("What does Atlas need from me?", {selector:'.conversation-question'});
   const followup = within(answer).getByRole("textbox", { name: "Ask Fyralis" });
-  expect(followup.closest("footer")).not.toBeNull();
+  expect(followup.closest(".conversation-composer")).not.toBeNull();
   expect(followup.closest(".ask-result-content")).toBeNull();
   fireEvent.keyDown(document, { key: "k", metaKey: true });
   expect(followup).toHaveFocus();
@@ -74,16 +73,16 @@ it("opens and folds immediately through the keyboard without losing writing", as
   const { user } = setup();
   await screen.findByRole("button", { name: /Ask about your company/ });
   fireEvent.keyDown(document, { key: "k", metaKey: true });
-  const entry = screen.getByRole("region", { name: "Ask Fyralis" });
-  expect(entry.closest("footer")).toHaveAttribute("data-motion", "instant");
-  const input = within(entry).getByRole("textbox");
+  const entry = await findAskSurface();
+  expect(entry).toHaveAttribute("aria-label", "Ask Fyralis");
+  const input = await within(entry).findByRole("textbox");
   fireEvent.change(input, {
     target: { value: "Keep my exact thought — 東京" },
   });
   fireEvent.keyDown(input, { key: "Escape" });
-  expect(screen.queryByRole("region", { name: "Ask Fyralis" })).toBeNull();
+  expect(queryAskSurface()).toBeNull();
   fireEvent.keyDown(document, { key: "k", metaKey: true });
-  expect(screen.getByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(
+  expect(await screen.findByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(
     "Keep my exact thought — 東京",
   );
 });
@@ -94,17 +93,17 @@ it("returns visible focus immediately when the Close button is activated by keyb
     name: /Ask about your company/,
   });
   await user.click(trigger);
-  const input = screen.getByRole("textbox", { name: "Ask Fyralis" });
+  const input = await screen.findByRole("textbox", { name: "Ask Fyralis" });
   fireEvent.change(input, {
     target: { value: "Keep this thought when I close Ask." },
   });
-  const close = screen.getByRole("button", { name: "Close Ask Fyralis" });
+  const close = getAskReturn("← Your company");
   close.focus();
   await user.keyboard("{Enter}");
   expect(trigger).toHaveFocus();
-  expect(trigger.closest("footer")).toHaveAttribute("data-motion", "instant");
+  expect(trigger).toBeVisible();
   await user.click(trigger);
-  expect(screen.getByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(
+  expect(await screen.findByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(
     "Keep this thought when I close Ask.",
   );
 });

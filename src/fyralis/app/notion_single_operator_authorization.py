@@ -3,14 +3,14 @@ from __future__ import annotations
 import hashlib
 import json
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from psycopg.rows import dict_row
 from pydantic import Field, field_validator, model_validator
 
 from fyralis.app.notion_installation_authority import (
     ConnectionFactory,
-    NotionAuthorityV1,
+    NotionAuthority,
     notion_authority_digest_v1,
 )
 from fyralis.connectors import (
@@ -18,8 +18,14 @@ from fyralis.connectors import (
     NotionInstallationAuthorityV1,
     canonical_notion_object_id,
 )
+from fyralis.connectors.notion.managed_types import (
+    ManagedNotionAuthorityV2,
+    managed_notion_scope_ids_v2,
+)
 from fyralis.evidence import DocumentEntitlement, EntitlementCapability
 from fyralis.foundation import Contract, PrincipalContext, PrincipalId, TenantId
+
+NOTION_INGESTION_PRINCIPAL_V1 = PrincipalId("notion-ingestion")
 
 NotionAuthorityKind = Literal["pages", "data_sources"]
 PositiveInteger = Annotated[int, Field(ge=1)]
@@ -79,13 +85,63 @@ class PostgresNotionSingleOperatorAuthorizationStore:
         self,
         authorization: NotionSingleOperatorAuthorizationV1,
         *,
-        authority: NotionAuthorityV1,
+        authority: NotionAuthority,
+    ) -> None:
+        if isinstance(authority, ManagedNotionAuthorityV2):
+            raise NotionSingleOperatorAuthorizationConflict(
+                "managed resource authorities require native service issuance"
+            )
+        if authorization.principal_id == NOTION_INGESTION_PRINCIPAL_V1:
+            raise NotionSingleOperatorAuthorizationConflict(
+                "reserved ingestion principal requires native approval issuance"
+            )
+        self._record(authorization, authority=authority, managed=False)
+
+    def record_ingestion_service(
+        self,
+        authority: NotionInstallationAuthorityV1 | ManagedNotionAuthorityV2,
+        *,
+        observed_at: datetime,
+    ) -> None:
+        resources: list[tuple[NotionAuthorityKind, str]] = [
+            ("pages", page.page_id) for page in authority.selected_pages
+        ]
+        if isinstance(authority, ManagedNotionAuthorityV2):
+            resources.extend(
+                ("data_sources", item.data_source_id) for item in authority.selected_data_sources
+            )
+        for kind, resource_id in resources:
+            self._record(
+                NotionSingleOperatorAuthorizationV1(
+                    tenant_id=authority.tenant_id,
+                    source_instance_id=authority.source_instance_id,
+                    connector_installation_id=authority.connector_installation_id,
+                    installation_generation=authority.installation_generation,
+                    authority_kind=kind,
+                    resource_id=resource_id,
+                    principal_id=NOTION_INGESTION_PRINCIPAL_V1,
+                    policy_version=1,
+                    observed_at=observed_at,
+                ),
+                authority=authority,
+                managed=True,
+            )
+
+    def _record(
+        self,
+        authorization: NotionSingleOperatorAuthorizationV1,
+        *,
+        authority: NotionAuthority,
+        managed: bool,
     ) -> None:
         assigned = NotionSingleOperatorAuthorizationV1.model_validate(
             authorization.model_dump(mode="python"), strict=True
         )
         trusted = self._matching_authority(assigned, authority)
-        self._resource_access(trusted, assigned.authority_kind, assigned.resource_id)
+        if managed:
+            self._selected_access(trusted, assigned.authority_kind, assigned.resource_id)
+        else:
+            self._resource_access(trusted, assigned.authority_kind, assigned.resource_id)
         digest = _authorization_digest(assigned)
         key = (
             assigned.tenant_id,
@@ -118,12 +174,32 @@ class PostgresNotionSingleOperatorAuthorizationStore:
                 WHERE installation.tenant_id = %s AND installation.source_instance_id = %s
                   AND installation.connector_installation_id = %s
                   AND installation.installation_generation = %s
-                FOR SHARE OF installation, authority
+                FOR SHARE OF installation
                 """,
                 key[:4],
             )
             current = cursor.fetchone()
             self._require_current_database_authority(current, trusted, assigned.authority_kind)
+            if managed:
+                self._require_managed_approval(cursor, trusted, lock=True)
+                cursor.execute(
+                    "SELECT principal_id,policy_version,observed_at "
+                    "FROM connector_runtime.notion_single_operator_authorizations "
+                    "WHERE tenant_id=%s AND source_instance_id=%s AND connector_installation_id=%s "
+                    "AND installation_generation=%s AND authority_kind=%s AND resource_id=%s",
+                    key,
+                )
+                previous = cursor.fetchone()
+                if previous is not None:
+                    if (
+                        previous["principal_id"] != NOTION_INGESTION_PRINCIPAL_V1
+                        or previous["policy_version"] != 1
+                    ):
+                        raise NotionSingleOperatorAuthorizationConflict(
+                            "selected resource has a different explicit operator policy"
+                        )
+                    assigned = assigned.model_copy(update={"observed_at": previous["observed_at"]})
+                    digest = _authorization_digest(assigned)
             cursor.execute(
                 """
                 INSERT INTO connector_runtime.notion_single_operator_authorizations (
@@ -167,20 +243,20 @@ class PostgresNotionSingleOperatorAuthorizationStore:
             )
 
     def load_page(
-        self, authority: NotionInstallationAuthorityV1, page_id: str
+        self, authority: NotionInstallationAuthorityV1 | ManagedNotionAuthorityV2, page_id: str
     ) -> tuple[DocumentEntitlement, PrincipalContext]:
         assigned, access = self._load(authority, "pages", page_id)
         return self._entitlement(assigned, access), self._principal(assigned, access)
 
     def load_data_source(
-        self, authority: NotionDataSourceAuthorityV1, data_source_id: str
+        self, authority: NotionDataSourceAuthorityV1 | ManagedNotionAuthorityV2, data_source_id: str
     ) -> tuple[PrincipalContext, DocumentEntitlement]:
         assigned, access = self._load(authority, "data_sources", data_source_id)
         return self._principal(assigned, access), self._entitlement(assigned, access)
 
     def _load(
         self,
-        authority: NotionAuthorityV1,
+        authority: NotionAuthority,
         kind: NotionAuthorityKind,
         resource_id: str,
     ) -> tuple[NotionSingleOperatorAuthorizationV1, frozenset[str]]:
@@ -189,7 +265,7 @@ class PostgresNotionSingleOperatorAuthorizationStore:
             raise NotionSingleOperatorAuthorizationUnavailable(
                 "Notion operator authorization is inactive or stale"
             )
-        access = self._resource_access(authority, kind, canonical_id)
+        access = self._selected_access(authority, kind, canonical_id)
         key = (
             authority.tenant_id,
             authority.source_instance_id,
@@ -234,6 +310,12 @@ class PostgresNotionSingleOperatorAuthorizationStore:
                 key,
             )
             row = cursor.fetchone()
+            if row is not None:
+                self._require_current_database_authority(row, authority, kind)
+                if row["principal_id"] == NOTION_INGESTION_PRINCIPAL_V1:
+                    self._require_managed_approval(cursor, authority)
+                else:
+                    self._resource_access(authority, kind, canonical_id)
         if row is None:
             raise NotionSingleOperatorAuthorizationUnavailable(
                 "Notion selected resource has no current operator authorization"
@@ -259,10 +341,14 @@ class PostgresNotionSingleOperatorAuthorizationStore:
     def _matching_authority(
         self,
         assigned: NotionSingleOperatorAuthorizationV1,
-        authority: NotionAuthorityV1,
-    ) -> NotionAuthorityV1:
+        authority: NotionAuthority,
+    ) -> NotionAuthority:
         expected_kind: NotionAuthorityKind = (
-            "pages" if isinstance(authority, NotionInstallationAuthorityV1) else "data_sources"
+            assigned.authority_kind
+            if isinstance(authority, ManagedNotionAuthorityV2)
+            else "pages"
+            if isinstance(authority, NotionInstallationAuthorityV1)
+            else "data_sources"
         )
         if (
             assigned.authority_kind != expected_kind
@@ -283,7 +369,7 @@ class PostgresNotionSingleOperatorAuthorizationStore:
     @staticmethod
     def _require_current_database_authority(
         row: dict[str, object] | None,
-        authority: NotionAuthorityV1,
+        authority: NotionAuthority,
         kind: NotionAuthorityKind,
     ) -> None:
         digest = notion_authority_digest_v1(authority)
@@ -297,7 +383,8 @@ class PostgresNotionSingleOperatorAuthorizationStore:
             )
         if (
             row["source_type"] != "notion"
-            or row["authority_kind"] != kind
+            or row["authority_kind"]
+            != ("resources" if isinstance(authority, ManagedNotionAuthorityV2) else kind)
             or row["installation_digest"] != digest
             or row["authority_digest"] != digest
         ):
@@ -306,18 +393,22 @@ class PostgresNotionSingleOperatorAuthorizationStore:
             )
 
     @staticmethod
-    def _resource_access(
-        authority: NotionAuthorityV1,
+    def _selected_access(
+        authority: NotionAuthority,
         kind: NotionAuthorityKind,
         resource_id: str,
     ) -> frozenset[str]:
         actual: frozenset[str] | None = None
-        if kind == "pages" and isinstance(authority, NotionInstallationAuthorityV1):
+        if kind == "pages" and isinstance(
+            authority, (NotionInstallationAuthorityV1, ManagedNotionAuthorityV2)
+        ):
             for page in authority.selected_pages:
                 if page.page_id == resource_id:
                     actual = page.access.required_compartments
                     break
-        elif kind == "data_sources" and isinstance(authority, NotionDataSourceAuthorityV1):
+        elif kind == "data_sources" and isinstance(
+            authority, (NotionDataSourceAuthorityV1, ManagedNotionAuthorityV2)
+        ):
             for data_source in authority.selected_data_sources:
                 if data_source.data_source_id == resource_id:
                     actual = data_source.access.required_compartments
@@ -326,12 +417,50 @@ class PostgresNotionSingleOperatorAuthorizationStore:
             raise NotionSingleOperatorAuthorizationUnavailable(
                 "Notion resource is not selected by current authority"
             )
+        return actual
+
+    @classmethod
+    def _resource_access(
+        cls, authority: NotionAuthority, kind: NotionAuthorityKind, resource_id: str
+    ) -> frozenset[str]:
+        actual = cls._selected_access(authority, kind, resource_id)
         expected = frozenset({notion_resource_compartment_v1(kind, resource_id)})
         if actual != expected:
             raise NotionSingleOperatorAuthorizationConflict(
                 "Notion selected resource lacks its deterministic resource compartment"
             )
         return expected
+
+    @staticmethod
+    def _require_managed_approval(
+        cursor: Any, authority: NotionAuthority, *, lock: bool = False
+    ) -> None:
+        cursor.execute(
+            "SELECT installation_generation,snapshot "
+            "FROM connector_runtime.source_connection_snapshots "
+            "WHERE tenant_id=%s AND connector_installation_id=%s "
+            "ORDER BY installation_generation DESC LIMIT 1" + (" FOR SHARE" if lock else ""),
+            (authority.tenant_id, authority.connector_installation_id),
+        )
+        row = cursor.fetchone()
+        selected = (
+            managed_notion_scope_ids_v2(authority)
+            if isinstance(authority, ManagedNotionAuthorityV2)
+            else tuple(page.page_id for page in authority.selected_pages)
+            if isinstance(authority, NotionInstallationAuthorityV1)
+            else ()
+        )
+        snapshot = row["snapshot"] if row is not None else {}
+        if (
+            row is None
+            or row["installation_generation"] != authority.installation_generation
+            or snapshot.get("state") not in {"active", "healthy"}
+            or snapshot.get("authority_reference") != authority.workspace_id
+            or tuple(snapshot.get("selected_scope_ids", ())) != selected
+        ):
+            raise NotionSingleOperatorAuthorizationUnavailable(
+                "Notion ingestion service requires exact current native approval"
+            )
 
     @staticmethod
     def _principal(
@@ -350,6 +479,13 @@ class PostgresNotionSingleOperatorAuthorizationStore:
         assigned: NotionSingleOperatorAuthorizationV1,
         access: frozenset[str],
     ) -> DocumentEntitlement:
+        if assigned.principal_id == NOTION_INGESTION_PRINCIPAL_V1:
+            return DocumentEntitlement(
+                capability=EntitlementCapability.FINE_GRAINED,
+                allowed_principal_ids=(assigned.principal_id,),
+                source_acl_version=f"notion-ingestion-service-v1:{assigned.installation_generation}:{assigned.policy_version}:{_authorization_digest(assigned)}",
+                observed_at=assigned.observed_at,
+            )
         acl_digest = hashlib.sha256(
             _canonical_bytes(
                 {

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import uuid
 from datetime import UTC, datetime
@@ -207,6 +208,57 @@ def test_worker_does_not_commit_when_authority_reload_fails() -> None:
         worker.process_one()
 
     assert consumer.commits == []
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [{}, {"canonical_eligible": True}, {"payload_digest": "invalid"}, {"repository_id": 0}],
+)
+def test_github_webhook_control_is_audit_only_and_strictly_validated(mutation) -> None:  # type: ignore[no-untyped-def]
+    import json
+
+    from fyralis.connectors.github.webhooks import GitHubWebhookControlV1
+
+    control = GitHubWebhookControlV1(
+        capture_id="a" * 32,
+        delivery_id="delivery-github",
+        event_name="issues",
+        repository_id=501,
+        payload_digest="b" * 64,
+    )
+    payload = control.model_dump()
+    payload.update(mutation)
+    delivery = RawDeliveryV1(
+        stream_name=ingestion_topic_v1("control", "github"),
+        partition=0,
+        offset=7,
+        message=json.dumps(payload).encode(),
+    )
+    consumer = FakeConsumer([delivery])
+    worker = EvidenceCoordinatorWorker(
+        consumer=consumer,
+        registry=StaticEvidenceCapabilityRegistry(
+            (
+                EvidenceCapabilityRegistrationV1(
+                    source="github",
+                    accepted_normalizer_version="github-normalizer-v1",
+                    authority_loader=lambda _: pytest.fail(
+                        "control cannot load Evidence authority"
+                    ),
+                    descriptor_loader=lambda _: pytest.fail(
+                        "control cannot load source descriptor"
+                    ),
+                    coordinator=lambda *_: pytest.fail("control cannot write Evidence"),
+                ),
+            )
+        ),
+        non_evidence_store=cast(PostgresPipelineDeliveryStore, FakeNonEvidenceStore()),
+        cluster_id="github-controls",
+    )
+    outcome = worker.process_one()
+    expected = "QUARANTINED" if mutation else "CONTROL_COMPLETE"
+    assert outcome.outcome == expected
+    assert consumer.commits[0].outcome == expected
 
 
 def test_bounded_source_control_does_not_require_an_evidence_registration() -> None:
@@ -594,3 +646,116 @@ def test_real_kafka_offset_follows_durable_evidence_custody(connection_factory) 
     finally:
         consumer.close()
         publisher.close()
+
+
+def test_github_empty_page_control_completes_without_evidence_registration() -> None:
+    payload = json.dumps(
+        {
+            "capture_id": "a" * 32,
+            "reason": "empty_provider_page",
+            "resource_id": "repository/501/work_items/none",
+            "schema_version": "github-resource-normalization-control-v1",
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+    delivery = RawDeliveryV1(
+        stream_name=ingestion_topic_v1("control", "github"),
+        partition=0,
+        offset=1,
+        message=payload,
+    )
+    consumer = FakeConsumer([delivery])
+    registry = StaticEvidenceCapabilityRegistry(
+        (
+            EvidenceCapabilityRegistrationV1(
+                source="jira",
+                accepted_normalizer_version="jira-normalizer-v1",
+                authority_loader=lambda _assertion: _authority(),
+                descriptor_loader=lambda _authority_value: _descriptor(),
+                coordinator=lambda *_args: pytest.fail("coordinator must not run"),
+            ),
+        )
+    )
+    worker = EvidenceCoordinatorWorker(
+        consumer=consumer,
+        registry=registry,
+        non_evidence_store=cast(PostgresPipelineDeliveryStore, FakeNonEvidenceStore()),
+        cluster_id="cluster-a",
+    )
+
+    outcome = worker.process_one()
+
+    assert outcome is not None and outcome.outcome == "CONTROL_COMPLETE"
+    assert outcome.schema_version == "github-resource-normalization-control-v1"
+    assert consumer.commits[0].outcome == "CONTROL_COMPLETE"
+
+    malformed = json.loads(payload)
+    malformed["unexpected"] = True
+    rejected_consumer = FakeConsumer(
+        [delivery.model_copy(update={"message": json.dumps(malformed).encode()})]
+    )
+    rejected = EvidenceCoordinatorWorker(
+        consumer=rejected_consumer,
+        registry=registry,
+        non_evidence_store=cast(PostgresPipelineDeliveryStore, FakeNonEvidenceStore()),
+        cluster_id="cluster-a",
+    ).process_one()
+    assert rejected is not None and rejected.outcome == "QUARANTINED"
+
+
+@pytest.mark.parametrize(
+    "reason",
+    (
+        "file_read_scope_unavailable",
+        "attachment_only_message",
+        "media_captured_pending_interpretation",
+        "media_file_lifecycle_captured",
+    ),
+)
+def test_slack_resource_control_completes_and_rejects_unknown_reasons(reason: str) -> None:
+    value = {
+        "capture_id": "b" * 32,
+        "reason": reason,
+        "resource_id": "channel/C1/message/1.0/file/F1",
+        "schema_version": "slack-resource-normalization-control-v1",
+        "source_item_key": "channel/C1/message/1.0/file/F1",
+    }
+    delivery = RawDeliveryV1(
+        stream_name=ingestion_topic_v1("control", "slack"),
+        partition=0,
+        offset=2,
+        message=json.dumps(value, sort_keys=True, separators=(",", ":")).encode(),
+    )
+    registry = StaticEvidenceCapabilityRegistry(
+        (
+            EvidenceCapabilityRegistrationV1(
+                source="jira",
+                accepted_normalizer_version="jira-normalizer-v1",
+                authority_loader=lambda _assertion: _authority(),
+                descriptor_loader=lambda _authority_value: _descriptor(),
+                coordinator=lambda *_args: pytest.fail("coordinator must not run"),
+            ),
+        )
+    )
+    consumer = FakeConsumer([delivery])
+    outcome = EvidenceCoordinatorWorker(
+        consumer=consumer,
+        registry=registry,
+        non_evidence_store=cast(PostgresPipelineDeliveryStore, FakeNonEvidenceStore()),
+        cluster_id="cluster-a",
+    ).process_one()
+    assert outcome is not None and outcome.outcome == "CONTROL_COMPLETE"
+    assert outcome.schema_version == "slack-resource-normalization-control-v1"
+
+    value["reason"] = "unknown"
+    rejected_consumer = FakeConsumer(
+        [delivery.model_copy(update={"message": json.dumps(value).encode()})]
+    )
+    rejected = EvidenceCoordinatorWorker(
+        consumer=rejected_consumer,
+        registry=registry,
+        non_evidence_store=cast(PostgresPipelineDeliveryStore, FakeNonEvidenceStore()),
+        cluster_id="cluster-a",
+    ).process_one()
+    assert rejected is not None and rejected.outcome == "QUARANTINED"

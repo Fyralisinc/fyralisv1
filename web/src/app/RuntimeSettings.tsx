@@ -1,3 +1,4 @@
+import { ProductIcon } from "./ProductIcon";
 import { useEffect, useRef, useState } from "react";
 import { ApiError } from "../api/client";
 import {
@@ -170,7 +171,7 @@ export function RuntimeSettingsDialog({
             </p>
           </div>
           <button onClick={onClose} aria-label="Close pilot settings">
-            ×
+            <ProductIcon name="close" size={18} />
           </button>
         </header>
         <p>

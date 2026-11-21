@@ -1,3 +1,5 @@
+import { getAskReturn } from '../test/askSurface';
+import { findAskSurface } from '../test/askSurface';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   render,
@@ -170,11 +172,9 @@ it("identifies the follow-up question after Explain and retains the explanation 
       name: "Explain more: Where things stand",
     }),
   );
-  const result = await screen.findByRole("main", { name: "Ask result" });
-  await within(result).findByRole("heading", {
-    level: 1,
-    name: "Where things stand",
-  });
+  const result = await findAskSurface();
+  await within(result).findByText(/Explain where this goal stands/,{selector:'.conversation-question'});
+  await waitFor(()=>expect(result.querySelector('.conversation-answer')).not.toBeNull());
   const question = "Which allocation is still waiting on me?";
   fireEvent.change(
     await within(result).findByRole("textbox", { name: "Ask Fyralis" }),
@@ -183,14 +183,8 @@ it("identifies the follow-up question after Explain and retains the explanation 
   await user.click(
     within(result).getByRole("button", { name: "Send to Fyralis" }),
   );
-  await waitFor(() =>
-    expect(within(result).getByRole("heading", { level: 1 })).toHaveTextContent(
-      question,
-    ),
-  );
-  expect(
-    within(result).getByText("Earlier messages ·", { exact: false }),
-  ).toBeVisible();
+  await within(result).findByText(question,{selector:'.conversation-question'});
+  expect(within(result).getByText(/Explain where this goal stands/,{selector:'.conversation-question'})).toBeVisible();
   expect(
     fetch.mock.calls.filter(
       ([url, init]) => String(url) === "/api/ask" && init?.method === "POST",
@@ -275,9 +269,9 @@ it("returns a source-scoped Ask to the original source and its exact search", as
       name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
     }),
   );
-  await user.click(screen.getByText("Goal record & sources", { exact: true }));
+  await user.click(screen.getByText("How we know", { exact: true }));
   await user.click(
-    screen.getByRole("button", { name: "Read Goal source 1 ↗" }),
+    screen.getByRole("button", { name: "Read Goal source 1" }),
   );
   const source = await screen.findByRole("dialog", { name: "Original source" });
   fireEvent.change(
@@ -295,7 +289,7 @@ it("returns a source-scoped Ask to the original source and its exact search", as
   fireEvent.change(screen.getByRole("textbox", { name: "Ask Fyralis" }), {
     target: { value: "Which part needs clarification?" },
   });
-  await user.click(screen.getByRole("button", { name: "Close Ask Fyralis" }));
+  await user.click(getAskReturn(/^← /));
   const abandoned = await screen.findByRole("dialog", {
     name: "Original source",
   });
@@ -309,9 +303,9 @@ it("returns a source-scoped Ask to the original source and its exact search", as
     "Which part needs clarification?",
   );
   await user.click(screen.getByRole("button", { name: "Send to Fyralis" }));
-  await screen.findByRole("main", { name: "Ask result" });
+  await findAskSurface();
   await user.click(
-    screen.getByRole("button", { name: /^Back from Ask result:/ }),
+    getAskReturn(/^← /),
   );
   const restored = await screen.findByRole("dialog", {
     name: "Original source",
@@ -341,9 +335,9 @@ it("opens a different original without carrying the previous source search or ti
       name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
     }),
   );
-  await user.click(screen.getByText("Goal record & sources", { exact: true }));
+  await user.click(screen.getByText("How we know", { exact: true }));
   await user.click(
-    screen.getByRole("button", { name: "Read Goal source 1 ↗" }),
+    screen.getByRole("button", { name: "Read Goal source 1" }),
   );
   let source = await screen.findByRole("dialog", { name: "Original source" });
   fireEvent.change(
@@ -356,7 +350,7 @@ it("opens a different original without carrying the previous source search or ti
     within(source).getByRole("button", { name: "Close source" }),
   );
   await user.click(
-    screen.getByRole("button", { name: "Read Goal source 2 ↗" }),
+    screen.getByRole("button", { name: "Read Goal source 2" }),
   );
   source = await screen.findByRole("dialog", { name: "Original source" });
   expect(
@@ -373,7 +367,7 @@ it("opens a different original without carrying the previous source search or ti
   await user.click(
     within(source).getByRole("button", { name: "Ask about this source" }),
   );
-  await user.click(screen.getByText("Read selected context", { exact: true }));
+  await user.click(screen.getByText("Matching original-source passages", { exact: true }));
   expect(screen.getByText("Delivery is not confirmed.")).toBeVisible();
   expect(screen.getByText(/Matching original-source passages/)).toBeVisible();
   expect(screen.queryByText(/Earlier unrelated account/)).toBeNull();

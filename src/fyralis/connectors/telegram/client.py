@@ -96,6 +96,11 @@ class TelegramOnboardingClientV1:
             )
         )
 
+    def cancel_pending_qr(self) -> TelegramAuthorizationStateV1:
+        return self._authorization_action(
+            TelegramProcessCommandV1(method=TelegramProcessMethodV1.CANCEL_PENDING_QR)
+        )
+
     def submit_authentication_code(self, code: SecretStr) -> TelegramAuthorizationStateV1:
         return self._authorization_action(
             TelegramProcessCommandV1(

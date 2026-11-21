@@ -2,6 +2,7 @@
 
 import pytest
 
+from fyralis.execution.context import build_work_context
 from fyralis.providers.capability_wire import capability_publication_schema
 from fyralis.providers.learning_handles import LearningHandles
 from fyralis.providers.work import _work_schema
@@ -54,11 +55,10 @@ def test_capability_selection_binds_exact_issued_version_without_model_copying_i
 
 
 def test_work_completion_does_not_request_already_computed_receipt_list():
-    from fyralis.execution import WorkContext
     from tests.tools.test_dispatch import P, setup
 
     dispatcher, _, _ = setup()
-    context = WorkContext(frame=frame(), tools=dispatcher.discover(P))
+    context = build_work_context(frame=frame(), tools=dispatcher.discover(P))
     for choice in _work_schema(context)["properties"]["decision"]["anyOf"]:
         if choice["properties"]["kind"].get("const") == "invoke":
             invocation = choice["properties"]["invocation"]["properties"]

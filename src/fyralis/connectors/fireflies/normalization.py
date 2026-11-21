@@ -214,7 +214,8 @@ def _speakers(value: object) -> tuple[FirefliesMeetingSpeakerV1, ...]:
 def _sentences(
     value: object, limits: FirefliesNormalizationLimitsV1
 ) -> tuple[FirefliesMeetingSentenceV1, ...]:
-    raw_values = _array(value, label="sentences")
+    # Fireflies returns null while a transcript has no sentence body yet.
+    raw_values = _optional_array(value, label="sentences")
     if len(raw_values) > limits.max_sentences:
         raise FirefliesNormalizationError("sentence bound exceeded")
     result: list[FirefliesMeetingSentenceV1] = []
@@ -511,7 +512,9 @@ def normalize_fireflies_transcript_capture_v1(
         is_live=_boolean(transcript.get("is_live"), label="live meeting state"),
     )
     speakers = _speakers(transcript.get("speakers"))
-    sentences = _sentences(transcript.get("sentences"), limits)
+    if "sentences" not in transcript:
+        raise FirefliesNormalizationError("invalid sentences")
+    sentences = _sentences(transcript["sentences"], limits)
     sections = _sections(transcript_id, sentences, limits)
     transcript_basis = {
         "header": header.model_dump(mode="json", exclude={"privacy", "summary_status"}),

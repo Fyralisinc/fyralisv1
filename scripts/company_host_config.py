@@ -13,6 +13,7 @@ from fyralis.foundation import Contract
 class CompanyOperator(Contract):
     policy: GoalHostPolicy
     secret_file: Path
+    work_config: Path | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class CompanyOperators(Contract):
@@ -20,7 +21,12 @@ class CompanyOperators(Contract):
 
 
 def read_operators(
-    path: Path, *, tenant: str, company: str, allow_human_reports: bool = False
+    path: Path,
+    *,
+    tenant: str,
+    company: str,
+    allow_human_reports: bool = False,
+    work_enabled: bool = False,
 ) -> tuple[tuple[CompanyOperator, SecretStr], ...]:
     config = CompanyOperators.model_validate_json(path.read_bytes())
     principals: set[str] = set()
@@ -39,24 +45,27 @@ def read_operators(
         actors.add(actor)
         principals.add(principal)
         grants = policy.model_dump()
-        if (
-            any(
-                value
-                for key, value in grants.items()
-                if key.endswith("owner_object_ids")
-                and not (allow_human_reports and key == "human_report_owner_object_ids")
-                and key
-                not in {
-                    "product_goal_owner_object_ids",
-                    "next_owner_object_ids",
-                    "outcome_owner_object_ids",
-                }
-            )
-            or policy.capability_provider_object_id
-        ):
-            raise ValueError(
-                "Team release is read-only; remove company, Work and capability grants"
-            )
+        if not work_enabled or operator.work_config is None:
+            allowed_owners = {
+                "product_goal_owner_object_ids",
+                "next_owner_object_ids",
+                "outcome_owner_object_ids",
+            }
+            if allow_human_reports:
+                allowed_owners.add("human_report_owner_object_ids")
+            if work_enabled:
+                # A reviewer can inspect and commit their assigned Decisions without Work or inference.
+                allowed_owners.add("decision_owner_object_ids")
+            if (
+                any(
+                    value
+                    for key, value in grants.items()
+                    if key.endswith("owner_object_ids") and key not in allowed_owners
+                )
+                or policy.capability_provider_object_id
+                or operator.work_config is not None
+            ):
+                raise ValueError("Team release is read-only without a reviewed Work configuration")
         if not (
             policy.next_owner_object_ids <= policy.product_goal_owner_object_ids
             and policy.outcome_owner_object_ids <= policy.product_goal_owner_object_ids
@@ -93,7 +102,11 @@ def validate_operator_records(
             ).fetchone()
             if actor is None or actor[0] != "person":
                 raise ValueError("Every team actor must identify an existing Person in this tenant")
-            for owner in policy.product_goal_owner_object_ids | policy.human_report_owner_object_ids:
+            for owner in (
+                policy.product_goal_owner_object_ids
+                | policy.human_report_owner_object_ids
+                | policy.decision_owner_object_ids
+            ):
                 if (
                     connection.execute(
                         "SELECT 1 FROM objects.objects WHERE tenant_id=%s AND object_id=%s",
@@ -101,4 +114,4 @@ def validate_operator_records(
                     ).fetchone()
                     is None
                 ):
-                    raise ValueError("Configured Goal read owners must exist in this tenant")
+                    raise ValueError("Configured owners must exist in this tenant")

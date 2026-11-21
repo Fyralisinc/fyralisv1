@@ -1,9 +1,12 @@
 import http.client
 import threading
 
+import pytest
+
 from fyralis.app.webhook_ingress import (
     WebhookIngressLimitsV1,
     WebhookIngressRequestV1,
+    WebhookIngressResponseV1,
     WebhookIngressV1,
     WebhookRouteBindingV1,
     build_webhook_ingress_server_v1,
@@ -103,6 +106,41 @@ def test_success_is_emitted_only_after_handler_completion_and_exceptions_are_sec
     assert provider_secret not in repr(failed)
 
 
+def test_verified_provider_can_return_one_bounded_challenge_response() -> None:
+    def challenge(request: WebhookIngressRequestV1) -> WebhookIngressResponseV1:
+        assert request.body == b'{"type":"url_verification"}'
+        return WebhookIngressResponseV1(
+            status=200,
+            headers={"Content-Type": "text/plain; charset=utf-8"},
+            body=b"verified-challenge",
+        )
+
+    response = WebhookIngressV1(
+        (WebhookRouteBindingV1("/webhooks/slack", challenge),)
+    ).handle("POST", "/webhooks/slack", {}, b'{"type":"url_verification"}')
+
+    assert response.status == 200
+    assert response.body == b"verified-challenge"
+    assert response.headers["Content-Length"] == "18"
+    assert response.headers["Cache-Control"] == "no-store"
+
+
+def test_handler_cannot_escape_response_bounds_or_control_http_framing() -> None:
+    for response in (
+        WebhookIngressResponseV1(302, {}, b"redirect"),
+        WebhookIngressResponseV1(200, {"Content-Length": "1"}, b"x"),
+        WebhookIngressResponseV1(200, {"Transfer-Encoding": "chunked"}, b"x"),
+    ):
+        ingress = WebhookIngressV1(
+            (
+                WebhookRouteBindingV1(
+                    "/webhooks/slack", lambda request, value=response: value
+                ),
+            )
+        )
+        assert ingress.handle("POST", "/webhooks/slack", {}, b"").status == 503
+
+
 def test_bindings_and_limits_reject_ambiguous_or_unbounded_construction() -> None:
     def handler(request: WebhookIngressRequestV1) -> None:
         del request
@@ -166,6 +204,40 @@ def test_loopback_http_server_exposes_only_the_exact_dispatcher() -> None:
     assert [request.body for request in handled] == [b'{"exact":true}']
 
 
+def test_http_server_rejects_duplicate_signature_and_content_length_headers() -> None:
+    handled: list[WebhookIngressRequestV1] = []
+    application = WebhookIngressV1(
+        (WebhookRouteBindingV1("/webhooks/github", handled.append),)
+    )
+    server = build_webhook_ingress_server_v1(application)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        for name, first, second in (
+            ("X-Hub-Signature-256", "sha256=first", "sha256=second"),
+            ("Content-Length", "0", "0"),
+        ):
+            connection = http.client.HTTPConnection(
+                "127.0.0.1", server.server_port, timeout=2
+            )
+            connection.putrequest("POST", "/webhooks/github", skip_host=False)
+            connection.putheader(name, first)
+            connection.putheader(name, second)
+            if name != "Content-Length":
+                connection.putheader("Content-Length", "0")
+            connection.endheaders()
+            response = connection.getresponse()
+            assert response.status == 431
+            response.read()
+            connection.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=2)
+
+    assert handled == []
+
+
 def test_webhook_http_server_rejects_non_loopback_binding() -> None:
     application = WebhookIngressV1(
         (WebhookRouteBindingV1("/webhooks/github", lambda request: None),)
@@ -176,3 +248,61 @@ def test_webhook_http_server_rejects_non_loopback_binding() -> None:
         assert "loopback" in str(error)
     else:
         raise AssertionError("accepted a public webhook listener without an external TLS boundary")
+
+
+def test_webhook_http_server_allows_approved_cluster_wildcard_binding() -> None:
+    application = WebhookIngressV1(
+        (WebhookRouteBindingV1("/webhooks/github", lambda request: None),)
+    )
+    server = build_webhook_ingress_server_v1(
+        application,
+        host="0.0.0.0",
+        allow_non_loopback=True,
+    )
+    try:
+        assert server.server_address[0] == "0.0.0.0"
+    finally:
+        server.server_close()
+
+
+def test_nonce_suffix_is_opt_in_and_preserves_the_original_request_path() -> None:
+    calls = []
+    prefix = "/webhooks/notion/setup/"
+    ingress = WebhookIngressV1(
+        (
+            WebhookRouteBindingV1(prefix, lambda request: calls.append(request), nonce_suffix=True),
+            WebhookRouteBindingV1(prefix + "fixed", lambda request: calls.append("exact")),
+        )
+    )
+    path = prefix + "opaque_nonce-123"
+    assert ingress.handle("POST", path, {}, b"exact body").status == 204
+    assert calls[0].path == path
+    assert calls[0].body == b"exact body"
+    assert ingress.handle("POST", prefix + "fixed", {}, b"").status == 204
+    assert calls[1] == "exact"
+
+
+def test_nonce_suffix_rejects_path_and_query_variants_before_dispatch() -> None:
+    calls = []
+    prefix = "/webhooks/notion/setup/"
+    ingress = WebhookIngressV1(
+        (WebhookRouteBindingV1(prefix, calls.append, nonce_suffix=True),)
+    )
+    for suffix in ("", "a/b", "a?x=y", "a#fragment", "%2F", "%61", "a.b", "a" * 1025):
+        assert ingress.handle("POST", prefix + suffix, {}, b"").status == 404
+    assert ingress.handle("GET", prefix + "nonce", {}, b"").status == 405
+    assert not calls
+    with pytest.raises(ValueError):
+        WebhookRouteBindingV1("/webhooks/notion/setup", calls.append, nonce_suffix=True)
+
+
+def test_nonce_suffix_keeps_existing_request_bounds_before_dispatch() -> None:
+    calls = []
+    ingress = WebhookIngressV1(
+        (WebhookRouteBindingV1("/webhooks/notion/setup/", calls.append, nonce_suffix=True),),
+        limits=WebhookIngressLimitsV1(max_body_bytes=4, max_header_count=1, max_header_bytes=16),
+    )
+    path = "/webhooks/notion/setup/nonce"
+    assert ingress.handle("POST", path, {}, b"12345").status == 413
+    assert ingress.handle("POST", path, {"x": "a", "y": "b"}, b"").status == 431
+    assert not calls

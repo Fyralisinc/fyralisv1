@@ -24,6 +24,11 @@ SOURCE_FILES = (
     "web/tsconfig.app.json",
     "web/tsconfig.node.json",
     "scripts/serve_company_preview.py",
+    "scripts/serve_company_work_team.py",
+    "scripts/work_system_gate.py",
+    "scripts/qualify_goal_work_loop.py",
+    "scripts/qualify_unfamiliar_company_work.py",
+    "scripts/qualification_dependencies.py",
     "scripts/browser_origin.py",
     "scripts/company_host_config.py",
     "scripts/company_human_processing.py",
@@ -45,6 +50,18 @@ REQUIRED = (
 )
 
 
+class WorkQualification(Contract):
+    """Build-time fingerprints allow full gate receipts to travel without private fixtures."""
+
+    work_files_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    goal_files_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    goal_checkout_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+
+def manifest_digest(files: dict[str, str]) -> str:
+    return hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+
+
 class CompanyRelease(Contract):
     schema_version: Literal["company-release-v1"] = "company-release-v1"
     release_id: str = Field(min_length=1, pattern=r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
@@ -53,6 +70,7 @@ class CompanyRelease(Contract):
     migration_set_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
     session_contract_version: Literal["product-browser-session-v1"] = SESSION_CONTRACT_VERSION
     files: dict[str, str]
+    work_qualification: WorkQualification | None = None
 
 
 def source_files(root: Path) -> tuple[str, ...]:
@@ -104,7 +122,13 @@ def release_files(root: Path) -> tuple[str, ...]:
     return tuple(sorted(set(source_files(root)) | set(static)))
 
 
-def write_manifest(root: Path, *, release_id: str, source_revision: str) -> Path:
+def write_manifest(
+    root: Path,
+    *,
+    release_id: str,
+    source_revision: str,
+    work_qualification: WorkQualification | None = None,
+) -> Path:
     root = root.resolve()
     if any(not (root / name).is_file() for name in REQUIRED):
         raise ValueError(
@@ -115,6 +139,7 @@ def write_manifest(root: Path, *, release_id: str, source_revision: str) -> Path
     manifest = CompanyRelease(
         release_id=release_id,
         source_revision=source_revision,
+        work_qualification=work_qualification,
         source_inventory_digest=source_digest(root),
         migration_set_digest=load_migration_bundle(root / "migrations").migration_set_digest,
         files={name: file_digest(root, name) for name in release_files(root)},

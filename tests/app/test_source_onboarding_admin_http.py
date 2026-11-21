@@ -29,6 +29,8 @@ class FakeController:
             next_action="Begin the bounded canary",
             generation=7,
             actions=("authorize", "start canary"),
+            authorization_ownership="customer_owned_app",
+            official_documentation_url="https://api.slack.com/authentication/oauth-v2",
         )
 
     def list_sources(self) -> tuple[SourceCardView, ...]:
@@ -140,7 +142,7 @@ def test_bootstrap_token_is_accepted_only_as_exact_post_body_and_never_rendered(
     assert "A &amp; B" in text
     assert "Setup is unavailable in this server." in text
     assert "/setup" not in text
-    assert "<main>" in text
+    assert "<main" in text
     assert "<script" not in text
 
 
@@ -156,6 +158,8 @@ def test_source_detail_is_accessible_escaped_and_carries_csrf_action_fields() ->
     assert "A &amp; B" in text
     assert "Authorize the workspace" in text
     assert "Begin the bounded canary" in text
+    assert "Authorization ownership: <b>customer owned app</b>" in text
+    assert 'href="https://api.slack.com/authentication/oauth-v2"' in text
     assert f'name="csrf_token" value="{csrf}"' in text
     assert 'name="source_key" value="slack"' in text
     assert 'name="generation" value="7"' in text
@@ -322,6 +326,36 @@ def test_mounted_html_inherits_hub_security_headers_and_accessible_styles() -> N
     assert b":focus-visible" in response.body
 
 
+def test_miro_provider_callback_reaches_mounted_app_without_hub_session() -> None:
+    class Mounted:
+        def allows_unauthenticated(self, method: str, path: str) -> bool:
+            return method == "GET" and path == "/oauth/callback?state=valid&code=code"
+
+        def handle(
+            self,
+            method: str,
+            path: str,
+            headers: Mapping[str, str],
+            body: bytes,
+            *,
+            csrf_token: str,
+        ) -> SourceOnboardingAdminHttpResponse:
+            del headers, body
+            assert (method, path, csrf_token) == (
+                "GET",
+                "/oauth/callback?state=valid&code=code",
+                "",
+            )
+            return SourceOnboardingAdminHttpResponse(200, {}, b"Miro connected")
+
+    app = _app(FakeController(), mounted_apps={"miro": Mounted()})
+
+    response = app.handle("GET", "/oauth/miro/callback?state=valid&code=code", {}, b"")
+
+    assert response.status == 200
+    assert response.body == b"Miro connected"
+
+
 def test_responses_have_secure_headers_body_bounds_and_loopback_server_default() -> None:
     app = _app(FakeController())
     cookie, _csrf = _login(app)
@@ -426,3 +460,21 @@ def test_mounted_source_mutation_serializes_callbacks_actions_and_reads(
             release.set()
         assert first.result(timeout=5).status == 200
         assert second.result(timeout=5).status in {200, 303}
+
+
+@pytest.mark.parametrize("target", ["/sources", "/sources/slack/setup"])
+def test_unauthenticated_get_guides_native_login_without_weakening_mutations(target: str) -> None:
+    controller = FakeController()
+    app = _app(controller)
+    denied = app.handle("GET", target, {}, b"")
+    assert denied.status == 401
+    assert b'<a href="/">Sign in' in denied.body
+    assert b"bootstrap-secret" not in denied.body
+    mutation = app.handle("POST", "/sources/action", {}, b"")
+    assert mutation.status == 401
+    assert controller.actions == []
+    login = app.handle("GET", "/", {}, b"")
+    assert login.status == 200 and b'form method="post" action="/session"' in login.body
+    cookie, _csrf = _login(app)
+    corrected = app.handle("GET", "/sources", {"Cookie": cookie}, b"")
+    assert corrected.status == 200 and b"Slack" in corrected.body

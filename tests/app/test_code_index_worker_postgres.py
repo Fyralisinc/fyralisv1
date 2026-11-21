@@ -359,3 +359,50 @@ def test_code_index_lifecycle_tables_are_tenant_rls_protected(
         ("code_index_controls",),
         ("code_index_jobs",),
     ]
+
+
+def test_source_scoped_worker_does_not_claim_or_enqueue_another_source(
+    connection_factory,
+    instant,
+    tmp_path,
+):
+    root = tmp_path / "snapshot"
+    digest = _repository(root, "source_checkpoint")
+    snapshots = _Snapshots({"custody/scoped": root})
+    snapshot = CodeIndexSnapshotV1(custody_key="custody/scoped", custody_digest=digest)
+    default = _worker(connection_factory, instant, snapshots, [_authority()])
+    default.enqueue(_identity("a" * 40), snapshot=snapshot)
+    other = CodeIndexWorker(
+        connection_factory,
+        CodeIndexServiceV1(connection_factory),
+        snapshot_resolver=snapshots,
+        authority_reader=lambda _tenant, _source: _authority(),
+        source_instance_id="github:another",
+        clock=FrozenClock(instant),
+    )
+    assert (
+        other.run_one(
+            TenantId("tenant-code-worker"),
+            worker_id="scoped",
+            lease_until=instant + timedelta(minutes=5),
+        )
+        is None
+    )
+    with pytest.raises(PermissionError, match="another source"):
+        other.enqueue(_identity("a" * 40), snapshot=snapshot)
+    same = CodeIndexWorker(
+        connection_factory,
+        CodeIndexServiceV1(connection_factory),
+        snapshot_resolver=snapshots,
+        authority_reader=lambda _tenant, _source: _authority(),
+        source_instance_id="github:worker",
+        clock=FrozenClock(instant),
+    )
+    assert (
+        same.run_one(
+            TenantId("tenant-code-worker"),
+            worker_id="correct-source",
+            lease_until=instant + timedelta(minutes=5),
+        ).state
+        == "COMPLETE"
+    )

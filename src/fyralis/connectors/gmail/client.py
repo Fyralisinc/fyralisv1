@@ -14,13 +14,19 @@ from fyralis.connectors.http import (
     SourceAuthenticationError,
     SourceHttpClient,
     SourceHttpError,
+    SourceHttpUnavailable,
     SourceJsonResponseV1,
     SourceMalformedResponse,
     SourceRuntimeCredentialV1,
 )
 from fyralis.foundation import PrincipalId
 
-from .errors import GmailAcquisitionError, GmailHistoryExpired, GmailMalformedResponse
+from .errors import (
+    GmailAcquisitionError,
+    GmailAcquisitionUnavailable,
+    GmailHistoryExpired,
+    GmailMalformedResponse,
+)
 from .types import (
     GmailAttachmentHydrationV1,
     GmailHistoryPageV1,
@@ -538,6 +544,11 @@ class GmailReadOnlyClientV1:
             raise GmailAcquisitionError("Gmail authentication failed") from error
         except SourceMalformedResponse as error:
             raise GmailMalformedResponse("Gmail returned malformed JSON") from error
+        except SourceHttpUnavailable as error:
+            raise GmailAcquisitionUnavailable(
+                "Gmail provider temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except SourceHttpError as error:
             raise GmailAcquisitionError("Gmail provider request failed") from error
 

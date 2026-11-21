@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import ipaddress
-from collections.abc import Mapping
+import secrets
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Protocol, Self
 from urllib.parse import urlsplit
@@ -12,17 +14,28 @@ from urllib.parse import urlsplit
 import psycopg
 from pydantic import Field, SecretStr, field_validator, model_validator
 
+from fyralis.app.database_access import bind_tenant_session
+from fyralis.app.jira_publisher_app import JiraPublisherAppConfigV1, JiraPublisherAppStoreV1
 from fyralis.app.source_connection_lifecycle import (
     SourceConnectionLifecycleV1,
     SourceConnectionSnapshotV1,
+    SourceConnectionStateV1,
+    SourceSecretReferenceV1,
 )
 from fyralis.app.source_connection_postgres import PostgresSourceConnectionStoreV1
+from fyralis.app.source_credential_projection import (
+    VersionedSourceCredentialResolverV1,
+    VersionedSourceCredentialStoreV1,
+)
+from fyralis.app.source_credential_versions import SourceCredentialVersionError
+from fyralis.app.source_onboarding import TrialOnboardingError
 from fyralis.app.source_onboarding_admin import (
     SourceOnboardingAdminService,
     SourceOnboardingBinding,
 )
 from fyralis.app.source_onboarding_admin_http import (
     SourceOnboardingAdminHttpApp,
+    SourceOnboardingAdminHttpResponse,
     SourceOnboardingMountedApp,
 )
 from fyralis.app.source_onboarding_credential_custody import (
@@ -42,15 +55,26 @@ from fyralis.app.source_onboarding_github_runtime import (
     compose_github_source_onboarding_runtime_v1,
 )
 from fyralis.app.source_onboarding_google_workspace_runtime import (
+    GoogleWorkspaceCurrentLifecyclesV1,
     GoogleWorkspaceSourceOnboardingRuntimeConfigV1,
     compose_google_workspace_source_onboarding_runtime_v1,
 )
-from fyralis.app.source_onboarding_jira import JiraSourceOnboardingBridgeV1
+from fyralis.app.source_onboarding_jira import (
+    JiraCredentialHandoffBusyError,
+    JiraSourceOnboardingBridgeV1,
+)
 from fyralis.app.source_onboarding_jira_http import JiraSourceOnboardingHttpApp
-from fyralis.app.source_onboarding_jira_oauth import JiraOAuthCoordinatorV1
+from fyralis.app.source_onboarding_jira_oauth import (
+    JiraOAuthCoordinatorV1,
+    jira_token_bundle_expiration,
+)
+from fyralis.app.source_onboarding_jira_refresh import JiraOAuthCredentialManagerV1
 from fyralis.app.source_onboarding_machine_runtime import (
+    FirefliesSourceOnboardingRuntimeConfigV1,
+    GrafanaSourceOnboardingRuntimeConfigV1,
     MachineOnboardingRawCustodyV1,
     MachineSourceOnboardingRuntimeConfigV1,
+    MiroSourceOnboardingRuntimeConfigV1,
     compose_machine_onboarding_raw_custody_v1,
     compose_machine_source_onboarding_runtime_v1,
 )
@@ -62,16 +86,18 @@ from fyralis.app.source_onboarding_slack_notion_runtime import (
     SlackNotionSourceOnboardingRuntimeConfigV1,
     SlackNotionSourceOnboardingRuntimeV1,
 )
+from fyralis.app.source_onboarding_telegram_managed import (
+    compose_telegram_source_onboarding_runtime_v2,
+)
 from fyralis.app.source_onboarding_telegram_runtime import (
     TelegramSourceOnboardingRuntimeConfigV1,
-    compose_telegram_source_onboarding_runtime_v1,
 )
+from fyralis.app.source_sync_progress import PostgresSourceSyncProgress
 from fyralis.connectors import (
     EnvironmentSecretReferenceV1,
+    JiraCloudTrialInstallationConfigV1,
     KafkaRuntimeConfig,
     S3RawObjectStoreConfig,
-)
-from fyralis.connectors import (
     TelegramProcessTransportV1,
 )
 from fyralis.foundation import Contract
@@ -87,8 +113,11 @@ class JiraSourceOnboardingRuntimeConfigV1(Contract):
     source_instance_id: _Identifier
     canary_item_limit: int = Field(ge=1, le=100)
     credential_variable_name: str = Field(pattern=r"^[A-Z][A-Z0-9_]*$")
-    oauth_client_id: str = Field(min_length=1, max_length=512)
-    oauth_client_secret_reference: EnvironmentSecretReferenceV1
+    oauth_client_id: str = Field(default="unconfigured", min_length=1, max_length=512)
+    oauth_client_secret_reference: EnvironmentSecretReferenceV1 = EnvironmentSecretReferenceV1(
+        variable_name="JIRA_OAUTH_CLIENT_SECRET"
+    )
+    publisher_app: JiraPublisherAppConfigV1 | None = None
     secret_namespace: str
     secret_name: str
     secret_key: str = "credential"
@@ -96,12 +125,40 @@ class JiraSourceOnboardingRuntimeConfigV1(Contract):
     disabled_configuration_path: Path
     activation_directory: Path
 
+    @model_validator(mode="after")
+    def configured_publisher_or_explicit_legacy_app(self) -> Self:
+        if self.publisher_app is None and (
+            self.oauth_client_id == "unconfigured"
+            or not self.oauth_client_id.strip()
+            or not {"oauth_client_id", "oauth_client_secret_reference"} <= self.model_fields_set
+        ):
+            raise ValueError("Jira requires a publisher app or an explicit legacy test app pair")
+        return self
+
     @field_validator("secret_mount_root", "disabled_configuration_path", "activation_directory")
     @classmethod
     def absolute_path(cls, value: Path) -> Path:
         if not value.is_absolute():
             raise ValueError("source onboarding paths must be absolute")
         return value
+
+
+def jira_runtime_generation_v1(
+    config: JiraSourceOnboardingRuntimeConfigV1, generation: int
+) -> JiraSourceOnboardingRuntimeConfigV1:
+    if generation < config.installation_generation:
+        raise ValueError("Jira successor generation cannot go backwards")
+    if generation == config.installation_generation:
+        return config
+    return config.model_copy(
+        update={
+            "installation_generation": generation,
+            "disabled_configuration_path": config.disabled_configuration_path.parent
+            / f"generation-{generation}"
+            / config.disabled_configuration_path.name,
+            "activation_directory": config.activation_directory / f"generation-{generation}",
+        }
+    )
 
 
 class MachineOnboardingRawCustodyRuntimeConfigV1(Contract):
@@ -169,9 +226,14 @@ class SourceOnboardingRuntimeConfigV1(Contract):
             raise ValueError("source onboarding requires at least one configured source")
         targets: list[tuple[str, str, str]] = []
         mounts: list[Path] = []
+        app_metadata_directories: list[Path] = []
         governed_machine_sources = {item.source_key for item in self.machine_sources} - {
             "fireflies",
             "grafana",
+            "miro",
+            "figma",
+            "ashby",
+            "hibob",
         }
         if governed_machine_sources and self.machine_raw_custody is None:
             raise ValueError("governed machine sources require raw custody")
@@ -185,6 +247,19 @@ class SourceOnboardingRuntimeConfigV1(Contract):
                 (self.jira.secret_namespace, self.jira.secret_name, self.jira.secret_key)
             )
             mounts.append((self.jira.secret_mount_root / self.jira.secret_key).resolve())
+            if self.jira.publisher_app is not None:
+                jira_app = self.jira.publisher_app
+                targets.append(
+                    (
+                        jira_app.secret_target.namespace,
+                        jira_app.secret_target.secret_name,
+                        jira_app.secret_target.secret_key,
+                    )
+                )
+                mounts.append(
+                    (jira_app.secret_mount_root / jira_app.secret_target.secret_key).resolve()
+                )
+                app_metadata_directories.append(jira_app.state_directory.resolve())
         if self.google_workspace is not None:
             google_target = self.google_workspace.gmail.target()
             targets.append(
@@ -194,11 +269,37 @@ class SourceOnboardingRuntimeConfigV1(Contract):
                 (self.google_workspace.gmail.secret_mount_root / google_target.secret_key).resolve()
             )
         if self.slack_notion is not None:
-            for token in (self.slack_notion.slack_token, self.slack_notion.notion_token):
+            for token in (
+                self.slack_notion.slack_token,
+                self.slack_notion.slack_signing_secret,
+                self.slack_notion.notion_token,
+            ):
                 target = token.target()
                 targets.append((target.namespace, target.secret_name, target.secret_key))
                 mounts.append((token.secret_mount_root / target.secret_key).resolve())
+            for app in (self.slack_notion.slack_app, self.slack_notion.notion_app):
+                if app is not None:
+                    target = app.secret_target
+                    targets.append((target.namespace, target.secret_name, target.secret_key))
+                    mounts.append((app.secret_mount_root / target.secret_key).resolve())
+                    app_metadata_directories.append(app.state_directory.resolve())
         if self.github is not None:
+            github_identity = self.github.authority or self.github.policy
+            if github_identity is None or github_identity.tenant_id != self.tenant_id:
+                raise ValueError("GitHub onboarding tenant differs from runtime")
+            if self.github.policy is not None:
+                targets.append(
+                    (
+                        self.github.private_key_namespace,
+                        self.github.private_key_secret_name,
+                        self.github.registration_secret_key,
+                    )
+                )
+                mounts.append(
+                    (
+                        self.github.private_key_mount_root / self.github.registration_secret_key
+                    ).resolve()
+                )
             for target, root in (
                 (self.github.private_key_target(), self.github.private_key_mount_root),
                 (self.github.webhook_target(), self.github.webhook_mount_root),
@@ -213,10 +314,37 @@ class SourceOnboardingRuntimeConfigV1(Contract):
             target = machine.target()
             targets.append((target.namespace, target.secret_name, target.secret_key))
             mounts.append((machine.secret_mount_root / target.secret_key).resolve())
+            if isinstance(machine, MiroSourceOnboardingRuntimeConfigV1):
+                miro_app = machine.oauth_app
+                if miro_app is not None:
+                    target = miro_app.secret_target
+                    targets.append((target.namespace, target.secret_name, target.secret_key))
+                    mounts.append((miro_app.secret_mount_root / target.secret_key).resolve())
+                    app_metadata_directories.append(miro_app.state_directory.resolve())
+            if isinstance(
+                machine,
+                (
+                    FirefliesSourceOnboardingRuntimeConfigV1,
+                    GrafanaSourceOnboardingRuntimeConfigV1,
+                ),
+            ):
+                webhook_target = machine.webhook_target()
+                targets.append(
+                    (
+                        webhook_target.namespace,
+                        webhook_target.secret_name,
+                        webhook_target.secret_key,
+                    )
+                )
+                mounts.append(
+                    (machine.webhook_secret_mount_root / webhook_target.secret_key).resolve()
+                )
         if len(targets) != len(set(targets)):
             raise ValueError("configured sources must not share a Kubernetes Secret key")
         if len(mounts) != len(set(mounts)):
             raise ValueError("configured sources must not share a credential mount file")
+        if len(app_metadata_directories) != len(set(app_metadata_directories)):
+            raise ValueError("configured apps must not share metadata directories")
         return self
 
 
@@ -272,20 +400,23 @@ class SourceOnboardingExecutableRuntimeV1:
             closeable.close()
 
 
-def _compose_jira(
+def _compose_jira_generation(
     config: SourceOnboardingRuntimeConfigV1,
     jira: JiraSourceOnboardingRuntimeConfigV1,
     *,
     store: PostgresSourceConnectionStoreV1,
     environment: Mapping[str, str],
     patch_secret: KubernetesSecretPatch | None = None,
-) -> tuple[SourceOnboardingBinding, JiraSourceOnboardingHttpApp]:
+    previous_configuration: JiraCloudTrialInstallationConfigV1 | None = None,
+    reconnect: Callable[[], None] | None = None,
+    review_current_grant: Callable[[], None] | None = None,
+) -> tuple[SourceOnboardingBinding, JiraSourceOnboardingHttpApp, JiraSourceOnboardingBridgeV1]:
     if not jira.secret_mount_root.is_dir():
         raise ValueError("source onboarding credential mount directory is unavailable")
     target = KubernetesSecretTargetV1(
         namespace=jira.secret_namespace, secret_name=jira.secret_name, secret_key=jira.secret_key
     )
-    resolver = MountedKubernetesSourceCredentialResolverV1(
+    mounted_resolver = MountedKubernetesSourceCredentialResolverV1(
         targets={"jira": target}, mount_roots={"jira": jira.secret_mount_root}
     )
     lifecycle = store.load(
@@ -301,17 +432,87 @@ def _compose_jira(
         )
     elif lifecycle.snapshot.canary_item_limit != jira.canary_item_limit:
         raise ValueError("source onboarding canary bound changed for the saved generation")
-    custody = KubernetesSourceCredentialStoreV1(
-        targets={"jira": target},
-        patch_secret=patch_secret or InClusterKubernetesSecretPatchV1(),
+    versions = store.credential_version_store(
+        source_key="jira",
+        connector_installation_id=jira.connector_installation_id,
+        installation_generation=jira.installation_generation,
     )
+    custody = VersionedSourceCredentialStoreV1(
+        KubernetesSourceCredentialStoreV1(
+            targets={"jira": target},
+            patch_secret=patch_secret or InClusterKubernetesSecretPatchV1(),
+        ),
+        versions,
+        source_key="jira",
+        connector_installation_id=jira.connector_installation_id,
+        installation_generation=jira.installation_generation,
+        credential_expiration=jira_token_bundle_expiration,
+    )
+    resolver = VersionedSourceCredentialResolverV1(
+        mounted_resolver.resolve,
+        versions,
+    )
+    publisher = (
+        None
+        if jira.publisher_app is None
+        else JiraPublisherAppStoreV1(
+            jira.publisher_app,
+            tenant_id=config.tenant_id,
+            connector_installation_id=jira.connector_installation_id,
+            installation_generation=jira.installation_generation,
+            origin=config.origin,
+            store=store,
+            patch_secret=patch_secret or InClusterKubernetesSecretPatchV1(),
+        )
+    )
+    oauth = JiraOAuthCoordinatorV1(
+        public_base_url=config.origin,
+        client_id=jira.oauth_client_id,
+        resolve_client_secret=lambda: environment.get(
+            jira.oauth_client_secret_reference.variable_name, ""
+        ),
+        states=store.oauth_state_store(
+            source_key="jira",
+            connector_installation_id=jira.connector_installation_id,
+            installation_generation=jira.installation_generation,
+        ),
+        app_credentials=publisher.load if publisher is not None else None,
+    )
+    credential_manager = JiraOAuthCredentialManagerV1(
+        oauth=oauth,
+        versions=versions,
+        custody=custody,
+        resolve_bundle=resolver.resolve,
+        secret_reference=SourceSecretReferenceV1(
+            secret_id=(
+                f"secret://kubernetes/{target.namespace}/{target.secret_name}/{target.secret_key}"
+            )
+        ),
+        source_key="jira",
+        connector_installation_id=jira.connector_installation_id,
+        installation_generation=jira.installation_generation,
+    )
+
+    def require_current_generation() -> None:
+        latest = store.latest_generation(
+            connector_installation_id=jira.connector_installation_id,
+            minimum_generation=jira.installation_generation,
+        )
+        saved = store.load(
+            connector_installation_id=jira.connector_installation_id,
+            installation_generation=jira.installation_generation,
+        )
+        if latest != jira.installation_generation or (
+            saved is not None and saved.snapshot.state is SourceConnectionStateV1.DISCONNECTED
+        ):
+            raise TrialOnboardingError("Jira credential generation is no longer current")
+
     bridge = JiraSourceOnboardingBridgeV1(
         lifecycle=lifecycle,
         credential_entry=SourceOnboardingCredentialEntryV1(
             source_key="jira",
             lifecycle=lifecycle,
             store=custody,
-            resolve_credential=resolver.resolve,
         ),
         resolve_secret=resolver.resolve,
         tenant_id=config.tenant_id,
@@ -319,21 +520,277 @@ def _compose_jira(
         credential_variable_name=jira.credential_variable_name,
         disabled_configuration_path=jira.disabled_configuration_path,
         activation_directory=jira.activation_directory,
-        oauth=JiraOAuthCoordinatorV1(
-            public_base_url=config.origin,
-            client_id=jira.oauth_client_id,
-            resolve_client_secret=lambda: environment.get(
-                jira.oauth_client_secret_reference.variable_name, ""
-            ),
-        ),
+        oauth=oauth,
+        credential_manager=credential_manager,
         persist_setup_context=store.save_jira_setup_context,
         load_setup_context=store.load_jira_setup_context,
+        previous_configuration=previous_configuration,
+        require_current_generation=require_current_generation,
     )
     return (
         SourceOnboardingBinding(lifecycle, _MountedJiraActions()),
         JiraSourceOnboardingHttpApp(
-            bridge, installation_generation=jira.installation_generation, origin=config.origin
+            bridge,
+            installation_generation=jira.installation_generation,
+            origin=config.origin,
+            reconnect=reconnect,
+            review_current_grant=review_current_grant,
+            publisher_app=publisher,
         ),
+        bridge,
+    )
+
+
+class _JiraCurrentGenerationApp:
+    def __init__(
+        self,
+        current: Callable[
+            [],
+            tuple[
+                SourceOnboardingBinding, JiraSourceOnboardingHttpApp, JiraSourceOnboardingBridgeV1
+            ],
+        ],
+    ) -> None:
+        self._current = current
+
+    def allows_unauthenticated(self, method: str, path: str) -> bool:
+        return JiraSourceOnboardingHttpApp.allows_unauthenticated(method, path)
+
+    def handle(
+        self, method: str, path: str, headers: Mapping[str, str], body: bytes, *, csrf_token: str
+    ) -> SourceOnboardingAdminHttpResponse:
+        return self._current()[1].handle(method, path, headers, body, csrf_token=csrf_token)
+
+
+def _compose_jira(
+    config: SourceOnboardingRuntimeConfigV1,
+    jira: JiraSourceOnboardingRuntimeConfigV1,
+    *,
+    store: PostgresSourceConnectionStoreV1,
+    environment: Mapping[str, str],
+    patch_secret: KubernetesSecretPatch | None = None,
+) -> tuple[SourceOnboardingBinding, SourceOnboardingMountedApp]:
+    cached: (
+        tuple[SourceOnboardingBinding, JiraSourceOnboardingHttpApp, JiraSourceOnboardingBridgeV1]
+        | None
+    ) = None
+    generation = 0
+
+    target = KubernetesSecretTargetV1(
+        namespace=jira.secret_namespace, secret_name=jira.secret_name, secret_key=jira.secret_key
+    )
+    mounted = MountedKubernetesSourceCredentialResolverV1(
+        targets={"jira": target}, mount_roots={"jira": jira.secret_mount_root}
+    )
+    reference = SourceSecretReferenceV1(
+        secret_id=(
+            f"secret://kubernetes/{target.namespace}/{target.secret_name}/{target.secret_key}"
+        )
+    )
+
+    def handoff(predecessor_generation: int, *, start_successor: bool) -> None:
+        versions = store.credential_version_store(
+            source_key="jira",
+            connector_installation_id=jira.connector_installation_id,
+            installation_generation=predecessor_generation,
+        )
+        active = versions.active()
+        if active is None:
+            raise JiraCredentialHandoffBusyError("Jira predecessor credential is unavailable")
+        owner = f"jira-handoff-{secrets.token_urlsafe(18)}"
+        now = datetime.now(UTC)
+        if not versions.claim_refresh(
+            active.credential_version,
+            owner=owner,
+            now=now,
+            lease_expires_at=now + timedelta(minutes=2),
+        ):
+            raise JiraCredentialHandoffBusyError("Jira credential refresh is in progress")
+        fenced = not start_successor
+        retired = False
+        try:
+            # Resolve again under the claimed version lease: an earlier refresh may have
+            # staged another pair between the initial credential read and this claim.
+            bundle = VersionedSourceCredentialResolverV1(mounted.resolve, versions).resolve(
+                reference
+            )
+            pinned = versions.active()
+            if (
+                pinned is None
+                or pinned.credential_version != active.credential_version
+                or pinned.refresh_lease_owner != owner
+                or pinned.refresh_lease_expires_at is None
+                or pinned.refresh_lease_expires_at <= datetime.now(UTC)
+            ):
+                raise JiraCredentialHandoffBusyError(
+                    "Jira credential version changed before handoff"
+                )
+            if start_successor:
+                binding = current()[0]
+                snapshot = binding.lifecycle.snapshot
+                if snapshot.installation_generation != predecessor_generation:
+                    raise JiraCredentialHandoffBusyError("Jira generation changed before handoff")
+                if snapshot.state is not SourceConnectionStateV1.DISCONNECTED:
+                    binding.lifecycle.disconnect(installation_generation=predecessor_generation)
+                fenced = True
+                store.start_successor(
+                    connector_installation_id=jira.connector_installation_id,
+                    predecessor_generation=predecessor_generation,
+                )
+            # No provider request runs inside this lease. Pending projection remains durable
+            # if the new lifecycle or mounted confirmation needs an explicit retry.
+            current()[2].stage_current_grant(token_bundle=bundle)
+        finally:
+            if fenced:
+                try:
+                    versions.require_reconnect(
+                        active.credential_version,
+                        now=datetime.now(UTC),
+                        expected_refresh_owner=owner,
+                    )
+                    retired = True
+                except SourceCredentialVersionError as error:
+                    raise JiraCredentialHandoffBusyError(
+                        "Jira credential lease expired during handoff"
+                    ) from error
+            if not retired:
+                current_version = versions.active()
+                if (
+                    current_version is not None
+                    and current_version.credential_version == active.credential_version
+                    and current_version.refresh_lease_owner == owner
+                ):
+                    versions.release_refresh(active.credential_version, owner=owner)
+
+    def review() -> None:
+        binding, _, bridge = current()
+        snapshot = binding.lifecycle.snapshot
+        if (
+            snapshot.state
+            not in {
+                SourceConnectionStateV1.SETUP,
+                SourceConnectionStateV1.AUTHORIZATION_READY,
+            }
+            or snapshot.installation_generation <= jira.installation_generation
+        ):
+            raise TrialOnboardingError("Jira current grant review requires a disabled successor")
+        versions = store.credential_version_store(
+            source_key="jira",
+            connector_installation_id=jira.connector_installation_id,
+            installation_generation=snapshot.installation_generation,
+        )
+        # Always recover the successor's own pending/active digest, even when a crash left
+        # its lifecycle in SETUP. Never fall back to a retired predecessor's credential.
+        bundle = VersionedSourceCredentialResolverV1(mounted.resolve, versions).resolve(reference)
+        predecessor = store.credential_version_store(
+            source_key="jira",
+            connector_installation_id=jira.connector_installation_id,
+            installation_generation=snapshot.installation_generation - 1,
+        )
+        if predecessor.active() is not None:
+            handoff(snapshot.installation_generation - 1, start_successor=False)
+        bridge.review_current_grant(token_bundle=bundle)
+
+    def reconnect() -> None:
+        binding, _, bridge = current()
+        snapshot = binding.lifecycle.snapshot
+        if snapshot.state not in {
+            SourceConnectionStateV1.ACTIVE,
+            SourceConnectionStateV1.HEALTHY,
+            SourceConnectionStateV1.ACTION_REQUIRED,
+            SourceConnectionStateV1.DISCONNECTED,
+        }:
+            raise TrialOnboardingError("Jira reconnect requires an existing reviewed installation")
+        if snapshot.state is not SourceConnectionStateV1.DISCONNECTED:
+            # Any needed refresh finishes before pinning; none may run while the handoff owns
+            # the old version lease. A busy old refresh leaves the lifecycle unchanged.
+            bridge.reusable_token_bundle()
+        handoff(snapshot.installation_generation, start_successor=True)
+        review()
+
+    def current() -> tuple[
+        SourceOnboardingBinding, JiraSourceOnboardingHttpApp, JiraSourceOnboardingBridgeV1
+    ]:
+        nonlocal cached, generation
+        latest = store.latest_generation(
+            connector_installation_id=jira.connector_installation_id,
+            minimum_generation=jira.installation_generation,
+        )
+        persisted = store.load(
+            connector_installation_id=jira.connector_installation_id, installation_generation=latest
+        )
+        changed = (
+            cached is not None
+            and persisted is not None
+            and cached[0].lifecycle.snapshot != persisted.snapshot
+        )
+        if cached is None or generation != latest or changed:
+            previous = None
+            if latest > jira.installation_generation:
+                predecessor = jira_runtime_generation_v1(jira, latest - 1)
+                path = predecessor.activation_directory / "jira-installation.json"
+                for artifact in (path, predecessor.disabled_configuration_path):
+                    if (
+                        artifact.is_symlink()
+                        or not artifact.is_file()
+                        or artifact.stat().st_mode & 0o077
+                        or artifact.stat().st_size > 1_048_576
+                    ):
+                        raise TrialOnboardingError("Jira predecessor artifact is not protected")
+                previous = JiraCloudTrialInstallationConfigV1.model_validate_json(
+                    path.read_bytes(), strict=True
+                )
+                approved = JiraCloudTrialInstallationConfigV1.model_validate_json(
+                    predecessor.disabled_configuration_path.read_bytes(), strict=True
+                )
+                if (
+                    not previous.enabled
+                    or previous.tenant_id != config.tenant_id
+                    or previous.source_instance_id != jira.source_instance_id
+                    or previous.connector_installation_id != jira.connector_installation_id
+                    or previous.installation_generation != latest - 1
+                    or previous.model_copy(update={"enabled": False}) != approved
+                ):
+                    raise TrialOnboardingError(
+                        "Jira predecessor artifact differs from reviewed authority"
+                    )
+                predecessor_lifecycle = store.load(
+                    connector_installation_id=jira.connector_installation_id,
+                    installation_generation=latest - 1,
+                )
+                if (
+                    predecessor_lifecycle is None
+                    or predecessor_lifecycle.snapshot.state
+                    is not SourceConnectionStateV1.DISCONNECTED
+                    or previous.expected_account_id
+                    != predecessor_lifecycle.snapshot.authority_reference
+                    or previous.allowed_project_ids
+                    != frozenset(predecessor_lifecycle.snapshot.selected_scope_ids)
+                ):
+                    raise TrialOnboardingError(
+                        "Jira predecessor lifecycle differs from reviewed authority"
+                    )
+            cached = _compose_jira_generation(
+                config,
+                jira_runtime_generation_v1(jira, latest),
+                store=store,
+                environment=environment,
+                patch_secret=patch_secret,
+                previous_configuration=previous,
+                reconnect=reconnect,
+                review_current_grant=review if previous is not None else None,
+            )
+            generation = latest
+        return cached
+
+    initial = current()
+    return (
+        SourceOnboardingBinding(
+            initial[0].lifecycle,
+            _MountedJiraActions(),
+            lifecycle_provider=lambda: current()[0].lifecycle,
+        ),
+        _JiraCurrentGenerationApp(current),
     )
 
 
@@ -348,9 +805,17 @@ def compose_source_onboarding_runtime_v1(
     bootstrap = environment.get("FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN", "")
     if not database_url.strip() or not bootstrap.strip():
         raise ValueError("source onboarding database and bootstrap credentials are required")
-    store = PostgresSourceConnectionStoreV1(
-        lambda: psycopg.connect(database_url, connect_timeout=10), tenant_id=config.tenant_id
-    )
+
+    def connect() -> psycopg.Connection[tuple[object, ...]]:
+        connection = psycopg.connect(database_url, connect_timeout=10)
+        try:
+            bind_tenant_session(connection, config.tenant_id)
+        except BaseException:
+            connection.close()
+            raise
+        return connection
+
+    store = PostgresSourceConnectionStoreV1(connect, tenant_id=config.tenant_id)
     bindings: dict[str, SourceOnboardingBinding] = {}
     mounted_apps: dict[str, SourceOnboardingMountedApp] = {}
     closeables: list[_Closeable] = []
@@ -371,12 +836,14 @@ def compose_source_onboarding_runtime_v1(
                 config.google_workspace,
                 origin=config.origin,
                 store=store,
+                patch_secret=patch_secret,
             )
             google_services = google_workspace_runtime.service_bindings
             bindings["google_workspace"] = SourceOnboardingBinding(
                 lifecycle=google_services["gmail"].lifecycle,
                 adapter=google_services["gmail"].adapter,
-                components={name: binding.lifecycle for name, binding in google_services.items()},
+                components=GoogleWorkspaceCurrentLifecyclesV1(google_services),
+                lifecycle_provider=google_services["gmail"].current_lifecycle,
             )
             mounted_apps["google_workspace"] = google_workspace_runtime.mounted_app
         if config.github is not None:
@@ -384,6 +851,7 @@ def compose_source_onboarding_runtime_v1(
                 config.github,
                 origin=config.origin,
                 store=store,
+                patch_secret=patch_secret,
             )
             bindings["github"] = github_runtime.binding
             mounted_apps["github"] = github_runtime.mounted_app
@@ -406,15 +874,18 @@ def compose_source_onboarding_runtime_v1(
                 store=store,
                 patch_secret=patch_secret,
             )
-            bindings.update(oauth_runtime.bindings)
-            mounted_apps.update(oauth_runtime.mounted_apps)
+            for provider, binding in oauth_runtime.bindings.items():
+                bindings[provider] = binding
+            for mounted_provider, mounted_app in oauth_runtime.mounted_apps.items():
+                mounted_apps[mounted_provider] = mounted_app
         if config.telegram is not None:
-            telegram_runtime = compose_telegram_source_onboarding_runtime_v1(
+            telegram_runtime = compose_telegram_source_onboarding_runtime_v2(
                 config.telegram,
                 tenant_id=config.tenant_id,
                 origin=config.origin,
                 store=store,
                 environment=environment,
+                patch_secret=patch_secret,
             )
             bindings["telegram"] = telegram_runtime.binding
             mounted_apps["telegram"] = telegram_runtime.mounted_app
@@ -435,7 +906,10 @@ def compose_source_onboarding_runtime_v1(
             closeables.append(signal_runtime)
         if machine_raw_custody is not None:
             raw_custody = machine_raw_custody
-        elif config.machine_raw_custody is not None:
+        elif config.machine_raw_custody is not None and any(
+            machine.source_key not in {"miro", "fireflies", "grafana", "figma", "ashby", "hibob"}
+            for machine in config.machine_sources
+        ):
             password_name = config.machine_raw_custody.kafka_sasl_password_variable_name
             sasl_password = environment.get(password_name, "") if password_name else None
             if password_name and not sasl_password:
@@ -480,7 +954,10 @@ def compose_source_onboarding_runtime_v1(
         if len(identities) != len(set(identities)):
             raise ValueError("configured sources must not share an installation generation")
         application = SourceOnboardingAdminHttpApp(
-            SourceOnboardingAdminService(bindings=bindings),
+            SourceOnboardingAdminService(
+                bindings=bindings,
+                sync_progress=PostgresSourceSyncProgress(connect, tenant_id=config.tenant_id),
+            ),
             bootstrap_token=SecretStr(bootstrap),
             origin=config.origin,
             secure_cookie=True,

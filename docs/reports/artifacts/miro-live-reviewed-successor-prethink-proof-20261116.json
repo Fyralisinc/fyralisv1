@@ -1,0 +1,62 @@
+{
+  "observed_at": "20261116T111007Z",
+  "provider_calls": 0,
+  "live_writes": 0,
+  "s3_reads": 0,
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "prior_sha_receipt": "miro-live-current-v2-20261116T110749Z.json",
+  "current_g2_native_authority": true,
+  "retired_g1_source_authority_denied": true,
+  "retired_g1_checkpoint_digest_denied": true,
+  "exact_g2_raw_count": 4,
+  "exact_g2_normalized_receipt_count": 4,
+  "exact_g2_normalized_evidence_ids_count": 4,
+  "current_installation_authorization_generation": 2,
+  "grounding_work_original_generations": {
+    "1": 4
+  },
+  "current_item_authorization_generations": {
+    "2": 4
+  },
+  "current_g2_allowed_item_count": 4,
+  "current_native_authority_valid_count": 4,
+  "current_ready_count": 4,
+  "current_primary_grounding_resolved_count": 4,
+  "route_states": [
+    [
+      "pending",
+      0,
+      4
+    ]
+  ],
+  "source_total_evidence_count": 7,
+  "current_native_get_count": 4,
+  "current_native_bulk_count": 4,
+  "current_native_visible_count": 4,
+  "M1_current_count": 1,
+  "currently_authorized_routes": 4,
+  "current_canonical_ids_match_prior_content": true,
+  "same_reviewed_board_scope": true,
+  "same_reviewed_team": true,
+  "same_authorizing_user": true,
+  "generation": 2,
+  "verified_g2_raw_sha_count": 4,
+  "M1_verified_g2_raw_count": 1,
+  "status": "verified_successor_current_witness",
+  "schema_version": "miro-live-reviewed-successor-prethink-v1",
+  "scope": "Local Kubernetes immutable v21; real human same-app reuse, fresh OAuth, one reviewed board, canary/approval/activation, generation2 bounded capture",
+  "canonical_identity_semantics": "Stable immutable canonical IDs and original grounding-work IDs are intentionally reused only after fresh exact generation2 raw/normalization witnesses and current generation2 authorization heads. Retired generation1 producer/checkpoint authority is still denied.",
+  "private_receipt_sha256": {
+    "miro-live-successor-current-v3-20261116T111007Z.json": "6d72ceb6bee8ea90511bd6fc52e51ad7f9002aeeb0b671352b91c19d618f6c69",
+    "miro-live-current-v2-20261116T110749Z.json": "d0cd747a454459c29875302e3ad9ebb8e673fa12dc69995b69ad0fe15cbe3908",
+    "miro-live-reconnect-watch-20261116T110350Z.json": "605ae176b86a78d0fabaff5491b357b58dcd014144636672ee9ff1695181ffb8",
+    "miro-live-automatic-rotation-chronology-20261116T103114Z.json": "246813654bb58bdeff4d33347cdbab101dc96422125cb6a0e8e8d58d7bce2761"
+  },
+  "remaining_qualification": [
+    "Natural expiry and unexpected external revocation not claimed.",
+    "Outside-developer-team distribution, broader company/private-board visibility and representative partner content/load unqualified.",
+    "Shared target-cloud/admin-auth/managed-secrets/security/restore/load/release closure remains."
+  ],
+  "provider_calls_field_scope": "Read-only observer calls only; qualification traces actual provider data fetched by managed workers and human authorization."
+}

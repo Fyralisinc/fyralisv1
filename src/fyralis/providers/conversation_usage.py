@@ -1,5 +1,6 @@
 """Invocation accounting: measured transport bytes and reported tokens remain distinct."""
 
+import json
 from dataclasses import asdict, dataclass
 from threading import Lock
 
@@ -14,6 +15,98 @@ def stage_contact_minimum(stage: str, *, goals: bool = False, correction: bool =
     if stage == "person-goals-prepare":
         return 2  # An authored personal view cannot be released without independent review.
     return atomic_contact_minimum(stage, goals=goals, correction=correction)
+
+
+
+
+def validated_http_usage(value: object) -> dict[str, int] | None:
+    """Complete measured HTTP accounting, never defaults for missing required usage."""
+    if not isinstance(value, dict):
+        return None
+    result: dict[str, int] = {}
+    for field in ("input_tokens", "output_tokens"):
+        count = value.get(field)
+        if type(count) is not int or count < 0:
+            return None
+        result[field] = count
+    for field, group, nested in (
+        ("cached_input_tokens", "input_tokens_details", "cached_tokens"),
+        ("reasoning_output_tokens", "output_tokens_details", "reasoning_tokens"),
+    ):
+        details = value.get(group)
+        if details is not None and not isinstance(details, dict):
+            return None
+        count = value.get(field, details.get(nested) if details else None)
+        if count is not None:
+            if type(count) is not int or count < 0:
+                return None
+            result[field] = count
+    return result
+
+
+def http_usage(raw: bytes) -> dict[str, int] | None:
+    """One native decoder for ordinary JSON and Responses SSE receipt accounting."""
+    try:
+        records = [json.loads(raw)]
+    except (ValueError, UnicodeError):
+        records = []
+        for line in raw.splitlines():
+            try:
+                records.append(json.loads(line.removeprefix(b"data: ")))
+            except (ValueError, UnicodeError):
+                continue
+    usage = None
+    for record in records:
+        if isinstance(record, dict):
+            response = record.get("response")
+            candidate = record.get("usage") or (
+                response.get("usage") if isinstance(response, dict) else None
+            )
+            if isinstance(candidate, dict):
+                usage = candidate
+    return validated_http_usage(usage)
+
+
+def settled_http_usage(
+    raw: bytes, status: int | None, failure: str | None
+) -> dict[str, int] | None:
+    """Failed delivery can retain known usage, never authority to retry or a valid result."""
+    usage = http_usage(raw)
+    if usage is None or status is None or not 200 <= status < 300:
+        return None
+    if failure is None:
+        return usage
+    try:
+        records = [json.loads(raw)]
+    except (ValueError, UnicodeError):
+        records = []
+        for line in raw.splitlines():
+            if not line.startswith(b"data: "):
+                continue
+            try:
+                records.append(json.loads(line[6:]))
+            except (ValueError, UnicodeError):
+                continue
+    completed = []
+    for record in records:
+        if not isinstance(record, dict):
+            continue
+        response = (
+            record.get("response")
+            if record.get("type") == "response.completed"
+            else record
+            if record.get("object") == "response"
+            else None
+        )
+        if (
+            isinstance(response, dict)
+            and response.get("status") == "completed"
+            and isinstance(response.get("id"), str)
+            and response["id"]
+            and validated_http_usage(response.get("usage")) == usage
+        ):
+            completed.append(response)
+    return usage if len(completed) == 1 else None
 
 
 @dataclass
@@ -176,6 +269,24 @@ class ConversationBudget:
             self._contexts[usage.physical_calls] = added
             self._context_work += added
             return usage.physical_calls
+
+    def restore_call(self, ordinal: int, *, input_token_reservation: int) -> None:
+        """Reattach a host-validated persisted HTTP reservation for settlement."""
+        with self._lock:
+            usage = self.usage
+            open_slots = usage.in_flight_calls - len(self._pending)
+            unclaimed = usage.reserved_input_tokens - sum(
+                call.reservation for call in self._pending.values() if not call.input_reported
+            )
+            if (
+                type(ordinal) is not int or not 1 <= ordinal <= usage.physical_calls
+                or ordinal in self._pending or open_slots < 1
+                or type(input_token_reservation) is not int
+                or not 0 <= input_token_reservation <= unclaimed
+                or (open_slots == 1 and input_token_reservation != unclaimed)
+            ):
+                raise ValueError("HTTP receipt does not match the persisted reservation")
+            self._pending[ordinal] = _Invocation(input_token_reservation)
 
     def _finish(self, ordinal: int) -> None:
         pending = self._pending.pop(ordinal, None)

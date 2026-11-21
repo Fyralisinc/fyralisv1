@@ -137,14 +137,14 @@ describe("a compact Home preserves meaning through a decision", () => {
         name: /Review details: Confirm the release engineer/,
       }),
     ).toBeVisible();
-    expect(screen.getByText("Checks before your decision")).toBeVisible();
+    expect(screen.getByText("These requirements predate your recorded decision.")).toBeVisible();
     const checkMap = screen.getByRole("group", { name: "Goal completion map" });
     expect(
       within(checkMap).getByText(s.focuses.atlas.gap.conditions[1].label),
     ).toBeVisible();
     expect(s.focuses.atlas.gap.conditions[1].status).toBe("blocked");
     expect(
-      screen.getByText(s.focuses.atlas.gap.conditions[1].summary),
+      screen.getByText(s.focuses.atlas.gap.conditions[1].summary, {selector:"p"}),
     ).not.toBeVisible();
     await userEvent.click(
       within(checkMap).getByRole("button", {
@@ -152,7 +152,7 @@ describe("a compact Home preserves meaning through a decision", () => {
       }),
     );
     expect(
-      screen.getByText(s.focuses.atlas.gap.conditions[1].summary),
+      screen.getByText(s.focuses.atlas.gap.conditions[1].summary, {selector:"p"}),
     ).toBeVisible();
   });
   it("keeps other goals behind one disclosure without promoting them to personal actions", async () => {
@@ -186,7 +186,7 @@ describe("a compact Home preserves meaning through a decision", () => {
     ).toBeVisible();
     expect(
       within(
-        screen.getByRole("region", { name: "Goals needing your attention" }),
+        screen.getByRole("region", { name: "Needs you" }),
       ).getAllByRole("article"),
     ).toHaveLength(3);
   });

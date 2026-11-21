@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { decisionTitle } from "./ExactDecisionReview";
 import { ForwardIcon } from "./GoalVisuals";
 import type { WaitingItem } from "../model";
 
@@ -7,16 +8,19 @@ export function DecisionRequests({
   items,
   loading = false,
   failed = false,
+  canRecordDecision = true,
   onRetry,
   onOpen,
 }: {
   items: WaitingItem[];
   loading?: boolean;
   failed?: boolean;
+  canRecordDecision?: boolean;
   onRetry?: () => void;
   onOpen: (id: string) => void;
 }) {
   const [visible, setVisible] = useState(3);
+  const accessId = useId();
   const regionRef = useRef<HTMLElement>(null);
   const retryRequested = useRef(false);
   const expandedFrom = useRef<number | undefined>(undefined);
@@ -61,17 +65,26 @@ export function DecisionRequests({
           <h2>
             Other requests <span>{items.length}</span>
           </h2>
+          {!canRecordDecision && (
+            <p className="home-coverage" id={accessId}>
+              Recording a choice is unavailable here.
+            </p>
+          )}
           <div className="decision-request-list">
             {items.slice(0, visible).map((item) => (
               <article key={item.item_id}>
                 <button
                   className="home-unlinked-request"
                   data-request-review
-                  aria-label={`Open ${item.type}: ${item.title}`}
-                  onClick={() => onOpen(item.item_id)}
+                  aria-label={`${canRecordDecision ? "Open" : "View"} ${item.type}: ${decisionTitle(item.title)}`}
+                  aria-describedby={canRecordDecision ? undefined : accessId}
+                  onClick={(event) => {
+                    event.currentTarget.focus({ preventScroll: true });
+                    onOpen(item.item_id);
+                  }}
                 >
                   <span>
-                    <strong>{item.title}</strong>
+                    <strong>{decisionTitle(item.title)}</strong>
                     <small>
                       {item.blocking_goal_ids.length
                         ? "Related goal unavailable"

@@ -170,6 +170,7 @@ def clarifications(connection_factory):
             connection_factory,
             answering=app.answering,
             store=store,
+            gaps=gaps,
             authorizer=lambda p, o: GoalDeclarationGrant(actor_object_id=actor.object_id),
         )
         admission = gaps.get(reader, goal.goal_id).current_gap.inquiry_admission

@@ -228,6 +228,51 @@ class DecisionService:
             expected_version=request.expected_version,
         )
 
+    def choice_is_current(
+        self, principal: PrincipalContext, decision: DecisionVersion, authority_version: int
+    ) -> bool:
+        """Recheck a committed action decision immediately before its guarded effect."""
+        snapshot = self._snapshot(principal)
+        self._authorize_goals(principal, snapshot, decision.related_goal_ids)
+        current = self._decisions.current(
+            principal.tenant_id, principal, snapshot, decision_id=decision.decision_id
+        )
+        authority = self._authorities.current(
+            principal.tenant_id, principal, snapshot, binding_id=decision.authority_binding_id
+        )
+        if current != decision or decision.status != "committed" or authority is None:
+            return False
+        if (
+            authority.version != authority_version
+            or decision.required_scope != authority.scope
+            or decision.authority_binding_version not in {None, authority.version}
+        ):
+            return False
+        from fyralis.semantic_loop.authority import authority_is_active
+
+        if (
+            decision.committed_by is None
+            or not authority_is_active(authority, at=self._clock.now())
+            or not set(decision.related_goal_ids) <= set(authority.target_goal_ids)
+        ):
+            return False
+        if authority.subject_object_id == decision.committed_by:
+            return True
+        delegation = self._delegations.accepted_for_parent(
+            principal.tenant_id,
+            principal,
+            snapshot,
+            parent=authority,
+            actor_object_id=decision.committed_by,
+            required_goal_ids=decision.related_goal_ids,
+            at=self._clock.now(),
+        )
+        return (
+            delegation is not None
+            and delegation.delegation_id == decision.committed_via_delegation_id
+            and delegation.scope == decision.required_scope
+        )
+
     def waiting_on_you(
         self, principal: PrincipalContext, *, actor_object_id: ObjectId
     ) -> WaitingOnUserQueue:

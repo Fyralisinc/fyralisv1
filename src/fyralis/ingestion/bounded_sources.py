@@ -109,6 +109,24 @@ def adapt_bounded_source_snapshot_v1(
         ("source_primary_reference_value", claim.reference_value),
         ("source_primary_relationship", claim.relationship),
     )
+    # Approval lineage is custody rather than provider content. Validate it above,
+    # retain it in the envelope/receipt, and keep unchanged revisions stable across grants.
+    candidate_attributes = payload.attributes
+    custody_version = {
+        "miro": "miro-evidence-v2",
+        "figma": "figma-file-snapshot-v2",
+        "ashby": "ashby-envelope-v2",
+        "hibob": "hibob-envelope-v2",
+    }.get(source)
+    if (
+        custody_version is not None
+        and normalized.producer_versions.normalizer_version == custody_version
+    ):
+        candidate_attributes = tuple(
+            (key, value)
+            for key, value in candidate_attributes
+            if key != _AUTHORITY_DIGEST_KEYS[source]
+        )
     candidate = EvidenceCandidate(
         tenant_id=installation.tenant_id,
         source_instance_id=installation.source_instance_id,
@@ -123,7 +141,7 @@ def adapt_bounded_source_snapshot_v1(
         author_locator=payload.author_locator,
         source_locator=payload.source_locator,
         access=expected_access,
-        attributes=tuple(sorted((*payload.attributes, *primary_attributes))),
+        attributes=tuple(sorted((*candidate_attributes, *primary_attributes))),
     )
     command = derive_evidence_append_command_v1(installation, candidate)
     verification = verify_evidence_append_command_assertion_v1(

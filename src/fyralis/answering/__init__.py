@@ -2,6 +2,7 @@ from fyralis.answering.errors import (
     QuestionAnsweringError,
     QuestionCitationError,
     QuestionCoverageChanged,
+    QuestionInputsChanged,
     QuestionNotAnswered,
 )
 from fyralis.answering.goal_gap_store import PostgresGoalGapStore, gap_principal_digest
@@ -94,6 +95,7 @@ __all__ = [
     "QuestionCitationError",
     "QuestionCoverageChanged",
     "QuestionIndex",
+    "QuestionInputsChanged",
     "QuestionNotAnswered",
     "QuestionReleaseReceipt",
     "QuestionRequest",

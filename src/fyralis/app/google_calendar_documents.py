@@ -13,7 +13,12 @@ from fyralis.connectors import (
     GoogleCalendarEventDocumentV1,
     normalize_document,
 )
+from fyralis.connectors.google_calendar_documents import (
+    GOOGLE_CALENDAR_OBSERVATION_CONTRACT_ATTRIBUTE,
+    GOOGLE_CALENDAR_OBSERVATION_CONTRACT_V2,
+)
 from fyralis.evidence import DocumentIngestReceipt, EvidenceLedger
+from fyralis.evidence.errors import DocumentHeadConflict
 from fyralis.foundation import Contract, EvidenceId, ObjectId, PrincipalContext
 from fyralis.objects import (
     BindEvidenceRequest,
@@ -76,6 +81,29 @@ class GoogleCalendarEventProjectionService:
         ):
             raise ValueError("Google Calendar projection principal lacks exact grounding authority")
 
+        if (
+            dict(occurrence.attributes).get(GOOGLE_CALENDAR_OBSERVATION_CONTRACT_ATTRIBUTE)
+            == GOOGLE_CALENDAR_OBSERVATION_CONTRACT_V2
+        ):
+            lineage = self._evidence.current_document_lineage(
+                occurrence.tenant_id,
+                occurrence.source_instance_id,
+                occurrence.document_key,
+            )
+            predecessor = (
+                None
+                if lineage is None
+                else (
+                    lineage.predecessor_revision_key
+                    if lineage.current_revision_key == occurrence.revision_key
+                    else lineage.current_revision_key
+                )
+            )
+            if occurrence.predecessor_revision_key not in {None, predecessor}:
+                raise DocumentHeadConflict(
+                    "Calendar observation predecessor differs from current lineage"
+                )
+            occurrence = occurrence.model_copy(update={"predecessor_revision_key": predecessor})
         event_id = dict(occurrence.attributes)["google_calendar_event_id"]
         event_reference = SourceReferenceInput(
             source_instance_id=occurrence.source_instance_id,

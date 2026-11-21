@@ -1,3 +1,4 @@
+import { ProductIcon } from "./ProductIcon";
 import { useState } from "react";
 import type { GoalImpact } from "../model";
 
@@ -39,7 +40,7 @@ export function GoalImpactLinks({
                 className="feed-goal"
                 onClick={() => onOpenGoal(impact.goal_id)}
               >
-                {impact.goal_title} →
+                {impact.goal_title} <ProductIcon name="forward" size={16} />
               </button>
               <ul>
                 {impact.conditions.map((check) => (
@@ -49,7 +50,7 @@ export function GoalImpactLinks({
                     {onOpenEvidence &&
                       check.evidence_ids.map((id, index) => (
                         <button key={id} onClick={() => onOpenEvidence(id)}>
-                          Check source {index + 1} ↗
+                          Check source {index + 1} <ProductIcon name="external" size={16} />
                         </button>
                       ))}
                   </li>

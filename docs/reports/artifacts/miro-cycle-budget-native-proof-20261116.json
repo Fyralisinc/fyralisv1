@@ -1,0 +1,57 @@
+{
+  "schema_version": "miro-cycle-budget-native-proof-v1",
+  "audited_on": "2026-11-16",
+  "requirement": "A managed request allowance bounds one durable capture cycle, while pages and retries retain that same allowance.",
+  "affected_paths": [
+    "managed Miro activation client factory",
+    "durable checkpoint restart_if_due",
+    "credential resolution under current approved generation",
+    "existing shared supervisor and raw custody consumer"
+  ],
+  "implemented": [
+    "Renew the in-memory client only when accepted durable checkpoint captured_at changes.",
+    "Keep unchanged page/request limits within incomplete and retried cycles.",
+    "Check current approved authority before and after resolving the credential."
+  ],
+  "executed_proof": {
+    "exact_nonowner_PostgreSQL_and_loopback": [
+      "Four completed durable cycles retain16original captures with unchanged11request contexts.",
+      "Same-cycle503 keeps its original context and supervised retry delay.",
+      "Cold DONE restart adds no HTTP; next cycle renews context.",
+      "Next-cycle401 remains ACTION_REQUIRED and adds no raw body."
+    ],
+    "bounded_controls": [
+      "Incomplete pagination stops at11pages with one client.",
+      "Stale authority rejects before another provider request."
+    ],
+    "direct_runner_provider_compatibility": "two affected native PostgreSQL checks passed",
+    "static": "Ruff, mypy and scoped whitespace checks passed"
+  },
+  "failure_evidence": "Native RED reproduced the third cycle exhausting a client-lifetime11request allowance after two successful4read cycles. Live g2 ACTION_REQUIRED predates v25, established from the protected pre-upgrade backup; exact live exception text was unavailable.",
+  "source_sha256": {
+    "src/fyralis/app/source_activation_miro.py": "e3ffb07f844e3a9497b9ae2090994f95293dca314b698c020c0764841a3cfdb6"
+  },
+  "deployed_image": "fyralis-collaboration-qualification:v26",
+  "deployed_digest": "sha256:d41dc85165a2a2a8d32943d729e3ceb3e0bfe8f492e9efd5f313823eac28932f",
+  "removed_now": [
+    "Prior-cycle in-memory managed client when the durable new cycle is accepted."
+  ],
+  "preserved": [
+    "Historical checkpoints/raw/receipts and per-cycle limits.",
+    "Current scope/native generation and terminal auth fences.",
+    "Existing low-level direct supplied-client API; no active production caller uses that path."
+  ],
+  "schema_config_secret_or_allowance_change": false,
+  "remaining": [
+    "Provider-verified product same-scope recovery and fresh current live proof remain active.",
+    "Representative load and target-cloud production qualification remain open."
+  ],
+  "provider_calls_by_native_tests": "loopback only; no real provider",
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "managed_follow_up": {
+    "status": "deployed_verified_same_scope_recovery_and_active_poll_restart",
+    "proof": "docs/reports/artifacts/miro-same-scope-managed-recovery-proof-20261116.json",
+    "claim_boundary": "Original remaining list is the native freeze checkpoint; later managed proof closes the explicitly listed deployment/recovery action, not natural expiry or load."
+  }
+}

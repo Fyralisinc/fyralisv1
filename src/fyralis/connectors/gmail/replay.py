@@ -17,7 +17,7 @@ def replay_gmail_documents_v1(
     raw_page: bytes,
     *,
     configuration: GmailInstallationConfigV1,
-    revision_order: int,
+    revision_order: int | None,
     predecessor_revision_key: str | None = None,
 ) -> tuple[GmailMessageDocumentV1, ...]:
     """Validate custody authority before adapting one exact mailbox occurrence."""
@@ -48,7 +48,10 @@ def replay_gmail_documents_v1(
         adapt_gmail_message_v1(
             dossier,
             configuration,
-            revision_order=revision_order,
+            # A managed delivery's broker position is not immutable message content order.
+            revision_order=(
+                dossier.internal_date_milliseconds if revision_order is None else revision_order
+            ),
             predecessor_revision_key=predecessor_revision_key,
         ),
     )

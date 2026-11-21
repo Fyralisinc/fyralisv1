@@ -20,7 +20,14 @@ from fyralis.evidence import (
     signal_type_catalog,
     signal_type_definitions,
 )
-from fyralis.foundation import EvidenceId, HandleKind, ObjectId, PrincipalContext, RunHandle
+from fyralis.foundation import (
+    EvidenceId,
+    HandleKind,
+    ObjectId,
+    PrincipalContext,
+    PursuitDispatchDenied,
+    RunHandle,
+)
 from fyralis.memory import (
     MemoryBindingDrift,
     MemoryCommit,
@@ -84,6 +91,7 @@ from fyralis.semantic_loop.errors import (
     SemanticInputDenied,
     SemanticModelPreflightError,
     SemanticModelProtocolError,
+    SemanticQuestionInputsChanged,
     SemanticRunConflict,
     StateLanguageAdmissionErrors,
     TargetAdmissionError,
@@ -115,6 +123,7 @@ from fyralis.semantic_loop.goals import (
 from fyralis.semantic_loop.investigations import (
     InvestigationActivation,
     InvestigationDecisionEffect,
+    InvestigationInputsChanged,
     InvestigationOpenEffect,
     InvestigationReadDenied,
     InvestigationStore,
@@ -909,6 +918,9 @@ class SemanticLoop:
             or not isinstance(resolution_need, str)
         ):
             raise ValueError("Investigation lookup requires question and resolution_need text")
+        from fyralis.providers.pursuit_dispatch import current_pursuit_id, reserve_tool
+        if current_pursuit_id() is not None:
+            reserve_tool("inquiry-lookup:" + str(request.semantic_run_id) + ":" + digest(payload))
         page = self._investigation_store.search_open(
             request.tenant_id,
             request.principal,
@@ -1631,8 +1643,15 @@ class SemanticLoop:
 
     def finish_conversation(self, conversation: SemanticConversation) -> SemanticRunOutcome:
         """Complete pending repair turns with the configured provider and existing budgets."""
+        from fyralis.providers.pursuit_dispatch import allowance_view, model_call
         while conversation.turn is not None:
             step = conversation.turn
+            def budgeted_turn() -> SemanticTurnRequest:
+                allowance = allowance_view()
+                return step.request if allowance is None else SemanticTurnRequest.model_validate(
+                    {name: getattr(step.request, name) for name in SemanticTurnRequest.model_fields}
+                    | {"pursuit_allowance": allowance}
+                )
             try:
                 if step.execute_search is not None:
                     assert isinstance(self._model, InlineSearchCapableModel)
@@ -1661,14 +1680,14 @@ class SemanticLoop:
                         key: bound(value) if callable(value) else value
                         for key, value in options.items()
                     }
-                    response = deliberate(
-                        step.request,
-                        bound(step.execute_search),
+                    response = model_call(lambda: deliberate(
+                        budgeted_turn(),
+                        bound(cast(Callable[..., Any], step.execute_search)),
                         bound(step.current_turn),
                         **options,
-                    )
+                    ))
                 else:
-                    response = self._model.deliberate(step.request)
+                    response = model_call(lambda: self._model.deliberate(budgeted_turn()))
             except BaseException as error:
                 try:
                     conversation.fail(error)
@@ -2301,14 +2320,16 @@ class SemanticLoop:
                     return outcome
                 state.protocol_issues = tuple(ProtocolIssue(code=item) for item in error.issues)
                 continue
-            except Exception:
+            except Exception as error:
                 outcome = self._failed(
                     request,
                     attempt.attempt_number,
                     len(state.searches),
                     state.repairs,
                     SemanticDisposition.FAILED_RETRYABLE,
-                    "provider_call_failed",
+                    error.error_code
+                    if isinstance(error, PursuitDispatchDenied)
+                    else "provider_call_failed",
                     protocol_corrections=state.protocol_corrections,
                     semantic_repairs=state.semantic_repairs,
                 )
@@ -2453,15 +2474,8 @@ class SemanticLoop:
         object_local_states: tuple[ObjectLocalStateContext, ...] | None = None,
     ) -> SemanticTurnRequest:
         self._reauthorize_investigation_context(request, state.investigation_activation)
+        legacy_work_goal = _legacy_work_goal_turn(request)
         repair_protocol_issues = state.protocol_issues if state.pending_repair is not None else ()
-        if state.pending_repair is not None:
-            phase = SemanticPhase.SEMANTIC_REPAIR
-        elif state.protocol_issues:
-            phase = SemanticPhase.PROTOCOL_CORRECTION
-        elif _exploratory_search_count(request, state.searches) >= request.config.max_search_rounds:
-            phase = SemanticPhase.FINALIZATION
-        else:
-            phase = SemanticPhase.INVESTIGATION
         state_only = _state_only_request(request)
         mutable_handles = () if state_only else _mutable_handles(request)
         corroboration_handles = () if state_only else _corroboration_handles(request, state)
@@ -2543,6 +2557,15 @@ class SemanticLoop:
             tuple(state.searches),
             initially_visible_evidence_handles=initially_visible_evidence_handles,
         )
+        search_stalled = _pursuit_gap_search_stalled(request, state, compact_results)
+        if state.pending_repair is not None:
+            phase = SemanticPhase.SEMANTIC_REPAIR
+        elif state.protocol_issues:
+            phase = SemanticPhase.PROTOCOL_CORRECTION
+        elif search_stalled or _exploratory_search_count(request, state.searches) >= request.config.max_search_rounds:
+            phase = SemanticPhase.FINALIZATION
+        else:
+            phase = SemanticPhase.INVESTIGATION
         model_evidence_handles = _model_evidence_handles(
             request,
             safe_context,
@@ -2565,9 +2588,13 @@ class SemanticLoop:
                 ),
             )
         )
+        from fyralis.providers.pursuit_dispatch import allowance_view
+
+        allowance = allowance_view()
         remaining_search_rounds = (
             0
             if RunCapability.SEARCH not in request.capabilities
+            or search_stalled
             or phase == SemanticPhase.FINALIZATION
             or (
                 phase == SemanticPhase.SEMANTIC_REPAIR
@@ -2579,6 +2606,8 @@ class SemanticLoop:
                 request, state.searches
             )
         )
+        if allowance is not None:
+            remaining_search_rounds = min(remaining_search_rounds, allowance.tool_calls_remaining)
         allowed_tools = _allowed_tools(
             request,
             state,
@@ -2607,6 +2636,8 @@ class SemanticLoop:
             except SignalTypeCatalogError:
                 continue
         repair_scope = None if state.pending_repair is None else state.pending_repair.scope
+        if repair_scope is not None and allowed_tools != repair_scope.allowed_replacement_tools:
+            repair_scope = repair_scope.model_copy(update={"allowed_replacement_tools": allowed_tools})
         if repair_scope is not None and repair_protocol_issues:
             # A schema failure while answering a semantic repair remains inside the frozen
             # replacement scope. Surface the safe protocol diagnostic as repair feedback instead
@@ -2677,7 +2708,9 @@ class SemanticLoop:
                     else ()
                 )
             ),
+            pursuit_allowance=allowance,
             question_user_message=request.question_user_message,
+            question_reply_target=request.question_reply_target,
             question_findings=(
                 request.config.product_question
                 and request.config.prompt_version.startswith(
@@ -2718,6 +2751,7 @@ class SemanticLoop:
             search_max_characters=(request.config.search_max_characters
                                    if request.config.product_question else None),
             allow_goal_gap=request.config.goal_gap,
+            goal_assessment_context=request.goal_assessment_context,
             goal_next_context=request.goal_next_context,
             goal_outcome_context=request.goal_outcome_context,
             goal_feedback_context=request.goal_feedback_context,
@@ -2740,6 +2774,7 @@ class SemanticLoop:
             goal_contract_version="goal-v2" if RunCapability.GOAL in request.capabilities else None,
             mode=request.mode,
             phase=phase,
+            prompt_version=request.config.prompt_version,
             protocol_version=request.config.protocol_version,
             capabilities=request.capabilities,
             instructions=trusted_instructions(
@@ -2752,6 +2787,7 @@ class SemanticLoop:
                 ),
                 state_only=state_only,
                 evidence_detail_required=_question_requires_evidence_search(request),
+                legacy_work_goal=legacy_work_goal,
                 repair_has_additions=bool(
                     state.pending_repair
                     and any(
@@ -2760,7 +2796,14 @@ class SemanticLoop:
                     )
                 ),
             ) + ("\nAuthenticated question context (identity, not Evidence):\n"
-                 + request.question_actor_context if request.question_actor_context else ""),
+                 + request.question_actor_context if request.question_actor_context else "")
+            + (
+                "\nMemory Search delivered no new original evidence. Assess from the originals "
+                "already issued and preserve the retrieval limit. Identify any fresh operational "
+                "observation still needed so Next can arrange it. A missing observation leaves "
+                "that fact unverified."
+                if search_stalled else ""
+            ),
             context=safe_context,
             model_evidence_handles=model_evidence_handles,
             signal_type_catalog_version=(
@@ -2809,7 +2852,7 @@ class SemanticLoop:
             required_state_review_entry_handles=required_state_review_entry_handles,
             max_new_investigations_per_run=request.config.max_new_investigations_per_run,
             remaining_new_investigations=(
-                max(
+                None if legacy_work_goal else max(
                     0,
                     request.config.max_open_investigations_per_tenant
                     - self._investigation_store.open_count(request.tenant_id, request.principal),
@@ -2933,6 +2976,8 @@ class SemanticLoop:
         if len(response.calls) == 1 and isinstance(response.calls[0], GoalLookupCall):
             try:
                 self._lookup_goals(request, lease, state, attempt_number, response.calls[0])
+            except PursuitDispatchDenied:
+                raise  # A native capacity stop is not an invalid model lookup.
             except ValueError as error:
                 raise _UnresolvedResponse("goal_lookup_invalid") from error
             return None
@@ -3712,11 +3757,8 @@ class SemanticLoop:
                 request.config.goal_gap
                 and request.config.prompt_version.endswith(
                     (
-                        ":goal-gap-v10",
-                        ":goal-gap-v11",
-                        ":goal-gap-v12",
-                        ":goal-gap-v13",
-                        ":goal-gap-v14",
+                        ":goal-gap-v10", ":goal-gap-v11", ":goal-gap-v12", ":goal-gap-v13",
+                        ":goal-gap-v14", ":goal-gap-v15", ":goal-gap-v16",
                     )
                 )
                 and answer.goal_gap_rejection is not None
@@ -3728,12 +3770,8 @@ class SemanticLoop:
                 request.config.goal_gap
                 and request.config.prompt_version.endswith(
                     (
-                        ":goal-gap-v9",
-                        ":goal-gap-v10",
-                        ":goal-gap-v11",
-                        ":goal-gap-v12",
-                        ":goal-gap-v13",
-                        ":goal-gap-v14",
+                        ":goal-gap-v9", ":goal-gap-v10", ":goal-gap-v11",
+                        ":goal-gap-v12", ":goal-gap-v13", ":goal-gap-v14", ":goal-gap-v15", ":goal-gap-v16",
                     )
                 )
                 and answer.goal_gap is not None
@@ -3750,7 +3788,7 @@ class SemanticLoop:
                 validate_goal_outcome(answer.goal_outcome, turn)
             except ValueError as error:
                 raise _repair_needed(calls, (1,), str(error), repair_tools) from error
-            if request.config.prompt_version.endswith((":goal-next-v16", ":goal-outcome-v2")):
+            if request.config.prompt_version.endswith((":goal-next-v16", ":goal-next-v20", ":goal-outcome-v2")):
                 from .goal_gap_admission import _project_structured_goal_grounding
 
                 answer = _project_structured_goal_grounding(answer)
@@ -3829,6 +3867,9 @@ class SemanticLoop:
                 if any(
                     p not in request.question_user_message for p in interpretation.report_passages
                 ):
+                    raise _repair_needed(calls, (1,), "message_passage_not_verbatim", repair_tools)
+                if (interpretation.goal_reply is not None and
+                    interpretation.goal_reply.passage not in request.question_user_message):
                     raise _repair_needed(calls, (1,), "message_passage_not_verbatim", repair_tools)
             elif interpretation is not None:
                 raise _repair_needed(
@@ -3925,6 +3966,7 @@ class SemanticLoop:
         inputs: QuestionInputClosure,
         *,
         historical: bool = False,
+        committed_inquiry_effects: tuple[InvestigationDecisionEffect, ...] = (),
     ) -> None:
         """Recheck every prior input without executing a model or choosing new results."""
         if request.mode != RunMode.QUESTION or inputs.exposure.snapshot != request.context.snapshot:
@@ -3971,6 +4013,14 @@ class SemanticLoop:
             if self._investigation_store is None:
                 raise SemanticRunConflict("question inquiry authorization unavailable")
             try:
+                committed: dict[str, Any] = (
+                    {
+                        "committed_run_id": request.semantic_run_id,
+                        "committed_effects": committed_inquiry_effects,
+                    }
+                    if committed_inquiry_effects
+                    else {}
+                )
                 self._investigation_store.reauthorize_question_reads(
                     request.tenant_id,
                     request.principal,
@@ -3978,9 +4028,12 @@ class SemanticLoop:
                     evidence_cutoff_sequence=request.context.snapshot.evidence_cutoff_sequence,
                     snapshot=request.context.snapshot,
                     historical=historical,
+                    **committed,
                 )
             except InvestigationReadDenied as error:
                 raise SemanticInputDenied(str(error)) from error
+            except InvestigationInputsChanged as error:
+                raise SemanticQuestionInputsChanged(str(error)) from error
             except InvestigationStoreConflict as error:
                 raise SemanticRunConflict(str(error)) from error
 
@@ -4306,6 +4359,13 @@ class SemanticLoop:
             or self._goal_store is None
         ):
             raise ValueError("goal_lookup_not_allowed")
+        from fyralis.providers.pursuit_dispatch import reserve_tool
+
+        call = GoalLookupCall.model_validate_json(json.dumps(payload))
+        reserve_tool(
+            "goal-lookup:" + str(request.semantic_run_id) + ":shared:"
+            + digest(call.model_dump(mode="json"))
+        )
         issued_objects = _admission_context(
             request, state, tuple(e.handle for e in state.exposure.evidence),
         ).objects
@@ -4315,7 +4375,7 @@ class SemanticLoop:
             state.exposure,
             state.goal_snapshot,
             state.goal_lookups,
-            GoalLookupCall.model_validate_json(json.dumps(payload)),
+            call,
             0,
             issued_state_objects=issued_objects,
         )
@@ -4365,6 +4425,12 @@ class SemanticLoop:
             and len(state.goal_lookups) >= MAX_STAGED_GOAL_LOOKUPS
         ):
             raise ValueError("goal_lookup_budget_exhausted")
+        from fyralis.providers.pursuit_dispatch import reserve_tool
+
+        reserve_tool(
+            "goal-lookup:" + str(request.semantic_run_id) + ":attempt:" + str(attempt_number)
+            + ":" + digest(call.model_dump(mode="json"))
+        )
         receipt = lookup_goal_page(
             self._goal_store,
             request,
@@ -4458,6 +4524,9 @@ class SemanticLoop:
                 for question in questions
             )
         search_call = InlineSearchQuestions(questions=questions, breadth=breadth)
+        from fyralis.providers.pursuit_dispatch import reserve_tool
+
+        reserve_tool("search:" + str(request.semantic_run_id) + ":" + digest(search_call.model_dump(mode="json")))
         question_digests = tuple(digest(item) for item in search_call.question_keys())
         if any(item in state.search_digests for item in question_digests):
             raise _UnresolvedResponse("duplicate_search_question")
@@ -5602,6 +5671,22 @@ def _exploratory_search_count(request: SemanticRunRequest, searches: Any) -> int
     return sum(not _goal_exact_read(request, item.request.questions) for item in searches)
 
 
+def _legacy_work_goal_turn(request: SemanticRunRequest) -> bool:
+    """Recognize Goal contracts frozen on the earlier Work runtime."""
+    version = request.config.prompt_version
+    return (
+        (request.goal_next_context is not None and version.endswith(":goal-next-v19"))
+        or (
+            request.goal_assessment_context is not None
+            and version.endswith((":goal-gap-v13", ":goal-gap-v14", ":goal-gap-v15"))
+        )
+        or (
+            version.startswith("semantic-state-backed-answering-v85-period-topic-coverage:")
+            and version.endswith((":goal-gap-v13", ":goal-outcome-v1"))
+        )
+    )
+
+
 def _bounded_goal_question(request: SemanticRunRequest) -> bool:
     """Current native Goal writers share one bounded Question working view.
 
@@ -5609,7 +5694,13 @@ def _bounded_goal_question(request: SemanticRunRequest) -> bool:
     contract requires explicit reassessment rather than rewriting its saved input.
     """
     return request.mode == RunMode.QUESTION and (
-        (request.config.goal_gap and request.config.prompt_version.endswith(":goal-gap-v14"))
+        (request.config.goal_gap and (
+            request.config.prompt_version.endswith(":goal-gap-v16")
+            or (
+                request.goal_assessment_context is None
+                and request.config.prompt_version.endswith(":goal-gap-v14")
+            )
+        ))
         or (
             request.goal_next_context is not None
             and request.config.prompt_version.endswith(
@@ -5618,6 +5709,7 @@ def _bounded_goal_question(request: SemanticRunRequest) -> bool:
                     ":goal-next-v14",
                     ":goal-next-v15",
                     ":goal-next-v16",
+                    ":goal-next-v20",
                 )
             )
         )
@@ -6450,7 +6542,10 @@ def _allowed_tools(
 ) -> tuple[SemanticToolName, ...]:
     if phase == SemanticPhase.SEMANTIC_REPAIR:
         assert state.pending_repair is not None
-        return state.pending_repair.scope.allowed_replacement_tools
+        return tuple(
+            tool for tool in state.pending_repair.scope.allowed_replacement_tools
+            if tool != SemanticToolName.SEARCH_MEMORY or remaining_search_rounds
+        )
     tools: list[SemanticToolName] = []
     if remaining_search_rounds and RunCapability.SEARCH in request.capabilities:
         tools.append(SemanticToolName.SEARCH_MEMORY)
@@ -6543,6 +6638,25 @@ def _model_context(request: SemanticRunRequest) -> ContextBundle:
     )
 
 
+def _pursuit_gap_search_stalled(
+    request: SemanticRunRequest,
+    state: _ExecutionState,
+    projection: tuple[SemanticSearchResult, ...] | None = None,
+) -> bool:
+    """Qualify another memory search by what it delivered to the active assessment."""
+    if (
+        request.goal_assessment_context is None
+        or not request.config.prompt_version.endswith((":goal-gap-v14", ":goal-gap-v16"))
+        or request.goal_assessment_context.execution_check
+        or request.goal_assessment_context.assessment_only
+        or not state.searches
+    ):
+        return False
+    if projection is None:
+        projection = compact_search_results(sanitize_context(state.context), tuple(state.searches))
+    return not projection[-1].results.visible_evidence
+
+
 def _repair_tools(
     request: SemanticRunRequest,
     state: _ExecutionState,
@@ -6553,7 +6667,7 @@ def _repair_tools(
         max(0, request.config.max_search_rounds - _exploratory_search_count(
             request, state.searches
         ))
-        if request.mode == RunMode.QUESTION
+        if request.mode == RunMode.QUESTION and not _pursuit_gap_search_stalled(request, state)
         else 0
     )
     return _allowed_tools(

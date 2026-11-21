@@ -22,7 +22,35 @@ from fyralis.semantic_loop import (
 )
 
 if TYPE_CHECKING:
-    from fyralis.semantic_loop import CapabilityView, SemanticTurnRequest
+    from fyralis.semantic_loop import AnswerCall, CapabilityView, SemanticTurnRequest
+
+_EXECUTION_GUIDANCE = """
+GOAL_GAP_CONTRACT execution check
+Return one answer with goal_gap. The host renders the title, position, achievement
+and conditions as the cited answer. State verified progress and each material condition
+that still changes what the assignment must do. Keep each condition to one short sentence.
+Use only supplied original Evidence handles. Cite the actual observation that supports
+each conclusion, keeping dates, scope, contrary facts and meaningful unknowns.
+A completed Work item or an approval alone does not prove the declared outcome.
+Do not convert an approved proposal into a publication or invent an additional Goal term.
+Name any missing observation precisely for Next. Only answer existing issued factual
+inquiries when the supplied originals resolve them. Propose a review time only when
+an original establishes a consequential future boundary.
+"""
+
+_ASSESSMENT_GUIDANCE = """
+answered_inquiries may settle only issued inquiry IDs whose actual question is answered by
+cited originals. Explain the answer and cite its basis. Unrelated open inquiries stay open.
+When NATIVE_GOAL_ASSESSMENT_CONTEXT is supplied, return achievement with status achieved,
+not_achieved or undetermined, rationale and factually cited original basis_evidence.
+Evaluate the declared business outcome. Completed Work proves execution, not parent benefit.
+Gap conditions are revisable hypotheses, not additional owner acceptance requirements.
+This answer IS the current assessment. Do not require prior final assessment or goal.verify.
+Work-authored plans/reports cannot add Goal terms. Preserve real business approvals and evidence.
+When the native question supplies an admitted completion basis, retain its exact digest and
+each criterion's completion_key/completion_statement. Assess all criteria with original result
+Evidence; preserve additional blockers and unknowns. Otherwise these completion fields are null.
+"""
 
 LEGACY_GUIDANCE = """
 GOAL_GAP_CONTRACT goal-gap-v13
@@ -139,7 +167,29 @@ GUIDANCE += (
 
 
 def guidance(request: "SemanticTurnRequest") -> str:
+    if not request.allow_goal_gap:
+        return ""
+    current_pursuit = request.instructions.startswith("Host Goal grounding contract: goal-gap-v16.\n")
+    if is_execution_check(request):
+        execution = _EXECUTION_GUIDANCE
+        if current_pursuit:
+            execution = execution.replace("GOAL_GAP_CONTRACT execution check", "GOAL_GAP_CONTRACT goal-gap-v16 execution check", 1)
+        context = request.goal_assessment_context
+        assert context is not None
+        if context.success_criteria:
+            return execution + (
+                "\nReport exactly one condition per admitted success_criteria key as completion_key. "
+                "Use the indicated original source and item when required. A timed condition uses "
+                "when the event occurred at the source, including later-arriving evidence of that event. "
+                "Keep any criterion without its eligible proof unresolved. A weaker result such as "
+                "Sent cannot satisfy delivery.\n"
+            )
+        return execution
     result = GUIDANCE if has_current_gap_grounding(request) else LEGACY_GUIDANCE
+    if current_pursuit:
+        result = result.replace("goal-gap-v14", "goal-gap-v16", 1)
+    if request.goal_assessment_context is not None:
+        result += _ASSESSMENT_GUIDANCE
     if current_answer_wire(request) and not goal_gap_people(request):
         result = result.replace(
             "Use interventions=[] when none is justified.",
@@ -229,6 +279,11 @@ def inquiry_array_schema(
     return result
 
 
+
+
+def is_execution_check(request: "SemanticTurnRequest") -> bool:
+    context = request.goal_assessment_context
+    return request.allow_goal_gap and context is not None and context.execution_check
 def schema(
     evidence_tokens: list[str],
     object_tokens: list[str],
@@ -236,6 +291,9 @@ def schema(
     person_tokens: list[str] | None = None,
     capability_context: tuple["CapabilityView", ...] = (),
     remaining_new_investigations: int | None = None,
+    *,
+    execution_check: bool = False,
+    criterion_keys: tuple[str, ...] = (),
 ) -> dict[str, Any]:
     def array(tokens: list[str], minimum: int = 0, maximum: int = 8) -> dict[str, Any]:
         return {
@@ -251,6 +309,45 @@ def schema(
     def nullable(value: dict[str, Any]) -> dict[str, Any]:
         return {"anyOf": [value, {"type": "null"}]}
 
+    if execution_check:
+        basis = array(evidence_tokens, 1)
+        return _object({
+            "achievement": _object({
+                "status": {"type": "string", "enum": ["achieved", "not_achieved", "undetermined"]},
+                "rationale": text(360),
+                "basis_evidence": basis,
+            }),
+            "brief": _object({
+                "title": text(96), "position": text(350), "basis_evidence": basis,
+            }),
+            "conditions": {
+                "type": "array", "minItems": len(criterion_keys) or 1,
+                "maxItems": len(criterion_keys) or 8,
+                "items": _object({
+                    **({"completion_key": {"type": "string", "enum": list(criterion_keys)}}
+                       if criterion_keys else {}),
+                    "label": text(100),
+                    "summary": text(240),
+                    "status": {
+                        "type": "string", "enum": ["satisfied", "unsatisfied", "blocked", "unknown"],
+                    },
+                    "basis_evidence": array(evidence_tokens, 1, 4),
+                }),
+            },
+            "answered_inquiries": {
+                "type": "array", "maxItems": 3 if inquiry_ids else 0,
+                "items": _object({
+                    "investigation_id": {"type": "string", "enum": inquiry_ids}
+                    if inquiry_ids else text(200),
+                    "answer": text(240),
+                    "basis_evidence": array(evidence_tokens, 1, 4),
+                }),
+            },
+            "next_review_at": nullable({"type": "string", "format": "date-time"}),
+            "review_reason": nullable(text(240)),
+            "review_basis_evidence": array(evidence_tokens, maximum=4),
+        })
+
     proposal = _object(
         {
             "question": text(1000),
@@ -264,6 +361,8 @@ def schema(
     )
     condition = _object(
         {
+            "completion_key": nullable(text(200)),
+            "completion_statement": nullable(text(4000)),
             "label": text(120),
             "summary": text(500),
             "status": {
@@ -321,6 +420,18 @@ def schema(
     return nullable(
         _object(
             {
+                "achievement": nullable(_object({
+                    "status": {"type": "string", "enum": ["achieved", "not_achieved", "undetermined"]},
+                    "rationale": text(2000),
+                    "basis_evidence": array(evidence_tokens, 1),
+                })),
+                "answered_inquiries": {"type": "array", "maxItems": 3, "items": _object({
+                    "investigation_id": text(1000), "answer": text(2000),
+                    "basis_evidence": array(evidence_tokens, 1),
+                })},
+                "completion_basis_digest": nullable(
+                    {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+                ),
                 "brief": _object(
                     {
                         "title": text(96),
@@ -365,7 +476,7 @@ def parse(
             "review_basis_evidence",
         }
         if (
-            set(raw) != expected
+            set(raw) - {"completion_basis_digest", "achievement", "answered_inquiries"} != expected
             or not isinstance(raw["conditions"], list)
             or not isinstance(raw["supporting_inquiries"], list)
         ):
@@ -464,7 +575,11 @@ def parse(
                 # Explicit unbounded historical DTO fixtures can retain their
                 # old empty field. Current authored requests cannot copy it.
                 condition = {"interventions": [], **condition}
-            if not isinstance(condition, dict) or set(condition) - {"capability_uses"} != {
+            if not isinstance(condition, dict) or set(condition) - {
+                "capability_uses",
+                "completion_key",
+                "completion_statement",
+            } != {
                 "label",
                 "summary",
                 "status",
@@ -529,10 +644,29 @@ def parse(
                     ),
                 }
             )
+        achievement = raw.get("achievement")
+        if achievement is not None:
+            if not isinstance(achievement, dict):
+                raise ValueError("Goal achievement must be an object")
+            achievement = {**achievement, "basis_evidence": handles(
+                achievement["basis_evidence"], evidence, "achievement.basis_evidence"
+            )}
+        answered = raw.get("answered_inquiries", [])
+        if not isinstance(answered, list) or any(
+            not isinstance(i, dict) or set(i) != {"investigation_id", "answer", "basis_evidence"}
+            or i["investigation_id"] not in candidate_ids for i in answered
+        ):
+            raise ValueError("Inquiry answers require issued IDs and complete original basis")
         details = GoalGapAnswerDetails.model_validate_json(
             json.dumps(
                 {
                     **raw,
+                    "achievement": achievement,
+                    "answered_inquiries": [
+                        {**i, "basis_evidence": handles(i["basis_evidence"], evidence, "answered_inquiries.basis_evidence")}
+                        for i in raw.get("answered_inquiries", [])
+                        if isinstance(i, dict)
+                    ],
                     "brief": brief,
                     "conditions": conditions,
                     "supporting_inquiries": proposals,
@@ -550,3 +684,68 @@ def parse(
                 raise
             raise ValueError(f"Invalid Goal gap metadata: {error}") from error
         return None, reject_goal_gap(raw)
+
+
+def execution_answer(
+    request: "SemanticTurnRequest",
+    raw: object,
+    evidence: dict[str, RunHandle],
+) -> "AnswerCall":
+    """Publish one bounded verdict using the existing typed answer and Evidence admission."""
+    from fyralis.semantic_loop import AnswerCall, AnswerSegment
+
+    fields = {
+        "achievement", "brief", "conditions", "answered_inquiries",
+        "next_review_at", "review_reason", "review_basis_evidence",
+    }
+    if not isinstance(raw, dict) or set(raw) != fields:
+        raise ValueError("Execution check requires the compact goal_gap fields")
+    if len(json.dumps(raw, ensure_ascii=False)) > 6500:
+        raise ValueError("Execution check exceeds its concise response limit")
+    if not isinstance(raw["conditions"], list) or not raw["conditions"]:
+        raise ValueError("Execution check requires current Goal conditions")
+    if not isinstance(raw["achievement"], dict) or set(raw["achievement"]) != {
+        "status", "rationale", "basis_evidence",
+    }:
+        raise ValueError("Execution check requires a cited achievement verdict")
+    context = request.goal_assessment_context
+    criteria = {item.key: item.statement for item in context.success_criteria} if context else {}
+    conditions = []
+    for condition in raw["conditions"]:
+        if not isinstance(condition, dict) or set(condition) != {
+            "label", "summary", "status", "basis_evidence",
+        } | ({"completion_key"} if criteria else set()):
+            raise ValueError("Execution conditions require label, summary, status and Evidence")
+        if criteria and condition["completion_key"] not in criteria:
+            raise ValueError("Use an admitted Goal criterion key")
+        conditions.append({
+            **condition,
+            **({"interventions": []} if goal_gap_people(request) or not current_answer_wire(request)
+               else {}),
+            **({"capability_uses": []} if request.capability_context else {}),
+            **({"completion_statement": criteria[condition["completion_key"]]} if criteria else {}),
+        })
+    if criteria and (len(conditions) != len(criteria)
+                     or {item["completion_key"] for item in conditions} != criteria.keys()):
+        raise ValueError("One evaluation is required for every admitted Goal criterion")
+    details, _ = parse(
+        request, {**raw, "conditions": conditions, "supporting_inquiries": []},
+        evidence=evidence, objects={}, strict=True,
+    )
+    assert details is not None and details.brief is not None and details.achievement is not None
+    segments = [
+        (details.brief.position, details.brief.basis_evidence),
+        (details.achievement.rationale, details.achievement.basis_evidence),
+        *((f"{item.label}. {item.summary}", item.basis_evidence) for item in details.conditions),
+        *((item.answer, item.basis_evidence) for item in details.answered_inquiries),
+    ]
+    if details.review_reason is not None:
+        segments.append((details.review_reason, details.review_basis_evidence))
+    return AnswerCall(
+        segments=tuple(
+            AnswerSegment(text=text, factual=True, citation_handles=basis)
+            for text, basis in dict.fromkeys(segments)
+        ),
+        coverage_statement="Current declared outcome checked against the cited original records.",
+        goal_gap=details,
+    )

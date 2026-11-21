@@ -1,0 +1,54 @@
+{
+  "observed_at": "2026-11-16T11:07:16.388009+00:00",
+  "generation": 9,
+  "provider_calls": 0,
+  "read_only": true,
+  "think_enabled": false,
+  "current_head_sample_count": 14,
+  "current_formula_three_document_count": 14,
+  "current_n5_document_count": 1,
+  "approved_pages": 0,
+  "approved_data_sources": 1,
+  "current_rich_v3_document_count": 14,
+  "current_n5": true,
+  "current_formula_three": true,
+  "rich_v3": true,
+  "rich_revision_namespace": true,
+  "native_section_count": 2,
+  "canonical_provider_edit_at": "2026-11-16T10:19:00+00:00",
+  "canonical_revision_recorded_at": "2026-11-16T11:06:14.920929+00:00",
+  "verified_rich_closing_capture_at": "2026-11-16T10:45:58.073686+00:00",
+  "family_latest_query_captures": [
+    "2026-11-16T11:06:12.358815+00:00",
+    "2026-11-16T10:40:38.124260+00:00"
+  ],
+  "document_handoff_status": "published",
+  "document_event_created_at": "2026-11-16T11:06:14.920929+00:00",
+  "document_handoff_published_at": "2026-11-16T11:06:16.235678+00:00",
+  "raw_objects_sha_verified": 4,
+  "raw_read_bound": 4,
+  "raw_n5": true,
+  "raw_formula_three": true,
+  "provider_stamp_preserved": true,
+  "revision_order_exact_closing_capture": true,
+  "current_native_route_count": 2,
+  "current_native_route_state_counts": {
+    "pending": 2
+  },
+  "all_current_sections_handed_off": true,
+  "status": "qualified",
+  "current_authority_unchanged": true,
+  "schema_version": "notion-live-n5-formula-prethink-v1",
+  "route_release_enabled": false,
+  "scope": "Local Kubernetes generation9; approved Task List; human formula and corrected N5; immutable v21",
+  "private_receipt_sha256": {
+    "notion-n5-formula-proof-20261116T110721Z.json": "929fe3aa179e97570e09d34fed03c438d63859f20f41a3da4d4f6da11e9774c4"
+  },
+  "measured_local_freshness": {
+    "provider_edit_to_durable_handoff_seconds": 2836.235678,
+    "provider_timestamp_precision": "minute",
+    "production_slo_qualified": false,
+    "limitation": "About47minutes at the current bounded schedule for this14-row table; early raw capture does not establish prompt canonical freshness."
+  },
+  "provider_calls_field_scope": "Read-only observer calls only; qualification traces actual provider data fetched by managed workers and human authorization."
+}

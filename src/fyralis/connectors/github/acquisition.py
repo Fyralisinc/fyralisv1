@@ -21,6 +21,10 @@ from .errors import (
     GitHubAccessOrExistenceUnknown,
     GitHubAcquisitionConflict,
     GitHubAcquisitionError,
+    GitHubAcquisitionUnavailable,
+    GitHubRequestBudgetExhausted,
+    GitHubResponseTooLarge,
+    github_retry_delay_seconds,
 )
 from .types import (
     GitHubAccountTypeV1,
@@ -213,7 +217,7 @@ class _GitHubRequestBudgetV1:
 
     def consume(self) -> None:
         if self.used >= self.limit:
-            raise GitHubAcquisitionError("GitHub request bound exceeded")
+            raise GitHubRequestBudgetExhausted()
         self.used += 1
 
 
@@ -295,9 +299,15 @@ class _GitHubReadOnlyClientV1:
         self._opener = opener or build_opener(ProxyHandler({}), _NoRedirects())
         self._request_budget = request_budget or _GitHubRequestBudgetV1(configuration.max_requests)
 
-    def get(self, path: str, query: Mapping[str, str | int]) -> tuple[bytes, object]:
+    def get(
+        self, path: str, query: Mapping[str, str | int], *, raw_blob: bool = False
+    ) -> tuple[bytes, object]:
         if not path.startswith("/") or "?" in path or "#" in path:
             raise ValueError("GitHub request path must be absolute and query-free")
+        if raw_blob and (
+            query or re.fullmatch(r"/repositories/[1-9][0-9]*/git/blobs/[a-f0-9]{40}", path) is None
+        ):
+            raise ValueError("raw GitHub media is restricted to exact blob reads")
         authority = self.configuration.authority
         encoded_query = urlencode(query)
         url = f"{self.configuration.base_url}{path}"
@@ -307,7 +317,9 @@ class _GitHubReadOnlyClientV1:
             url,
             method="GET",
             headers={
-                "Accept": "application/vnd.github+json",
+                "Accept": "application/vnd.github.raw+json"
+                if raw_blob
+                else "application/vnd.github+json",
                 "Authorization": f"Bearer {self._credential.secret.get_secret_value()}",
                 "X-GitHub-Api-Version": authority.github_api_version,
             },
@@ -319,10 +331,10 @@ class _GitHubReadOnlyClientV1:
                 with self._opener.open(request, timeout=limits.request_timeout_seconds) as response:
                     raw = response.read(limits.max_response_bytes + 1)
                     if len(raw) > limits.max_response_bytes:
-                        raise GitHubAcquisitionError(
+                        raise GitHubResponseTooLarge(
                             "GitHub response exceeded the configured byte bound"
                         )
-                    return raw, _closed_json(raw)
+                    return raw, raw if raw_blob else _closed_json(raw)
             except HTTPError as error:
                 if error.code == 401:
                     raise GitHubAcquisitionError("GitHub authentication failed") from error
@@ -340,8 +352,12 @@ class _GitHubReadOnlyClientV1:
                         or not retry_after.isdigit()
                         or int(retry_after) > limits.max_retry_after_seconds
                     ):
-                        raise GitHubAcquisitionError(
-                            "GitHub rate limit cannot be retried within the configured bound"
+                        deferred = github_retry_delay_seconds(
+                            retry_after, error.headers.get("X-RateLimit-Reset")
+                        )
+                        raise GitHubAcquisitionUnavailable(
+                            "GitHub rate limit cannot be retried within the configured bound",
+                            retry_after_seconds=deferred,
                         ) from error
                     delay = float(int(retry_after))
                 elif error.code in {403, 404}:
@@ -354,12 +370,14 @@ class _GitHubReadOnlyClientV1:
                     ) from error
             except (TimeoutError, URLError) as error:
                 if attempt == limits.max_attempts:
-                    raise GitHubAcquisitionError(
+                    raise GitHubAcquisitionUnavailable(
                         "GitHub transport retry limit exhausted"
                     ) from error
                 delay = float(min(2 ** (attempt - 1), limits.max_retry_after_seconds))
             if attempt == limits.max_attempts:
-                raise GitHubAcquisitionError("GitHub HTTP retry limit exhausted")
+                raise GitHubAcquisitionUnavailable(
+                    "GitHub HTTP retry limit exhausted", retry_after_seconds=max(30, int(delay))
+                )
             self._sleep(delay)
         raise AssertionError("unreachable")
 
@@ -376,6 +394,46 @@ def discover_github_repositories_v1(
     sleep: Callable[[float], None] = time.sleep,
     opener: OpenerDirector | Any | None = None,
 ) -> GitHubDiscoveryResultV1:
+    discovered = _discover_github_repository_inventory_v1(
+        configuration, credential, sleep=sleep, opener=opener
+    )
+    allowed = set(configuration.authority.allowed_repository_ids)
+    missing = allowed - discovered.keys()
+    if missing:
+        raise GitHubAcquisitionError("GitHub allowlisted repositories are missing from discovery")
+    return GitHubDiscoveryResultV1(
+        installation_generation=configuration.authority.installation_generation,
+        repositories=tuple(discovered[item] for item in sorted(allowed)),
+        ignored_repository_ids=tuple(sorted(discovered.keys() - allowed)),
+    )
+
+
+def discover_github_installation_repositories_v1(
+    configuration: _GitHubAcquisitionConfigurationV1,
+    credential: GitHubRuntimeCredentialV1,
+    *,
+    sleep: Callable[[float], None] = time.sleep,
+    opener: OpenerDirector | Any | None = None,
+) -> GitHubDiscoveryResultV1:
+    """Discover the complete bounded selected-installation inventory before local scoping."""
+
+    discovered = _discover_github_repository_inventory_v1(
+        configuration, credential, sleep=sleep, opener=opener
+    )
+    return GitHubDiscoveryResultV1(
+        installation_generation=configuration.authority.installation_generation,
+        repositories=tuple(discovered[item] for item in sorted(discovered)),
+        ignored_repository_ids=(),
+    )
+
+
+def _discover_github_repository_inventory_v1(
+    configuration: _GitHubAcquisitionConfigurationV1,
+    credential: GitHubRuntimeCredentialV1,
+    *,
+    sleep: Callable[[float], None],
+    opener: OpenerDirector | Any | None,
+) -> dict[int, GitHubDiscoveredRepositoryV1]:
     _assert_enabled(configuration)
     client = _GitHubReadOnlyClientV1(configuration, credential, sleep=sleep, opener=opener)
     discovered: dict[int, GitHubDiscoveredRepositoryV1] = {}
@@ -387,6 +445,10 @@ def discover_github_repositories_v1(
         )
         payload = _object(value, "repository discovery response")
         current_total = _positive_integer(payload.get("total_count"), "repository total")
+        if current_total > configuration.max_resources:
+            raise GitHubAcquisitionError(
+                "GitHub repository inventory exceeds the configured resource bound"
+            )
         if total_count is None:
             total_count = current_total
         elif current_total != total_count:
@@ -429,15 +491,7 @@ def discover_github_repositories_v1(
     else:
         raise GitHubAcquisitionError("GitHub repository discovery page bound exceeded")
 
-    allowed = set(configuration.authority.allowed_repository_ids)
-    missing = allowed - discovered.keys()
-    if missing:
-        raise GitHubAcquisitionError("GitHub allowlisted repositories are missing from discovery")
-    return GitHubDiscoveryResultV1(
-        installation_generation=configuration.authority.installation_generation,
-        repositories=tuple(discovered[item] for item in sorted(allowed)),
-        ignored_repository_ids=tuple(sorted(discovered.keys() - allowed)),
-    )
+    return discovered
 
 
 def _assert_current_authority(
@@ -493,13 +547,18 @@ def inspect_github_default_branch_v1(
     commit_sha = _text(commit.get("sha"), "default branch commit SHA")
     if re.fullmatch(r"[a-f0-9]{40}", commit_sha) is None:
         raise GitHubAcquisitionError("GitHub returned malformed default branch commit SHA")
+    commit_body = _object(commit.get("commit"), "default branch commit body")
+    tree = _object(commit_body.get("tree"), "default branch commit tree")
+    tree_sha = _text(tree.get("sha"), "default branch tree SHA")
+    if re.fullmatch(r"[a-f0-9]{40}", tree_sha) is None:
+        raise GitHubAcquisitionError("GitHub returned malformed default branch tree SHA")
 
     _assert_current_authority(authority, current_authority)
     _, raw_tree = client.get(
-        f"/repositories/{repository_id}/git/trees/{commit_sha}", {"recursive": 1}
+        f"/repositories/{repository_id}/git/trees/{tree_sha}", {"recursive": 1}
     )
     tree_response = _object(raw_tree, "default branch tree response")
-    if _text(tree_response.get("sha"), "default branch tree SHA") != commit_sha:
+    if _text(tree_response.get("sha"), "default branch tree SHA") != tree_sha:
         raise GitHubAcquisitionConflict("GitHub default branch tree changed during inspection")
     truncated = _boolean(tree_response.get("truncated"), "default branch tree coverage")
     if truncated:

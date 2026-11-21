@@ -1,0 +1,26 @@
+.answer-comparison {
+  max-width: 100%;
+  overflow-x: auto;
+  margin-block: 16px;
+}
+.answer-comparison table {
+  width: 100%;
+  border-collapse: collapse;
+  font: inherit;
+  line-height: 1.5;
+}
+.answer-comparison th,
+.answer-comparison td {
+  padding: 12px 16px 12px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+  min-width: 100px;
+}
+.answer-comparison th {
+  font-weight: 600;
+}
+.answer-comparison th:last-child,
+.answer-comparison td:last-child {
+  padding-inline-end: 0;
+}

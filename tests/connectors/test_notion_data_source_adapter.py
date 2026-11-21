@@ -22,6 +22,7 @@ from fyralis.connectors.notion import (
     build_notion_data_source_row_capture_inventory_v1,
     prepare_notion_data_source_property_capture_v1,
 )
+from fyralis.connectors.notion.coverage import NotionUnsupportedCoverage
 from fyralis.evidence import (
     DocumentBlockKind,
     DocumentEntitlement,
@@ -357,17 +358,7 @@ def test_row_adapter_rejects_unaccepted_property_families_without_silent_loss() 
     row = _row()
     properties = row["properties"]
     assert isinstance(properties, dict)
-    properties["Files"] = {
-        "id": "files",
-        "type": "files",
-        "files": [
-            {
-                "name": "volatile.pdf",
-                "type": "file",
-                "file": {"url": "https://temporary.invalid/file"},
-            }
-        ],
-    }
+    properties["Button"] = {"id": "button", "type": "button", "button": {}}
     first = _bound(
         "data_source/data-source-atlas/query",
         "notion_data_source_query",
@@ -398,7 +389,7 @@ def test_row_adapter_rejects_unaccepted_property_families_without_silent_loss() 
     )
     prepared_properties = _prepared_properties(data_source, query_pages, property_pages, closing)
 
-    with pytest.raises(ValueError, match="unsupported Notion row property type: files"):
+    with pytest.raises(NotionUnsupportedCoverage, match="property type button"):
         adapt_notion_data_source_row_capture_v1(
             inventory,
             data_source,
@@ -417,29 +408,51 @@ def test_row_adapter_rejects_unaccepted_property_families_without_silent_loss() 
         {"type": "number", "number": 16},
         {"type": "string", "string": "Ready"},
         {"type": "boolean", "boolean": True},
-        {
-            "type": "date",
-            "date": {"start": "2026-09-15", "end": None, "time_zone": None},
-        },
+        {"type": "date", "date": {"start": "2026-09-15", "end": None, "time_zone": None}},
         {"type": "number", "number": None},
-        {"type": "unsupported", "unsupported": {}},
-        {"type": "number", "number": 16, "string": "conflict"},
-        {"type": "boolean", "boolean": "true"},
-        {
-            "type": "date",
-            "date": {"start": "not-a-date", "end": None, "time_zone": None},
-        },
     ],
 )
-def test_formula_results_fail_closed_without_dependency_access_proof(
-    formula: dict[str, object],
-) -> None:
+def test_formula_scalar_is_provider_returned_without_dependency_grants(formula):
     row = _row()
-    properties = row["properties"]
-    assert isinstance(properties, dict)
-    properties["Computed"] = {"id": "calc", "type": "formula", "formula": formula}
+    row["properties"]["Computed"] = {"id": "calc", "type": "formula", "formula": formula}
+    adaptation = _adaptation(row)
+    properties = next(
+        block
+        for block in adaptation.occurrence.blocks
+        if block.native_block_id == "notion-properties:row-one"
+    )
+    assert json.loads(properties.text)["Computed"]["value"] == formula
+    assert adaptation.primary_object_claim.reference_value == "row-one"
+    assert (
+        dict(adaptation.occurrence.attributes)["notion_formula_evaluation"] == "provider_returned"
+    )
 
-    with pytest.raises(ValueError, match="unsupported Notion row property type: formula"):
+
+@pytest.mark.parametrize(
+    "formula",
+    [
+        {"type": "number", "number": 16, "string": "conflict"},
+        {"type": "boolean", "boolean": "true"},
+        {"type": "date", "date": {"start": "not-a-date", "end": None, "time_zone": None}},
+        {"type": "number", "number": float("inf")},
+    ],
+)
+def test_formula_malformed_scalar_remains_hard(formula):
+    row = _row()
+    row["properties"]["Computed"] = {"id": "calc", "type": "formula", "formula": formula}
+    with pytest.raises(ValueError) as error:
+        _adaptation(row)
+    assert not isinstance(error.value, NotionUnsupportedCoverage)
+
+
+def test_provider_unsupported_formula_remains_actionable():
+    row = _row()
+    row["properties"]["Computed"] = {
+        "id": "calc",
+        "type": "formula",
+        "formula": {"type": "unsupported", "unsupported": {}},
+    }
+    with pytest.raises(NotionUnsupportedCoverage):
         _adaptation(row)
 
 

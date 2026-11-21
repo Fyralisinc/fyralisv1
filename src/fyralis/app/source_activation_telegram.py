@@ -6,26 +6,26 @@ from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 
 from fyralis.app.source_activation_supervisor import SourceAcquisitionBindingV1
-from fyralis.app.source_connection_lifecycle import SourceConnectionLifecycleV1
+from fyralis.app.source_connection_lifecycle import (
+    SourceConnectionLifecycleV1,
+    SourceSecretReferenceV1,
+)
 from fyralis.app.source_native_runner import (
     GovernedNativeAcquisitionRunnerV1,
     durable_cycle_complete_probe_v1,
 )
+from fyralis.app.telegram_native_authority import telegram_native_chat_authority_v1
 from fyralis.connectors import (
     PostgresAcquisitionState,
     RawBroker,
-)
-from fyralis.connectors import (
     TelegramAcquisitionClientV1,
     TelegramAcquisitionError,
     TelegramGovernedAcquisitionWorker,
     TelegramInstallationConfigV1,
     TelegramProcessTransportV1,
+    TelegramRawCustody,
     telegram_acquisition_installation_v1,
     telegram_live_resources_v1,
-)
-from fyralis.connectors import (
-    TelegramRawCustody,
 )
 
 LoadTelegramConfigurationV1 = Callable[[], TelegramInstallationConfigV1 | None]
@@ -44,17 +44,20 @@ class TelegramActivationBindingProviderV1:
         load_enabled: LoadTelegramConfigurationV1,
         load_lifecycle: LoadTelegramLifecycleV1,
         transport: TelegramProcessTransportV1,
+        session_reference: str,
         objects: TelegramRawCustody,
         broker: RawBroker,
         owner_id: str,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
+        SourceSecretReferenceV1(secret_id=session_reference)
         if not owner_id.strip():
             raise ValueError("Telegram activation owner cannot be blank")
         self._state = state
         self._load_enabled = load_enabled
         self._load_lifecycle = load_lifecycle
         self._transport = transport
+        self._session_reference = session_reference
         self._objects = objects
         self._broker = broker
         self._owner_id = owner_id
@@ -71,6 +74,7 @@ class TelegramActivationBindingProviderV1:
         lifecycle = self._load_lifecycle(configuration)
         if lifecycle is None:
             return ()
+        self._assert_reviewed_lifecycle(configuration, lifecycle)
         key = (
             configuration.connector_installation_id,
             configuration.installation_generation,
@@ -80,6 +84,15 @@ class TelegramActivationBindingProviderV1:
             self._generation_key = key
         assert self._runner is not None
         return (SourceAcquisitionBindingV1(lifecycle, self._runner),)
+
+    def _assert_reviewed_lifecycle(
+        self,
+        configuration: TelegramInstallationConfigV1,
+        lifecycle: SourceConnectionLifecycleV1,
+    ) -> None:
+        telegram_native_chat_authority_v1(
+            configuration, lifecycle.snapshot, session_reference=self._session_reference
+        )
 
     def _build_runner(
         self, configuration: TelegramInstallationConfigV1
@@ -99,6 +112,10 @@ class TelegramActivationBindingProviderV1:
                 raise TelegramAcquisitionError(
                     "Telegram activation generation changed during acquisition"
                 )
+            lifecycle = self._load_lifecycle(configuration)
+            if lifecycle is None:
+                raise TelegramAcquisitionError("Telegram reviewed lifecycle is unavailable")
+            self._assert_reviewed_lifecycle(configuration, lifecycle)
             return configuration
 
         worker = TelegramGovernedAcquisitionWorker(

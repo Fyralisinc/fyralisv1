@@ -22,7 +22,7 @@ from .client import SlackAcquisitionError
 from .types import SlackInstallationAuthorityV1
 
 _EVENT_ID = re.compile(r"^[A-Za-z0-9_-]{1,255}$")
-_EVENT_KINDS = frozenset({"message_changed", "message_deleted"})
+_EVENT_KINDS = frozenset({"message_created", "message_changed", "message_deleted"})
 _FILE_EVENTS = frozenset({"file_change", "file_deleted", "file_unshared", "file_shared"})
 
 
@@ -54,28 +54,13 @@ def verify_slack_event_v1(
 ) -> SlackVerifiedEventV1:
     if not authority.enabled:
         raise SlackAcquisitionError("Slack connector is disabled")
-    if now.tzinfo is None or tolerance <= timedelta(0):
-        raise ValueError("Slack event verification requires aware time and positive tolerance")
-    normalized_headers: dict[str, str] = {}
-    for key, value in headers.items():
-        normalized = key.casefold()
-        if normalized in normalized_headers:
-            raise SlackAcquisitionError("Slack request headers are ambiguous")
-        normalized_headers[normalized] = value
-    raw_timestamp = normalized_headers.get("x-slack-request-timestamp", "")
-    if not raw_timestamp.isdigit() or str(int(raw_timestamp)) != raw_timestamp:
-        raise SlackAcquisitionError("Slack request timestamp is malformed")
-    requested_at = datetime.fromtimestamp(int(raw_timestamp), tz=UTC)
-    if abs(now - requested_at) > tolerance:
-        raise SlackAcquisitionError("Slack request timestamp is outside the replay window")
-    supplied = normalized_headers.get("x-slack-signature", "")
-    basis = b"v0:" + raw_timestamp.encode() + b":" + body
-    expected = (
-        "v0="
-        + hmac.new(signing_secret.get_secret_value().encode(), basis, hashlib.sha256).hexdigest()
+    requested_at = verify_slack_request_signature_v1(
+        headers=headers,
+        body=body,
+        signing_secret=signing_secret,
+        now=now,
+        tolerance=tolerance,
     )
-    if not hmac.compare_digest(supplied, expected):
-        raise SlackAcquisitionError("Slack request signature is invalid")
     payload = _closed_object(body)
     if payload.get("type") != "event_callback" or payload.get("team_id") != authority.workspace_id:
         raise SlackAcquisitionError("Slack event workspace is not trusted")
@@ -113,7 +98,8 @@ def verify_slack_event_v1(
             captured_at=requested_at,
             payload_digest=hashlib.sha256(body).hexdigest(),
         )
-    event_kind = event.get("subtype")
+    subtype = event.get("subtype")
+    event_kind = "message_created" if subtype is None else subtype
     channel_id = event.get("channel")
     if event_kind not in _EVENT_KINDS:
         raise SlackAcquisitionError("Slack event kind is unsupported")
@@ -131,6 +117,77 @@ def verify_slack_event_v1(
         captured_at=requested_at,
         payload_digest=hashlib.sha256(body).hexdigest(),
     )
+
+
+def verify_slack_request_signature_v1(
+    *,
+    headers: Mapping[str, str],
+    body: bytes,
+    signing_secret: SecretStr,
+    now: datetime,
+    tolerance: timedelta = timedelta(minutes=5),
+) -> datetime:
+    """Verify Slack's exact signed request bytes before parsing any request kind."""
+
+    if now.tzinfo is None or tolerance <= timedelta(0):
+        raise ValueError("Slack request verification requires aware time and positive tolerance")
+    normalized_headers: dict[str, str] = {}
+    for key, value in headers.items():
+        normalized = key.casefold()
+        if normalized in normalized_headers:
+            raise SlackAcquisitionError("Slack request headers are ambiguous")
+        normalized_headers[normalized] = value
+    raw_timestamp = normalized_headers.get("x-slack-request-timestamp", "")
+    if not raw_timestamp.isdigit() or str(int(raw_timestamp)) != raw_timestamp:
+        raise SlackAcquisitionError("Slack request timestamp is malformed")
+    requested_at = datetime.fromtimestamp(int(raw_timestamp), tz=UTC)
+    if abs(now - requested_at) > tolerance:
+        raise SlackAcquisitionError("Slack request timestamp is outside the replay window")
+    supplied = normalized_headers.get("x-slack-signature", "")
+    basis = b"v0:" + raw_timestamp.encode() + b":" + body
+    expected = (
+        "v0="
+        + hmac.new(signing_secret.get_secret_value().encode(), basis, hashlib.sha256).hexdigest()
+    )
+    if not hmac.compare_digest(supplied, expected):
+        raise SlackAcquisitionError("Slack request signature is invalid")
+    return requested_at
+
+
+def verify_slack_url_challenge_v1(
+    *,
+    headers: Mapping[str, str],
+    body: bytes,
+    signing_secret: SecretStr,
+    now: datetime,
+) -> str:
+    """Return a bounded URL-verification challenge only after signature verification."""
+
+    verify_slack_request_signature_v1(
+        headers=headers,
+        body=body,
+        signing_secret=signing_secret,
+        now=now,
+    )
+    payload = _closed_object(body)
+    challenge = payload.get("challenge")
+    if (
+        set(payload) != {"token", "challenge", "type"}
+        or payload.get("type") != "url_verification"
+        or type(payload.get("token")) is not str
+        or type(challenge) is not str
+        or not challenge
+        or len(challenge) > 512
+    ):
+        raise SlackAcquisitionError("Slack URL verification body is malformed")
+    return challenge
+
+
+def slack_request_type_v1(body: bytes) -> str:
+    request_type = _closed_object(body).get("type")
+    if request_type not in {"url_verification", "event_callback"}:
+        raise SlackAcquisitionError("Slack request kind is unsupported")
+    return request_type
 
 
 def capture_verified_slack_event_v1(

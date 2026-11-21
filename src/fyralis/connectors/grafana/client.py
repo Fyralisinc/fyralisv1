@@ -9,6 +9,7 @@ from collections.abc import Callable, Iterator, Mapping
 from fyralis.connectors.grafana.errors import (
     GrafanaAccessOrExistenceUnknown,
     GrafanaAcquisitionError,
+    GrafanaAcquisitionUnavailable,
     GrafanaAuthenticationError,
     GrafanaMalformedResponse,
 )
@@ -33,6 +34,7 @@ from fyralis.connectors.http import (
     SourceHttpClient,
     SourceHttpError,
     SourceHttpLimitsV1,
+    SourceHttpUnavailable,
     SourceMalformedResponse,
     SourceRuntimeCredentialV1,
 )
@@ -185,7 +187,7 @@ class GrafanaReadOnlyClientV1:
         except SourceMalformedResponse as error:
             raise GrafanaMalformedResponse("Grafana returned malformed JSON") from error
         except SourceHttpError as error:
-            raise GrafanaAcquisitionError(str(error)) from error
+            raise GrafanaReadOnlyClientV1._safe_error(error) from error
 
     def discover_resources(self) -> GrafanaResourceDiscoveryV1:
         """Discover readable inventory before an operator chooses the exact scope."""
@@ -228,7 +230,7 @@ class GrafanaReadOnlyClientV1:
         except SourceMalformedResponse as error:
             raise GrafanaMalformedResponse("Grafana returned malformed JSON") from error
         except SourceHttpError as error:
-            raise GrafanaAcquisitionError(str(error)) from error
+            raise GrafanaReadOnlyClientV1._safe_error(error) from error
 
     def verify_installation(self) -> GrafanaServerIdentityV1:
         """Verify the exact configured server version and organization without inventory reads."""
@@ -294,6 +296,48 @@ class GrafanaReadOnlyClientV1:
             resource_id="alert-rules",
             raw=response.raw,
             item_count=len(response.payload),
+        )
+
+    def fetch_selected_resource_page(
+        self, *, kind: GrafanaRawPageKindV1, uid: str
+    ) -> GrafanaRawPageV1:
+        """Fetch one exact selected configuration resource without custoding its peers."""
+
+        self._require_enabled()
+        selected = {
+            GrafanaRawPageKindV1.FOLDERS: self._configuration.selected_folder_uids,
+            GrafanaRawPageKindV1.DASHBOARDS: self._configuration.selected_dashboard_uids,
+            GrafanaRawPageKindV1.ALERT_RULES: self._configuration.selected_alert_rule_uids,
+        }.get(kind)
+        if selected is None or uid not in selected:
+            raise GrafanaAcquisitionError("Grafana configuration resource is not selected")
+        if kind is GrafanaRawPageKindV1.FOLDERS:
+            path = (
+                "/apis/folder.grafana.app/v1/namespaces/"
+                f"{self._configuration.api_namespace}/folders/{uid}"
+                if self._configuration.api_profile is GrafanaApiProfileV1.APP_PLATFORM_V1
+                else f"/api/folders/{uid}"
+            )
+        elif kind is GrafanaRawPageKindV1.DASHBOARDS:
+            path = (
+                "/apis/dashboard.grafana.app/v1/namespaces/"
+                f"{self._configuration.api_namespace}/dashboards/{uid}"
+                if self._configuration.api_profile is GrafanaApiProfileV1.APP_PLATFORM_V1
+                else f"/api/dashboards/uid/{uid}"
+            )
+        else:
+            path = f"/api/v1/provisioning/alert-rules/{uid}"
+        try:
+            response = self._http.get(path)
+        except SourceHttpError as error:
+            raise self._safe_error(error) from error
+        if type(response.payload) is not dict:
+            raise GrafanaMalformedResponse("Grafana returned malformed selected resource")
+        return self._raw_page(
+            kind=kind,
+            resource_id=f"{kind.value}:{uid}",
+            raw=response.raw,
+            item_count=1,
         )
 
     def fetch_annotation_page(
@@ -507,6 +551,11 @@ class GrafanaReadOnlyClientV1:
 
     @staticmethod
     def _safe_error(error: SourceHttpError) -> GrafanaAcquisitionError:
+        if isinstance(error, SourceHttpUnavailable):
+            return GrafanaAcquisitionUnavailable(
+                "Grafana transport is temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            )
         if isinstance(error, SourceAuthenticationError):
             return GrafanaAuthenticationError("Grafana authentication failed")
         if isinstance(error, SourceAccessOrExistenceUnknown):

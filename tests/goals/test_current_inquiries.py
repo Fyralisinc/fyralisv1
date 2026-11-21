@@ -404,5 +404,6 @@ def test_current_inquiry_checks_support_identity_tenant_and_closure(maintained):
         app.answering.reauthorize(reader, saved)
     linked = app.goal_gaps.get(reader, goal.goal_id).current_gap
     assert linked.freshness == "stale"
-    assert linked.supporting_questions[0].current.status == "rejected"
+    assert not linked.supporting_questions
+    assert linked.inquiry_admission.questions[0].current.status == "rejected"
     assert app.goal_gaps.history(reader, goal.goal_id).assessments

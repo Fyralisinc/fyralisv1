@@ -26,10 +26,28 @@ def _environment(role: RuntimeRole, *, enabled: bool = True) -> dict[str, str]:
         "FYRALIS_SOURCE_INTAKE_ENABLED": "false",
         "FYRALIS_ROUTE_RELEASE_ENABLED": "false",
         "FYRALIS_THINK_ENABLED": "false",
-        "FYRALIS_DATABASE_CONNECTIONS_PER_POD": (
-            "0" if role is RuntimeRole.RAW_NORMALIZER else "1"
-        ),
+        "FYRALIS_DATABASE_CONNECTIONS_PER_POD": "1",
     }
+
+
+def test_github_prethink_binds_the_existing_identity_role(monkeypatch: pytest.MonkeyPatch) -> None:
+    role = RuntimeRole.IDENTITY_REPAIR_REDRIVE
+    environment = _environment(role)
+    lifecycle = LocalRoleLifecycle()
+    selected = cast(RoleProcess, object())
+    observed: dict[str, Any] = {}
+
+    def compose(received, **values):
+        assert received is environment
+        observed.update(values)
+        return selected
+
+    monkeypatch.setattr(
+        "fyralis.app.local_role_entrypoint.compose_managed_prethink_role_process", compose
+    )
+    assert compose_local_role_process(role, environment, lifecycle=lifecycle) is selected
+    assert observed["shutdown_requested"] == lifecycle.shutdown_requested
+    assert observed["idle_wait"] == lifecycle.idle_wait
 
 
 def test_default_evidence_coordinator_remains_runtime_unavailable() -> None:
@@ -78,15 +96,133 @@ def test_explicit_notion_workload_binds_environment_runtime_and_lifecycle(
     assert observed["clock"].now().tzinfo is not None
 
 
-def test_non_coordinator_roles_keep_the_existing_fail_closed_process() -> None:
-    process = compose_local_role_process(
-        RuntimeRole.RAW_NORMALIZER,
-        _environment(RuntimeRole.RAW_NORMALIZER),
-        lifecycle=LocalRoleLifecycle(idle_wait_seconds=0.01),
+def test_explicit_document_projection_binds_environment_runtime_and_lifecycle(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    environment = {
+        **_environment(RuntimeRole.EVIDENCE_COORDINATOR),
+        "FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD": "document-projection",
+    }
+    lifecycle = LocalRoleLifecycle(idle_wait_seconds=0.01)
+    selected = cast(RoleProcess, object())
+    observed: dict[str, Any] = {}
+
+    def compose(received: Mapping[str, str], **values: Any) -> RoleProcess:
+        observed["environment"] = received
+        observed.update(values)
+        return selected
+
+    monkeypatch.setattr(
+        "fyralis.app.local_role_entrypoint.compose_environment_source_document_projection_role_process",
+        compose,
     )
 
-    with pytest.raises(RoleRuntimeUnavailableError):
-        process.run()
+    result = compose_local_role_process(
+        RuntimeRole.EVIDENCE_COORDINATOR,
+        environment,
+        lifecycle=lifecycle,
+    )
+
+    assert result is selected
+    assert observed["environment"] is environment
+    assert observed["shutdown_requested"] == lifecycle.shutdown_requested
+    assert observed["idle_wait"] == lifecycle.idle_wait
+    assert observed["readiness"]() is True
+    assert observed["clock"].now().tzinfo is not None
+
+
+def test_raw_normalizer_uses_native_source_runtime_and_lifecycle(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    lifecycle = LocalRoleLifecycle(idle_wait_seconds=0.01)
+    selected = cast(RoleProcess, object())
+    observed: dict[str, Any] = {}
+
+    def compose(received: Mapping[str, str], **values: Any) -> RoleProcess:
+        observed["environment"] = received
+        observed.update(values)
+        return selected
+
+    monkeypatch.setattr(
+        "fyralis.app.local_role_entrypoint.compose_environment_source_raw_normalizer_role_process",
+        compose,
+    )
+    environment = _environment(RuntimeRole.RAW_NORMALIZER)
+
+    result = compose_local_role_process(
+        RuntimeRole.RAW_NORMALIZER,
+        environment,
+        lifecycle=lifecycle,
+    )
+
+    assert result is selected
+    assert observed["environment"] is environment
+    assert observed["shutdown_requested"] == lifecycle.shutdown_requested
+    assert observed["idle_wait"] == lifecycle.idle_wait
+    assert observed["readiness"]() is True
+    assert observed["now"]().tzinfo is not None
+
+
+def test_webhook_role_uses_native_source_runtime_and_lifecycle(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    lifecycle = LocalRoleLifecycle(idle_wait_seconds=0.01)
+    selected = cast(RoleProcess, object())
+    observed: dict[str, Any] = {}
+
+    def compose(received: Mapping[str, str], **values: Any) -> RoleProcess:
+        observed["environment"] = received
+        observed.update(values)
+        return selected
+
+    monkeypatch.setattr(
+        "fyralis.app.local_role_entrypoint.compose_environment_source_webhook_role_process",
+        compose,
+    )
+    environment = _environment(RuntimeRole.WEBHOOK_API)
+
+    result = compose_local_role_process(
+        RuntimeRole.WEBHOOK_API,
+        environment,
+        lifecycle=lifecycle,
+    )
+
+    assert result is selected
+    assert observed["environment"] is environment
+    assert observed["shutdown_requested"] == lifecycle.shutdown_requested
+    assert observed["readiness"]() is True
+    assert observed["now"]().tzinfo is not None
+
+
+def test_poll_role_uses_native_source_runtime_and_lifecycle(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    lifecycle = LocalRoleLifecycle(idle_wait_seconds=0.01)
+    selected = cast(RoleProcess, object())
+    observed: dict[str, Any] = {}
+
+    def compose(received: Mapping[str, str], **values: Any) -> RoleProcess:
+        observed["environment"] = received
+        observed.update(values)
+        return selected
+
+    monkeypatch.setattr(
+        "fyralis.app.local_role_entrypoint.compose_environment_source_poll_role_process",
+        compose,
+    )
+    environment = _environment(RuntimeRole.POLL_BACKFILL)
+
+    result = compose_local_role_process(
+        RuntimeRole.POLL_BACKFILL,
+        environment,
+        lifecycle=lifecycle,
+    )
+
+    assert result is selected
+    assert observed["environment"] is environment
+    assert observed["shutdown_requested"] == lifecycle.shutdown_requested
+    assert observed["idle_wait"] == lifecycle.idle_wait
+    assert observed["readiness"]() is True
 
 
 def test_lifecycle_shutdown_interrupts_bounded_idle_wait() -> None:
@@ -174,7 +310,7 @@ def test_cli_ready_probe_closes_constructed_runtime(monkeypatch: pytest.MonkeyPa
     )
     monkeypatch.setattr(
         "fyralis.app.cli.compose_local_role_process",
-        lambda _role, _environment, *, lifecycle: process,
+        lambda _role, _environment, *, lifecycle, readiness_probe=False: process,
     )
     output = StringIO()
 
@@ -187,3 +323,32 @@ def test_cli_ready_probe_closes_constructed_runtime(monkeypatch: pytest.MonkeyPa
         == 0
     )
     assert events == ["close"]
+
+
+def test_document_routes_binds_its_current_process_and_lifecycle(monkeypatch):
+    environment = {
+        **_environment(RuntimeRole.EVIDENCE_COORDINATOR),
+        "FYRALIS_EVIDENCE_COORDINATOR_WORKLOAD": "document-routes",
+    }
+    lifecycle = LocalRoleLifecycle()
+    selected = cast(RoleProcess, object())
+    seen = {}
+
+    def compose(received, **values):
+        assert received is environment
+        seen.update(values)
+        return selected
+
+    monkeypatch.setattr(
+        "fyralis.app.local_role_entrypoint.compose_environment_document_routes_role_process",
+        compose,
+    )
+    assert (
+        compose_local_role_process(
+            RuntimeRole.EVIDENCE_COORDINATOR, environment, lifecycle=lifecycle
+        )
+        is selected
+    )
+    assert seen["shutdown_requested"] == lifecycle.shutdown_requested
+    assert seen["idle_wait"] == lifecycle.idle_wait
+    assert seen["readiness"]()

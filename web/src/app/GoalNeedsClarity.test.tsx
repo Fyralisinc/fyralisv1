@@ -40,8 +40,8 @@ it("marks the exact current personal request, without assigning other people's o
     />,
   );
   expect(screen.queryByText("Needs you")).toBeNull();
-  const reassurance = screen.getByRole("region", { name: "Your involvement" });
-  expect(reassurance).toHaveTextContent("No request for you is recorded");
+  const reassurance = screen.getByText("No input requested from you in this assessment.");
+  expect(reassurance).toHaveTextContent("No input requested from you in this assessment.");
   expect(
     reassurance.compareDocumentPosition(
       screen.getByRole("article", { name: "Executive commitment" }),
@@ -77,7 +77,7 @@ it("marks the exact current personal request, without assigning other people's o
   );
   expect(screen.queryByText("Needs you")).toBeNull();
   expect(
-    screen.getByRole("heading", { name: "Checks before your decision" }),
+    screen.getByRole("heading", { name: "Path to completion" }),
   ).toBeVisible();
 });
 
@@ -119,7 +119,7 @@ it("shows a request-scoped saved reply without pretending the blocked check is c
     within(
       screen.getByRole("group", { name: "Goal completion map" }),
     ).getByRole("button", { name: "Reply saved Executive commitment" }),
-  ).toHaveAccessibleDescription("Blocked");
+  ).toHaveAccessibleDescription(`Blocked. ${condition.summary}`);
   expect(within(thread).getByText("Blocked")).toBeVisible();
   expect(
     within(thread).getByRole("button", { name: /^Review reply:/ }),

@@ -1,3 +1,4 @@
+import { ProductIcon } from "./ProductIcon";
 import type { GoalFocus } from "../model";
 import { briefDate } from "./goalPresentation";
 import { ForwardIcon } from "./GoalVisuals";
@@ -49,7 +50,7 @@ export function GoalRecordedWork({
             key={id}
             onClick={() => onOpenEvidence(id)}
           >
-            Work source{ids.length > 1 ? ` ${index + 1}` : ""} ↗
+            Work source{ids.length > 1 ? ` ${index + 1}` : ""} <ProductIcon name="external" size={16} />
           </button>
         ))}
       </div>

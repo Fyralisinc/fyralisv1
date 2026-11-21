@@ -27,11 +27,9 @@ it("shows the actual current status before opening provenance and leads to the e
     />,
   );
   const position = screen.getByRole("region", { name: "Where things stand" });
-  expect(within(position).getByText("Blocker recorded")).toBeVisible();
+  expect(screen.getByRole("button", { name: "1 blocked" })).toBeVisible();
   const user = userEvent.setup();
-  await user.click(
-    within(position).getByRole("button", { name: "1 blocked" }),
-  );
+  await user.click(screen.getByRole("button", { name: "1 blocked" }));
   const check = focus.gap.conditions.find((item) => item.status === "blocked")!;
   const article = screen.getByRole("article", { name: check.label });
   expect(within(article).getByText(check.summary)).toBeVisible();
@@ -54,12 +52,17 @@ it("expands the unchanged long situation without changing the assessment or inve
   focus.gap.answer!.segments = [];
   render(<GoalBrief {...handlers} goal={focus.goal} focus={focus} />);
   const position = screen.getByRole("region", { name: "Where things stand" });
-  expect(within(position).getByText("Needs verification")).toBeVisible();
+  expect(
+    screen
+      .getByRole("group", { name: "Goal completion map" })
+      .querySelectorAll("button"),
+  ).toHaveLength(4);
+  expect(screen.queryByRole("button", { name: "4 unconfirmed" })).toBeNull();
   expect(within(position).queryByRole("img", { name: /0 of/ })).toBeNull();
   const reading = screen.getByRole("region", {
-    name: "Assessment and sources",
+    name: "How we know",
   });
-  const expand = within(reading).getByText("Assessment & sources", {
+  const expand = within(reading).getByText("How we know", {
     exact: true,
   });
   expect(expand.closest("details")).not.toHaveAttribute("open");
@@ -67,6 +70,6 @@ it("expands the unchanged long situation without changing the assessment or inve
   expect(expand.closest("details")).toHaveAttribute("open");
   expect(reading.querySelector(".answer-segment")?.textContent).toBe(literal);
   expect(
-    screen.getByRole("region", { name: "Your involvement" }),
-  ).toHaveTextContent("No request for you is recorded");
+    screen.getByRole("region", { name: "Path to completion" }),
+  ).toHaveTextContent("No input requested from you in this assessment.");
 });

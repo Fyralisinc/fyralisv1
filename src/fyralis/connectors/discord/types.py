@@ -8,7 +8,7 @@ from enum import StrEnum
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, field_serializer, field_validator, model_validator
 
 from fyralis.connectors.http import EnvironmentSecretReferenceV1
 from fyralis.connectors.runtime import RawCustodyReceiptV3
@@ -90,6 +90,10 @@ class DiscordNativeAuthorityV1(Contract):
         if not normalized.strip() or any(ord(character) < 32 for character in normalized):
             raise ValueError("Discord authority identity is malformed")
         return normalized
+
+    @field_serializer("granted_intents", when_used="json")
+    def serialize_granted_intents(self, value: frozenset[str]) -> list[str]:
+        return sorted(value)
 
     @field_validator("granted_intents")
     @classmethod

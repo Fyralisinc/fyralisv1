@@ -1,3 +1,5 @@
+import { getAskReturn } from '../test/askSurface';
+import { findAskSurface } from '../test/askSurface';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   render,
@@ -96,14 +98,15 @@ it("hands source questions out of a request review and restores its exact privat
   await waitFor(() => expect(input).toHaveFocus());
   fireEvent.change(input, { target: { value: "What is still unknown?" } });
   await user.click(screen.getByRole("button", { name: "Send to Fyralis" }));
-  const answer = await screen.findByRole("main", { name: "Ask result" });
+  const answer = await findAskSurface();
   await waitFor(() =>
     expect(within(answer).queryByText(/Checking company records/)).toBeNull(),
   );
   expect(screen.queryByRole("dialog", { name: "Review details" })).toBeNull();
   await user.click(
-    screen.getByRole("button", { name: /^Back from Ask result:/ }),
+    getAskReturn(/^← /),
   );
+  await user.click(await screen.findByRole('button',{name:'Close source'}));
   const restored = await screen.findByRole("dialog", {
     name: "Review details",
   });
@@ -135,7 +138,7 @@ it("returns keyboard focus to the current Goal decision action after an answer r
   await openAtlas(user);
   const actionName = /Review decision: Choose Atlas/;
   await user.click(screen.getByRole("button", { name: actionName }));
-  await user.click(screen.getByRole("button", { name: "Decision source 1 ↗" }));
+  await user.click(screen.getByRole("button", { name: "Decision source 1" }));
   await user.click(
     await screen.findByRole("button", { name: "Ask about this source" }),
   );
@@ -143,10 +146,11 @@ it("returns keyboard focus to the current Goal decision action after an answer r
     target: { value: "Which approval is still separate?" },
   });
   await user.click(screen.getByRole("button", { name: "Send to Fyralis" }));
-  const answer = await screen.findByRole("main", { name: "Ask result" });
+  const answer = await findAskSurface();
   await user.click(
-    within(answer).getByRole("button", { name: /^Back from Ask result:/ }),
+    within(answer).getByRole("button", { name: /^← / }),
   );
+  await user.click(await screen.findByRole('button',{name:'Close source'}));
   await screen.findByRole("dialog", { name: "Decision workspace" });
   await user.keyboard("{Escape}");
   await waitFor(() =>
@@ -177,7 +181,7 @@ it("keeps an unconfirmed decision through source Ask and returns to the same cho
     name: "Review your choice",
   }).textContent;
   await user.click(
-    within(dialog).getByRole("button", { name: "Decision source 1 ↗" }),
+    within(dialog).getByRole("button", { name: "Decision source 1" }),
   );
   await user.click(
     await screen.findByRole("button", { name: "Ask about this source" }),
@@ -188,7 +192,7 @@ it("keeps an unconfirmed decision through source Ask and returns to the same cho
   await waitFor(() =>
     expect(screen.getByRole("textbox", { name: "Ask Fyralis" })).toHaveFocus(),
   );
-  await user.click(screen.getByRole("button", { name: "Close Ask Fyralis" }));
+  await user.click(getAskReturn(/^← /));
   const restoredSource = await screen.findByRole("dialog", {
     name: "Original source",
   });
@@ -254,7 +258,7 @@ it.each(["Close", "Escape"])(
     });
     if (close === "Close")
       await user.click(
-        screen.getByRole("button", { name: "Close Ask Fyralis" }),
+        getAskReturn(/^← /),
       );
     else await user.keyboard("{Escape}");
     const restored = await screen.findByRole("dialog", {
@@ -273,7 +277,7 @@ it.each(["Close", "Escape"])(
     expect(screen.getByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(
       "What is still unknown?",
     );
-    await user.click(screen.getByRole("button", { name: "Close Ask Fyralis" }));
+    await user.click(getAskReturn(/^← /));
     await user.click(
       within(
         await screen.findByRole("dialog", { name: "Original source" }),
@@ -284,7 +288,7 @@ it.each(["Close", "Escape"])(
       within(draft).getByRole("textbox", { name: "Follow-up message" }),
     ).toHaveValue("Keep the exact staffing question. 東京");
     expect(
-      fetch.mock.calls.filter(([, init]) => init?.method === "POST"),
+      fetch.mock.calls.filter(([url, init]) => init?.method === "POST" && String(url)!=="/api/ask/threads/draft"),
     ).toHaveLength(0);
   },
 );
@@ -295,7 +299,7 @@ it("does not bring a suspended decision into a different main view", async () =>
     screen.getByRole("button", { name: /Review decision: Choose Atlas/ }),
   );
   await user.click(
-    await screen.findByRole("button", { name: "Decision source 1 ↗" }),
+    await screen.findByRole("button", { name: "Decision source 1" }),
   );
   await user.click(
     await screen.findByRole("button", { name: "Ask about this source" }),
@@ -321,8 +325,8 @@ it("keeps company-scoped Ask explicit when opened from updates over a Goal", asy
     }),
   );
   const input = screen.getByRole("textbox", { name: "Ask Fyralis" });
-  const dock = input.closest("footer")!;
-  expect(dock).toHaveTextContent("Asking about: your company");
+  const chat=input.closest("main")!;
+  expect(within(chat).getByRole("button",{name:"← Your company"})).toBeVisible();
 });
 it("does not tell the founder to assess a Goal when assessment is not available", async () => {
   useUI.setState({
@@ -402,7 +406,7 @@ it("keeps the pin control focused, prevents repeat save, and exposes only one Go
   await act(async () => release());
   await waitFor(() => expect(pin).toHaveTextContent("Unpin goal"));
   expect(pin).toHaveFocus();
-  await user.click(screen.getByText("Goal record & sources", { exact: true }));
+  await user.click(screen.getByText("How we know", { exact: true }));
   expect(screen.queryByRole("button", { name: "Ask Fyralis" })).toBeNull();
   expect(
     screen.getAllByRole("button", { name: /Ask Fyralis about/ }),
@@ -485,7 +489,7 @@ it("hands an investigated company change to source Ask and restores that exact i
   });
   await user.click(within(row).getByText("Preview", { exact: true }));
   await user.click(
-    within(row).getByRole("button", { name: "Recorded change ↗" }),
+    within(row).getByRole("button", { name: "Recorded change" }),
   );
   const investigation = await screen.findByRole("dialog", {
     name: "Recorded State update",
@@ -504,7 +508,7 @@ it("hands an investigated company change to source Ask and restores that exact i
   await waitFor(() =>
     expect(screen.getByRole("textbox", { name: "Ask Fyralis" })).toHaveFocus(),
   );
-  await user.click(screen.getByRole("button", { name: "Close Ask Fyralis" }));
+  await user.click(getAskReturn(/^← /));
   const restoredSource = await screen.findByRole("dialog", {
     name: "Original source",
   });
@@ -623,13 +627,9 @@ it.each([
         }
         if (
           receipt &&
-          String(url) === "/api/ask/" + encodeURIComponent(receipt)
+          String(url).startsWith('/api/ask/threads/') && !init?.method
         )
-          return newer
-            ? resumed.then(
-                () => new Response(JSON.stringify(saved), { status: 200 }),
-              )
-            : new Response(JSON.stringify(saved), { status: 200 });
+          return newer ? resumed.then(()=>records.fetch(url,init)) : records.fetch(url,init);
       },
     );
     if (scope === "goal") {
@@ -645,9 +645,8 @@ it.each([
       target: { value: "What is still unknown about Atlas?" },
     });
     await user.click(screen.getByRole("button", { name: "Send to Fyralis" }));
-    await screen.findByRole("heading", {
-      name: "What is still unknown about Atlas?",
-    });
+    await screen.findByText("What is still unknown about Atlas?", {selector: ".conversation-question"});
+    await waitFor(()=>expect(document.querySelector('.conversation-answer')).not.toBeNull());
     fireEvent.change(screen.getByRole("textbox", { name: "Ask Fyralis" }), {
       target: { value: "What should I confirm first?" },
     });
@@ -657,7 +656,7 @@ it.each([
         expect(
           fetch.mock.calls.some(
             ([url]) =>
-              String(url) === "/api/ask/" + encodeURIComponent(receipt),
+              String(url).startsWith("/api/ask/threads/"),
           ),
         ).toBe(true),
       );
@@ -666,23 +665,14 @@ it.each([
       });
       await act(async () => release());
     }
-    const restored = await screen.findByRole("button", {
-      name: /Return to answer What should I confirm first/,
-    });
-    expect(restored).not.toHaveTextContent("Reading context");
-    expect(restored).not.toHaveTextContent("Use the authorized");
-    await user.click(restored);
+    const chat=await findAskSurface();
+    expect(chat.querySelector('.conversation-header')).not.toHaveTextContent('Reading context');
+    await waitFor(()=>expect(chat.querySelectorAll('.conversation-answer')).toHaveLength(2));
     expect(
-      await screen.findByRole("heading", {
-        name: "What should I confirm first?",
-      }),
+      await screen.findByText("What should I confirm first?", {selector: ".conversation-question"}),
     ).toBeVisible();
     expect(
-      screen.getByText(
-        scope === "goal"
-          ? /Follow-up ·.*Launch Atlas/
-          : "Follow-up · your company",
-      ),
+      screen.getByRole('button',{name:scope==='goal' ? /^← Launch Atlas/ : '← Your company'}),
     ).toBeVisible();
     expect(screen.getByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(
       newer ? "Keep this newer thought." : "",
@@ -700,14 +690,15 @@ it.each([
         )[1][1]?.body,
       ),
     );
-    expect(issued.question).toContain("Reading context");
+    expect(issued.thread_id).toBeTruthy();
+    expect(issued.parent_request_id).toBeTruthy();
     expect(issued.message_text).toBe("What should I confirm first?");
     expect(issued.goal_id).toBe(scope === "goal" ? "atlas" : undefined);
     fireEvent.change(screen.getByRole("textbox", { name: "Ask Fyralis" }), {
       target: { value: "Who should take it forward?" },
     });
     await user.click(screen.getByRole("button", { name: "Send to Fyralis" }));
-    await screen.findByRole("heading", { name: "Who should take it forward?" });
+    await screen.findByText("Who should take it forward?", {selector: ".conversation-question"});
     const continued = JSON.parse(
       String(
         fetch.mock.calls.filter(
@@ -717,10 +708,8 @@ it.each([
       ),
     );
     expect(continued.goal_id).toBe(scope === "goal" ? "atlas" : undefined);
-    expect(continued.message_context).toContain("What should I confirm first?");
-    expect(continued.message_context).toContain(
-      "What is still unknown about Atlas?",
-    );
+    expect(continued.thread_id).toBe(issued.thread_id);
+    expect(continued.parent_request_id).toBeTruthy();
   },
   8_000,
 );

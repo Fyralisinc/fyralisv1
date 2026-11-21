@@ -1,3 +1,5 @@
+import { getAskReturn } from '../test/askSurface';
+import { findAskSurface, getAskSurface, queryAskSurface } from '../test/askSurface';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -93,7 +95,7 @@ it("reads an existing answer when new Ask generation is disabled", async () => {
     ).toBe(true),
   );
   release();
-  expect(await screen.findByRole("main", { name: "Ask result" })).toBeVisible();
+  expect(await findAskSurface()).toBeVisible();
   expect(
     fetch.mock.calls.filter(
       ([url, init]) => String(url) === "/api/ask" && init?.method === "POST",
@@ -113,13 +115,13 @@ it("opens an explicit saved answer without waiting for Home or issuing another q
     fetch.mock.calls.some(([url]) => String(url).includes("personal-goals")),
   ).toBe(false);
   release();
-  expect(await screen.findByRole("main", { name: "Ask result" })).toBeVisible();
-  expect(screen.getByText("Readiness still needs verification.")).toBeVisible();
+  expect(await findAskSurface()).toBeVisible();
+  expect(getAskSurface()).toHaveTextContent("Readiness still needs verification.");
   expect(fetch.mock.calls.some(([, init]) => init?.method === "POST")).toBe(
     false,
   );
   await user.click(
-    screen.getByRole("button", { name: /^Back from Ask result:/ }),
+    getAskReturn(/^← /),
   );
   await waitFor(() =>
     expect(
@@ -141,12 +143,12 @@ it("does not take over a new private thought while its saved answer is opening",
   fireEvent.change(input, {
     target: { value: "Keep this newer thought exactly. 東京" },
   });
-  await user.click(screen.getByRole("button", { name: "Close Ask Fyralis" }));
+  await user.click(getAskReturn(/^← /));
   release();
-  await screen.findByRole("button", { name: /Return to answer/ });
-  expect(screen.queryByRole("main", { name: "Ask result" })).toBeNull();
+  await screen.findByRole("button", { name: /Return to (conversation|answer)/ });
+  expect(queryAskSurface()).toBeNull();
   fireEvent.keyDown(document, { key: "k", metaKey: true });
-  expect(screen.getByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(
+  expect(await screen.findByRole("textbox", { name: "Ask Fyralis" })).toHaveValue(
     "Keep this newer thought exactly. 東京",
   );
 });

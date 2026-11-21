@@ -83,6 +83,8 @@ class AuthoringFrame(Contract):
     published_capability_version: int | None = None
     method: CapabilityBindingRef | None = None
     preparation_feedback: PreparationFeedback | None = None
+    binding_attempted: bool = Field(default=False, exclude_if=lambda value: not value)
+    binding_pending: bool = Field(default=False, exclude_if=lambda value: not value)
     activation_source: str | None = None
     reuse_scope: str | None = None
     updated_at: datetime

@@ -20,6 +20,9 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 from pydantic import SecretStr
 
+from fyralis.app.source_onboarding_styles import SOURCE_ONBOARDING_CSS
+from fyralis.app.source_sync_progress import SourceSyncProgress
+
 _MAX_BODY_BYTES = 65_536
 _COOKIE_NAME = "fyralis_source_admin_session"
 _FORM_CONTENT_TYPE = "application/x-www-form-urlencoded"
@@ -48,6 +51,9 @@ class SourceDetailView:
     next_action: str
     generation: int
     actions: tuple[str, ...] = ()
+    authorization_ownership: str | None = None
+    official_documentation_url: str | None = None
+    sync_progress: tuple[tuple[str, SourceSyncProgress | None], ...] = ()
 
 
 class SourceOnboardingAdminController(Protocol):
@@ -188,6 +194,16 @@ class SourceOnboardingAdminHttpApp:
                 return self._redirect("/sources")
             return self._html(200, self._login_page())
         if session is None:
+            if method == "GET":
+                return self._html(
+                    401,
+                    self._page(
+                        "Sign in to source setup",
+                        "<h1>Operator authentication required</h1>"
+                        '<p><a href="/">Sign in to Fyralis source setup</a> with the '
+                        "operator bootstrap token supplied by your deployment administrator.</p>",
+                    ),
+                )
             return self._response(401, b"operator authentication required\n")
 
         if parsed.path == "/sources":
@@ -212,15 +228,30 @@ class SourceOnboardingAdminHttpApp:
                 source = self._controller.get_source(source_key)
                 if source is None:
                     return self._response(404, b"source not found\n")
-                return self._secure_mounted_response(
-                    source_app.handle(
-                        method,
-                        mounted_target,
-                        request_headers,
-                        body,
-                        csrf_token=session,
+                if source.authorization_ownership == "externally_unsupported":
+                    return self._html(
+                        403,
+                        self._page(
+                            "Source not supported",
+                            f"<h1>{html.escape(source.name)} is not supported</h1>"
+                            "<p>This source is unavailable for design-partner connection. "
+                            "No credential, device linking or activation is offered.</p>"
+                            '<p><a href="/sources">Return to Sources</a></p>',
+                        ),
                     )
+                response = source_app.handle(
+                    method, mounted_target, request_headers, body, csrf_token=session
                 )
+                if method == "POST" and response.headers.get("Content-Type", "").startswith(
+                    "text/html"
+                ):
+                    try:
+                        source = self._controller.get_source(source_key)
+                    except Exception:
+                        # Optional progress must not turn acknowledged custody into
+                        # a failed save or display a stale pre-action lifecycle.
+                        source = None
+                return self._secure_mounted_response(response, source=source)
             except Exception as error:
                 _LOGGER.warning(
                     "mounted source setup failed source=%s path=%s error_type=%s",
@@ -368,6 +399,7 @@ class SourceOnboardingAdminHttpApp:
     def _oauth_callback_alias(path: str) -> str | None:
         aliases = {
             "/oauth/jira/callback": "jira",
+            "/oauth/miro/callback": "miro",
             "/oauth/slack/callback": "slack",
             "/oauth/notion/callback": "notion",
         }
@@ -414,7 +446,9 @@ class SourceOnboardingAdminHttpApp:
                     or "<li>None</li>"
                 )
                 prerequisites = f"<h3>Prerequisites</h3><ul>{items}</ul>"
-            if source.key in self._mounted_apps and detail is not None:
+            if detail is not None and detail.authorization_ownership == "externally_unsupported":
+                setup = '<p class="availability">This provider is not supported for connection.</p>'
+            elif source.key in self._mounted_apps and detail is not None:
                 available += 1
                 status = source.status.casefold()
                 if status == "needs setup":
@@ -478,6 +512,21 @@ class SourceOnboardingAdminHttpApp:
             "".join(f"<li>{html.escape(item)}</li>" for item in source.prerequisites)
             or "<li>None</li>"
         )
+        provider_help = ""
+        if source.official_documentation_url is not None:
+            provider_help = (
+                '<p><a href="'
+                + html.escape(source.official_documentation_url, quote=True)
+                + '" target="_blank" rel="noopener noreferrer">Open official provider '
+                "documentation</a></p>"
+            )
+        ownership = (
+            ""
+            if source.authorization_ownership is None
+            else "<p>Authorization ownership: <b>"
+            + html.escape(source.authorization_ownership.replace("_", " "))
+            + "</b>.</p>"
+        )
         fields = (
             f'<input type="hidden" name="csrf_token" value="{html.escape(csrf_token, quote=True)}">'
             f'<input type="hidden" name="source_key" value="{html.escape(source.key, quote=True)}">'
@@ -493,17 +542,17 @@ class SourceOnboardingAdminHttpApp:
         encoded_key = html.escape(quote(source.key, safe=""), quote=True)
         setup = (
             f'<p><a class="button" href="/sources/{encoded_key}/setup">Continue setup</a></p>'
-            if setup_mounted
+            if setup_mounted and source.authorization_ownership != "externally_unsupported"
             else ""
         )
         content = (
             '<p><a href="/sources">All sources</a></p>'
             f"<h1>{html.escape(source.name)}</h1>"
             f'<p class="status">{html.escape(source.status)}</p>'
-            f"<h2>Prerequisites</h2><ul>{prerequisites}</ul>"
+            f"{ownership}<h2>Prerequisites</h2><ul>{prerequisites}</ul>{provider_help}"
             f"<h2>Current step</h2><p>{html.escape(source.current_step)}</p>"
             f"<h2>Next action</h2><p>{html.escape(source.next_action)}</p>"
-            f"{setup}{actions}"
+            f"{SourceOnboardingAdminHttpApp._sync_status(source)}{setup}{actions}"
         )
         return SourceOnboardingAdminHttpApp._page(source.name, content)
 
@@ -513,22 +562,11 @@ class SourceOnboardingAdminHttpApp:
             '<!doctype html><html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
             f"<title>Fyralis · {html.escape(title)}</title>"
-            "<style>body{font:16px/1.5 system-ui;max-width:1040px;margin:40px auto;"
-            "padding:0 20px;color:#172333;background:#f8fafc;overflow-wrap:anywhere}"
-            "a{color:#174ca0}h1,h2,h3{line-height:1.25}h3{font-size:1rem}"
-            ".source-grid{display:grid;grid-template-columns:repeat(auto-fit,"
-            "minmax(min(100%,300px),1fr));gap:20px}"
-            ".card{border:1px solid #cbd5e1;border-radius:12px;padding:20px;background:#fff}"
-            ".card h2{margin-top:0}.card ul{padding-left:20px}"
-            ".inventory{padding:12px 16px;border-radius:8px;background:#e8f0fe}"
-            ".status{font-weight:700}form{display:inline-block;margin:8px 8px 8px 0}"
-            "button,.button{display:inline-block;padding:10px 16px;min-height:24px;"
-            "border:1px solid #174ca0;border-radius:6px;font:inherit}"
-            ".button{background:#174ca0;color:#fff;text-decoration:none}"
-            ":focus-visible{outline:3px solid #a64b00;outline-offset:4px}"
-            "input{max-width:100%;box-sizing:border-box;font:inherit}"
-            "</style></head>"
-            f"<body><main>{content}</main></body></html>"
+            f"<style>{SOURCE_ONBOARDING_CSS}</style></head>"
+            '<body><header class="app-header"><a class="brand" href="/sources">'
+            '<span class="brand-mark" aria-hidden="true">F</span>Fyralis</a>'
+            '<span class="app-label">Source connections</span></header>'
+            f'<main class="app-main">{content}</main></body></html>'
         )
 
     @classmethod
@@ -575,32 +613,139 @@ class SourceOnboardingAdminHttpApp:
             "X-Frame-Options": "DENY",
         }
 
+    @staticmethod
+    def _sync_status(source: SourceDetailView) -> str:
+        if not source.sync_progress:
+            return ""
+        rows = []
+        for name, progress in source.sync_progress:
+            if progress is None:
+                detail = "No checkpoint summary available yet. Refresh to check worker progress."
+            else:
+                updated = (
+                    progress.last_checkpoint_at.isoformat()
+                    if progress.last_checkpoint_at is not None
+                    else "Not recorded yet"
+                )
+                detail = (
+                    f"Bounded backfill: {progress.backfill_completed} of "
+                    f"{progress.backfill_resources} resource cycles complete. "
+                    f"Live resources registered: {progress.live_resources}. "
+                    f"Checkpoint advances: {progress.checkpoint_advances}. "
+                    f"Last checkpoint update: {html.escape(updated)}."
+                )
+            rows.append(f"<li><b>{html.escape(name)}</b>: {detail}</li>")
+        key = html.escape(quote(source.key, safe=""), quote=True)
+        return (
+            '<section aria-label="Ingestion progress"><h2>Ingestion progress</h2>'
+            "<p>Activation starts the managed worker automatically for the approved scope. "
+            "Paused or action-required sources need review before acquisition can continue. "
+            "These are acquisition checkpoints, not normalized document counts or proof of "
+            "webhook delivery. Live event setup depends on the provider.</p><ul>"
+            + "".join(rows)
+            + '</ul><p><a href="/sources/'
+            + key
+            + '">Refresh progress</a></p></section>'
+        )
+
+    @staticmethod
+    def _setup_progress(source: SourceDetailView) -> str:
+        labels = (
+            "Provider setup & authorization",
+            "Verify account",
+            "Choose resources",
+            "Preview sample",
+            "Review & activate",
+            "Connected",
+        )
+        current = {
+            "needs setup": 0,
+            "authorization ready": 1,
+            "authority verified": 2,
+            "scope selected": 3,
+            "canary passed": 4,
+            "ready to activate": 4,
+            "initial sync": 5,
+            "healthy": 5,
+        }.get(source.status.casefold())
+        steps = "".join(
+            "<li"
+            + (' class="completed"' if current is not None and index < current else "")
+            + (' aria-current="step"' if index == current else "")
+            + ">"
+            + html.escape(label)
+            + "</li>"
+            for index, label in enumerate(labels)
+        )
+        ownership = html.escape(
+            (source.authorization_ownership or "provider authorization").replace("_", " ")
+        )
+        documentation = ""
+        if (
+            source.official_documentation_url
+            and urlsplit(source.official_documentation_url).scheme == "https"
+        ):
+            documentation = (
+                '<a href="'
+                + html.escape(source.official_documentation_url, quote=True)
+                + '" target="_blank" rel="noopener noreferrer">Official setup documentation</a>'
+            )
+        return (
+            '<section class="setup-progress" aria-label="Connection setup">'
+            '<a class="brand" href="/sources"><span class="brand-mark" '
+            'aria-hidden="true">F</span>Fyralis</a>'
+            '<a class="back-link" href="/sources">&#8592; All sources</a>'
+            '<p class="eyebrow">' + html.escape(source.name) + " connection</p>"
+            '<nav aria-label="Setup progress"><ol aria-label="Setup steps">' + steps + "</ol></nav>"
+            '<div class="setup-context"><p>Authorization ownership: <b>' + ownership + "</b></p>"
+            "<p><b>Current step:</b> " + html.escape(source.current_step) + "</p>"
+            "<p><b>Next action:</b> "
+            + html.escape(source.next_action)
+            + "</p>"
+            + documentation
+            + "</div></section>"
+        )
+
     @classmethod
     def _secure_mounted_response(
-        cls, response: SourceOnboardingAdminHttpResponse
+        cls,
+        response: SourceOnboardingAdminHttpResponse,
+        *,
+        source: SourceDetailView | None = None,
     ) -> SourceOnboardingAdminHttpResponse:
         """Apply the hub's security and visual shell to every source-owned response."""
 
-        headers = response.headers | cls._headers()
+        mounted_headers = dict(response.headers)
+        provider_form_origin = mounted_headers.pop("X-Fyralis-Form-Action", None)
+        security_headers = cls._headers()
+        if provider_form_origin == "https://github.com":
+            security_headers["Content-Security-Policy"] = (
+                "default-src 'none'; style-src 'unsafe-inline'; "
+                "form-action 'self' https://github.com; frame-ancestors 'none'"
+            )
+        headers = mounted_headers | security_headers
         content_type = response.headers.get("Content-Type", "").partition(";")[0].strip().lower()
         body = response.body
         if content_type == "text/html" and b"</head>" in body:
-            style = (
-                b"<style>body{font:16px/1.5 system-ui;max-width:880px;margin:40px auto;"
-                b"padding:0 20px;color:#172333;background:#f8fafc;overflow-wrap:anywhere}"
-                b"main,article,.service{background:#fff;border:1px solid #cbd5e1;"
-                b"border-radius:12px;padding:20px}h1,h2,h3{line-height:1.25}a{color:#174ca0}"
-                b"form{display:grid;gap:14px;max-width:680px;margin:20px 0}label{display:grid;"
-                b"gap:6px;font-weight:600}input,select,button{box-sizing:border-box;max-width:100%;"
-                b"padding:10px 12px;font:inherit;border:1px solid #94a3b8;border-radius:6px}"
-                b"button{width:max-content;background:#174ca0;color:#fff;border-color:#174ca0;"
-                b"cursor:pointer}.resource{display:flex;align-items:center;gap:10px;font-weight:400}"
-                b".resource input{width:auto}.grid{display:grid;grid-template-columns:"
-                b"repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}.status{font-weight:700}"
-                b".error{padding:12px;border-left:4px solid #b42318;background:#fef3f2}"
-                b":focus-visible{outline:3px solid #a64b00;outline-offset:3px}</style>"
-            )
+            style = ("<style>" + SOURCE_ONBOARDING_CSS + "</style>").encode()
             body = body.replace(b"</head>", style + b"</head>", 1)
+            if source is not None:
+                shell = (
+                    '<div class="onboarding-layout"><aside class="setup-sidebar">'
+                    + cls._setup_progress(source)
+                    + '</aside><div class="onboarding-workspace">'
+                    '<header class="workspace-header"><span>Connections / '
+                    + html.escape(source.name)
+                    + '</span><span class="status-pill">'
+                    + html.escape(source.status)
+                    + '</span></header><div class="setup-content">'
+                ).encode()
+                body = body.replace(b"<body>", b"<body>" + shell, 1)
+                body = body.replace(
+                    b"</body>",
+                    cls._sync_status(source).encode() + b"</div></div></div></body>",
+                    1,
+                )
         return SourceOnboardingAdminHttpResponse(response.status, headers, body)
 
 

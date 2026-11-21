@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 export interface SourceContext {
   title?: string;
   claim?: string;
+  humanReport?: boolean;
 }
 export function matchingSourcePassages(text: string, query: string) {
   const needle = query.trim().toLocaleLowerCase();
@@ -58,7 +59,11 @@ export function SourceFinder({
 }
 
 // Presentation only. Exact recorded bytes remain available in the source drawer.
-export function sourceReading(source: EvidenceSource) {
+export function sourceReading(source: EvidenceSource, humanReport = false) {
+  if(humanReport) {
+    const [body,...quoted]=source.content.split("\n\nQuoted reading context (not independently verified):\n");
+    return {title:"Your update",ticket:undefined,metadata:quoted.length ? ["Quoted earlier context (not independently verified):",quoted.join("\n\n")] : [],body};
+  }
   const lines = source.content.split("\n");
   const metadata: string[] = [];
   while (lines.length && (!lines[0].trim() || /^Jira [^:]+:/.test(lines[0]))) {

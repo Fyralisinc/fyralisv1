@@ -36,6 +36,7 @@ _SOURCES = (
     "signal",
     "slack",
     "telegram",
+    "whatsapp",
 )
 _STAGES = ("raw", "normalized", "control", "dlq")
 _SOURCE_STAGES = {
@@ -56,6 +57,7 @@ _SOURCE_STAGES = {
     "signal": frozenset(_STAGES),
     "slack": frozenset(_STAGES),
     "telegram": frozenset(_STAGES),
+    "whatsapp": frozenset({"raw", "control", "dlq"}),
 }
 _TOPIC_PREFIX = "fyralis.v1."
 
@@ -66,6 +68,33 @@ class KafkaAdapterError(Exception):
 
 class KafkaShutdownError(KafkaAdapterError):
     pass
+
+
+class KafkaTransportUnavailable(KafkaAdapterError):
+    """A bounded publication attempt failed because the broker transport is unavailable."""
+
+
+def _retryable_kafka_error(error: object) -> bool:
+    from confluent_kafka import KafkaError, KafkaException
+
+    value = error.args[0] if isinstance(error, KafkaException) and error.args else error
+    if not isinstance(value, KafkaError):
+        return False
+    if value.fatal() or value.code() in {
+        KafkaError._AUTHENTICATION,
+        KafkaError.SASL_AUTHENTICATION_FAILED,
+        KafkaError.TOPIC_AUTHORIZATION_FAILED,
+        KafkaError.GROUP_AUTHORIZATION_FAILED,
+        KafkaError.CLUSTER_AUTHORIZATION_FAILED,
+    }:
+        return False
+    return bool(value.retriable()) or value.code() in {
+        KafkaError._TRANSPORT,
+        KafkaError._ALL_BROKERS_DOWN,
+        KafkaError._TIMED_OUT,
+        KafkaError._MSG_TIMED_OUT,
+        KafkaError._RESOLVE,
+    }
 
 
 class KafkaTopicDrift(KafkaAdapterError):
@@ -192,6 +221,7 @@ class KafkaConfirmedPublisher:
     ) -> None:
         self._configuration = configuration
         self._closed = False
+        self._client_failed = False
         self._publish_attempts = 0
         self._confirmed_deliveries = 0
         self._failed_deliveries = 0
@@ -210,10 +240,21 @@ class KafkaConfirmedPublisher:
                     "max.in.flight.requests.per.connection": 5,
                     "delivery.timeout.ms": int(configuration.publish_timeout_seconds * 1_000),
                     "message.timeout.ms": int(configuration.publish_timeout_seconds * 1_000),
+                    "error_cb": self._client_error,
                 }
             )
             producer = Producer(values)
         self._producer = producer
+
+    def _client_error(self, error: object) -> None:
+        # Global authentication errors may arrive before the message's timeout callback.
+        # Never turn those into transient publication deadlines.
+        if not _retryable_kafka_error(error):
+            self._client_failed = True
+
+    def _check_client_failure(self) -> None:
+        if self._client_failed:
+            raise KafkaAdapterError("Kafka client requires operator action")
 
     def check_ready(self, *, topics: tuple[str, ...]) -> None:
         _check_topics_ready(self._producer, self._configuration, topics)
@@ -243,7 +284,10 @@ class KafkaConfirmedPublisher:
         )
 
     def publish_output_confirmed(
-        self, output: NormalizationOutputV1
+        self,
+        output: NormalizationOutputV1,
+        *,
+        partition_key: str | None = None,
     ) -> NormalizationPublishReceiptV1:
         required_stage = {
             "normalized_envelope": "normalized",
@@ -256,6 +300,7 @@ class KafkaConfirmedPublisher:
             stream_name=output.stream_name,
             message_key=output.message_key,
             message=output.payload,
+            partition_key=partition_key,
         )
         return NormalizationPublishReceiptV1(
             stream_name=topic,
@@ -298,6 +343,7 @@ class KafkaConfirmedPublisher:
     ) -> tuple[str, int, int, str]:
         if self._closed:
             raise KafkaAdapterError("Kafka publisher is closed")
+        self._check_client_failure()
         if stream_name not in all_ingestion_topics_v1():
             raise KafkaAdapterError("Kafka topic is outside the ingestion manifest")
         if len(message_key) != 64 or any(
@@ -340,22 +386,32 @@ class KafkaConfirmedPublisher:
                 self._queue_full_retries += 1
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
-                    raise KafkaAdapterError("Kafka delivery deadline elapsed") from None
+                    raise KafkaTransportUnavailable("Kafka delivery deadline elapsed") from None
                 self._producer.poll(min(0.1, remaining))
+                self._check_client_failure()
             except Exception as error:
+                if _retryable_kafka_error(error):
+                    raise KafkaTransportUnavailable("Kafka publish is unavailable") from error
                 raise KafkaAdapterError("Kafka publish was rejected") from error
 
         while not outcome:
             remaining = deadline - time.monotonic()
             if remaining <= 0:
-                raise KafkaAdapterError("Kafka delivery deadline elapsed")
+                raise KafkaTransportUnavailable("Kafka delivery deadline elapsed")
             try:
                 self._producer.poll(min(0.1, remaining))
             except Exception as error:
+                if _retryable_kafka_error(error):
+                    raise KafkaTransportUnavailable(
+                        "Kafka delivery polling is unavailable"
+                    ) from error
                 raise KafkaAdapterError("Kafka delivery polling failed") from error
+            self._check_client_failure()
 
         delivery_error, broker_message = outcome[0]
         if delivery_error is not None:
+            if _retryable_kafka_error(delivery_error):
+                raise KafkaTransportUnavailable("Kafka delivery is unavailable")
             raise KafkaAdapterError("Kafka delivery failed")
         try:
             topic = broker_message.topic()
@@ -537,6 +593,35 @@ class KafkaManualConsumer:
             raise KafkaAdapterError("Kafka delivery offset is not increasing")
         pending.append((offset, digest))
         return RawDeliveryV1(stream_name=topic, partition=partition, offset=offset, message=payload)
+
+    def retry_uncommitted(self, delivery: RawDeliveryV1) -> None:
+        """Re-read one pending delivery without changing its committed group offset."""
+        key = (delivery.stream_name, delivery.partition)
+        digest = hashlib.sha256(delivery.message).hexdigest()
+
+        def checked_pending() -> deque[tuple[int, str]]:
+            if self._closed:
+                raise KafkaAdapterError("Kafka consumer is closed")
+            if key in self._revoked or key not in self._assigned:
+                raise KafkaAdapterError("Kafka retry partition is not currently assigned")
+            pending = self._pending.get(key)
+            if (
+                sum(len(values) for values in self._pending.values()) != 1
+                or pending is None
+                or len(pending) != 1
+                or pending[0] != (delivery.offset, digest)
+            ):
+                raise KafkaAdapterError("Kafka retry requires the sole exact pending delivery")
+            return pending
+
+        pending = checked_pending()
+        try:
+            self._consumer.seek(_topic_partition(*key, delivery.offset))
+        except Exception as error:
+            raise KafkaAdapterError("Kafka retry seek failed") from error
+        if checked_pending() is not pending:
+            raise KafkaAdapterError("Kafka retry ownership changed during seek")
+        pending.popleft()
 
     def commit(self, receipt: NormalizationDeliveryReceiptV1) -> None:
         self._commit_attempts += 1

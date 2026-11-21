@@ -72,7 +72,10 @@ def require_proof(proof: Path, root: Path = ROOT) -> None:
             "fyralis.providers.codex_media",
             "fyralis.providers.local_speech",
         ):
-            actual = Path(importlib.import_module(name).__file__).resolve()
+            module_file = importlib.import_module(name).__file__
+            if module_file is None:
+                raise ValueError("media runtime module has no source file")
+            actual = Path(module_file).resolve()
             expected = (root / "src" / Path(*name.split("."))).with_suffix(".py").resolve()
             if actual != expected:
                 raise ValueError("foreign installed runtime")

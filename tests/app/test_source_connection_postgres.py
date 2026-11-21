@@ -29,6 +29,112 @@ def _new_lifecycle(
 
 
 @pytest.mark.postgres
+def test_load_keeps_snapshot_and_receipts_consistent_during_transition(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    store = PostgresSourceConnectionStoreV1(connection_factory, tenant_id="tenant-acme")
+    writer = _new_lifecycle(store)
+    writer.record_authorization_ready(
+        installation_generation=7,
+        secret_reference=SourceSecretReferenceV1(secret_id="vault://acme/source"),
+    )
+    before = writer.snapshot
+    reader = connection_factory()
+    execute = Connection.execute
+    interleaved = False
+
+    def execute_with_transition(self, query, *args, **kwargs):  # type: ignore[no-untyped-def]
+        nonlocal interleaved
+        cursor = execute(self, query, *args, **kwargs)
+        if self is reader and "SELECT snapshot, receipt_sequence" in str(query):
+            interleaved = True
+            writer.record_authority_verified(
+                installation_generation=7, authority_reference="workspace-acme"
+            )
+        return cursor
+
+    monkeypatch.setattr(Connection, "execute", execute_with_transition)
+    pending_reader = [reader]
+
+    def connect_reader():  # type: ignore[no-untyped-def]
+        return pending_reader.pop() if pending_reader else connection_factory()
+
+    loaded = PostgresSourceConnectionStoreV1(connect_reader, tenant_id="tenant-acme").load(
+        connector_installation_id="installation-acme", installation_generation=7
+    )
+    assert interleaved and loaded is not None
+    assert loaded.snapshot == before and len(loaded.receipts) == 1
+    latest = store.load(connector_installation_id="installation-acme", installation_generation=7)
+    assert latest is not None
+    assert latest.snapshot == writer.snapshot and len(latest.receipts) == 2
+    with pytest.raises(SourceConnectionStaleWriterError):
+        loaded.record_authority_verified(
+            installation_generation=7, authority_reference="stale-workspace"
+        )
+
+
+@pytest.mark.postgres
+def test_successor_requires_disconnect_survives_restart_and_preserves_predecessor(
+    connection_factory: Callable[[], Connection[tuple[object, ...]]],
+    postgres_database_url: str,
+) -> None:
+    from fyralis.app.source_connection_postgres import SourceConnectionStoreError
+
+    store = PostgresSourceConnectionStoreV1(connection_factory, tenant_id="tenant-acme")
+    prior = _new_lifecycle(store)
+    prior.record_authorization_ready(
+        installation_generation=7,
+        secret_reference=SourceSecretReferenceV1(secret_id="vault://acme/source"),
+    )
+    with pytest.raises(SourceConnectionStoreError, match="disconnected"):
+        store.start_successor(
+            connector_installation_id="installation-acme", predecessor_generation=7
+        )
+    prior.disconnect(installation_generation=7)
+    receipts = prior.receipts
+    successor = store.start_successor(
+        connector_installation_id="installation-acme", predecessor_generation=7
+    )
+    assert successor.snapshot.installation_generation == 8
+    assert successor.snapshot.state is SourceConnectionStateV1.SETUP
+    assert successor.receipts == ()
+    restarted = PostgresSourceConnectionStoreV1(connection_factory, tenant_id="tenant-acme")
+    assert (
+        restarted.latest_generation(
+            connector_installation_id="installation-acme", minimum_generation=7
+        )
+        == 8
+    )
+    same = restarted.start_successor(
+        connector_installation_id="installation-acme", predecessor_generation=7
+    )
+    assert same.snapshot == successor.snapshot
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(max_workers=3) as executor:
+        results = list(
+            executor.map(
+                lambda _: restarted.start_successor(
+                    connector_installation_id="installation-acme", predecessor_generation=7
+                ),
+                range(3),
+            )
+        )
+    assert all(result.snapshot == successor.snapshot for result in results)
+    old = restarted.load(connector_installation_id="installation-acme", installation_generation=7)
+    assert old is not None and old.snapshot.state is SourceConnectionStateV1.DISCONNECTED
+    assert old.receipts == receipts
+    with pytest.raises(ValueError):
+        old.record_ready(installation_generation=7)
+    other = PostgresSourceConnectionStoreV1(connection_factory, tenant_id="tenant-other")
+    assert (
+        other.latest_generation(connector_installation_id="installation-acme", minimum_generation=7)
+        == 7
+    )
+
+
+@pytest.mark.postgres
 def test_source_connection_restores_after_restart_and_continues_exact_sequence(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     postgres_database_url: str,

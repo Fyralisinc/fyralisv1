@@ -73,7 +73,31 @@ def test_selected_baseline_upgrade_rollback_and_replay_preserve_saved_native_req
                 ).fetchall()
                 == before
             )
+            # Apply the previous committed inbox schema and populate it before the scan upgrade.
+            previous = json.loads((source / "manifest.json").read_text())
+            scan = "tool_execution/015_provider_inbox_scan.sql"
+            next(c for c in previous["components"] if c["name"] == "tool_execution")[
+                "migrations"
+            ].remove(scan)
+            (fault / "manifest.json").write_text(json.dumps(previous))
+            (fault / scan).unlink()
+            bad.unlink()
+            apply_migrations(conn, load_migration_bundle(fault))
+            conn.execute(
+                "INSERT INTO tool_execution.provider_event_inbox "
+                "(tenant_id,connection_id,native_event_id,principal_id,payload_json,status,received_at) "
+                "VALUES ('fixture','provider','saved-reply','actor',%s,'pending','2026-11-20T00:00:00Z')",
+                ('{"receipt":"original"}',),
+            )
+            conn.commit()
+            (old_inbox,) = conn.execute(
+                "SELECT to_jsonb(inbox) FROM tool_execution.provider_event_inbox inbox"
+            ).fetchone()
             apply_migrations(conn, load_migration_bundle(source))
+            assert conn.execute(
+                "SELECT to_jsonb(inbox)-'last_scanned_at', last_scanned_at "
+                "FROM tool_execution.provider_event_inbox inbox"
+            ).fetchone() == (old_inbox, None)
             assert conn.execute(
                 "SELECT to_regclass('tool_execution.actions') IS NOT NULL"
             ).fetchone() == (True,)

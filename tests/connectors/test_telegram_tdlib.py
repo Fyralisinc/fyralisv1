@@ -194,3 +194,127 @@ def test_tdlib_binding_allows_one_owner_and_rejects_nonstandard_json(
         client.request({"@type": "getMe"}, timeout_seconds=1)
     with pytest.raises(TelegramTDLibRuntimeError, match="already has an owner"):
         TDLibJsonClientV1(binding, max_response_bytes=1024, max_buffered_updates=1)
+
+
+def test_tdlib_bootstrap_option_burst_does_not_consume_content_buffer(tmp_path):
+    from pydantic import SecretStr
+
+    from fyralis.connectors.telegram.tdlib_session import (
+        TDLibSessionBootstrapConfigV1,
+        bootstrap_tdlib_session_v1,
+        prepare_tdlib_session_root_v1,
+    )
+
+    class BootstrapBinding:
+        def __init__(self):
+            self.responses = []
+            self.auth_requests = 0
+            self.preserved = []
+
+        def create_client_id(self):
+            return 17
+
+        def send(self, client_id, raw):
+            command = json.loads(raw)
+            extra = command["@extra"]
+            # TDLib emits initial option updates before correlated bootstrap replies.
+            self.responses.extend(
+                json.dumps(
+                    {
+                        "@client_id": 17,
+                        "@type": "updateOption",
+                        "name": "synthetic_option",
+                        "value": {"@type": "optionValueInteger", "value": index},
+                    }
+                ).encode()
+                for index in range(50)
+            )
+            if command["@type"] == "getAuthorizationState":
+                self.auth_requests += 1
+                kind = (
+                    "authorizationStateWaitTdlibParameters"
+                    if self.auth_requests == 1
+                    else "authorizationStateWaitPhoneNumber"
+                )
+                if self.auth_requests == 1:
+                    self.preserved = [
+                        {
+                            "@client_id": 17,
+                            "@type": "updateAuthorizationState",
+                            "authorization_state": {"@type": kind},
+                        },
+                        {"@client_id": 17, "@type": "updateNewMessage", "message": {"id": 1}},
+                        {
+                            "@client_id": 17,
+                            "@type": "updateMessageContent",
+                            "chat_id": -102,
+                            "message_id": 1,
+                        },
+                    ]
+                    self.responses.extend(json.dumps(item).encode() for item in self.preserved)
+            else:
+                assert command["@type"] == "setTdlibParameters"
+                kind = "ok"
+            self.responses.append(
+                json.dumps({"@client_id": 17, "@type": kind, "@extra": extra}).encode()
+            )
+
+        def receive(self, timeout):
+            return self.responses.pop(0) if self.responses else None
+
+    binding = BootstrapBinding()
+    client = TDLibJsonClientV1(binding, max_response_bytes=8388608, max_buffered_updates=20)
+    paths = prepare_tdlib_session_root_v1(tmp_path / "new-private-session")
+    state = bootstrap_tdlib_session_v1(
+        client,
+        TDLibSessionBootstrapConfigV1(
+            api_id=123456,
+            api_hash=SecretStr("a" * 32),
+            database_encryption_key=SecretStr("b" * 64),
+            application_version="offline-bootstrap-test",
+        ),
+        paths,
+    )
+    assert state.value["@type"] == "authorizationStateWaitPhoneNumber"
+    assert [client.poll_update(timeout_seconds=0) for _ in range(3)] == binding.preserved
+    assert client.poll_update(timeout_seconds=0) is None
+
+
+@pytest.mark.parametrize("kind", ["updateNewMessage", "updateMessageContent"])
+def test_tdlib_content_update_overflow_still_rejects_at_original_twenty_bound(kind):
+    class ContentBinding:
+        def create_client_id(self):
+            return 17
+
+        def send(self, client_id, raw):
+            self.responses = [json.dumps({"@client_id": 17, "@type": kind}).encode()] * 21
+
+        def receive(self, timeout):
+            return self.responses.pop(0) if self.responses else None
+
+    client = TDLibJsonClientV1(
+        ContentBinding(), max_response_bytes=8388608, max_buffered_updates=20
+    )
+    with pytest.raises(TelegramTDLibRuntimeError, match="buffer exceeded"):
+        client.request({"@type": "getAuthorizationState"}, timeout_seconds=1)
+
+
+def test_tdlib_option_only_flood_still_expires_original_request_deadline(monkeypatch):
+    class OptionBinding:
+        def create_client_id(self):
+            return 17
+
+        def send(self, client_id, raw):
+            pass
+
+        def receive(self, timeout):
+            return (
+                b'{"@client_id":17,"@type":"updateOption","name":"synthetic",'
+                b'"value":{"@type":"optionValueEmpty"}}'
+            )
+
+    times = iter([0.0, 0.5, 1.1])
+    monkeypatch.setattr("fyralis.connectors.telegram.tdlib.time.monotonic", lambda: next(times))
+    client = TDLibJsonClientV1(OptionBinding(), max_response_bytes=1024, max_buffered_updates=20)
+    with pytest.raises(TelegramTDLibRuntimeError, match="request timed out"):
+        client.request({"@type": "getAuthorizationState"}, timeout_seconds=1)

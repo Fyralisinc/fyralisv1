@@ -1,16 +1,19 @@
 import base64
 import hashlib
+from collections.abc import Callable
+from typing import Literal
 
 from pydantic import SecretStr, ValidationError
 
 from fyralis.connectors.http import (
     SourceHttpClient,
     SourceHttpError,
+    SourceHttpUnavailable,
     SourceMalformedResponse,
     SourceRuntimeCredentialV1,
 )
 
-from .errors import JiraAcquisitionError
+from .errors import JiraAcquisitionError, JiraAcquisitionUnavailable
 from .types import (
     JiraAuthModeV1,
     JiraCloudDiscoveredProjectV1,
@@ -51,10 +54,12 @@ class JiraCloudDiscoveryClientV1:
         self,
         configuration: JiraCloudDiscoveryConfigV1,
         credential: SourceRuntimeCredentialV1,
+        *,
+        credential_refresh: Callable[[], SourceRuntimeCredentialV1] | None = None,
     ) -> None:
         self._configuration = configuration
         runtime_credential = credential
-        authorization_scheme = "Bearer"
+        authorization_scheme: Literal["Bearer", "Basic"] = "Bearer"
         if configuration.auth_mode is JiraAuthModeV1.BASIC_API_TOKEN:
             if configuration.account_email is None:
                 raise ValueError("Jira Basic compatibility mode requires an account email")
@@ -74,6 +79,7 @@ class JiraCloudDiscoveryClientV1:
             limits=configuration.http_limits,
             authorization_scheme=authorization_scheme,
             request_budget=configuration.max_project_pages + 1,
+            credential_refresh=credential_refresh,
         )
 
     def discover(self) -> JiraCloudDiscoveryResultV1:
@@ -116,6 +122,11 @@ class JiraCloudDiscoveryClientV1:
                 start_at = next_start
             else:
                 raise JiraAcquisitionError("Jira Project discovery page bound exceeded")
+        except SourceHttpUnavailable as error:
+            raise JiraAcquisitionUnavailable(
+                "Jira provider is temporarily unavailable",
+                retry_after_seconds=error.retry_after_seconds,
+            ) from error
         except (SourceHttpError, SourceMalformedResponse, ValidationError) as error:
             raise JiraAcquisitionError(str(error)) from error
         return JiraCloudDiscoveryResultV1(

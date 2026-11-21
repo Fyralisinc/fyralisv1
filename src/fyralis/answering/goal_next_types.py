@@ -14,6 +14,7 @@ class GoalNextResolveRequest(Contract):
     command_id: Annotated[str, Field(min_length=1, max_length=200, pattern=r"\S")]
     expected_goal_version_id: Annotated[str, Field(min_length=1)]
     expected_gap_assessment_id: Annotated[str, Field(min_length=1)]
+    correction_feedback: Annotated[str, Field(max_length=4000)] | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class FrozenGoalNext(Contract):

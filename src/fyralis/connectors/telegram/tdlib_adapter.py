@@ -4,18 +4,26 @@ import base64
 import hashlib
 import json
 import math
+import time
 from collections.abc import Mapping
 from datetime import UTC, datetime
+from itertools import pairwise
 from typing import Protocol
 
 from pydantic import SecretStr, ValidationError
 
-from .errors import TelegramProcessRuntimeError
+from .access_updates import (
+    telegram_own_access_group_v1,
+    telegram_selected_access_events_v1,
+)
+from .errors import TelegramOwnerFailureCodeV1, TelegramProcessRuntimeError
+from .history_policy import TelegramHistoryPositionV1, validate_history_cap_v1
 from .tdlib import TDLibExactResponseV1
 from .tdlib_session import TDLibExactRequestPortV1
 from .types import (
     TelegramAccountIdentityV1,
     TelegramAccountResponseV1,
+    TelegramAuthorizationResponseV1,
     TelegramAuthorizationStateKindV1,
     TelegramAuthorizationStateV1,
     TelegramChatKindV1,
@@ -29,10 +37,35 @@ from .types import (
     TelegramRawPageResponseV1,
     TelegramTDLibNativeResponseV1,
 )
+from .update_slicing import (
+    CURSOR_PREFIX,
+    UPDATE_CURSOR_PREFIX,
+    deletion_cursor_v1,
+    deletion_event_v1,
+    deletion_sequence_v1,
+    update_cursor_v1,
+    update_yield_sequence_v1,
+)
+
+type _UpdateUnitV1 = tuple[
+    list[dict[str, object]],
+    list[dict[str, object]],
+    list[TelegramTDLibNativeResponseV1],
+    int,
+    int,
+]
 
 
 class TelegramTDLibAdapterError(TelegramProcessRuntimeError):
     """Official TDLib output could not satisfy the closed Fyralis process protocol."""
+
+
+class _UpdateDeadlineReached(TelegramTDLibAdapterError):
+    def __init__(self) -> None:
+        super().__init__(
+            "TDLib update exchange budget exhausted",
+            failure_code=TelegramOwnerFailureCodeV1.TIMEOUT,
+        )
 
 
 class TDLibAdapterPortV1(TDLibExactRequestPortV1, Protocol):
@@ -46,8 +79,24 @@ class TelegramTDLibProcessAdapterV1:
         self,
         client: TDLibAdapterPortV1,
         configuration: TelegramInstallationConfigV1 | TelegramOnboardingAuthorityV1,
+        *,
+        max_history_items_per_chat: int | None = None,
     ) -> None:
         self._client = client
+        self._max_history_items_per_chat = (
+            None
+            if max_history_items_per_chat is None
+            else validate_history_cap_v1(max_history_items_per_chat)
+        )
+        if (
+            self._max_history_items_per_chat is not None
+            and self._max_history_items_per_chat > 1
+            and configuration.limits.max_history_items_per_page < 2
+        ):
+            raise ValueError(
+                "Telegram managed history requires at least 2 items per page; "
+                "review history setup before connecting"
+            )
         self._expected_account_user_id: int | None
         self._selected_chat_ids: set[int]
         if isinstance(configuration, TelegramInstallationConfigV1):
@@ -67,6 +116,12 @@ class TelegramTDLibProcessAdapterV1:
         self._verified_account_user_id: int | None = None
         self._chats: dict[int, dict[str, object]] = {}
         self._users: dict[int, dict[str, object]] = {}
+        self._pending_update: tuple[TDLibExactResponseV1, int, _UpdateUnitV1 | None] | None = None
+        self._unit_replies: dict[bytes, tuple[str, TDLibExactResponseV1]] = {}
+        self._update_deadline: float | None = None
+        self._update_total_deadline: float | None = None
+        self._update_terminal_error: TelegramProcessRuntimeError | None = None
+        self._issued_update_cursor: str | None = None
 
     def __repr__(self) -> str:
         return (
@@ -79,6 +134,8 @@ class TelegramTDLibProcessAdapterV1:
         command = _process_command(request)
         if command.method is TelegramProcessMethodV1.AUTHORIZATION_STATE:
             response = self._authorization_state()
+        elif command.method is TelegramProcessMethodV1.CANCEL_PENDING_QR:
+            response = self._cancel_pending_qr()
         elif command.method in {
             TelegramProcessMethodV1.REQUEST_QR_AUTHORIZATION,
             TelegramProcessMethodV1.SET_PHONE_NUMBER,
@@ -94,10 +151,57 @@ class TelegramTDLibProcessAdapterV1:
             assert command.chat_id is not None
             response = self._history_page(command.chat_id, command.cursor)
         else:
-            response = self._update_batch(command.cursor)
+            # Both official parent transports use 60s. Reserve the final second
+            # for bounded serialization; history/inventory/auth budgets are unchanged.
+            started = time.monotonic()
+            self._update_deadline = started + 59.0
+            self._update_total_deadline = started + 60.0
+            try:
+                response = self._update_batch(command.cursor)
+            finally:
+                self._update_deadline = self._update_total_deadline = None
         if len(response) > self._configuration.limits.max_process_response_bytes:
             raise TelegramTDLibAdapterError("TDLib process response exceeded configured limit")
         return response
+
+    def _cancel_pending_qr(self) -> bytes:
+        if isinstance(self._configuration, TelegramInstallationConfigV1):
+            raise TelegramTDLibAdapterError("QR cancellation requires unverified onboarding")
+        current = self._authorization_state()
+        state = TelegramAuthorizationResponseV1.model_validate_json(current, strict=True)
+        if (
+            state.authorization.state
+            is not TelegramAuthorizationStateKindV1.WAIT_OTHER_DEVICE_CONFIRMATION
+        ):
+            # In particular, a QR login completed before this action must be checked,
+            # never logged out by an obsolete browser form.
+            return current
+        result, _ = self._request("cancel_pending_qr", {"@type": "logOut"})
+        if result.get("@type") != "ok":
+            raise TelegramTDLibAdapterError("TDLib could not cancel the pending login")
+        deadline = time.monotonic() + 10
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TelegramTDLibAdapterError("TDLib pending login did not close in time")
+            update = self._client.poll_update_exact(timeout_seconds=remaining)
+            if update is None:
+                raise TelegramTDLibAdapterError("TDLib pending login did not close in time")
+            authorization = update.value.get("authorization_state")
+            if (
+                update.value.get("@type") == "updateAuthorizationState"
+                and isinstance(authorization, dict)
+                and authorization.get("@type") == "authorizationStateClosed"
+            ):
+                return _canonical_bytes(
+                    TelegramAuthorizationResponseV1(
+                        protocol_version=1,
+                        method=TelegramProcessMethodV1.AUTHORIZATION_STATE,
+                        authorization=TelegramAuthorizationStateV1(
+                            state=TelegramAuthorizationStateKindV1.CLOSED
+                        ),
+                    ).model_dump(mode="json")
+                )
 
     def _authorization_action(self, command: TelegramProcessCommandV1) -> bytes:
         if command.method is TelegramProcessMethodV1.REQUEST_QR_AUTHORIZATION:
@@ -106,6 +210,16 @@ class TelegramTDLibProcessAdapterV1:
                 "other_user_ids": [],
             }
         elif command.method is TelegramProcessMethodV1.SET_PHONE_NUMBER:
+            current = self._authorization_state()
+            state = TelegramAuthorizationResponseV1.model_validate_json(current, strict=True)
+            if (
+                state.authorization.state
+                is TelegramAuthorizationStateKindV1.WAIT_OTHER_DEVICE_CONFIRMATION
+            ):
+                # A cold browser may not yet know this session is waiting for QR.
+                # Show its explicit cancellation route; do not send TDLib an
+                # unsupported phone action or silently cancel the pending login.
+                return current
             assert command.phone_number is not None
             payload = {
                 "@type": "setAuthenticationPhoneNumber",
@@ -245,7 +359,21 @@ class TelegramTDLibProcessAdapterV1:
             raise TelegramTDLibAdapterError("TDLib history requires a finalized installation")
         if chat_id not in self._selected_chat_ids:
             raise TelegramTDLibAdapterError("TDLib history dialog is not selected")
-        from_message_id = _cursor_offset(cursor, prefix="before")
+        position = (
+            None
+            if self._max_history_items_per_chat is None
+            else TelegramHistoryPositionV1.restore(
+                cursor, chat_id=chat_id, cap=self._max_history_items_per_chat
+            )
+        )
+        from_message_id = (
+            _cursor_offset(cursor, prefix="before")
+            if position is None
+            else position.from_message_id
+        )
+        page_limit = min(self._configuration.limits.max_history_items_per_page, 100)
+        if position is not None:
+            page_limit = min(page_limit, position.cap - position.count + bool(position.count))
         native = self._ensure_chat(chat_id)
         history, native_history = self._request(
             "getChatHistory",
@@ -253,13 +381,28 @@ class TelegramTDLibProcessAdapterV1:
                 "@type": "getChatHistory",
                 "chat_id": chat_id,
                 "from_message_id": from_message_id,
-                "limit": min(self._configuration.limits.max_history_items_per_page, 100),
+                "limit": page_limit,
                 "offset": 0,
                 "only_local": False,
             },
         )
         raw_messages = _object_array(history.get("messages"), label="history messages")
-        if from_message_id:
+        native_extra_items = 0
+        if position is not None:
+            ids = [
+                _integer(item.get("id"), label="history message identity") for item in raw_messages
+            ]
+            if (
+                len(ids) > page_limit
+                or any(a <= b for a, b in pairwise(ids))
+                or (position.count and any(i > position.last_message_id for i in ids))
+            ):
+                raise TelegramTDLibAdapterError("TDLib managed history page exceeded its boundary")
+            raw_messages = [item for item in raw_messages if item.get("id") != from_message_id]
+            remaining = position.cap - position.count
+            native_extra_items = max(0, len(raw_messages) - remaining)
+            raw_messages = raw_messages[:remaining]
+        elif from_message_id:
             raw_messages = [item for item in raw_messages if item.get("id") != from_message_id]
         native.append(native_history)
         messages: list[dict[str, object]] = []
@@ -268,12 +411,33 @@ class TelegramTDLibProcessAdapterV1:
             messages.append(message)
             native.extend(responses)
         next_cursor = None if not messages else f"before:{messages[-1]['id']}"
+        transport_sequence = cursor or "history:initial"
+        if position is not None:
+            position = TelegramHistoryPositionV1(
+                chat_id,
+                position.cap,
+                position.count + len(messages),
+                position.last_message_id
+                if not messages
+                else _integer(messages[-1]["id"], label="history message identity"),
+            )
+            completion = (
+                "capped"
+                if position.count == position.cap
+                else "provider_exhausted"
+                if not messages
+                else "continuing"
+            )
+            next_cursor = position.cursor() if completion == "continuing" else None
+            transport_sequence = position.coverage(
+                completion, native_extra_items=native_extra_items
+            )
         provider = {
             "events": [],
             "messages": messages,
             "native_responses": [item.model_dump(mode="json") for item in native],
             "schema_version": "telegram-selected-native-page-v2",
-            "transport_sequence": cursor or "history:initial",
+            "transport_sequence": transport_sequence,
         }
         provider_raw = _canonical_bytes(provider)
         response = TelegramRawPageResponseV1(
@@ -294,112 +458,309 @@ class TelegramTDLibProcessAdapterV1:
     def _update_batch(self, cursor: str | None) -> bytes:
         if not isinstance(self._configuration, TelegramInstallationConfigV1):
             raise TelegramTDLibAdapterError("TDLib updates require a finalized installation")
+        if self._update_terminal_error is not None:
+            raise self._update_terminal_error
+        pending = self._pending_update
+        if self._issued_update_cursor is not None and cursor != self._issued_update_cursor:
+            raise TelegramTDLibAdapterError("TDLib issued update continuation cursor changed")
+        if cursor and cursor.startswith(UPDATE_CURSOR_PREFIX):
+            if cursor != self._issued_update_cursor:
+                raise TelegramTDLibAdapterError("TDLib update continuation was not issued")
+            if pending is None or cursor != update_cursor_v1(
+                hashlib.sha256(pending[0].raw).hexdigest(), pending[1]
+            ):
+                raise TelegramTDLibAdapterError(
+                    "TDLib update continuation unavailable; reviewed recovery required"
+                )
+        elif cursor and cursor.startswith(CURSOR_PREFIX):
+            if pending is None or cursor != deletion_cursor_v1(
+                hashlib.sha256(pending[0].raw).hexdigest(),
+                pending[1],
+                len(
+                    _integer_array(pending[0].value.get("message_ids"), label="deleted identities")
+                ),
+            ):
+                raise TelegramTDLibAdapterError(
+                    "TDLib deletion continuation is unavailable; reviewed recovery required"
+                )
+        elif pending is not None and pending[1]:
+            raise TelegramTDLibAdapterError("TDLib deletion continuation cursor changed")
         messages: list[dict[str, object]] = []
-        message_positions: dict[tuple[int, int], int] = {}
         events: list[dict[str, object]] = []
         native: list[TelegramTDLibNativeResponseV1] = []
-        touched_chats: set[int] = set()
         limit = self._configuration.limits.max_updates_per_batch
-        while len(messages) + len(events) < limit:
-            try:
-                exact = self._client.poll_update_exact(timeout_seconds=0)
-            except TelegramProcessRuntimeError:
-                raise
-            except Exception as error:
-                raise TelegramTDLibAdapterError("TDLib update receive failed") from error
-            if exact is None:
+        maximum_bytes = self._configuration.limits.max_process_response_bytes
+        polled = 0
+        admitted: bytes | None = None
+        while len(messages) + len(events) < limit and polled < limit:
+            pending = self._pending_update
+            if self._update_deadline is not None and time.monotonic() >= self._update_deadline:
+                if pending is not None:
+                    return self._yield_update(cursor, messages, events, native, "DEADLINE")
                 break
-            update = exact.value
-            kind = _text(update.get("@type"), label="update type")
-            if kind == "updateNewMessage":
-                raw_message = _object(update.get("message"), label="new message")
-                chat_id = _integer(
-                    raw_message.get("chat_id"), label="message chat identity", allow_negative=True
-                )
-                if chat_id not in self._selected_chat_ids:
-                    continue
-                native.append(_native_response(kind, exact.raw))
-                native.extend(self._ensure_chat(chat_id))
-                message, enrichment = self._message(raw_message, expected_chat_id=chat_id)
-                native.extend(enrichment)
-                message_id = _integer(message.get("id"), label="message identity")
-                message_positions[(chat_id, message_id)] = len(messages)
-                messages.append(message)
-                touched_chats.add(chat_id)
-            elif kind in {"updateMessageContent", "updateMessageEdited"}:
-                chat_id = _integer(
-                    update.get("chat_id"), label="message chat identity", allow_negative=True
-                )
-                if chat_id not in self._selected_chat_ids:
-                    continue
-                message_id = _integer(update.get("message_id"), label="message identity")
-                native.append(_native_response(kind, exact.raw))
-                native.extend(self._ensure_chat(chat_id))
-                raw_message, native_message = self._request(
-                    "getMessage",
-                    {"@type": "getMessage", "chat_id": chat_id, "message_id": message_id},
-                )
-                native.append(native_message)
-                message, enrichment = self._message(raw_message, expected_chat_id=chat_id)
-                native.extend(enrichment)
-                message_key = (chat_id, message_id)
-                position = message_positions.get(message_key)
-                if position is None:
-                    message_positions[message_key] = len(messages)
-                    messages.append(message)
-                else:
-                    # TDLib can emit both content and edited metadata updates for one edit.
-                    # Preserve both native events above, but expose one latest semantic snapshot.
-                    messages[position] = message
-                touched_chats.add(chat_id)
-            elif kind == "updateDeleteMessages":
-                chat_id = _integer(
-                    update.get("chat_id"), label="deletion chat identity", allow_negative=True
-                )
-                if chat_id not in self._selected_chat_ids or update.get("is_permanent") is not True:
-                    continue
-                message_ids = _integer_array(
-                    update.get("message_ids"), label="deleted message identities"
-                )
-                if len(messages) + len(events) + len(message_ids) > limit:
-                    raise TelegramTDLibAdapterError(
-                        "TDLib deletion update exceeded configured batch limit"
+            if pending is None:
+                try:
+                    exact = self._client.poll_update_exact(timeout_seconds=0)
+                except TelegramProcessRuntimeError:
+                    raise
+                except Exception as error:
+                    raise TelegramTDLibAdapterError("TDLib update receive failed") from error
+                polled += 1
+                if exact is None:
+                    break
+                self._pending_update = (exact, 0, None)
+                self._unit_replies = {}
+                pending = self._pending_update
+            exact, offset, prepared = pending
+            if prepared is None:
+                try:
+                    prepared = self._update_unit(exact, offset=offset)
+                except TelegramProcessRuntimeError as error:
+                    if error.failure_code != TelegramOwnerFailureCodeV1.TIMEOUT:
+                        raise
+                    reason = (
+                        "DEADLINE"
+                        if isinstance(error, _UpdateDeadlineReached)
+                        or (
+                            self._update_deadline is not None
+                            and time.monotonic() >= self._update_deadline
+                        )
+                        else "TIMEOUT"
                     )
-                native.append(_native_response(kind, exact.raw))
-                events.extend(
-                    {
-                        "chat_id": chat_id,
-                        "dimension": "existence",
-                        "lifecycle_state": "deleted",
-                        "related_chat_id": None,
-                        "resource_id": message_id,
-                        "resource_kind": "message",
-                    }
-                    for message_id in message_ids
+                    return self._yield_update(cursor, messages, events, native, reason)
+                self._pending_update = (exact, offset, prepared)
+            unit_messages, unit_events, unit_native, delete_stop, delete_total = prepared
+            if not unit_messages and not unit_events:
+                self._pending_update = None
+                self._unit_replies = {}
+                continue
+            sliced = bool(offset or delete_stop < delete_total)
+            # A split deletion page stands alone: its provenance names one original frame.
+            if sliced and (messages or events):
+                break
+            candidate_messages = list(messages)
+            for message in unit_messages:
+                key = (message["chat_id"], message["id"])
+                position = next(
+                    (i for i, m in enumerate(candidate_messages) if (m["chat_id"], m["id"]) == key),
+                    None,
                 )
-                touched_chats.add(chat_id)
+                if (
+                    exact.value.get("@type") in {"updateMessageContent", "updateMessageEdited"}
+                    and position is not None
+                ):
+                    candidate_messages[position] = message
+                else:
+                    candidate_messages.append(message)
+            candidate_events = list(
+                {
+                    (e["chat_id"], e["resource_kind"], e["resource_id"], e["dimension"]): e
+                    for e in events + unit_events
+                }.values()
+            )
+            sequence = (
+                deletion_sequence_v1(
+                    hashlib.sha256(exact.raw).hexdigest(), offset, delete_stop, delete_total
+                )
+                if sliced
+                else None
+            )
+            after = (
+                deletion_cursor_v1(hashlib.sha256(exact.raw).hexdigest(), delete_stop, delete_total)
+                if sliced and delete_stop < delete_total
+                else None
+            )
+            candidate = self._update_response(
+                cursor,
+                candidate_messages,
+                candidate_events,
+                native + unit_native,
+                sequence=sequence,
+                next_cursor=after,
+            )
+            if (
+                len(candidate_messages) + len(candidate_events) > limit
+                or len(candidate) > maximum_bytes
+            ):
+                if messages or events:
+                    break
+                if delete_total and delete_stop - offset > 1:
+                    # At most one native frame is held. Materialize only a bounded ID slice.
+                    delete_stop = offset + max(1, (delete_stop - offset) // 2)
+                    ids = _integer_array(exact.value.get("message_ids"), label="deleted identities")
+                    chat = _integer(
+                        exact.value.get("chat_id"), label="deleted chat", allow_negative=True
+                    )
+                    self._pending_update = (
+                        exact,
+                        offset,
+                        (
+                            [],
+                            [
+                                deletion_event_v1(chat, n)
+                                for n in dict.fromkeys(ids[offset:delete_stop])
+                            ],
+                            unit_native,
+                            delete_stop,
+                            delete_total,
+                        ),
+                    )
+                    continue
+                raise TelegramTDLibAdapterError(
+                    "TDLib selected update cannot fit configured response bytes; "
+                    "reviewed recovery required"
+                )
+            # Leave room for a later timeout marker before consuming another frame.
+            can_continue = (
+                sliced
+                or len(
+                    self._update_response(
+                        cursor,
+                        candidate_messages,
+                        candidate_events,
+                        native + unit_native,
+                        sequence=update_yield_sequence_v1("0" * 64, 0, "DEADLINE"),
+                        next_cursor=update_cursor_v1("0" * 64),
+                    )
+                )
+                <= maximum_bytes
+            )
+            messages, events, native = candidate_messages, candidate_events, native + unit_native
+            admitted = candidate
+            self._issued_update_cursor = None
+            if delete_total and delete_stop < delete_total:
+                self._pending_update = (exact, delete_stop, None)
+            else:
+                self._pending_update = None
+                self._unit_replies = {}
+            if sliced or not can_continue:
+                return candidate
+        return admitted or self._update_response(cursor, messages, events, native)
+
+    def _yield_update(
+        self,
+        cursor: str | None,
+        messages: list[dict[str, object]],
+        events: list[dict[str, object]],
+        native: list[TelegramTDLibNativeResponseV1],
+        reason: str,
+    ) -> bytes:
+        pending = self._pending_update
+        assert pending is not None
+        digest = hashlib.sha256(pending[0].raw).hexdigest()
+        self._issued_update_cursor = update_cursor_v1(digest, pending[1])
+        return self._update_response(
+            cursor,
+            messages,
+            events,
+            native,
+            sequence=update_yield_sequence_v1(digest, pending[1], reason),
+            next_cursor=update_cursor_v1(digest, pending[1]),
+        )
+
+    def _update_unit(self, exact: TDLibExactResponseV1, *, offset: int) -> _UpdateUnitV1:
+        update = exact.value
+        kind = _text(update.get("@type"), label="update type")
+        messages: list[dict[str, object]] = []
+        events: list[dict[str, object]] = []
+        native: list[TelegramTDLibNativeResponseV1] = []
+        stop = total = 0
+        if kind in {"updateSupergroup", "updateBasicGroup"}:
+            try:
+                group = telegram_own_access_group_v1(update)
+            except ValueError as error:
+                self._pending_update = None
+                raise TelegramTDLibAdapterError(str(error)) from error
+            if group is not None:
+                metadata = {
+                    chat: self._ensure_chat(chat) for chat in sorted(self._selected_chat_ids)
+                }
+                events = list(
+                    telegram_selected_access_events_v1(
+                        group, {chat: self._chats[chat] for chat in self._selected_chat_ids}
+                    )
+                )
+                if events:
+                    native.append(_native_response(kind, exact.raw))
+                    for event in events:
+                        chat = event["chat_id"]
+                        assert isinstance(chat, int)
+                        native.extend(metadata[chat])
+        elif kind in {"updateNewMessage", "updateMessageContent", "updateMessageEdited"}:
+            value = (
+                _object(update.get("message"), label="new message")
+                if kind == "updateNewMessage"
+                else update
+            )
+            chat = _integer(value.get("chat_id"), label="message chat", allow_negative=True)
+            if chat in self._selected_chat_ids:
+                native.append(_native_response(kind, exact.raw))
+                native.extend(self._ensure_chat(chat))
+                if kind != "updateNewMessage":
+                    identity = _integer(update.get("message_id"), label="edited message")
+                    value, original = self._request(
+                        "getMessage",
+                        {"@type": "getMessage", "chat_id": chat, "message_id": identity},
+                    )
+                    native.append(original)
+                message, enrichment = self._message(value, expected_chat_id=chat)
+                messages.append(message)
+                native.extend(enrichment)
+        elif kind == "updateDeleteMessages":
+            chat = _integer(
+                update.get("chat_id"), label="deletion chat identity", allow_negative=True
+            )
+            if chat in self._selected_chat_ids and update.get("is_permanent") is True:
+                ids = _integer_array(update.get("message_ids"), label="deleted message identities")
+                total = len(ids)
+                stop = min(total, offset + self._configuration.limits.max_updates_per_batch)
+                events = [deletion_event_v1(chat, n) for n in dict.fromkeys(ids[offset:stop])]
+                if events:
+                    native.append(_native_response(kind, exact.raw))
+        return messages, events, native, stop, total
+
+    def _update_response(
+        self,
+        cursor: str | None,
+        messages: list[dict[str, object]],
+        events: list[dict[str, object]],
+        native: list[TelegramTDLibNativeResponseV1],
+        *,
+        sequence: str | None = None,
+        next_cursor: str | None = None,
+    ) -> bytes:
         provider = {
             "events": events,
             "messages": messages,
             "native_responses": [item.model_dump(mode="json") for item in native],
             "schema_version": "telegram-selected-native-page-v2",
-            "transport_sequence": cursor or "updates:initial",
+            "transport_sequence": sequence or cursor or "updates:initial",
         }
         provider_raw = _canonical_bytes(provider)
+        chats = {
+            _integer(item.get("chat_id"), label="update chat", allow_negative=True)
+            for item in messages + events
+        }
         response = TelegramRawPageResponseV1(
             protocol_version=1,
             method=TelegramProcessMethodV1.UPDATE_BATCH,
             account_user_id=self._account_user_id(),
             chat_id=None,
-            chat_ids=tuple(sorted(touched_chats)),
+            chat_ids=tuple(sorted(chats)),
             request_cursor=cursor,
-            next_cursor=None,
-            complete=True,
+            next_cursor=next_cursor,
+            complete=next_cursor is None,
             item_count=len(messages) + len(events),
             provider_payload_base64=base64.b64encode(provider_raw).decode(),
             provider_payload_sha256=hashlib.sha256(provider_raw).hexdigest(),
         )
-        return _canonical_bytes(response.model_dump(mode="json"))
+        wire = _canonical_bytes(response.model_dump(mode="json"))
+        if (
+            self._update_total_deadline is not None
+            and time.monotonic() >= self._update_total_deadline
+        ):
+            raise _UpdateDeadlineReached()
+        return wire
 
     def _account_user_id(self) -> int:
         account_user_id = self._expected_account_user_id or self._verified_account_user_id
@@ -409,7 +770,12 @@ class TelegramTDLibProcessAdapterV1:
 
     def _ensure_chat(self, chat_id: int) -> list[TelegramTDLibNativeResponseV1]:
         if chat_id in self._chats:
-            return []
+            retained = (
+                self._unit_replies.get(_canonical_bytes({"@type": "getChat", "chat_id": chat_id}))
+                if self._update_deadline is not None
+                else None
+            )
+            return [] if retained is None else [_native_response("getChat", retained[1].raw)]
         chat, native = self._request("getChat", {"@type": "getChat", "chat_id": chat_id})
         if _integer(chat.get("id"), label="chat identity", allow_negative=True) != chat_id:
             raise TelegramTDLibAdapterError("TDLib chat identity changed")
@@ -557,7 +923,14 @@ class TelegramTDLibProcessAdapterV1:
     def _user(self, user_id: int) -> tuple[dict[str, object], list[TelegramTDLibNativeResponseV1]]:
         cached = self._users.get(user_id)
         if cached is not None:
-            return cached, []
+            retained = (
+                self._unit_replies.get(_canonical_bytes({"@type": "getUser", "user_id": user_id}))
+                if self._update_deadline is not None
+                else None
+            )
+            return cached, [] if retained is None else [
+                _native_response("getUser", retained[1].raw)
+            ]
         user, exact = self._request("getUser", {"@type": "getUser", "user_id": user_id})
         if _integer(user.get("id"), label="user identity") != user_id:
             raise TelegramTDLibAdapterError("TDLib user identity changed")
@@ -567,14 +940,53 @@ class TelegramTDLibProcessAdapterV1:
     def _request(
         self, operation: str, payload: Mapping[str, object]
     ) -> tuple[dict[str, object], TelegramTDLibNativeResponseV1]:
+        key = _canonical_bytes(dict(payload))
+        retained = self._unit_replies.get(key) if self._update_deadline is not None else None
+        if retained is not None:
+            return retained[1].value, _native_response(operation, retained[1].raw)
+        remaining = (
+            10.0
+            if self._update_deadline is None
+            else min(10.0, self._update_deadline - time.monotonic())
+        )
+        if remaining <= 0:
+            raise _UpdateDeadlineReached()
         try:
-            exact = self._client.request_exact(payload, timeout_seconds=10)
-        except TelegramProcessRuntimeError:
+            exact = self._client.request_exact(payload, timeout_seconds=remaining)
+        except TelegramProcessRuntimeError as error:
+            if (
+                self._update_deadline is not None
+                and error.failure_code != TelegramOwnerFailureCodeV1.TIMEOUT
+            ):
+                self._update_terminal_error = error
             raise
         except Exception as error:
-            raise TelegramTDLibAdapterError("TDLib request failed") from error
-        if exact.value.get("@type") == "error":
-            raise TelegramTDLibAdapterError("TDLib rejected a read request")
+            failure = TelegramTDLibAdapterError("TDLib request failed")
+            if self._update_deadline is not None:
+                self._update_terminal_error = failure
+            raise failure from error
+        code = exact.value.get("code")
+        # Pinned TDLib loadChats returns 404 when its list is already fully loaded.
+        # Keep that exact native response and read the cached list via getChats.
+        exhausted_chats = (
+            operation == "loadChats"
+            and payload.get("@type") == "loadChats"
+            and type(code) is int
+            and code == 404
+        )
+        if exact.value.get("@type") == "error" and not exhausted_chats:
+            failure = TelegramTDLibAdapterError(
+                "TDLib rejected a request",
+                failure_code=TelegramOwnerFailureCodeV1.NATIVE_REJECTED,
+                native_error_code=code if type(code) is int else None,
+            )
+            if self._update_deadline is not None:
+                self._update_terminal_error = failure
+            raise failure
+        if self._update_deadline is not None:
+            self._unit_replies[key] = (operation, exact)
+            if time.monotonic() >= self._update_deadline:
+                raise _UpdateDeadlineReached()
         return exact.value, _native_response(operation, exact.raw)
 
 

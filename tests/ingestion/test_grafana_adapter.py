@@ -280,7 +280,6 @@ def test_coordinator_stores_pending_grounding_and_duplicate_resumes_receipt(
         connection_factory,
         ledger,
         clock=lambda: NOW,
-        source_grounding_policy_version="grafana-occurrence-v1",
         accepted_normalizer_version="grafana-normalizer-v1",
     )
     delivery = NormalizedDeliveryV1(

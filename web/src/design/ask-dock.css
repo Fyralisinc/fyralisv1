@@ -68,10 +68,11 @@
   inset-inline-end: 20px;
   flex-shrink: 0;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--type-meta);
   color: var(--muted);
 }
 .ask-dock.is-open .ask-launcher {
+  min-height: 0;
   height: 0;
   opacity: 0;
 }
@@ -223,7 +224,7 @@
   border-radius: 0;
   background: transparent;
   color: var(--ink);
-  font-size: 16px;
+  font-size: var(--type-reading);
   line-height: 1.65;
   resize: none;
   outline: none;

@@ -31,6 +31,7 @@ from fyralis.app.goal_feedback import (
     load_feedback_sources,
     lock_feedback,
     next_inputs,
+    _original_packet_config,
     release_inputs,
     unique_inputs,
 )
@@ -62,6 +63,7 @@ class GoalOutcomeService:
         observation_authorizer: GoalDeclarationAuthorizer | None = None,
         clock: Clock | None = None,
     ) -> None:
+        self.pursuit_guard: Callable[[PrincipalContext, str], None] | None = None
         self._connect, self._answering, self._retrieval = connect, answering, retrieval
         self._gaps, self._config, self._authorizer = gaps, config, authorizer
         self._clock = clock or SystemClock()
@@ -253,6 +255,8 @@ class GoalOutcomeService:
         expectation_id: str,
         command: GoalOutcomeEvaluateRequest,
     ) -> GoalOutcomeRun:
+        if self.pursuit_guard is not None:
+            self.pursuit_guard(principal, goal_id)
         expectation_row, baseline = self._load(principal, goal_id, expectation_id)
         goal = self._gaps.get(principal, goal_id).goal
         if self._authorizer is None or not self._authorizer(principal, goal):
@@ -317,29 +321,25 @@ class GoalOutcomeService:
                 goal_id=goal_id,
                 goal_outcome_context=context,
                 goal_feedback_inputs=inputs,
-                context_evidence_ids=tuple(
-                    dict.fromkeys(
-                        (
-                            *load_feedback_sources(
-                                self._connect,
-                                principal,
-                                goal_id,
-                                boot.snapshot,
-                                expectation_id=expectation_id,
-                            ),
-                            *prior_sources,
-                            *(
-                                citation.evidence_id
-                                for segment in baseline.released.answer.segments
-                                for citation in segment.citations
-                            ),
-                        )
-                    )
-                ),
-                config=self._config.model_copy(
-                    update={
+                required_evidence_ids=command.source_evidence_ids,
+                context_evidence_ids=tuple(dict.fromkeys((
+                    *command.source_evidence_ids,
+                    *load_feedback_sources(
+                        self._connect, principal, goal_id, boot.snapshot,
+                        expectation_id=expectation_id,
+                    ),
+                    *prior_sources,
+                    *(citation.evidence_id
+                      for segment in baseline.released.answer.segments
+                      for citation in segment.citations),
+                ))),
+                config=SemanticExecutionConfig.model_validate(
+                    (
+                        _original_packet_config(self._config, search_rounds=1)
+                        if command.source_evidence_ids else self._config
+                    ).model_dump() | {
                         "goal_gap": False,
-                        "max_search_rounds": 1,
+                        "max_search_rounds": min(self._config.max_search_rounds, 1),
                         "prompt_version": self._config.prompt_version + ":goal-outcome-v2",
                     }
                 ),

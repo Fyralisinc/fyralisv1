@@ -5,11 +5,14 @@ from fyralis.semantic_loop.goal_gap import reject_goal_gap
 from fyralis.semantic_loop.types import AnswerOutcome, AnswerSegment, SemanticTurnRequest
 
 CURRENT_GAP_GROUNDING = "Host Goal grounding contract: goal-gap-v14."
+PURSUIT_GAP_GROUNDING = "Host Goal grounding contract: goal-gap-v16."
 
 
 def has_current_gap_grounding(turn: SemanticTurnRequest) -> bool:
     """Current host-issued provenance; never inferred from untrusted question text."""
-    return turn.allow_goal_gap and turn.instructions.startswith(CURRENT_GAP_GROUNDING + "\n")
+    return turn.allow_goal_gap and turn.instructions.startswith(
+        (CURRENT_GAP_GROUNDING + "\n", PURSUIT_GAP_GROUNDING + "\n")
+    )
 
 
 def project_goal_gap_grounding(answer: AnswerOutcome) -> AnswerOutcome:
@@ -100,6 +103,10 @@ def goal_gap_people(turn: SemanticTurnRequest) -> dict[RunHandle, str]:
 def validate_goal_gap(answer: AnswerOutcome, turn: SemanticTurnRequest) -> AnswerOutcome:
     details = answer.goal_gap
     if details is None:
+        if turn.goal_assessment_context is not None:
+            return answer.model_copy(update={"goal_gap_rejection": reject_goal_gap(
+                {}, "goal_achievement_required"
+            )})
         return answer
     code = None
     objects = {item.handle for item in turn.context.resolved_objects}
@@ -174,6 +181,14 @@ def validate_goal_gap(answer: AnswerOutcome, turn: SemanticTurnRequest) -> Answe
         code = "goal_gap_capability_or_step_not_issued"
     elif not turn.allow_goal_gap:
         code = "goal_gap_not_enabled"
+    elif turn.goal_assessment_context is not None and details.achievement is None:
+        code = "goal_achievement_required"
+    elif any(i.investigation_id not in inquiries or not set(i.basis_evidence) <= factual for i in details.answered_inquiries):
+        code = "goal_inquiry_answer_not_issued_or_cited"
+    elif details.achievement is not None and not set(
+        details.achievement.basis_evidence
+    ) <= factual:
+        code = "goal_achievement_basis_not_factually_cited"
     elif invalid_intervention:
         code = "goal_gap_intervention_person_or_evidence_not_issued"
     elif any(not set(i.basis_evidence) <= factual for i in interventions):

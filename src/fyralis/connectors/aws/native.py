@@ -9,6 +9,7 @@ from typing import Annotated, Any, Literal, Protocol
 
 from pydantic import AwareDatetime, Field, SecretStr, model_validator
 
+from fyralis.connectors.runtime.acquisition import AcquisitionInstallationV1
 from fyralis.connectors.runtime.custody import RawBroker, RawObjectStore, capture_raw_page_v3
 from fyralis.connectors.runtime.normalization import RawObjectReader
 from fyralis.connectors.runtime.s3 import RawObjectMissing
@@ -80,6 +81,21 @@ class AwsInstallationV1(Contract):
             raise ValueError("AWS authority identities cannot be blank")
         return self
 
+    def acquisition_installation(self) -> AcquisitionInstallationV1:
+        return AcquisitionInstallationV1(
+            tenant_id=self.tenant_id,
+            source_instance_id=self.source_instance_id,
+            connector_installation_id=self.connector_installation_id,
+            installation_generation=self.installation_generation,
+            source_type="aws",
+            authority_digest=authority_digest(self),
+            credential_reference=(
+                "secret://native/aws/"
+                + hashlib.sha256(self.credential_reference.encode()).hexdigest()
+            ),
+            enabled=self.enabled,
+        )
+
 
 def _canonical(value: object) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
@@ -116,12 +132,26 @@ def trusted_aws_authority_v1(authority: AwsInstallationV1) -> TrustedBoundedSour
 
 
 class AwsBootstrapCredentialsV1(Contract):
-    """Resolved deployment secret: bootstrap principal can assume only the selected role."""
+    """Role external ID plus optional legacy explicit session credentials.
 
-    access_key_id: SecretStr
-    secret_access_key: SecretStr
-    session_token: SecretStr
+    Production BYOC composition uses the workload credential chain and supplies none of the three
+    AWS credential values. The all-or-none legacy shape remains readable for retained artifacts and
+    isolated qualification only.
+    """
+
+    access_key_id: SecretStr | None = None
+    secret_access_key: SecretStr | None = None
+    session_token: SecretStr | None = None
     external_id: SecretStr
+
+    @model_validator(mode="after")
+    def explicit_credentials_are_all_or_none(self) -> AwsBootstrapCredentialsV1:
+        values = (self.access_key_id, self.secret_access_key, self.session_token)
+        if any(value is not None for value in values) != all(value is not None for value in values):
+            raise ValueError("AWS explicit credentials must be complete or omitted")
+        if not self.external_id.get_secret_value():
+            raise ValueError("AWS role external ID is empty")
+        return self
 
 
 class AwsNativeReadPort(Protocol):
@@ -174,35 +204,31 @@ class AwsReadOnlyClientV1:
         if not authority.enabled and not canary:
             raise AwsRejected("AWS installation disabled; explicitly request a bounded canary")
         secret = resolve(authority.credential_reference)
-        if any(
-            not value.get_secret_value()
-            for value in (
-                secret.access_key_id,
-                secret.secret_access_key,
-                secret.session_token,
-                secret.external_id,
-            )
+        explicit = (secret.access_key_id, secret.secret_access_key, secret.session_token)
+        if not secret.external_id.get_secret_value() or any(
+            value is not None and not value.get_secret_value() for value in explicit
         ):
             raise AwsRejected("AWS bootstrap credential is incomplete")
         region = authority.selected_regions[0]
         config = sdk.configuration(
             retries={"total_max_attempts": 1}, connect_timeout=5, read_timeout=20
         )
-        sts = sdk.client(
-            "sts",
-            region_name=region,
-            config=config,
-            aws_access_key_id=secret.access_key_id.get_secret_value(),
-            aws_secret_access_key=secret.secret_access_key.get_secret_value(),
-            aws_session_token=secret.session_token.get_secret_value(),
-        )
+        credential_arguments = {}
+        if secret.access_key_id is not None:
+            assert secret.secret_access_key is not None and secret.session_token is not None
+            credential_arguments = {
+                "aws_access_key_id": secret.access_key_id.get_secret_value(),
+                "aws_secret_access_key": secret.secret_access_key.get_secret_value(),
+                "aws_session_token": secret.session_token.get_secret_value(),
+            }
+        sts = sdk.client("sts", region_name=region, config=config, **credential_arguments)
         session_name = f"fyralis-{authority.installation_generation}"
         policy = {
             "Version": "2012-10-17",
             "Statement": [
                 {
                     "Effect": "Allow",
-                    "Action": "tag:GetResources",
+                    "Action": ["ec2:DescribeRegions", "tag:GetResources"],
                     "Resource": "*",
                     "Condition": {
                         "StringEquals": {"aws:RequestedRegion": authority.selected_regions}
@@ -242,6 +268,37 @@ class AwsReadOnlyClientV1:
         finally:
             sts.close()
         return cls(authority, session=session, sdk=sdk)
+
+    def enabled_regions(self) -> tuple[str, ...]:
+        """Discover regions enabled for the assumed customer account."""
+        client = self._session.client(
+            "ec2",
+            region_name=self.authority.selected_regions[0],
+            config=self._sdk.configuration(
+                retries={"total_max_attempts": 1}, connect_timeout=5, read_timeout=20
+            ),
+        )
+        try:
+            response = client.describe_regions(AllRegions=False)
+            values = response.get("Regions")
+            if not isinstance(values, list) or len(values) > 64:
+                raise AwsRejected("AWS enabled-region discovery returned an invalid result")
+            regions = tuple(
+                sorted(
+                    value["RegionName"]
+                    for value in values
+                    if isinstance(value, dict)
+                    and isinstance(value.get("RegionName"), str)
+                    and value["RegionName"]
+                )
+            )
+            if not regions or len(regions) != len(values) or len(set(regions)) != len(regions):
+                raise AwsRejected("AWS enabled-region discovery returned an invalid result")
+            return regions
+        except self._sdk.request_errors:
+            raise AwsRejected("AWS enabled-region discovery failed") from None
+        finally:
+            client.close()
 
     def read(self, region: str, token: str, capture: Callable[[bytes], None]) -> None:
         if region not in self.authority.selected_regions:
@@ -371,9 +428,17 @@ def _command(authority: AwsInstallationV1, checkpoint: AwsCheckpointV1) -> RawCa
         captured_at=checkpoint.captured_at,
         ingress_kind="native_poll",
         resource_kind="aws_tagged_resources",
-        resource_id=identity,
+        resource_id="selected-tagged-resources",
         stream_name="fyralis.v1.raw.aws",
     )
+
+
+def aws_capture_command_v1(
+    authority: AwsInstallationV1, checkpoint: AwsCheckpointV1
+) -> RawCaptureCommandV3:
+    """Return the restart-stable command for one selected tagged-resource page."""
+
+    return _command(authority, checkpoint)
 
 
 def _validate_checkpoint(authority: AwsInstallationV1, checkpoint: AwsCheckpointV1) -> None:

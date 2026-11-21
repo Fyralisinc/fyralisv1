@@ -113,6 +113,10 @@ class InvestigationReviewRequired(InvestigationStoreConflict):
     """No opening committed; current candidate review is required before publication."""
 
 
+class InvestigationInputsChanged(InvestigationStoreConflict):
+    """The authorized inquiry state differs from the issued read."""
+
+
 class InvestigationCapacityExceeded(InvestigationStoreError):
     """The tenant's bounded open-investigation backlog is full."""
 
@@ -298,6 +302,8 @@ class InvestigationStore(Protocol):
         evidence_cutoff_sequence: int,
         snapshot: RetrievalSnapshot,
         historical: bool = False,
+        committed_run_id: RunId | None = None,
+        committed_effects: tuple[InvestigationDecisionEffect, ...] = (),
     ) -> None: ...
 
     def search_open(
@@ -796,6 +802,8 @@ class PostgresInvestigationStore:
         evidence_cutoff_sequence: int,
         snapshot: RetrievalSnapshot,
         historical: bool = False,
+        committed_run_id: RunId | None = None,
+        committed_effects: tuple[InvestigationDecisionEffect, ...] = (),
     ) -> None:
         if principal.tenant_id != tenant_id:
             raise InvestigationStoreConflict("investigation Principal and tenant must match")
@@ -855,11 +863,85 @@ class PostgresInvestigationStore:
             # at least one exact focus has a readable representative. Other receipts'
             # visible identities cannot supply that missing per-row focus.
             current_receipts = {row["investigation_id"]: _inquiry_read_receipt(row) for row in rows}
-        for receipt in receipts:
-            if current_receipts.get(receipt.investigation_id) != receipt:
-                raise InvestigationStoreConflict(
-                    "question inquiry input changed or became inaccessible"
+        changed = tuple(receipt for receipt in receipts
+                        if current_receipts.get(receipt.investigation_id) != receipt)
+        if not changed:
+            return
+        # Current equality already proved the issued inputs visible. For changed or
+        # resolved rows, check their frozen support before distinguishing stale input
+        # from an access denial or accepting this run's own committed resolution.
+        self.reauthorize_question_reads(
+            tenant_id, principal, changed, evidence_cutoff_sequence=evidence_cutoff_sequence,
+            snapshot=snapshot, historical=True,
+        )
+        effects = {effect.investigation_id: effect for effect in committed_effects}
+        for receipt in changed:
+            effect = effects.get(receipt.investigation_id)
+            if (
+                committed_run_id is not None
+                and effect is not None
+                and effect.disposition == InvestigationDisposition.RESOLVED
+            ):
+                with (
+                    self._connect() as connection,
+                    connection.cursor(row_factory=dict_row) as cursor,
+                ):
+                    row = cursor.execute(
+                        "SELECT status,closed_by_run,last_effect_run,last_effect_ordinal,"
+                        "last_effect_disposition,last_effect_digest,close_reason "
+                        "FROM semantic_runs.investigations "
+                        "WHERE tenant_id=%s AND investigation_id=%s",
+                        (str(tenant_id), receipt.investigation_id),
+                    ).fetchone()
+                    if row is not None and (
+                        row["status"] == "resolved"
+                        and row["closed_by_run"]
+                        == row["last_effect_run"]
+                        == str(committed_run_id)
+                        and row["last_effect_ordinal"] == effect.effect_ordinal
+                        and row["last_effect_disposition"] == "resolved"
+                        and row["last_effect_digest"] == _decision_digest(effect)
+                        and row["close_reason"] == effect.reason
+                        and _writer_support_visible(
+                            cursor, tenant_id, principal, effect.evidence_ids, snapshot
+                        )
+                    ):
+                        continue
+            raise InvestigationInputsChanged(
+                "question inquiry input changed or became inaccessible"
+            )
+
+    def lock_writer(self, tenant_id: TenantId, *, investigation_ids: tuple[str, ...] = ()) -> None:
+        """Caller owns the surrounding transaction and Goal/routing lock order."""
+        with self._connect() as connection, connection.cursor() as cursor:
+            _tenant_lock(cursor, tenant_id)
+            if investigation_ids:
+                cursor.execute(
+                    "SELECT investigation_id FROM semantic_runs.investigations "
+                    "WHERE tenant_id=%s AND investigation_id=ANY(%s) FOR SHARE",
+                    (str(tenant_id), list(investigation_ids)),
                 )
+
+    def current_open_ids(
+        self, principal: PrincipalContext, identifiers: tuple[str, ...]
+    ) -> frozenset[str]:
+        """Resolve known issued identities without ranking or changing inquiry state."""
+        if len(identifiers) > 32:
+            raise ValueError("Current inquiry lookup exceeds its bound")
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                "SELECT investigation_id FROM semantic_runs.investigations "
+                "WHERE tenant_id=%s AND investigation_id=ANY(%s) AND status='open'",
+                (str(principal.tenant_id), list(identifiers)),
+            )
+            rows = cursor.fetchall()
+            return frozenset(
+                row["investigation_id"]
+                for row in rows
+                if _inquiry_writers_visible(
+                    cursor, principal.tenant_id, principal, (row["investigation_id"],), None
+                )
+            )
 
     def search_open(
         self,

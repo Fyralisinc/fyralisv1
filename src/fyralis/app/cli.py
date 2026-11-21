@@ -212,7 +212,12 @@ def main(
                 process = (
                     compose_role_process(role, environment)
                     if args.kind == "live"
-                    else compose_local_role_process(role, environment, lifecycle=lifecycle)
+                    else compose_local_role_process(
+                        role,
+                        environment,
+                        lifecycle=lifecycle,
+                        readiness_probe=True,
+                    )
                 )
                 try:
                     result = process.probe(ProbeKind(args.kind))

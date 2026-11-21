@@ -8,6 +8,7 @@ import hmac
 import json
 import math
 import time
+import uuid
 from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Annotated, Any, Literal
@@ -83,7 +84,14 @@ class AshbySchemaError(AshbyError):
 
 
 class AshbyRetryLater(AshbyError):
-    pass
+    def __init__(
+        self, message: str, *, retry_after_seconds: float = 0, retryable: bool = True
+    ) -> None:
+        if not 0 <= retry_after_seconds <= 60 or type(retryable) is not bool:
+            raise ValueError("Ashby retry disposition is outside the fixed source bound")
+        super().__init__(message)
+        self.retry_after_seconds = retry_after_seconds
+        self.retryable = retryable
 
 
 class AshbyFullSyncRequired(AshbyError):
@@ -463,17 +471,21 @@ class AshbyClientV1:
                     ) from None
                 if status not in {429, 500, 502, 503, 504}:
                     raise AshbyError("Ashby read failed; access or existence is unknown") from None
-                if attempt == 2:
-                    raise AshbyRetryLater("Ashby retry bound exhausted") from None
                 delay = float(2**attempt)
                 if retry_after is not None:
                     if not retry_after.isascii() or not retry_after.isdecimal():
-                        raise AshbyRetryLater("Ashby requires external retry scheduling") from None
+                        raise AshbyRetryLater(
+                            "Ashby requires external retry scheduling", retryable=False
+                        ) from None
                     delay = max(delay, float(retry_after))
                     if delay > 60:
                         raise AshbyRetryLater(
-                            "Ashby rate limit requires later scheduling"
+                            "Ashby rate limit requires later scheduling", retryable=False
                         ) from None
+                if attempt == 2:
+                    raise AshbyRetryLater(
+                        "Ashby retry bound exhausted", retry_after_seconds=delay
+                    ) from None
                 self._sleep(delay)
             except (URLError, TimeoutError, OSError):
                 raise AshbyRetryLater(
@@ -504,19 +516,26 @@ def capture_command(
 ) -> RawCaptureCommandV3:
     if page != decode_jobs_page(authority, page.position, page.raw_response):
         raise AshbySchemaError("Ashby page differs from its exact bytes or authority")
-    identity = authority_digest(authority) + page.position.model_dump_json()
+    capture_id = ashby_capture_id_v1(authority, page.position)
     return RawCaptureCommandV3(
         tenant_id=authority.tenant_id,
         source_instance_id=authority.source_instance_id,
         connector_installation_id=authority.connector_installation_id,
         installation_generation=authority.installation_generation,
-        capture_id=hashlib.sha256(identity.encode()).hexdigest()[:32],
+        capture_id=capture_id,
         captured_at=captured_at,
         ingress_kind="ashby_jobs_page",
         resource_kind="ashby_jobs",
         resource_id="jobs",
         stream_name="fyralis.v1.raw.ashby",
     )
+
+
+def ashby_capture_id_v1(authority: AshbyAuthorityV1, position: AshbyPositionV1) -> str:
+    """Derive one restart-stable page capture identity before provider I/O."""
+
+    identity = authority_digest(authority) + position.model_dump_json()
+    return hashlib.sha256(identity.encode()).hexdigest()[:32]
 
 
 def capture_and_advance_ashby_page_v1(
@@ -860,6 +879,53 @@ class AshbyWakeupPageV1(Contract):
     raw_digest: Digest
 
 
+class AshbyWebhookControlV1(Contract):
+    authority_digest: Digest
+    raw_digest: Digest
+    webhook_action_id: Identifier
+    action: Literal["ping", "jobCreate", "jobUpdate"]
+    disposition: Literal["endpoint_validation", "jobs_reconciliation_wakeup"]
+
+
+def _ashby_webhook_event(
+    raw: bytes,
+) -> tuple[Literal["ping", "jobCreate", "jobUpdate"], str]:
+    body = _closed_json(raw)
+    if set(body) != {"webhookActionId", "action", "data"}:
+        raise AshbySchemaError("Ashby webhook is outside the supported wakeup shape")
+    action = body["action"]
+    action_id = body["webhookActionId"]
+    if action not in {"ping", "jobCreate", "jobUpdate"} or not isinstance(action_id, str):
+        raise AshbySchemaError("Ashby webhook action is unsupported")
+    try:
+        uuid.UUID(action_id)
+    except (ValueError, AttributeError) as error:
+        raise AshbySchemaError("Ashby webhook action ID is invalid") from error
+    data = body["data"]
+    if action == "ping":
+        if data != {"webhookActionType": "ping"}:
+            raise AshbySchemaError("Ashby webhook ping is invalid")
+    elif not isinstance(data, dict) or set(data) != {"job"} or not isinstance(data["job"], dict):
+        raise AshbySchemaError("Ashby webhook job is missing")
+    return action, action_id
+
+
+def replay_ashby_webhook_wakeup_v1(
+    authority: AshbyAuthorityV1, raw: bytes, *, expected_digest: str
+) -> AshbyWebhookControlV1:
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != expected_digest:
+        raise AshbySchemaError("Ashby webhook custody digest mismatch")
+    action, action_id = _ashby_webhook_event(raw)
+    return AshbyWebhookControlV1(
+        authority_digest=authority_digest(authority),
+        raw_digest=digest,
+        webhook_action_id=action_id,
+        action=action,
+        disposition=("endpoint_validation" if action == "ping" else "jobs_reconciliation_wakeup"),
+    )
+
+
 def custody_ashby_webhook_wakeup_v1(
     authority: AshbyAuthorityV1,
     raw: bytes,
@@ -884,16 +950,7 @@ def custody_ashby_webhook_wakeup_v1(
     )
     if not hmac.compare_digest(signature.encode(), expected.encode()):
         raise AshbyAuthenticationError("Ashby webhook signature is invalid")
-    body = _closed_json(raw)
-    if (
-        set(body) != {"action", "data"}
-        or type(body["action"]) is not str
-        or body["action"] not in {"jobCreate", "jobUpdate"}
-    ):
-        raise AshbySchemaError("Ashby webhook is outside the supported job wakeup shape")
-    data = body["data"]
-    if not isinstance(data, dict) or set(data) != {"job"} or not isinstance(data["job"], dict):
-        raise AshbySchemaError("Ashby webhook job is missing")
+    _ashby_webhook_event(raw)
     # OverlayJob has a different schema from Job. Do not coerce it to a list response or apply
     # lifecycle. A verified envelope only requests a fresh bounded jobs reconciliation.
     page = AshbyWakeupPageV1(

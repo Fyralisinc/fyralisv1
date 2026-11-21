@@ -565,13 +565,44 @@ class EvidenceLedger:
     def visible_ids(
         self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
     ) -> frozenset[EvidenceId]:
-        """Apply the current content-reader access rules without loading source bodies."""
+        return frozenset(self.source_locators(tenant_id, evidence_ids, principal))
+
+    def source_locators(
+        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
+    ) -> dict[EvidenceId, str]:
+        """Read citation metadata with the same current authority as full evidence."""
         if principal.tenant_id != tenant_id or not evidence_ids:
-            return frozenset()
+            return {}
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
                 """
-                SELECT item.evidence_id, item.access_compartments, item.attributes,
+                WITH candidate_sections AS MATERIALIZED (
+                    SELECT section.* FROM evidence.document_revision_sections section
+                    WHERE section.tenant_id=%s AND section.evidence_id=ANY(%s)
+                ), visible_sections AS MATERIALIZED (
+                    SELECT DISTINCT section.evidence_id FROM candidate_sections section
+                    JOIN evidence.document_heads head
+                      ON head.tenant_id=section.tenant_id
+                     AND head.source_instance_id=section.source_instance_id
+                     AND head.document_key=section.document_key
+                     AND head.current_revision_key=section.revision_key
+                    JOIN evidence.document_entitlement_heads entitlement
+                      ON entitlement.tenant_id=head.tenant_id
+                     AND entitlement.source_instance_id=head.source_instance_id
+                     AND entitlement.document_key=head.document_key
+                    WHERE head.is_active AND entitlement.is_active AND (
+                        entitlement.tenant_visible OR EXISTS (
+                            SELECT 1 FROM evidence.document_entitlement_acl_entries acl
+                            WHERE acl.tenant_id=entitlement.tenant_id
+                              AND acl.source_instance_id=entitlement.source_instance_id
+                              AND acl.document_key=entitlement.document_key
+                              AND acl.entitlement_version=entitlement.entitlement_version
+                              AND ((acl.entry_kind='principal' AND acl.entry_value=%s)
+                                OR (acl.entry_kind='group' AND acl.entry_value=ANY(%s::text[])))
+                        )
+                    )
+                )
+                SELECT item.evidence_id, item.source_locator, item.access_compartments, item.attributes,
                        (auth_head.authorized AND auth_head.principal_id = %s
                        AND auth_head.principal_policy_version = %s
                        AND auth_head.required_compartments <@ %s::text[]) AS current_authorized
@@ -580,63 +611,32 @@ class EvidenceLedger:
                   ON auth_head.tenant_id = item.tenant_id
                  AND auth_head.evidence_id = item.evidence_id
                 WHERE item.tenant_id = %s AND item.evidence_id = ANY(%s)
-                  AND (
-                      NOT EXISTS (
-                          SELECT 1 FROM evidence.document_revision_sections AS section
-                          WHERE section.tenant_id=item.tenant_id
-                            AND section.evidence_id=item.evidence_id
-                      )
-                      OR evidence.current_document_evidence_visible(
-                          item.tenant_id, item.evidence_id, %s, %s::text[]
-                      )
+                  AND (NOT EXISTS (SELECT 1 FROM candidate_sections section
+                                   WHERE section.evidence_id=item.evidence_id)
+                       OR item.evidence_id IN (SELECT evidence_id FROM visible_sections))
+                  AND evidence.current_document_evidence_visible(
+                      item.tenant_id, item.evidence_id, %s, %s::text[]
                   )
                 ORDER BY item.evidence_id
                 """,
                 (
+                    str(tenant_id), list(map(str, evidence_ids)),
+                    str(principal.principal_id), sorted(principal.compartments),
                     str(principal.principal_id), principal.policy_version,
                     sorted(principal.compartments), str(tenant_id),
                     list(map(str, evidence_ids)),
-                    str(principal.principal_id),
-                    sorted(principal.compartments),
+                    str(principal.principal_id), sorted(principal.compartments),
                 ),
             )
-            visible = set()
+            visible = {}
             for row in cursor.fetchall():
                 required = frozenset(row["access_compartments"])
                 if required <= principal.compartments or (
                     _custody_fenced_access(row["attributes"], required)
                     and row["current_authorized"] is True
                 ):
-                    visible.add(EvidenceId(row["evidence_id"]))
-            return frozenset(visible)
-
-    def source_locators(
-        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
-    ) -> dict[EvidenceId, str]:
-        """Read immutable citation metadata with the current access check, not source bodies."""
-        if principal.tenant_id != tenant_id or not evidence_ids:
-            return {}
-        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
-            cursor.execute(
-                """SELECT item.evidence_id,item.source_locator FROM evidence.items AS item
-                WHERE item.tenant_id=%s AND item.evidence_id=ANY(%s::text[])
-                  AND item.access_compartments <@ %s::text[]
-                  AND (NOT EXISTS (
-                    SELECT 1 FROM evidence.document_revision_sections AS section
-                    WHERE section.tenant_id=item.tenant_id AND section.evidence_id=item.evidence_id
-                  ) OR evidence.current_document_evidence_visible(
-                    item.tenant_id,item.evidence_id,%s,%s::text[]))""",
-                (
-                    str(tenant_id),
-                    list(map(str, evidence_ids)),
-                    sorted(principal.compartments),
-                    str(principal.principal_id),
-                    sorted(principal.compartments),
-                ),
-            )
-            return {
-                EvidenceId(row["evidence_id"]): row["source_locator"] for row in cursor.fetchall()
-            }
+                    visible[EvidenceId(row["evidence_id"])] = row["source_locator"]
+            return visible
 
     def get_many(
         self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
@@ -654,15 +654,8 @@ class EvidenceLedger:
                   ON auth_head.tenant_id = item.tenant_id
                  AND auth_head.evidence_id = item.evidence_id
                 WHERE item.tenant_id = %s AND item.evidence_id = ANY(%s)
-                  AND (
-                      NOT EXISTS (
-                          SELECT 1 FROM evidence.document_revision_sections AS section
-                          WHERE section.tenant_id=item.tenant_id
-                            AND section.evidence_id=item.evidence_id
-                      )
-                      OR evidence.current_document_evidence_visible(
-                          item.tenant_id, item.evidence_id, %s, %s::text[]
-                      )
+                  AND evidence.current_document_evidence_visible(
+                      item.tenant_id, item.evidence_id, %s, %s::text[]
                   )
                 ORDER BY item.evidence_id
                 """,
@@ -740,6 +733,13 @@ class EvidenceLedger:
             revision,
             command_id,
         )
+
+    def verify_current_document_revision(
+        self, revision: NormalizedDocumentRevision
+    ) -> DocumentIngestReceipt | None:
+        from fyralis.evidence.document_store import verify_current_document_revision
+
+        return verify_current_document_revision(self._connect, revision)
 
     def append_document_entitlement(
         self,
@@ -870,6 +870,7 @@ class EvidenceLedger:
         lease_until: datetime,
         *,
         event_ids: tuple[str, ...] | None = None,
+        source_instance_id: SourceInstanceId | None = None,
     ) -> tuple[DocumentRouteEvent, ...]:
         from fyralis.evidence.document_store import claim_document_outbox
 
@@ -881,6 +882,7 @@ class EvidenceLedger:
             limit,
             lease_until,
             event_ids=event_ids,
+            source_instance_id=source_instance_id,
         )
 
     def acknowledge_document_outbox(
@@ -1000,6 +1002,8 @@ class EvidenceLedger:
                         SELECT tenant_id, event_id
                         FROM evidence.route_outbox
                         WHERE identity_ready AND tenant_id = %s
+                          AND evidence.current_native_source_authority_valid(
+                              route_outbox.tenant_id, route_outbox.evidence_id)
                           AND (%s::text IS NULL OR semantic_route = %s)
                           AND (
                               route_readiness_policy IS NULL
@@ -1142,6 +1146,8 @@ class EvidenceLedger:
                         SELECT tenant_id, event_id
                         FROM evidence.route_outbox
                         WHERE (%s::boolean IS NULL OR identity_ready = %s) AND tenant_id = %s
+                          AND evidence.current_native_source_authority_valid(
+                              route_outbox.tenant_id, route_outbox.evidence_id)
                           AND event_id = ANY(%s::text[])
                           AND (
                               route_readiness_policy IS NULL

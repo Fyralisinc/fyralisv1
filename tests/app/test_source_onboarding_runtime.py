@@ -26,9 +26,7 @@ def _config(tmp_path: Path) -> dict[str, object]:
             "canary_item_limit": 2,
             "credential_variable_name": "FYRALIS_SOURCE_CREDENTIAL",
             "oauth_client_id": "jira-client",
-            "oauth_client_secret_reference": {
-                "variable_name": "JIRA_OAUTH_CLIENT_SECRET"
-            },
+            "oauth_client_secret_reference": {"variable_name": "JIRA_OAUTH_CLIENT_SECRET"},
             "secret_namespace": "fyralis",
             "secret_name": "jira-source",
             "secret_mount_root": str(tmp_path / "secrets"),
@@ -144,67 +142,142 @@ def test_composed_hub_authenticates_and_mounts_only_jira(
     # origins and Kubernetes PATCH are substituted; no real account is contacted.
     import base64
     from urllib.parse import parse_qs, urlsplit
+
     from tests.app.test_source_onboarding_jira import FIXTURES, _discovery_responses
     from tests.connectors.test_source_http import mock_source
+
     mount = tmp_path / "secrets"
     mount.mkdir()
     token = "synthetic-jira-token"
-    patch_count = 0
+    projected = None
+
     def patch(**kwargs: object) -> None:
-        nonlocal patch_count
-        patch_count += 1
+        nonlocal projected
         value = base64.b64decode(json.loads(kwargs["merge_patch"])["data"]["credential"]).decode()
-        (mount / "credential").write_text("stale-token" if patch_count == 1 else value)
+        projected = value
+        (mount / "credential").write_text("stale-token")
+
     original_bridge = runtime.JiraSourceOnboardingBridgeV1
     original_oauth = runtime.JiraOAuthCoordinatorV1
-    responses = [*_discovery_responses(),
+    responses = [
+        *_discovery_responses(),
         (200, {}, (FIXTURES / "myself.json").read_bytes()),
-        (200, {}, (FIXTURES / "issues_page_1.json").read_bytes())]
+        (200, {}, (FIXTURES / "issues_page_1.json").read_bytes()),
+    ]
     oauth_responses = [
-        (200, {}, json.dumps({"access_token": token, "expires_in": 3600,
-            "refresh_token": "synthetic-refresh", "token_type": "Bearer"}).encode()),
-        (200, {}, json.dumps([{"id": "cloud-synthetic", "name": "Synthetic Jira",
-            "scopes": ["read:jira-user", "read:jira-work"],
-            "url": "https://synthetic.atlassian.net"}]).encode()),
-    ] * 2
-    with mock_source(responses) as (base_url, requests), mock_source(oauth_responses) as (oauth_origin, oauth_requests):
-        monkeypatch.setattr(runtime, "JiraSourceOnboardingBridgeV1",
-            lambda **kwargs: original_bridge(**kwargs, provider_free_base_url=base_url))
-        monkeypatch.setattr(runtime, "JiraOAuthCoordinatorV1",
-            lambda **kwargs: original_oauth(**kwargs, authorize_origin=oauth_origin, api_origin=oauth_origin))
+        (
+            200,
+            {},
+            json.dumps(
+                {
+                    "access_token": token,
+                    "expires_in": 3600,
+                    "refresh_token": "synthetic-refresh",
+                    "token_type": "Bearer",
+                }
+            ).encode(),
+        ),
+        (
+            200,
+            {},
+            json.dumps(
+                [
+                    {
+                        "id": "cloud-synthetic",
+                        "name": "Synthetic Jira",
+                        "scopes": ["read:jira-user", "read:jira-work"],
+                        "url": "https://synthetic.atlassian.net",
+                    }
+                ]
+            ).encode(),
+        ),
+    ]
+    with (
+        mock_source(responses) as (base_url, requests),
+        mock_source(oauth_responses) as (oauth_origin, oauth_requests),
+    ):
+        monkeypatch.setattr(
+            runtime,
+            "JiraSourceOnboardingBridgeV1",
+            lambda **kwargs: original_bridge(**kwargs, provider_free_base_url=base_url),
+        )
+        monkeypatch.setattr(
+            runtime,
+            "JiraOAuthCoordinatorV1",
+            lambda **kwargs: original_oauth(
+                **kwargs, authorize_origin=oauth_origin, api_origin=oauth_origin
+            ),
+        )
         config = _parse(_config(tmp_path))
-        environment = {"FYRALIS_DATABASE_URL": postgres_database_url,
+        environment = {
+            "FYRALIS_DATABASE_URL": postgres_database_url,
             "FYRALIS_SOURCE_ONBOARDING_BOOTSTRAP_TOKEN": "bootstrap-secret",
-            "JIRA_OAUTH_CLIENT_SECRET": "synthetic-client-secret"}
-        executable = runtime.compose_source_onboarding_runtime_v1(config, environment=environment, patch_secret=patch)
+            "JIRA_OAUTH_CLIENT_SECRET": "synthetic-client-secret",
+        }
+        executable = runtime.compose_source_onboarding_runtime_v1(
+            config, environment=environment, patch_secret=patch
+        )
         app = executable.application
         headers = {"origin": config.origin, "content-type": "application/x-www-form-urlencoded"}
         assert app.handle("GET", "/sources", {}, b"").status == 401
-        logged_in = app.handle("POST", "/session", headers, urlencode({"token": "bootstrap-secret"}).encode())
+        logged_in = app.handle(
+            "POST", "/session", headers, urlencode({"token": "bootstrap-secret"}).encode()
+        )
         assert logged_in.status == 303
         cookie = logged_in.headers["Set-Cookie"].split(";", 1)[0]
         headers["cookie"] = cookie
         csrf = app._sessions[cookie.split("=", 1)[1]]
         assert app.handle("GET", "/sources/notion/setup", headers, b"").status == 404
+
         def authorize():
             started = app.handle("GET", "/sources/jira/setup/oauth/start", headers, b"")
             assert started.status == 303
             state = parse_qs(urlsplit(started.headers["Location"]).query)["state"][0]
-            return app.handle("GET", "/oauth/jira/callback?" + urlencode({"state": state, "code": "provider-code"}), headers, b"")
-        stale = authorize()
-        assert stale.status == 409
+            return app.handle(
+                "GET",
+                "/oauth/jira/callback?" + urlencode({"state": state, "code": "provider-code"}),
+                headers,
+                b"",
+            )
+
+        grant = authorize()
+        assert grant.status == 303
+        assert requests == []
+        stale = app.handle(
+            "POST",
+            "/sources/jira/setup/site",
+            headers,
+            urlencode(
+                {"csrf_token": csrf, "generation": "3", "cloud_id": "cloud-synthetic"}
+            ).encode(),
+        )
+        assert stale.status == 400
+        assert b"Wait for the Secret projection" in stale.body
+        assert not (tmp_path / "active/jira-installation.json").exists()
         assert token.encode() not in stale.body
         assert requests == []
-        assert authorize().status == 303  # explicit reauthorization after projection correction
-        for action, fields in (("site", {"cloud_id": "cloud-synthetic"}),
-            ("selection", {"resource_id": "10001"}), ("canary", {}), ("ready", {}), ("activate", {})):
-            response = app.handle("POST", f"/sources/jira/setup/{action}", headers,
-                urlencode({"csrf_token": csrf, "generation": "3", **fields}).encode())
+        assert json.loads(projected)["access_token"] == token
+        (mount / "credential").write_text(projected)
+        for action, fields in (
+            ("site", {"cloud_id": "cloud-synthetic"}),
+            ("selection", {"resource_id": "10001"}),
+            ("canary", {}),
+            ("ready", {}),
+            ("activate", {}),
+        ):
+            response = app.handle(
+                "POST",
+                f"/sources/jira/setup/{action}",
+                headers,
+                urlencode({"csrf_token": csrf, "generation": "3", **fields}).encode(),
+            )
             assert response.status == 303, response.body
             assert token.encode() not in response.body
-        assert len(oauth_requests) == 4 and len(requests) == 4
+        assert len(oauth_requests) == 2 and len(requests) == 5
         assert (tmp_path / "active/jira-installation.json").is_file()
-        restarted = runtime.compose_source_onboarding_runtime_v1(config, environment=environment, patch_secret=patch)
+        restarted = runtime.compose_source_onboarding_runtime_v1(
+            config, environment=environment, patch_secret=patch
+        )
         assert restarted.application.handle("GET", "/sources", headers, b"").status == 401
         executable.close()
         restarted.close()
@@ -311,7 +384,7 @@ def test_runtime_merges_selected_source_compositions_and_closes_telegram(
     monkeypatch.setattr(runtime, "SlackNotionSourceOnboardingRuntimeV1", OAuthRuntime)
     monkeypatch.setattr(
         runtime,
-        "compose_telegram_source_onboarding_runtime_v1",
+        "compose_telegram_source_onboarding_runtime_v2",
         lambda *args, **kwargs: TelegramRuntime(),
     )
     executable = runtime.compose_source_onboarding_runtime_v1(
@@ -427,7 +500,7 @@ def test_runtime_mounts_every_catalog_source_when_all_source_configs_are_present
     monkeypatch.setattr(runtime, "SlackNotionSourceOnboardingRuntimeV1", OAuthRuntime)
     monkeypatch.setattr(
         runtime,
-        "compose_telegram_source_onboarding_runtime_v1",
+        "compose_telegram_source_onboarding_runtime_v2",
         lambda *a, **k: CloseableRuntime("telegram"),
     )
     monkeypatch.setattr(
@@ -479,6 +552,6 @@ def test_runtime_mounts_every_catalog_source_when_all_source_configs_are_present
         response = executable.application.handle(
             "GET", f"/sources/{source}/setup", {"cookie": cookie}, b""
         )
-        assert response.status == 200
+        assert response.status == 200, (source, response.body)
     executable.close()
     assert closed == ["raw", "signal", "telegram"]
