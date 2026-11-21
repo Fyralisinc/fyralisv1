@@ -3,6 +3,7 @@
 import hashlib
 import json
 from collections.abc import Sequence
+from typing import cast
 
 from fyralis.execution.contracts import (
     RecordCollection,
@@ -372,7 +373,9 @@ def build_work_context(
             and (r.tool, step) in handoff_steps
         ),
         inspected_tools=tuple(
-            tool for key, tool in records["tools"] if key in inspected and tool not in context.tools
+            cast(ToolDescription, tool)
+            for key, tool in records["tools"]
+            if key in inspected and tool not in context.tools
         ),
     )
     if not fits(issued):

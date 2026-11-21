@@ -113,6 +113,7 @@ def test_installed_maintenance_scan_advances_past_unresolved_owner(work_database
         connect=work_database,
         work=svc,
         reply_intake=None,
+        deferred_intake=None,
         goal_completion=None,
         observe=lambda p, key: observed.append(key),
     )
