@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime
+from datetime import UTC, datetime, timedelta, timezone
 from typing import Annotated, Any, Literal
 
 from psycopg.rows import dict_row
@@ -137,6 +137,8 @@ class PostgresNotionSingleOperatorAuthorizationStore:
         assigned = NotionSingleOperatorAuthorizationV1.model_validate(
             authorization.model_dump(mode="python"), strict=True
         )
+        # PostgreSQL retains this instant, not the issuing process's textual UTC offset.
+        assigned = assigned.model_copy(update={"observed_at": assigned.observed_at.astimezone(UTC)})
         trusted = self._matching_authority(assigned, authority)
         if managed:
             self._selected_access(trusted, assigned.authority_kind, assigned.resource_id)
@@ -198,7 +200,9 @@ class PostgresNotionSingleOperatorAuthorizationStore:
                         raise NotionSingleOperatorAuthorizationConflict(
                             "selected resource has a different explicit operator policy"
                         )
-                    assigned = assigned.model_copy(update={"observed_at": previous["observed_at"]})
+                    assigned = assigned.model_copy(
+                        update={"observed_at": previous["observed_at"].astimezone(UTC)}
+                    )
                     digest = _authorization_digest(assigned)
             cursor.execute(
                 """
@@ -235,12 +239,13 @@ class PostgresNotionSingleOperatorAuthorizationStore:
         if (
             stored["principal_id"] != assigned.principal_id
             or int(stored["policy_version"]) != assigned.policy_version
-            or stored["observed_at"] != assigned.observed_at
-            or stored["authorization_digest"] != digest
+            or stored["observed_at"].astimezone(UTC) != assigned.observed_at
         ):
             raise NotionSingleOperatorAuthorizationConflict(
                 "Notion resource already has a different operator authorization"
             )
+        if stored["authorization_digest"] != digest:
+            _verified_assignment(assigned, stored["authorization_digest"])
 
     def load_page(
         self, authority: NotionInstallationAuthorityV1 | ManagedNotionAuthorityV2, page_id: str
@@ -332,11 +337,7 @@ class PostgresNotionSingleOperatorAuthorizationStore:
             policy_version=int(row["policy_version"]),
             observed_at=row["observed_at"],
         )
-        if row["authorization_digest"] != _authorization_digest(assigned):
-            raise NotionSingleOperatorAuthorizationConflict(
-                "Notion operator authorization digest does not match its payload"
-            )
-        return assigned, access
+        return _verified_assignment(assigned, row["authorization_digest"]), access
 
     def _matching_authority(
         self,
@@ -500,6 +501,35 @@ class PostgresNotionSingleOperatorAuthorizationStore:
             source_acl_version=f"notion-single-operator-v1:{acl_digest}",
             observed_at=assigned.observed_at,
         )
+
+
+def _verified_assignment(
+    assigned: NotionSingleOperatorAuthorizationV1, expected_digest: str
+) -> NotionSingleOperatorAuthorizationV1:
+    instant = assigned.observed_at.astimezone(UTC)
+    canonical = assigned.model_copy(update={"observed_at": instant})
+    if _authorization_digest(canonical) == expected_digest:
+        return canonical
+    if _authorization_digest(assigned) == expected_digest:
+        return assigned
+
+    # Old receipts include an ISO minute offset not retained by timestamptz. Recover only a
+    # spelling of the same instant and complete assignment that exactly matches the stored hash.
+    # Most historical civil zones use a quarter-hour offset; try those first on the legacy path.
+    for minutes in (*range(-1425, 1426, 15), *range(-1439, 1440)):
+        if not minutes:
+            continue
+        zone = timezone(timedelta(minutes=minutes))
+        try:
+            timestamp = instant.astimezone(zone)
+        except OverflowError:
+            continue
+        candidate = assigned.model_copy(update={"observed_at": timestamp})
+        if _authorization_digest(candidate) == expected_digest:
+            return candidate
+    raise NotionSingleOperatorAuthorizationConflict(
+        "Notion operator authorization digest does not match its payload"
+    )
 
 
 def _authorization_digest(authorization: NotionSingleOperatorAuthorizationV1) -> str:

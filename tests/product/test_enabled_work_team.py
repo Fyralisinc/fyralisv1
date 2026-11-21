@@ -16,9 +16,8 @@ from fyralis.execution.workflow_authoring import (
     WorkflowSelection,
 )
 from fyralis.foundation import PrincipalId
-from fyralis.objects import ObjectKind
+from fyralis.objects import ObjectKind, ObjectPublicationFence
 from fyralis.providers.workflow_authoring import WorkflowAuthoringProposal
-from fyralis.objects import ObjectPublicationFence
 from fyralis.tools import ToolGrant, ToolRef, canonical_json
 from fyralis.tools.authority import PostgresToolAuthority
 from scripts import serve_company_work_team as team
@@ -505,3 +504,79 @@ def test_enabled_team_native_jobs_correct_inputs_isolate_and_reopen(
     assert len(saved) == 2
     monkeypatch.setattr("sys.argv", [*args, "--resume"])
     team.main()
+
+
+@pytest.mark.parametrize("changed", ["roster", "work"])
+def test_startup_binds_reviewed_policy_to_bytes_actually_parsed(tmp_path, monkeypatch, changed):
+    roster = json.loads(Path("deploy/alpen/operators.example.json").read_bytes())
+    roster["operators"] = [roster["operators"][0] | {"work_config": "work.json"}]
+    roster_file = tmp_path / "roster.json"
+    roster_file.write_text(json.dumps(roster))
+    work_file = tmp_path / "work.json"
+    work_file.write_text(
+        json.dumps(
+            {
+                "policy_id": "first",
+                "policy_version": 1,
+                "workspaces": [{"resource_id": "files", "root": str(tmp_path)}],
+                "tools": [{"tool_id": "artifact.head", "version": 1}],
+                "bindings": [
+                    {"capability_id": "ability", "capability_version": 1, "binding_version": 1}
+                ],
+                "references": [
+                    {
+                        "key": "workspace",
+                        "native_kind": "workspace",
+                        "native_id": "files",
+                        "canonical_id": "company",
+                        "evidence_id": "source",
+                        "payload_digest": "a" * 64,
+                        "mention": {"text": "Company", "start": 0, "end": 7},
+                    }
+                ],
+                "max_model_calls": 1,
+                "max_tool_calls": 1,
+                "deadline": "2027-01-01T00:00:00Z",
+            }
+        )
+    )
+    native_read = team.read_work_config
+
+    def read_then_edit(path):
+        parsed = native_read(path)
+        changed_path = roster_file if changed == "roster" else work_file
+        changed_path.write_bytes(changed_path.read_bytes() + b"\n")
+        return parsed
+
+    monkeypatch.setattr(team, "ROOT", tmp_path)
+    monkeypatch.setattr(team, "read_work_config", read_then_edit)
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "work",
+            "--database",
+            "unused",
+            "--tenant",
+            "unused",
+            "--company",
+            "unused",
+            "--model",
+            "unused",
+            "--proof-run-id",
+            "unused",
+            "--operators-config",
+            str(roster_file),
+            "--proof",
+            str(tmp_path / "absent-proof"),
+            "--receipts",
+            str(tmp_path / "allowance"),
+            "--static-root",
+            str(tmp_path / "web/dist"),
+            "--authorize-work",
+            "--max-calls",
+            "1",
+        ],
+    )
+    with pytest.raises(PermissionError, match="configuration changed"):
+        team.main()
+    assert not (tmp_path / "allowance").exists()

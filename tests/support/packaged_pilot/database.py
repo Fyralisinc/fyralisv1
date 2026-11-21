@@ -9,6 +9,8 @@ from contextlib import contextmanager
 import psycopg
 from psycopg import sql
 from psycopg.conninfo import make_conninfo
+from psycopg_pool import ConnectionPool
+
 from scripts.migrate import apply_migrations
 
 
@@ -34,7 +36,17 @@ def owned(directory):
     try:
         with psycopg.connect(url) as db:
             apply_migrations(db)
-        yield lambda: psycopg.connect(url)
+        with ConnectionPool(
+            conninfo=url,
+            min_size=2,
+            max_size=8,
+            kwargs={
+                "application_name": "fyralis-pilot-qualification",
+                "options": "-c statement_timeout=30000",
+            },
+        ) as pool:
+            pool.wait(timeout=10)
+            yield pool.connection
     finally:
         with psycopg.connect(admin_dsn, autocommit=True) as admin:
             current = admin.execute(

@@ -439,21 +439,28 @@ def test_removed_case_slot_recovers_reviewed_trial_without_another_planning_cont
                 message="Remove the optional export path; preserve the checked source packet.",
             ),
         )
-        if mode == "legacy-approved":
-            # Reproduce the old writer's merge, including its genuine review digest.
+        if mode in {"legacy-approved", "unissued-input"}:
+            # Recreate a review issued before typed review admission. The old writer
+            # could retain a removed input or persist an explicitly proposed typo.
+            # The durable command, proposal journal, review digest and approval are real.
+            def historical_bind(previous_command, inputs, proposal):
+                values = proposal.values
+                if mode == "legacy-approved":
+                    values = {**previous_command.values, **values}
+                return PreparationCommand.model_validate({
+                    **previous_command.model_dump(), "values": values,
+                })
+
             with monkeypatch.context() as patch:
-                patch.setattr(
-                    service,
-                    "_retained_values",
-                    lambda values, old, new: dict(values),
-                    raising=False,
-                )
+                patch.setattr("fyralis.app.workflow_authoring.bind_values", historical_bind)
                 frame = service.command(
                     p, frame["authoring_id"], command(frame, "revised", "advance")
                 )
-            assert frame["values"]["retired_path"] == "unused-export.json"
         else:
             frame = service.command(p, frame["authoring_id"], command(frame, "revised", "advance"))
+        if mode == "legacy-approved":
+            assert frame["values"]["retired_path"] == "unused-export.json"
+        else:
             assert "retired_path" not in frame["values"]
         assert frame["phase"] == "review" and not frame["feedback"]
         assert "retired_path" not in {s["key"] for s in frame["draft"]["preparation"]["slots"]}

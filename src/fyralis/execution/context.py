@@ -343,6 +343,7 @@ def build_work_context(
                 remaining -= size
     from fyralis.execution.runner import completion_satisfied
 
+    context = WorkContext.model_validate_json(context.model_dump_json())
     invalidated = set(frame.invalidated_commands)
     completed = tuple(
         r for r in frame.results if r.status == "completed" and r.command_id not in invalidated

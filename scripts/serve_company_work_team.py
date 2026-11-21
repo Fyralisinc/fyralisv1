@@ -1,6 +1,7 @@
 """Explicitly enabled team profile over the existing roster, native host and shared allowance."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -58,9 +59,10 @@ def main() -> None:
             parser.error("Enabled Work requires a release prepared with --work")
     elif (ROOT / "release.json").exists():
         parser.error("Installed Work requires its --release-manifest")
-    roster = CompanyOperators.model_validate_json(args.operators_config.read_bytes())
+    roster_bytes = args.operators_config.read_bytes()
+    roster = CompanyOperators.model_validate_json(roster_bytes)
     configurations = []
-    paths = [args.operators_config.resolve()]
+    pinned = {args.operators_config.resolve(): hashlib.sha256(roster_bytes).hexdigest()}
     for operator in roster.operators:
         if operator.work_config is None:
             configurations.append(None)
@@ -68,14 +70,14 @@ def main() -> None:
         path = operator.work_config
         if not path.is_absolute():
             path = args.operators_config.resolve().parent / path
-        config, _digest = read_work_config(path)
+        config, digest = read_work_config(path)
         if config.max_model_calls > args.max_calls:
             parser.error("Each Work ceiling must fit the original shared allowance")
-        paths.append(path.resolve())
+        if pinned.setdefault(path.resolve(), digest) != digest:
+            raise PermissionError("The reviewed Work configuration changed between operators")
         configurations.append(config)
     if not any(configurations):
         parser.error("At least one Work operator needs an exact reviewed work_config")
-    pinned = {path: config_digest(path) for path in paths}
 
     def guard() -> None:
         if any(config_digest(path) != digest for path, digest in pinned.items()):
@@ -111,7 +113,11 @@ def main() -> None:
     # This precedes credentials, database construction, provider construction and allowance.
     guard()
     operators = read_operators(
-        args.operators_config, tenant=args.tenant, company=args.company, work_enabled=True
+        args.operators_config,
+        tenant=args.tenant,
+        company=args.company,
+        work_enabled=True,
+        roster=roster,
     )
     origin = args.origin or f"http://127.0.0.1:{args.port}"
     settings = {

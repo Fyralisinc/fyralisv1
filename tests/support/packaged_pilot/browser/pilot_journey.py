@@ -1,6 +1,6 @@
 """One signed-in browser journey across the release's Ask, Goal and Work surfaces."""
 
-from urllib.parse import urlencode
+from urllib.parse import unquote, urlencode
 
 
 def click(name, exact=True):
@@ -37,7 +37,7 @@ class PilotJourney:
         self.browser = browser
         self.release_id = release_id
         self.turns = []
-        self.state = {}
+        self.draft_conflicts = []
         self.sessions = {}
 
     def phase(self, name, steps, *, role="operator"):
@@ -47,6 +47,8 @@ class PilotJourney:
         assert not observed["errors"], observed["errors"]
         failed = [row for row in observed["network"] if row["code"] >= 500]
         assert not failed, failed
+        if "Another tab saved a different draft" in observed["body"]:
+            self.draft_conflicts.append(name)
         return observed
 
     def sign_in(self):
@@ -239,6 +241,18 @@ class PilotJourney:
             self.phase(
                 "paused-with-reply", [*work(), {"do": "visible", "name": "Resume assignment"}]
             )
+        elif checkpoint in ("pause-assignment", "resume-assignment"):
+            pause = checkpoint == "pause-assignment"
+            kind = "pause" if pause else "resume"
+            observed = self.phase(
+                checkpoint,
+                [
+                    *work(),
+                    click("Pause assignment" if pause else "Resume assignment"),
+                    {"do": "submitted", "path": "/commands", "kind": kind},
+                ],
+            )
+            return posted(observed, "/commands", kind)["input"]
         elif checkpoint == "approval":
             self.phase(
                 "approval-goal",
@@ -246,6 +260,19 @@ class PilotJourney:
                     open_url(self.goal_url),
                     contains("Waiting for approval"),
                     {"do": "goal-typography"},
+                    {"do": "visible", "name": "Open work"},
+                    {"do": "absent", "name": "Approve change"},
+                ],
+            )
+            self.phase(
+                "approval-goal-opens-issued-work",
+                [
+                    {"do": "reload"},
+                    contains("Waiting for approval"),
+                    click("Open work"),
+                    {"do": "identity", "params": {"view": "work", "work": self.assignment}},
+                    contains(exact_comment),
+                    {"do": "absent", "name": "Approve change"},
                 ],
             )
             self.phase("approval-ask", [open_url(self.ask_url), contains("Waiting for approval")])
@@ -253,7 +280,7 @@ class PilotJourney:
                 "approval-work-operator",
                 [*work(), contains(exact_comment), {"do": "absent", "name": "Approve change"}],
             )
-            self.phase(
+            reviewed = self.phase(
                 "reviewer-opens-exact-change",
                 [
                     open_url("/"),
@@ -261,9 +288,34 @@ class PilotJourney:
                     click("jira comment create", False),
                     contains(exact_comment),
                     {"do": "visible", "name": "Approve change"},
+                    {"do": "absent", "name": "Work"},
+                    {"do": "absent", "role": "link", "name": "Work"},
                 ],
                 role="reviewer",
             )
+            detail_paths = {
+                row["path"]
+                for row in reviewed["network"]
+                if row["method"] == "GET"
+                and row["code"] == 200
+                and row["path"].startswith("/api/decisions/")
+            }
+            assert len(detail_paths) == 1, detail_paths
+            decision = unquote(next(iter(detail_paths)).rsplit("/", 1)[-1])
+            exact = self.phase(
+                "reviewer-reopens-issued-decision",
+                [
+                    open_url(route(home="decisions", approval=decision)),
+                    contains(exact_comment),
+                    {"do": "visible", "name": "Approve change"},
+                    {"do": "absent", "name": "Work"},
+                    {"do": "absent", "role": "link", "name": "Work"},
+                ],
+                role="reviewer",
+            )
+            assert {
+                row["path"] for row in exact["network"] if row["path"].startswith("/api/decisions/")
+            } == detail_paths
         elif checkpoint == "commit-approval":
             result = self.phase(
                 "reviewer-approves-exact-change",
@@ -367,7 +419,10 @@ class PilotJourney:
                 ],
             )
             self.phase("achieved-goal", [open_url(self.goal_url), contains("What was achieved")])
-            self.phase("achieved-home", [open_url("/"), contains("Home")])
+            self.phase(
+                "achieved-home",
+                [open_url("/"), contains("Your priorities"), {"do": "home-attention-cleared"}],
+            )
             self.phase(
                 "cold-original-work",
                 [*work(), {"do": "reload"}, contains("Goal achieved"), contains("Verified result")],
@@ -385,7 +440,10 @@ class PilotJourney:
         prior = self.sessions.copy()
         self.sign_in()
         assert self.sessions == prior
-        self.phase("after-restart-home", [open_url("/"), contains("Home")])
+        self.phase(
+            "after-restart-home",
+            [open_url("/"), contains("Your priorities"), {"do": "home-attention-cleared"}],
+        )
         self.phase("after-restart-goal", [open_url(self.goal_url), contains("What was achieved")])
         self.phase(
             "after-restart-thread",
@@ -402,4 +460,8 @@ class PilotJourney:
                 click("Open independent readback"),
                 contains(exact_text),
             ],
+        )
+        assert not self.draft_conflicts, (
+            "Single-tab private writing conflict",
+            self.draft_conflicts,
         )

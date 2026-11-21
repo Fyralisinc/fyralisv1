@@ -42,6 +42,10 @@ export type ConversationEntry = {
   composeOnly?: boolean;
 };
 
+// A closing composer can still be saving when the same tab reopens its thread.
+const pendingDraftSaves = new Map<string, Promise<boolean>>();
+const draftSaveKey = (session: number, threadId: string) => `${session}:${threadId}`;
+
 function contextIdentity(context?: ReadingContext | null) {
   return context
     ? JSON.stringify(
@@ -276,25 +280,28 @@ export function AskConversation({
       };
     }
     if (entry.threadId) {
-      if (entry.localThread && !entry.savedAnswer && !pendingAskRequest(`thread:${entry.threadId}`)) {
-        setView({
-          thread_id: entry.threadId,
-          goal_id: entry.goalId ?? null,
-          title: "",
-          updated_at: "",
-          draft: entry.recoveredDraft?.text ?? "",
-          draft_context: entry.recoveredDraft?.context,
-          draft_revision: 0,
-          messages: [],
-        });
-        setLoaded(true);
-        return () => {
-          active = false;
-          mounted.current = false;
-          ++epoch.current;
-        };
-      }
-      void loadThread(entry.threadId);
+      const id = entry.threadId;
+      const open = async () => {
+        const pending = pendingDraftSaves.get(draftSaveKey(currentSessionVersion(), id));
+        const saved = pending ? await pending : false;
+        if (!active) return;
+        if (!saved && entry.localThread && !entry.savedAnswer && !pendingAskRequest(`thread:${id}`)) {
+          setView({
+            thread_id: id,
+            goal_id: entry.goalId ?? null,
+            title: "",
+            updated_at: "",
+            draft: entry.recoveredDraft?.text ?? "",
+            draft_context: entry.recoveredDraft?.context,
+            draft_revision: 0,
+            messages: [],
+          });
+          setLoaded(true);
+        } else {
+          await loadThread(id);
+        }
+      };
+      void open();
       return () => {
         active = false;
         mounted.current = false;
@@ -705,14 +712,7 @@ function ConversationThread({
       alive.current = false;
     };
   }, []);
-  const save = async () => {
-    if (
-      saving.current ||
-      (persisted.current === latest.current &&
-        persistedContext.current === contextIdentity(latestContext.current)) ||
-      session.current !== currentSessionVersion()
-    )
-      return;
+  const persist = async (): Promise<boolean> => {
     saving.current = true;
     const text = latest.current;
     const savedContext = latestContext.current;
@@ -772,9 +772,26 @@ function ConversationThread({
         persistedContext.current === contextJson
       ) {
         if (alive.current) setSaveTick((n) => n + 1);
-        else void save();
+        else await save();
       }
     }
+    return revision.current > view.draft_revision;
+  };
+  const save = (): Promise<boolean> => {
+    if (
+      saving.current ||
+      (persisted.current === latest.current &&
+        persistedContext.current === contextIdentity(latestContext.current)) ||
+      session.current !== currentSessionVersion()
+    )
+      return Promise.resolve(false);
+    const key = draftSaveKey(session.current, view.thread_id);
+    const pending = persist();
+    pendingDraftSaves.set(key, pending);
+    void pending.finally(() => {
+      if (pendingDraftSaves.get(key) === pending) pendingDraftSaves.delete(key);
+    });
+    return pending;
   };
   useEffect(() => {
     if (

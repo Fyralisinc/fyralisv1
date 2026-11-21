@@ -30,11 +30,51 @@ The held native reference-only path passed correction, publication and recovery 
 | --- | --- |
 | Expanded Goal, Ask and Work | The founder Goal, catalog, conversation, source controls, keyboard navigation and private drafts are combined with the current thread’s View work and return flow. Assignment review consumes the server-authorized decision ID. When the assignment advances the stale approval control disappears. |
 | First Ask in a new thread and workflow teaching | The founder thread’s initial Ask calls the shared workflow-advance path once. Refresh retains the issued workflow. A late reply or navigation cannot advance it again. Work pagination now deduplicates refreshed native rows and rereads a stale selection under current authority. |
+| Reviewer links, session refresh and private drafts | A reviewer who can commit an exact decision can open that request without general Work access. The native client owns session expiry. The packaged rehearsal exposed a stale read that made the shell repeatedly reset a valid session. The fix keeps the new session, denies stale reads, and preserves cross-person draft isolation and logout. |
 | Goal grounding and next action | Ordinary manufacturing Gap remains v14. Newly issued pursuit Gap v16 and combined Next v20 distinguish new prompt contracts from frozen requests. Inquiry admissions preserve the status of closed and open inquiries. Only open, authorized supporting questions are actionable. |
+| Active assignment beside an earlier Goal assessment | The RC3 browser found that steering made the earlier suggestion historical and hid its still-active assignment. The expanded Goal now renders the currently issued assignment independently of archived suggestions. Its read-only operator can follow the approval without gaining decision writes. |
+| Team Work and general Goal permissions | The reviewed two-person launch profile permits scoped read, assessment and verification of an explicitly delegated Goal. It disables the general owner `/goals/<id>/brief/refresh` route, so the founder screen accurately reports “Assessment updates aren’t enabled here.” |
 | Evidence projections and document ingestion | Managed-source and media revocation fence the one-batch projected source locators and IDs used by full reads. Document-head and entitlement checks stay batched. The document worker validates exact event IDs and source-instance scope together, including an empty filter and the default unfiltered request. |
+| Migration history and live access rules | All 275 incoming SQL files retain their names and bytes. A new security migration, 023, reconciles row-level security and permits trigger-only marker maintenance. It preserves managed/native, Notion and manufacturing media access controls. The founder upgrade exception matches its complete historical ledger. Other arbitrary gaps are rejected. |
 | Native source instructions and founder history | Design-partner examples, source onboarding and the hosted pilot runbook accompany the working controls. The dated product-purpose map preserves its November 3 orientation and private conversation decisions, including the distinction between delivery, verification and Goal closure. |
 
-## Proof attribution
+Native Notion now recovers a prior UTC−08:00 authorization receipt across database session time zones. On the bounded Kathmandu-session test, mixed-resource grant, retirement, restoration and replay passed after the policy restored object-reference reads. Changed credential or actor identity remains denied.
+
+Native-source PR #19 (`d4933e02`) supplied four reproduced repairs and Notion page/row replay fences for rotating signed URLs and diagnostic fields. The pilot keeps managed GitHub installation and reviewed repositories, Miro’s read-only board authority, and current Notion content coverage. The older all-repository bootstrap, write-capable Miro credential and blanket acknowledgement of blank/unsupported Notion pages remain on their source branch. Blank managed pages remain unqualified. Seven November 6 reports and their six compact receipts retain their historical scope.
+
+Older PR #12 (`8d8da3b2`) source-acquisition MCP paths and its separate live Signal daemon qualifier remain available on that revision. The pilot uses dedicated source connectors, including authority checks before Discord custody and managed TDLib for Telegram. The old Telegram source-MCP ref is `e8420145`. Controlled tests cover native source authority, bounded HTTP retry and simulated WhatsApp replay for text, audio, image and PDF.
+
+## Executed integration checks
+
+- `make consolidation-check` passed all 109 named guarantees and the provider, MCP and composition entries. The 50 divergent guarantees and ten renamed Python tests have recorded successors. `make contracts` passed against a 921-model public API snapshot that preserves all 909 incoming exported types. The separate `make architecture` check reported 533 import diagnostics, all present in the captured source baselines. [Preservation checks](artifacts/pilot-consolidation-20261120/preservation.json)
+- The source locator and document worker checks reproduced the revocation and current-head failure before repair. Read, authorization revocation, restoration and replay then passed against PostgreSQL. Seven Jira/Slack and Grafana authority cases also passed. During the initial run a fixture observed a migration set changing on disk. The affected case passed against the settled set.
+- Both manufacturing v37 providers, CLI and Responses, retained the first two native Work authoring errors, returned feedback, accepted the corrected request, and replayed the cached result. A v16 pursuit with insufficient budget stopped before contact and completed after explicit correction. Native Understanding tests covered ownership withdrawal, restoration, private historical adoption and a second withdrawal. Twenty-four HTTP/authorization checks passed. A further 31 cases covered Work-context Ask, private threads, Goal corrections, exact original-source reads, staged recovery and Goal identity, including thread capacity and a cold reread.
+- Frozen prompt digest checks cover six historical configurations. Two current selection/grounding paths and the v19 correction, finalization and replay passed with PostgreSQL. The two v14 Gap histories use the saved assessment’s typed custody to recover the correct source behavior.
+- TypeScript and the production Vite build passed. Targeted React checks cover first Ask, one-time workflow teaching, returning from Work, stale navigation, independent private drafts, deduplicated pagination and authorized exact-decision reads. Two failures in the assignment suite passed after targeted reruns. Slow founder transitions used a 60-second timeout in the separate test runner.
+- A fresh database and six independent source histories converged to the same schema, preserved their applied migrations, enforced native media denials after restart and were retired. The matching schema dump SHA-256 is `47bd13cc5f10b9c45d2a06080d5f241bd2622f6543e1c5b27b2114e50815b234`.
+
+### Running the joined packaged check
+
+The release builder uses Node 20.20.0, npm 10.8.2 and uv 0.12.9. From the recorded source revision with web dependencies installed using `npm ci --prefix web --ignore-scripts --no-audit --no-fund`, synchronize the frozen build environment and prepare the release in an empty directory.
+
+```sh
+uv sync --frozen --group build --extra ingestion-runtime --extra media-ingestion
+. .venv/bin/activate
+python -m scripts.prepare_company_release --work --release-id fyralis-pilot-consolidated-20261120 \
+  --output "$OUT/prepared"
+```
+
+Install the archive-expanded host and locked development test dependencies in a clean environment outside the checkout. The matching wheel is an additional distribution with its own install checks. The host needs Node, Playwright, Chromium and permission to create a disposable database on local PostgreSQL. From the candidate checkout, supply the expanded archive with its release manifest and a fresh receipt directory. Use the browser and Playwright paths for the local installation.
+
+```sh
+FYRALIS_PLAYWRIGHT=/path/to/node_modules/playwright FYRALIS_CHROMIUM_CHANNEL=chrome \
+  /path/to/release-env/bin/python -I -B scripts/qualify_packaged_pilot.py \
+  /path/to/expanded-release /path/to/new-receipts
+```
+
+The full invocation exercises the signed web, worker and independent readback routes. `--native-only` selects the HTTP/worker portion. The runner records the source inventory, browser results, cold thread and retirement of its synthetic database.
+
+## Source-build proof attribution
 
 The manufacturing source trial used eight CLI contacts and corrected the governed Slack path. Original-reading and State-capable Ask preserved the ambiguous earlier wording and the corrected quantity. Its fresh-process read against later changed coverage remained blocked; a separate zero-provider replay recovered all three recorded answers. The source Work run used 18 settled real-model calls with simulated Slack/Jira and completed on the original Work link. The subsequent driver rehearsal used the actual navigator and grant manager. The founder source review covers recorded desktop and responsive interactions. [Manufacturing evidence](slack-units-fix-20261120.md) · [Work evidence](work-assignment-real-20261120.md) · [Driver rehearsal](work-pilot-driver-20261120.md) · [Founder visual evidence](product-visual-system-20261111.md)
 

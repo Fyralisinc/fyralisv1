@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Annotated, Literal
+from urllib.parse import urlsplit
 
 from pydantic import Field, field_validator, model_validator
 
@@ -28,16 +29,36 @@ NotionId = Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{1,128}$")]
 
 
 def notion_metadata_comparison_bytes_v1(metadata: Mapping[str, object]) -> bytes:
-    """Compare provider semantics while retaining diagnostic request IDs in raw custody.
-
-    Notion documents request_id as a support diagnostic. Only this top-level optional field is
-    excluded; nested fields and every page/row semantic field remain part of the comparison.
-    """
+    """Compare semantic fields while retaining request IDs and original delivery URLs in custody."""
     if "request_id" in metadata:
         value = metadata["request_id"]
         if type(value) is not str or not value.strip() or len(value) > 4096:
             raise ValueError("Notion metadata request_id is malformed")
-    return _canonical({key: value for key, value in metadata.items() if key != "request_id"})
+    stable = dict(metadata)
+    stable.pop("request_id", None)
+    for field in ("cover", "icon"):
+        item = stable.get(field)
+        if type(item) is not dict or item.get("type") != "file":
+            continue
+        hosted = item.get("file")
+        if type(hosted) is not dict or type(hosted.get("url")) is not str:
+            raise ValueError("Notion hosted decoration URL is malformed")
+        url = urlsplit(hosted["url"])
+        if (
+            url.scheme != "https"
+            or not url.hostname
+            or url.username is not None
+            or url.password is not None
+            or any(char.isspace() for char in hosted["url"])
+        ):
+            raise ValueError("Notion hosted decoration URL is malformed")
+        if "expiry_time" in hosted:
+            _instant(hosted["expiry_time"], "hosted decoration expiry")
+        stable[field] = {
+            **item,
+            "file": {k: v for k, v in hosted.items() if k not in {"url", "expiry_time"}},
+        }
+    return _canonical(stable)
 
 
 class NotionCaptureWindowChanged(ValueError):

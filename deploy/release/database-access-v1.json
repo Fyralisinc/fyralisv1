@@ -1792,6 +1792,9 @@
         "objects.identity_reference_support": [
           "SELECT"
         ],
+        "objects.native_identity_support": [
+          "SELECT"
+        ],
         "objects.object_aliases": [
           "SELECT"
         ],
@@ -2022,6 +2025,9 @@
           "SELECT"
         ],
         "objects.identity_reference_support": [
+          "SELECT"
+        ],
+        "objects.native_identity_support": [
           "SELECT"
         ],
         "objects.object_aliases": [
@@ -2257,6 +2263,9 @@
           "SELECT"
         ],
         "objects.identity_reference_support": [
+          "SELECT"
+        ],
+        "objects.native_identity_support": [
           "SELECT"
         ],
         "objects.object_aliases": [

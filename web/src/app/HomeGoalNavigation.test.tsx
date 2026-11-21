@@ -10,6 +10,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
 import { App } from "./App";
+import type { Assignment } from "../api/work";
 import { useUI } from "../state/ui";
 import { createPreviewApi } from "../preview/api";
 beforeEach(() => {
@@ -170,6 +171,49 @@ it("puts requests for the founder ahead of suggestions and opens the same delega
   expect(new URLSearchParams(location.search).get("work")).toBe("goal-pursuit:synthetic-retention");
   expect(await screen.findByRole("heading", { name: "Keep enterprise retention above 95%" })).toBeVisible();
   expect(writes()).toHaveLength(1);
+});
+it("keeps the current assignment reachable when a newer approval makes the Goal assessment stale", async () => {
+  const id = "goal-pursuit:retention-handoff";
+  const item: Assignment = {
+    assignment_id: id, pursuit_id: id, goal_id: "retention", goal_version: "retention-v1",
+    title: "Review the retention handover", instruction: "Verify the approved handover.",
+    status: "waiting", phase: "execute", wait_reason: "owner_choice", version: 2,
+    current_goal: true, next_action: "external_reply",
+  };
+  let operator!: ReturnType<typeof createPreviewApi>;
+  const { user, fetch, client, preview } = setup((configured) => { operator = configured; }, (input, init) => {
+    const path = decodeURIComponent(new URL(String(input), location.origin).pathname);
+    if (path === "/api/session") return operator.fetch(input, init).then(async (response) => {
+      const session = await response.json();
+      return Response.json({ ...session, operations: { ...session.operations, decision_commit: false } });
+    });
+    if (path === "/api/work/assignments")
+      return Response.json({ items: [item], next_cursor: null });
+    if (path === `/api/work/assignments/${id}`)
+      return Response.json({
+        assignment: item, earlier_runs: [], jobs: [], active_work_id: null,
+        decision_id: null, baseline: null, observation: null, history_limited: false,
+      });
+  }, true);
+  await user.click(await screen.findByRole("button", { name: "Open goal: Keep enterprise retention above 95%" }));
+  expect(await screen.findByText("Waiting for a reply")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Open work" }));
+  expect(new URLSearchParams(location.search).get("work")).toBe(id);
+
+  item.next_action = "approval";
+  preview.data.focuses.retention.gap.freshness = "stale";
+  await act(async () => {
+    await client.invalidateQueries({ queryKey: ["focus", "retention"] });
+    await client.invalidateQueries({ queryKey: ["assignments"] });
+  });
+  await user.click(await screen.findByRole("button", { name: /Open goal ↗/ }));
+  const progress = await screen.findByRole("region", { name: "Work toward this goal" });
+  expect(await within(progress).findByText("Waiting for approval")).toBeVisible();
+  expect(screen.queryByRole("region", { name: "Suggested next action for this goal" })).toBeNull();
+  expect(screen.queryByRole("button", { name: /approve|start work/i })).toBeNull();
+  await user.click(within(progress).getByRole("button", { name: "Open work" }));
+  expect(new URLSearchParams(location.search).get("work")).toBe(id);
+  expect(fetch.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(0);
 });
 it("checks the saved Goal request after an interrupted reply without sending again", async () => {
   let original: RequestInit | undefined;

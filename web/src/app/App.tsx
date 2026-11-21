@@ -452,10 +452,8 @@ function ProductApp() {
     ui.section === "goals",
   );
   const waiting = useWaiting();
-  const linkedApprovalAvailable =
-    canDecision && session.data?.operations?.work_navigation;
   useEffect(() => {
-    if (!linkedApprovalAvailable || ui.homeFilter !== "decisions" || !waiting.data)
+    if (!canDecision || ui.homeFilter !== "decisions" || !waiting.isSuccess || !waiting.data)
       return;
     const url = new URL(window.location.href);
     const id = url.searchParams.get("approval");
@@ -464,7 +462,7 @@ function ProductApp() {
     window.history.replaceState(window.history.state, "", url);
     if (waiting.data.some((item) => item.item_id === id))
       useUI.getState().openDecision(id);
-  }, [linkedApprovalAvailable, ui.homeFilter, waiting.data]);
+  }, [canDecision, ui.homeFilter, waiting.isSuccess, waiting.data]);
   const updates = useCompany(ui.utility === "notifications");
   const focus = useFocus(ui.selectedGoalId);
   const outcomes = useOutcomes(ui.selectedGoalId);
@@ -1253,27 +1251,6 @@ function ProductApp() {
       returnFocusRef.current = null;
     }
   }, [ui.selectedGoalId, ui.section]);
-  const sessionExpired = [
-    company.error,
-    personal.error,
-    waiting.error,
-    focus.error,
-    outcomes.error,
-    resolveNext.error,
-    refreshBrief.error,
-    acceptNext.error,
-    decision.error,
-    source.error,
-    scenarios.error,
-    delegations.error,
-    ask.error,
-    commitDecision.error,
-    transitionScenario.error,
-    transitionDelegation.error,
-    markNotificationRead.error,
-    setGoalPinned.error,
-    logout.error,
-  ].some((error) => error instanceof ApiError && error.status === 401);
   useEffect(() => {
     setChoiceToConfirm(undefined);
   }, [ui.selectedDecisionId]);
@@ -1281,10 +1258,6 @@ function ProductApp() {
     setUtilityChoice(undefined);
     setUtilityMessage(undefined);
   }, [ui.utility]);
-  useEffect(() => {
-    if (sessionExpired)
-      void queryClient.resetQueries({ queryKey: ["session"], exact: true });
-  }, [queryClient, sessionExpired]);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented) return;

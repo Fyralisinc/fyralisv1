@@ -23,6 +23,8 @@ import {
 import { fixtureEvidence } from "../data/executiveFixture";
 import { useUI } from "../state/ui";
 import { App } from "./App";
+import { activateBrowserSession } from "../api/client";
+import type { ProductSession } from "../model";
 
 // State/error workflows use an ungrouped catalog; hierarchy is exercised in GoalHome.test.
 const fixtureCompany = {
@@ -1229,6 +1231,31 @@ describe("Fyralis product state handling", () => {
     expect(
       await screen.findByText("The read status could not be saved. Try again."),
     ).toBeVisible();
+  });
+
+  it("withdraws a late read from an earlier login without resetting the authenticated workspace", async () => {
+    let deliverEarlierRead!: (reply: Response) => void;
+    let sessionReads = 0;
+    let earlier = true;
+    installApi((path, method, init) => {
+      if (path === "/api/session") sessionReads++;
+      if (path === "/api/waiting-on-you" && earlier) {
+        return new Promise((resolve) => { deliverEarlierRead = resolve; });
+      }
+      return defaultRoute(path, method, init);
+    });
+    const { client } = renderApp();
+    await waitFor(() => expect(deliverEarlierRead).toBeTypeOf("function"));
+    const current = client.getQueryData<ProductSession>(["session"])!;
+    const before = sessionReads;
+    earlier = false;
+    await act(async () => {
+      activateBrowserSession(current);
+      deliverEarlierRead(json(200, { items: [] }));
+    });
+    expect(sessionReads).toBe(before);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Company goals" }));
+    expect(await screen.findByRole("main", { name: "Your company goals" })).toBeVisible();
   });
 
   it("returns to login when an established browser session expires", async () => {

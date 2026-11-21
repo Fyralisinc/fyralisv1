@@ -541,7 +541,6 @@ def test_runtime_mounts_every_catalog_source_when_all_source_configs_are_present
         "grafana",
         "telegram",
         "discord",
-        "signal",
         "hibob",
         "ashby",
         "aws",
@@ -553,5 +552,11 @@ def test_runtime_mounts_every_catalog_source_when_all_source_configs_are_present
             "GET", f"/sources/{source}/setup", {"cookie": cookie}, b""
         )
         assert response.status == 200, (source, response.body)
+    unsupported = executable.application.handle(
+        "GET", "/sources/signal/setup", {"cookie": cookie}, b""
+    )
+    assert unsupported.status == 403
+    assert b"No credential, device linking or activation is offered" in unsupported.body
+    assert b"<form" not in unsupported.body
     executable.close()
     assert closed == ["raw", "signal", "telegram"]

@@ -127,6 +127,7 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
             "evidence.evidence_authorization_heads": ["SELECT"],
             "objects.contextual_binding_support": ["SELECT"],
             "objects.identity_reference_support": ["SELECT"],
+            "objects.native_identity_support": ["SELECT"],
         },
         "sequences": {"semantic_runs.goal_gap_changes_change_id_seq": ["USAGE"]},
         "functions": {"evidence": ["EXECUTE"], "objects": ["EXECUTE"]},
@@ -173,6 +174,7 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
     assert policy["principals"]["identity-repair-redrive"]["tables"] == {}
     assert policy["principals"]["identity-repair-redrive"]["table_overrides"] == {
         "objects.identity_reference_support": ["SELECT"],
+        "objects.native_identity_support": ["SELECT"],
         "objects.identity_alias_support": ["SELECT"],
         "objects.identity_definition_support": ["SELECT"],
         "objects.contextual_binding_support": ["SELECT"],

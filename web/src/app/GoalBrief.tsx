@@ -746,7 +746,7 @@ export function GoalBrief({
               ))}
             </div>
           )}
-          {showPersonalNext && !personalRequest && assignment}
+          {showPersonalNext && !personalRequest && !stale && assignment}
           {next ? (
             <>
               <div className="brief-next-choice">
@@ -799,7 +799,7 @@ export function GoalBrief({
                             : "A next move has not been generated for this assessment yet."}
             </p>
           )}
-          {!showPersonalNext && !personalRequest && assignment}
+          {!showPersonalNext && !personalRequest && !stale && assignment}
           {findNext &&
             !beforeDecision &&
             (!next || draftOpen) &&
@@ -1824,7 +1824,7 @@ export function GoalBrief({
           </section>
         )}
 
-        {(!nextMove || personalRequest) && assignment}
+        {(!nextMove || personalRequest || stale) && assignment}
 
         <div className="brief-goal-map brief-cohesive-progress">
           {(hasAssessment ||

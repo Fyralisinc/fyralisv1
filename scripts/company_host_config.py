@@ -27,8 +27,11 @@ def read_operators(
     company: str,
     allow_human_reports: bool = False,
     work_enabled: bool = False,
+    roster: CompanyOperators | None = None,
 ) -> tuple[tuple[CompanyOperator, SecretStr], ...]:
-    config = CompanyOperators.model_validate_json(path.read_bytes())
+    config = (
+        roster if roster is not None else CompanyOperators.model_validate_json(path.read_bytes())
+    )
     principals: set[str] = set()
     actors: set[str] = set()
     credentials: set[str] = set()

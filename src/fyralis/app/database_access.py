@@ -25,7 +25,7 @@ DATABASE_ROLE_NAMES = (
     "code-index",
     "source-runtime",
 )
-_EXPECTED_POLICY_DIGEST = "1e5d027aa8f73f2229db3bdafe08148d2a03306b9b5148e3ae98e228f80c6a80"
+_EXPECTED_POLICY_DIGEST = "d9a7a9f457ac8fa9b0c9af4769e5f214cee1bfdeb3a8699d299ce0195821c51e"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -355,6 +355,7 @@ def _specified_principal_policy() -> dict[str, object]:
                 "objects.evidence_object_postings": ["SELECT", "INSERT", "UPDATE"],
                 "objects.identity_definition_support": ["SELECT"],
                 "objects.identity_reference_support": ["SELECT"],
+                "objects.native_identity_support": ["SELECT"],
                 "objects.contextual_binding_support": ["SELECT"],
                 "objects.object_aliases": ["SELECT"],
                 "objects.object_command_receipts": ["SELECT", "INSERT"],
@@ -493,6 +494,7 @@ def _specified_principal_policy() -> dict[str, object]:
     identity["objects.object_source_refs"] = ["SELECT", "INSERT"]
     identity["objects.identity_definition_support"] = ["SELECT"]
     identity["objects.identity_reference_support"] = ["SELECT"]
+    identity["objects.native_identity_support"] = ["SELECT"]
     identity["objects.identity_alias_support"] = ["SELECT"]
     identity["objects.contextual_binding_support"] = ["SELECT"]
     for table in (

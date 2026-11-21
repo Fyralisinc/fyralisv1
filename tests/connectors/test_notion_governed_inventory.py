@@ -327,3 +327,56 @@ def test_malformed_metadata_request_diagnostic_is_hard_rejected(value):
     with pytest.raises(ValueError, match="request_id is malformed") as error:
         notion_metadata_comparison_bytes_v1({"request_id": value})
     assert type(error.value) is ValueError
+
+
+def test_notion_inventory_accepts_volatile_response_and_hosted_file_fields() -> None:
+    opening, blocks, closing = _complete_input()
+    opening_value = json.loads(opening.raw_response)
+    closing_value = json.loads(closing.raw_response)
+    opening_value["request_id"] = "request-opening"
+    closing_value["request_id"] = "request-closing"
+    opening_value["cover"] = {
+        "type": "file",
+        "file": {"url": "https://files.example/open", "expiry_time": "2026-11-06T01:00:00Z"},
+    }
+    closing_value["cover"] = {
+        "type": "file",
+        "file": {"url": "https://files.example/close", "expiry_time": "2026-11-06T02:00:00Z"},
+    }
+
+    def replaced(page: NotionResourcePageV1, value: object) -> NotionResourcePageV1:
+        raw = json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
+        return page.model_copy(
+            update={"raw_response": raw, "raw_digest": hashlib.sha256(raw).hexdigest()}
+        )
+
+    inventory = build_notion_document_capture_inventory_v1(
+        replaced(opening, opening_value),
+        blocks,
+        replaced(closing, closing_value),
+        installation_generation=2,
+        page_id="page-root",
+    )
+
+    assert inventory.page_id == "page-root"
+
+
+def test_volatile_hosted_decoration_fields_do_not_hide_other_metadata_or_malformed_urls() -> None:
+    from fyralis.connectors.notion.inventory import notion_metadata_comparison_bytes_v1
+
+    def project(kind: str, url: str, **metadata: object) -> bytes:
+        return notion_metadata_comparison_bytes_v1(
+            {"icon": {"type": kind, kind: {"url": url, **metadata}}}
+        )
+
+    assert project("file", "https://files.example/one") == project(
+        "file", "https://files.example/two"
+    )
+    assert project("file", "https://files.example/a", id="old") != project(
+        "file", "https://files.example/a", id="new"
+    )
+    assert project("external", "https://links.example/one") != project(
+        "external", "https://links.example/two"
+    )
+    with pytest.raises(ValueError, match="URL is malformed"):
+        project("file", "no-scheme")

@@ -74,18 +74,13 @@ def test_jira_http_runs_callback_site_scope_canary_review_and_activation(
             origin="https://fyralis.example",
         )
         assert _callback(app).status == 303
-        assert (
-            _post(
-                app,
-                "/site",
-                [
-                    ("csrf_token", "csrf-token"),
-                    ("generation", "3"),
-                    ("cloud_id", "cloud-123"),
-                ],
-            ).status
-            == 303
+        selected = _post(
+            app,
+            "/site",
+            [("csrf_token", "csrf-token"), ("generation", "3"), ("cloud_id", "cloud-123")],
         )
+        assert selected.status == 303
+        assert selected.headers == {"Location": "/sources/jira/setup"}
         projects = app.handle("GET", "/", {}, b"", csrf_token="csrf-token")
         assert projects.status == 200
         assert b"Atlas Engineering" in projects.body

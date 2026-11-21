@@ -933,7 +933,7 @@ from fyralis.semantic_loop.goal_next import (
     GoalNextGoalCandidate,
     GoalNextQuestion,
 )
-from fyralis.semantic_loop.goal_next_admission import GoalNextAdmissionError, validate_goal_next
+from fyralis.semantic_loop.goal_next_admission import validate_goal_next
 from fyralis.semantic_loop.goal_reading import GOAL_READING_GUIDANCE
 from fyralis.semantic_loop.goal_review import (
     GOAL_REVIEW_PROMPT,
@@ -950,7 +950,6 @@ from fyralis.semantic_loop.goals import (
     GoalHandle,
     GoalLookupCall,
     GoalOperation,
-    GoalSuccessCriterion,
     GoalReceipt,
     GoalRejection,
     GoalSnapshot,

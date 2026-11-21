@@ -22,7 +22,7 @@ from fyralis.answering.types import (
     QuestionRequest,
     ReleasedQuestionAnswer,
 )
-from fyralis.foundation import PrincipalContext
+from fyralis.foundation import ObjectId, PrincipalContext
 from fyralis.retrieval import RetrievalError
 
 ConnectionFactory = Callable[[], Connection[Any]]
@@ -154,6 +154,34 @@ class PostgresProductRequests:
             if row is None:
                 raise ValueError('draft_changed')
         return {'draft_revision':row[0]}
+
+    def conversation_host_scopes(
+        self, principal: PrincipalContext, parent_request_id: str
+    ) -> tuple[set[ObjectId], set[str]]:
+        """Resolve host-owned inputs of the exact earlier dialogue quoted by this turn."""
+        with self._connect() as c:
+            rows = c.execute(
+                """
+                WITH RECURSIVE lineage(request_id, depth) AS (
+                    VALUES (%s::text, 1)
+                    UNION ALL
+                    SELECT r.question_request->>'parent_request_id', lineage.depth + 1
+                    FROM lineage JOIN semantic_runs.product_ask_requests r
+                    ON r.request_id=lineage.request_id AND r.tenant_id=%s AND r.principal_digest=%s
+                    WHERE r.question_request->>'parent_request_id' IS NOT NULL AND lineage.depth <= 64
+                )
+                SELECT r.request_id, r.question_request->>'context_owner_object_id',
+                       r.question_request->>'message_work_id', lineage.depth
+                FROM lineage LEFT JOIN semantic_runs.product_ask_requests r
+                ON r.request_id=lineage.request_id AND r.tenant_id=%s AND r.principal_digest=%s
+                """,
+                (parent_request_id, str(principal.tenant_id), gap_principal_digest(principal),
+                 str(principal.tenant_id), gap_principal_digest(principal)),
+            ).fetchall()
+        if any(request_id is None or depth > 64 for request_id, _, _, depth in rows):
+            raise PermissionError("Saved conversation context is unavailable")
+        return ({ObjectId(owner) for _, owner, _, _ in rows if owner},
+                {work_id for _, _, work_id, _ in rows if work_id})
 
     def conversation_context(self, service: Any, principal: PrincipalContext, thread_id: str,
                              goal_id: str | None, parent: str | None, resolve_control: Any = None) -> str:

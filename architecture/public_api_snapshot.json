@@ -96241,6 +96241,70 @@
       "source_attributes"
     ]
   },
+  "fyralis.connectors.github.webhooks.GitHubWebhookControlV1": {
+    "additionalProperties": false,
+    "properties": {
+      "canonical_eligible": {
+        "const": false,
+        "default": false,
+        "title": "Canonical Eligible",
+        "type": "boolean"
+      },
+      "capture_id": {
+        "pattern": "^[a-f0-9]{32}$",
+        "title": "Capture Id",
+        "type": "string"
+      },
+      "delivery_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Delivery Id",
+        "type": "string"
+      },
+      "disposition": {
+        "const": "native_reconciliation_wakeup",
+        "default": "native_reconciliation_wakeup",
+        "title": "Disposition",
+        "type": "string"
+      },
+      "event_name": {
+        "enum": [
+          "issues",
+          "issue_comment",
+          "pull_request",
+          "pull_request_review",
+          "pull_request_review_comment",
+          "push",
+          "repository"
+        ],
+        "title": "Event Name",
+        "type": "string"
+      },
+      "payload_digest": {
+        "pattern": "^[a-f0-9]{64}$",
+        "title": "Payload Digest",
+        "type": "string"
+      },
+      "repository_id": {
+        "minimum": 1,
+        "title": "Repository Id",
+        "type": "integer"
+      },
+      "schema_version": {
+        "const": "github-webhook-control-v1",
+        "default": "github-webhook-control-v1",
+        "title": "Schema Version",
+        "type": "string"
+      }
+    },
+    "required": [
+      "capture_id",
+      "delivery_id",
+      "event_name",
+      "repository_id",
+      "payload_digest"
+    ]
+  },
   "fyralis.connectors.gmail.governed.GmailMailboxCycleItemV1": {
     "additionalProperties": false,
     "properties": {
@@ -118465,6 +118529,307 @@
       "inventory_digest"
     ]
   },
+  "fyralis.connectors.notion.managed_types.ManagedNotionInstallationConfigV2": {
+    "$defs": {
+      "AccessLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "required_compartments": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Required Compartments",
+            "type": "array",
+            "uniqueItems": true
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id"
+        ],
+        "title": "AccessLabel",
+        "type": "object"
+      },
+      "EnvironmentSecretReferenceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "variable_name": {
+            "pattern": "^[A-Z][A-Z0-9_]{2,127}$",
+            "title": "Variable Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "variable_name"
+        ],
+        "title": "EnvironmentSecretReferenceV1",
+        "type": "object"
+      },
+      "NotionTrialLimitsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "acquisition_workers": {
+            "default": 1,
+            "maximum": 16,
+            "minimum": 1,
+            "title": "Acquisition Workers",
+            "type": "integer"
+          },
+          "max_block_pages": {
+            "default": 100000,
+            "maximum": 1000000,
+            "minimum": 1,
+            "title": "Max Block Pages",
+            "type": "integer"
+          },
+          "max_blocks": {
+            "default": 2000000,
+            "maximum": 10000000,
+            "minimum": 1,
+            "title": "Max Blocks",
+            "type": "integer"
+          },
+          "max_characters_per_page": {
+            "default": 10000000,
+            "maximum": 100000000,
+            "minimum": 1,
+            "title": "Max Characters Per Page",
+            "type": "integer"
+          },
+          "max_depth": {
+            "default": 32,
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Max Depth",
+            "type": "integer"
+          },
+          "max_pages": {
+            "default": 10000,
+            "maximum": 100000,
+            "minimum": 1,
+            "title": "Max Pages",
+            "type": "integer"
+          },
+          "max_requests": {
+            "default": 1000000,
+            "maximum": 10000000,
+            "minimum": 1,
+            "title": "Max Requests",
+            "type": "integer"
+          },
+          "page_size": {
+            "default": 100,
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Page Size",
+            "type": "integer"
+          }
+        },
+        "title": "NotionTrialLimitsV1",
+        "type": "object"
+      },
+      "NotionTrustedDataSourceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "access": {
+            "$ref": "#/$defs/AccessLabel"
+          },
+          "data_source_id": {
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Data Source Id",
+            "type": "string"
+          },
+          "display_name": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Display Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data_source_id",
+          "display_name",
+          "access"
+        ],
+        "title": "NotionTrustedDataSourceV1",
+        "type": "object"
+      },
+      "NotionTrustedPageV1": {
+        "additionalProperties": false,
+        "properties": {
+          "access": {
+            "$ref": "#/$defs/AccessLabel"
+          },
+          "display_name": {
+            "maxLength": 1024,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Display Name",
+            "type": "string"
+          },
+          "page_id": {
+            "pattern": "^[A-Za-z0-9_-]{1,128}$",
+            "title": "Page Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page_id",
+          "display_name",
+          "access"
+        ],
+        "title": "NotionTrustedPageV1",
+        "type": "object"
+      },
+      "SourceHttpLimitsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "max_attempts": {
+            "default": 3,
+            "maximum": 5,
+            "minimum": 1,
+            "title": "Max Attempts",
+            "type": "integer"
+          },
+          "max_response_bytes": {
+            "default": 8388608,
+            "maximum": 67108864,
+            "minimum": 1024,
+            "title": "Max Response Bytes",
+            "type": "integer"
+          },
+          "max_retry_after_seconds": {
+            "default": 60,
+            "maximum": 300,
+            "minimum": 0,
+            "title": "Max Retry After Seconds",
+            "type": "integer"
+          },
+          "minimum_request_interval_milliseconds": {
+            "default": 0,
+            "maximum": 60000,
+            "minimum": 0,
+            "title": "Minimum Request Interval Milliseconds",
+            "type": "integer"
+          },
+          "request_timeout_seconds": {
+            "default": 30,
+            "maximum": 120,
+            "minimum": 1,
+            "title": "Request Timeout Seconds",
+            "type": "integer"
+          }
+        },
+        "title": "SourceHttpLimitsV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authorized_bot_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Authorized Bot Id",
+        "type": "string"
+      },
+      "base_url": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Base Url",
+        "type": "string"
+      },
+      "connector_installation_id": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Connector Installation Id",
+        "type": "string"
+      },
+      "credential_reference": {
+        "$ref": "#/$defs/EnvironmentSecretReferenceV1"
+      },
+      "enabled": {
+        "default": false,
+        "title": "Enabled",
+        "type": "boolean"
+      },
+      "expected_workspace_identity": {
+        "maxLength": 4096,
+        "minLength": 1,
+        "pattern": "\\S",
+        "title": "Expected Workspace Identity",
+        "type": "string"
+      },
+      "http_limits": {
+        "$ref": "#/$defs/SourceHttpLimitsV1"
+      },
+      "installation_generation": {
+        "minimum": 1,
+        "title": "Installation Generation",
+        "type": "integer"
+      },
+      "limits": {
+        "$ref": "#/$defs/NotionTrialLimitsV1"
+      },
+      "notion_version": {
+        "const": "2025-09-03",
+        "default": "2025-09-03",
+        "title": "Notion Version",
+        "type": "string"
+      },
+      "schema_version": {
+        "const": "notion-managed-installation-v2",
+        "default": "notion-managed-installation-v2",
+        "title": "Schema Version",
+        "type": "string"
+      },
+      "selected_data_sources": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/NotionTrustedDataSourceV1"
+        },
+        "maxItems": 100000,
+        "title": "Selected Data Sources",
+        "type": "array"
+      },
+      "selected_pages": {
+        "default": [],
+        "items": {
+          "$ref": "#/$defs/NotionTrustedPageV1"
+        },
+        "maxItems": 100000,
+        "title": "Selected Pages",
+        "type": "array"
+      },
+      "source_instance_id": {
+        "title": "Source Instance Id",
+        "type": "string"
+      },
+      "tenant_id": {
+        "title": "Tenant Id",
+        "type": "string"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "source_instance_id",
+      "connector_installation_id",
+      "installation_generation",
+      "base_url",
+      "expected_workspace_identity",
+      "authorized_bot_id",
+      "credential_reference",
+      "http_limits",
+      "limits"
+    ]
+  },
   "fyralis.connectors.notion.reconciliation.NotionAuthorityRestrictionV1": {
     "additionalProperties": false,
     "properties": {
@@ -126780,6 +127145,314 @@
       "access_state"
     ]
   },
+  "fyralis.connectors.telegram.managed.TelegramManagedControlV2": {
+    "$defs": {
+      "AuthorityAssertionV1": {
+        "additionalProperties": false,
+        "description": "Producer assertions retained for audit; never trusted consumer authority.",
+        "properties": {
+          "connector_installation_id": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Installation Id",
+            "type": "string"
+          },
+          "installation_generation": {
+            "minimum": 1,
+            "title": "Installation Generation",
+            "type": "integer"
+          },
+          "source_instance_id": {
+            "title": "Source Instance Id",
+            "type": "string"
+          },
+          "source_type": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Source Type",
+            "type": "string"
+          },
+          "tenant_id": {
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "source_instance_id",
+          "connector_installation_id",
+          "installation_generation",
+          "source_type"
+        ],
+        "title": "AuthorityAssertionV1",
+        "type": "object"
+      },
+      "ProducerVersionsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "connector_version": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Connector Version",
+            "type": "string"
+          },
+          "normalizer_version": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Normalizer Version",
+            "type": "string"
+          },
+          "parser_version": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Parser Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connector_version",
+          "parser_version",
+          "normalizer_version"
+        ],
+        "title": "ProducerVersionsV1",
+        "type": "object"
+      },
+      "RawLineageV1": {
+        "additionalProperties": false,
+        "properties": {
+          "delivery_id": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "pattern": "\\S",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Id"
+          },
+          "ingress_kind": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Ingress Kind",
+            "type": "string"
+          },
+          "offset": {
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "partition": {
+            "minimum": 0,
+            "title": "Partition",
+            "type": "integer"
+          },
+          "raw_content_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Raw Content Digest",
+            "type": "string"
+          },
+          "raw_content_digest_algorithm": {
+            "const": "sha256",
+            "title": "Raw Content Digest Algorithm",
+            "type": "string"
+          },
+          "raw_object_key": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Raw Object Key",
+            "type": "string"
+          },
+          "raw_topic": {
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Raw Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "raw_object_key",
+          "raw_content_digest_algorithm",
+          "raw_content_digest",
+          "raw_topic",
+          "partition",
+          "offset",
+          "ingress_kind",
+          "delivery_id"
+        ],
+        "title": "RawLineageV1",
+        "type": "object"
+      },
+      "TelegramLifecycleDimensionV1": {
+        "enum": [
+          "existence",
+          "content",
+          "relationship",
+          "interaction",
+          "media",
+          "access",
+          "migration",
+          "alias",
+          "state"
+        ],
+        "title": "TelegramLifecycleDimensionV1",
+        "type": "string"
+      },
+      "TelegramLifecycleMutationV1": {
+        "additionalProperties": false,
+        "properties": {
+          "account_user_id": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "title": "Account User Id",
+            "type": "integer"
+          },
+          "basis": {
+            "enum": [
+              "custodied_message",
+              "exact_update"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "chat_id": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "title": "Chat Id",
+            "type": "integer"
+          },
+          "collection_version": {
+            "minimum": 0,
+            "title": "Collection Version",
+            "type": "integer"
+          },
+          "dimension": {
+            "$ref": "#/$defs/TelegramLifecycleDimensionV1"
+          },
+          "fact_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Fact Digest",
+            "type": "string"
+          },
+          "lifecycle_state": {
+            "enum": [
+              "active",
+              "deleted",
+              "current",
+              "available",
+              "unavailable",
+              "protected",
+              "revoked",
+              "migrated",
+              "closed"
+            ],
+            "title": "Lifecycle State",
+            "type": "string"
+          },
+          "related_chat_id": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": -9007199254740991,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Related Chat Id"
+          },
+          "resource_id": {
+            "maximum": 9007199254740991,
+            "minimum": -9007199254740991,
+            "title": "Resource Id",
+            "type": "integer"
+          },
+          "resource_kind": {
+            "$ref": "#/$defs/TelegramLifecycleResourceV1"
+          }
+        },
+        "required": [
+          "account_user_id",
+          "resource_kind",
+          "chat_id",
+          "resource_id",
+          "dimension",
+          "collection_version",
+          "lifecycle_state",
+          "basis",
+          "fact_digest"
+        ],
+        "title": "TelegramLifecycleMutationV1",
+        "type": "object"
+      },
+      "TelegramLifecycleResourceV1": {
+        "enum": [
+          "dialog",
+          "message",
+          "topic"
+        ],
+        "title": "TelegramLifecycleResourceV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authority_assertion": {
+        "$ref": "#/$defs/AuthorityAssertionV1"
+      },
+      "authority_digest": {
+        "title": "Authority Digest",
+        "type": "string"
+      },
+      "canonical_eligible": {
+        "const": false,
+        "default": false,
+        "title": "Canonical Eligible",
+        "type": "boolean"
+      },
+      "captured_at": {
+        "format": "date-time",
+        "title": "Captured At",
+        "type": "string"
+      },
+      "mutations": {
+        "items": {
+          "$ref": "#/$defs/TelegramLifecycleMutationV1"
+        },
+        "title": "Mutations",
+        "type": "array"
+      },
+      "producer_versions": {
+        "$ref": "#/$defs/ProducerVersionsV1"
+      },
+      "raw_digest": {
+        "title": "Raw Digest",
+        "type": "string"
+      },
+      "raw_lineage": {
+        "$ref": "#/$defs/RawLineageV1"
+      },
+      "schema_version": {
+        "const": "telegram-managed-native-control-v2",
+        "default": "telegram-managed-native-control-v2",
+        "title": "Schema Version",
+        "type": "string"
+      }
+    },
+    "required": [
+      "authority_assertion",
+      "authority_digest",
+      "raw_digest",
+      "raw_lineage",
+      "captured_at",
+      "producer_versions",
+      "mutations"
+    ]
+  },
   "fyralis.connectors.telegram.transport.TelegramNativeControlV1": {
     "$defs": {
       "TelegramLifecycleDimensionV1": {
@@ -126971,6 +127644,187 @@
       "user_id",
       "is_bot",
       "display_name"
+    ]
+  },
+  "fyralis.connectors.telegram.types.TelegramAccountResponseV1": {
+    "$defs": {
+      "TelegramAccountIdentityV1": {
+        "additionalProperties": false,
+        "properties": {
+          "display_name": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Display Name",
+            "type": "string"
+          },
+          "is_bot": {
+            "title": "Is Bot",
+            "type": "boolean"
+          },
+          "user_id": {
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "title": "User Id",
+            "type": "integer"
+          },
+          "usernames": {
+            "default": [],
+            "items": {
+              "maxLength": 4096,
+              "minLength": 1,
+              "pattern": "\\S",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Usernames",
+            "type": "array"
+          }
+        },
+        "required": [
+          "user_id",
+          "is_bot",
+          "display_name"
+        ],
+        "title": "TelegramAccountIdentityV1",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "account": {
+        "$ref": "#/$defs/TelegramAccountIdentityV1"
+      },
+      "method": {
+        "const": "account_identity",
+        "title": "Method",
+        "type": "string"
+      },
+      "protocol_version": {
+        "const": 1,
+        "title": "Protocol Version",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "protocol_version",
+      "method",
+      "account"
+    ]
+  },
+  "fyralis.connectors.telegram.types.TelegramAuthorizationResponseV1": {
+    "$defs": {
+      "TelegramAuthorizationStateKindV1": {
+        "enum": [
+          "wait_parameters",
+          "wait_phone_number",
+          "wait_other_device_confirmation",
+          "wait_code",
+          "wait_password",
+          "ready",
+          "closed"
+        ],
+        "title": "TelegramAuthorizationStateKindV1",
+        "type": "string"
+      },
+      "TelegramAuthorizationStateV1": {
+        "additionalProperties": false,
+        "properties": {
+          "code_delivery_kind": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TelegramCodeDeliveryKindV1"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "code_timeout_seconds": {
+            "anyOf": [
+              {
+                "maximum": 86400,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Code Timeout Seconds"
+          },
+          "password_hint": {
+            "anyOf": [
+              {
+                "maxLength": 256,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Password Hint"
+          },
+          "qr_link": {
+            "anyOf": [
+              {
+                "format": "password",
+                "type": "string",
+                "writeOnly": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Qr Link"
+          },
+          "state": {
+            "$ref": "#/$defs/TelegramAuthorizationStateKindV1"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "title": "TelegramAuthorizationStateV1",
+        "type": "object"
+      },
+      "TelegramCodeDeliveryKindV1": {
+        "enum": [
+          "telegram_message",
+          "email",
+          "sms",
+          "call",
+          "fragment",
+          "other"
+        ],
+        "title": "TelegramCodeDeliveryKindV1",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "authorization": {
+        "$ref": "#/$defs/TelegramAuthorizationStateV1"
+      },
+      "method": {
+        "const": "authorization_state",
+        "title": "Method",
+        "type": "string"
+      },
+      "protocol_version": {
+        "const": 1,
+        "title": "Protocol Version",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "protocol_version",
+      "method",
+      "authorization"
     ]
   },
   "fyralis.connectors.telegram.types.TelegramAuthorizationStateV1": {
@@ -224520,6 +225374,62 @@
       "summary"
     ]
   },
+  "fyralis.semantic_loop.types.HumanReplyTarget": {
+    "additionalProperties": false,
+    "properties": {
+      "basis_digest": {
+        "anyOf": [
+          {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Basis Digest"
+      },
+      "kind": {
+        "enum": [
+          "work",
+          "goal_pursuit"
+        ],
+        "title": "Kind",
+        "type": "string"
+      },
+      "question": {
+        "maxLength": 16000,
+        "minLength": 1,
+        "title": "Question",
+        "type": "string"
+      },
+      "question_key": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Question Key",
+        "type": "string"
+      },
+      "record_id": {
+        "maxLength": 200,
+        "minLength": 1,
+        "title": "Record Id",
+        "type": "string"
+      },
+      "version": {
+        "minimum": 1,
+        "title": "Version",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "kind",
+      "record_id",
+      "version",
+      "question_key",
+      "question"
+    ]
+  },
   "fyralis.semantic_loop.types.InquiryReadReceipt": {
     "additionalProperties": false,
     "properties": {
@@ -247854,6 +248764,19 @@
         },
         "title": "Prior Searches",
         "type": "array"
+      },
+      "prompt_version": {
+        "anyOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "title": "Prompt Version"
       },
       "protocol_issues": {
         "default": [],

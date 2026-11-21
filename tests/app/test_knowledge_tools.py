@@ -17,6 +17,7 @@ from fyralis.execution import (
     CompletionCheck,
     PostgresWorkStore,
     WorkDecision,
+    WorkRecordRead,
     WorkRunner,
     WorkService,
 )
@@ -119,50 +120,62 @@ def test_native_discovery_corrected_selection_paging_restart_and_checked_complet
 
     class Model:
         attempted_early = False
+        saw_root = False
+        inspected = set()
 
         def next(self, context):
             f = context.frame
-            searches = [r for r in f.results if r.tool == SEARCH and r.status == "completed"]
-            if not searches:
+            work = f.request.command_id
+            search_id = operation_id(work, "search")
+            references = {r.key: r for r in f.records["results"]}
+            if search_id not in references:
                 return WorkDecision(
                     kind="invoke",
                     invocation=invocation(
-                        f.request.command_id,
-                        "search",
-                        SEARCH,
+                        work, "search", SEARCH,
                         questions=["Release launch canary qualification requirements"],
                     ),
                 )
-            searched = searches[-1]
-            assert any(
-                e.candidate.source_locator == root
-                for e in KnowledgeSearchOutput.model_validate_json(searched.data_json).evidence
-            )
-            reads = [r for r in f.results if r.tool == SOURCE]
-            if reads and reads[-1].status == "completed":
-                page = KnowledgeSourceOutput.model_validate_json(reads[-1].data_json)
-                if page.next_offset is None:
-                    return WorkDecision(kind="complete", evidence_commands=(reads[-1].command_id,))
-                if not self.attempted_early:
+            searched = next((r for r in f.results if r.command_id == search_id), None)
+            if searched is not None:
+                assert any(
+                    e.candidate.source_locator == root
+                    for e in KnowledgeSearchOutput.model_validate_json(searched.data_json).evidence
+                )
+                self.saw_root = True
+            assert self.saw_root
+            # After a large page, the earlier Search body can move out of the
+            # bounded view. Its issued reference still identifies the source selection.
+            reads = [r for r in references.values() if r.key != search_id]
+            invalid_id = operation_id(work, "unissued-locator")
+            offset = 0
+            if reads and reads[-1].key != invalid_id:
+                last = reads[-1]
+                inspect = WorkRecordRead(
+                    mode="read", collection="results", key=last.key,
+                    revision=last.revision, pointer="/data/next_offset",
+                )
+                if f.inspection is None or f.inspection.request != inspect:
+                    return WorkDecision(kind="inspect", inspection=inspect)
+                assert f.inspection.feedback is None
+                self.inspected.add(last.key)
+                offset = json.loads(f.inspection.text)
+                if offset is None or not self.attempted_early:
                     self.attempted_early = True
-                    return WorkDecision(kind="complete", evidence_commands=(reads[-1].command_id,))
-                offset = page.next_offset
-            else:
-                offset = 0
+                    return WorkDecision(kind="complete", evidence_commands=(last.key,))
             return WorkDecision(
                 kind="invoke",
                 invocation=invocation(
-                    f.request.command_id,
-                    "page-" + str(len(reads)),
-                    SOURCE,
-                    search_command_id=searched.command_id,
-                    source_locator="jira://company/UNISSUED" if not reads else root,
+                    work, f"page-{offset}" if reads else "unissued-locator", SOURCE,
+                    search_command_id=search_id,
+                    source_locator=root if reads else "jira://company/UNISSUED",
                     offset=offset,
                 ),
             )
 
+    model = Model()
     p, d, svc, reopen = setup(
-        connection_factory, evidence_ledger, memory_ledger, retrieval, tenant, instant, Model()
+        connection_factory, evidence_ledger, memory_ledger, retrieval, tenant, instant, model
     )
     req = frame(
         command_id="company-source-job",
@@ -200,6 +213,8 @@ def test_native_discovery_corrected_selection_paging_restart_and_checked_complet
     assert not current.inputs
     assert any("Completion evidence does not meet" in m for m in current.messages)
     assert pages[-1].complete
+    assert model.inspected == {r.command_id for r in current.results
+                               if r.tool == SOURCE and r.status == "completed"}
     first = next(r for r in current.results if r.tool == SOURCE and r.status == "completed")
     assert all(not i.candidate.access.required_compartments for i in pages[0].evidence)
     assert first.access.required_compartments == frozenset({"private"})

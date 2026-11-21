@@ -22,6 +22,7 @@ from fyralis.semantic_loop import (
     GoalOutcomeAnswer,
     GoalOutcomeContext,
     GoalVersion,
+    HumanReplyTarget,
     LearningRunInput,
     MessageInterpretation,
     QuestionInputClosure,
@@ -30,7 +31,6 @@ from fyralis.semantic_loop import (
     WorkflowControlBinding,
 )
 from fyralis.semantic_loop.goal_assessment import GoalAssessmentContext
-from fyralis.semantic_loop.types import HumanReplyTarget, MessageInterpretation
 
 NonEmpty = Annotated[str, Field(min_length=1)]
 

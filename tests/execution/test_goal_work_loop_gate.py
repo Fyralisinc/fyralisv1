@@ -3,6 +3,8 @@ import json
 
 import pytest
 
+from fyralis.foundation import PursuitDispatchDenied
+
 from scripts.qualify_goal_work_loop import (
     NODES,
     PROOF_VERSION,
@@ -125,8 +127,13 @@ def test_normal_responses_share_native_and_host_allowance(tmp_path, unknown):
                     calls.invoke_response(body, send)
             else:
                 assert calls.invoke_response(body, send)["usage"]["output_tokens"] == 4
-            with pytest.raises((PermissionError, RuntimeError)):
-                calls.invoke_response(body, send)
+            if unknown:
+                with pytest.raises(PermissionError, match="unknown usage"):
+                    calls.invoke_response(body, send)
+            else:
+                with pytest.raises(PursuitDispatchDenied) as denied:
+                    calls.invoke_response(body, send)
+                assert denied.value.reason == "model_limit"
         assert len(reserved) == len(settled) == len(sent) == 1
         assert settled[0][1]["known"] is (not unknown)
         assert calls.budget.snapshot()["physical_calls"] == 1
@@ -280,8 +287,9 @@ def test_normal_cli_counts_each_http_in_both_host_and_pursuit_pool(tmp_path, mon
     monkeypatch.setattr("fyralis.providers.codex_transport._run_process", process)
     scope = PursuitDispatch("normal", reserve, settle, lambda: allowance, False, lambda: None)
     try:
-        with pursuit_dispatch(scope):
+        with pursuit_dispatch(scope), pytest.raises(PursuitDispatchDenied) as denied:
             calls.invoke(("codex", "final"), "synthetic", tmp_path, 10)
+        assert denied.value.reason == "model_limit"
         assert statuses == [200, 200, 403]
         assert (
             len(upstream_calls)

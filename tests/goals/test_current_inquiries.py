@@ -184,7 +184,7 @@ def test_two_goals_share_current_progress_and_keep_history_through_restart(maint
 
     from fyralis.answering import PostgresGoalGapStore
     from fyralis.app.learning_goals import GoalLearningReader
-    from fyralis.semantic_loop import SemanticRunConflict
+    from fyralis.answering import QuestionInputsChanged
 
     context = GoalLearningReader(
         app.connect,
@@ -203,7 +203,7 @@ def test_two_goals_share_current_progress_and_keep_history_through_restart(maint
         .get_assessment(reader, runs[0][1].gap_assessment_id)
         .released
     )
-    with pytest.raises(SemanticRunConflict):
+    with pytest.raises(QuestionInputsChanged, match="question inquiry input changed"):
         app.answering.reauthorize(reader, saved)
     app.answering.reauthorize(reader, saved, require_current_coverage=False)
     assert frozen == {t: rows(app.connect, t) for t in frozen}

@@ -401,7 +401,7 @@ class ProductAskHttpApp:
                         try:
                             await self._request_response(capture,principal,row)
                             messages.append(json.loads(captured[-1]['body']))
-                        except QuestionAnsweringError:
+                        except (QuestionAnsweringError, PermissionError):
                             messages.append({'conversation_id':request_id,'query':row['question_request'].get('display_message') or row['question_request'].get('user_message') or row['question_request']['question'],
                                 'status':row['status'],'saved_reply_unavailable':True})
                 await self._send(send,200,_ThreadView.model_validate_json(json.dumps({**thread,'messages':messages,
@@ -483,6 +483,7 @@ class ProductAskHttpApp:
                             principal,
                             request_id,
                             work_id=row["question_request"].get("message_work_id"),
+                            parent_request_id=row["question_request"].get("parent_request_id"),
                             context_owner_object_id=row["question_request"].get(
                                 "context_owner_object_id"
                             ),
@@ -788,6 +789,8 @@ class ProductAskHttpApp:
                     self._question_context_reader, question_request
                 )
             if existing is None and ask.thread_id and store is not None:
+                if ask.parent_request_id is not None:
+                    await asyncio.to_thread(self._authorize_thread_context, principal, ask.parent_request_id)
                 # The transcript is native context, never client-installed authority.
                 thread = None
                 with suppress(PermissionError):
@@ -824,6 +827,7 @@ class ProductAskHttpApp:
                         principal,
                         conversation_id,
                         work_id=ask.work_id,
+                        parent_request_id=row["question_request"].get("parent_request_id"),
                         context_owner_object_id=row["question_request"].get(
                             "context_owner_object_id"
                         ),
@@ -951,6 +955,7 @@ class ProductAskHttpApp:
                     principal,
                     row["request_id"],
                     work_id=row["question_request"].get("message_work_id"),
+                    parent_request_id=row["question_request"].get("parent_request_id"),
                     context_owner_object_id=row["question_request"].get("context_owner_object_id"),
                 )
                 await asyncio.wait({task}, timeout=15)
@@ -991,6 +996,7 @@ class ProductAskHttpApp:
         *,
         work_id: str | None = None,
         context_owner_object_id: str | None = None,
+        parent_request_id: str | None = None,
     ) -> asyncio.Task[Any]:
         store = self._answering.product_requests
         assert store is not None
@@ -1000,6 +1006,8 @@ class ProductAskHttpApp:
 
             async def run() -> Any:
                 async def authorize_selected_work() -> None:
+                    if parent_request_id is not None:
+                        await asyncio.to_thread(self._authorize_thread_context, principal, parent_request_id)
                     if context_owner_object_id is not None:
                         await asyncio.to_thread(
                             self._authorize_understanding_receipt,
@@ -1066,6 +1074,9 @@ class ProductAskHttpApp:
     def _authorize_understanding_receipt(
         self, principal: PrincipalContext, row: dict[str, Any]
     ) -> None:
+        parent = row["question_request"].get("parent_request_id")
+        if parent is not None:
+            self._authorize_thread_context(principal, parent)
         owner = row["question_request"].get("context_owner_object_id")
         if owner is not None and (
             ObjectId(owner) not in self._understanding_owners
@@ -1073,6 +1084,23 @@ class ProductAskHttpApp:
             or self._object_reader.get(principal.tenant_id, ObjectId(owner), principal) is None
         ):
             raise PermissionError("Saved understanding scope is no longer available")
+
+    def _authorize_thread_context(self, principal: PrincipalContext, parent_request_id: str) -> None:
+        store = self._answering.product_requests
+        if store is None:
+            raise PermissionError("Conversation storage is unavailable")
+        owners, work_ids = store.conversation_host_scopes(principal, parent_request_id)
+        for owner in owners:
+            self._authorize_understanding_receipt(
+                principal, {"question_request": {"context_owner_object_id": owner}}
+            )
+        for work_id in work_ids:
+            if self._work is None:
+                raise PermissionError("Work context is unavailable")
+            try:
+                self._work.read(principal, work_id)
+            except WorkNotFound as error:
+                raise PermissionError("Work context is unavailable") from error
 
     async def _request_response(
         self,

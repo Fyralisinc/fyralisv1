@@ -7,8 +7,7 @@ from typing import Any, cast
 
 from fyralis.answering import GroundedAnswer, QuestionAnsweringService, QuestionRequest
 from fyralis.foundation import EvidenceId, ObjectId, PrincipalContext, RunId
-from fyralis.semantic_loop import SemanticExecutionConfig, WorkflowControlBinding
-from fyralis.semantic_loop import HumanReplyTarget
+from fyralis.semantic_loop import HumanReplyTarget, SemanticExecutionConfig, WorkflowControlBinding
 
 
 _PRODUCT_ASK_PROMPT = "product-ask-v37-source-wording"

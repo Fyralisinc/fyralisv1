@@ -564,23 +564,20 @@ def test_preview_normal_question_releases_real_evidence_without_company_mutation
     with connection_factory() as connection:
         before = _canonical_write_counts(connection, tenant)
     question_text = "Can I see whether Atlas is approved?" if with_actor else "Is Atlas approved?"
-    status, _, body = invoke(
-        app,
-        method="POST",
-        path="/api/ask",
-        headers=session(app),
-        body={"question": question_text},
-    )
-    answer = json.loads(body)
-    if status == 202:
-        status, _, body = invoke(
-            app,
-            method="GET",
-            path="/api/ask/" + answer["conversation_id"],
-            headers=session(app),
-        )
-        answer = json.loads(body)
-    assert status == 200 and answer["status"] == "completed", body
+    import asyncio
+
+    from tests.product.test_unified_ask import request
+
+    headers = session(app)
+
+    async def complete():
+        status, answer = await request(app, headers, "/api/ask", "POST", {"question": question_text})
+        if status == 202:
+            return await request(app, headers, "/api/ask/" + answer["conversation_id"] + "/events")
+        return status, answer
+
+    status, answer = asyncio.run(complete())
+    assert status == 200 and answer["status"] == "completed", answer
     assert answer["mode"] == "quick_answer"
     assert answer["segments"][0]["text"] == "Atlas is approved."
     assert answer["segments"][0]["citations"][0]["evidence_id"] == evidence.evidence_id

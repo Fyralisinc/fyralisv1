@@ -193,6 +193,7 @@ def test_contextual_ask_cited_answer_and_saved_scope_withdrawal(
             http._understanding_owners = frozenset()
             followup.update(request_id="second-thread-followup", parent_request_id=continued_body["conversation_id"])
             calls = model.calls
+            assert (await client.get("/ask/" + continued_body["conversation_id"])).status_code == 403
             denied = await client.post("/ask", json=followup)
             assert denied.status_code == 403, denied.text
             assert model.calls == calls

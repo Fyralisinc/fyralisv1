@@ -39,6 +39,7 @@ async function publish(file, data) {
 async function setup(role) {
   const context = await chrome.newContext({
     viewport: { width: 1440, height: 900 },
+    serviceWorkers: "block",
   });
   const page = await context.newPage();
   page.setDefaultTimeout(12000);
@@ -49,26 +50,83 @@ async function setup(role) {
     wires: [],
     errors: [],
     session: null,
+    previousSession: null,
   };
+  await context.route(
+    (url) =>
+      ["http:", "https:"].includes(url.protocol) &&
+      url.origin !== origin.origin,
+    async (route) => {
+      session.errors.push(
+        "Blocked external browser request to " +
+          new URL(route.request().url()).origin,
+      );
+      await route.abort("blockedbyclient");
+    },
+  );
+  // The app cancels its SSE reader after the final event. Chrome then evicts its
+  // DevTools response body. Observe a copy of the same finite stream in-page.
+  await page.exposeFunction("recordPilotAskStream", (path, code, body) => {
+    const data = body.split("\n").filter((line) => line.startsWith("data: "));
+    for (const line of data) {
+      session.wires.push({
+        path,
+        method: "GET",
+        code,
+        input: null,
+        receipt: JSON.parse(line.slice(6)),
+      });
+    }
+  });
+  await page.addInitScript(() => {
+    const originalFetch = window.fetch.bind(window);
+    window.fetch = async (...args) => {
+      const response = await originalFetch(...args);
+      if (
+        response.status === 200 &&
+        response.headers.get("content-type")?.includes("text/event-stream")
+      ) {
+        const path = new URL(response.url).pathname;
+        if (/^\/api\/ask\/[^/]+\/events$/.test(path)) {
+          void response
+            .clone()
+            .text()
+            .then((body) =>
+              window.recordPilotAskStream(path, response.status, body),
+            );
+        }
+      }
+      return response;
+    };
+  });
   page.on("pageerror", (error) => session.errors.push(error.message));
   page.on("response", (response) => {
     const url = new URL(response.url());
     if (url.origin !== origin.origin) return;
     const req = response.request();
+    const requestContext = req.headers()["x-fyralis-session-context"];
+    const boundContext = response.headers()["x-fyralis-session-context"];
+    const observed = {
+      method: req.method(),
+      path: url.pathname,
+      code: response.status(),
+    };
     if (url.pathname.startsWith("/api/")) {
-      session.network.push({
-        method: req.method(),
-        path: url.pathname,
-        code: response.status(),
-      });
+      observed.contextSent = Boolean(requestContext);
+      observed.responseBoundToRequest = Boolean(
+        requestContext && requestContext === boundContext,
+      );
+      session.network.push(observed);
     }
     const read = (async () => {
       const ask = /^\/api\/ask(?:\/[^/]+)?$/.test(url.pathname);
+      const draft =
+        req.method() === "POST" && url.pathname === "/api/ask/threads/draft";
       const command =
         req.method() === "POST" &&
         /\/(?:commands|control|commit)$/.test(url.pathname);
       if (
-        (ask || command) &&
+        (ask || draft || command) &&
         response.headers()["content-type"]?.includes("json")
       ) {
         session.wires.push({
@@ -79,28 +137,30 @@ async function setup(role) {
           receipt: await response.json(),
         });
       }
-      if (/^\/api\/ask\/[^/]+\/events$/.test(url.pathname) && response.ok()) {
-        const data = (await response.text())
-          .split("\n")
-          .filter((line) => line.startsWith("data: "));
-        for (const frame of data) {
-          session.wires.push({
-            path: url.pathname,
-            method: "GET",
-            code: response.status(),
-            input: null,
-            receipt: JSON.parse(frame.slice(6)),
-          });
-        }
-      }
       if (url.pathname === "/api/session" && response.ok()) {
         const body = await response.json();
-        if (body.authenticated)
+        if (body.authenticated) {
+          const previous = session.previousSession;
+          observed.compared = previous
+            ? {
+                sameIdentity:
+                  JSON.stringify(previous.identity) ===
+                  JSON.stringify(body.identity),
+                sameContext: previous.session_context === body.session_context,
+                sameCapabilities:
+                  JSON.stringify(previous.operations) ===
+                  JSON.stringify(body.operations),
+              }
+            : null;
+          observed.contextRequired = body.context_required;
+          observed.cache = response.headers()["cache-control"];
+          session.previousSession = body;
           session.session = {
             release: body.release_id,
             principal: body.identity?.principal_id,
             actor: body.identity?.actor_object_id,
           };
+        }
       }
       if (
         req.resourceType() === "script" ||
@@ -230,6 +290,36 @@ async function execute(session, action, role) {
       assert(
         matches(),
         "The browser did not receive the submitted native command",
+      );
+      return;
+    }
+    case "home-attention-cleared": {
+      const area = page.locator(
+        "section[aria-label='Work needing your input']",
+      );
+      await area.waitFor({ state: "attached" });
+      for (let i = 0; i < 100; i++) {
+        if (
+          session.network.some(
+            (r) => r.path === "/api/work/assignments" && r.code === 200,
+          )
+        )
+          break;
+        await sleep(100);
+      }
+      assert(
+        session.network.some(
+          (r) => r.path === "/api/work/assignments" && r.code === 200,
+        ),
+      );
+      await area
+        .getByText("Checking your work and deliveries…", { exact: true })
+        .waitFor({ state: "hidden" });
+      assert.equal(await area.getByRole("alert").count(), 0);
+      assert(
+        !(await area.innerText()).includes(
+          "The approved change is saved. Verification was interrupted.",
+        ),
       );
       return;
     }
