@@ -361,6 +361,7 @@ test-pilot-core-handoffs: consolidation-check
 	  $(PILOT_PYTHON) -m pytest -x --tb=short -o "pythonpath=$(PILOT_CORE_SOURCE) ." $(PILOT_CORE_PYTEST_ARGS) \
 	  tests/execution/test_unfamiliar_company_work_qualification.py::test_qualified_gateway_stops_stalled_json_without_settling_unknown_usage \
 	  tests/providers/test_goal_next_answer.py::test_full_goal_next_catalog_fits_with_exact_shared_tool_schemas \
+	  tests/product/test_goal_execution_check.py::test_measured_goal_closes_with_an_advisory_unknown \
 	  tests/product/test_goal_execution_check.py::test_compact_provider_reassessment_closes_from_current_evidence_on_original_link \
 	  tests/app/test_assimilation_learning_handoff.py::test_real_assimilation_completion_reaches_cadence_learning_and_authorized_replay \
 	  tests/system/test_connected_company_flow.py::test_source_learning_goal_ask_share_one_native_company_and_recover \

@@ -135,6 +135,41 @@ def test_compact_provider_reassessment_closes_from_current_evidence_on_original_
     assert runtime.goal_gaps.read_goal(principal, goal.goal_id).close_reason == "achieved"
 
 
+def test_measured_goal_closes_with_an_advisory_unknown(goal_company, tmp_path):
+    from fyralis.semantic_loop.goal_gap import GoalGapCondition
+
+    runtime, _, principal, goal, service, initial, model, _ = install_world(goal_company, tmp_path)
+    measurement = commit_evidence(
+        runtime.evidence, principal.tenant_id, source="synthetic-crm", item="measured-cohort",
+        content="Synthetic CRM original: conversion=26%; qualified population=100.",
+    )
+
+    def assess_scope(_turn, source, gap):
+        return gap.model_copy(update={"conditions": (
+            GoalGapCondition(
+                label="Measured cohort", summary="The measured 26% exceeds the 25% target.",
+                status="satisfied", basis_evidence=(source.handle,),
+            ),
+            GoalGapCondition(
+                label="Long-term reliability", summary="Future cohorts have not been measured.",
+                status="unknown", basis_evidence=(source.handle,),
+            ),
+        )})
+
+    model.achievement_for = assess_scope
+    service.supply_pursuit_sources(
+        principal, initial.pursuit_id, command_id="current-cohort",
+        evidence_ids=(measurement.evidence_id,),
+    )
+    ready = advance_until(service, principal, initial.pursuit_id, "close")
+    assert ready.status == "active" and ready.phase == "close", ready.message
+    result = service.advance_pursuit(principal, initial.pursuit_id)
+    assert result.status == "achieved", result.message
+    closed = runtime.goal_gaps.read_goal(principal, goal.goal_id)
+    assert closed.close_reason == "achieved"
+    assert closed.operation_evidence_ids == (measurement.evidence_id,)
+
+
 def test_live_basis_stop_names_the_required_read_in_next_on_the_same_assignment(
     goal_company, tmp_path, monkeypatch
 ):

@@ -159,18 +159,17 @@ def close_pursuit_goal(
         raise GoalAchievementEvidenceMissing(
             "Add an independent result that shows whether the goal was met, then reassess."
         )
-    if any(
-        condition.status != "satisfied"
-        for condition in conditions
-    ):
-        raise GoalAchievementEvidenceMissing(
-            "The current assessment lists a Goal condition without verified completion. "
-            "Resolve it before recording achievement."
-        )
     independently_observed = {item.evidence_id: item for item in observations}
+    # Advisory conditions contextualize the verdict. Only the Goal owner declares
+    # additional acceptance terms through success_criteria.
     for criterion in required.values():
+        condition = keyed[criterion.key]
+        if condition.status != "satisfied":
+            raise GoalAchievementEvidenceMissing(
+                f"Verify the declared Goal criterion before closure: {criterion.statement}"
+            )
         witnesses = tuple(
-            item for handle in keyed[criterion.key].basis_evidence
+            item for handle in condition.basis_evidence
             if (item := independently_observed.get(by_handle[handle])) is not None
         )
         if not service.criterion_has_witness(goal, criterion, witnesses):
