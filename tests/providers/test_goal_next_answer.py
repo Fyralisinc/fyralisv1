@@ -583,6 +583,10 @@ def test_full_goal_next_catalog_fits_with_exact_shared_tool_schemas():
     for adapter in (provider, CodexCliProvider(CodexCliConfig())):
         adapter.preflight(current)
         assert "schema_catalog" in adapter.render_prompt(current)
+    prompt = provider.render_prompt(current)
+    assert "Choose just one useful next commitment" in prompt
+    assert "Every factual paragraph" not in prompt
+    assert "FINAL ANSWER CHECK" not in prompt
     offered = provider.render_payload(current)["goal_next_context"]["operations"]
     catalog = offered["schema_catalog"]
     assert len(catalog) == 3
