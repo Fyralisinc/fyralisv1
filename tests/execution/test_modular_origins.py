@@ -184,18 +184,21 @@ class AuthoredRequestReview:
             summary="Installed local procedure supports the specified report task.",
             observations=(observation,),
         )
-        output, issues = decode_learning_effect(
-            {
-                "result": {
-                    "decision": "no_candidate",
-                    "reason": "No new general capability is asserted.",
-                    "capability_review": capability_review(q.current()).model_dump(mode="json"),
-                    "request_assessment": assessment.model_dump(mode="json"),
-                }
-            },
-            q.current(),
-        )
-        assert not issues, issues
+        authored = assessment.model_dump(mode="json")
+        effect = {"result": {
+            "decision": "no_candidate",
+            "reason": "No new general capability is asserted.",
+            "capability_review": capability_review(q.current()).model_dump(mode="json"),
+            "request_assessment": authored,
+        }}
+        output, issues = decode_learning_effect(effect, q.current())
+        assert output is None
+        assert [issue["code"] for issue in issues] == ["requested_capability_target_is_host_owned"]
+        authored.pop("capability")
+        output, issues = decode_learning_effect(effect, q.current())
+        assert not issues and output is not None, issues
+        assert output.request_assessment == assessment
+        assert output.request_assessment.capability == need.capability
         receipt = q.submit(output)
         assert receipt["status"] == "accepted", receipt
 
