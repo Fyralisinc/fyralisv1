@@ -2,7 +2,7 @@
 
 ## Current pilot position — 2026-11-21 — Repair core integration boundaries
 
-Ask separates both forms of saved conversation from the active request before exact source selection. The packaged acceptance fixture includes the earlier Jira reference that blocked follow-up and Goal delegation. Default wheel startup declares the WebSocket dependency that the connector already imports. [Source attribution and acceptance evidence](../reports/pilot-consolidation-20261120.md)
+Ask separates both forms of saved conversation from the active request before exact source selection. R6 passed the native manufacturing correction, delegation, exact approval, independent verification and cold reopen. The base wheel starts in a fresh default environment. Installed cross-system checks passed. Large merged-Search packing and full activation remain open. [Source attribution and acceptance evidence](../reports/pilot-consolidation-20261120.md)
 
 ## Current pilot position — 2026-11-20 — Repair Work and Goal release qualification
 

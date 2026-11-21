@@ -1,5 +1,9 @@
 # Explicitly deferred work
 
+## 2026-11-21 — Pilot core follow-up
+
+R6 closes the reproduced conversation-source leak and default-wheel startup defect through installed native proof. The large merged-Search witness still loses its ranked prerequisite during prompt packing. Remaining broad staging and Learning failures need separate adjudication. Full source-bound operator activation and hosted deployment remain open. [Core repair and proof](../reports/pilot-consolidation-20261120.md)
+
 ## 2026-11-20 — Requalify the repaired pilot
 
 The replacement package passed the focused Work and Goal repair checks. The full native suites were stopped after the request to finish faster. Source-bound activation proofs and hosted deployment remain open. [Pilot integration](../reports/pilot-consolidation-20261120.md)
