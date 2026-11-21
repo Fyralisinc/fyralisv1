@@ -623,11 +623,23 @@ class ProductAskCliProvider(CodexCliProvider):
             for lead in request.state_discovery_leads
             if lead.entry_version_id not in entries
         }
+        leads.update({
+            version: {
+                "entry_version_id": version,
+                "question": entry.get("dimension") or f"State entry {version}",
+                "original_references": list(dict.fromkeys((
+                    *entry.get("supporting_evidence_handles", []),
+                    *entry.get("corroborating_evidence_handles", []),
+                ))),
+            }
+            for version, entry in entries.items()
+        })
+        lead_priority = (*priority, *(version for version in leads if version not in priority_set))
         states = payload.get("object_local_states", [])
         questions = payload.get("state_questions", [])
 
         def project(
-            retained: set[str], delivered_leads: set[str]
+            retained: set[str], delivered_leads: dict[str, dict[str, Any]]
         ) -> SemanticTurnRequest:
             if entries:
                 payload["object_local_states"] = [
@@ -640,27 +652,15 @@ class ProductAskCliProvider(CodexCliProvider):
                 if "state_questions" in payload:
                     payload["state_questions"] = [item for item in questions
                                                  if item["entry_version_id"] in retained]
-            omitted = {version: lead for version, lead in leads.items()
-                       if version in delivered_leads}
-            for version, entry in entries.items():
-                if version not in retained:
-                    omitted[version] = {
-                        "entry_version_id": version,
-                        "question": entry.get("dimension") or f"State entry {version}",
-                        "original_references": list(dict.fromkeys((
-                            *entry.get("supporting_evidence_handles", []),
-                            *entry.get("corroborating_evidence_handles", []),
-                        ))),
-                    }
-            if omitted or leads:
-                payload["omitted_state_leads"] = [omitted[v] for v in priority if v in omitted]
-                payload["omitted_state_leads"].extend(
-                    lead for version, lead in omitted.items() if version not in priority_set
-                )
+            omitted_count = len(leads) - len(retained)
+            if omitted_count:
+                payload["omitted_state_leads"] = [
+                    delivered_leads[version] for version in lead_priority if version in delivered_leads
+                ]
                 payload["question_state_selection_truncated"] = True
                 payload["state_coverage"] = {
-                    "omitted_entry_count": len(omitted),
-                    "unlisted_entry_count": len(leads) - len(delivered_leads),
+                    "omitted_entry_count": omitted_count,
+                    "unlisted_entry_count": omitted_count - len(delivered_leads),
                     "exhaustive": False,
                     "policy": (
                         "These are retrieval leads labelled only by matching current-question "
@@ -692,7 +692,7 @@ class ProductAskCliProvider(CodexCliProvider):
                 _strict_output_schema(prepared), ensure_ascii=False,
             )) <= (request.max_input_characters or 100_000)
 
-        prepared = project(set(entries), set())
+        prepared = project(set(entries), {})
         retained = set(entries)
         if entries and not fits(prepared):
             # Reuse the packer's ranked, whole-entry selection rule, now with the
@@ -702,22 +702,34 @@ class ProductAskCliProvider(CodexCliProvider):
             for version in priority:
                 if version not in entries:
                     continue
-                candidate = project(retained | {version}, set())
+                candidate = project(retained | {version}, {})
                 if fits(candidate):
                     retained.add(version)
-            prepared = project(retained, set())
+            prepared = project(retained, {})
         # The bounded SQL recall pool can contain1024 candidates. Its optional
         # discovery catalog must not crowd out selected learned answers. Fill the
         # remaining complete-request space in that same rank order; report exactly
         # how much known coverage is still outside the delivered catalog.
-        delivered_leads: set[str] = set()
-        for version in (*priority, *(v for v in leads if v not in priority_set)):
-            if version not in leads:
+        delivered_leads: dict[str, dict[str, Any]] = {}
+        for version in lead_priority:
+            if version not in leads or version in retained:
                 continue
-            candidate = project(retained, delivered_leads | {version})
-            if not fits(candidate):
-                break
-            delivered_leads.add(version)
+            lead = leads[version]
+            delivered_leads[version] = lead
+            if fits(project(retained, delivered_leads)):
+                continue
+            # A long reference list should not hide an otherwise usable lead.
+            references = lead["original_references"]
+            if len(references) > 1:
+                delivered_leads[version] = {
+                    **lead,
+                    "original_references": references[:1],
+                    "unlisted_original_reference_count": len(references) - 1,
+                }
+                if fits(project(retained, delivered_leads)):
+                    continue
+            del delivered_leads[version]
+            break
         prepared = project(retained, delivered_leads)
         return _PreparedQuestion(render(), prepared, payload, _strict_output_schema(prepared))
 

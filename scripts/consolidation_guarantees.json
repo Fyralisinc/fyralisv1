@@ -35639,8 +35639,8 @@
           "fixture_files": [
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "scripts/serve_company_preview.py",
@@ -35669,8 +35669,8 @@
           "fixture_files": [
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "scripts/serve_company_preview.py",
@@ -35697,8 +35697,8 @@
           "fixture_files": [
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "scripts/serve_company_preview.py",
@@ -35732,8 +35732,8 @@
           "fixture_files": [
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "scripts/serve_company_preview.py",
@@ -35777,8 +35777,8 @@
           "fixture_files": [
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "scripts/serve_company_preview.py",
@@ -37181,8 +37181,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/object_states.py",
@@ -37275,8 +37275,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/object_states.py",
@@ -37395,8 +37395,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/object_states.py",
@@ -37460,8 +37460,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/object_states.py",
@@ -37526,8 +37526,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/object_states.py",
@@ -37588,8 +37588,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/object_states.py",
@@ -37646,8 +37646,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
         }
@@ -37754,8 +37754,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/object_states.py",
@@ -37892,8 +37892,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/object_states.py",
@@ -38025,8 +38025,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/object_states.py",
@@ -38186,8 +38186,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/object_states.py",
@@ -38326,8 +38326,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/object_states.py",
@@ -38485,8 +38485,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/object_states.py",
@@ -38638,8 +38638,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/object_states.py",
@@ -38778,8 +38778,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/object_states.py",
@@ -38903,8 +38903,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/object_states.py",
@@ -39040,8 +39040,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/object_states.py",
@@ -39182,8 +39182,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/object_states.py",
@@ -39307,8 +39307,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/object_states.py",
@@ -40099,8 +40099,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/__init__.py",
@@ -40193,8 +40193,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/__init__.py",
@@ -40286,8 +40286,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/__init__.py",
@@ -40380,8 +40380,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/__init__.py",
@@ -40470,8 +40470,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/__init__.py",
@@ -40561,8 +40561,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/__init__.py",
@@ -40652,8 +40652,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/__init__.py",
@@ -40741,8 +40741,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/__init__.py",
@@ -40832,8 +40832,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/__init__.py",
@@ -40924,8 +40924,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/__init__.py",
@@ -41017,8 +41017,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/__init__.py",
@@ -41115,8 +41115,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/__init__.py",
@@ -41204,8 +41204,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/__init__.py",
@@ -41294,8 +41294,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/__init__.py",
@@ -41383,8 +41383,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/__init__.py",
@@ -41477,8 +41477,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/__init__.py",
@@ -41572,8 +41572,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/__init__.py",
@@ -41665,8 +41665,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/__init__.py",
@@ -41767,8 +41767,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/__init__.py",
@@ -41867,8 +41867,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/__init__.py",
@@ -41979,8 +41979,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/app/__init__.py",
@@ -43446,8 +43446,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ],
           "setup": [
@@ -43498,8 +43498,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             }
           ]
         }
@@ -45995,8 +45995,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/providers/answer_wire.py",
@@ -46030,8 +46030,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/providers/answer_wire.py",
@@ -48748,8 +48748,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/providers/ask_responses.py",
@@ -48785,8 +48785,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/providers/ask_responses.py",
@@ -48823,8 +48823,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/providers/ask_responses.py",
@@ -48861,8 +48861,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/providers/ask_responses.py",
@@ -49037,8 +49037,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/providers/ask_responses.py",
@@ -50082,8 +50082,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
@@ -50114,8 +50114,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
@@ -50145,8 +50145,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
@@ -50178,8 +50178,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
@@ -50216,8 +50216,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/semantic_loop/runtime.py",
@@ -50252,8 +50252,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/providers/native_joint_policy.py",
@@ -50295,8 +50295,8 @@
             },
             {
               "path": "src/fyralis/providers/product_ask_cli.py",
-              "sha256": "f9ba9b544cbafe50e48b09c10f8e6418b43bcc2b368b8dcb80fe9da57bdf529a",
-              "review": "docs/reports/artifacts/slack-units-fix-20261120/preservation-review.json"
+              "sha256": "15c65f379ee30bd44fa291fe4b54062bf6c90d3f0f76d2a148ab6c35547c63d9",
+              "review": "docs/reports/pilot-consolidation-20261120.md"
             },
             {
               "path": "src/fyralis/providers/native_joint_policy.py",
