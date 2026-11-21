@@ -1,5 +1,9 @@
 # Explicitly deferred work
 
+## 2026-11-20 — Requalify the repaired pilot
+
+Resumed local Work and Goal qualification on the replacement package. Activation and hosted deployment remain on hold. [Pilot integration](../reports/pilot-consolidation-20261120.md)
+
 ## 2026-11-20 — Complete the founder pilot Work integration
 
 The integrated source and portable pilot package are complete. The human deployment hold remains in effect. Fresh G15 and Goal activation proofs, actual pilot configuration and hosted operation remain open. [Pilot integration and release evidence](../reports/pilot-consolidation-20261120.md)

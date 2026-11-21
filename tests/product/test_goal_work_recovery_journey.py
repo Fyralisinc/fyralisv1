@@ -984,9 +984,16 @@ def test_goal_ask_recovers_and_verifies_on_original_assignment(
 
             model.propose = forbidden
             model.next = forbidden
+            verification_phases = set()
+
+            def recovered(state, _):
+                verification_phases.add(state.phase)
+                return state.status == "achieved"
+
             runner = continue_with(model, host, clock) if continue_with else nullcontext()
             with runner:
-                completed = advance_until(lambda state, _: state.status == "achieved")
+                completed = advance_until(recovered)
+            assert "verify" in verification_phases
             latest = service.read_pursuit(p, continuation_id)
             assert latest.allowance.model_calls == latest.allowance.tool_calls == 1
             assert service.read_pursuit(p, identifier).allowance == prior.allowance

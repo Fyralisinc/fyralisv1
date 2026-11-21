@@ -16,9 +16,19 @@ from xml.etree import ElementTree
 import psycopg
 import pydantic
 
+from scripts.qualification_dependencies import require_defined_runtime_names
+
 ROOT = Path(__file__).resolve().parents[1]
 JOURNEY = "tests/product/test_goal_work_loop_journey.py"
 PROOF_VERSION = "goal-loop-core-v4"
+EXECUTION_MATRIX = (
+    "tests/product/test_goal_next_execution_matrix.py::"
+    "test_execution_matrix_is_complete_and_retains_real_native_assertions"
+)
+VERIFICATION_RECOVERY = (
+    "tests/product/test_goal_work_recovery_journey.py::"
+    "test_goal_ask_recovers_and_verifies_on_original_assignment[product-resume]"
+)
 NODES = (
     "tests/execution/test_work_contract_audit.py",
     "tests/providers/test_usage_delivery.py",
@@ -47,6 +57,7 @@ NODES = (
     "tests/product/test_company_preview.py::test_preview_allowance_reserves_failed_calls_and_cannot_restart",
     "tests/product/test_company_preview.py::test_restart_refuses_an_unsettled_dispatch_without_resetting_usage",
     JOURNEY,
+    VERIFICATION_RECOVERY,
     "tests/execution/test_goal_work_trial_driver.py",
     "tests/execution/test_goal_pursuit_capacity.py",
     "tests/execution/test_work_context_capacity.py",
@@ -92,6 +103,7 @@ NODES = (
 # Producer -> immediate consumer and recovery before the expensive regression matrix.
 # Exact collection is still mandatory; passing this screen is not a dispatch proof.
 FAST_NODE_IDS = (
+    EXECUTION_MATRIX,
     "tests/execution/test_work_contract_audit.py::test_bad_alias_corrects_to_issued_identity_and_executes_the_original_request",
     "tests/providers/test_usage_delivery.py::test_terminal_receipt_settles_usage_but_delivery_failure_stops_host_and_gateway",
     "tests/providers/test_pursuit_contact_window.py::test_short_remaining_window_denies_before_any_native_or_host_reservation",
@@ -175,14 +187,19 @@ def run_checks(root: Path) -> tuple[int, tuple[str, ...]]:
                 check=False,
             ).returncode
 
-    executed = [
-        ("screen-" + str(i), screen[i::4])
-        for i in range(min(4, len(screen)))
-    ]
-    # Same four-process ceiling in both phases. Every started worker finishes
-    # fixture cleanup; a failed critical phase never starts the broad phase.
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        codes = list(pool.map(run, executed))
+    executed = []
+    codes = []
+    if EXECUTION_MATRIX in screen:
+        inventory = ("inventory", (EXECUTION_MATRIX,))
+        executed.append(inventory)
+        codes.append(run(inventory))
+    if not any(codes):
+        critical = tuple(node for node in screen if node != EXECUTION_MATRIX)
+        early = [("screen-" + str(i), critical[i::4]) for i in range(min(4, len(critical)))]
+        executed.extend(early)
+        # Every started worker finishes fixture cleanup before the next phase.
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            codes.extend(pool.map(run, early))
     if not any(codes):
         broad = [(str(i), shard) for i, shard in enumerate(shards)]
         executed.extend(broad)
@@ -287,6 +304,7 @@ def main() -> int:
     root = args.receipts.resolve()
     root.mkdir(parents=True, exist_ok=False)
     before = source_manifest()
+    require_defined_runtime_names(ROOT)
     databases = database_inventory()
     started = datetime.now(UTC).isoformat()
     exit_code, collected_nodes = run_checks(root)

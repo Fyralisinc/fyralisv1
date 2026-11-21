@@ -317,9 +317,12 @@ def test_gap_work_original_intake_same_inquiry_reassessment_and_committed_execut
     assert e.app.capability_request_work.learn(e.planner, rid, learn, runner=runner).replayed
     assert calls == (e.learning.calls, intake.calls)
     # Durable work history remains readable after the Request has advanced.
-    assert e.app.capability_request_work.read(e.planner, rid, work_id).status == "completed"
-    with pytest.raises(PermissionError, match="Refresh"):
-        work.tick(e.planner, work_id)
+    completed = e.app.capability_request_work.read(e.planner, rid, work_id)
+    assert completed.status == "completed"
+    effects = state["calls"].copy()
+    assert work.tick(e.planner, work_id) == completed
+    assert state["calls"] == effects
+    assert work.read(e.planner, work_id) == completed
 
     def op(person, action, **data):
         nonlocal r

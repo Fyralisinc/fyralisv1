@@ -32,6 +32,7 @@ from fyralis.semantic_loop import (
     CapabilityHandoff,
     CapabilityPublication,
     CapabilityRecord,
+    CapabilityReference,
     CapabilityStep,
     ConnectionFactory,
     LearningDiscoveryOutput,

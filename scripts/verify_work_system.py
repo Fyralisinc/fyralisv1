@@ -11,6 +11,7 @@ import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from scripts.qualification_dependencies import require_defined_runtime_names
 from scripts.work_system_gate import REQUIRED, ROOT, NativeWorkProof, config_digest, source_manifest
 
 GROUPS = {
@@ -60,10 +61,17 @@ GROUPS = {
 }
 
 
-def run_native(output: Path) -> None:
+PUBLICATION_SCREEN = (
+    "tests/execution/test_workflow_components.py::"
+    "test_native_component_reference_corrects_compiles_and_preserves_publication",
+)
+
+
+def run_native(output: Path) -> bool:
     output.mkdir(parents=True, exist_ok=False)
     before = source_manifest()
     (output / "source-before.json").write_text(json.dumps(before, indent=2))
+    require_defined_runtime_names(ROOT)
     env = {**os.environ, "PYTHONPATH": ".work-dependencies:src:.", "MYPYPATH": "src:."}
 
     def group(entry):
@@ -109,8 +117,11 @@ def run_native(output: Path) -> None:
             "command": command,
         }
 
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        results = dict(pool.map(group, GROUPS.items()))
+    name, screen = group(("publication-screen", PUBLICATION_SCREEN))
+    results = {name: screen}
+    if screen["passed"]:
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            results.update(pool.map(group, GROUPS.items()))
     after = source_manifest()
     # The frontend build is qualified independently; every native input stays pinned.
     changed = [
@@ -131,6 +142,7 @@ def run_native(output: Path) -> None:
         json.dumps({"passed": receipt["passed"], "groups": results, "source_drift": changed}),
         flush=True,
     )
+    return receipt["passed"]
 
 
 def assemble(output: Path, browser: Path, retirement: Path, configs: list[Path]) -> None:
@@ -175,7 +187,7 @@ if __name__ == "__main__":
     parser.add_argument("--configuration", type=Path, action="append", default=[])
     args = parser.parse_args()
     if args.operation == "run":
-        run_native(args.output.resolve())
+        raise SystemExit(0 if run_native(args.output.resolve()) else 1)
     else:
         if args.browser is None or args.retirement is None:
             parser.error("Assembly requires actual-app and preservation receipts")

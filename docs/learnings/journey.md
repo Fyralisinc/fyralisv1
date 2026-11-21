@@ -1,5 +1,9 @@
 # Implementation journey
 
+## Current pilot position — 2026-11-20 — Requalify Work and Goal
+
+The reviewed publisher and its native reuse and component tests are repaired. The Goal matrix resolves its verification-only continuation to a selected native test. [Pilot integration](../reports/pilot-consolidation-20261120.md)
+
 ## Current pilot position — 2026-11-20 — Package the manufacturing release
 
 The local release is packaged from `8349327a`. Both the expanded service and wheel were verified outside the source checkout. [Pilot integration and release evidence](../reports/pilot-consolidation-20261120.md)
@@ -38469,3 +38473,7 @@ Immutable source inputs and the five dated project records are captured on the n
 ## 2026-11-20 — Verify the packaged manufacturing handover
 
 The signed operator and reviewer completed the corrected Ask, scoped Goal delegation, exact approval, independent readback and cold reopen on the R2 artifact. The simulated Jira account recorded one write. The synthetic database was retired. Real-account activation stays on hold. [Packaged proof](../reports/pilot-consolidation-20261120.md)
+
+## 2026-11-20 — Repair the R2 qualification findings
+
+Restored the reviewed publisher's exact capability reference and added an early native component check. Made the qualification require an unchanged terminal read, fresh inspection after Alpen evidence changes, and the selected Goal verification recovery proof. The Work runner now returns failure to its caller if its receipt fails. [Pilot integration](../reports/pilot-consolidation-20261120.md)

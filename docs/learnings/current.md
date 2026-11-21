@@ -1,5 +1,9 @@
 # Current implementation context
 
+## Current pilot position — 2026-11-20 — Repair Work and Goal release qualification
+
+The replacement pilot restores reviewed method revision and component publication, aligns Work recovery tests with current authorization and source receipts, and links the Goal verification phase to its actual interrupted-readback test. The builder and both native gate runners check runtime names before expensive work. R2 remains on hold. [Pilot integration](../reports/pilot-consolidation-20261120.md)
+
 ## Current pilot position — 2026-11-20 — Package the consolidated pilot
 
 Release `fyralis-pilot-consolidated-r2-20261120` at `8349327a` combines the founder UI, manufacturing Ask v37 and recoverable Goal-to-Work. Two independent builds produced identical archives. Full activation qualification and deployment remain open. [Pilot integration and release evidence](../reports/pilot-consolidation-20261120.md)

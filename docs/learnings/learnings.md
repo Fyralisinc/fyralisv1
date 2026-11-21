@@ -1,5 +1,9 @@
 # Engineering learnings
 
+## 2026-11-20 — Check module references and lifecycle inventories before broad proof
+
+A consolidated module retained conditional publication calls while dropping their import. The native matrix also retained its older phase inventory. Source hashes and a successful browser journey only covered their selected files and behaviors. Check undefined runtime names before packaging or running a qualification, verify the native matrix before worker shards, and require exact resumed execution and readback for recovery phases. A test for terminal history must distinguish a stable completed read from a stale active dispatch. [Pilot integration](../reports/pilot-consolidation-20261120.md)
+
 ## 2026-11-10 — Later real evidence can improve an inquiry without answering it completely
 
 The Alpen report established reported Testnet deployment and release divergence, but did not bind

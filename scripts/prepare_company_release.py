@@ -31,8 +31,12 @@ def main() -> None:
     args = parser.parse_args()
     source = Path(__file__).resolve().parents[1]
     target = args.output.resolve()
-    target.mkdir(parents=True, exist_ok=False)
     before = source_digest(source)
+    if args.work:
+        from scripts.qualification_dependencies import require_defined_runtime_names
+
+        require_defined_runtime_names(source)
+    target.mkdir(parents=True, exist_ok=False)
     for name in source_files(source):
         destination = target / name
         destination.parent.mkdir(parents=True, exist_ok=True)
