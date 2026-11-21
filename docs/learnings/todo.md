@@ -2,7 +2,7 @@
 
 ## 2026-11-20 — Requalify the repaired pilot
 
-Resumed local Work and Goal qualification on the replacement package. Activation and hosted deployment remain on hold. [Pilot integration](../reports/pilot-consolidation-20261120.md)
+The replacement package passed the focused Work and Goal repair checks. The full native suites were stopped after the request to finish faster. Source-bound activation proofs and hosted deployment remain open. [Pilot integration](../reports/pilot-consolidation-20261120.md)
 
 ## 2026-11-20 — Complete the founder pilot Work integration
 
