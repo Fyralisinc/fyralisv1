@@ -1,8 +1,8 @@
 # Implementation journey
 
-## Current pilot position — 2026-11-20 — Integrate the manufacturing release
+## Current pilot position — 2026-11-20 — Package the manufacturing release
 
-The user authorized an isolated consolidation and packaged verification. The [acceptance plan](../plans/pilot-consolidation-20261120.md) follows a corrected plant record across Ask, Goal and Work, through two-person approval, interruption and readback. [Executed work and remaining gates](../reports/pilot-consolidation-20261120.md)
+The local release is packaged from `8349327a`. Both the expanded service and wheel were verified outside the source checkout. [Pilot integration and release evidence](../reports/pilot-consolidation-20261120.md)
 
 ## Current position — 2026-11-20 — Complete scoped Slack, repair-context and historical-wording fixes
 
@@ -38465,3 +38465,7 @@ databases are in use for browser readback, and the earlier scripted approval is 
 ## 2026-11-20 — Preserve incoming pilot sources and earlier qualification outcomes
 
 Immutable source inputs and the five dated project records are captured on the new candidate. The held Learning experiment retains its independent implementation and its failed blind trial. [Source and preservation inventory](../reports/pilot-consolidation-20261120.md)
+
+## 2026-11-20 — Verify the packaged manufacturing handover
+
+The signed operator and reviewer completed the corrected Ask, scoped Goal delegation, exact approval, independent readback and cold reopen on the R2 artifact. The simulated Jira account recorded one write. The synthetic database was retired. Real-account activation stays on hold. [Packaged proof](../reports/pilot-consolidation-20261120.md)

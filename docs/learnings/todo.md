@@ -1,8 +1,8 @@
 # Explicitly deferred work
 
-## 2026-11-20 — Resume the founder pilot Work integration
+## 2026-11-20 — Complete the founder pilot Work integration
 
-The November 9 deferred Work integration resumed on an isolated candidate. Scope includes the latest manufacturing Ask, founder UX and Goal-to-Work on the packaged build. The existing human deployment hold and remaining external qualification gates continue. [Scope and status](../reports/pilot-consolidation-20261120.md)
+The integrated source and portable pilot package are complete. The human deployment hold remains in effect. Fresh G15 and Goal activation proofs, actual pilot configuration and hosted operation remain open. [Pilot integration and release evidence](../reports/pilot-consolidation-20261120.md)
 
 ## 2026-11-10 — Human resumes normal interactive Ask only
 

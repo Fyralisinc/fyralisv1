@@ -163,8 +163,8 @@ async function setup(role) {
         }
       }
       if (
-        req.resourceType() === "script" ||
-        req.resourceType() === "stylesheet"
+        (req.resourceType() === "script" || req.resourceType() === "stylesheet") &&
+        !assetDigests.has(url.pathname)
       ) {
         const bytes = await response.body();
         assetDigests.set(
@@ -174,7 +174,7 @@ async function setup(role) {
       }
     })()
       .catch((error) =>
-        session.errors.push("Response evidence: " + error.message),
+        session.errors.push("Response evidence for " + url.pathname + ": " + error.message),
       )
       .finally(() => work.delete(read));
     work.add(read);

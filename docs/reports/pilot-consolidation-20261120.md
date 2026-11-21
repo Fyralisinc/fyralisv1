@@ -1,6 +1,26 @@
 # Manufacturing pilot integration
 
-The local candidate is `codex/pilot-consolidation-20261120`. Integration is in progress. The qualifying outcome is a two-person installed-build journey from a corrected plant record through explicit delegation, exact approval and independently verified closure. The receiving discrepancy can remain open when the posting Goal closes. [Acceptance plan](../plans/pilot-consolidation-20261120.md)
+The pilot is packaged on `codex/pilot-consolidation-20261120`. The qualifying outcome is a two-person installed-build journey from a corrected plant record through explicit delegation, exact approval and independently verified closure. The receiving discrepancy can remain open when the posting Goal closes. [Acceptance plan](../plans/pilot-consolidation-20261120.md)
+
+## Packaged release
+
+The portable archive and additional wheel were built twice from `8349327afa735c296c9fede4ab0ea4a42e7fd585` using the release ID `fyralis-pilot-consolidated-r2-20261120`. Both runs produced identical artifacts at the same checkout and toolchain. The archive contains 1,276 manifest file entries plus `release.json`. All 1,137 compared runtime, schema and policy files matched the wheel byte for byte.
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Portable archive | `cff4fd17c47b84d03f25b3fbb55c75ea050bfaecfb4e249fcf6cdd91d9c996b9` |
+| Release manifest | `a7fee25dc1f9d64e1037f740ffabc0976902195d6f57f036c2aeb0d8632025de` |
+| Wheel | `c4825fc2ef6976a422b13b5e915d520d00aaa2749aa1be63d93994e634a556e1` |
+
+The [release receipt](artifacts/pilot-consolidation-20261120/release-evidence.json) gives the artifact locations, served asset digests, source inventory, packaged migration set and supporting local evidence.
+
+## Verified on the installed R2 archive
+
+Two signed-in people exercised the same manufacturing conversation and Work assignment in Chrome at desktop and 375-pixel widths. Ask preserved the earlier “16 tons” wording, distinguished 15.5 metric tonnes received from 17.0 metric tonnes billed, and opened each original. Private draft recovery, source navigation and return from Work retained the conversation. The reviewer could not read the operator’s private thread.
+
+The operator delegated, paused, resumed and steered the assignment. The reviewer approved the exact action after the operator and a stale reviewer version were denied. The simulated Jira account recorded one write. Verification stopped after access withdrawal, resumed after restoration and independently read the saved comment. The original Goal, conversation and Work reopened after a fresh server and browser session. The discrepancy and bill hold stayed open. The worker closed the handover Goal.
+
+The strict run passed with 52 browser checkpoints, zero live model or external company contacts, and retirement of its temporary database. The initial R2 run reached verified Work but the browser observer tried to reread an asset body after navigation. A test-only change waited for the verified result before reloading and retained the first digest of each served asset. The complete rerun exercised the same archive bytes. [Browser evidence](artifacts/pilot-consolidation-20261120/browser-evidence.json) · [Release and native receipt hashes](artifacts/pilot-consolidation-20261120/release-evidence.json)
 
 ## Source custody
 
@@ -51,7 +71,7 @@ Older PR #12 (`8d8da3b2`) source-acquisition MCP paths and its separate live Sig
 - Both manufacturing v37 providers, CLI and Responses, retained the first two native Work authoring errors, returned feedback, accepted the corrected request, and replayed the cached result. A v16 pursuit with insufficient budget stopped before contact and completed after explicit correction. Native Understanding tests covered ownership withdrawal, restoration, private historical adoption and a second withdrawal. Twenty-four HTTP/authorization checks passed. A further 31 cases covered Work-context Ask, private threads, Goal corrections, exact original-source reads, staged recovery and Goal identity, including thread capacity and a cold reread.
 - Frozen prompt digest checks cover six historical configurations. Two current selection/grounding paths and the v19 correction, finalization and replay passed with PostgreSQL. The two v14 Gap histories use the saved assessment’s typed custody to recover the correct source behavior.
 - TypeScript and the production Vite build passed. Targeted React checks cover first Ask, one-time workflow teaching, returning from Work, stale navigation, independent private drafts, deduplicated pagination and authorized exact-decision reads. Two failures in the assignment suite passed after targeted reruns. Slow founder transitions used a 60-second timeout in the separate test runner.
-- A fresh database and six independent source histories converged to the same schema, preserved their applied migrations, enforced native media denials after restart and were retired. The matching schema dump SHA-256 is `47bd13cc5f10b9c45d2a06080d5f241bd2622f6543e1c5b27b2114e50815b234`.
+- A fresh database and six independent source histories converged to the same schema, preserved their applied migrations, enforced native media denials after restart and were retired. The preceding wheel (commit `88fed251`) separately ran the migration CLI twice in fresh processes on clean, manufacturing and founder histories. It retained all 276 ledger entries with timestamps, private writing and retired-media denials. The matching schema dump SHA-256 is `47bd13cc5f10b9c45d2a06080d5f241bd2622f6543e1c5b27b2114e50815b234`.
 
 ### Running the joined packaged check
 
@@ -60,7 +80,7 @@ The release builder uses Node 20.20.0, npm 10.8.2 and uv 0.12.9. From the record
 ```sh
 uv sync --frozen --group build --extra ingestion-runtime --extra media-ingestion
 . .venv/bin/activate
-python -m scripts.prepare_company_release --work --release-id fyralis-pilot-consolidated-20261120 \
+python -m scripts.prepare_company_release --work --release-id fyralis-pilot-consolidated-r2-20261120 \
   --output "$OUT/prepared"
 ```
 
@@ -78,4 +98,4 @@ The full invocation exercises the signed web, worker and independent readback ro
 
 The manufacturing source trial used eight CLI contacts and corrected the governed Slack path. Original-reading and State-capable Ask preserved the ambiguous earlier wording and the corrected quantity. Its fresh-process read against later changed coverage remained blocked; a separate zero-provider replay recovered all three recorded answers. The source Work run used 18 settled real-model calls with simulated Slack/Jira and completed on the original Work link. The subsequent driver rehearsal used the actual navigator and grant manager. The founder source review covers recorded desktop and responsive interactions. [Manufacturing evidence](slack-units-fix-20261120.md) · [Work evidence](work-assignment-real-20261120.md) · [Driver rehearsal](work-pilot-driver-20261120.md) · [Founder visual evidence](product-visual-system-20261111.md)
 
-Candidate-specific checks and packaged journey results will be recorded here as evidence arrives. No combined runtime, fresh model result, real connector operation or deployment is certified by the input captures.
+The R2 installed launcher rejected missing Work qualification before opening a database or reserving allowance. Full G15 and Goal activation receipts remain outstanding. The pilot stays local and undeployed. R2 passed the four-file Work type check and the public contract check after preserving the inspected tool type and correcting the maintenance-worker fixture.

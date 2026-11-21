@@ -425,7 +425,13 @@ class PilotJourney:
             )
             self.phase(
                 "cold-original-work",
-                [*work(), {"do": "reload"}, contains("Goal achieved"), contains("Verified result")],
+                [
+                    *work(),
+                    contains("Verified result"),
+                    {"do": "reload"},
+                    contains("Goal achieved"),
+                    contains("Verified result"),
+                ],
             )
         else:
             raise ValueError("Unsupported checkpoint " + checkpoint)

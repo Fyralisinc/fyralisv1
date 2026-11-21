@@ -1,8 +1,8 @@
 # Current implementation context
 
-## Current pilot position — 2026-11-20 — Consolidate on an isolated branch
+## Current pilot position — 2026-11-20 — Package the consolidated pilot
 
-The candidate captures the manufacturing source-wording repair, founder reading design, Goal-to-Work recovery and incoming native sources. Original branch qualification and combined installed-build proof are tracked separately. [Requirements and current evidence](../reports/pilot-consolidation-20261120.md)
+Release `fyralis-pilot-consolidated-r2-20261120` at `8349327a` combines the founder UI, manufacturing Ask v37 and recoverable Goal-to-Work. Two independent builds produced identical archives. Full activation qualification and deployment remain open. [Pilot integration and release evidence](../reports/pilot-consolidation-20261120.md)
 
 ## Current position — 2026-11-20 — Repair scoped Slack, exact feedback delivery and Ask wording
 
