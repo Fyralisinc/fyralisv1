@@ -36,7 +36,10 @@
         "objects/013_identity_label_search.sql",
         "objects/014_source_decision_bindings.sql",
         "objects/007_repository_kind.sql",
-        "objects/008_meeting_kind.sql"
+        "objects/008_meeting_kind.sql",
+        "objects/015_native_binding_provenance.sql",
+        "objects/016_native_identity_support.sql",
+        "objects/017_native_identity_display_grouping.sql"
       ]
     },
     {
@@ -102,7 +105,14 @@
         "connector_runtime/046_fireflies_current_authority.sql",
         "connector_runtime/047_figma_grafana_native_current_authority.sql",
         "connector_runtime/048_figma_folder_inventory.sql",
-        "connector_runtime/049_chat_hr_native_current_authority.sql"
+        "connector_runtime/049_chat_hr_native_current_authority.sql",
+        "connector_runtime/050_whatsapp_gateway_messages.sql",
+        "connector_runtime/051_whatsapp_gateway_durable_custody.sql",
+        "connector_runtime/052_whatsapp_product_questions.sql",
+        "connector_runtime/053_whatsapp_product_question_constraints.sql",
+        "connector_runtime/054_whatsapp_media_jobs.sql",
+        "connector_runtime/055_whatsapp_media_ask.sql",
+        "connector_runtime/056_whatsapp_operator_repair.sql"
       ]
     },
     {
@@ -236,7 +246,22 @@
         "semantic_runs/094_learning_capabilities.sql",
         "semantic_runs/095_learning_partial_capabilities.sql",
         "semantic_runs/096_capability_inquiry_loop.sql",
-        "semantic_runs/097_capability_requests.sql"
+        "semantic_runs/097_capability_requests.sql",
+        "semantic_runs/098_frozen_run_blocks.sql",
+        "semantic_runs/099_inquiry_scoped_identity.sql",
+        "semantic_runs/100_learning_publication_review.sql",
+        "semantic_runs/101_prepared_read_versions.sql",
+        "semantic_runs/102_transaction_local_read_versions.sql",
+        "semantic_runs/103_host_owned_learning_interfaces.sql",
+        "semantic_runs/104_learning_execution_profile.sql",
+        "semantic_runs/105_configured_learning_cadence.sql",
+        "semantic_runs/106_human_requests.sql",
+        "semantic_runs/107_media_contributions.sql",
+        "semantic_runs/106_ask_threads.sql",
+        "semantic_runs/107_ask_history_index.sql",
+        "semantic_runs/108_ask_control_requests.sql",
+        "semantic_runs/109_ask_draft_context.sql",
+        "semantic_runs/110_private_goal_writing.sql"
       ]
     },
     {
@@ -271,7 +296,13 @@
         "tool_execution/006_work_admissions.sql",
         "tool_execution/007_external_followups.sql",
         "tool_execution/008_artifact_qualifications.sql",
-        "tool_execution/009_workflow_authoring_events.sql"
+        "tool_execution/009_workflow_authoring_events.sql",
+        "tool_execution/010_action_reconciliation.sql",
+        "tool_execution/011_goal_completion.sql",
+        "tool_execution/012_goal_pursuits.sql",
+        "tool_execution/013_goal_pursuit_admissions.sql",
+        "tool_execution/014_effect_identity.sql",
+        "tool_execution/015_provider_inbox_scan.sql"
       ]
     },
     {
@@ -298,7 +329,8 @@
         "security/019_google_drive_initial_hydration_rls.sql",
         "security/020_tool_execution_rls.sql",
         "security/021_github_code_acquisition_rls.sql",
-        "security/022_notion_recovery_coverage_rls.sql"
+        "security/022_notion_recovery_coverage_rls.sql",
+        "security/023_pilot_consolidation_rls.sql"
       ]
     }
   ]

@@ -9,9 +9,15 @@ from fyralis.app.authorization import (
     ItemLifecycleAuthorizationV1,
     ScopeAuthorizationV1,
 )
-from fyralis.connectors.discord.normalization import DiscordNativeControlV1
-from fyralis.connectors.signal.normalization import SignalNativeControlV1
-from fyralis.connectors.signal.types import SignalNativeEventKindV1
+from fyralis.connectors import (
+    DiscordNativeControlV1,
+)
+from fyralis.connectors import (
+    SignalNativeControlV1,
+)
+from fyralis.connectors import (
+    SignalNativeEventKindV1,
+)
 from fyralis.foundation import AccessLabel
 from fyralis.ingestion import (
     EvidenceSnapshotEnvelopeV1,

@@ -1,0 +1,41 @@
+{
+  "learning_run_id": "capability-review:e3c2babbb769e477a042f57f662b88bf",
+  "result": {
+    "learning_run_id": "capability-review:e3c2babbb769e477a042f57f662b88bf",
+    "outcomes": [
+      {
+        "capability_writes": [
+          {
+            "capability_id": "capability:bab71abc4873e855eeb07143f671517d30a399d4",
+            "version": 1
+          },
+          {
+            "capability_id": "capability:29dec4179a4a84deb5344ca26f6c8d42f4cb5cfe",
+            "version": 2
+          }
+        ],
+        "tenant_id": "human-value:positive",
+        "seed_id": "capability-review:e3c2babbb769e477a042f57f662b88bf:seed:1:cd0901e8b705",
+        "disposition": "investigation",
+        "provider_calls": 0,
+        "search_count": 1,
+        "admission_receipt": null,
+        "state_write": null,
+        "investigation_ids": [
+          "inv_26eedad8c27d4f52142055868d16f5e5"
+        ],
+        "reason": "Working explanation (provisional):\nThe original Alpen account records A-204 issue completion Monday and deployment Thursday, with similar intervals for A-197 and A-201, but gives no intervening work. Maya's firsthand reply attributes A-204 Monday completion to finished code and unit tests; she says acceptance remained pending during a wait for a reserved Thursday shared partner test-environment window, then she ran about half an hour of integration checks and deployment followed. This supports a bounded A-204 implementation, wait, check, deployment account and corrects the interpretation of Monday status; it is neither a documented procedure nor verified approval. Maya cannot check calendar dates against the original partner calendar. Search of accessible frozen sources returned only the original summary and Maya's reply, no original release/calendar record or account of A-197/A-201; this is a retrieval limit, not proof the records do not exist. A common release handoff remains possible, as do episode-specific reasons for earlier gaps. The next useful evidence is the original A-197/A-201 release records or firsthand participants, plus A-204 calendar/release records if exact dates or acceptance timing matter. Maya has supplied the intervening A-204 account and expressed a date limit, so another interruption to her for a finer locator is not justified now. Existing capability needs its A-204 episode and mechanics revised to retain the supported work while leaving approval, acceptance outcome, earlier releases, and current availability unknown.\n\nPublication assessment:\nMaya's firsthand account explains the A-204 interval as code and unit-test completion followed by a reported wait for a reserved partner test window, integration checks and deployment. It corrects the interpretation of Monday issue completion but does not establish a general release procedure. The strongest alternative is that A-197 and A-201 had different intervening conditions; the original account reports only their gaps. Search returned only that account and Maya's reply, no original records for the earlier releases or calendar. Because the common-versus-distinct handoff question still changes how Alpen progress is interpreted and coordinated, preserve the existing inquiry. Another question to Maya now has weak marginal value: she has already explained A-204 and cannot verify the original calendar dates.\n\nRead coverage (bounded):\nThe selected observed S1/S2 account and Maya reply were inspected. The accessible search returned no original A-197/A-201 release records or A-204 calendar/release record; absence from this search is not evidence that such records do not exist.",
+        "completed_at": "2026-11-12T10:13:38.502576Z",
+        "replayed": true
+      }
+    ],
+    "provider_sessions": 1,
+    "replayed": false
+  },
+  "assessment": null,
+  "question_id": null,
+  "investigation_id": "inv_26eedad8c27d4f52142055868d16f5e5",
+  "question": null,
+  "resolution_need": "Find original A-197 and A-201 release records or firsthand accounts identifying the work and constraints between issue completion and deployment, then compare with Maya's A-204 account. If exact A-204 dates or acceptance timing affect that comparison, inspect its original release and partner-calendar records. Determine whether the same partner-environment handoff occurred across releases or different episode-specific conditions explain the intervals.",
+  "human_question": null
+}

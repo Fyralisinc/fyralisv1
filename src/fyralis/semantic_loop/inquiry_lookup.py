@@ -8,6 +8,10 @@ from pydantic import Field
 from fyralis.foundation import Contract, ObjectId
 
 
+class InquiryReviewRequired(ValueError):
+    """Current inquiry candidates need an explicit, scoped reuse/novelty decision."""
+
+
 class InvestigationLookupItem(Contract):
     investigation_id: str
     question: str
@@ -122,17 +126,19 @@ def review_inquiry_opening(
     }
     reviewed = set(reviewed_ids)
     if reviewed - {item.investigation_id for item in candidates}:
-        raise ValueError("Inquiry novelty review references an unavailable lookup candidate")
+        raise InquiryReviewRequired(
+            "Inquiry novelty review references an unavailable lookup candidate"
+        )
     if reuse_id is not None:
         if reuse_id not in compatible or reuse_id not in reviewed:
-            raise ValueError(
+            raise InquiryReviewRequired(
                 "Inquiry reuse requires a reviewed open candidate in the same access scope"
             )
         return reuse_id
     if compatible and (
         not set(compatible) & reviewed or not novelty_reason or not novelty_reason.strip()
     ):
-        raise ValueError(
+        raise InquiryReviewRequired(
             "Inquiry novelty lookup requires reviewing an available same-scope candidate "
             "and explaining the distinct resolution need"
         )

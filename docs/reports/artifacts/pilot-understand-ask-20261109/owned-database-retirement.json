@@ -1,0 +1,17 @@
+{
+  "owned_databases": [
+    {
+      "database": "fyralis_team_release_f488f42bd326",
+      "oid": 631119926,
+      "absent": true
+    },
+    {
+      "database": "fyralis_team_release_4e71e54ef084",
+      "oid": 631469333,
+      "absent": true
+    }
+  ],
+  "retained_owned_databases": [],
+  "free_bytes": 34446196736,
+  "company_databases_modified": false
+}

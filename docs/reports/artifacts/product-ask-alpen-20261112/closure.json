@@ -1,0 +1,107 @@
+{
+  "runtime_commit": "3815819b",
+  "runtime_unchanged_from_tested_97830ebc": true,
+  "branch": "codex/multimodal-ingestion-20261111",
+  "study_receipt": {
+    "limits": {
+      "calls": 6,
+      "wall_seconds": 600,
+      "input_tokens": 1000000,
+      "input_bytes": 10000000
+    },
+    "profile": {
+      "model": "gpt-6-sol",
+      "reasoning_effort": "medium",
+      "timeout_seconds": 180
+    },
+    "database": "fyralis_human_live_da33a7ba85a0",
+    "completed": true,
+    "saved_account_preparation": {
+      "saved_native_contacts_replayed_without_inference": 3,
+      "state_meaning_and_support_exact": true
+    },
+    "checks": {
+      "actual_product_http_persistence": true,
+      "current_prompt_and_wire": true,
+      "important_state_delivered": true,
+      "unchanged_meaning": true,
+      "fresh_process_replay": true
+    },
+    "usage": {
+      "physical_calls": 2,
+      "prompt_bytes": 158191,
+      "response_schema_bytes": 5964,
+      "mcp_response_bytes": 0,
+      "output_bytes": 2044,
+      "reported_turns": 2,
+      "input_tokens": 138299,
+      "cached_input_tokens": 68480,
+      "output_tokens": 1523,
+      "reasoning_output_tokens": 813,
+      "reserved_input_tokens": 0,
+      "reported_input_calls": 2,
+      "in_flight_calls": 0,
+      "unknown_input_calls": 0
+    },
+    "elapsed_seconds": 50.59913183306344
+  },
+  "quality": "FAIL: consequential meaning not fully preserved in this actual product case",
+  "old_allowances_and_pauses_preserved": true,
+  "all_owned_copies_retired_and_absent": [
+    {
+      "database": "fyralis_human_live_da33a7ba85a0",
+      "oid": 661008764,
+      "label": "Isolated product Ask fixture: saved current State over existing Alpen originals",
+      "source": "fyralis_human_live_b6d1160343f6",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_df2598422225",
+      "oid": 661002327,
+      "label": "Isolated product Ask fixture: saved current State over existing Alpen originals",
+      "source": "fyralis_human_live_b6d1160343f6",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_e1d0e01829b5",
+      "oid": 661005440,
+      "label": "Isolated product Ask fixture: saved current State over existing Alpen originals",
+      "source": "fyralis_human_live_b6d1160343f6",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_a54263a5b926",
+      "oid": 661005591,
+      "label": "Isolated product Ask fixture: saved current State over existing Alpen originals",
+      "source": "fyralis_human_live_b6d1160343f6",
+      "retired": true,
+      "clients_before_drop": []
+    }
+  ],
+  "retained_original": {
+    "database": "fyralis_human_live_b6d1160343f6",
+    "oid": 657215504,
+    "use": "Existing archived records and preserved failed checkpoint for actual product selection/fidelity regression; closed work remains untouched."
+  },
+  "original_eight_table_snapshot_and_protected_files_unchanged": true,
+  "closed": true,
+  "reentry_refused_before_allowance_provider_database": true,
+  "protected_run_files": {
+    ".fyralis-local/product-ask-alpen-20261112/live-01/calls/call-0001-response.json": "54ec583ad1847fc9f84a527b65a64f2a2c4727b3f2e4af68e84b54b5543a317e",
+    ".fyralis-local/product-ask-alpen-20261112/live-01/calls/usage.json": "6eb79bf67ead6db8cd1c3015045026e39c95ce13435d777f5f9fe5bc371a63dc",
+    ".fyralis-local/product-ask-alpen-20261112/live-01/calls/call-0002-response.json": "7e8b30b172edf1278551d719d02acd98f0dd78868feff558ab4dd32d85eae9e3",
+    ".fyralis-local/product-ask-alpen-20261112/live-01/calls/call-0002-request.json": "e8044450a73b36d0872a00bc4e00b1b0017013d3d26cb5692818530e7064588f",
+    ".fyralis-local/product-ask-alpen-20261112/live-01/calls/budget-status.json": "3a5b161d9470efcb0ad6afdf2b3525ca03c5b252959dd4b8115b5dff39c75a69",
+    ".fyralis-local/product-ask-alpen-20261112/live-01/calls/call-0001-request.json": "d928b117071a70d28b7e25a62ed2361b7759fd56705c1f7385dd4f69218736c9",
+    ".fyralis-local/product-ask-alpen-20261112/live-01/calls/allowance.json": "e227136adc60be2326487069e28e9ca8c2e494b5e5b6c9d7d045bf77edd1f99b",
+    ".fyralis-local/product-ask-alpen-20261112/live-01/calls/events.jsonl": "58752c6562d00d99435b462876a98aabc550f6fe0c33283ae0ee060f7f95b79d",
+    ".fyralis-local/product-ask-alpen-20261112/live-01/receipt.json": "c22f38ad67ecf8af4d75cf9b2e22bae36980406207459587e8e543b380d09b0b",
+    ".fyralis-local/product-ask-alpen-20261112/closed.json": "011084aaa1fa436d5367bc18cf7da9c8c02f4806dd6fed37b3f91944abea0da6",
+    ".fyralis-local/product-ask-alpen-20261112/approval.json": "c7f59b4b0bed67e41d658ec6333ebcb66e0c000cbf38cf96b92cc7e69bb043b1"
+  },
+  "free_bytes": 16445935616,
+  "no_runtime_or_prompt_change": true
+}

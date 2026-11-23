@@ -1,0 +1,23 @@
+{
+  "question_id": "capability-review:7724c88a87957d418bdc0b7f248b023c:seed:1:6bec65fa0d41",
+  "investigation_id": "inv_26eedad8c27d4f52142055868d16f5e5",
+  "question": "The A-204 record says its issue was marked complete Monday and deployment happened Thursday. What work or waiting, if any, happened between those events? Please correct the release or dates if the record is off.",
+  "resolution_need": "A firsthand A-204 account or original release record identifying what, if anything, occurred between the issue being marked complete Monday and deployment Thursday, with the release identity and dates corrected if needed.",
+  "human_question": {
+    "question": "The A-204 record says its issue was marked complete Monday and deployment happened Thursday. What work or waiting, if any, happened between those events? Please correct the release or dates if the record is off.",
+    "condition": "A firsthand A-204 account or original release record identifying what, if anything, occurred between the issue being marked complete Monday and deployment Thursday, with the release identity and dates corrected if needed.",
+    "recipient_object_id": "obj_315e0bf6beb0cbdf2f0b9ad01f3b3a96",
+    "routing_reason": "The issued account says Maya implemented A-204 and participated in its deployment, making her a plausible firsthand witness to this bounded interval; the tracker summary lacks the intervening steps.",
+    "routing_observations": [
+      {
+        "entry_version_id": "positive-existing-account:1",
+        "quote": "Maya participated in implementation and deployment of A-204."
+      }
+    ],
+    "value": {
+      "expected_understanding": "The specific work or wait, if any, during A-204's Monday-to-Thursday interval, beyond the two timestamps and known participation.",
+      "why_it_matters": "It could show whether issue completion denoted a handoff, a release scheduling delay, or another activity, changing how colleagues interpret that release's progress and what to compare in A-197 and A-201.",
+      "why_ask_now": "The authorized search returned only the summary, and Maya is named as participating in both A-204 stages. One brief firsthand question is more promising than repeating the same retrieval or waiting for unspecified observations."
+    }
+  }
+}

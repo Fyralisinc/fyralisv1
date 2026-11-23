@@ -1,6 +1,7 @@
 import hashlib
 from collections.abc import Callable
 
+import pytest
 from psycopg import Connection
 
 from fyralis.evidence import EvidenceLedger
@@ -52,12 +53,14 @@ class _SemanticEmbedding:
         return (*head, *((0.0,) * (self.dimensions - len(head))))
 
 
+@pytest.mark.parametrize("candidate_limit", [1, 160, 200])
 def test_embedding_path_finds_the_authorized_semantic_neighbor_before_top_k(
     connection_factory: Callable[[], Connection[tuple[object, ...]]],
     evidence_ledger: EvidenceLedger,
     object_registry: ObjectRegistry,
     memory_ledger: MemoryLedger,
     tenant: TenantId,
+    candidate_limit: int,
 ) -> None:
     public = principal(tenant)
     legal = principal(tenant, "legal")
@@ -158,12 +161,22 @@ def test_embedding_path_finds_the_authorized_semantic_neighbor_before_top_k(
         context.snapshot,
         include_historical=False,
         required_object_ids=(atlas.object_id,),
-        max_candidates=1,
+        max_candidates=candidate_limit,
     )
-    assert candidates.evidence_ids == (visible_basis.evidence_id,)
+    if candidate_limit == 1:
+        assert candidates.evidence_ids == (visible_basis.evidence_id,)
+    else:
+        assert candidates.evidence_ids == (visible_basis.evidence_id, unrelated_basis.evidence_id)
     assert hidden_basis.evidence_id not in candidates.evidence_ids
     assert len(transport.calls) == 4
     assert transport.calls[-1] == ("Counsel prevents go-live",)
+    with pytest.raises(ValueError, match="between 1 and 200"):
+        index.search_candidates(
+            tenant, public, "Counsel prevents go-live", context.snapshot,
+            include_historical=False, required_object_ids=(atlas.object_id,), max_candidates=201,
+        )
+    assert len(transport.calls) == 4
+
 
     searched = retrieval.search(
         tenant,

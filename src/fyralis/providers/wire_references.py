@@ -4,7 +4,7 @@ from typing import Literal
 
 from fyralis.foundation import RunHandle
 
-ReferenceKind = Literal["Evidence", "Object", "Person"]
+ReferenceKind = Literal["Evidence", "Object", "Person", "State"]
 
 
 class IssuedReferenceError(ValueError):
@@ -30,9 +30,15 @@ def resolve_handles(
     *,
     field: str,
     kind: ReferenceKind,
+    aliases: dict[str, RunHandle] | None = None,
 ) -> tuple[RunHandle, ...]:
+    permitted_aliases = {
+        token: handle for token, handle in (aliases or {}).items()
+        if issued.get(handle.token) == handle
+    }
     if not isinstance(value, list) or any(
-        not isinstance(token, str) or token not in issued for token in value
+        not isinstance(token, str) or (token not in issued and token not in permitted_aliases)
+        for token in value
     ):
         raise IssuedReferenceError(field, kind, value, tuple(issued))
-    return tuple(issued[token] for token in value)
+    return tuple(issued[token] if token in issued else permitted_aliases[token] for token in value)

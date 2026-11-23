@@ -1,0 +1,23 @@
+{
+  "question_id": "capability-review:7724c88a87957d418bdc0b7f248b023c:seed:1:968307f9a674",
+  "investigation_id": "inv_1fd3aafc28b7587ec4fa7ff85132c311",
+  "question": "For A-204, the tracker shows Monday issue completion and Thursday deployment. What happened between those points, if anything? If I have the release or timing wrong, please correct me.",
+  "resolution_need": "Identify what occurred between recorded implementation completion and deployment for A-204, then compare the intervening steps or decision conditions with A-197 and A-201 to distinguish shared release practice, separate contingencies, and status semantics.",
+  "human_question": {
+    "question": "For A-204, the tracker shows Monday issue completion and Thursday deployment. What happened between those points, if anything? If I have the release or timing wrong, please correct me.",
+    "condition": "Identify what occurred between recorded implementation completion and deployment for A-204, then compare the intervening steps or decision conditions with A-197 and A-201 to distinguish shared release practice, separate contingencies, and status semantics.",
+    "recipient_object_id": "obj_315e0bf6beb0cbdf2f0b9ad01f3b3a96",
+    "routing_reason": "Maya participated in implementation and deployment of A-204, so she may know the work or decision between its recorded milestones. This does not presume she knows the earlier releases or that a recurring procedure exists.",
+    "routing_observations": [
+      {
+        "entry_version_id": "positive-existing-account:1",
+        "quote": "Maya participated in implementation and deployment of A-204."
+      }
+    ],
+    "value": {
+      "expected_understanding": "Learn whether A-204 had intervening work, a handoff, scheduling, or only separate tracker milestones; this is absent from the searched record.",
+      "why_it_matters": "It changes how colleagues interpret the completion-to-deployment interval and which comparison with A-197 and A-201 is meaningful.",
+      "why_ask_now": "The accessible source repeats the tracker summary without intervening details; Maya's recorded participation makes one short firsthand question more promising than another identical search."
+    }
+  }
+}

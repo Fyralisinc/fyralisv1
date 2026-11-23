@@ -13,6 +13,7 @@ from psycopg.conninfo import make_conninfo
 
 from fyralis.foundation import FrozenClock
 from fyralis.tools import PostgresActionExecutor, ToolDispatcher
+from fyralis.tools.reconciliation import confirmed_readback
 from tests.tools.test_dispatch import NOW, Output, P, request, setup
 
 
@@ -27,6 +28,8 @@ def action_database():
     try:
         with psycopg.connect(dsn) as conn:
             conn.execute(Path("migrations/tool_execution/001_actions.sql").read_text())
+            conn.execute(Path("migrations/tool_execution/010_action_reconciliation.sql").read_text())
+            conn.execute(Path("migrations/tool_execution/014_effect_identity.sql").read_text())
         yield lambda: psycopg.connect(dsn)
     finally:
         with psycopg.connect(admin, autocommit=True) as conn:
@@ -66,7 +69,7 @@ def test_lost_ack_reconcile_restart_and_replay_without_duplicate(action_database
     def readback(ctx, args):
         return remote.get(ctx.command_id)
 
-    b = replace(binding, invoke=lost, reconcile=readback)
+    b = replace(binding, invoke=lost, reconcile=confirmed_readback(readback))
     d = dispatcher(state, b, PostgresActionExecutor(action_database))
     assert d.invoke(P, request(command="lost")).status == "uncertain"
     restarted = dispatcher(state, b, PostgresActionExecutor(action_database))
@@ -96,6 +99,49 @@ def test_concurrent_same_command_claims_once_and_rejects_changed_intent(action_d
         == "action_conflict"
     )
     assert len(state["calls"]) == 1
+
+
+def test_same_native_resource_in_two_accounts_has_separate_effects(action_database):
+    from fyralis.foundation import AccessLabel
+    from fyralis.tools import ToolResource
+
+    executor = PostgresActionExecutor(action_database)
+    calls = []
+
+    def account(key):
+        _, state, binding = setup("write")
+        state["connection"] = state["connection"].model_copy(update={"connection_id": key})
+        state["grant"] = state["grant"].model_copy(update={"connection_id": key})
+        saved = {}
+
+        def resolve(context, arguments):
+            return (ToolResource(
+                connection_id=context.connection.connection_id, resource_id=arguments.resource_id,
+                role="target", label=AccessLabel(tenant_id=context.principal.tenant_id),
+            ),)
+
+        def write(context, arguments):
+            context.check_dispatch()
+            calls.append((context.connection.connection_id, arguments.resource_id))
+            output = Output(text=context.connection.connection_id)
+            saved[arguments.resource_id] = output
+            return output
+
+        return dispatcher(state, replace(
+            binding, connection_id=key, resolve=resolve, invoke=write,
+            reconcile=confirmed_readback(lambda _, arguments: saved.get(arguments.resource_id)),
+            effect_key=lambda arguments: arguments.resource_id,
+        ), executor)
+
+    a, b = account("tenant-account-a"), account("tenant-account-b")
+    one, two = request(command="account-a-write"), request(command="account-b-write")
+    first, second = a.invoke(P, one), b.invoke(P, two)
+    assert first.status == second.status == "completed"
+    assert first.data_json != second.data_json
+    assert b.invoke(P, one, reconcile=True).feedback.code == "action_conflict"
+    assert a.invoke(P, one).data_json == first.data_json
+    assert b.invoke(P, two).data_json == second.data_json
+    assert calls == [("tenant-account-a", "F-1"), ("tenant-account-b", "F-1")]
 
 
 def test_revoke_after_durable_claim_prevents_remote_dispatch(action_database):
@@ -185,7 +231,7 @@ def test_revocation_after_acknowledgment_preserves_uncertainty_until_readback(ac
         ctx.check_dispatch()
         raise AssertionError("Revoked readback must stop")
 
-    b = replace(binding, invoke=write, reconcile=lambda ctx, args: remote[ctx.command_id])
+    b = replace(binding, invoke=write, reconcile=confirmed_readback(lambda ctx, args: remote[ctx.command_id]))
     d = dispatcher(state, b, PostgresActionExecutor(action_database))
     req = request(command="revoked-after-ack")
     assert d.invoke(P, req).status == "uncertain"
@@ -207,7 +253,7 @@ def test_read_only_reconciliation_after_rotation_keeps_original_provider_identit
         state["calls"].append(context.command_id)
         raise TimeoutError("lost acknowledgment")
 
-    binding = replace(binding, invoke=lost, reconcile=lambda c, a: remote.get(a.resource_id))
+    binding = replace(binding, invoke=lost, reconcile=confirmed_readback(lambda c, a: remote.get(a.resource_id)))
     d = dispatcher(state, binding, PostgresActionExecutor(action_database))
     original = request(command="rotate-uncertain")
     assert d.invoke(P, original).status == "uncertain"

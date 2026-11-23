@@ -1,0 +1,79 @@
+{
+  "owned": [
+    {
+      "database": "fyralis_human_live_548c940d5434",
+      "oid": 634335648,
+      "label": "unrecorded-prerequisite",
+      "source": "fresh empty synthetic database"
+    },
+    {
+      "database": "fyralis_human_live_3961c58c41f7",
+      "oid": 634345623,
+      "label": "unrecorded-prerequisite",
+      "source": "fresh empty synthetic database"
+    },
+    {
+      "database": "fyralis_human_live_e2cd645a1454",
+      "oid": 634350608,
+      "label": "matched-guide-ablation",
+      "source": "fyralis_human_live_3961c58c41f7"
+    },
+    {
+      "database": "fyralis_human_live_448aac01010f",
+      "oid": 634355624,
+      "label": "unrecorded-prerequisite",
+      "source": "fresh empty synthetic database"
+    },
+    {
+      "database": "fyralis_human_live_a8877fb22f93",
+      "oid": 634360621,
+      "label": "recorded-native-intake-smoke",
+      "source": "fresh empty synthetic database"
+    },
+    {
+      "database": "fyralis_human_live_ad8de98401a0",
+      "oid": 634350627,
+      "label": "unrecorded-prerequisite",
+      "source": "fresh empty synthetic database"
+    },
+    {
+      "database": "fyralis_human_live_966dc97e2bcc",
+      "oid": 634340621,
+      "label": "unrecorded-prerequisite",
+      "source": "fresh empty synthetic database"
+    },
+    {
+      "database": "fyralis_human_live_6df1ad0a6fd7",
+      "oid": 634370643,
+      "label": "unrecorded-prerequisite",
+      "source": "fresh empty synthetic database"
+    },
+    {
+      "database": "fyralis_human_live_631c229fbe9c",
+      "oid": 634375645,
+      "label": "recorded-native-intake-smoke",
+      "source": "fresh empty synthetic database"
+    },
+    {
+      "database": "fyralis_human_live_c465f7381a06",
+      "oid": 634365607,
+      "label": "unrecorded-prerequisite",
+      "source": "fresh empty synthetic database"
+    }
+  ],
+  "absent": [
+    "fyralis_human_live_3961c58c41f7",
+    "fyralis_human_live_448aac01010f",
+    "fyralis_human_live_548c940d5434",
+    "fyralis_human_live_631c229fbe9c",
+    "fyralis_human_live_6df1ad0a6fd7",
+    "fyralis_human_live_966dc97e2bcc",
+    "fyralis_human_live_a8877fb22f93",
+    "fyralis_human_live_ad8de98401a0",
+    "fyralis_human_live_c465f7381a06",
+    "fyralis_human_live_e2cd645a1454"
+  ],
+  "remaining": [],
+  "clients": [],
+  "free_bytes": 32646356992
+}

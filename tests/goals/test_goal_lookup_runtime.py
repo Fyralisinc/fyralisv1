@@ -180,13 +180,23 @@ def test_cursor_is_scoped_and_lookup_recheck_denies_changed_access(connection_fa
         )
     first = lookup_goal_page(app.goals, request, exposure, catalog, (), call, 1)
     assert first.next_cursor and not first.complete
-    for invalid in (
-        call.model_copy(update={"cursor": "invented"}),
+    with pytest.raises(ValueError, match="cursor_not_issued"):
+        lookup_goal_page(
+            app.goals,
+            request,
+            exposure,
+            catalog,
+            (first,),
+            call.model_copy(update={"cursor": "invented"}),
+            2,
+        )
+    for redundant in (
         call.model_copy(update={"cursor": first.next_cursor, "owner": handles["Atlas"]}),
         call.model_copy(update={"cursor": first.next_cursor, "limit": 10}),
     ):
-        with pytest.raises(ValueError, match="cursor_not_issued_for_scope"):
-            lookup_goal_page(app.goals, request, exposure, catalog, (first,), invalid, 2)
+        continued = lookup_goal_page(app.goals, request, exposure, catalog, (first,), redundant, 2)
+        assert continued.call.owner == first.call.owner and continued.call.limit == 20
+        assert len(continued.snapshot.goals) == 15
 
     class RevokedPage:
         def load_page(self, *args, **kwargs):

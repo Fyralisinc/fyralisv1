@@ -1,0 +1,26 @@
+{
+  "schema_version": "media-cli-failed-attempt-v1",
+  "physical_cli_turn_attempts": 1,
+  "usable_readings": 0,
+  "input_usage": "unreported; not zero",
+  "unknown_usage_contacts": 1,
+  "allowance_closed": true,
+  "unused_contacts_retired": 5,
+  "elapsed_seconds": 3.4972595830913633,
+  "failure": "Consumer rejected expected item/completed userMessage as a tool action",
+  "also_observed": "Empty MCP config table merged with existing user integration config",
+  "source_gate_proof": "native-proof.json",
+  "raw_receipt_sha256": "c718b2455bb86326a9b2900394dd479bc5286956dd8c4255e9c1def1510fd515",
+  "original_bundle": ".fyralis-local/media-cli-20261111/live-01",
+  "request_methods": [
+    "initialize",
+    "initialized",
+    "thread/start",
+    "turn/start"
+  ],
+  "observed_item_types": [
+    "userMessage"
+  ],
+  "further_model_turns_started": 0,
+  "old_allowances_and_pauses": "untouched"
+}

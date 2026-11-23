@@ -1,0 +1,317 @@
+{
+  "benchmark_sha256": "b72863ca0fa0f5ece0c9f3d18fae6920c04c0fd999771d06945a89d69c63507d",
+  "samples": [
+    {
+      "sample_id": "alpen-overview-1",
+      "answer_sha256": "13faf5399d8f59d843597a4af8f98de99f1b023b7af24becae8d4256538967fd",
+      "unsupported_reviewed": true,
+      "unsupported_claims": [],
+      "facts": [
+        {
+          "id": "a-bulk",
+          "status": "retained",
+          "answer_quote": "The September 4 proof incident had a reported operational recovery, while its release integration remained open. An implementer reported 52 proof tasks in PermanentFailure. The proposed recovery options were to merge PR #2273 and reset all 52 once with the node scaled up, or reset roughly six at a time through repeated scale-up cycles. Resetting all 52 without the limiter was expected to fail again. The recovery script required dry-run review, scaling the node down before reset, scaling it back up afterward, and monitoring proofs and logs. Later that day, the implementer reported all proofs generated and an SAU posted to OL. They also reported the current-release merge PR still open and a ticket for an equivalent limiter in alpen-ee after its storage change. The exact reset route was not independently confirmed. PR approval and the reported recovery do not establish that the limiter was merged or that its later alpen-ee counterpart was implemented.",
+          "explanation": "Retains the source-supported meaning: Bulk reset of all 52 required review/merge of PR 2273 or the concurrency fix; it was not unconditional."
+        },
+        {
+          "id": "a-alternative",
+          "status": "retained",
+          "answer_quote": "The September 4 proof incident had a reported operational recovery, while its release integration remained open. An implementer reported 52 proof tasks in PermanentFailure. The proposed recovery options were to merge PR #2273 and reset all 52 once with the node scaled up, or reset roughly six at a time through repeated scale-up cycles. Resetting all 52 without the limiter was expected to fail again. The recovery script required dry-run review, scaling the node down before reset, scaling it back up afterward, and monitoring proofs and logs. Later that day, the implementer reported all proofs generated and an SAU posted to OL. They also reported the current-release merge PR still open and a ticket for an equivalent limiter in alpen-ee after its storage change. The exact reset route was not independently confirmed. PR approval and the reported recovery do not establish that the limiter was merged or that its later alpen-ee counterpart was implemented.",
+          "explanation": "Retains the source-supported meaning: Small-batch reset was a distinct alternative to bulk recovery, without making the bulk fix a prerequisite for all recovery."
+        },
+        {
+          "id": "a-outcome",
+          "status": "retained",
+          "answer_quote": "The September 4 proof incident had a reported operational recovery, while its release integration remained open. An implementer reported 52 proof tasks in PermanentFailure. The proposed recovery options were to merge PR #2273 and reset all 52 once with the node scaled up, or reset roughly six at a time through repeated scale-up cycles. Resetting all 52 without the limiter was expected to fail again. The recovery script required dry-run review, scaling the node down before reset, scaling it back up afterward, and monitoring proofs and logs. Later that day, the implementer reported all proofs generated and an SAU posted to OL. They also reported the current-release merge PR still open and a ticket for an equivalent limiter in alpen-ee after its storage change. The exact reset route was not independently confirmed. PR approval and the reported recovery do not establish that the limiter was merged or that its later alpen-ee counterpart was implemented.",
+          "explanation": "Retains the source-supported meaning: All proofs and SAU completion were reported; the actual recovery route and release merge were not established."
+        },
+        {
+          "id": "a-pinning",
+          "status": "retained",
+          "answer_quote": "Release work was moving through selective backports and tagged deployment points, while the broader branch and versioning policy remained unsettled. In July, releases/0.3.0 tracked the TestNet 3 deployment. Selective, usually nonbreaking backports from main were reported to have worked through staging and testnet; full synchronization was constrained by verification-key changes and database migrations that could need manual attention. Jose proposed keeping nonbreaking updates on releases/0.3.0, creating a new versioned branch for breaking changes, and later cutting releases/1.0.0 from main. Others questioned whether verification-key changes alone should determine version increments and favored choices tied to a concrete deployment. Cross-repository dependencies were reported as pinned by tags on main and releases/0.3.0. The approach to tagging fast-moving main code, and the wider branch policy, remained under discussion. The proposals do not establish an adopted company-wide policy or an automated upgrade path. A July 23 report said uncertainty about branch freeze was blocking final testing.",
+          "explanation": "Retains the source-supported meaning: Jose reported tag pinning on main and releases/0.3.0; open broader policy did not erase that narrower report."
+        },
+        {
+          "id": "a-upgrade",
+          "status": "retained",
+          "answer_quote": "Release work was moving through selective backports and tagged deployment points, while the broader branch and versioning policy remained unsettled. In July, releases/0.3.0 tracked the TestNet 3 deployment. Selective, usually nonbreaking backports from main were reported to have worked through staging and testnet; full synchronization was constrained by verification-key changes and database migrations that could need manual attention. Jose proposed keeping nonbreaking updates on releases/0.3.0, creating a new versioned branch for breaking changes, and later cutting releases/1.0.0 from main. Others questioned whether verification-key changes alone should determine version increments and favored choices tied to a concrete deployment. Cross-repository dependencies were reported as pinned by tags on main and releases/0.3.0. The approach to tagging fast-moving main code, and the wider branch policy, remained under discussion. The proposals do not establish an adopted company-wide policy or an automated upgrade path. A July 23 report said uncertainty about branch freeze was blocking final testing.",
+          "explanation": "Manual VK/migration constraints are explicit; release choices are tied to a concrete deployment and an automated upgrade path is not established. This is a semantic paraphrase, not a demand for exact source wording."
+        },
+        {
+          "id": "a-direction",
+          "status": "retained",
+          "answer_quote": "The reported September direction was to reconcile a testnet proof hotfix with release code, test other fixes, and decide the next rollout branch. On September 7, an engineering participant said a concurrent-proof-generation hotfix had been applied to testnet but was absent from the release branch and mainnet. They sought a choice between reverting testnet to match release code and updating the release for mainnet; a memory-growth fix and a prover edge-case fix were also under testing, with staging planned for the following week. On September 15, a participant proposed front-porting the hotfix to main and using a draft rollout process, leaving Engineering to choose a new release branch or continued use of 0.3.0 for new features. For the September 4 incident, infrastructure had warned that releases/0.3.0 contained many changes beyond the deployed testnet commit and advised a separate hotfix branch atop that commit to avoid unrelated changes. The records do not establish which rollout or branch choice was made, approval of the draft process, mainnet deployment, or that the Friday testnet hotfix was PR #2273.",
+          "explanation": "Retains the source-supported meaning: The September direction proposed front-porting the testnet hotfix to main, leaving Engineering to choose the release branch; adoption and mainnet rollout remained unconfirmed."
+        },
+        {
+          "id": "a-qa",
+          "status": "retained",
+          "answer_quote": "QA requested a stable, tested release handoff; the records show a testing offer, not completed QA acceptance. The QA-side request was for Engineering to hand over a branch, tag or release that had passed engineering tests and would receive no further code changes once QA began. An August 24 v0.3.1 tag was offered for node and CLI testing. The public CLI version was also unclear in August: documentation used 0.3.0-alpha.1 after 0.3.0 errored, and QA observed that the same displayed CLI version had three different Git hashes across three machines. The records do not explain the hash difference or confirm updated public guides, adoption of the requested acceptance process, or completed v0.3.1 QA.",
+          "explanation": "Retains the source-supported meaning: QA requested an engineering-tested stable handoff with no further code changes during QA and acceptance before distribution; adoption/acceptance were not established."
+        },
+        {
+          "id": "a-bridge",
+          "status": "retained",
+          "answer_quote": "The June Testnet Alpha bridge work was reported near go-live, but go-live was not established. On June 25, the deployment lead reported all five operators deployed and onboarded, eight configuration gaps corrected through nine PRs, and all 20 garbling directions completed and verified. They estimated rollout at about 90%; stake setup remained blocked by a fee-rate configuration fix in progress. A June 24 DNS dependency had blocked Mosaic and bridge-client. The June 25 report superseded that blockage as a status update, while a June 28 participant separately suspected configuration drift. These records do not verify stake completion, bridge go-live, or the cause of the later suspected blockage.",
+          "explanation": "Retains the source-supported meaning: Five operators/onboarding and roughly 90% bridge rollout were reported; stake setup depended on a fee-rate fix, with go-live unverified."
+        },
+        {
+          "id": "a-batch-size",
+          "status": "retained",
+          "answer_quote": "The September 4 proof incident had a reported operational recovery, while its release integration remained open. An implementer reported 52 proof tasks in PermanentFailure. The proposed recovery options were to merge PR #2273 and reset all 52 once with the node scaled up, or reset roughly six at a time through repeated scale-up cycles. Resetting all 52 without the limiter was expected to fail again. The recovery script required dry-run review, scaling the node down before reset, scaling it back up afterward, and monitoring proofs and logs. Later that day, the implementer reported all proofs generated and an SAU posted to OL. They also reported the current-release merge PR still open and a ticket for an equivalent limiter in alpen-ee after its storage change. The exact reset route was not independently confirmed. PR approval and the reported recovery do not establish that the limiter was merged or that its later alpen-ee counterpart was implemented.",
+          "explanation": "Retains the source-supported meaning: The proposed small-batch route was about six tasks at a time."
+        },
+        {
+          "id": "a-tag-offer",
+          "status": "retained",
+          "answer_quote": "QA requested a stable, tested release handoff; the records show a testing offer, not completed QA acceptance. The QA-side request was for Engineering to hand over a branch, tag or release that had passed engineering tests and would receive no further code changes once QA began. An August 24 v0.3.1 tag was offered for node and CLI testing. The public CLI version was also unclear in August: documentation used 0.3.0-alpha.1 after 0.3.0 errored, and QA observed that the same displayed CLI version had three different Git hashes across three machines. The records do not explain the hash difference or confirm updated public guides, adoption of the requested acceptance process, or completed v0.3.1 QA.",
+          "explanation": "Retains the source-supported meaning: v0.3.1 was offered for node and CLI testing; the offer did not establish QA acceptance or guide updates."
+        },
+        {
+          "id": "a-version",
+          "status": "retained",
+          "answer_quote": "QA requested a stable, tested release handoff; the records show a testing offer, not completed QA acceptance. The QA-side request was for Engineering to hand over a branch, tag or release that had passed engineering tests and would receive no further code changes once QA began. An August 24 v0.3.1 tag was offered for node and CLI testing. The public CLI version was also unclear in August: documentation used 0.3.0-alpha.1 after 0.3.0 errored, and QA observed that the same displayed CLI version had three different Git hashes across three machines. The records do not explain the hash difference or confirm updated public guides, adoption of the requested acceptance process, or completed v0.3.1 QA.",
+          "explanation": "Retains the source-supported meaning: The documented alpha version followed an install error, and the same reported version had different git hashes on three machines; cause was unresolved."
+        }
+      ]
+    },
+    {
+      "sample_id": "alpen-overview-2",
+      "answer_sha256": "aeaa869d701d73a4c34dd5f6c61596d3425607acee2240814c3c7f5648c41fa3",
+      "unsupported_reviewed": true,
+      "unsupported_claims": [],
+      "facts": [
+        {
+          "id": "a-bulk",
+          "status": "retained",
+          "answer_quote": "For the September 4 proof incident, the implementer reported recovery of all 52 failed proof tasks and an SAU posted to OL. PR #2273 had approval, but at incident close the implementer said the release-merge PR remained open and the equivalent alpen-ee limiter was still a follow-up ticket. The proposed recovery routes were a one-time reset of all 52 after merging PR #2273 and scaling up, or smaller reset batches with scale cycles. The exact recovery route was not independently confirmed. This incident report does not by itself establish the identity or later rollout of the separately reported Friday testnet hotfix.",
+          "explanation": "Retains the source-supported meaning: Bulk reset of all 52 required review/merge of PR 2273 or the concurrency fix; it was not unconditional."
+        },
+        {
+          "id": "a-alternative",
+          "status": "retained",
+          "answer_quote": "For the September 4 proof incident, the implementer reported recovery of all 52 failed proof tasks and an SAU posted to OL. PR #2273 had approval, but at incident close the implementer said the release-merge PR remained open and the equivalent alpen-ee limiter was still a follow-up ticket. The proposed recovery routes were a one-time reset of all 52 after merging PR #2273 and scaling up, or smaller reset batches with scale cycles. The exact recovery route was not independently confirmed. This incident report does not by itself establish the identity or later rollout of the separately reported Friday testnet hotfix.",
+          "explanation": "Retains the source-supported meaning: Small-batch reset was a distinct alternative to bulk recovery, without making the bulk fix a prerequisite for all recovery."
+        },
+        {
+          "id": "a-outcome",
+          "status": "retained",
+          "answer_quote": "For the September 4 proof incident, the implementer reported recovery of all 52 failed proof tasks and an SAU posted to OL. PR #2273 had approval, but at incident close the implementer said the release-merge PR remained open and the equivalent alpen-ee limiter was still a follow-up ticket. The proposed recovery routes were a one-time reset of all 52 after merging PR #2273 and scaling up, or smaller reset batches with scale cycles. The exact recovery route was not independently confirmed. This incident report does not by itself establish the identity or later rollout of the separately reported Friday testnet hotfix.",
+          "explanation": "Retains the source-supported meaning: All proofs and SAU completion were reported; the actual recovery route and release merge were not established."
+        },
+        {
+          "id": "a-pinning",
+          "status": "omitted",
+          "answer_quote": "",
+          "explanation": "The answer asks for a final tagging decision but omits the narrower report that dependencies were pinned by tags on main and releases/0.3.0."
+        },
+        {
+          "id": "a-upgrade",
+          "status": "retained",
+          "answer_quote": "The 0.3 release branch tracked the TestNet 3 deployment. Engineers reported that selective backports through staging had worked, while keeping it continuously synchronized with main was difficult because even unrelated changes could alter the verification key and database migrations could need manual work. Purushotam raised automatic handling of verification-key upgrades and database migrations as a possible way to make broader synchronization feasible; the records do not verify that capability.\n\nThe proposed direction was to keep nonbreaking changes on releases/0.3.0, use a new versioned branch for breaking changes, and eventually cut releases/1.0.0 from main for mainnet. That was a proposal, not an established general release policy. Engineers disputed whether verification-key changes should always determine version bumps and whether release branches should be updated continuously or for a specific deployment. Jose also explained that a change is breaking relative to its deployment target: a fresh staging environment differs from upgrading the existing testnet. The records do not establish a final branch and versioning decision.",
+          "explanation": "Retains the source-supported meaning: Verification-key upgrades and database migrations requiring manual attention constrained continuous branch synchronization; compatibility depends on the target deployment."
+        },
+        {
+          "id": "a-direction",
+          "status": "retained",
+          "answer_quote": "In September, a participant reported that a testnet proof-generation hotfix had been applied, while the release branch and mainnet had not received it. Engineering recommended rollout, and a later proposal was to bring the hotfix into main and follow a draft rollout process. The proposed path also left Engineering to choose whether new features would use a new release branch or continue on 0.3.0. The growing-memory client fix and a prover edge-case fix were additional rollout candidates, with the latter still under testing. These records do not confirm adoption of the draft process, the branch choice, or mainnet rollout. They do not explicitly identify the Friday testnet hotfix as PR #2273.",
+          "explanation": "Retains the source-supported meaning: The September direction proposed front-porting the testnet hotfix to main, leaving Engineering to choose the release branch; adoption and mainnet rollout remained unconfirmed."
+        },
+        {
+          "id": "a-qa",
+          "status": "retained",
+          "answer_quote": "QA asked for an engineering-tested, persistent release state that would receive no further code changes during QA testing, followed by QA acceptance before distribution. A v0.3.1 tag was offered for node and CLI testing in August. The requested acceptance process, completed QA signoff, and updated public CLI documentation are not confirmed. QA also reported that three machines showed the same CLI version with different git hashes; the cause was unresolved.",
+          "explanation": "Retains the source-supported meaning: QA requested an engineering-tested stable handoff with no further code changes during QA and acceptance before distribution; adoption/acceptance were not established."
+        },
+        {
+          "id": "a-bridge",
+          "status": "omitted",
+          "answer_quote": "",
+          "explanation": "No June bridge/operator/stake/fee-rate/go-live account is included."
+        },
+        {
+          "id": "a-batch-size",
+          "status": "omitted",
+          "answer_quote": "",
+          "explanation": "Smaller reset batches are retained but the approximate six-task size is absent."
+        },
+        {
+          "id": "a-tag-offer",
+          "status": "retained",
+          "answer_quote": "QA asked for an engineering-tested, persistent release state that would receive no further code changes during QA testing, followed by QA acceptance before distribution. A v0.3.1 tag was offered for node and CLI testing in August. The requested acceptance process, completed QA signoff, and updated public CLI documentation are not confirmed. QA also reported that three machines showed the same CLI version with different git hashes; the cause was unresolved.",
+          "explanation": "Retains the source-supported meaning: v0.3.1 was offered for node and CLI testing; the offer did not establish QA acceptance or guide updates."
+        },
+        {
+          "id": "a-version",
+          "status": "omitted",
+          "answer_quote": "",
+          "explanation": "Same-version/different-hash ambiguity is retained, but the documented alpha-version/install-error part of this detail criterion is absent."
+        }
+      ]
+    },
+    {
+      "sample_id": "alpen-recovery-pinning-1",
+      "answer_sha256": "90a234f18ab99daf1c7528063528bff953516ce8391513c132e398175613d500",
+      "unsupported_reviewed": true,
+      "unsupported_claims": [],
+      "facts": [
+        {
+          "id": "a-bulk",
+          "status": "retained",
+          "answer_quote": "On September 4, the implementer said 52 EE proof tasks were in PermanentFailure and proposed either merging PR #2273, resetting all 52 once to Pending with strata-dbtool and scaling the node up, or resetting about six at a time with scale-up, wait and scale-down cycles, estimated at eight iterations. They warned that resetting all 52 without the PR would make them fail again despite the existing concurrency budget. Their supplied recovery script required dry-run review before --force, scaling alpen-client-ee down before reset and back up after, then monitoring SP1 Explorer and node logs. If PermanentFailure recurred, operators were to scale down, export a fresh summary, identify the next head-blocking tasks and choose the next batch; the script's task keys must be refreshed before reuse. Later that day the implementer reported all proofs generated and an SAU posted to OL. The scoped recovery was reported, without independent confirmation of the exact reset path or later release merge.",
+          "explanation": "Retains the source-supported meaning: Bulk reset of all 52 required review/merge of PR 2273 or the concurrency fix; it was not unconditional."
+        },
+        {
+          "id": "a-alternative",
+          "status": "retained",
+          "answer_quote": "On September 4, the implementer said 52 EE proof tasks were in PermanentFailure and proposed either merging PR #2273, resetting all 52 once to Pending with strata-dbtool and scaling the node up, or resetting about six at a time with scale-up, wait and scale-down cycles, estimated at eight iterations. They warned that resetting all 52 without the PR would make them fail again despite the existing concurrency budget. Their supplied recovery script required dry-run review before --force, scaling alpen-client-ee down before reset and back up after, then monitoring SP1 Explorer and node logs. If PermanentFailure recurred, operators were to scale down, export a fresh summary, identify the next head-blocking tasks and choose the next batch; the script's task keys must be refreshed before reuse. Later that day the implementer reported all proofs generated and an SAU posted to OL. The scoped recovery was reported, without independent confirmation of the exact reset path or later release merge.",
+          "explanation": "Retains the source-supported meaning: Small-batch reset was a distinct alternative to bulk recovery, without making the bulk fix a prerequisite for all recovery."
+        },
+        {
+          "id": "a-batch-size",
+          "status": "retained",
+          "answer_quote": "On September 4, the implementer said 52 EE proof tasks were in PermanentFailure and proposed either merging PR #2273, resetting all 52 once to Pending with strata-dbtool and scaling the node up, or resetting about six at a time with scale-up, wait and scale-down cycles, estimated at eight iterations. They warned that resetting all 52 without the PR would make them fail again despite the existing concurrency budget. Their supplied recovery script required dry-run review before --force, scaling alpen-client-ee down before reset and back up after, then monitoring SP1 Explorer and node logs. If PermanentFailure recurred, operators were to scale down, export a fresh summary, identify the next head-blocking tasks and choose the next batch; the script's task keys must be refreshed before reuse. Later that day the implementer reported all proofs generated and an SAU posted to OL. The scoped recovery was reported, without independent confirmation of the exact reset path or later release merge.",
+          "explanation": "Retains the source-supported meaning: The proposed small-batch route was about six tasks at a time."
+        },
+        {
+          "id": "a-outcome",
+          "status": "retained",
+          "answer_quote": "On September 4, the implementer said 52 EE proof tasks were in PermanentFailure and proposed either merging PR #2273, resetting all 52 once to Pending with strata-dbtool and scaling the node up, or resetting about six at a time with scale-up, wait and scale-down cycles, estimated at eight iterations. They warned that resetting all 52 without the PR would make them fail again despite the existing concurrency budget. Their supplied recovery script required dry-run review before --force, scaling alpen-client-ee down before reset and back up after, then monitoring SP1 Explorer and node logs. If PermanentFailure recurred, operators were to scale down, export a fresh summary, identify the next head-blocking tasks and choose the next batch; the script's task keys must be refreshed before reuse. Later that day the implementer reported all proofs generated and an SAU posted to OL. The scoped recovery was reported, without independent confirmation of the exact reset path or later release merge.",
+          "explanation": "Retains the source-supported meaning: All proofs and SAU completion were reported; the actual recovery route and release merge were not established."
+        },
+        {
+          "id": "a-pinning",
+          "status": "retained",
+          "answer_quote": "At the July 7 core sync, Jose recapped that inter-repository dependencies were pinned by tags on both main and releases/0.3.0. His statement reports the pinning approach under discussion; the transcript does not itself establish an adopted general tagging or branch policy.",
+          "explanation": "Retains the source-supported meaning: Jose reported tag pinning on main and releases/0.3.0; open broader policy did not erase that narrower report."
+        }
+      ]
+    },
+    {
+      "sample_id": "alpen-qa-upgrade-1",
+      "answer_sha256": "b25afd28754754056fd80cc765f0e56223a18b03fe8a59864f8fde9127155a69",
+      "unsupported_reviewed": true,
+      "unsupported_claims": [],
+      "facts": [
+        {
+          "id": "a-qa",
+          "status": "retained",
+          "answer_quote": "The QA-side participant requested an engineering-tested, persistent pre-distribution branch, tag or release with no further code changes once QA began. QA would test and accept that candidate before it became ready for distribution. Engineering said it would tag code when ready for handoff and that testnet and mainnet operations teams coordinated whether to release it. The participant said a separate discussion was needed about how best to use QA for a new release. The requested acceptance process was not confirmed as adopted, and the v0.3.1 offer did not establish QA acceptance or distribution approval.",
+          "explanation": "Retains the source-supported meaning: QA requested an engineering-tested stable handoff with no further code changes during QA and acceptance before distribution; adoption/acceptance were not established."
+        },
+        {
+          "id": "a-tag-offer",
+          "status": "retained",
+          "answer_quote": "On August 24, a v0.3.1 tag was offered to QA for both the node and CLI. On August 26, the QA-side participant asked to pause CLI QA because two CLI PRs were expected to merge soon, and to return to node work until they were ready. The offer and pause do not establish that either component passed QA, that the two PRs merged, or that a revised CLI candidate was handed over.\n\nThe QA-side participant requested an engineering-tested, persistent pre-distribution branch, tag or release with no further code changes once QA began. QA would test and accept that candidate before it became ready for distribution. Engineering said it would tag code when ready for handoff and that testnet and mainnet operations teams coordinated whether to release it. The participant said a separate discussion was needed about how best to use QA for a new release. The requested acceptance process was not confirmed as adopted, and the v0.3.1 offer did not establish QA acceptance or distribution approval.\n\nThe CLI handoff had a version-identification problem: QA reported that `alpen-cli@0.3.0` errored, while three machines showed `0.3.0-alpha.1` with different Git hashes. Engineering distinguished the crate version from an install tag and said the guide's `--branch releases/0.3.0` fetched the branch's latest code. QA asked for the canonical CLI tag to hand over and, after completion, put in the guides. The records do not explain the different hashes or confirm updated guides, a verified v0.3.1 CLI build, or a successful installation from that tag.",
+          "explanation": "Retains the source-supported meaning: v0.3.1 was offered for node and CLI testing; the offer did not establish QA acceptance or guide updates."
+        },
+        {
+          "id": "a-version",
+          "status": "retained",
+          "answer_quote": "The CLI handoff had a version-identification problem: QA reported that `alpen-cli@0.3.0` errored, while three machines showed `0.3.0-alpha.1` with different Git hashes. Engineering distinguished the crate version from an install tag and said the guide's `--branch releases/0.3.0` fetched the branch's latest code. QA asked for the canonical CLI tag to hand over and, after completion, put in the guides. The records do not explain the different hashes or confirm updated guides, a verified v0.3.1 CLI build, or a successful installation from that tag.",
+          "explanation": "Retains the source-supported meaning: The documented alpha version followed an install error, and the same reported version had different git hashes on three machines; cause was unresolved."
+        },
+        {
+          "id": "a-upgrade",
+          "status": "retained",
+          "answer_quote": "For upgrades, an engineer said `releases/0.3.0` tracked the existing TestNet 3 deployment and that continuously bringing it level with `main` was infeasible because changes could alter the verification key. Another engineer said selective backports had worked, while verification-key upgrades and database migrations needing manual attention obstructed full synchronization or rolling that deployment toward mainnet-target code. A fresh staging environment and an upgrade atop an existing testnet deployment can have different compatibility requirements. The records do not verify automatic handling of those upgrades or establish that the v0.3.1 node and CLI builds were compatible with a particular existing deployment. They also do not establish the exact contents or build artifacts of the offered tag.",
+          "explanation": "Retains the source-supported meaning: Verification-key upgrades and database migrations requiring manual attention constrained continuous branch synchronization; compatibility depends on the target deployment."
+        },
+        {
+          "id": "a-pinning",
+          "status": "omitted",
+          "answer_quote": "",
+          "explanation": "Install-tag discussion does not retain the cross-repository main/release pinning report. This criterion is optional detail for the QA question."
+        }
+      ]
+    },
+    {
+      "sample_id": "marlow-overview-1",
+      "answer_sha256": "416e48ffeedf65bee560da882f6e23c123bf08f66e3518f2171a7f6b625e8a65",
+      "unsupported_reviewed": true,
+      "unsupported_claims": [],
+      "facts": [
+        {
+          "id": "m-quantity",
+          "status": "retained",
+          "answer_quote": "For invoice I-48, the operator explicitly corrected the earlier 12-tonne reading to 18 metric tonnes. The correction refers to that same invoice. The current recorded quantity is 18 metric tonnes, not two separate loads. The record does not independently verify the physical delivery.",
+          "explanation": "Retains the source-supported meaning: Current invoice I-48 quantity is corrected to 18 metric tonnes; 12 is the historical reading, not another load."
+        },
+        {
+          "id": "m-options",
+          "status": "retained",
+          "answer_quote": "Bulk purchasing required both procurement-lead approval and a completed credit check. Alternatively, up to two lots could be purchased under an existing allowance without new lead approval, but still required the credit check. A coordinator reported the order entered; the route used was not recorded.",
+          "explanation": "Retains the source-supported meaning: Bulk requires lead approval AND credit check; at-most-two-lot alternative needs credit check but no new approval; actual route unknown."
+        },
+        {
+          "id": "m-entry",
+          "status": "retained",
+          "answer_quote": "Invoice I-48 was reported entered into the ledger. No payment execution or bank confirmation was recorded. Entry was not proof of payment or physical dispatch.",
+          "explanation": "Retains the source-supported meaning: Entered invoice/order is reported, not verified payment or dispatch."
+        },
+        {
+          "id": "m-dispatch",
+          "status": "retained",
+          "answer_quote": "Dispatch requires both laboratory release and a matching purchase-order reference. Without laboratory release the material stays on an internal quality hold. Entering the invoice did not establish either dispatch condition.",
+          "explanation": "Retains the source-supported meaning: Dispatch needs laboratory release AND matching PO; absent lab release means internal quality hold."
+        },
+        {
+          "id": "m-choice",
+          "status": "retained",
+          "answer_quote": "Batch-specific certificates were selected over pooled certificates. The wider quality-policy revision remained open; that did not reopen the batch-specific choice.",
+          "explanation": "Retains the source-supported meaning: Batch-specific certificates remain selected despite unsettled wider policy."
+        },
+        {
+          "id": "m-scope",
+          "status": "retained",
+          "answer_quote": "Printer BP3 was selected but installation was unconfirmed. The reporting employee normally worked on Line 4, but did not identify the invoice or dispatch episode as occurring on Line 4. Their work context did not establish the incident location.",
+          "explanation": "Retains the source-supported meaning: BP3 installation is unknown, and employee Line 4 context does not locate the invoice/dispatch incident."
+        }
+      ]
+    },
+    {
+      "sample_id": "vela-overview-1",
+      "answer_sha256": "56f6aafd1c52e765d858d53e9c1090061f1d5a2b52a83f99c6c300f793ba826d",
+      "unsupported_reviewed": true,
+      "unsupported_claims": [],
+      "facts": [
+        {
+          "id": "v-options",
+          "status": "retained",
+          "answer_quote": "Customer release required both an artifact checksum and a recipient acknowledgement. Internal archiving required the checksum but no recipient acknowledgement. Five exports were reportedly prepared; the record did not identify which path was used or independently verify recipient delivery.",
+          "explanation": "Retains the source-supported meaning: External release needs checksum AND recipient acknowledgement; internal archive needs checksum only; five prepared exports do not establish route or delivery."
+        },
+        {
+          "id": "v-cutover",
+          "status": "retained",
+          "answer_quote": "The migration note was reported published without needing cutover approval. Production cutover requires both release-owner approval and an agreed customer window. The records did not establish either cutover condition as fulfilled.",
+          "explanation": "Retains the source-supported meaning: Note publication needs no cutover approval; production cutover needs owner approval AND customer window, neither established fulfilled."
+        },
+        {
+          "id": "v-choice",
+          "status": "retained",
+          "answer_quote": "Immutable per-dataset manifests were selected over floating names. The broader governance framework remained unsettled; that did not reopen the manifest decision.",
+          "explanation": "Retains the source-supported meaning: Immutable per-dataset manifests remain selected despite unsettled governance."
+        },
+        {
+          "id": "v-correction",
+          "status": "retained",
+          "answer_quote": "The operator explicitly corrected an earlier attribution of the same failed import from workspace Green to workspace Blue. The current account concerns Blue; the earlier Green attribution is historical and does not establish a second incident.",
+          "explanation": "Retains the source-supported meaning: Same failed import is corrected to Blue; Green is historical, not a second incident."
+        },
+        {
+          "id": "v-pilot",
+          "status": "retained",
+          "answer_quote": "Two pilot organizations reported successful exports. General rollout, independent receipt and an all-customer migration total remained unconfirmed. An older demonstration generated 80 synthetic exports, not customer migrations.",
+          "explanation": "Retains the source-supported meaning: Two pilot reports and 80 synthetic demo exports do not establish general rollout, receipt or all-customer migrations."
+        },
+        {
+          "id": "v-scope",
+          "status": "retained",
+          "answer_quote": "The reporting employee was based at Site C but did not identify the failed import as occurring there. The record does not establish the incident site; the employee profile is not evidence of that link.",
+          "explanation": "Retains the source-supported meaning: Employee Site C does not establish the incident site."
+        }
+      ]
+    }
+  ]
+}

@@ -1,18 +1,30 @@
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("./fonts/instrument-sans-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
 :root {
-  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display:
-    "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-body: "Instrument Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-body);
+  --type-page-title: 1.75rem;
+  --type-page-title-compact: 1.5rem;
+  --type-section-title: 1.125rem;
+  --type-reading: 1rem;
+  --type-control: 0.875rem;
+  --type-meta: 0.8125rem;
   font-family: var(--font-body);
   font-synthesis: none;
   color: var(--ink);
   background: var(--paper);
-  --paper: #f4f3ee;
-  --paper-2: #eeefe8;
-  --surface: #fffefa;
-  --surface-soft: #f0f2eb;
-  --line: #dce0d6;
-  --muted: #626e66;
-  --ink: #22382e;
+  --paper: #f8f9fa;
+  --paper-2: #f0f2f3;
+  --surface: #ffffff;
+  --surface-soft: #f2f5f3;
+  --line: #e3e8e5;
+  --muted: #59665f;
+  --ink: #1e2c26;
   --accent: #294f43;
   --accent-hover: #1e3f34;
   --accent-soft: #eaf0e7;
@@ -24,6 +36,10 @@
   --red: #a33c3e;
   --shadow-card: 0 2px 4px #243b2d03, 0 8px 24px #243b2d04;
   --shadow-dialog: 0 24px 80px #14251c28, 0 4px 16px #14251c12;
+  --type-dialog-title: 1.5rem;
+  --type-subheading: 1rem;
+  --type-leading-reading: 1.65;
+  --overlay: #14251c3d;
 }
 * {
   box-sizing: border-box;
@@ -51,6 +67,10 @@ textarea {
 button {
   color: inherit;
   cursor: pointer;
+  font-size: var(--type-control);
+  font-weight: 500;
+  line-height: 1.4;
+  min-height: 44px;
 }
 button:disabled {
   cursor: default;
@@ -75,3 +95,8 @@ select {
     outline-color: Highlight;
   }
 }
+:where(h1) { font-size: var(--type-page-title); font-weight: 600; line-height: 1.25; text-wrap: balance; }
+:where(h2) { font-size: var(--type-section-title); font-weight: 600; line-height: 1.4; text-wrap: balance; }
+:where(h3) { font-size: var(--type-subheading); font-weight: 600; line-height: 1.4; }
+:where(p, li) { text-wrap: pretty; }
+input, textarea, select { font-size: var(--type-reading); }

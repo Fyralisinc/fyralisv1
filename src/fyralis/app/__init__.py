@@ -1,9 +1,15 @@
+from fyralis.app.media_contributions import MediaContributionService, MediaContributionStatus, MediaSubmission, MediaUploadReceipt
 from fyralis.app.authority_binding_http import AuthorityBindingHttpApp
 from fyralis.app.authority_bindings import (
     AuthorityBindingAuthorizer,
     AuthorityBindingDenied,
     AuthorityBindingService,
     AuthorityBindingWriteRequest,
+)
+from fyralis.app.capability_execution import (
+    CapabilityExecutionBinding,
+    CapabilityExecutionService,
+    StepTool,
 )
 from fyralis.app.capability_inquiries import (
     CapabilityAnswerReceipt,
@@ -20,9 +26,16 @@ from fyralis.app.capability_requests import (
     CapabilityRequestService,
     CapabilityReviewCommand,
 )
+from fyralis.app.company_work_installation import CompanyWorkInstallation
 from fyralis.app.compose import (
     RuntimeApplication,
     compose_runtime,
+)
+from fyralis.app.condition_observer import (
+    ConditionEvidenceObserver,
+    ConditionProbe,
+    ConditionReading,
+    ConditionSource,
 )
 from fyralis.app.decision_http import DecisionHttpApp
 from fyralis.app.decisions import (
@@ -42,12 +55,24 @@ from fyralis.app.delegations import (
     DelegationService,
     DelegationTransitionRequest,
 )
+from fyralis.app.demonstrations import (
+    DemoArtifact,
+    DemonstrationBasis,
+    DemonstrationImport,
+    DemonstrationService,
+    DemoStep,
+    TeachingCapture,
+    TeachingStep,
+)
 from fyralis.app.goal_briefs import GoalBriefRefreshRequest, GoalBriefRefreshResult
+
+# Deliberate public contracts used by current component boundaries.
 from fyralis.app.goal_clarifications import (
     GoalClarificationConflict,
     GoalClarificationDenied,
     GoalClarificationReceipt,
     GoalClarificationService,
+    HumanFeedbackRequest,
     HumanGoalClarificationRequest,
 )
 from fyralis.app.goal_declaration_http import GoalDeclarationHttpApp
@@ -61,6 +86,7 @@ from fyralis.app.goal_declarations import (
     GoalDeclarationService,
     ReviseGoalRequest,
 )
+from fyralis.app.goal_feedback import next_inputs, release_inputs, unique_inputs
 from fyralis.app.goal_gap_http import GoalGapHttpApp
 from fyralis.app.goal_gap_inquiries import GapInquiryAdmission, GapSupportingQuestion
 from fyralis.app.goal_gap_worker import (
@@ -97,6 +123,16 @@ from fyralis.app.goal_outcomes import (
     GoalOutcomeService,
 )
 from fyralis.app.identity_ingestion import IdentityIngestionResult, SourceIdentityIngestor
+from fyralis.app.improvement import (
+    AdoptionFact,
+    EvaluationManifest,
+    EvaluationSources,
+    ImprovementResult,
+    ImprovementService,
+    NativeMeasurement,
+    ProgramVersion,
+)
+from fyralis.app.person_goal_http import PersonGoalHttpApp
 from fyralis.app.review_observer import ReviewEvidenceObserver, ReviewSource
 from fyralis.app.scenario_http import ScenarioHttpApp
 from fyralis.app.scenarios import (
@@ -109,8 +145,11 @@ from fyralis.app.scenarios import (
     ScenarioWriteRequest,
 )
 from fyralis.app.shared_identity_batch import SharedIdentityBatchRunner
+from fyralis.app.work_artifacts import WorkArtifactService
 
 __all__ = [
+    "MediaContributionService", "MediaContributionStatus", "MediaSubmission", "MediaUploadReceipt",
+    "AdoptionFact",
     "AuthorityBindingAuthorizer",
     "AuthorityBindingDenied",
     "AuthorityBindingHttpApp",
@@ -129,6 +168,11 @@ __all__ = [
     "CapabilityRequestReceipt",
     "CapabilityRequestService",
     "CapabilityReviewCommand",
+    "CompanyWorkInstallation",
+    "ConditionEvidenceObserver",
+    "ConditionProbe",
+    "ConditionReading",
+    "ConditionSource",
     "CreateGoalRequest",
     "DecisionAuthorizer",
     "DecisionCommitRequest",
@@ -145,8 +189,11 @@ __all__ = [
     "DelegationTransitionRequest",
     "DemoArtifact",
     "DemoStep",
+    "DemonstrationBasis",
     "DemonstrationImport",
     "DemonstrationService",
+    "EvaluationManifest",
+    "EvaluationSources",
     "GapInquiryAdmission",
     "GapSupportingQuestion",
     "GoalApiHttpApp",
@@ -189,8 +236,14 @@ __all__ = [
     "GoalRelationWriteRequest",
     "GoalRouteWriteRequest",
     "GoalWithGap",
+    "HumanFeedbackRequest",
     "HumanGoalClarificationRequest",
     "IdentityIngestionResult",
+    "ImprovementResult",
+    "ImprovementService",
+    "NativeMeasurement",
+    "PersonGoalHttpApp",
+    "ProgramVersion",
     "ReviewEvidenceObserver",
     "ReviewSource",
     "ReviseGoalRequest",
@@ -206,57 +259,59 @@ __all__ = [
     "SharedIdentityBatchRunner",
     "SourceIdentityIngestor",
     "StepTool",
-    "WaitingOnUserQueue",
-    "compose_runtime",
-]
-
-from fyralis.app.capability_execution import (
-    CapabilityExecutionBinding,
-    CapabilityExecutionService,
-    StepTool,
-)
-from fyralis.app.company_work_installation import CompanyWorkInstallation
-from fyralis.app.condition_observer import (
-    ConditionEvidenceObserver,
-    ConditionProbe,
-    ConditionReading,
-    ConditionSource,
-)
-from fyralis.app.demonstrations import (
-    DemoArtifact,
-    DemonstrationBasis,
-    DemonstrationImport,
-    DemonstrationService,
-    DemoStep,
-    TeachingCapture,
-    TeachingStep,
-)
-from fyralis.app.improvement import (
-    AdoptionFact,
-    EvaluationManifest,
-    EvaluationSources,
-    ImprovementResult,
-    ImprovementService,
-    NativeMeasurement,
-    ProgramVersion,
-)
-from fyralis.app.work_artifacts import WorkArtifactService
-
-__all__ += [
-    "AdoptionFact",
-    "CompanyWorkInstallation",
-    "ConditionEvidenceObserver",
-    "ConditionProbe",
-    "ConditionReading",
-    "ConditionSource",
-    "DemonstrationBasis",
-    "EvaluationManifest",
-    "EvaluationSources",
-    "ImprovementResult",
-    "ImprovementService",
-    "NativeMeasurement",
-    "ProgramVersion",
     "TeachingCapture",
     "TeachingStep",
+    "WaitingOnUserQueue",
     "WorkArtifactService",
+    "compose_runtime",
+    "next_inputs",
+    "release_inputs",
+    "unique_inputs",
 ]
+
+from fyralis.app.workflow_authoring import (
+    WorkflowAuthoringService,
+    WorkflowCommand,
+)
+
+__all__ += ["WorkflowAuthoringService", "WorkflowCommand"]
+
+from fyralis.app.workflow_authoring_store import (
+    AuthoringConflict,
+    AuthoringNotFound,
+)
+
+__all__ += ["AuthoringConflict", "AuthoringNotFound"]
+
+from fyralis.app.runtime_settings import (
+    RuntimeSettings,
+    RuntimeSettingsService,
+    SettingsConflict,
+    SettingsUpdate,
+)
+
+__all__ += ["RuntimeSettings", "RuntimeSettingsService", "SettingsConflict", "SettingsUpdate"]
+
+from .capability_inquiries import HumanAnswer, HumanInquiryService, HumanInquiryReview
+from .human_requests import HumanInteraction
+from .human_inquiry_worker import HumanInquiryWorker
+
+__all__ += [
+    "HumanAnswer",
+    "HumanInquiryService",
+    "HumanInquiryReview",
+    "HumanInteraction",
+    "HumanInquiryWorker",
+]
+
+from .capability_inquiries import HumanQuestionCard
+
+__all__ += ["HumanQuestionCard"]
+
+from .understanding import UnderstandingContext, WorkUnderstanding, read_understanding
+
+__all__ += ["UnderstandingContext", "WorkUnderstanding", "read_understanding"]
+
+from .human_contact import ContactPolicy, ContactWindow
+
+__all__ += ["ContactPolicy", "ContactWindow"]

@@ -2,8 +2,10 @@
 
 import asyncio
 import base64
+import hashlib
 import json
 from collections.abc import Awaitable, Callable, Mapping
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import suppress
 from typing import Any, Literal, Protocol
 from urllib.parse import parse_qs
@@ -12,38 +14,58 @@ from uuid import uuid4
 from psycopg import Connection
 from pydantic import Field, SecretStr, ValidationError
 
-from fyralis.answering import GoalNextDenied, GoalNextRun, gap_principal_digest
+from fyralis.answering import (
+    GoalNextDenied,
+    GoalNextRun,
+    GroundedAnswer,
+    PostgresGoalGapStore,
+    PostgresGoalNextStore,
+    QuestionRequest,
+    gap_principal_digest,
+)
 from fyralis.app import (
     AuthorityBindingHttpApp,
     DecisionHttpApp,
     DelegationHttpApp,
     GoalApiHttpApp,
+    GoalGapConditionRead,
     GoalGapDenied,
     GoalGapRead,
     GoalGraphHttpApp,
     GoalGraphService,
     GoalHostPolicy,
     GoalWithGap,
+    PersonGoalHttpApp,
     RuntimeApplication,
     ScenarioHttpApp,
+    next_inputs,
+    release_inputs,
+    unique_inputs,
 )
-from fyralis.app.goal_gaps import GoalGapConditionRead
-from fyralis.app.person_goal_http import PersonGoalHttpApp
 from fyralis.evidence import EvidenceLedger
-from fyralis.foundation import Contract, EvidenceId, ObjectId, PrincipalContext, RunHandle, RunId
-from fyralis.product.ask import ProductAskHttpApp
+from fyralis.foundation import (
+    Contract,
+    EvidenceId,
+    HandleKind,
+    ObjectId,
+    PrincipalContext,
+    RunHandle,
+    RunId,
+)
 from fyralis.product.artifacts import ProductArtifactHttpApp
+from fyralis.product.ask import ProductAskHttpApp
 from fyralis.product.availability import product_availability
 from fyralis.product.changes import ProductChangeReader
 from fyralis.product.demonstrations import ProductDemonstrationHttpApp
 from fyralis.product.feedback import ProductFeedbackHttpApp
 from fyralis.product.goal_work import ProductGoalWorkHttpApp
-from fyralis.product.session import ProductBrowserSessionApp
+from fyralis.product.session import BrowserIdentity, ProductBrowserSessionApp
 from fyralis.product.work import ProductWorkHttpApp
-from fyralis.retrieval import PostgresRetrieval, RetrievalSnapshot
+from fyralis.retrieval import PostgresRetrieval, RetrievalSnapshot, make_run_handle
 from fyralis.semantic_loop import (
     GoalGraphSnapshot,
     GoalNextAction,
+    GoalNextAnswer,
     GoalNextGoal,
     GoalStoreConflict,
     GoalVersion,
@@ -52,6 +74,8 @@ from fyralis.semantic_loop import (
     PostgresGoalStore,
     PostgresInvestigationStore,
     PostgresObjectLocalStateStore,
+    SavedGoalContext,
+    SavedGoalRecord,
 )
 
 
@@ -185,6 +209,12 @@ class ProductGoalTrajectory(Contract):
     current_states: tuple[ProductTrajectoryState, ...]
 
 
+class ProductGoalCompletion(Contract):
+    reason: str
+    recorded_at: str
+    evidence_ids: tuple[str, ...]
+
+
 class ProductGoalFocus(Contract):
     decision_updates: tuple[dict[str, Any], ...] = ()
     connections: tuple[dict[str, Any], ...] = ()
@@ -198,6 +228,7 @@ class ProductGoalFocus(Contract):
     execution_coverage: tuple[ProductGoalConditionCoverage, ...] = ()
     trajectory: ProductGoalTrajectory | None = None
     related_goals: tuple[ProductGoalSummary, ...] = ()
+    completion: ProductGoalCompletion | None = None
 
 
 class ProductGoalReviewItem(Contract):
@@ -289,6 +320,29 @@ class _GoalGaps(Protocol):
 
 class _GoalNext(Protocol):
     def read(self, principal: PrincipalContext, goal_id: str, run_id: str) -> GoalNextRun: ...
+
+
+def _saved_judgment_text(answer: GroundedAnswer) -> str:
+    """Keep the complete authorized decision alongside its explanatory prose."""
+    parts = [answer.rendered_text]
+    for name in ("goal_gap", "goal_next"):
+        judgment = getattr(answer, name)
+        if judgment is not None:
+            parts.append(f"Saved {name} (derived judgment): " + judgment.model_dump_json())
+    return "\n".join(parts)
+
+
+def _saved_next_summary(nxt: GoalNextAnswer) -> dict[str, Any]:
+    item = nxt.recommendation
+    if item is None:
+        text = ("No next step was recommended." if nxt.status == "no_next"
+                else "The saved context was insufficient to recommend a next step.")
+    else:
+        field = {"question": "question", "action": "statement", "goal": "desired_state"}[
+            item.type
+        ]
+        text = f"Saved next {item.type}: {getattr(item, field)}\n{item.rationale}"
+    return {"text": text, "factual": False, "citations": []}
 
 
 class ProductGoalService:
@@ -612,6 +666,88 @@ class ProductGoalService:
             ),
         )
 
+    def enrich_question(self, request: QuestionRequest) -> QuestionRequest:
+        """Freeze read-only saved judgments and all their inputs before ordinary Ask.
+
+        Current native readers authorize the full records; immutable receipt reads below
+        only flatten that same custody. Original citations seed bounded source delivery,
+        while uncited inputs remain mandatory authorization/replay dependencies.
+        """
+        if not (
+            request.config.product_question
+            and request.config.prompt_version.startswith(
+                ("product-ask-v34-", "product-ask-v35-", "product-ask-v36-", "product-ask-v37-")
+            )
+            and request.goal_id is not None
+            # An explicit State choice is an existing exact-record read, not a
+            # request to synthesize over the saved Goal assessment.
+            and not request.state_candidate_version_ids
+        ):
+            return request
+        if request.goal_saved_context is not None:
+            if request.goal_saved_context.goal_id != request.goal_id:
+                raise GoalGapDenied("Saved context belongs to another selected Goal")
+            return request
+        current = self._gaps.get(
+            request.principal, request.goal_id, snapshot=request.snapshot,
+            publication_sequence=request.goal_publication_sequence, include_connections=False,
+        )
+        if not self._authorizer(request.principal, current.goal):
+            raise GoalGapDenied("Goal is inaccessible")
+        if (request.message_goal_version_id is not None
+                and request.message_goal_version_id != current.goal.version_id):
+            # The message still refers to the founder's original version. Do not
+            # relabel it or attach a different version's saved assessment. Ordinary
+            # authorized Ask can answer; report admission separately returns the
+            # existing needs-review receipt for explicit correction.
+            return request
+        records = []
+        dependencies = list(request.goal_feedback_inputs)
+        originals = list(request.context_evidence_ids)
+        gap = current.current_gap
+        if gap.answer is not None and gap.assessment_id is not None:
+            assessment = PostgresGoalGapStore(self._connect).get_assessment(
+                request.principal, gap.assessment_id
+            )
+            if (assessment is None or assessment.goal_id != request.goal_id
+                    or assessment.goal_version_id != current.goal.version_id
+                    or assessment.released.answer != gap.answer):
+                raise GoalGapDenied("Authorized saved assessment no longer matches its receipt")
+            records.append(SavedGoalRecord(
+                kind="assessment", record_id=gap.assessment_id, freshness=gap.freshness,
+                text=_saved_judgment_text(gap.answer),
+            ))
+            dependencies.extend(release_inputs(assessment.released))
+            originals.extend(c.evidence_id for s in gap.answer.segments for c in s.citations)
+            latest = self._latest_next(request.principal, request.goal_id, gap)
+            if (latest is not None and latest.answer is not None
+                    and latest.freshness != "unavailable"):
+                store = PostgresGoalNextStore(self._connect)
+                row = store.get(request.principal, run_id=latest.run_id)
+                result = None if row is None or row["released"] is None else store.released(row)
+                if (result is None or result.frozen.gap.goal_id != request.goal_id
+                        or result.frozen.command.expected_goal_version_id != current.goal.version_id
+                        or result.frozen.gap.assessment_id != gap.assessment_id
+                        or result.released.answer != latest.answer):
+                    raise GoalGapDenied("Authorized saved Next no longer matches its receipt")
+                records.append(SavedGoalRecord(
+                    kind="next", record_id=latest.run_id, freshness=latest.freshness,
+                    text=_saved_judgment_text(latest.answer),
+                ))
+                dependencies.extend(next_inputs(result))
+                originals.extend(c.evidence_id for s in latest.answer.segments for c in s.citations)
+        supplied = {record.kind for record in records}
+        kinds: tuple[Literal["assessment", "next"], ...] = ("assessment", "next")
+        return QuestionRequest.model_validate_json(request.model_copy(update={
+            "goal_saved_context": SavedGoalContext(
+                goal_id=current.goal.goal_id, goal_version_id=current.goal.version_id,
+                records=tuple(records),
+                not_supplied=tuple(kind for kind in kinds if kind not in supplied),
+            ),
+            "goal_feedback_inputs": unique_inputs(tuple(dependencies)),
+            "context_evidence_ids": tuple(dict.fromkeys(originals)),
+        }).model_dump_json())
+
     def ask_saved(
         self, principal: PrincipalContext, goal_id: str | None, kind: str
     ) -> dict[str, Any]:
@@ -709,12 +845,16 @@ class ProductGoalService:
                     "citations": [citations[evidence_id].model_dump(mode="json")
                                   for evidence_id in brief.evidence_ids],
                 }
+        if kind == "next" and answer is not None and answer.goal_next is not None:
+            summary = _saved_next_summary(answer.goal_next)
+            text = summary["text"] + "\n" + text
         return {
             **({"summary_segment": summary} if summary is not None else {}),
             "answer": text,
             "freshness": freshness,
             "coverage_statement": note if answer is None else answer.coverage_statement + "\n" + note,
             "segments": [
+                *([summary] if kind == "next" and summary is not None else []),
                 *(
                     [{"text": note, "factual": False, "citations": []}]
                     if answer is None
@@ -820,7 +960,24 @@ class ProductGoalService:
             )
             related_methods = self._creation_methods(principal, tuple(g.goal_id for g in related))
             related_dates = self._source_observed_dates(principal, tuple(related))
+            completion = None
+            if current.goal.status == "closed" and current.goal.close_reason == "achieved":
+                for offset, version in enumerate(history):
+                    if (
+                        version.version != current.goal.version - offset
+                        or version.status != "closed"
+                        or version.close_reason != "achieved"
+                    ):
+                        break
+                    if version.operation == "close":
+                        completion = ProductGoalCompletion(
+                            reason=version.reason,
+                            recorded_at=version.created_at.isoformat(),
+                            evidence_ids=tuple(str(value) for value in version.operation_evidence_ids),
+                        )
+                        break
             return ProductGoalFocus(
+                completion=completion,
                 decision_updates=self._decision_updates(principal, goal_id),
                 connections=current.connections,
                 snapshot=context,
@@ -892,6 +1049,7 @@ class ProductGoalService:
                     goal.goal_id,
                     snapshot=snapshot,
                     publication_sequence=publication,
+                    include_connections=False,
                 ).current_gap
             except GoalGapDenied:
                 return False
@@ -925,18 +1083,9 @@ class ProductGoalService:
         # participation. Candidate selection is not authorization; each current Gap is re-read.
         with self._connect() as connection:
             assessed = connection.execute(
-                """SELECT DISTINCT v.goal_id
-                   FROM semantic_runs.goal_gap_views v
-                   JOIN semantic_runs.goal_gap_assessments a
-                     ON a.tenant_id=v.tenant_id AND a.assessment_id=v.latest_assessment_id
-                   WHERE v.tenant_id=%s AND v.principal_digest=%s
-                     AND ((COALESCE(a.record->'released'->'receipt'->'inputs'->'object_ids',
-                                  '[]'::jsonb) ? %s
-                     AND EXISTS (
-                     SELECT 1 FROM jsonb_array_elements(
-                       a.record->'released'->'answer'->'goal_gap'->'conditions') c,
-                       jsonb_array_elements(COALESCE(c->'interventions','[]'::jsonb)) i
-                     )) OR EXISTS (
+                """WITH saved AS (
+                   SELECT v.goal_id, a.record,
+                     EXISTS (
                        SELECT 1 FROM evidence.items reply
                        WHERE reply.tenant_id=v.tenant_id
                          AND reply.source_instance_id IN (
@@ -945,17 +1094,46 @@ class ProductGoalService:
                          AND reply.attributes @> jsonb_build_array(
                            jsonb_build_array('goal_id',v.goal_id),
                            jsonb_build_array('authenticated_principal_id',%s::text))
-                     ))
-                   ORDER BY v.goal_id""",
+                     ) AS contributed
+                   FROM semantic_runs.goal_gap_views v
+                   JOIN semantic_runs.goal_gap_assessments a
+                     ON a.tenant_id=v.tenant_id AND a.assessment_id=v.latest_assessment_id
+                   WHERE v.tenant_id=%s AND v.principal_digest=%s
+                   )
+                   SELECT goal_id, record->'released'->'receipt'->'inputs'->'exposure'->'snapshot',
+                     jsonb_path_query_array(record,
+                       '$.released.answer.goal_gap.conditions[*].interventions[*].person.token'),
+                     contributed
+                   FROM saved
+                   WHERE ((COALESCE(record->'released'->'receipt'->'inputs'->'object_ids',
+                                  '[]'::jsonb) ? %s
+                     AND EXISTS (
+                     SELECT 1 FROM jsonb_array_elements(
+                       record->'released'->'answer'->'goal_gap'->'conditions') c,
+                       jsonb_array_elements(COALESCE(c->'interventions','[]'::jsonb)) i
+                     )) OR contributed)
+                   ORDER BY goal_id""",
                 (
+                    "person-object:" + str(person),
+                    str(principal.principal_id),
                     str(principal.tenant_id),
                     gap_principal_digest(principal),
                     str(person),
-                    "person-object:" + str(person),
-                    str(principal.principal_id),
                 ),
             ).fetchall()
-        for (goal_id,) in assessed:
+        for goal_id, issued_snapshot, intervention_handles, contributed in assessed:
+            # Match the same issued Person handle used by the canonical Gap projection,
+            # including People issued through State beyond exposure.objects. This only
+            # excludes unrelated candidates; every retained candidate is freshly authorized.
+            if not contributed:
+                person_handle = make_run_handle(
+                    principal.tenant_id,
+                    RetrievalSnapshot.model_validate_json(json.dumps(issued_snapshot)),
+                    HandleKind.OBJECT,
+                    str(person),
+                )
+                if person_handle.token not in intervention_handles:
+                    continue
             selected = self._goals.load(
                 principal.tenant_id,
                 principal,
@@ -1891,6 +2069,7 @@ class ProductGoalService:
         *,
         owner_object_ids: frozenset[ObjectId],
         company_name: str = "Company",
+        evidence_owner_object_ids: frozenset[ObjectId] = frozenset(),
         cursor: str | None = None,
         limit: int = 20,
         include_state: bool = True,
@@ -1909,17 +2088,27 @@ class ProductGoalService:
             standing=standing,
             pinned=pinned,
         )
-        gap_views = {
-            summary.goal_id: self._gaps.get(
+        active_goals = tuple(summary for summary in index.goals if summary.status == "active")
+
+        def read_gap(summary: ProductGoalSummary) -> GoalWithGap:
+            return self._gaps.get(
                 principal,
                 summary.goal_id,
                 snapshot=index.snapshot,
                 publication_sequence=index.publication_sequence,
                 include_connections=False,
             )
-            for summary in index.goals
-            if summary.status == "active"
-        }
+
+        # These are independent read-only boundaries with their own connections and fresh
+        # authorization. Keep the page order and bound fan-out below the host's pool size.
+        with ThreadPoolExecutor(max_workers=4, thread_name_prefix="goal-card-read") as reads:
+            gap_views = dict(
+                zip(
+                    (summary.goal_id for summary in active_goals),
+                    reads.map(read_gap, active_goals),
+                    strict=True,
+                )
+            )
         review_items = self._review_items(principal, index, gap_views=gap_views)
         read_ids = self._read_notification_ids(principal)
         changes = tuple(
@@ -2343,9 +2532,11 @@ class ProductGoalHttpApp:
         authenticate: Callable[[Mapping[str, str]], PrincipalContext | None],
         owner_object_ids: frozenset[ObjectId],
         company_name: str = "Company",
+        evidence_owner_object_ids: frozenset[ObjectId] = frozenset(),
     ) -> None:
         self._service, self._authenticate, self._owners = service, authenticate, owner_object_ids
         self._company_name = company_name
+        self._evidence_owners = owner_object_ids | evidence_owner_object_ids
 
     async def __call__(
         self,
@@ -2446,7 +2637,7 @@ class ProductGoalHttpApp:
                 await self._send(send, 200, {"notification_id": notification_id, "unread": False})
                 return
             if route == "evidence":
-                if not self._owners:
+                if not self._evidence_owners:
                     raise GoalGapDenied("Product company reading is not configured")
                 assert evidence_id is not None
                 source = await asyncio.to_thread(self._service.evidence, principal, evidence_id)
@@ -2606,10 +2797,19 @@ class ProductGoalApiHttpApp:
         *,
         bearer_secret: SecretStr,
         policy: GoalHostPolicy,
+        ask_enabled: bool = True,
     ) -> None:
         self._legacy = GoalApiHttpApp(runtime, bearer_secret=bearer_secret, policy=policy)
+        from fyralis.product.runtime_settings import ProductRuntimeSettingsHttpApp
+
+        self._settings = ProductRuntimeSettingsHttpApp(
+            runtime.runtime_settings, self._legacy.authenticate
+        )
         from fyralis.product.workflow_authoring import ProductWorkflowAuthoringHttpApp
-        self._workflow_authoring = ProductWorkflowAuthoringHttpApp(runtime.workflow_authoring, authenticate=self._legacy.authenticate)
+
+        self._workflow_authoring = ProductWorkflowAuthoringHttpApp(
+            runtime.workflow_authoring, authenticate=self._legacy.authenticate
+        )
         self._work = ProductWorkHttpApp(runtime.work, authenticate=self._legacy.authenticate)
         installation = runtime.work_installation
         self._work.context = (
@@ -2630,8 +2830,12 @@ class ProductGoalApiHttpApp:
             capture=installation.capture if installation else None,
             authorize_read=installation.authorize_artifact_read if installation else None,
         )
-        self._goal_work = ProductGoalWorkHttpApp(runtime.goal_next, runtime.capability_execution, authenticate=self._legacy.authenticate)
-        self._demonstrations = ProductDemonstrationHttpApp(runtime.demonstrations, authenticate=self._legacy.authenticate)
+        self._goal_work = ProductGoalWorkHttpApp(
+            runtime.goal_next, runtime.capability_execution, authenticate=self._legacy.authenticate
+        )
+        self._demonstrations = ProductDemonstrationHttpApp(
+            runtime.demonstrations, authenticate=self._legacy.authenticate
+        )
         goal_service = ProductGoalService(
             retrieval=runtime.retrieval,
             goals=runtime.goals,
@@ -2648,6 +2852,7 @@ class ProductGoalApiHttpApp:
             authenticate=self._legacy.authenticate,
             owner_object_ids=policy.product_goal_owner_object_ids,
             company_name=policy.company_name,
+            evidence_owner_object_ids=policy.human_report_owner_object_ids,
         )
         self._graph = GoalGraphHttpApp(
             runtime.goal_graphs,
@@ -2683,25 +2888,59 @@ class ProductGoalApiHttpApp:
             authenticate=self._legacy.authenticate,
             actor_object_id=policy.actor_object_id,
         )
+        from fyralis.product.human_inquiries import ProductHumanInquiryHttpApp
+
+        self._human_inquiries = ProductHumanInquiryHttpApp(
+            runtime.human_inquiries,
+            authenticate=self._legacy.authenticate,
+            report_owner_object_ids=policy.human_report_owner_object_ids
+            | policy.clarification_owner_object_ids,
+            contact_policy=policy.human_contact_policy,
+        )
+        from fyralis.app import read_understanding
+        from fyralis.product.human_inquiries import ProductUnderstandingHttpApp
+
+        read_owners = policy.product_goal_owner_object_ids | policy.human_report_owner_object_ids
+        self._understanding = ProductUnderstandingHttpApp(
+            lambda p, context: read_understanding(runtime, p, context, read_owners),
+            lambda p, query, selected: runtime.human_inquiries.context_options(
+                p, read_owners, query, selected, reporting=False
+            ),
+            authenticate=self._legacy.authenticate,
+        )
         self._feedback = ProductFeedbackHttpApp(
-            runtime.goal_clarifications, authenticate=self._legacy.authenticate,
-            owner_object_ids=policy.clarification_owner_object_ids,
+            runtime.goal_clarifications,
+            authenticate=self._legacy.authenticate,
+            owner_object_ids=policy.clarification_owner_object_ids
+            | policy.human_report_owner_object_ids,
         )
         from fyralis.product.conversation import ProductConversation
+
         self._ask = ProductAskHttpApp(
             runtime.answering,
+            understanding_reader=lambda p, context: read_understanding(
+                runtime, p, context, read_owners
+            ),
+            understanding_owner_object_ids=read_owners,
+            question_config=(
+                runtime.answering.product_config if runtime.runtime_settings else None
+            ),
+            allow_execution=ask_enabled,
             work=runtime.work,
             conversation=ProductConversation(
                 runtime.goal_clarifications,
                 work=runtime.work,
                 workflow_authoring=runtime.workflow_authoring,
-                workflow_references=runtime.workflow_authoring.conversation_references if runtime.workflow_authoring else (lambda p, r: frozenset()),
-                owners=policy.clarification_owner_object_ids,
+                workflow_references=runtime.workflow_authoring.conversation_references
+                if runtime.workflow_authoring
+                else (lambda p, r: frozenset()),
+                owners=policy.clarification_owner_object_ids | policy.human_report_owner_object_ids,
                 goal_reader=lambda principal, goal_id: goal_service.focus(
                     principal, goal_id, include_state=False
                 ),
             ),
             record_reader=goal_service.ask_saved,
+            question_context_reader=goal_service.enrich_question,
             object_reader=runtime.objects,
             authenticate=self._legacy.authenticate,
             goal_reader=lambda principal, goal_id: goal_service.focus(
@@ -2733,13 +2972,32 @@ class ProductGoalApiHttpApp:
     ) -> None:
         path = str(scope.get("path", ""))
         parts = path.strip("/").split("/")
-        if scope["type"] == "http" and len(parts) == 5 and parts[0] == "goals" and parts[2] == "next" and parts[4] == "work":
+        if scope["type"] == "http" and path == "/runtime-settings":
+            await self._settings(scope, receive, send)
+            return
+        if (
+            scope["type"] == "http"
+            and len(parts) in {4, 5}
+            and parts[0] == "goals"
+            and parts[2] == "pursuits"
+        ):
+            await self._goal_work(scope, receive, send)
+            return
+        if (
+            scope["type"] == "http"
+            and len(parts) == 5
+            and parts[0] == "goals"
+            and parts[2] == "next"
+            and parts[4] == "work"
+        ):
             await self._goal_work(scope, receive, send)
             return
         if scope["type"] == "http" and path.startswith("/workflows/authoring/"):
             await self._workflow_authoring(scope, receive, send)
             return
-        if scope["type"] == "http" and (path == "/demonstrations" or path.startswith("/demonstrations/")):
+        if scope["type"] == "http" and (
+            path == "/demonstrations" or path.startswith("/demonstrations/")
+        ):
             await self._demonstrations(scope, receive, send)
             return
         if scope["type"] == "http" and (path == "/work" or path.startswith("/work/")):
@@ -2747,6 +3005,17 @@ class ProductGoalApiHttpApp:
             return
         if scope["type"] == "http" and (path == "/artifacts" or path.startswith("/artifacts/")):
             await self._artifacts(scope, receive, send)
+            return
+        if scope["type"] == "http" and path in {"/understanding", "/understanding/context"}:
+            await self._understanding(scope, receive, send)
+            return
+        if scope["type"] == "http" and (
+            path.startswith("/media/")
+            or path == "/human-questions"
+            or path.startswith("/human-questions/")
+            or (path == "/human-reports" or path.startswith("/human-reports/"))
+        ):
+            await self._human_inquiries(scope, receive, send)
             return
         if scope["type"] == "http" and path == "/ask/feedback":
             await self._feedback(scope, receive, send)
@@ -2811,8 +3080,12 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
         secure_cookie: bool = True,
         operation_availability: Mapping[str, bool] | None = None,
         direct_local_access: bool = False,
+        require_session_context: bool = False,
+        release_id: str | None = None,
     ) -> None:
         operations, owner_options = product_availability(runtime, policy)
+        if runtime.runtime_settings is not None:
+            operations["runtime_settings"] = runtime.runtime_settings.permitted(policy.principal)
         if operation_availability is not None:
             operations = {
                 name: permitted and operation_availability.get(name, permitted)
@@ -2831,7 +3104,8 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
                     {"object_id": str(provider.object_id), "name": provider.canonical_name},
                 )
         super().__init__(
-            ProductGoalApiHttpApp(runtime, bearer_secret=bearer_secret, policy=policy),
+            ProductGoalApiHttpApp(runtime, bearer_secret=bearer_secret, policy=policy,
+                                  ask_enabled=operations["ask"]),
             bearer_secret=bearer_secret,
             origin=origin,
             secure_cookie=secure_cookie,
@@ -2840,4 +3114,12 @@ class ProductGoalBrowserHttpApp(ProductBrowserSessionApp):
             goal_owner_options=owner_options if operations["goal_create"] else (),
             direct_local_access=direct_local_access,
             capability_provider_options=capability_options,
+            identity=BrowserIdentity(
+                tenant_id=str(policy.principal.tenant_id),
+                principal_id=str(policy.principal.principal_id),
+                actor_object_id=None if policy.actor_object_id is None else str(policy.actor_object_id),
+                policy_revision=hashlib.sha256(policy.model_dump_json().encode()).hexdigest(),
+            ),
+            require_session_context=require_session_context,
+            release_id=release_id,
         )

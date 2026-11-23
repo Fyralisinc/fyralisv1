@@ -23,6 +23,7 @@ from fyralis.objects.discovery import (
     IdentitySupport,
     IdentityValidationError,
     anchor_identity_output,
+    source_spans,
     validate_identity_output,
 )
 from fyralis.objects.errors import (
@@ -37,6 +38,15 @@ from fyralis.objects.errors import (
     ObjectRegistryError,
     ObjectSourceIdentityConflict,
 )
+from fyralis.objects.identity_family import (
+    _visible_identity_families as visible_identity_families,
+)
+
+# Deliberate public contracts used by current component boundaries.
+from fyralis.objects.identity_family import (
+    visible_identity_family_members,
+    visible_identity_representatives,
+)
 from fyralis.objects.identity_review import IdentityReviewPopulation, IdentityReviewReader
 from fyralis.objects.identity_service import (
     DirectoryIdentity,
@@ -45,9 +55,12 @@ from fyralis.objects.identity_service import (
     IdentityService,
     PreparedIdentity,
 )
+from fyralis.objects.identity_views import visible_identity_ids, visible_identity_rows
+from fyralis.objects.native_identity import NativeIdentityClaim, admit_native_identity
 from fyralis.objects.payload import normalize_alias
-from fyralis.objects.postgres import ObjectFaultInjector, ObjectRegistry
+from fyralis.objects.postgres import ObjectFaultInjector, ObjectPublicationFence, ObjectRegistry
 from fyralis.objects.resolution import (
+    is_grammatical_reference,
     GroundingCandidate,
     GroundingMatch,
     exact_grounding_matches,
@@ -121,6 +134,7 @@ __all__ = [
     "Mention",
     "MergeMutationResult",
     "MergeObjectsRequest",
+    "NativeIdentityClaim",
     "Object",
     "ObjectAccessDenied",
     "ObjectAlias",
@@ -140,6 +154,7 @@ __all__ = [
     "ObjectOutboxClaimConflict",
     "ObjectOutboxEvent",
     "ObjectOutboxStatus",
+    "ObjectPublicationFence",
     "ObjectReader",
     "ObjectRegistry",
     "ObjectRegistryError",
@@ -152,17 +167,16 @@ __all__ = [
     "Resolution",
     "ResolutionKind",
     "SourceReferenceInput",
+    "admit_native_identity",
     "exact_grounding_matches",
     "anchor_identity_output",
     "is_grammatical_reference",
     "normalize_alias",
     "source_spans",
     "validate_identity_output",
+    "visible_identity_families",
+    "visible_identity_family_members",
+    "visible_identity_ids",
+    "visible_identity_representatives",
+    "visible_identity_rows",
 ]
-
-from fyralis.objects.discovery import (
-    source_spans,
-)
-from fyralis.objects.resolution import (
-    is_grammatical_reference,
-)

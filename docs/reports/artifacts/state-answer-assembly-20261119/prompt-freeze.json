@@ -1,0 +1,7 @@
+{
+  "state_answer_guidance": "310c3d048ee8302cb4b4353bfc3a5cd75300f30b490d38f6002aab43255c2500",
+  "native_semantic_policy": "64ad3dd0242e7397a92b19cec837c963d6c86f04da14c334b159c2600e23aad9",
+  "granularity_guidance": "b02d9997e4b6087eb85679ee7e0ab5b638a0e99053ba6786135392fb268a99c1",
+  "native_version": "native-subject-state-v12-focused-state-answers",
+  "rule": "Frozen before creating two new transfer cases, no post-output prompt tuning."
+}

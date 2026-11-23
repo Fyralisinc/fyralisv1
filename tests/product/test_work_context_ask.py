@@ -41,6 +41,36 @@ class Answering:
         )[1]
 
 
+def test_late_interpreted_reply_cannot_bind_a_newer_native_question(work_database):
+    work_id = "question-changes-during-ask"
+    svc, _, _ = service(work_database, [
+        WorkDecision(kind="wait", wait=WorkWait(key="first-question", reason="human_decision",
+            question="Name the reviewer", expires_at=NOW + timedelta(minutes=5))),
+        WorkDecision(kind="wait", wait=WorkWait(key="second-question", reason="human_decision",
+            question="Name the release owner", expires_at=NOW + timedelta(minutes=5))),
+    ])
+    svc.submit(P, frame(command_id=work_id).request)
+    first = svc.tick(P, work_id)
+    text = "Reply to work " + work_id + ": Mina is the reviewer."
+
+    class Delayed(Answering):
+        def ask_product(self, req, **kwargs):
+            assert req.message_reply_target.question_key == "first-question"
+            svc.control(P, work_id, command_id="earlier-answer", expected_version=first.version,
+                kind="reply", wait_key=first.wait.key, message="Earlier explicit requester answer.")
+            assert svc.tick(P, work_id).wait.key == "second-question"
+            return super().ask_product(req, **kwargs)
+
+    answering = Delayed(control("reply", work_id, text))
+    status, response = asyncio.run(request(app_for(answering, svc), (), "/ask", "POST",
+        body(work_id, message=text)))
+    assert status == 200, response
+    assert "work" not in response["message_receipt"]
+    current = svc.read(P, work_id)
+    assert current.status == "waiting" and current.wait.key == "second-question"
+    assert text not in "\n".join(current.messages)
+
+
 def setup_work(work_database, work_id="selected-native-job", *, wait=False):
     svc, state, model = service(
         work_database,

@@ -1,0 +1,11 @@
+{
+  "owned_database_count": 4,
+  "owned_databases_absent": true,
+  "catalog_matches": [],
+  "models_running": false,
+  "model_allowance_closed": true,
+  "model_calls": 6,
+  "in_flight": 0,
+  "unknown_usage": 0,
+  "originals_and_protocol_receipts_preserved": true
+}

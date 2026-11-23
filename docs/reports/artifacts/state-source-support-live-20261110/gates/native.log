@@ -1,0 +1,6 @@
+native_loop: PASS
+contracts: PASS
+architecture: PASS
+preservation: PASS
+typing: PASS
+frontend: PASS

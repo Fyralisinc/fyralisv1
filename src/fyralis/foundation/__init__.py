@@ -7,7 +7,12 @@ from fyralis.foundation.access import (
 )
 from fyralis.foundation.clock import Clock, FrozenClock, SystemClock
 from fyralis.foundation.contract import Contract
-from fyralis.foundation.errors import ContractConflict, FyralisError, StaleSnapshot
+from fyralis.foundation.errors import (
+    ContractConflict,
+    FyralisError,
+    RedactedProviderError,
+    StaleSnapshot,
+)
 from fyralis.foundation.ids import (
     CommandId,
     EvidenceId,
@@ -20,6 +25,8 @@ from fyralis.foundation.ids import (
     SourceInstanceId,
     TenantId,
 )
+from fyralis.foundation.pursuit_allowance import PursuitDispatchDenied
+from fyralis.foundation.schema_fields import declared_schema_at
 
 __all__ = [
     "AccessLabel",
@@ -38,6 +45,8 @@ __all__ = [
     "PrincipalContext",
     "PrincipalId",
     "PropositionId",
+    "PursuitDispatchDenied",
+    "RedactedProviderError",
     "RunHandle",
     "RunId",
     "SourceInstanceId",
@@ -46,6 +55,10 @@ __all__ = [
     "TenantId",
     "UsageAccounting",
     "can_read",
+    "declared_schema_at",
 ]
 
+from fyralis.foundation.bearer import parse_bearer_authorization
 from fyralis.foundation.usage import FairnessBudget, UsageAccounting
+
+__all__ += ["parse_bearer_authorization"]

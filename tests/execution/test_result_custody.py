@@ -258,10 +258,19 @@ def test_changed_original_blocks_current_use_then_native_refresh_replans_and_com
     if boundary == "before_model":
         advance()
         svc.runner.model = Script([WorkDecision(kind="complete", evidence_commands=("verify",))])
-        with pytest.raises(PermissionError, match="result sources"):
-            svc.tick(P, saved.request.command_id)
-        blocked = svc.read(P, saved.request.command_id)
-        assert blocked.model_calls == 2 and not svc.runner.model.contexts
+        blocked = svc.tick(P, saved.request.command_id)
+        # A moved source head is refreshable. Normal tick invalidates the saved proof
+        # before reasoning and refuses completion until a new plan and proof exist.
+        assert blocked.model_calls == 3 and len(svc.runner.model.contexts) == 1
+        assert blocked.status != "completed" and blocked.plan_needs_revision
+        assert old_command in blocked.invalidated_commands
+        context = svc.runner.model.contexts[0]
+        assert old_command in context.frame.invalidated_commands
+        assert context.frame.plan_needs_revision
+        assert blocked.tool_calls == saved.tool_calls
+        assert blocked.request == original_request
+        assert blocked.plan_history == saved.plan_history
+        assert "Persist a current small plan" in blocked.messages[-1]
     else:
 
         class AdvancingModel:

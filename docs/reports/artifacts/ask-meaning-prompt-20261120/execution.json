@@ -1,0 +1,89 @@
+{
+  "branch": "codex/multimodal-ingestion-20261111",
+  "prompt_identity": "product-ask-v37-concise-meaning",
+  "limits": {
+    "calls": 6,
+    "calls_per_case": 2,
+    "wall_seconds": 300,
+    "input_tokens": 200000,
+    "input_bytes": 5000000
+  },
+  "profile": {
+    "model": "gpt-6-sol",
+    "reasoning_effort": "medium",
+    "timeout_seconds": 120
+  },
+  "usage": {
+    "physical_calls": 6,
+    "prompt_bytes": 230713,
+    "response_schema_bytes": 13648,
+    "mcp_response_bytes": 0,
+    "output_bytes": 13346,
+    "reported_turns": 6,
+    "input_tokens": 134435,
+    "cached_input_tokens": 0,
+    "output_tokens": 3775,
+    "reasoning_output_tokens": 904,
+    "reserved_input_tokens": 0,
+    "reported_input_calls": 6,
+    "in_flight_calls": 0,
+    "unknown_input_calls": 0
+  },
+  "elapsed_seconds": 149.2207494999966,
+  "pairs": [
+    {
+      "case": "alpen",
+      "question_records_state_and_grammar_exact_except_native_reference_labels": true,
+      "prompt_only_changed": true,
+      "emitted_text_exact_to_authored_fields": true,
+      "saved_and_fresh_process_cold_exact": true,
+      "baseline_policy_characters": 14878,
+      "candidate_policy_characters": 7361
+    },
+    {
+      "case": "aster",
+      "question_records_state_and_grammar_exact_except_native_reference_labels": true,
+      "prompt_only_changed": true,
+      "emitted_text_exact_to_authored_fields": true,
+      "saved_and_fresh_process_cold_exact": true,
+      "baseline_policy_characters": 14878,
+      "candidate_policy_characters": 7361
+    },
+    {
+      "case": "nacre",
+      "question_records_state_and_grammar_exact_except_native_reference_labels": true,
+      "prompt_only_changed": true,
+      "emitted_text_exact_to_authored_fields": true,
+      "saved_and_fresh_process_cold_exact": true,
+      "baseline_policy_characters": 14878,
+      "candidate_policy_characters": 7361
+    }
+  ],
+  "native_and_live_owned_databases_retired": true,
+  "prompt_only_change": true,
+  "no_reviewer_or_new_architecture": true,
+  "semantic_complete_and_concise": false,
+  "source_signature_sha256": "49b37da3f8c5e0c8433392e5dde64c4f84059c490861ded041e1c59ad31c88b1",
+  "source_file_count": 2941,
+  "changed_source_files": {
+    "src/fyralis/providers/product_ask_cli.py": "121d8ca986cbeea36294a6c40c6ea284e181f65a59870c856b7975aa829e3445",
+    "src/fyralis/product/ask.py": "9f58007edc408d8d4939c5c6bbe32979662141aabaa9f9bedf876f33aa116155",
+    "tests/providers/test_ask_meaning_prompt.py": "dda56f9c5f01f9dc9c60cb68c77984bfc4ac2cb5dced60f402d702561b3d8b15",
+    "tests/product/test_qualified_findings_loop.py": "44c6dbcde440bff2a9465b6df85abf396331b19bfc5019a27c9b921714f80a8c",
+    "scripts/consolidation_guarantees.json": "31c172428b073911d41ef5fa519d7461c943c8cdb4acd9461f412e81e1f800c8"
+  },
+  "proof_logs": {
+    "failing-regression.log": "4320dd814f1ec54dc7061f81dbf98a1df48f4274c8ff864ad00c934912562b20",
+    "core.log": "c4b808d34f4db00b333696dec1f3a43a2887d8bfe0cb7af07a3cb98ff43a7830",
+    "qualified.log": "919ef004117ba1341283d08bb4e96a93425327d614ae5fa104a6d0b05d1e323e",
+    "native.log": "6e917986cd7b6e7120eab06e805ec5279cb0847eace1e2f26ae8cc880a3aca2b",
+    "preflight.log": "510eb9e04c09ba48ec500f6c94ef182979cdedb9b2b8624e8998b60c4d982bd6",
+    "closed.json": "88392508b2744d7e295c4648bba66207393e6a089c74a43079e4739f349b0742"
+  },
+  "owned_database_count": 6,
+  "all_owned_databases_absent": true,
+  "free_bytes": 91656003584,
+  "prior_protected_ledgers_exact": true,
+  "current_native_source_closure_exact": true,
+  "closed_reentry_denied": true
+}

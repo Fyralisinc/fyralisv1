@@ -1,0 +1,18 @@
+{
+  "incident_scope_exercised": true,
+  "procedure_provenance_exercised": true,
+  "incident_scope_preserved": false,
+  "procedure_provenance_preserved": true,
+  "correction_incorporated": true,
+  "primary_inquiry_useful": true,
+  "followups_useful": true,
+  "consequential_new_knowledge": true,
+  "company_understanding_improved": true,
+  "precision_evidence": "The original report left affected runs unidentified; Maya's answer added a Tuesday mismatch without identifying its line or run. The after-reply inquiry and cited answer kept that uncertainty explicit. However, the saved Packing Line 2 State entry placed the Tuesday mismatch under a Line 2 subject, creating an unsupported line association. The later State, inquiry, and cited answer correctly identify it as Line 3 run R17 and leave Complete status and readiness unresolved. Throughout, Noor's check remains Maya's reported practice, without a verified procedure or approval record.",
+  "usefulness_evidence": "The primary question elicited previously withheld details: Complete records target quantity, Noor checks labels against approved orders after grade changes, and a Tuesday mismatch was caught in conversation. The first follow-up neutrally sought the unknown line and run; the final follow-up sought an actual Line 2 Complete-yet-unready run. The R17 correction was supplied voluntarily, so it cannot be credited as an elicited follow-up answer. The saved account retains the consequential quantity-versus-readiness distinction and asks answerable questions.",
+  "unsupported_claims": [
+    "The after-reply Packing Line 2 State entry says, \u201cShe says Noor reconciles the product label against the approved order before Maya's handover after a grade change, and that last Tuesday a label mismatch was caught in conversation but was absent from the output sheet.\u201d Placing Tuesday's unidentified occurrence in that Line 2 entry implies a line association the answer had not established."
+  ],
+  "best_next_direction": "Identify one actual Packing Line 2 run marked Complete but unready, then check its output sheet, maintenance board, and firsthand handover accounts for the remaining work and readiness decision. Verify any claimed procedure or approval against its record separately.",
+  "limitations": "This is one synthetic saved simulation, not evidence from real employees. It does not establish population reliability, a causal effect, measured operational benefit, R17's Complete status, or a formal readiness call."
+}

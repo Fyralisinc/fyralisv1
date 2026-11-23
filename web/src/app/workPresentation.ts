@@ -19,6 +19,15 @@ export function resultData(
   }
 }
 
+export function workValueAt(data: unknown, pointer: string) {
+  return pointer.split("/").slice(1).reduce<unknown>((value, part) => {
+    const key = part.replaceAll("~1", "/").replaceAll("~0", "~");
+    return value && typeof value === "object"
+      ? (value as Record<string, unknown>)[key]
+      : undefined;
+  }, data);
+}
+
 /** Only native returned artifact references; nested request/source objects are not outputs. */
 export function resultArtifacts(result: Result): ArtifactRef[] {
   const artifacts = resultData(result)?.artifacts;
@@ -43,6 +52,67 @@ export function currentResults(
     (result) =>
       result.status === "completed" && !invalidated.has(result.command_id),
   );
+}
+
+/** The saved step key locates the current action. Only non-invalidated results evidence past work. */
+export function workPlanProgress(work: WorkFrame | undefined) {
+  const plan = work?.plan_history?.at(-1);
+  const stepResults = new Map<string, WorkFrame["results"]>();
+  const pendingReads = work?.pending_reads ?? [];
+  const executing = Boolean(
+    work?.status === "running" && work.phase === "tool_reserved" &&
+    (work.pending || pendingReads.length),
+  );
+  if (!work || !plan || work.plan_needs_revision)
+    return { plan, current: undefined, running: [], executing, recorded: [], remaining: [], stepResults };
+  const steps = plan.steps;
+  const runningKeys = new Set(
+    executing
+      ? [work.pending?.command_id, ...pendingReads.map((read) => read.command_id)]
+          .filter((command): command is string => Boolean(command))
+          .map((command) => work.invocation_steps?.[command])
+      : [],
+  );
+  const running = steps.filter((step) => runningKeys.has(step.key));
+  const current =
+    work.status === "completed"
+      ? undefined
+      : running[0] ?? steps.find((step) => step.key === work.active_step_key);
+  const invalidated = new Set(work.invalidated_commands ?? []);
+  for (const result of work.results) {
+    const key = work.invocation_steps?.[result.command_id];
+    if (key && !invalidated.has(result.command_id))
+      stepResults.set(key, [...(stepResults.get(key) ?? []), result]);
+  }
+  const recorded = steps.filter((step) => {
+    const results = stepResults.get(step.key);
+    return (
+      step !== current &&
+      !running.includes(step) &&
+      results?.length &&
+      results.every((result) => result.status === "completed") &&
+      (work.status === "completed" ||
+        !results.some((result) =>
+          work.request.checks?.some(
+            (check) =>
+              check.tool.tool_id === result.tool.tool_id &&
+              check.tool.version === result.tool.version,
+          ),
+        )) &&
+      !work.plan_history
+        ?.slice(0, -1)
+        .some((earlier) =>
+          earlier.steps.some(
+            (prior) => prior.key === step.key && prior.action !== step.action,
+          ),
+        )
+    );
+  });
+  const remaining =
+    work.status === "completed"
+      ? []
+      : steps.filter((step) => step !== current && !running.includes(step) && !recorded.includes(step));
+  return { plan, current, running, executing, recorded, remaining, stepResults };
 }
 
 /** Target/destination roles are issued by native tools; a source read is never called a created file. */
@@ -82,11 +152,14 @@ export function artifactName(ref: Pick<ArtifactRef, "artifact_id">) {
   return last.replaceAll("-", " ").replaceAll("_", " ");
 }
 
-export function workTitle(work: WorkFrame) {
-  const outcome = work.request.outcome.trim();
-  const sentence = outcome.split(/(?<=[.!?])\s/)[0];
+export function shortWorkTitle(outcome: string) {
+  const sentence = outcome.trim().split(/(?<=[.!?])\s/)[0];
   if (sentence.length <= 88) return sentence;
   return `${sentence.slice(0, 85).replace(/\s+\S*$/, "")}…`;
+}
+
+export function workTitle(work: WorkFrame) {
+  return shortWorkTitle(work.request.outcome);
 }
 
 export function workCase(work: WorkFrame) {
@@ -108,6 +181,8 @@ export function workCase(work: WorkFrame) {
 
 export function verificationResults(work: WorkFrame) {
   const selected = new Set(work.completion_commands ?? []);
+  const verified = work.status === "completed" ? work.verified_checks ?? {} : {};
+  const nativeReceipts = new Set(Object.values(verified));
   const results = currentResults(work).filter(
     (result) =>
       work.status !== "completed" ||
@@ -117,7 +192,7 @@ export function verificationResults(work: WorkFrame) {
   return results
     .filter(
       (result, index) =>
-        !results
+        nativeReceipts.has(result.command_id) || !results
           .slice(index + 1)
           .some(
             (later) =>
@@ -135,19 +210,17 @@ export function verificationResults(work: WorkFrame) {
           check.tool.tool_id === result.tool.tool_id &&
           check.tool.version === result.tool.version,
       );
+      const native = declared.some((check) => check.exact_write);
       const admitted = declared.flatMap((check) => {
+        if (native) {
+          return verified[check.key] === result.command_id
+            ? [{ label: check.description, passed: true }]
+            : [];
+        }
         try {
           const expected: unknown = JSON.parse(check.equals_json);
           if (expected !== null && typeof expected === "object") return [];
-          const observed = check.pointer
-            .split("/")
-            .slice(1)
-            .reduce<unknown>((value, part) => {
-              const key = part.replaceAll("~1", "/").replaceAll("~0", "~");
-              return value && typeof value === "object"
-                ? (value as Record<string, unknown>)[key]
-                : undefined;
-            }, data);
+          const observed = workValueAt(data, check.pointer);
           return [{ label: check.description, passed: observed === expected }];
         } catch {
           return [];
@@ -156,6 +229,7 @@ export function verificationResults(work: WorkFrame) {
       if (admitted.length) {
         const passed = admitted.every((check) => check.passed);
         const checks =
+          !native &&
           data.checks &&
           typeof data.checks === "object" &&
           !Array.isArray(data.checks)

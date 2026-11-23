@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import tempfile
+import sys
 import os
 import socket
 import stat
@@ -174,6 +176,14 @@ def _post(app, path: str, csrf: str, **values: object):  # type: ignore[no-untyp
     )
 
 
+@pytest.fixture
+def signal_socket():
+    # Unix-domain paths are bounded on macOS and Linux; own a short private directory.
+    with tempfile.TemporaryDirectory(prefix="fyr-sig-", dir="/tmp") as directory:
+        yield Path(directory) / "rpc.sock"
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="Signal daemon authority requires Linux /run or /var/run; no runtime guard is weakened")
 def test_signal_runtime_links_inventories_canaries_activates_and_recovers(
     tmp_path: Path,
 ) -> None:
@@ -263,8 +273,8 @@ def test_signal_runtime_rejects_changed_binary_and_broad_state_custody(tmp_path:
         )
 
 
-def test_signal_json_rpc_rejects_extra_frames(tmp_path: Path) -> None:
-    path = tmp_path / "rpc.sock"
+def test_signal_json_rpc_rejects_extra_frames(signal_socket: Path) -> None:
+    path = signal_socket
     server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     server.bind(str(path))
     server.listen(1)

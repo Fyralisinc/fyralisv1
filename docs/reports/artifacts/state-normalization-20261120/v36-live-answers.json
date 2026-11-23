@@ -1,0 +1,38 @@
+[
+  {
+    "case": "alpen",
+    "query": "What do the existing records establish about the release work and its current direction? Explain reported progress, relevant constraints and remaining uncertainty. What further evidence, if any, would materially improve that understanding?",
+    "paragraphs": [
+      "On September 7, an engineering participant reported that a Friday testnet hotfix limiting concurrent proof generation had been applied, but was not in the release branch or on mainnet. They sought a decision between reverting it on testnet to match release code and updating the release for mainnet, alongside a growing-memory Alpen client fix and a prover edge-case fix then under testing; Engineering recommended rollout without calling it extremely urgent. A staging deployment was planned for the following week. On September 14 a participant suggested trying the linked draft rollout policy; on September 15 they proposed front-porting the hotfix to main and following the process in the document, leaving Engineering to choose a new release branch or continued 0.3.0 for new features. These reports do not establish the branch choice, approval of the draft, or mainnet rollout, and the Friday hotfix was not explicitly identified as PR #2273.",
+      "At the July 7 core sync, Jose argued that verification-key upgrades and database migrations were breaking changes better placed on a new versioned branch and tag than the existing 0.3 branch. A subsequent engineering proposal specified releases/0.N.0 branches for breaking changes, matching 0.N.X tags with optional release-candidate suffixes, nonbreaking backports to 0.3.0, a future releases/1.0.0 branch, and maintainer or admin tagging; it invited discussion rather than establishing policy. Another engineer questioned tying version increments to VK breakage, since small changes can alter a VK while large OL changes need not, and asked whether compatible commits should go to the old branch when a later commit breaks the VK. They favored case-by-case version choices, production tags, staging before production and testnet before mainnet, with release branches updated for a concrete deployment rather than continuously; staging-only changes need not be tagged. Jose later said main was already breaking relative to releases/0.3.0, but explained that breaking depends on deployment target: a fresh staging environment differs from deploying main atop testnet. He said the proposed 0.4.0 bound remained open to debate and favored release-branch tags to control cross-repository dependencies under Alpen's control. A July 23 message said uncertainty over branch freeze blocked final testing. In August, duplicate releases/0.3 and releases/0.3.0 branches were treated as error-prone and a contributor reported removing releases/0.3 after matching its commits on releases/0.3.0; by August 4, a contributor preferred backporting only for a concrete release need. These are attributed proposals and reports, not an adopted general release policy.",
+      "In August, a QA-side participant asked Engineering to hand over code that had passed engineering tests in a persistent pre-distribution branch, tag or release with no further code changes once QA began, then have QA test and accept it before the state became ready for distribution. They wanted documentation to know when a release was cut and ready for testing; a separate discussion about the best use of QA was still needed. An engineering participant said releases and tags were cut when software was ready for handover and untagged code should not be used, but the requested engineering-to-QA acceptance process was not confirmed as adopted. On August 24, a v0.3.1 tag was offered for testing for both node and CLI; that offer did not establish QA acceptance.",
+      "An August 6 engineering participant said public CLI documentation did not specify a versioned tag, so recent docstring changes had not been tagged for that reason; they recommended a specific version in public docs and said the team would follow through. On August 7, a QA-side participant said the docs specified `alpen-cli@0.3.0-alpha.1` because `alpen-cli@0.3.0` errored, yet `cargo +nightly install --list` showed version 0.3.0-alpha.1 with three different git hashes across three machines. The observation did not establish why the hashes differed. Engineering supplied a releases/0.3.0 branch commit hash and said the CLI had no separate branch. On August 24, a v0.3.1 tag was offered for testing for both node and CLI; a later question asked whether CLI and full-node guides should point to it. The sources do not confirm updated public docs or completed v0.3.1 QA.",
+      "The most useful further evidence would be the recorded branch decision and release tags, deployment and QA acceptance records, and the build provenance of the CLI copies that showed different commit hashes."
+    ],
+    "word_count": 690
+  },
+  {
+    "case": "cement",
+    "query": "What do the records establish about Meridian Cement R5 dispatch, instrumentation, queue recovery and pilot progress? Explain conditions and remaining uncertainty.",
+    "paragraphs": [
+      "The Meridian Cement handover recorded one pilot lot as reportedly dispatched. It gave no all-R5 dispatch total and did not independently verify the pilot lot's test records.",
+      "Meridian Cement's monthly operations handover reported that R5 external dispatch requires both a signed strength result and a chloride certificate; without the chloride certificate, a lot is limited to internal trials. The handover repeated this position at its next review.",
+      "The Meridian Cement handover reported that controller FC8 had been selected for R5 monitoring. It did not confirm installation, and the wider quality policy remained under review.",
+      "Meridian Cement reported three reference loads within 0.2 percent of their reference weights in the April weighbridge comparison. That report does not establish the weights of subsequent R5 lots.",
+      "Meridian Cement reports that planning-queue bulk reset requires validated patch Q9; resetting five lot records at a time is the alternative. This concerns queue records, not a physical kiln restart."
+    ],
+    "word_count": 153
+  },
+  {
+    "case": "digital",
+    "query": "What do the records establish about Linden Cloud D6 export, recovery and pilot progress? Explain decisions, prerequisites and remaining uncertainty.",
+    "paragraphs": [
+      "Linden Cloud reported that two pilot tenants reported successful exports. The review recorded no general-rollout decision or all-tenant migration total.",
+      "Linden Cloud reported that the D6 engineering review discussed a shared export endpoint before selecting tenant-specific signed bundles. The broader data-sharing policy remained unsettled. External export requires both a tenant allowlist entry and a tenant-specific signing key; tenants without that key remain on the existing manual route.",
+      "Linden Cloud reported that bulk delivery replay requires the deduplication fix and a completed reconciliation preview before replay. Replaying at most four delivery records at a time is the alternative.",
+      "Linden Cloud reported that the operator guide was published and that guide publication requires no tenant approval.",
+      "Linden Cloud reported 25 synthetic requests processed through the shared-endpoint prototype in September. This was not a production-interface decision or evidence about current tenants."
+    ],
+    "word_count": 138
+  }
+]

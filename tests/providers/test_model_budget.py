@@ -1,4 +1,6 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
+from threading import Barrier, Event
 from types import SimpleNamespace
 
 import pytest
@@ -23,6 +25,147 @@ from fyralis.semantic_loop import (
 )
 
 
+@pytest.mark.parametrize("failure", [KeyboardInterrupt, SystemExit])
+def test_interrupted_delegate_retains_one_charge_and_refuses_restarted_spending(failure) -> None:
+    class InterruptedProvider:
+        def deliberate(self, request):
+            raise failure("operator interrupted")
+
+    saved = []
+    adapter = BudgetedModelAdapter(
+        InterruptedProvider(), physical_call_limit=1, record_sink=saved.append
+    )
+    request = SemanticTurnRequest.model_construct()
+    with pytest.raises(failure):
+        adapter.deliberate(request)
+    assert len(saved) == 1 and adapter.records == tuple(saved)
+    record = saved[0]
+    assert record.ordinal == 1 and not record.succeeded
+    assert record.error_type == failure.__name__
+    assert record.reported_input_tokens is None and record.token_counts_are_estimates
+    assert record.usage.physical_model_calls == 1 and adapter.remaining_calls == 0
+    restored = BudgetedModelAdapter(
+        InterruptedProvider(), physical_call_limit=1, prior_records=saved
+    )
+    with pytest.raises(PhysicalCallLimitExceeded):
+        restored.deliberate(request)
+    assert restored.records == (record,)
+
+
+def test_inflight_charge_refuses_extra_dispatch_and_incomplete_history_export() -> None:
+    entered, release = Event(), Event()
+
+    class WaitingProvider:
+        calls = 0
+
+        def deliberate(self, request):
+            self.calls += 1
+            entered.set()
+            assert release.wait(5)
+            return SemanticTurnResponse(calls=(NoChangeCall(reason="completed"),))
+
+    delegate = WaitingProvider()
+    adapter = BudgetedModelAdapter(delegate, physical_call_limit=1)
+    request = SemanticTurnRequest.model_construct()
+    with ThreadPoolExecutor(max_workers=1) as workers:
+        pending = workers.submit(adapter.deliberate, request)
+        try:
+            assert entered.wait(5)
+            assert adapter.remaining_calls == 0
+            with pytest.raises(PhysicalCallLimitExceeded):
+                adapter.deliberate(request)
+            with pytest.raises(RuntimeError, match="charged call is unsettled"):
+                _ = adapter.records
+            assert delegate.calls == 1
+        finally:
+            release.set()
+        pending.result(timeout=5)
+    assert len(adapter.records) == 1 and adapter.usage.physical_model_calls == 1
+
+
+def test_legal_parallel_out_of_order_completions_reload_without_losing_charges() -> None:
+    both_entered, first_release, second_saved = Barrier(2), Event(), Event()
+    first_entered = Event()
+    saved = []
+
+    class ParallelProvider:
+        def deliberate(self, request):
+            if request.instructions == "first":
+                first_entered.set()
+            both_entered.wait(timeout=5)
+            if request.instructions == "first":
+                assert first_release.wait(5)
+            return SemanticTurnResponse(calls=(NoChangeCall(reason=request.instructions),))
+
+    def sink(record):
+        saved.append(record)
+        if record.ordinal == 2:
+            second_saved.set()
+
+    delegate = ParallelProvider()
+    adapter = BudgetedModelAdapter(delegate, physical_call_limit=2, record_sink=sink)
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        first = workers.submit(
+            adapter.deliberate, SemanticTurnRequest.model_construct(instructions="first")
+        )
+        assert first_entered.wait(5)
+        second = workers.submit(
+            adapter.deliberate, SemanticTurnRequest.model_construct(instructions="second")
+        )
+        try:
+            assert second_saved.wait(5)
+            assert [record.ordinal for record in saved] == [2]
+            assert adapter.remaining_calls == 0
+            with pytest.raises(RuntimeError, match="charged call is unsettled"):
+                _ = adapter.records
+            with pytest.raises(ValueError, match="ordinals must be contiguous"):
+                BudgetedModelAdapter(delegate, physical_call_limit=2, prior_records=saved)
+        finally:
+            first_release.set()
+        first.result(timeout=5)
+        second.result(timeout=5)
+    assert [record.ordinal for record in saved] == [2, 1]
+    restored = BudgetedModelAdapter(delegate, physical_call_limit=2, prior_records=saved)
+    assert [record.ordinal for record in restored.records] == [1, 2]
+    assert restored.remaining_calls == 0 and restored.usage.physical_model_calls == 2
+    with pytest.raises(PhysicalCallLimitExceeded):
+        restored.deliberate(SemanticTurnRequest.model_construct())
+
+
+@pytest.mark.parametrize("failure", [KeyboardInterrupt, RuntimeError])
+def test_sink_fault_retains_charge_and_does_not_replace_original_delegate_error(failure) -> None:
+    original = failure("delegate failure")
+
+    class FailingProvider:
+        def deliberate(self, request):
+            raise original
+
+    def failed_sink(record):
+        raise OSError("receipt disk unavailable")
+
+    adapter = BudgetedModelAdapter(
+        FailingProvider(), physical_call_limit=1, record_sink=failed_sink
+    )
+    with pytest.raises(failure) as caught:
+        adapter.deliberate(SemanticTurnRequest.model_construct())
+    assert caught.value is original
+    assert any("record sink also failed: OSError" in note for note in original.__notes__)
+    assert adapter.remaining_calls == 0 and len(adapter.records) == 1
+    assert adapter.records[0].error_type == failure.__name__
+
+
+def test_successful_delegate_with_failed_sink_raises_sink_fault_without_losing_charge() -> None:
+    response = SemanticTurnResponse(calls=(NoChangeCall(reason="completed"),))
+
+    def failed_sink(record):
+        raise OSError("receipt disk unavailable")
+
+    adapter = BudgetedModelAdapter(
+        ScriptedProvider((response,)), physical_call_limit=1, record_sink=failed_sink
+    )
+    with pytest.raises(OSError, match="receipt disk unavailable"):
+        adapter.deliberate(SemanticTurnRequest.model_construct())
+    assert adapter.remaining_calls == 0 and adapter.records[0].succeeded
 def test_evaluation_adapter_forwards_inline_search_and_separates_its_accounting() -> None:
     response = SemanticTurnResponse(calls=(NoChangeCall(reason="control response"),))
 

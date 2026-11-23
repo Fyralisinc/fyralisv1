@@ -181,3 +181,39 @@ def test_slack_source_has_no_mcp_imports_or_acquisition_modules() -> None:
                     for alias in node.names
                     for part in alias.name.split(".")
                 ), path
+
+
+def test_native_file_scope_denial_is_custodied_as_an_explicit_control() -> None:
+    denial = json.dumps(
+        {
+            "error": "missing_scope",
+            "needed": "files:read",
+            "ok": False,
+            "provided": "channels:history",
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode()
+    resource_id = "file/C-ALLOWED/1790869700.000000/F-SYNTHETIC"
+    with mock_source([(200, {}, _fixture("auth.json")), (200, {}, denial)]) as (
+        base_url,
+        _requests,
+    ):
+        configuration = _config(base_url)
+        page = SlackResourceClientV1(
+            configuration,
+            _credential(),
+            current_authority=lambda: configuration.authority,
+        ).fetch(
+            _resource(configuration).model_copy(update={"resource_id": resource_id}), cursor=None
+        )
+
+    assert page.resource_kind == "slack_message_file_inaccessible"
+    assert page.raw_response == denial
+    output = _normalize(
+        denial,
+        resource_kind="slack_message_file_inaccessible",
+        resource_id=resource_id,
+    )[0]
+    assert output.kind.value == "control"
+    assert json.loads(output.payload)["reason"] == "file_read_scope_unavailable"

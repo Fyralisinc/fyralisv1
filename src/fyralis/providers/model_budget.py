@@ -2,10 +2,12 @@ import json
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from threading import Lock
 from typing import Any
 
 from fyralis.foundation import UsageAccounting
 from fyralis.semantic_loop import (
+    CallbackCapability,
     DeadlineModel,
     InlineSearchCapableModel,
     InlineSearchExecutor,
@@ -18,6 +20,7 @@ from fyralis.semantic_loop import (
     SemanticModelPreflightError,
     SemanticTurnRequest,
     SemanticTurnResponse,
+    supports_model_callback,
 )
 
 
@@ -112,8 +115,9 @@ class BudgetedModelAdapter:
     """Hard-cap an explicitly supplied model and retain per-physical-call accounting.
 
     Construction and inspection are provider-free. A physical call happens only when the caller
-    explicitly invokes ``deliberate``. Token counts use a declared deterministic estimate because
-    the current SemanticModel contract does not expose provider usage metadata.
+    explicitly invokes ``deliberate``. The physical-call reservation is in memory; durable
+    completion sinks are not crash-safe reservation journals. Token estimates are labelled when
+    the delegate does not report usage, and do not enforce an in-flight inference-token ceiling.
     """
 
     def __init__(
@@ -133,7 +137,9 @@ class BudgetedModelAdapter:
         self._delegate = delegate
         self._physical_call_limit = physical_call_limit
         self._pricing = pricing or ModelPricing()
-        self._records = list(prior_records)
+        self._records = sorted(prior_records, key=lambda item: item.ordinal)
+        self._records_lock = Lock()
+        self._charged_calls = len(self._records)
         self._record_sink = record_sink
         self._rendered_prompt_character_limit = rendered_prompt_character_limit
         if len(self._records) > physical_call_limit:
@@ -149,16 +155,20 @@ class BudgetedModelAdapter:
 
     @property
     def records(self) -> tuple[ModelCallRecord, ...]:
-        return tuple(self._records)
+        with self._records_lock:
+            if self._charged_calls != len(self._records):
+                raise RuntimeError("cannot export call records while a charged call is unsettled")
+            return tuple(self._records)
 
     @property
     def remaining_calls(self) -> int:
-        return self._physical_call_limit - len(self._records)
+        with self._records_lock:
+            return self._physical_call_limit - self._charged_calls
 
     @property
     def usage(self) -> UsageAccounting:
         total = UsageAccounting()
-        for record in self._records:
+        for record in self.records:
             total = total.plus(record.usage)
         return total
 
@@ -186,6 +196,11 @@ class BudgetedModelAdapter:
     def supports_goal_lookup(self) -> bool:
         return bool(getattr(self._delegate, "supports_goal_lookup", False))
 
+    def supports_callback(
+        self, request: SemanticTurnRequest, capability: CallbackCapability
+    ) -> bool:
+        return supports_model_callback(self._delegate, request, capability)
+
     def deliberate_with_search(
         self,
         request: SemanticTurnRequest,
@@ -206,11 +221,13 @@ class BudgetedModelAdapter:
             return result
 
         callbacks: dict[str, object] = {}
-        if lookup_investigations is not None and self.supports_investigation_lookup:
+        if lookup_investigations is not None and self.supports_callback(
+            request, "investigation_lookup"
+        ):
             callbacks["lookup_investigations"] = lookup_investigations
-        if lookup_goals is not None and self.supports_goal_lookup:
+        if lookup_goals is not None and self.supports_callback(request, "goal_lookup"):
             callbacks["lookup_goals"] = lookup_goals
-        if validate_proposal is not None and self.supports_proposal_validation:
+        if validate_proposal is not None and self.supports_callback(request, "proposal_validation"):
             callbacks["validate_proposal"] = validate_proposal
         deliberate = delegate.deliberate_with_search
         return self._recorded_deliberation(
@@ -247,58 +264,36 @@ class BudgetedModelAdapter:
         semantic_phase = "unknown" if phase is None else phase.value
         semantic_run_id = _semantic_run_id(request)
         _take_reported_usage(self._delegate)
+        # Preflight is provider-free. Reserve only after its exact prompt/schema checks,
+        # but before the delegate can start. Completed records alone miss active calls.
+        with self._records_lock:
+            if self._charged_calls >= self._physical_call_limit:
+                raise PhysicalCallLimitExceeded("evaluation physical-call limit exhausted")
+            self._charged_calls += 1
+            ordinal = self._charged_calls
         started = time.perf_counter_ns()
+        response = None
+        error: BaseException | None = None
+        output_characters = 0
         try:
             response = invoke()
-        except Exception as error:
-            reported_usage = _take_reported_usage(self._delegate)
+            output_characters = len(response.model_dump_json())
+            return response
+        except BaseException as failure:
+            error = failure
+            raise
+        finally:
+            usage_error: BaseException | None = None
+            try:
+                reported_usage = _take_reported_usage(self._delegate)
+            except BaseException as failure:
+                reported_usage = None
+                usage_error = failure
+            final_error = error if error is not None else usage_error
             reported_input, reported_output = _reported_token_counts(reported_usage)
             search_accounting = _inline_search_accounting(searches)
-            self._record(
-                ModelCallRecord(
-                    ordinal=len(self._records) + 1,
-                    semantic_phase=semantic_phase,
-                    semantic_request_characters=semantic_request_characters,
-                    rendered_prompt_characters=rendered_prompt_characters,
-                    response_schema_characters=response_schema_characters,
-                    effective_input_characters=effective_input_characters,
-                    usage=_usage(
-                        input_characters=effective_input_characters,
-                        output_characters=0,
-                        input_tokens=input_tokens if reported_input is None else reported_input,
-                        output_tokens=0 if reported_output is None else reported_output,
-                        elapsed_ns=time.perf_counter_ns() - started,
-                        pricing=self._pricing,
-                    ),
-                    succeeded=False,
-                    token_counts_are_estimates=reported_input is None,
-                    reported_input_tokens=(reported_usage or {}).get("input_tokens"),
-                    reported_cached_input_tokens=(reported_usage or {}).get("cached_input_tokens"),
-                    reported_output_tokens=(reported_usage or {}).get("output_tokens"),
-                    reported_reasoning_output_tokens=(reported_usage or {}).get(
-                        "reasoning_output_tokens"
-                    ),
-                    error_type=type(error).__name__,
-                    failure_category=_failure_category(error),
-                    prompt_component_sizes=prompt_component_sizes,
-                    semantic_run_id=semantic_run_id,
-                    inline_search_calls=search_accounting.calls,
-                    inline_search_questions=search_accounting.questions,
-                    inline_search_request_digests=search_accounting.request_digests,
-                    inline_search_result_digests=search_accounting.result_digests,
-                    inline_search_tool_result_digests=search_accounting.tool_result_digests,
-                    inline_search_elapsed_milliseconds=search_accounting.elapsed_milliseconds,
-                )
-            )
-            raise
-        output_characters = len(response.model_dump_json())
-        output_tokens = _estimated_tokens(output_characters)
-        reported_usage = _take_reported_usage(self._delegate)
-        reported_input, reported_output = _reported_token_counts(reported_usage)
-        search_accounting = _inline_search_accounting(searches)
-        self._record(
-            ModelCallRecord(
-                ordinal=len(self._records) + 1,
+            record = ModelCallRecord(
+                ordinal=ordinal,
                 semantic_phase=semantic_phase,
                 semantic_request_characters=semantic_request_characters,
                 rendered_prompt_characters=rendered_prompt_characters,
@@ -308,11 +303,12 @@ class BudgetedModelAdapter:
                     input_characters=effective_input_characters,
                     output_characters=output_characters,
                     input_tokens=input_tokens if reported_input is None else reported_input,
-                    output_tokens=output_tokens if reported_output is None else reported_output,
+                    output_tokens=_estimated_tokens(output_characters)
+                    if reported_output is None else reported_output,
                     elapsed_ns=time.perf_counter_ns() - started,
                     pricing=self._pricing,
                 ),
-                succeeded=True,
+                succeeded=final_error is None,
                 token_counts_are_estimates=reported_input is None or reported_output is None,
                 reported_input_tokens=(reported_usage or {}).get("input_tokens"),
                 reported_cached_input_tokens=(reported_usage or {}).get("cached_input_tokens"),
@@ -320,9 +316,13 @@ class BudgetedModelAdapter:
                 reported_reasoning_output_tokens=(reported_usage or {}).get(
                     "reasoning_output_tokens"
                 ),
-                response_kind="search"
-                if any(isinstance(call, SearchCall) for call in response.calls)
-                else "finalization",
+                error_type=type(final_error).__name__ if final_error is not None else None,
+                failure_category=_failure_category(final_error)
+                if final_error is not None else None,
+                response_kind=None if final_error is not None or response is None else (
+                    "search" if any(isinstance(call, SearchCall) for call in response.calls)
+                    else "finalization"
+                ),
                 prompt_component_sizes=prompt_component_sizes,
                 semantic_run_id=semantic_run_id,
                 inline_search_calls=search_accounting.calls,
@@ -332,8 +332,17 @@ class BudgetedModelAdapter:
                 inline_search_tool_result_digests=search_accounting.tool_result_digests,
                 inline_search_elapsed_milliseconds=search_accounting.elapsed_milliseconds,
             )
-        )
-        return response
+            try:
+                self._record(record)
+            except BaseException as sink_error:
+                if final_error is None:
+                    raise
+                final_error.add_note(
+                    "Call accounting remains in memory; the record sink also failed: "
+                    + type(sink_error).__name__
+                )
+            if error is None and usage_error is not None:
+                raise usage_error
 
     def preflight(self, request: SemanticTurnRequest) -> tuple[int, int, int, object | None]:
         """Render and enforce the quality limit without beginning a physical call."""
@@ -352,7 +361,9 @@ class BudgetedModelAdapter:
         return rendered, response_schema, projection, provider_payload
 
     def _record(self, record: ModelCallRecord) -> None:
-        self._records.append(record)
+        with self._records_lock:
+            self._records.append(record)
+            self._records.sort(key=lambda item: item.ordinal)
         if self._record_sink is not None:
             self._record_sink(record)
 
@@ -593,7 +604,7 @@ def _json_characters(value: object) -> int:
     return len(json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True))
 
 
-def _failure_category(error: Exception) -> str | None:
+def _failure_category(error: BaseException) -> str | None:
     category = getattr(error, "failure_category", None)
     return category if isinstance(category, str) and category.strip() else None
 

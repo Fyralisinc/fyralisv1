@@ -1,0 +1,12 @@
+F
+=================================== FAILURES ===================================
+_ test_suppressed_delivery_can_be_reconsidered_without_repeating_actual_contact _
+tests/app/test_human_requests.py:73: in test_suppressed_delivery_can_be_reconsidered_without_repeating_actual_contact
+    assert store.metadata(tenant, "reconsidered")["state"] == "open"
+E   AssertionError: assert 'superseded' == 'open'
+E     
+E     - open
+E     + superseded
+=========================== short test summary info ============================
+FAILED tests/app/test_human_requests.py::test_suppressed_delivery_can_be_reconsidered_without_repeating_actual_contact
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!

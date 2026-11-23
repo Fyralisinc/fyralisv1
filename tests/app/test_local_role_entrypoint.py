@@ -285,9 +285,9 @@ def test_cli_uses_local_entrypoint_for_run_and_restores_shutdown_handlers(
             close=lambda: events.append("close"),
         ),
     )
-    monkeypatch.setattr("fyralis.app.cli.LocalRoleLifecycle", Lifecycle)
+    monkeypatch.setattr("fyralis.app.local_role_entrypoint.LocalRoleLifecycle", Lifecycle)
     monkeypatch.setattr(
-        "fyralis.app.cli.compose_local_role_process",
+        "fyralis.app.local_role_entrypoint.compose_local_role_process",
         lambda _role, _environment, *, lifecycle: events.append("compose") or process,
     )
 
@@ -309,7 +309,7 @@ def test_cli_ready_probe_closes_constructed_runtime(monkeypatch: pytest.MonkeyPa
         ),
     )
     monkeypatch.setattr(
-        "fyralis.app.cli.compose_local_role_process",
+        "fyralis.app.local_role_entrypoint.compose_local_role_process",
         lambda _role, _environment, *, lifecycle, readiness_probe=False: process,
     )
     output = StringIO()
@@ -402,7 +402,9 @@ def test_native_code_cli_preserves_five_second_cadence(monkeypatch):
             readiness=lambda: True,
         ),
     )
-    monkeypatch.setattr("fyralis.app.cli.LocalRoleLifecycle", lifecycle)
-    monkeypatch.setattr("fyralis.app.cli.compose_local_role_process", lambda *a, **k: process)
+    monkeypatch.setattr("fyralis.app.local_role_entrypoint.LocalRoleLifecycle", lifecycle)
+    monkeypatch.setattr(
+        "fyralis.app.local_role_entrypoint.compose_local_role_process", lambda *a, **k: process
+    )
     assert main(["role", "run", "code-index"], environ=environment) == 0
     assert observed == [5.0]

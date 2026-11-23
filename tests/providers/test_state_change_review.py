@@ -89,7 +89,7 @@ def test_invalid_candidate_never_replaces_valid_proposal():
     assert draft.finish(first["draft_digest"]) == payload
 
 
-def test_changed_context_invalidates_digest_without_semantic_obligations():
+def test_changed_context_preserves_unchanged_proposal_digest():
     request, payload = case("LNS-22 open.", "LNS-22 done.", existing=True)
     draft = StateChangeReview()
     first = draft.stage(payload, request)
@@ -109,10 +109,13 @@ def test_changed_context_invalidates_digest_without_semantic_obligations():
         }
     )
     fresh = draft.refresh(changed)
-    with pytest.raises(ValueError, match="stale"):
-        draft.finish(first["draft_digest"])
-    assert fresh["settled"]
+    # The digest acknowledges these exact proposed operations. Current context
+    # remains an admission input, not another version of the proposed work.
+    assert fresh["settled"] and fresh["draft_digest"] == first["draft_digest"]
+    assert draft.finish(first["draft_digest"]) == payload
     assert draft.finish(fresh["draft_digest"]) == payload
+    with pytest.raises(ValueError, match="stale"):
+        draft.finish("0" * len(first["draft_digest"]))
 
 
 def test_full_restage_replaces_proposal_but_final_cannot_change_operations():

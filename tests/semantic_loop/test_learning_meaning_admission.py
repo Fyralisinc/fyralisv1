@@ -3,6 +3,7 @@
 import pytest
 
 from fyralis.foundation import EvidenceId, ObjectId, RunId
+from fyralis.semantic_loop import learning_compat
 from fyralis.semantic_loop.learning import (
     ActiveSynthesizedEntry,
     LearningModelOutput,
@@ -295,13 +296,14 @@ def test_one_state_basis_survives_database_write_restart_and_access_filter(
         )
 
     runtime = loop()
-    frontier = runtime.run_frontier_once(
+    frontier = learning_compat.run_frontier_once(
+        runtime,
         ScientificLearningFrontierRequest(
             tenant_id=tenant,
             learning_run_id=RunId("meaning-frontier"),
             learning_scope="company",
             principal=viewer,
-        )
+        ),
     )
     request = ScientificLearningSeedRequest(
         tenant_id=tenant,
@@ -310,12 +312,12 @@ def test_one_state_basis_survives_database_write_restart_and_access_filter(
         snapshot=context.snapshot,
         seed_id=frontier.seed_ids[0],
     )
-    outcome = runtime.run_next_seed(request)
+    outcome = learning_compat.run_next_seed(runtime, request)
     assert outcome.disposition == "learned_belief"
     assert outcome.admission_receipt.basis_entry_version_ids == ("entry-1",)
     assert outcome.admission_receipt.assessed_grounding_case_count == 2
     calls = model.calls
-    replay = loop().run_next_seed(request)
+    replay = learning_compat.run_next_seed(loop(), request)
     assert replay.replayed and model.calls == calls
     version = outcome.state_write.object_state_receipt.updates[0].state_version
     readback = store.load_version(tenant, viewer, customer.object_id, version)

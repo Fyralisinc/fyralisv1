@@ -1,7 +1,0 @@
-{
-  "src/fyralis/semantic_loop/scientific_learning.py": "1aa9e17022a787077f6b6abb5b3d7d85e54dc0c138d5d1fff2e16044fccd6d1b",
-  "src/fyralis/semantic_loop/learning_assessment.py": "be50b1de3567f0aed8b87993613c2bab4991ea981db59e933b10fd760b99bb24",
-  "tests/semantic_loop/test_scientific_learning.py": "f5a30b3ae3c5f7545ebc9f8dc811d2627546297fc2d5f67ca0a4de4cd9c86ffe",
-  "tests/semantic_loop/test_scientific_learning_hypothesis_batch.py": "56fb9b863a20d884ae0bb151f9a72152d55b98ddeb7f6e85bca9e6bc46a4ef26",
-  "architecture/public_api_snapshot.json": "6d4f98dee98d356bf267e880d0714eadc6a3cd171bf50320b581f873842e53a6"
-}

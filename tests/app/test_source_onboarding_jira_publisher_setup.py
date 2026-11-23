@@ -18,6 +18,7 @@ from fyralis.app.source_onboarding_credential_custody import (
 from fyralis.app.source_onboarding_jira_http import JiraSourceOnboardingHttpApp
 from fyralis.app.source_onboarding_jira_oauth import JiraOAuthCoordinatorV1, JiraOAuthError
 from tests.app.test_source_onboarding_jira import _bridge
+from tests.app.test_source_onboarding_runtime import _config, _parse
 
 
 def test_first_time_jira_explains_publisher_callback_scopes_and_company_consent(tmp_path):
@@ -217,7 +218,6 @@ def test_jira_explicit_successor_reuse_and_pending_projection_cannot_restore_pri
 def test_publisher_app_custody_is_disjoint_from_every_source_token(
     tmp_path, application, collision
 ):
-    from tests.app.test_source_onboarding_runtime import _config, _parse
     from tests.app.test_source_onboarding_slack_notion_runtime import configuration
 
     values = _config(tmp_path)
@@ -241,7 +241,6 @@ def test_publisher_app_custody_is_disjoint_from_every_source_token(
 
 
 def test_jira_missing_publisher_or_explicit_legacy_app_is_rejected_then_corrected(tmp_path):
-    from tests.app.test_source_onboarding_runtime import _config, _parse
 
     values = _config(tmp_path)
     jira = values["jira"]
@@ -258,7 +257,6 @@ def test_jira_missing_publisher_or_explicit_legacy_app_is_rejected_then_correcte
 
 
 def test_jira_publisher_metadata_directory_must_not_alias_slack_app(tmp_path):
-    from tests.app.test_source_onboarding_runtime import _config, _parse
     from tests.app.test_source_onboarding_slack_notion_runtime import configuration
 
     values = _config(tmp_path)
@@ -279,7 +277,6 @@ def test_jira_publisher_metadata_directory_must_not_alias_slack_app(tmp_path):
 
 def test_jira_actual_generation_composition_uses_ui_app_without_environment_secret(tmp_path):
     from fyralis.app import source_onboarding_runtime as runtime
-    from tests.app.test_source_onboarding_runtime import _config, _parse
     from tests.app.test_source_onboarding_slack_notion_runtime import MemoryStore
 
     values = _config(tmp_path)
@@ -330,7 +327,6 @@ def test_jira_actual_generation_composition_uses_ui_app_without_environment_secr
 
 def test_jira_publisher_miro_metadata_alias_rejects_then_accepts_distinct_directory(tmp_path):
     from tests.app.test_miro_app_configuration import config_values
-    from tests.app.test_source_onboarding_runtime import _config, _parse
 
     values = _config(tmp_path)
     profile = {

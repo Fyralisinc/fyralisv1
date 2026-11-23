@@ -139,9 +139,17 @@ class GapReview:
                 condition="Current original response",
                 recipient_object_id=self.actor,
                 routing_reason="The attributed company preparer handles these artifacts.",
+                value={
+                    "expected_understanding": "The current original response for the specifically requested report.",
+                    "why_it_matters": "Establish what this report actually supports before preparing requested work.",
+                    "why_ask_now": "The preparer holds the requested source and available records do not contain it.",
+                },
                 routing_observations=(routing,),
             ).model_dump(mode="json"),
         }
+        effect["request_assessment"].pop("capability")
+        if q.current().capability_writes:
+            effect.pop("capability_review")
         output, issues = decode_learning_effect({"result": effect}, q.current())
         assert not issues, issues
         receipt = q.submit(output)

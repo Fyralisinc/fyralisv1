@@ -178,6 +178,14 @@ def test_runtime_routes_large_state_snapshot_without_changing_mutation_authority
         )
         for ordinal, item in enumerate(objects)
     )
+    # Office facts intentionally carry no lexical status match. Merely naming
+    # another project must no longer globally erase the common word "Project".
+    # Keep this fixture focused on structural routing and mandatory synthesis.
+    targets = tuple(target.model_copy(update={"current": target.current.model_copy(update={
+        "active_entries": tuple(entry.model_copy(update={
+            "statement": f"Office floor {ordinal:02d} has assigned space.",
+        }) if ordinal else entry for entry in target.current.active_entries),
+    })}) for ordinal, target in enumerate(targets))
     snapshot = ObjectLocalStateSnapshot(
         access_scope_digest=context.snapshot.access_scope_digest,
         targets=targets,

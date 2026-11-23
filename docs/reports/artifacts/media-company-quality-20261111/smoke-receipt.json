@@ -1,0 +1,285 @@
+{
+  "completed": true,
+  "phases": [
+    {
+      "name": "generate-inquiry",
+      "elapsed_seconds": 1.4406857921276242
+    },
+    {
+      "name": "save-original-media-answer",
+      "elapsed_seconds": 1.9182770000770688
+    },
+    {
+      "name": "read-intake-review-media",
+      "elapsed_seconds": 2.1856038339901716
+    },
+    {
+      "name": "save-linked-employee-correction",
+      "elapsed_seconds": 6.651684584096074
+    },
+    {
+      "name": "intake-review-correction",
+      "elapsed_seconds": 6.971745500108227
+    },
+    {
+      "name": "cited-colleague-answer",
+      "elapsed_seconds": 9.437969750026241
+    },
+    {
+      "name": "model-disabled-cold-recovery",
+      "elapsed_seconds": 9.79463979206048
+    }
+  ],
+  "before": {
+    "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_name": "CementCo",
+    "context": {
+      "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+      "subject_object_id": null,
+      "since": null,
+      "offset": 0
+    },
+    "entries": [
+      {
+        "entry_version_id": "controlled-initial-record:1",
+        "statement": "CementCo: Maya prepares the packing handover. An output sheet marks batch quantity complete, but the remaining readiness checks and their scope are not explained. The incident line is not identified in the written record.",
+        "formation": "observed",
+        "updated_at": "2026-11-12T10:43:35.003303+05:45",
+        "effective_at": null,
+        "evidence_ids": [
+          "ev_953cad63726d0291b7b08796dece4234"
+        ]
+      }
+    ],
+    "practices": [],
+    "inquiries": [],
+    "next_offset": null,
+    "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+  },
+  "phase": "model-disabled-cold-recovery",
+  "question_id": "capability-review:f59e1519e996e653511acf36bb75ff0a:seed:1:4872726b6b8c",
+  "question": {
+    "question_id": "capability-review:f59e1519e996e653511acf36bb75ff0a:seed:1:4872726b6b8c",
+    "investigation_id": "inv_0f54f2494bd41db124510cdd64a61d0a",
+    "question": "What still needed to happen between issue completion and release?",
+    "resolution_need": "An involved engineer explains the remaining release requirement.",
+    "human_question": {
+      "question": "What still needed to happen between issue completion and release?",
+      "condition": "An involved engineer explains the remaining release requirement.",
+      "recipient_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+      "routing_reason": "Maya participated in this release and can explain its remaining requirement.",
+      "routing_observations": [
+        {
+          "entry_version_id": "controlled-initial-record:1",
+          "quote": "CementCo: Maya prepares the packing handover. An output sheet marks batch quantity complete, but the remaining readiness checks and their scope are not explained. The incident line is not identified in the written record."
+        }
+      ]
+    }
+  },
+  "saved": {
+    "submission_id": "original-media",
+    "state": "queued",
+    "understanding_state": "none",
+    "uploads": [
+      {
+        "upload_id": "original-media-0",
+        "state": "captured",
+        "kind": "audio",
+        "content_digest": "48263b01ea525bca8fc09ca310517b8857a79eaf6c5bf029af5c76d1069f27b7",
+        "original_url": "/media/uploads/original-media-0/original"
+      },
+      {
+        "upload_id": "original-media-1",
+        "state": "captured",
+        "kind": "image",
+        "content_digest": "9fa49f4bd3420a6d55c40fb5c826e2f9290e0b03a7d85c166d01970dba729f65",
+        "original_url": "/media/uploads/original-media-1/original"
+      },
+      {
+        "upload_id": "original-media-2",
+        "state": "captured",
+        "kind": "pdf",
+        "content_digest": "1eab5f0213592f5cea6eac456310d685bb8f6b5599fc41e492ba37d40fc3df10",
+        "original_url": "/media/uploads/original-media-2/original"
+      }
+    ],
+    "evidence_ids": [],
+    "issue": null,
+    "question_id": "capability-review:f59e1519e996e653511acf36bb75ff0a:seed:1:4872726b6b8c",
+    "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_object_ids": [],
+    "occurred_at": null,
+    "caption": "CementCo: these originals explain my handover work and a supplier bill. The photo and PDF show the same bill, not independent corroboration. My work context does not identify every incident mentioned.",
+    "current": []
+  },
+  "media_worker": {
+    "status": "completed",
+    "items": [
+      {
+        "evidence_id": "ev_8001c7ef3d83d32cb6fad1fea33a159f",
+        "status": "complete"
+      }
+    ]
+  },
+  "after_media": {
+    "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_name": "CementCo",
+    "context": {
+      "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+      "subject_object_id": null,
+      "since": null,
+      "offset": 0
+    },
+    "entries": [
+      {
+        "entry_version_id": "olstev_aeec43cd391eaa2f2afe457b51912051",
+        "statement": "Machine-derived reports: CementCo: this authored control supplies a handover account. # Machine-derived media: whole Derived table: Billed: 12 tonnes; USD 900. Payment unknown. # Machine-derived media: whole Machine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope. Source unit: whole; coverage: limited. Limitations: Signature illegible # Machine-derived media: page 1 Machine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope. Source unit: page 1; coverage: limited. Limitations: Signature illegible # Machine-derived media: page 1 Derived table: Billed: 12 tonnes; USD 900. Payment unknown. # Machine-derived media: page 2 Derived table: Billed: 12 tonnes; USD 900. Payment unknown. # Machine-derived media: page 2 Machine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope. Source unit: page 2; coverage: limited. Limitations: Signature illegible CementCo: these originals explain my handover work and a supplier bill. The photo and PDF show the same bill, not independent corroboration. My work context does not identify every incident mentioned.",
+        "formation": "observed",
+        "updated_at": "2026-11-12T10:43:40.578616+05:45",
+        "effective_at": "2026-11-12T10:43:39.212591+05:45",
+        "evidence_ids": [
+          "ev_4e7cf50f680c96e198e4d9c8fa5b10ad",
+          "ev_81f0a7954c69f8b7a46e42ec65348a2d",
+          "ev_5acd28cf963be99da2ef2e30f97637b8",
+          "ev_d442d75d318e9088b57542519b21c8d8",
+          "ev_b549614986518f6edb163aaaac48ab84",
+          "ev_dabd0bad5b3c7059c1e148a005ef3e44",
+          "ev_5161e42b82e89efa695ae4e348b8d496",
+          "ev_8001c7ef3d83d32cb6fad1fea33a159f"
+        ]
+      },
+      {
+        "entry_version_id": "controlled-initial-record:1",
+        "statement": "CementCo: Maya prepares the packing handover. An output sheet marks batch quantity complete, but the remaining readiness checks and their scope are not explained. The incident line is not identified in the written record.",
+        "formation": "observed",
+        "updated_at": "2026-11-12T10:43:35.003303+05:45",
+        "effective_at": null,
+        "evidence_ids": [
+          "ev_953cad63726d0291b7b08796dece4234"
+        ]
+      }
+    ],
+    "practices": [],
+    "inquiries": [
+      {
+        "investigation_id": "inv_0f54f2494bd41db124510cdd64a61d0a",
+        "status": "open",
+        "question": "What still needed to happen between issue completion and release?",
+        "working_state": "Working explanation (provisional):\nMaya reports: CementCo: these originals explain my handover work and a supplier bill. The photo and PDF show the same bill, not independent corroboration. My work context does not identify every incident mentioned. This is an attributed account, not verified causation.\n\nPublication assessment:\nMaya reports: CementCo: these originals explain my handover work and a supplier bill. The photo and PDF show the same bill, not independent corroboration. My work context does not identify every incident mentioned. This is an attributed account, not verified causation.",
+        "next_needed": "Explain how the compatibility requirement is communicated."
+      }
+    ],
+    "next_offset": null,
+    "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+  },
+  "correction_saved": {
+    "submission_id": "typed-correction",
+    "state": "queued",
+    "understanding_state": "none",
+    "uploads": [],
+    "evidence_ids": [],
+    "issue": null,
+    "question_id": "capability-review:f59e1519e996e653511acf36bb75ff0a:seed:1:4872726b6b8c",
+    "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_object_ids": [],
+    "occurred_at": null,
+    "caption": "CementCo: Correction to my earlier recording: I checked the shift log afterward; the batch stop was on Packing Line 4 at 09:10. My own work context is Packing Line 2. The quality lead's name is spelled Noor. The label/order check applies after product-grade changes, not every run. I still cannot confirm an approved written procedure, whether the bill was paid, or whether the delivery actually arrived. This is my account of checking the log; I have not supplied the log itself.",
+    "current": []
+  },
+  "correction_worker": {
+    "status": "completed",
+    "items": [
+      {
+        "evidence_id": "ev_3a0892fb2bca48b45ac8ab300a9be5f8",
+        "status": "complete"
+      }
+    ]
+  },
+  "after_correction": {
+    "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_name": "CementCo",
+    "context": {
+      "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+      "subject_object_id": null,
+      "since": null,
+      "offset": 0
+    },
+    "entries": [
+      {
+        "entry_version_id": "olstev_24ad007f33079306c81642c6a9ab852d",
+        "statement": "Machine-derived reports: CementCo: Correction to my earlier recording: I checked the shift log afterward; the batch stop was on Packing Line 4 at 09:10. My own work context is Packing Line 2. The quality lead's name is spelled Noor. The label/order check applies after product-grade changes, not every run. I still cannot confirm an approved written procedure, whether the bill was paid, or whether the delivery actually arrived. This is my account of checking the log; I have not supplied the log itself.",
+        "formation": "observed",
+        "updated_at": "2026-11-12T10:43:43.565084+05:45",
+        "effective_at": "2026-11-12T10:43:42.519800+05:45",
+        "evidence_ids": [
+          "ev_3a0892fb2bca48b45ac8ab300a9be5f8"
+        ]
+      },
+      {
+        "entry_version_id": "olstev_aeec43cd391eaa2f2afe457b51912051",
+        "statement": "Machine-derived reports: CementCo: this authored control supplies a handover account. # Machine-derived media: whole Derived table: Billed: 12 tonnes; USD 900. Payment unknown. # Machine-derived media: whole Machine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope. Source unit: whole; coverage: limited. Limitations: Signature illegible # Machine-derived media: page 1 Machine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope. Source unit: page 1; coverage: limited. Limitations: Signature illegible # Machine-derived media: page 1 Derived table: Billed: 12 tonnes; USD 900. Payment unknown. # Machine-derived media: page 2 Derived table: Billed: 12 tonnes; USD 900. Payment unknown. # Machine-derived media: page 2 Machine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope. Source unit: page 2; coverage: limited. Limitations: Signature illegible CementCo: these originals explain my handover work and a supplier bill. The photo and PDF show the same bill, not independent corroboration. My work context does not identify every incident mentioned.",
+        "formation": "observed",
+        "updated_at": "2026-11-12T10:43:40.578616+05:45",
+        "effective_at": "2026-11-12T10:43:39.212591+05:45",
+        "evidence_ids": [
+          "ev_4e7cf50f680c96e198e4d9c8fa5b10ad",
+          "ev_81f0a7954c69f8b7a46e42ec65348a2d",
+          "ev_5acd28cf963be99da2ef2e30f97637b8",
+          "ev_d442d75d318e9088b57542519b21c8d8",
+          "ev_b549614986518f6edb163aaaac48ab84",
+          "ev_dabd0bad5b3c7059c1e148a005ef3e44",
+          "ev_5161e42b82e89efa695ae4e348b8d496",
+          "ev_8001c7ef3d83d32cb6fad1fea33a159f"
+        ]
+      },
+      {
+        "entry_version_id": "controlled-initial-record:1",
+        "statement": "CementCo: Maya prepares the packing handover. An output sheet marks batch quantity complete, but the remaining readiness checks and their scope are not explained. The incident line is not identified in the written record.",
+        "formation": "observed",
+        "updated_at": "2026-11-12T10:43:35.003303+05:45",
+        "effective_at": null,
+        "evidence_ids": [
+          "ev_953cad63726d0291b7b08796dece4234"
+        ]
+      }
+    ],
+    "practices": [],
+    "inquiries": [
+      {
+        "investigation_id": "inv_0f54f2494bd41db124510cdd64a61d0a",
+        "status": "open",
+        "question": "What still needed to happen between issue completion and release?",
+        "working_state": "Working explanation (provisional):\nMaya reports: CementCo: Correction to my earlier recording: I checked the shift log afterward; the batch stop was on Packing Line 4 at 09:10. My own work context is Packing Line 2. The quality lead's name is spelled Noor. The label/order check applies after product-grade changes, not every run. I still cannot confirm an approved written procedure, whether the bill was paid, or whether the delivery actually arrived. This is my account of checking the log; I have not supplied the log itself. This is an attributed account, not verified causation.\n\nPublication assessment:\nMaya reports: CementCo: Correction to my earlier recording: I checked the shift log afterward; the batch stop was on Packing Line 4 at 09:10. My own work context is Packing Line 2. The quality lead's name is spelled Noor. The label/order check applies after product-grade changes, not every run. I still cannot confirm an approved written procedure, whether the bill was paid, or whether the delivery actually arrived. This is my account of checking the log; I have not supplied the log itself. This is an attributed account, not verified causation.",
+        "next_needed": "Explain how the compatibility requirement is communicated."
+      }
+    ],
+    "next_offset": null,
+    "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+  },
+  "cold_recovery": {
+    "models_blocked": true,
+    "saved_answer_reauthorized": true,
+    "originals_verified": true
+  },
+  "elapsed_seconds": 10.74717575008981,
+  "usage": {
+    "physical_calls": 0,
+    "prompt_bytes": 0,
+    "response_schema_bytes": 0,
+    "mcp_response_bytes": 0,
+    "output_bytes": 0,
+    "reported_turns": 0,
+    "input_tokens": null,
+    "cached_input_tokens": null,
+    "output_tokens": null,
+    "reasoning_output_tokens": null,
+    "reserved_input_tokens": 0,
+    "reported_input_calls": 0,
+    "in_flight_calls": 0,
+    "unknown_input_calls": 0
+  },
+  "allowance_closed": true
+}

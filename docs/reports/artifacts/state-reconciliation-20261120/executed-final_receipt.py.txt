@@ -1,0 +1,57 @@
+import hashlib,json,shutil,subprocess
+from pathlib import Path
+import psycopg
+import study as s
+from fyralis.providers.product_ask_cli import parse_product_response
+from fyralis.foundation import HandleKind,RunHandle
+from fyralis.semantic_loop import ObjectLocalStateContext,ObjectLocalStateEntryContext,ObjectLocalStateEntryHandle
+from tests.providers.test_answer_findings import finding_turn
+R=s.R;L=R/'live-01';O=s.ROOT/'docs/reports/artifacts/state-reconciliation-20261120';O.mkdir(parents=True,exist_ok=True)
+live=s.load(L/'receipt.json');assert live['completed'] and live['owned_databases_retired'];usage=live['usage'];assert usage['physical_calls']==usage['reported_turns']==6 and usage['unknown_input_calls']==usage['in_flight_calls']==0
+assert usage['input_tokens']<s.LIMITS['input_tokens'] and usage['physical_calls']<=s.LIMITS['calls'] and live['elapsed_seconds']<s.LIMITS['wall_seconds'];assert sum(usage[k] for k in ('prompt_bytes','response_schema_bytes','mcp_response_bytes'))<s.LIMITS['input_bytes'];assert s.load(R/'closed.json')['closed']
+current=s.source_files(s.ROOT);assert current==s.load(R/'gates.json')['source_files']==s.load(R/'native-execution.json')['source_files']
+# Re-entry is denied before any allowance/dispatch; do not reopen the ledger.
+try:s.gate()
+except PermissionError as e:assert 'closed' in str(e)
+else:raise AssertionError('Closed study re-entered')
+protected=s.load(R/'protected-prior-ledgers.json')
+for rel,digest in protected.items():assert s.sha(s.ROOT/rel)==digest
+s.old.protected()
+results=s.load(R/'reconciliation-results.json');assert len(results)==3
+for number,name in [(2,'alpen'),(4,'steel'),(6,'digital')]:
+ d=L/name;wire=s.load(d/'question-input-1.json');objects=tuple(ObjectLocalStateContext(object_handle=RunHandle(kind=HandleKind.OBJECT,token=o['object']),entries=tuple(ObjectLocalStateEntryContext(entry=ObjectLocalStateEntryHandle(token=e['entry']),dimension=e['dimension'],statement=e['statement'],entry_version_id=e['entry_version_id'],support_evidence_count=len(e['supporting_evidence_handles']),supporting_evidence_handles=tuple(RunHandle(kind=HandleKind.EVIDENCE,token=h) for h in e['supporting_evidence_handles'])) for e in o['entries'])) for o in wire['object_local_states'])
+ turn=finding_turn().model_copy(update={'question_state_answers':True,'object_local_states':objects})
+ raw=s.load(L/f'calls/call-{number:04d}-response.json')['text'];parsed=parse_product_response(turn,raw);saved=s.load(d/'http-answer.json')['body'];assert [segment.text for segment in parsed.calls[0].segments]==[segment['text'] for segment in saved['segments']]
+ before=s.load(d/'state-before.json');after=s.load(d/'state-after.json');assert all(row in after for row in before)
+ prior={r['entry_version_id']:r for r in before};issued={e['entry_version_id'] for o in wire['object_local_states'] for e in o['entries']}
+ for row in after:
+  if row['entry_version_id'] not in prior and row['operation'] in ('revise','close'):
+   assert row['predecessor_version_id'] in prior and row['predecessor_version_id'] not in issued
+   assert row['entry_id']==prior[row['predecessor_version_id']]['entry_id']
+   assert row['dimension']==prior[row['predecessor_version_id']]['dimension']
+ assert s.load(d/'cold-result.json')['exit_code']==0
+retired=[];inquiries=[]
+for p in R.glob('*/db/database-retirement.json'):
+ rows=s.load(p)['databases'];assert all(row['retired'] for row in rows);retired+=rows
+for p in (L/'db').glob('*-native-final.json'):
+ data=s.load(p);assert not data['human_requests'];inquiries+=data['investigations']
+with psycopg.connect(dbname='postgres') as c:
+ assert not c.execute('select datname from pg_database where datname=any(%s)',([r['database'] for r in retired],)).fetchall()
+# Retain observable tool feedback, without treating tool success as semantic proof.
+latest={}
+for line in (L/'calls/events.jsonl').read_text().splitlines():
+ event=json.loads(line)
+ if event['event']=='native_mcp_tool_call':latest[(event['physical_call_ordinal'],event['item']['id'])]=event['item']
+tools={};errors=[]
+for (ordinal,ident),item in latest.items():
+ tools[item['tool']]=tools.get(item['tool'],0)+1
+ if item.get('error') or item.get('status')=='failed':errors.append(dict(call=ordinal,tool=item['tool'],error=item.get('error')))
+proof=dict(branch=subprocess.check_output(['git','branch','--show-current'],text=True).strip(),base_revision=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),native_author='native-subject-state-v13-state-reconciliation',product='product-ask-v36-state-answers',limits=s.LIMITS,profile=s.PROFILE,usage=usage,elapsed_seconds=live['elapsed_seconds'],allowance_closed=True,closed_reentry_refused=True,reviewer_contacts=0,employee_contacts=0,human_questions_issued=0,internal_inquiries=[{k:i[k] for k in ('question','materiality','resolution_need','status')} for i in inquiries],old_ledgers_unchanged=len(protected),source_files=len(current),source_manifest_sha256=s.digest(current),native_checks=dict(qualified_findings=71,learning_audit=395,version_boundaries_passed=True,three_source_bound_learning_ask_cold_loops=True,explicit_revise_add_close_and_bad_reference_correction=True),live_cases=[dict(case=r['case'],operations=r['operations'],selected_revised_or_added_versions=r['selected_new_ids'],prior_versions_exact=r['prior_versions_exact'],answer_words=r['word_count'],old_revised_versions_not_issued=True,current_parser_matches_saved_answer=True,cold_models_disabled=True) for r in results],semantic_qualification='See source-based manual quality.json; mechanics do not establish meaning.',live_autonomous_close_observed=False,native_scripted_close_proved=True,alpen_concision_qualified=False,production_qualified=False,database_retirements=retired,retained_owned_databases=[],free_bytes=shutil.disk_usage(s.ROOT).free,raw_study=str(R),tool_call_counts=tools,observed_cli_tool_errors=errors)
+assert proof['branch']=='codex/multimodal-ingestion-20261111'
+s.save(O/'proof.json',proof);s.save(O/'source-manifest.json',current)
+for name in ['prompt-freeze.json','input-freeze.json','saved-read-gap.json','lint-delta.json','qualified-complete.log','learning-audit-complete.log','version-boundaries-complete.log','native-smoke-complete.log','source-bound-preflight.log','focused-lint-complete.log','failing-regression.log','failed-fixture-retirement.log']:
+ shutil.copyfile(R/name,O/name)
+for name in ['study.py','cold.py','prepare_cases.py','prepare_live_gate.py','inspect_results.py','final_receipt.py']:
+ shutil.copyfile(R/name,O/('executed-'+name+'.txt'))
+files=[p for p in R.rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.name not in {'host.lock','final-receipt.log'}];s.save(O/'private-artifact-hashes.json',{str(p.relative_to(R)):s.sha(p) for p in sorted(files)})
+print(json.dumps(dict(calls=usage['physical_calls'],seconds=live['elapsed_seconds'],input_tokens=usage['input_tokens'],all_owned_databases_absent=len(retired),tools=tools,cli_tool_errors=errors),indent=2))

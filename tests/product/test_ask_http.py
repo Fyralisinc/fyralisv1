@@ -2,6 +2,8 @@ import asyncio
 import json
 from types import SimpleNamespace
 
+import pytest
+
 from fyralis.foundation import ObjectId, TenantId
 from fyralis.product import ProductAskHttpApp
 from fyralis.semantic_loop import SemanticExecutionConfig
@@ -27,7 +29,8 @@ def invoke(app, *, headers=(), body=None):
     return sent[0]["status"], json.loads(sent[1]["body"])
 
 
-def test_event_delivery_uses_the_same_authorized_answer_and_hides_revoked_content():
+@pytest.mark.parametrize("allow_execution", [False, True])
+def test_event_delivery_uses_the_same_authorized_answer_and_hides_revoked_content(allow_execution):
     from fyralis.answering import QuestionRequest
 
     actor = principal(TenantId("product-ask"))
@@ -53,7 +56,7 @@ def test_event_delivery_uses_the_same_authorized_answer_and_hides_revoked_conten
 
     store = Store()
     app = ProductAskHttpApp(SimpleNamespace(product_requests=store),
-                            authenticate=lambda _: actor)
+                            authenticate=lambda _: actor, allow_execution=allow_execution)
 
     async def run():
         sent = []
@@ -70,6 +73,26 @@ def test_event_delivery_uses_the_same_authorized_answer_and_hides_revoked_conten
     store.allowed = False
     denied = asyncio.run(run())
     assert denied == {"status": "failed", "error": "answer_unavailable"}
+
+
+def test_disabled_ask_cannot_create_cancel_or_resume_pending_work():
+    from tests.product.test_browser_product_e2e import invoke as http_invoke
+
+    row = {"status": "pending", "request_id": "pending-original"}
+    reads = []
+    class Store:
+        def read(self, principal, request_id):
+            reads.append(request_id)
+            return dict(row)
+
+    actor = principal(TenantId("disabled-ask"))
+    app = ProductAskHttpApp(SimpleNamespace(product_requests=Store()),
+                            authenticate=lambda _: actor, allow_execution=False)
+    for path in ("/ask", "/ask/pending-original/cancel", "/ask/pending-original/report"):
+        assert http_invoke(app, method="POST", path=path)[0] == 403
+    for path in ("/ask/pending-original", "/ask/pending-original/events"):
+        assert http_invoke(app, method="GET", path=path)[0] == 422
+    assert reads == ["pending-original", "pending-original"] and row["status"] == "pending"
 
 
 def test_ask_requires_authentication_and_projects_only_released_answer():
@@ -132,7 +155,18 @@ def test_ask_requires_authentication_and_projects_only_released_answer():
     assert answering.requests[0].question == "Why is Atlas blocked?"
     assert answering.requests[0].actor_context is None
     assert answering.requests[0].actor_object_id is None
+    from fyralis.product.questions import ProductQuestionCoordinator
+
+    transported = ProductQuestionCoordinator(answering).request(
+        actor, request_id="text-channel", question="Why is Atlas blocked?",
+        context_evidence_ids=("manufacturing-original",),
+    )
+    assert transported.context_evidence_ids == ("manufacturing-original",)
+    assert transported.config == answering.requests[0].config
+    assert transported.config.prompt_version == "product-ask-v37-source-wording"
     assert answering.requests[0].config.product_question
+    assert answering.requests[0].config.search_max_results == 24
+    assert answering.requests[0].config.search_max_characters == 16_000
     assert reads == [(actor.tenant_id, ObjectId("configured-person"), actor)]
 
     visible[0] = False

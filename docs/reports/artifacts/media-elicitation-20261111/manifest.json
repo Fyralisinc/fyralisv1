@@ -1,0 +1,17 @@
+{
+  "schema_version": "raw-media-elicitation-v1",
+  "fixtures": [
+    {
+      "name": "bill-photo.png",
+      "sha256": "9fa49f4bd3420a6d55c40fb5c826e2f9290e0b03a7d85c166d01970dba729f65"
+    },
+    {
+      "name": "bill-voice.wav",
+      "sha256": "5b71bfb009b8d47a5f5d8ede2aaf3b5e9924b8fd2beec99a10f6cd905fe44640"
+    },
+    {
+      "name": "mixed-bill.pdf",
+      "sha256": "1eab5f0213592f5cea6eac456310d685bb8f6b5599fc41e492ba37d40fc3df10"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+media_loop: PASS
+native_loop: PASS
+contracts: PASS
+architecture: PASS
+preservation: PASS
+typing: PASS
+frontend_build: PASS
+frontend: PASS

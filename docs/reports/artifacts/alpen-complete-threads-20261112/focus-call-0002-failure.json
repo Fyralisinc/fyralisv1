@@ -1,0 +1,4 @@
+{
+  "message": "Reported native input tokens exceeded the allowance; stop further local work and preserve the actual charge. Backend usage may arrive only after inference; this is not a streaming hard token ceiling.",
+  "type": "ConversationAllowanceExceeded"
+}

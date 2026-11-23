@@ -198,3 +198,69 @@ it("exposes repository target artifacts alongside destination outputs without pr
     referenced: [],
   });
 });
+
+it("uses the native exact verdict instead of a complete-looking readback", () => {
+  const check = {
+    command_id: "wrong-draft",
+    tool: { tool_id: "native.read", version: 1 },
+    status: "completed",
+    feedback: null,
+    data_json: '{"complete":true,"hours":10}',
+  };
+  const work = {
+    request: {
+      command_id: "work",
+      outcome: "Publish reviewed staffing",
+      checks: [
+        {
+          key: "exact",
+          description: "Compare the approved staffing plan",
+          tool: check.tool,
+          pointer: "/complete",
+          equals_json: "true",
+          exact_write: { write_tool: { tool_id: "native.save", version: 1 } },
+        },
+      ],
+    },
+    status: "running",
+    results: [
+      check,
+      {
+        ...check,
+        command_id: "exact-draft",
+        data_json: '{"complete":true,"hours":8}',
+      },
+    ],
+  } as unknown as WorkFrame;
+  expect(verificationResults(work)).toEqual([]);
+  const completed: WorkFrame = {
+    ...work,
+    status: "completed",
+    completion_commands: ["wrong-draft", "exact-draft"],
+    verified_checks: { exact: "exact-draft" },
+  };
+  expect(verificationResults(completed).map(({ key, passed }) => [key, passed]))
+    .toEqual([["exact-draft", true]]);
+  const mixed: WorkFrame = {
+    ...completed,
+    request: {
+      ...completed.request,
+      checks: [
+        ...(completed.request.checks ?? []),
+        {
+          key: "old-hours",
+          tool: check.tool,
+          description: "Record the former hours",
+          pointer: "/hours",
+          equals_json: "10",
+        },
+      ],
+    },
+    verified_checks: { exact: "exact-draft", "old-hours": "wrong-draft" },
+  };
+  expect(verificationResults(mixed).map(({ key, passed, checks }) => [key, passed, checks]))
+    .toEqual([
+      ["wrong-draft", true, [{ label: "Record the former hours", passed: true }]],
+      ["exact-draft", true, [{ label: "Compare the approved staffing plan", passed: true }]],
+    ]);
+});

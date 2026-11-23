@@ -1,0 +1,15 @@
+{
+  "databases": [
+    {
+      "database": "fyralis_human_live_ec9616f6e270",
+      "oid": 637446436,
+      "label": "zero-State synthetic walkthrough",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    }
+  ],
+  "free_bytes": 29105246208,
+  "final_catalog_checked_absent": true,
+  "retained_owned_study_databases": []
+}

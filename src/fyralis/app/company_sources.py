@@ -113,11 +113,19 @@ def import_company_sources(
     expected = sum(receipt.evidence_count for receipt, _ in receipts)
     if expected > limits.max_evidence:
         raise TrialSourceImportError("company Evidence bound exceeded; Think remains disabled")
+    exact_ids = tuple(
+        str(evidence_id)
+        for receipt, _ in receipts
+        for evidence_id in receipt.evidence_ids or ()
+    ) if all(receipt.evidence_ids is not None for receipt, _ in receipts) else None
     with connect() as connection:
         rows = connection.execute(
             """SELECT evidence_id FROM evidence.items WHERE tenant_id=%s
-               AND source_instance_id=ANY(%s) ORDER BY evidence_id""",
-            (str(tenant), list(sources)),
+               AND source_instance_id=ANY(%s)
+               AND (%s::text[] IS NULL OR evidence_id=ANY(%s::text[])) ORDER BY evidence_id""",
+            (str(tenant), list(sources),
+             None if exact_ids is None else list(exact_ids),
+             None if exact_ids is None else list(exact_ids)),
         ).fetchall()
     if len(rows) != expected:
         raise TrialSourceImportError("company source instances contain unexpected Evidence")
@@ -129,6 +137,14 @@ def import_company_sources(
         import_digests=tuple(digest for _, digest in receipts),
         binding_count=sum(item.binding_count for item, _ in receipts),
         evidence_count=expected,
+        metadata_observation_count=sum(
+            getattr(receipt, "metadata_observation_count", 0) for receipt, _ in receipts
+        ),
+        historical_evidence_count=sum(
+            item.historical_evidence_count
+            for item, _ in receipts if isinstance(item, TrialCanonicalImportReceiptV3)
+        ),
+        published_evidence_count=sum(item.published_evidence_count for item, _ in receipts),
         assimilation_batch_size=limits.assimilation_batch_size,
         corpus_digest=_digest([item.corpus_digest for item, _ in receipts]),
     )

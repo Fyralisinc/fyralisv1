@@ -7,7 +7,13 @@ from fyralis.app.work_artifacts import WorkArtifactService
 from fyralis.connectors import artifact_bindings, repository_bindings, retire_repository_checkout
 from fyralis.connectors.operations.repository import RepositoryState
 from fyralis.foundation import AccessLabel, FrozenClock
-from fyralis.tools import PostgresActionExecutor, ToolContext, ToolDispatcher, ToolInvocation
+from fyralis.tools import (
+    PostgresActionExecutor,
+    ToolContext,
+    ToolDispatcher,
+    ToolInvocation,
+    UnknownReadback,
+)
 from tests.tools.test_actions import action_database as action_database
 from tests.tools.test_dispatch import NOW, P, setup
 
@@ -252,6 +258,7 @@ def test_checkout_lost_ack_exact_pristine_readback_restart_and_native_completion
     (checkout_path,) = owned.iterdir()
     marker_path = checkout_path / ".git" / "fyralis-owner.json"
     original_marker = json.loads(marker_path.read_text())
+
     def no_checkout_dispatch(ctx, value):
         raise AssertionError("Reconciliation/replay must never invoke checkout again")
 
@@ -284,12 +291,12 @@ def test_checkout_lost_ack_exact_pristine_readback_restart_and_native_completion
     (checkout_path / "app.py").write_text("value = 1\n")
     fresh_checkout = next(b for b in restored_bindings if b.ref == checkout.ref)
     _, authority, _ = setup()
-    assert (
+    assert isinstance(
         fresh_checkout.reconcile(
             ToolContext(P, "other-command", authority["connection"]),
             fresh_checkout.input_type.model_validate_json(request.arguments_json),
-        )
-        is None
+        ),
+        UnknownReadback,
     )
     recovered = restored.invoke(P, request, reconcile=True)
     assert recovered.status == "completed", recovered

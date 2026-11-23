@@ -1,6 +1,0 @@
-# Install only after the pilot's DNS, identities and host checks are complete.
-alpen.fyralis.xyz {
-    reverse_proxy 127.0.0.1:8080 {
-        flush_interval -1
-    }
-}

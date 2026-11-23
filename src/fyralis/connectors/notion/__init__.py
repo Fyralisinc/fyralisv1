@@ -17,6 +17,7 @@ from fyralis.connectors.notion.data_source_inventory import (
     prepare_notion_data_source_property_capture_v1,
 )
 from fyralis.connectors.notion.discovery import NotionDiscoveryClientV1
+from fyralis.connectors.notion.normalizer import normalize_notion_capture_v2
 from fyralis.connectors.notion.governed import (
     NotionDataSourceResourceClientV1,
     NotionGovernedAcquisitionWorker,
@@ -116,6 +117,7 @@ __all__ = [
     "canonical_notion_object_id",
     "load_notion_v3_capture_receipts",
     "normalize_notion_capture_v1",
+    "normalize_notion_capture_v2",
     "notion_acquisition_installation_v1",
     "notion_configuration_digest_v1",
     "notion_data_source_acquisition_installation_v1",

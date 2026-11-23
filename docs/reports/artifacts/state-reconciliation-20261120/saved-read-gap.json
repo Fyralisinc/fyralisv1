@@ -1,0 +1,23 @@
+{
+  "saved_learning_request_sha256": "2bc4cb4253b8ee7b3b4fffcbcd9b839bd78d744e1914c69799ded3507a74828d",
+  "saved_ask_request_sha256": "b1f33c0d1e16eefad79adfcc9db002727c309a9ab2cf77fa433bda6e0b9109e2",
+  "saved_events_sha256": "002fd6a2c0386e0043117c1868aa571ee6d947f1d16b57d3efeb8b3977a7bdaa",
+  "initial_learning_questions": [
+    "What September 2026 release choices and proposals followed the Friday testnet proving hotfix?",
+    "Who was reported to own release cutting and chainspec changes in the August 6 Chain ID thread?",
+    "What engineering work and code-quality direction did Sapin describe in his June 2025 retrospective?",
+    "What proof-submission fix and recovery paths were reported for the September 4 incident?",
+    "What release-branch constraint was raised during the September 4 hotfix incident?",
+    "How were Alpen releases handed over and public CLI documentation versioned in August 2026?",
+    "What monitoring alert inventory page was being built in September?"
+  ],
+  "old_july_question_in_initial_learning": false,
+  "events_delivering_old_july_question": [
+    {
+      "event": "native_request",
+      "physical_call_ordinal": 2,
+      "stage": "product-question-response.schema.json"
+    }
+  ],
+  "interpretation": "Initial Learning omitted the prior composite. Its only observed delivery is the later Ask contact. The active-set choice must first recover matching prior questions; schema/citations/version membership cannot establish that discovery."
+}

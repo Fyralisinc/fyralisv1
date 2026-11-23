@@ -1,0 +1,124 @@
+{
+  "branch": "codex/multimodal-ingestion-20261111",
+  "profile": {
+    "model": "gpt-6-sol",
+    "reasoning_effort": "medium",
+    "timeout_seconds": 120
+  },
+  "additional_limits": {
+    "calls": 3,
+    "calls_per_case": 3,
+    "wall_seconds": 300,
+    "input_tokens": 120000,
+    "input_bytes": 2000000
+  },
+  "usage": {
+    "physical_calls": 3,
+    "prompt_bytes": 197394,
+    "response_schema_bytes": 9900,
+    "mcp_response_bytes": 0,
+    "output_bytes": 14851,
+    "reported_turns": 3,
+    "input_tokens": 93558,
+    "cached_input_tokens": 0,
+    "output_tokens": 4289,
+    "reasoning_output_tokens": 1083,
+    "reserved_input_tokens": 0,
+    "reported_input_calls": 3,
+    "in_flight_calls": 0,
+    "unknown_input_calls": 0
+  },
+  "elapsed_seconds": 107.624242124999,
+  "separately_authorized_fresh_window": true,
+  "original_ledger_unchanged": true,
+  "aggregate": {
+    "physical_calls": 6,
+    "input_tokens": 157421
+  },
+  "controls": [
+    {
+      "arm": "native-order",
+      "actual_http_save_and_fresh_process_read": true,
+      "authored_text_exact_to_emitted": true,
+      "all_frozen_state_supplied": true,
+      "source_and_state_unchanged": true,
+      "raw_schema_captured": true,
+      "only_schema_property_order_changed": false,
+      "finding_schema_order": [
+        [
+          "factual",
+          "claim",
+          "conditions",
+          "uncertainty",
+          "basis"
+        ]
+      ],
+      "schema_native_sha256": "f276466909fb0234d456bef6cc6ab3333895a94db35d7c694c4ee106877cdf4f",
+      "schema_wire_sha256": "f276466909fb0234d456bef6cc6ab3333895a94db35d7c694c4ee106877cdf4f"
+    },
+    {
+      "arm": "sorted-order",
+      "actual_http_save_and_fresh_process_read": true,
+      "authored_text_exact_to_emitted": true,
+      "all_frozen_state_supplied": true,
+      "source_and_state_unchanged": true,
+      "raw_schema_captured": true,
+      "only_schema_property_order_changed": true,
+      "finding_schema_order": [
+        [
+          "basis",
+          "claim",
+          "conditions",
+          "factual",
+          "uncertainty"
+        ]
+      ],
+      "schema_native_sha256": "a653c1d875d5d693210e479ae1e347cb4971c0e59ca70fc32b703ad4189d8fd8",
+      "schema_wire_sha256": "181b7dd2e5f2bdd8a5cd82c05b13d64508d082bc5913314533fd813868b1dff7"
+    },
+    {
+      "arm": "sorted-repeat",
+      "actual_http_save_and_fresh_process_read": true,
+      "authored_text_exact_to_emitted": true,
+      "all_frozen_state_supplied": true,
+      "source_and_state_unchanged": true,
+      "raw_schema_captured": true,
+      "only_schema_property_order_changed": true,
+      "finding_schema_order": [
+        [
+          "basis",
+          "claim",
+          "conditions",
+          "factual",
+          "uncertainty"
+        ]
+      ],
+      "schema_native_sha256": "3079f01e551f83a0867012ebbc6131ba36bdb1897d9f1ce0ab91478df81a3fc0",
+      "schema_wire_sha256": "bf9137303da0b7a213732809bc743f5faf5ceec99cf815550e0dd259a9a056fe"
+    }
+  ],
+  "prompt_and_normalized_input_and_schema_values_fixed": true,
+  "raw_schema_byte_sequence_captured": true,
+  "product_schema_changed": false,
+  "current_source_closure_exact": true,
+  "source_signature_sha256": "ea08804945b47aaa19360a09bfaa01349cf097712a5b123baf72b23ce946a6a7",
+  "owned_database_count_entire_task": 8,
+  "all_owned_databases_absent": true,
+  "free_bytes": 91486728192,
+  "closed_reentry_denied": true,
+  "prior_protected_ledgers_exact": true,
+  "proof_files": {
+    "study.py": "8a47d0f351cd3b4feda84c977343dc57ce2b2cdf949d0ee56d486c0bac94211a",
+    "cases.json": "03e261872a87695657d8d16c51d4c278166c8ab525552bd670e05b19ab1748ba",
+    "rubric.json": "9342612932b560f2980ee639b7909d2397d9f326330f2d77d3a99c76753b1236",
+    "input-freeze.json": "6fa7b89cf087628e6aa408ed946321efe60a90ee28438f8fc7603b52734d6064",
+    "native-execution.json": "e58d1905e7480224181b7a19c031e4bcdc899da81a4bb719084b270aa46ec906",
+    "preflight.json": "a3408108ea5e45e02ff2d299047c9cba55499beb2530e37d77b3756519c23484",
+    "authority.json": "59b5bcb4b73598e96f57d84311c890de0bbdd02370472c389f3dd7b21255989e",
+    "closed.json": "2940691ecf07a6cd0bb59353969a6264bffcb786ae8beaff6b868e988705ce8c",
+    "native.log": "82acb8c454fc2ade79b15614b1e8633ab13aa99824d7718295517ddacf7d4abe",
+    "live.log": "ddc7dcacb39f6e32f4f74cc53f527681589d773a81520b91511f16db381ce284"
+  },
+  "no_reviewer_or_new_architecture": true,
+  "semantic_complete_and_concise": false
+}

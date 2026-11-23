@@ -1,0 +1,267 @@
+{
+  "passed_read_contract_case": true,
+  "operator_seeded_schema_error": {
+    "actual_feedback": {
+      "acknowledged": false,
+      "error": "search_state_history_invalid_arguments",
+      "input_schema": {
+        "properties": {
+          "expand": {
+            "default": false,
+            "title": "Expand",
+            "type": "boolean"
+          },
+          "questions": {
+            "items": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Questions",
+            "type": "array"
+          },
+          "rationale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Rationale"
+          },
+          "seed_id": {
+            "title": "Seed Id",
+            "type": "string"
+          },
+          "source_reads": {
+            "default": [],
+            "items": {
+              "description": "An exact locator URI from delivered source metadata, or a supported uppercase issue key (at least two characters before the hyphen, then digits). Business labels and unknown addresses belong in questions: omit source_reads for discovery, then use a returned source_locator. Never invent a locator.",
+              "maxLength": 1000,
+              "minLength": 1,
+              "pattern": "^(?:[a-z][a-z0-9+.-]*://[^\\s<>]+|[A-Z][A-Z0-9]+-\\d+)$(?![\\s\\S])",
+              "type": "string"
+            },
+            "maxItems": 3,
+            "title": "Source Reads",
+            "type": "array"
+          }
+        },
+        "required": [
+          "seed_id",
+          "questions"
+        ],
+        "title": "pass_search_state_historyArguments",
+        "type": "object"
+      },
+      "instruction": "Correct the named fields against this tool's input_schema and retry. No operation was executed; retain previously delivered context and valid draft work.",
+      "issues": [
+        {
+          "code": "pattern",
+          "path": [
+            "source_reads",
+            0
+          ]
+        }
+      ],
+      "status": "rejected"
+    },
+    "kind": "operator-seeded native input correction challenge; not a model-authored call",
+    "request": {
+      "questions": [
+        "Find original records for A-197"
+      ],
+      "seed_id": "Q1",
+      "source_reads": [
+        "A-197"
+      ]
+    }
+  },
+  "model_generated_source_calls": [
+    {
+      "contact": 3,
+      "tool": "search_state_history",
+      "arguments": {
+        "questions": [
+          "Find an original PR #2273, commit, image or testnet deployment record that explicitly links the September 4 hotfix/testnet-ee-proof-submission-limit branch to the Friday testnet proof-concurrency hotfix reported September 7; also find evidence distinguishing a separate limiter change."
+        ],
+        "rationale": "The September 4 branch and PR addressed proof submission concurrency, whereas the September 7 report says the deployed Friday fix limited concurrent proof generation. Similar timing and wording favor a connection, but submission versus generation and the lack of a PR reference leave a separate change plausible. A deployment or commit record could distinguish those accounts and change whether human contact is worthwhile.",
+        "seed_id": "Q1"
+      },
+      "status": "completed",
+      "feedback_code": null,
+      "feedback_error": null
+    },
+    {
+      "contact": 3,
+      "tool": "read_learning_source",
+      "arguments": {
+        "scope": "conversation",
+        "seed_id": "Q1",
+        "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788519212.661239"
+      },
+      "status": "completed",
+      "feedback_code": null,
+      "feedback_error": null,
+      "total_records": 1,
+      "next_offset": null,
+      "read_scope": "conversation"
+    },
+    {
+      "contact": 3,
+      "tool": "search_state_history",
+      "arguments": {
+        "questions": [
+          "\"2273\" \"deployed\" testnet September 4",
+          "\"testnet-ee-proof-submission-limit\" deploy image",
+          "September 4 Friday proof submission limiter testnet release branch"
+        ],
+        "rationale": "The September 4 closeout says its limiter hotfix PR remained open for merging to release, consistent with the September 7 report that a limiter was deployed on testnet outside release. However, the closeout does not name the deployed image and a separate limiter could fit both. Narrow searches for PR, branch and deployment references test the unresolved identity rather than relying on timing.",
+        "seed_id": "Q1"
+      },
+      "status": "completed",
+      "feedback_code": null,
+      "feedback_error": null
+    },
+    {
+      "contact": 3,
+      "tool": "read_learning_source",
+      "arguments": {
+        "scope": "conversation",
+        "seed_id": "Q1",
+        "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1788781120.808639"
+      },
+      "status": "completed",
+      "feedback_code": null,
+      "feedback_error": null,
+      "total_records": 4,
+      "next_offset": null,
+      "read_scope": "conversation"
+    },
+    {
+      "contact": 3,
+      "tool": "read_learning_source",
+      "arguments": {
+        "scope": "conversation",
+        "seed_id": "Q1",
+        "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1788781120.808639"
+      },
+      "status": "completed",
+      "feedback_code": null,
+      "feedback_error": null,
+      "total_records": 4,
+      "next_offset": null,
+      "read_scope": "conversation"
+    },
+    {
+      "contact": 3,
+      "tool": "search_state_history",
+      "arguments": {
+        "expand": true,
+        "questions": [
+          "PR #2273 testnet deployment September 4 2026",
+          "hotfix/testnet-ee-proof-submission-limit deployment",
+          "proof submission limit image tag deployed testnet"
+        ],
+        "rationale": "The incident closeout and later release discussion align in date and release-branch status but never identify the same commit. A focused expanded retrieval for the PR or branch in deployment records could settle the link and avoid asking the reporter; a distinct image or change would support the separate-episode account.",
+        "seed_id": "Q1"
+      },
+      "status": "completed",
+      "feedback_code": null,
+      "feedback_error": null
+    },
+    {
+      "contact": 6,
+      "tool": "search_state_history",
+      "arguments": {
+        "questions": [
+          "Find original release and issue records for Example Digital A-197 and A-201, including completion criteria, acceptance or partner test steps, deployment times, and any comments or later corrections.",
+          "Find any release meeting, partner test calendar, or release acceptance record connecting A-197 or A-201 to reserved test windows, and records contrasting other explanations for their gaps."
+        ],
+        "rationale": "A-204's gap is attributed to pending acceptance and a reserved test window, while A-197 and A-201 have only timestamp gaps. The uncertain link is whether either earlier release had the same sequence; exact release records or meeting/test records could distinguish that from different intervening work. The one-letter business labels are discovery terms, not valid source_reads.",
+        "seed_id": "Q1"
+      },
+      "status": "completed",
+      "feedback_code": null,
+      "feedback_error": null
+    }
+  ],
+  "model_generated_source_rejections": [],
+  "generic_masked_errors": [],
+  "repeated_invalid_references": 0,
+  "successful_identical_read_replays": [
+    {
+      "request": {
+        "arguments": {
+          "scope": "conversation",
+          "seed_id": "Q1",
+          "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1788781120.808639"
+        },
+        "contact": 3,
+        "tool": "read_learning_source"
+      },
+      "count": 2
+    }
+  ],
+  "other_rejections": [
+    {
+      "contact": 1,
+      "tool": "stage_state_changes",
+      "status": "failed",
+      "feedback_code": null,
+      "text": "stage_state_changes_invalid_arguments: see structuredContent",
+      "reason": null
+    },
+    {
+      "contact": 3,
+      "tool": "select_learning_questions",
+      "status": "completed",
+      "feedback_code": null,
+      "text": "Learning result is in structuredContent.",
+      "reason": "Select one question to assess the issued capability need"
+    }
+  ],
+  "exact_alpen_originals_delivered": 8,
+  "exact_body_witnesses": {
+    "ev_0f33ab7c4d0cb0e09d6b0f31265b3516": {
+      "locator_sha256": "008d22a363aca946ca9ffb8298792de2b2879f1bc5ae5a66e28bad36d9aa6428",
+      "body_sha256": "aca62cb5996ce62e010151d601c893febccf0208eef9911546e7274d347060d7"
+    },
+    "ev_cba8fab0212754c8603a48e137a0af99": {
+      "locator_sha256": "80110e23694194ecc029ad2227ac18a737b64c0e3f7bda875235b9e9eb80f751",
+      "body_sha256": "a794f4edb41c227fe73f48b0b9e1b7232a18640eae479bdd6833a0d2a946460e"
+    },
+    "ev_3e2f8b6a9ce96b79b75bededad9e5c2b": {
+      "locator_sha256": "83154833d5b17c5e94e96ce2691a4566d21f061e6f44a8d5449d785bf9e1f0b2",
+      "body_sha256": "95d0f07d966314fbfb998476f88d472c50fa3efde7570da39ea73c2aa11141e5"
+    },
+    "ev_81a3b7df96354e7974986b016688781b": {
+      "locator_sha256": "f9daaea0233aa0a9f54cdd41d5092e08a3f4442bd97aa522e7ff9ff2d80d9933",
+      "body_sha256": "016bac00de26d435e96519358111363760044344c58e3413ed7b96ef6bdc618d"
+    },
+    "ev_688fc3ae56fdb2bfc9366d3402d2655e": {
+      "locator_sha256": "ed248a6dbe67d88e2d6bf4857aede30cda75d19709764b30a507f4d9cc1c0054",
+      "body_sha256": "3c7a34d7fddf8ec0d44ec131bec737fbccd09cd847c1a3b14f7db90ece5e49a9"
+    },
+    "ev_48dbc36d7d82e634a4d1d2c3613fcfc5": {
+      "locator_sha256": "4096dfda2f5669fa6f8ebb896e1edd570691e2f7cf7d24a7d40ddb1ef27cdb12",
+      "body_sha256": "d984482a91d1a4e3ca8d20edcd68fab3afa28d9fb12d4286e15ee0758652eedd"
+    },
+    "ev_b2ae0b6d9ebff7f11ceb5c5fa5a28624": {
+      "locator_sha256": "1c2a41a4cc7c4f5a61248c4f6c3899fe09af29501ccb297c07a3cf0bd7d5e0fc",
+      "body_sha256": "bcae00dab86711e8accf43f51c90db7be4b41fd2f487a8bdca1c8f2e2937fb8b"
+    },
+    "ev_85cee8f541a16412a53cf3727d132405": {
+      "locator_sha256": "37c4624c34775d75f7f51fee2267c4a60a61543477381803171ee4d49cb3a305",
+      "body_sha256": "0c820536b3ce7ea9ab9b8b2602324f68f928cb95499a6d1acc900d03d043de98"
+    }
+  },
+  "authorized_original_excerpts": 0,
+  "body_mismatches": [],
+  "source_packet_messages": 549
+}

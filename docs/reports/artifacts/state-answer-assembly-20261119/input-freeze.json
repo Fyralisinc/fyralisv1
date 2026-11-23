@@ -1,0 +1,9 @@
+{
+  "cases_sha256": "1757b9c3151f9c18d9af295a7c88a1d28e785c181da000307826c4b006771832",
+  "rubric_sha256": "3d22973c27616eb6d918ccef0dbda71a9a6808f7baed2b2c558a3a33021c2e88",
+  "alpen_originals": 549,
+  "alpen_threads": 67,
+  "alpen_saved_state_entries": 10,
+  "model_sees_smoke_answers_or_rubric": false,
+  "pre_dispatch_input_review": "Synthetic record creation timestamps corrected to follow their reported events, before any native/live study or output."
+}

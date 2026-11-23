@@ -1,0 +1,85 @@
+{
+  "branch": "codex/multimodal-ingestion-20261111",
+  "prompt_identity": "product-ask-v37-known-options",
+  "limits": {
+    "calls": 6,
+    "calls_per_case": 2,
+    "wall_seconds": 300,
+    "input_tokens": 200000,
+    "input_bytes": 5000000
+  },
+  "profile": {
+    "model": "gpt-6-sol",
+    "reasoning_effort": "medium",
+    "timeout_seconds": 120
+  },
+  "usage": {
+    "physical_calls": 3,
+    "prompt_bytes": 96221,
+    "response_schema_bytes": 6824,
+    "mcp_response_bytes": 0,
+    "output_bytes": 8825,
+    "reported_turns": 3,
+    "input_tokens": 63863,
+    "cached_input_tokens": 0,
+    "output_tokens": 2449,
+    "reasoning_output_tokens": 620,
+    "reserved_input_tokens": 0,
+    "reported_input_calls": 3,
+    "in_flight_calls": 0,
+    "unknown_input_calls": 0
+  },
+  "elapsed_seconds": 69.44061591700302,
+  "cases": [
+    {
+      "case": "alpen",
+      "actual_current_http_ask": true,
+      "all_frozen_state_supplied": true,
+      "canonical_text_exact_to_authored_fields": true,
+      "fresh_process_cold_exact": true,
+      "source_and_state_unchanged": true
+    },
+    {
+      "case": "ridgeway",
+      "actual_current_http_ask": true,
+      "all_frozen_state_supplied": true,
+      "canonical_text_exact_to_authored_fields": true,
+      "fresh_process_cold_exact": true,
+      "source_and_state_unchanged": true
+    },
+    {
+      "case": "kestrel",
+      "actual_current_http_ask": true,
+      "all_frozen_state_supplied": true,
+      "canonical_text_exact_to_authored_fields": true,
+      "fresh_process_cold_exact": true,
+      "source_and_state_unchanged": true
+    }
+  ],
+  "native_and_live_owned_database_count": 6,
+  "all_owned_databases_absent": true,
+  "free_bytes": 91537297408,
+  "prior_protected_ledgers_exact": true,
+  "closed_reentry_denied": true,
+  "current_source_closure_exact": true,
+  "source_signature_sha256": "93f6491f4b4b10eaef53dbe25edb9106710913c5022006979fa9e27f7e9a6edb",
+  "changed_source_files": {
+    "src/fyralis/providers/product_ask_cli.py": "3e116ad334b598df5e1eff6f3f098cd92bb125867b9f0e69598bfe9ae0c54c0c",
+    "src/fyralis/product/ask.py": "a754d6ebf955a41a63c5c2e1ff076ff3f83056fb6c986a798899c05f35bdbe4a",
+    "tests/providers/test_ask_meaning_prompt.py": "38d01365be661a432edfa612039bd4a49d2d56f305fcf694b9edc46ffdcec054",
+    "tests/product/test_qualified_findings_loop.py": "f3fbd9f6a94d96fd3390c41384670425ce0ed8a0d9da635652e9dcb807a28f62",
+    "scripts/consolidation_guarantees.json": "ba611deb46988c8245800ce614a6909c526c6b35fa4f32f5ae5aaa2d84caea58"
+  },
+  "proof_logs": {
+    "failing-regression.log": "b4ce588c8ff051d0879777c9d52d0fc7b8b3cd061dda158a0b808c869abd5b52",
+    "focused-final.log": "4d2df7a96ce4a667da3ccf295f2d16c728a65ed0e861a3baa919f7bb469b02b5",
+    "preservation-gate.log": "ead3aed2461b948907991fa97d18c5168ee46bbe89b6e90a07fd04f5cb45b7fe",
+    "native.log": "5e5b418517062ef08e8fe5e445c760b324d61f53710c628e3b8765b6c1f60e11",
+    "live.log": "ab93a9e4b95d1ff828be190e4b713676567f8baaffd48fbce0e4fd5ef81b7f00",
+    "closed.json": "96e643d3ed571b96ec4ae27d5395e49bf6c7b6ce502c53764eaf82ad575858b0"
+  },
+  "focused_regressions": 5,
+  "full_current_81_case_suite_rerun": false,
+  "no_reviewer_or_new_architecture": true,
+  "semantic_complete_and_concise": false
+}

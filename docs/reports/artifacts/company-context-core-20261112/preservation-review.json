@@ -1,0 +1,123 @@
+{
+  "all_guarantee_ids_preserved": true,
+  "assertions_setups_incoming_paths_unchanged": true,
+  "review": {
+    "src/fyralis/retrieval/postgres.py": "Item scope retains exact SQL/hydration/page work; conversation resolution is an explicit new branch. Reauthorization keys distinguish scopes.",
+    "src/fyralis/retrieval/types.py": "Optional conversation field omitted from legacy item serialization; old receipts keep exact wire bytes.",
+    "src/fyralis/semantic_loop/scientific_learning.py": "Forward explicit conversation scope and keep legacy item normalization separate; prompt v82 names the new tool capability. No frontier/admission/publication changes.",
+    "src/fyralis/providers/codex_cli.py": "Forward conversation selection through native callback. Item callback arguments remain unchanged; existing host and budget owners remain.",
+    "src/fyralis/providers/codex_search_mcp.py": "Both active Learning tools accept explicit scope; item continuation keys unchanged; conversation keys cannot be reused as item keys.",
+    "architecture/public_api_snapshot.json": "Reviewed additive read_scope field on SourceReadPage and its two nested Learning schemas only."
+  },
+  "scale_or_live_performance_claim": false,
+  "input_hash_updates": 536,
+  "files": {
+    "src/fyralis/providers/codex_cli.py": {
+      "before": "c2f2da6da950caa719155f0fccd4194c33ffafb56b3bdee6660572ef1c679bb3",
+      "after": "612fdb62b211320f771cdee4b92526e18d7ef968d651f6f43b10f6e913579fb2",
+      "guarantees": [
+        "active-path-lifecycle-and-learning-delivery",
+        "assimilation-learning-graceful-settlement",
+        "company-learning-intent-conformance",
+        "goal-flow-core-continuity",
+        "goal-host-work-owned-boundaries",
+        "goal-native-identity-continuity",
+        "learning-complete-operation-reuse",
+        "learning-cross-cycle-core-closure",
+        "learning-host-contact-checkpoint-and-page-reuse",
+        "learning-provider-callback-phase-continuity",
+        "model-host-bookkeeping-ownership",
+        "native-goal-read-ownership",
+        "semantic-contract-ownership",
+        "structural-host-work-owner-bounds"
+      ],
+      "pinned_targets": 159,
+      "previous_reviews": [
+        "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
+      ]
+    },
+    "src/fyralis/providers/codex_search_mcp.py": {
+      "before": "53f3a4bb309df6674267d447595b15bd765f4206e76ef7aec30e51798d229a26",
+      "after": "84812bf5be3e6ee9b943bfbf81000d81d86465eb49508181be70249e137d693d",
+      "guarantees": [
+        "active-path-lifecycle-and-learning-delivery",
+        "company-learning-intent-conformance",
+        "goal-flow-core-continuity",
+        "learning-cross-cycle-core-closure",
+        "learning-host-contact-checkpoint-and-page-reuse",
+        "learning-provider-callback-phase-continuity",
+        "model-host-bookkeeping-ownership",
+        "native-goal-read-ownership",
+        "semantic-contract-ownership",
+        "validated-provider-completion-and-native-fault-settlement"
+      ],
+      "pinned_targets": 119,
+      "previous_reviews": [
+        "artifacts/generalization-audit-20261104/preservation-review.json"
+      ]
+    },
+    "src/fyralis/retrieval/postgres.py": {
+      "before": "c009af7d3acc4e44ee92be7b6c5596baff8a7bef6dfba90ed46093c2f31d4d40",
+      "after": "12e322efe1e0ea3bd8d7119ed0712600e07be5783b61863f88db5dc43dac4dc7",
+      "guarantees": [
+        "ask-material-coverage-identity-support",
+        "company-learning-intent-conformance",
+        "goal-dominant-host-work",
+        "learning-complete-operation-reuse",
+        "learning-verified-receipt-and-source-work",
+        "model-host-bookkeeping-ownership"
+      ],
+      "pinned_targets": 77,
+      "previous_reviews": [
+        "",
+        "artifacts/ask-selection-attribution-fix-20261102/preservation-review.json"
+      ]
+    },
+    "src/fyralis/semantic_loop/scientific_learning.py": {
+      "before": "d5e2f1aadfe82b2ef5d05185f3d0dfea83cdca6ba78a52b980af8f8b84b69d44",
+      "after": "8e3db115dd06ab61493d5188772dcaed24b22136e2658613de65ebb3c59478a5",
+      "guarantees": [
+        "active-path-lifecycle-and-learning-delivery",
+        "assimilation-learning-graceful-settlement",
+        "company-learning-intent-conformance",
+        "learning-complete-authorization-batching",
+        "learning-complete-operation-reuse",
+        "learning-cross-cycle-core-closure",
+        "learning-host-contact-checkpoint-and-page-reuse",
+        "learning-provider-callback-phase-continuity",
+        "learning-provider-inquiry-complete-operation-batching",
+        "learning-verified-receipt-and-source-work",
+        "model-host-bookkeeping-ownership",
+        "semantic-contract-ownership",
+        "structural-host-work-owner-bounds"
+      ],
+      "pinned_targets": 131,
+      "previous_reviews": [
+        "artifacts/learning-normal-terminal-checkpoint-20261106/preservation-review.json"
+      ]
+    },
+    "src/fyralis/app/capability_inquiries.py": {
+      "before": "3c783e22edb59d659b0b48df01cfc3bd9b31fd478a1502e432164e3a2ae88922",
+      "after": "90b1789527cbfc286fd93a1981f23365c20b37842a139f9d0d5257a0efaa0cc0",
+      "guarantees": [
+        "company-learning-intent-conformance"
+      ],
+      "pinned_targets": 42,
+      "previous_reviews": [
+        ""
+      ]
+    },
+    "src/fyralis/retrieval/types.py": {
+      "before": "3ee9c26bc92f33cad51a2e728ea0564563969bded27d42517953d27f240ecc53",
+      "after": "014b4f8ce7c2313eee9e0b9c123057ad118d58a8c933fe1b3cff72ece3f8e719",
+      "guarantees": [
+        "ask-material-coverage-identity-support"
+      ],
+      "pinned_targets": 3,
+      "previous_reviews": [
+        "artifacts/ask-selection-attribution-fix-20261102/preservation-review.json"
+      ]
+    }
+  },
+  "changes_only_reviewed_input_hashes_and_review_links": true
+}

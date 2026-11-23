@@ -14,6 +14,9 @@ if TYPE_CHECKING:
 
 _MANIFEST_NAME = "manifest.json"
 _MIGRATION_DIGEST_DOMAIN = b"fyralis-migration-set-v1\x00"
+# The founder pilot shipped the private Ask migrations before manufacturing Ask.
+# Pin the entire committed ledger because this historical set is not a component prefix.
+_FOUNDER_PILOT_LEDGER = "ea0ee9bd8037e0f6df6962d5448314d9c89720bcc85c445f9077819a5b6ed5d6"
 _HEX_32 = re.compile(r"[a-f0-9]{32}")
 _HEX_64 = re.compile(r"[a-f0-9]{64}")
 
@@ -251,6 +254,9 @@ def apply_migrations(
                 identity for identity in applied_checksums if identity[0] == component.name
             }
             if applied_component != set(expected_component[: len(applied_component)]):
+                ledger = json.dumps(sorted(applied_rows), separators=(",", ":")).encode("utf-8")
+                if hashlib.sha256(ledger).hexdigest() == _FOUNDER_PILOT_LEDGER:
+                    break
                 raise RuntimeError(
                     f"database applied migrations are not an artifact-order prefix: "
                     f"{component.name}"

@@ -1,0 +1,329 @@
+{
+  "review": "Only import and concatenate the already qualified shared SOURCE_CLAIM_PRECISION_GUIDANCE in the actual product Ask prefix. No schema, parsing, State selection, authority, citation, byte-budget or persistence code changed. Existing substantive assertions and incoming evidence retained.",
+  "updates": [
+    {
+      "guarantee": "product-original-source-input-boundary",
+      "target": "tests/providers/test_product_original_boundary.py::test_original_packet_excludes_derived_premises_and_preserves_sources_and_choices",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "product-original-source-input-boundary",
+      "target": "tests/providers/test_product_original_boundary.py::test_normal_state_answer_and_native_learning_goal_prompt_remain_unchanged",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "product-original-source-input-boundary",
+      "target": "tests/providers/test_ask_responses.py::test_source_navigation_reserves_a_read_without_truncating_originals",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "product-original-source-input-boundary",
+      "target": "tests/product/test_preview_cli_ask.py::test_actual_entrypoint_cli_ask_saved_source_withdrawal_and_restoration",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "product-original-source-input-boundary",
+      "target": "tests/product/test_pilot_settings_wiring.py::test_actual_host_applies_saved_defaults_to_all_stages_and_sealed_allowance",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "product-comparison-packet-delivery",
+      "target": "tests/answering/test_product_comparison_packet.py::test_comparison_packing_covers_subjects_in_ordinary_and_original_modes",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "product-comparison-packet-delivery",
+      "target": "tests/answering/test_product_comparison_packet.py::test_cli_comparison_survives_real_packet_pressure_search_release_and_replay",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "product-context-budget-discoverability",
+      "target": "tests/answering/test_product_context_budget.py::test_real_cli_overflow_preserves_subjects_and_retrieves_omitted_original",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "product-context-budget-discoverability",
+      "target": "tests/answering/test_product_context_budget.py::test_candidate_omission_keeps_authorized_relevance_and_complete_source_leads",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "product-context-budget-discoverability",
+      "target": "tests/answering/test_product_context_budget.py::test_candidate_omission_exact_read_answers_and_authorizes_unread_leads",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "product-context-budget-discoverability",
+      "target": "tests/answering/test_product_context_budget.py::test_many_candidate_leads_preserve_selected_answers_and_report_unlisted_coverage",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "product-context-budget-discoverability",
+      "target": "tests/providers/test_ask_responses.py::test_api_overflow_uses_prepared_state_for_prompt_schema_and_answer_decoder",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/app/test_pilot_automation.py::test_custom_saved_cadence_executes_each_prefix_once",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/app/test_pilot_automation.py::test_automatic_prefixes_are_isolated_across_tenants",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/app/test_pilot_automation.py::test_automatic_outcome_matrix_prevents_unapproved_redispatch",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/product/test_pilot_tenant_scope.py::test_foreign_goal_denial_then_own_goal_and_purpose_correction_succeed",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/answering/test_product_context_budget.py::test_irreducible_request_corrects_to_narrower_native_answer_without_limit_increase",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/product/test_company_preview.py::test_parallel_cli_reservations_preserve_ordinals_limits_and_unknown_holds",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/product/test_goal_ask_cli_journey.py::test_current_cli_goal_ask_source_correction_reassessment_and_recovery",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/answering/test_product_context_budget.py::test_new_search_facet_keeps_relevance_through_merge_and_overflow",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/app/test_pilot_automation.py::test_automatic_status_storage_failure_holds_next_dispatch",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/product/test_company_preview.py::test_parallel_cli_reported_token_overrun_preserves_charge_and_holds_dispatch",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/app/test_learning_intent_host_progress.py::test_actual_pilot_preserves_pending_publication_and_learns_new_batches",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/app/test_learning_pending_recovery_contract.py::test_cli_watch_continues_only_acknowledged_publication_waiters",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "target": "tests/providers/test_goal_handoff_correction.py::test_submit_rebinds_only_an_actually_read_prior_original_without_model_readdressing",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "target": "tests/providers/test_goal_handoff_correction.py::test_submit_prior_original_withdrawal_then_restore_and_changed_body_explicit_reread",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "target": "tests/providers/test_goal_handoff_correction.py::test_actual_mcp_preflights_every_handoff_acquisition_before_native_work",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "target": "tests/providers/test_goal_handoff_correction.py::test_sdk_narrow_reference_repair_preserves_every_valid_draft_sibling",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "target": "tests/providers/test_goal_handoff_correction.py::test_narrow_repair_expires_on_new_question_or_replaced_full_draft",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "target": "tests/providers/test_goal_handoff_correction.py::test_narrow_reference_corrections_chain_then_preserve_complete_result",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "target": "tests/providers/test_goal_handoff_correction.py::test_changed_current_eligibility_denies_old_repair_choice_then_explicit_draft_completes",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "target": "tests/providers/test_goal_handoff_correction.py::test_arbitrary_extra_dictionary_cannot_trigger_a_prior_original_acquisition",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "target": "tests/providers/test_goal_handoff_correction.py::test_exhausted_format_allowance_precedes_any_implicit_original_acquisition",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "target": "tests/providers/test_goal_deadlines.py::test_actual_session_clock_precedes_native_preparation_and_start_is_idempotent",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "target": "tests/providers/test_goal_deadlines.py::test_sdk_goal_deadline_includes_prior_preparation_setup_and_preflight",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "target": "tests/providers/test_goal_deadlines.py::test_sdk_goal_reserve_blocks_new_research_then_required_read_correction_completes",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "target": "tests/providers/test_goal_deadlines.py::test_goal_setup_exhaustion_never_starts_the_transport",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "target": "tests/product/test_saved_goal_assessment_ask.py::test_absent_saved_context_retains_frozen_question_and_turn_json",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "target": "tests/product/test_saved_goal_assessment_ask.py::test_irreducible_saved_context_stops_before_cli_contact",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "target": "tests/product/test_saved_goal_assessment_ask.py::test_post_replay_reads_frozen_request_before_new_goal_enrichment",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "target": "tests/product/test_saved_goal_assessment_ask.py::test_saved_context_survives_actual_complete_cli_overflow_with_original_support",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "target": "tests/product/test_saved_goal_assessment_ask.py::test_saved_assessment_is_labeled_derived_in_cli_and_inherited_api",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "target": "tests/product/test_saved_goal_assessment_ask.py::test_native_enrichment_preserves_uncited_closure_withdrawal_and_principal_scope",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "target": "tests/product/test_saved_goal_assessment_ask.py::test_native_saved_context_freezes_freshness_and_old_requests_do_not_enrich",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "target": "tests/system/test_goal_flow_core.py::test_goal_handoff_correction_saved_assessment_ask_and_recovery",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "single-original-budget-correction",
+      "target": "tests/providers/test_search_budget_feedback.py::test_one_exact_original_overflow_has_actionable_rendered_correction",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "single-original-budget-correction",
+      "target": "tests/answering/test_product_state_first.py::test_full_packet_search_budget_corrects_before_consuming_search_allowance",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "semantic-contract-ownership",
+      "target": "tests/providers/test_product_ask_host_contract.py::test_product_direct_and_inherited_search_use_same_prepared_schema_and_state_compiler",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "semantic-contract-ownership",
+      "target": "tests/providers/test_product_ask_host_contract.py::test_quote_choice_binds_its_own_citation_without_recopying_source_and_keeps_bad_refs",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/providers/test_product_preparation_owner.py::test_one_actual_product_preparation_per_contact_with_exact_fitted_accounting",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/providers/test_product_preparation_owner.py::test_full_request_nested_input_and_excluded_protocol_and_config_invalidate_preparation",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/providers/test_product_preparation_owner.py::test_failed_contact_clears_preparation_before_explicit_correction",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/providers/test_product_preparation_owner.py::test_failed_preparation_and_failed_preflight_leave_no_pending_artifact",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/goals/test_goal_callback_read_boundaries.py::test_history_checks_shared_input_once_per_page_and_freshly_after_withdrawal",
+      "old": "48c99f6723b502e41944ff710ea54009c4d6973e7cb7b4c190ca600f9806333e",
+      "new": "e946ba603d576173f4428ec33a926b7bed9406eb8b918adf2695cdcb5e8ed0b4"
+    }
+  ]
+}

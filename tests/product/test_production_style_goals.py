@@ -240,7 +240,7 @@ def test_final_goal_setup_reassesses_late_native_work_and_preserves_origins(
     original_work = frame.model_dump_json()
     assert all(
         runtime.goal_gaps.get(p, goal_id, include_connections=False).current_gap.freshness
-        == "unavailable"
+        == "stale"
         for goal_id in initial["goal_ids"].values()
     )
 
@@ -366,7 +366,7 @@ def test_explicit_gap_history_preserves_current_gate_and_complete_read_authority
     calls = runtime.semantic_loop._model.responses
     assert (
         runtime.goal_gaps.get(p, goal_id, include_connections=False).current_gap.freshness
-        == "unavailable"
+        == "stale"
     )
     historical = runtime.goal_gaps.history(p, goal_id, limit=1).assessments
     assert historical[0].assessment_id == assessment_id
@@ -404,6 +404,6 @@ def test_explicit_gap_history_preserves_current_gate_and_complete_read_authority
     assert runtime.goal_gaps.history(p, goal_id, limit=1).assessments == historical
     assert (
         runtime.goal_gaps.get(p, goal_id, include_connections=False).current_gap.freshness
-        == "unavailable"
+        == "stale"
     )
     assert runtime.semantic_loop._model.responses == calls

@@ -50,7 +50,7 @@ from fyralis.execution.grounding import (
     GroundedWorkPolicy,
 )
 from fyralis.foundation import AccessLabel, EvidenceId, FrozenClock, PrincipalId, SourceInstanceId
-from fyralis.objects import ObjectKind, ObjectRegistry
+from fyralis.objects import ObjectKind, ObjectPublicationFence, ObjectRegistry
 from fyralis.tools import (
     PostgresActionExecutor,
     PostgresToolAuthority,
@@ -138,7 +138,11 @@ class AlpenWorkflow:
             self.verifier.source_binding("evidence", {CASE: LABEL}),
         )
         self.bindings = {binding.ref.tool_id: binding for binding in bindings}
-        self.authority = PostgresToolAuthority(connect, can_manage=lambda p, t: p == self.sponsor)
+        self.authority = PostgresToolAuthority(
+            connect,
+            can_manage=lambda p, t: p == self.sponsor,
+            publication_fence=ObjectPublicationFence(),
+        )
         self.sponsor = P.model_copy(update={"principal_id": PrincipalId("workflow-sponsor")})
         for connection_id, provider, actor in (
             ("slack", "slack", "UACTOR"),

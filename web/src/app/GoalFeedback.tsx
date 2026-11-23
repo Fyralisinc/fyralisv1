@@ -1,3 +1,4 @@
+import { ProductIcon } from "./ProductIcon";
 import { useEffect, useRef, useState } from "react";
 import type {
   GapRead,
@@ -15,7 +16,7 @@ import {
   useSession,
   useStateContext,
 } from "./useProductData";
-import { briefDate, recordExcerpt, goalTitle } from "./goalPresentation";
+import { briefDate, recordExcerpt, goalTitle, currentSupportingQuestions } from "./goalPresentation";
 import { useGoalDraft } from "./GoalDrafts";
 import { savedGoalReply, type ReplyReceipt } from "./goalReplies";
 import { useDialogFocus } from "./useDialogFocus";
@@ -62,10 +63,7 @@ export function FactualClarifications({
   );
   const onSaved = (evidenceId: string) =>
     setSaved({ evidenceId, assessmentId: gap.assessment_id! });
-  const questions =
-    gap.inquiry_admission?.status === "admitted"
-      ? gap.inquiry_admission.questions
-      : [];
+  const questions = currentSupportingQuestions(gap);
   if (!gap.assessment_id || goal.status !== "active") return acknowledgement;
   if (!questions.length) return acknowledgement;
   return (
@@ -156,6 +154,24 @@ function Clarification({
   const [editing, setEditing] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const savedRef = useRef<HTMLElement>(null);
+  const errorRef = useRef<HTMLParagraphElement>(null);
+  const retryRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const alert = errorRef.current;
+    if (
+      !error ||
+      pending ||
+      !alert ||
+      document.activeElement !== document.body ||
+      alert.closest("[hidden], [inert], .workspace-hidden")
+    )
+      return;
+    (
+      alert.querySelector<HTMLButtonElement>("button") ??
+      (retryRef.current?.disabled ? alert : retryRef.current) ??
+      alert
+    ).focus({ preventScroll: true });
+  }, [error, pending]);
   const returnToSaved = useRef(false);
   useEffect(() => {
     if (answerSaved && !editing && returnToSaved.current) {
@@ -174,12 +190,18 @@ function Clarification({
   }, [version, text]);
   if (answerSaved && !editing)
     return (
-      <details className="saved-answer">
+      <details className="saved-answer" open={focused}>
         <summary ref={savedRef}>
           <span role="status">Your {"answer"} is saved</span>
         </summary>
         <strong>{question.question}</strong>
         <p className="saved-answer-text">{savedAnswer!.text}</p>
+        <p className="brief-scope-note">
+          {requestKey
+            ? "This is your saved answer for this request."
+            : "Your contribution is saved."}{" "}
+          Progress is assessed separately.
+        </p>
         {allowed && canAnswer && (
           <button type="button" onClick={() => setEditing(true)}>
             Edit {"answer"}
@@ -258,10 +280,15 @@ function Clarification({
           );
       }}
     >
+      {!requestKey && (
+        <p className="brief-scope-note">
+          Open question · contribute if you know
+        </p>
+      )}
       <strong>{question.question}</strong>
       {!focused && <p>{question.resolution_need}</p>}
       <label>
-        {"Your answer"}
+        {requestKey ? "Your answer" : "Your contribution (optional)"}
         <textarea
           ref={inputRef}
           value={text}
@@ -297,6 +324,7 @@ function Clarification({
         </button>
       ) : (
         <button
+          ref={retryRef}
           disabled={
             !allowed || !canAnswer || !text.trim() || pending || needsReview
           }
@@ -305,11 +333,13 @@ function Clarification({
             ? "Saving…"
             : error && !(error instanceof ApiError && error.status === 409)
               ? "Try saving again"
-              : "Save answer"}
+              : requestKey
+                ? "Save answer"
+                : "Save contribution"}
         </button>
       )}
       {Boolean(error) && (
-        <p role="alert">
+        <p role="alert" ref={errorRef} tabIndex={-1}>
           {error instanceof ApiError && error.status === 409
             ? `This assessment changed. Review the latest ${"question"} before submitting again.`
             : "Your answer could not be saved. Your draft is still here."}
@@ -361,15 +391,17 @@ const effectLabels = {
 export function GoalOutcomes({
   goalId,
   onOpenEvidence,
+  historical = false,
 }: {
   goalId: string;
   onOpenEvidence: (id: string) => void;
+  historical?: boolean;
 }) {
   const outcomes = useOutcomes(goalId);
   if (!outcomes.isError && !outcomes.data?.length) return null;
-  return (
+  const section = (
     <section className="goal-feedback">
-      <h3>Did our actions help?</h3>
+      {!historical && <h3>Did our actions help?</h3>}
       {outcomes.isLoading && <p>Reading action outcomes…</p>}
       {outcomes.isError && (
         <p role="alert">
@@ -405,6 +437,12 @@ export function GoalOutcomes({
       )}
     </section>
   );
+  return historical ? (
+    <details className="goal-supporting-details">
+      <summary>Tracked action outcomes</summary>
+      {section}
+    </details>
+  ) : section;
 }
 function Outcome({
   item,
@@ -719,7 +757,15 @@ function Outcome({
       )}
       {savedReport && (
         <p role="status">
-          Your report is saved. Its effect on the goal is assessed separately.
+          {savedReport.corrects
+            ? "Your corrected report is saved; it replaces the selected earlier report as your observation. The earlier report remains in history."
+            : "Your report is saved."}{" "}
+          Its effect on the goal is assessed separately.
+          {savedReport.corrects && (
+            <button onClick={() => onOpenEvidence(savedReport.corrects)}>
+              Read earlier report
+            </button>
+          )}
           <button onClick={() => onOpenEvidence(savedReport.evidenceId)}>
             Read saved report
           </button>
@@ -940,7 +986,7 @@ export function GoalEditor({
           className="close"
           aria-label="Close goal editor"
         >
-          ×
+          <ProductIcon name="close" size={18} />
         </button>
         <h2>{goal ? "Edit goal" : "Add a goal"}</h2>
         <form

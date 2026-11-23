@@ -1,0 +1,45 @@
+{
+  "occurrence_digest": "0f6cc3b54d43867bd8ffff679168212a5c08274f05fef269e2518cfce6089bcd",
+  "profile_digest": "433f701b2c4c40f54c8645f0bdae10e362f6e506a2f5e656c42006e7bf6fcc76",
+  "processor": "codex-cli-media-v1",
+  "usage": {
+    "request_id": "01a1ccf4-09e8-75e3-8472-2d68c578e4dc",
+    "model": "gpt-6-sol",
+    "reported_model": "gpt-6-sol",
+    "input_tokens": 14140,
+    "output_tokens": 270,
+    "audio_seconds": 0.0,
+    "image_count": 0,
+    "pdf_pages": 1
+  },
+  "units": [
+    {
+      "position": {
+        "kind": "page",
+        "page": 1
+      },
+      "coverage": "complete",
+      "limitations": [
+        "The delivery dates show no year. The document does not state that payment, receipt, or approval occurred."
+      ],
+      "fragments": [
+        {
+          "kind": "text",
+          "text": "SYNTHETIC BILL - Quarry Materials\nBill B-017    2026-11-08"
+        },
+        {
+          "kind": "table",
+          "text": "Item | Quantity | Rate | Amount\nLimestone | 17 tonnes | USD 40 | USD 680\nFreight | 1 trip | USD 90 | USD 90\nTotal | | | USD 770"
+        },
+        {
+          "kind": "text",
+          "text": "Payment status: not stated\nReceive approval separately"
+        },
+        {
+          "kind": "observation",
+          "text": "Delivery date: \u201c12 Nov\u201d is crossed out, with an arrow pointing to \u201c14 Nov\u201d."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,360 @@
+[
+  {
+    "case": "alpen",
+    "words": 437,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "The records show several release efforts at different stages, rather than one confirmed current release status. In June, the Testnet Alpha bridge lead reported all five operators deployed and onboarded, with garbling verified and rollout about 90% complete. Stake setup remained blocked by a fee-rate configuration fix; go-live was not confirmed.",
+          "conditions": [],
+          "uncertainty": [
+            "A June 28 participant separately suspected configuration drift, without establishing that it was the remaining cause.",
+            "These are historical reports, not verification of the bridge\u2019s present operating state."
+          ],
+          "basis": [
+            "frozen-2-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "For TestNet 3, the reported working approach was to backport selected compatible changes to releases/0.3.0, then test a tagged build in staging before production. Keeping that branch continuously synchronized with main was disputed because verification-key changes and database migrations could require manual intervention. Jose proposed new versioned release branches for breaking changes and a future releases/1.0.0 branch for mainnet; those broader branch and tagging rules remained under discussion.",
+          "conditions": [
+            "Whether a change is breaking depends on the deployment it would replace; a fresh staging environment and an upgrade over testnet can differ."
+          ],
+          "uncertainty": [
+            "The records do not establish adoption of the proposed general release policy or the eventual branch choice."
+          ],
+          "basis": [
+            "frozen-9-v1",
+            "frozen-12-v1",
+            "frozen-13-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The August QA discussion sought an engineering-tested, stable branch, tag or release for QA to accept before distribution. A v0.3.1 tag was offered for node and CLI testing. CLI documentation and version identification were still problematic: the documented alpha version errored in one form, and the same installed version appeared with different Git hashes on three machines.",
+          "conditions": [],
+          "uncertainty": [
+            "QA acceptance, the cause of the differing hashes and updated public documentation were not confirmed."
+          ],
+          "basis": [
+            "frozen-7-v1",
+            "frozen-5-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "In September, a proof-submission limiter hotfix was reported applied to testnet, while its release-branch inclusion and mainnet rollout remained unresolved. The implementer reported recovering 52 failed proof tasks, generating all proofs and posting an SAU to OL; the exact reset route was not independently confirmed. Engineering then suggested moving the hotfix to main and using a draft rollout process, while leaving the next release-branch decision to Engineering.",
+          "conditions": [
+            "The release branch contained changes beyond the deployed testnet commit, so infrastructure advised isolating the September 4 hotfix from those unrelated changes."
+          ],
+          "uncertainty": [
+            "Approval of PR #2273 did not establish its merge. The records do not confirm adoption of the draft process, a final branch choice or mainnet deployment."
+          ],
+          "basis": [
+            "frozen-6-v1",
+            "frozen-8-v1",
+            "frozen-10-v1",
+            "frozen-11-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The most useful further evidence would be the actual release branch and tag decisions, merge and deployment records for the September hotfix, QA acceptance and published documentation for v0.3.1, and operational confirmation of Testnet Alpha stake setup and go-live. Those would distinguish proposals and progress reports from shipped, accepted releases.",
+          "conditions": [],
+          "uncertainty": [
+            "The supplied records do not establish the release state after the September discussions."
+          ],
+          "basis": [
+            "frozen-2-v1",
+            "frozen-5-v1",
+            "frozen-7-v1",
+            "frozen-8-v1",
+            "frozen-9-v1",
+            "frozen-10-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "This answer combines the supplied release-related records through September 2026. Some source reconciliation is incomplete, so later decisions or execution may be absent."
+    },
+    "segments": [
+      {
+        "text": "The records show several release efforts at different stages, rather than one confirmed current release status. In June, the Testnet Alpha bridge lead reported all five operators deployed and onboarded, with garbling verified and rollout about 90% complete. Stake setup remained blocked by a fee-rate configuration fix; go-live was not confirmed. A June 28 participant separately suspected configuration drift, without establishing that it was the remaining cause. These are historical reports, not verification of the bridge\u2019s present operating state.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_45b41724cd0eca39a9b5cccb023f8541",
+          "ev_ee9f1048616e2187e4a7ecf078a92080",
+          "ev_f2f3b75a1fae7364a42c4adc7bf6eae6"
+        ]
+      },
+      {
+        "text": "For TestNet 3, the reported working approach was to backport selected compatible changes to releases/0.3.0, then test a tagged build in staging before production. Keeping that branch continuously synchronized with main was disputed because verification-key changes and database migrations could require manual intervention. Jose proposed new versioned release branches for breaking changes and a future releases/1.0.0 branch for mainnet; those broader branch and tagging rules remained under discussion. Whether a change is breaking depends on the deployment it would replace; a fresh staging environment and an upgrade over testnet can differ. The records do not establish adoption of the proposed general release policy or the eventual branch choice.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_04da0a873d9a3e8a53e98e27f83642bf",
+          "ev_1b63a25f001ea51ea6c958c958f84b55",
+          "ev_1d569d0294149ba43d29f81489b22a0d",
+          "ev_337729adf3e527e3088443cb2c3d8e25",
+          "ev_959c7d1e0dba640d2e775d951fd556c5",
+          "ev_9aec7969d6a0e60b6c2a977df43c8b4d",
+          "ev_cd914daf2d06d0ddee63c491cf1be85b",
+          "ev_d5a409b72334c0d151fde75143fa9fb2",
+          "ev_e2204cb39644363547ae5d263c9b64b4",
+          "ev_f8017406d2955afae00115ad16c2dc91"
+        ]
+      },
+      {
+        "text": "The August QA discussion sought an engineering-tested, stable branch, tag or release for QA to accept before distribution. A v0.3.1 tag was offered for node and CLI testing. CLI documentation and version identification were still problematic: the documented alpha version errored in one form, and the same installed version appeared with different Git hashes on three machines. QA acceptance, the cause of the differing hashes and updated public documentation were not confirmed.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_5584dc3bbd6e48077b504bcc30e67f4d",
+          "ev_5bc3f9742865d14765a2025dfe39217d",
+          "ev_a4b272a69b738d251ce0c6329579ebac",
+          "ev_bf58eb95b1440ce943e814d5f9d01086",
+          "ev_d6518b97200debd897eb0c4ffc2f700a"
+        ]
+      },
+      {
+        "text": "In September, a proof-submission limiter hotfix was reported applied to testnet, while its release-branch inclusion and mainnet rollout remained unresolved. The implementer reported recovering 52 failed proof tasks, generating all proofs and posting an SAU to OL; the exact reset route was not independently confirmed. Engineering then suggested moving the hotfix to main and using a draft rollout process, while leaving the next release-branch decision to Engineering. The release branch contained changes beyond the deployed testnet commit, so infrastructure advised isolating the September 4 hotfix from those unrelated changes. Approval of PR #2273 did not establish its merge. The records do not confirm adoption of the draft process, a final branch choice or mainnet deployment.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_0f57ba377685f65ce4279c14517b31df",
+          "ev_2d6e9453ecbace3ee57c384bef08782d",
+          "ev_321c963f639a7c4d27fb2341117d32c3",
+          "ev_34ea9fcc74de7b822f3bb93c2fecf616",
+          "ev_4817d1d70e9b8acf3384cf2eb90f9055",
+          "ev_5301881012c9e83f85765f3f1e841f39",
+          "ev_57258832071cc747e6db7a0372e2c518",
+          "ev_58095029186c5b8157d49148944e2cf5",
+          "ev_5f8a7778af4876693cbd53142f79af3a",
+          "ev_61e7c73be16084f3b8436ab42af00528",
+          "ev_687f32ac79f2141c33852788991bc01d",
+          "ev_7560cf69d1f1c468f21e0fa37e656274",
+          "ev_76ef5b3b09a83b297a34a38ff282c942",
+          "ev_ab4d741b292cfb5e16172c8ec4410faf",
+          "ev_cb6bed4532ace3c426f87d3fa5db4ace",
+          "ev_f1fc06c2124c4bd452db9da221b77e02",
+          "ev_ffb0ea024a3745353160cff0b45f78b1"
+        ]
+      },
+      {
+        "text": "The most useful further evidence would be the actual release branch and tag decisions, merge and deployment records for the September hotfix, QA acceptance and published documentation for v0.3.1, and operational confirmation of Testnet Alpha stake setup and go-live. Those would distinguish proposals and progress reports from shipped, accepted releases. The supplied records do not establish the release state after the September discussions.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_04da0a873d9a3e8a53e98e27f83642bf",
+          "ev_1b63a25f001ea51ea6c958c958f84b55",
+          "ev_1d569d0294149ba43d29f81489b22a0d",
+          "ev_321c963f639a7c4d27fb2341117d32c3",
+          "ev_337729adf3e527e3088443cb2c3d8e25",
+          "ev_45b41724cd0eca39a9b5cccb023f8541",
+          "ev_5301881012c9e83f85765f3f1e841f39",
+          "ev_5584dc3bbd6e48077b504bcc30e67f4d",
+          "ev_57258832071cc747e6db7a0372e2c518",
+          "ev_58095029186c5b8157d49148944e2cf5",
+          "ev_5bc3f9742865d14765a2025dfe39217d",
+          "ev_5f8a7778af4876693cbd53142f79af3a",
+          "ev_61e7c73be16084f3b8436ab42af00528",
+          "ev_7560cf69d1f1c468f21e0fa37e656274",
+          "ev_959c7d1e0dba640d2e775d951fd556c5",
+          "ev_9aec7969d6a0e60b6c2a977df43c8b4d",
+          "ev_a4b272a69b738d251ce0c6329579ebac",
+          "ev_ab4d741b292cfb5e16172c8ec4410faf",
+          "ev_bf58eb95b1440ce943e814d5f9d01086",
+          "ev_cd914daf2d06d0ddee63c491cf1be85b",
+          "ev_d5a409b72334c0d151fde75143fa9fb2",
+          "ev_d6518b97200debd897eb0c4ffc2f700a",
+          "ev_e2204cb39644363547ae5d263c9b64b4",
+          "ev_ee9f1048616e2187e4a7ecf078a92080",
+          "ev_f1fc06c2124c4bd452db9da221b77e02",
+          "ev_f2f3b75a1fae7364a42c4adc7bf6eae6",
+          "ev_f8017406d2955afae00115ad16c2dc91",
+          "ev_ffb0ea024a3745353160cff0b45f78b1"
+        ]
+      }
+    ]
+  },
+  {
+    "case": "ridgeway",
+    "words": 285,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "The records show progress in Ridgeway Steel\u2019s software planning queue and dispatch preparation, but they do not establish customer shipments or approval for a general rollout. A coordinator reported that all 48 packing-queue records were cleared. The operator note was reported published, and three pilot dispatch labels were reportedly printed.",
+          "conditions": [
+            "The 48 records belonged to a software planning queue, not physical furnace operations or shipments.",
+            "An earlier test printed 420 synthetic labels; those were not customer products. Publishing the operator note did not require dispatch approval."
+          ],
+          "uncertainty": [
+            "The records do not say how the queue was cleared or confirm that the pilot labels led to a customer shipment."
+          ],
+          "basis": [
+            "frozen-0-v1",
+            "frozen-3-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The reported direction is toward heat-specific certificates and a selected label scanner, while external dispatch remains conditional. Ridgeway Steel selected heat-specific rather than pooled certificates and selected scanner SC4.",
+          "conditions": [
+            "External dispatch requires both a signed inspection result and the customer-approved drawing revision. Without drawing approval, a lot is restricted to internal inspection."
+          ],
+          "uncertainty": [
+            "The wider quality-documentation policy remains open, scanner installation is unconfirmed, and the records do not show that any particular lot met the dispatch conditions."
+          ],
+          "basis": [
+            "frozen-1-v1",
+            "frozen-2-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The most useful further evidence would identify how the 48 queue records were cleared, show whether SC4 was installed and the quality-documentation policy was settled, and establish whether a specific lot obtained inspection sign-off and drawing approval, shipped to a customer, or received general-rollout approval.",
+          "conditions": [
+            "The proposed queue routes were bulk replay after validated patch L4 and a reviewed reconciliation preview, or replay of two order records at a time without the patch. Bulk replay without the patch was expected to repeat the failures."
+          ],
+          "uncertainty": [
+            "These records report progress and choices from November 11\u201314, 2026; they do not establish a later operational status."
+          ],
+          "basis": [
+            "frozen-0-v1",
+            "frozen-1-v1",
+            "frozen-2-v1",
+            "frozen-3-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "The answer covers the four supplied Ridgeway Steel records. Their unresolved reconciliation and lack of later execution evidence limit conclusions about the route used, shipment, installation, and rollout."
+    },
+    "segments": [
+      {
+        "text": "The records show progress in Ridgeway Steel\u2019s software planning queue and dispatch preparation, but they do not establish customer shipments or approval for a general rollout. A coordinator reported that all 48 packing-queue records were cleared. The operator note was reported published, and three pilot dispatch labels were reportedly printed. The 48 records belonged to a software planning queue, not physical furnace operations or shipments. An earlier test printed 420 synthetic labels; those were not customer products. Publishing the operator note did not require dispatch approval. The records do not say how the queue was cleared or confirm that the pilot labels led to a customer shipment.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_1fdc8e9254e314e0d6a8a07b9f3b2469",
+          "ev_b6a4b51f9b1924b9af9a62b6c2db3acb"
+        ]
+      },
+      {
+        "text": "The reported direction is toward heat-specific certificates and a selected label scanner, while external dispatch remains conditional. Ridgeway Steel selected heat-specific rather than pooled certificates and selected scanner SC4. External dispatch requires both a signed inspection result and the customer-approved drawing revision. Without drawing approval, a lot is restricted to internal inspection. The wider quality-documentation policy remains open, scanner installation is unconfirmed, and the records do not show that any particular lot met the dispatch conditions.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_571aec7c88f65050230aca1043d7917c",
+          "ev_d15fde037b862f57fb0138014cecdf36"
+        ]
+      },
+      {
+        "text": "The most useful further evidence would identify how the 48 queue records were cleared, show whether SC4 was installed and the quality-documentation policy was settled, and establish whether a specific lot obtained inspection sign-off and drawing approval, shipped to a customer, or received general-rollout approval. The proposed queue routes were bulk replay after validated patch L4 and a reviewed reconciliation preview, or replay of two order records at a time without the patch. Bulk replay without the patch was expected to repeat the failures. These records report progress and choices from November 11\u201314, 2026; they do not establish a later operational status.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_1fdc8e9254e314e0d6a8a07b9f3b2469",
+          "ev_571aec7c88f65050230aca1043d7917c",
+          "ev_b6a4b51f9b1924b9af9a62b6c2db3acb",
+          "ev_d15fde037b862f57fb0138014cecdf36"
+        ]
+      }
+    ]
+  },
+  {
+    "case": "kestrel",
+    "words": 253,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "The records show Kestrel Systems progressing through pilots and operating preparations, but they do not establish a general customer rollout. An operating note was reportedly published, and two pilot workspaces reported successful exports.",
+          "conditions": [
+            "Publishing the operating note did not require rollout approval; customer cutover does require it.",
+            "A prototype\u2019s 60 synthetic exports were tests, not customer migrations."
+          ],
+          "uncertainty": [
+            "The records do not establish general-rollout approval, an all-workspace migration total, or progress after the November 2026 reports."
+          ],
+          "basis": [
+            "frozen-3-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "All 18 previously stuck delivery jobs were later reportedly delivered. The recovery options were bulk requeue after deduplication fix D14 and a verified checkpoint, or replay of at most five jobs at a time without D14.",
+          "conditions": [
+            "Bulk requeue without the fix was expected to duplicate jobs."
+          ],
+          "uncertainty": [
+            "The records do not identify which route was used or independently verify delivery."
+          ],
+          "basis": [
+            "frozen-0-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "Per-workspace signing keys were selected over the earlier account-wide-key proposal. External artifact release requires both a recipient allowlist entry and the artifact\u2019s attestation digest.",
+          "conditions": [
+            "Without attestation, an artifact remains an internal preview and is not authorized for external release."
+          ],
+          "uncertainty": [
+            "The broader identity framework remained undecided; that did not reopen the signing-key choice. The records do not establish that any particular artifact met the release conditions."
+          ],
+          "basis": [
+            "frozen-1-v1",
+            "frozen-2-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The most useful further evidence would be current rollout approval and migration results, job execution and delivery records, the broader identity decision, and allowlist and attestation records for any proposed external release.",
+          "conditions": [],
+          "uncertainty": [
+            "These would resolve the consequential gaps in the reported progress and decisions; the supplied records alone do not establish later company-wide status."
+          ],
+          "basis": [
+            "frozen-0-v1",
+            "frozen-1-v1",
+            "frozen-2-v1",
+            "frozen-3-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "This answer covers the four supplied Kestrel Systems records. Their dates describe historical reports, and reconciliation coverage is incomplete; no later operational status is established here."
+    },
+    "segments": [
+      {
+        "text": "The records show Kestrel Systems progressing through pilots and operating preparations, but they do not establish a general customer rollout. An operating note was reportedly published, and two pilot workspaces reported successful exports. Publishing the operating note did not require rollout approval; customer cutover does require it. A prototype\u2019s 60 synthetic exports were tests, not customer migrations. The records do not establish general-rollout approval, an all-workspace migration total, or progress after the November 2026 reports.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_68365cb05edc45eb54457c751327ad07"
+        ]
+      },
+      {
+        "text": "All 18 previously stuck delivery jobs were later reportedly delivered. The recovery options were bulk requeue after deduplication fix D14 and a verified checkpoint, or replay of at most five jobs at a time without D14. Bulk requeue without the fix was expected to duplicate jobs. The records do not identify which route was used or independently verify delivery.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_e200c0a4f5026989f24391a7d5841f9f"
+        ]
+      },
+      {
+        "text": "Per-workspace signing keys were selected over the earlier account-wide-key proposal. External artifact release requires both a recipient allowlist entry and the artifact\u2019s attestation digest. Without attestation, an artifact remains an internal preview and is not authorized for external release. The broader identity framework remained undecided; that did not reopen the signing-key choice. The records do not establish that any particular artifact met the release conditions.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_a442fb6ead60b61e93f5f197bdc173f9",
+          "ev_d66143396a2778cce38e40f620f731bf"
+        ]
+      },
+      {
+        "text": "The most useful further evidence would be current rollout approval and migration results, job execution and delivery records, the broader identity decision, and allowlist and attestation records for any proposed external release. These would resolve the consequential gaps in the reported progress and decisions; the supplied records alone do not establish later company-wide status.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_68365cb05edc45eb54457c751327ad07",
+          "ev_a442fb6ead60b61e93f5f197bdc173f9",
+          "ev_d66143396a2778cce38e40f620f731bf",
+          "ev_e200c0a4f5026989f24391a7d5841f9f"
+        ]
+      }
+    ]
+  }
+]

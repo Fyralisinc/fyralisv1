@@ -1,0 +1,36 @@
+{
+  "controls": [
+    {
+      "control": "baseline-1",
+      "pinning_retained": true,
+      "bridge_retained": true,
+      "meaning_assessment": "Executing-agent inspection against unchanged source-grounded benchmark; no reviewer."
+    },
+    {
+      "control": "index-1",
+      "pinning_retained": false,
+      "bridge_retained": true,
+      "meaning_assessment": "Executing-agent inspection against unchanged source-grounded benchmark; no reviewer."
+    },
+    {
+      "control": "index-repeat-1",
+      "pinning_retained": true,
+      "bridge_retained": true,
+      "meaning_assessment": "Executing-agent inspection against unchanged source-grounded benchmark; no reviewer."
+    },
+    {
+      "control": "high-1",
+      "pinning_retained": true,
+      "bridge_retained": true,
+      "meaning_assessment": "Executing-agent inspection against unchanged source-grounded benchmark; no reviewer."
+    },
+    {
+      "control": "high-2",
+      "pinning_retained": false,
+      "bridge_retained": true,
+      "meaning_assessment": "Executing-agent inspection against unchanged source-grounded benchmark; no reviewer."
+    }
+  ],
+  "conclusion": "Index-only and higher reasoning effort each still admit a cited-but-omitted pinning report. Neither is a demonstrated reliable fix. Original benchmark repeat omitted entire pinning/bridge versions; both selection and composition remain model decisions.",
+  "limit": "Small controls, known Alpen case, source-curated materiality, no unique hidden cognitive cause or general reliability established."
+}

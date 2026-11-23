@@ -109,7 +109,7 @@ it("puts the human need before execution without Ask and keeps each repeated act
       </GoalDraftProvider>
     </QueryClientProvider>,
   );
-  const need = screen.getByRole("region", { name: "Your next move" });
+  const need = screen.getByRole("region", { name: "Path to completion" });
   const work = screen.getByRole("region", { name: "Work for this goal" });
   expect(
     need.compareDocumentPosition(work) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -117,19 +117,28 @@ it("puts the human need before execution without Ask and keeps each repeated act
   expect(within(need).getAllByText("Prepare the release review")).toHaveLength(
     1,
   );
+  const map = screen.getByRole("group", { name: "Goal completion map" });
+  await user.click(
+    within(map).getByRole("button", { name: /Separate approval/ }),
+  );
   expect(
     within(need).getByRole("button", {
       name: "Review details: Review the separate approval",
     }),
   ).toBeVisible();
-  await user.click(screen.getByText("2 checks and replies"));
+  await user.click(within(map).getByRole("button", { name: /Matching tests/ }));
+  const shared = screen.getByRole("article", {
+    name: "Prepare the release review",
+  });
+  for (const details of within(shared).getAllByText("Details & sources"))
+    await user.click(details);
   expect(within(need).getByText("Current tests are missing.")).toBeVisible();
   expect(
     within(need).getByText("Confirm the reviewer explicitly."),
   ).toBeVisible();
   await user.click(
     within(need).getByRole("button", {
-      name: "Review details: Prepare the release review",
+      name: "Review blocker: Prepare the release review",
     }),
   );
   expect(screen.getByRole("dialog", { name: "Review details" })).toBeVisible();

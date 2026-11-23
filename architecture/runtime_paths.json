@@ -1,0 +1,619 @@
+{
+  "format": 1,
+  "scope": "All detected model-producing provider public methods, registered MCP tools and compose_runtime call sites. Static wiring/status enforcement supplements, and does not replace, native semantic/authorization/cost proof. Dynamic third-party reflection is not a reachability proof.",
+  "families": {
+    "atomic_intake": {
+      "methods": [
+        "propose_atomic_joint_batch",
+        "review_atomic_joint_proposal"
+      ],
+      "proof": [
+        "tests/app/test_native_recovery_core.py",
+        "tests/app/test_native_author_contract.py",
+        "tests/app/test_document_continuation.py",
+        "tests/providers/test_document_sections_mcp.py",
+        "tests/providers/test_assimilation_intent_ownership.py",
+        "tests/providers/test_incremental_belief_delivery.py",
+        "tests/providers/test_state_source_support.py",
+        "tests/capabilities/test_source_support_loop.py"
+      ],
+      "gap": "fresh first-pass model quality and production repair incidence unqualified",
+      "description": "default native intake with selector/atomic flags",
+      "status": "active",
+      "owner": "providers/app composition maintainers",
+      "contract_owner": "Current native submission schema owns typed amendment fields and omission defaults; ReconciliationDelta emits complete changed metadata plus exact issued body references. Canonical historical readers remain separate. Native author v7 requires explicit source-bound assessment of resulting State questions/claims via existing amendment tools; exact checkpoint recovery revalidates. This enforces the assessment procedure, not semantic truth."
+    },
+    "ordinary_belief_reconciliation": {
+      "methods": [
+        "reconcile_beliefs_with_search",
+        "reconcile_beliefs"
+      ],
+      "proof": [
+        "tests/providers/test_belief_reconciliation.py"
+      ],
+      "gap": "stateless branch has terminal validation and separate runtime correction",
+      "description": "configured reconciliation adapter; native and stateless supported",
+      "status": "supported_optional",
+      "owner": "providers/app composition maintainers"
+    },
+    "shared_identity_compatibility": {
+      "methods": [
+        "reconcile_identity_batch",
+        "reconcile_with_identity",
+        "rebased_identity_turn"
+      ],
+      "proof": [
+        "tests/providers/test_native_repair_continuation.py",
+        "tests/providers/test_direct_state_goal_decisions.py"
+      ],
+      "gap": "not the default atomic path; current live whole-route equivalence unqualified",
+      "description": "supported non-atomic/native-selector and explicit rebased alternatives",
+      "status": "supported_optional",
+      "owner": "providers/app composition maintainers"
+    },
+    "standalone_identity": {
+      "methods": [
+        "identify"
+      ],
+      "proof": [
+        "tests/providers/test_codex_cli_identity.py"
+      ],
+      "gap": "terminal validation; no same-contact submission callback",
+      "description": "configured identity ingestion",
+      "status": "supported_optional",
+      "owner": "providers/app composition maintainers"
+    },
+    "generic_semantic_turn": {
+      "methods": [
+        "deliberate",
+        "deliberate_with_search"
+      ],
+      "proof": [
+        "tests/providers/test_codex_cli.py",
+        "tests/providers/test_product_ask_host_contract.py"
+      ],
+      "gap": "terminal semantic/protocol correction may create another charged contact",
+      "description": "current general SemanticLoop; question fallback",
+      "status": "active",
+      "owner": "providers/app composition maintainers",
+      "contract_owner": "Current source message schema includes only enabled actions and binds issued control choices; canonical saved-message decoders remain explicit compatibility consumers."
+    },
+    "goal_review": {
+      "methods": [
+        "review_goals"
+      ],
+      "proof": [
+        "tests/goals/test_goal_review_access.py",
+        "tests/goals/test_native_recovery_core.py"
+      ],
+      "gap": "live judgment beyond captured review is unqualified",
+      "description": "configured maintenance",
+      "status": "supported_optional",
+      "owner": "providers/app composition maintainers"
+    },
+    "identity_review": {
+      "methods": [
+        "review_identities"
+      ],
+      "proof": [
+        "tests/app/test_learning_identity_review.py"
+      ],
+      "gap": "proposal is advisory; canonical merge is separately authorized",
+      "description": "explicit advisory maintenance",
+      "status": "supported_optional",
+      "owner": "providers/app composition maintainers"
+    },
+    "personal_goals": {
+      "methods": [
+        "prepare_person_goals"
+      ],
+      "proof": [
+        "tests/goals/test_person_goal_core.py"
+      ],
+      "gap": "independent coverage disagreement can require fresh author/reviewer contacts",
+      "description": "configured actor view",
+      "status": "supported_optional",
+      "owner": "providers/app composition maintainers"
+    },
+    "native_scientific_pass": {
+      "methods": [
+        "run_learning_pass_with_tools"
+      ],
+      "proof": [
+        "tests/providers/test_learning_selection_preparation.py",
+        "tests/providers/test_learning_read_boundary.py",
+        "tests/semantic_loop/test_inquiry_policy_wiring.py",
+        "tests/providers/test_learning_effective_contract.py",
+        "tests/providers/test_learning_effect_phase_contract.py",
+        "tests/providers/test_learning_restore.py"
+      ],
+      "gap": "in-flight inference token ceiling is not enforceable by precontact accounting",
+      "description": "default whole-pass protocol when supplied by selected provider",
+      "status": "active",
+      "owner": "providers/app composition maintainers",
+      "delivery_contract": "compact-handoffs-v3: fitting control replies stay independent of pending reads; oversized MCP/initial material carries its native owner, with opaque continuations, fresh authority and transactional delivery/read credits",
+      "contract_owner": "The selected question owns one current effective submission/publication schema through preparation, MCP admission, feedback, decode and restore. Explicit selected support compiles through native bind_material; ordinary reads do not bind. Local effects may select a complete observed statement without recopying it; narrower clauses and scientific comparison quotations remain explicit."
+    },
+    "scientific_hypothesis_and_legacy": {
+      "methods": [
+        "discover_learning",
+        "test_learning_hypothesis",
+        "test_learning_hypothesis_with_tools",
+        "test_learning_hypotheses"
+      ],
+      "proof": [
+        "tests/providers/test_codex_cli_learning_hypothesis_batch.py"
+      ],
+      "gap": "legacy terminal repair remains; whole-pass proof does not transfer",
+      "description": "supported single-question protocol; stateless/batch fallback retained",
+      "status": "qualification_only",
+      "owner": "providers/app composition maintainers",
+      "activation_rule": "Excluded from current product composition; retained for the named qualification consumers, never an automatic fallback."
+    },
+    "goal_reasoning": {
+      "methods": [
+        "run_goal_reasoning_with_tools"
+      ],
+      "proof": [
+        "tests/providers/test_goal_source_prerequisites.py",
+        "tests/goals/test_unified_goal_reasoning.py",
+        "tests/providers/test_product_ask_host_contract.py",
+        "tests/providers/test_learning_effective_contract.py"
+      ],
+      "gap": "material relevance/source choice still needs model judgment",
+      "description": "shared whole-pass or standalone unified GoalGap/Next",
+      "status": "active",
+      "owner": "providers/app composition maintainers",
+      "contract_owner": "Issued _goal_response_schema and current parser own inner Goal content. MCP is a transport shell; host binds correction identity and compiles each segment basis to exact native support."
+    },
+    "product_ask_responses": {
+      "methods": [],
+      "proof": [
+        "tests/providers/test_ask_responses.py"
+      ],
+      "gap": "HTTP provider has terminal admission; MCP proof does not cover it",
+      "description": "explicit API adapter; not selected by the current app entrypoint",
+      "status": "qualification_only",
+      "owner": "providers/app composition maintainers",
+      "activation_rule": "Excluded from current product composition; retained for the named qualification consumers, never an automatic fallback."
+    },
+    "product_ask_cli": {
+      "methods": [],
+      "proof": [
+        "tests/providers/test_product_ask_cli.py",
+        "tests/providers/test_product_ask_host_contract.py"
+      ],
+      "gap": "autonomous answer quality needs bounded live qualification",
+      "description": "current Product Ask CLI transport with shared prompt and native admission",
+      "status": "active",
+      "owner": "providers/app composition maintainers",
+      "contract_owner": "Prepared authorized request owns the same current Answer schema for direct and inherited Search paths. Host compiles one basis and quote choices into canonical citation support. Saved assessment/Next context preserves the complete authorized typed judgment alongside its prose under existing request sizing and frozen custody."
+    },
+    "company_work": {
+      "methods": [],
+      "proof": [
+        "tests/execution/test_work_provider.py",
+        "tests/product/test_company_work_preview.py"
+      ],
+      "gap": "plan meaning/dependencies remain guidance; no universal semantic done predicate",
+      "description": "installed Work harness provider",
+      "status": "supported_optional",
+      "owner": "providers/app composition maintainers"
+    },
+    "embeddings_and_wrappers": {
+      "methods": [],
+      "proof": [
+        "tests/providers/test_embedding_receipts.py",
+        "tests/providers/test_company_trial.py",
+        "tests/providers/test_conversation_usage.py"
+      ],
+      "gap": "physical process counts are not backend inference-request counts",
+      "description": "optional embeddings and current finite accounting delegates; embedding receipts are host-owned",
+      "status": "active",
+      "owner": "providers/app composition maintainers"
+    },
+    "workflow_authoring": {
+      "status": "supported_optional",
+      "owner": "company Work installation maintainers",
+      "description": "Explicit workflow draft proposal/selection when a reviewed Work installation supplies the authoring model; no execution or trial approval. Disabled in the retained Learning pilot.",
+      "methods": [],
+      "proof": [
+        "tests/providers/test_workflow_authoring.py",
+        "tests/execution/test_workflow_authoring_native.py",
+        "tests/execution/test_workflow_authoring_service.py"
+      ],
+      "gap": "Static classification does not qualify live authoring or Work execution"
+    },
+    "qualified_pursuit_transport": {
+      "methods": [
+        "models"
+      ],
+      "status": "supported_optional",
+      "owner": "Goal to Work dispatch maintainers",
+      "description": "The pilot host can explicitly install this bounded Ask, Work and authoring transport. Dispatch rechecks the source-bound proof, native pursuit gate and allowances.",
+      "proof": [
+        "tests/execution/test_goal_work_loop_gate.py",
+        "tests/providers/test_pursuit_contact_window.py"
+      ],
+      "gap": "The static map and provider-free dispatch gates do not establish live model quality."
+    }
+  },
+  "producer_families": {
+    "CodexCliProvider.propose_atomic_joint_batch": "atomic_intake",
+    "CodexCliProvider.review_atomic_joint_proposal": "atomic_intake",
+    "CodexCliProvider.reconcile_beliefs_with_search": "ordinary_belief_reconciliation",
+    "CodexCliProvider.reconcile_beliefs": "ordinary_belief_reconciliation",
+    "CodexCliProvider.reconcile_identity_batch": "shared_identity_compatibility",
+    "CodexCliProvider.reconcile_with_identity": "shared_identity_compatibility",
+    "CodexCliProvider.rebased_identity_turn": "shared_identity_compatibility",
+    "CodexCliProvider.identify": "standalone_identity",
+    "CodexCliProvider.deliberate": "generic_semantic_turn",
+    "CodexCliProvider.deliberate_with_search": "generic_semantic_turn",
+    "CodexCliProvider.review_goals": "goal_review",
+    "CodexCliProvider.review_identities": "identity_review",
+    "CodexCliProvider.prepare_person_goals": "personal_goals",
+    "CodexCliProvider.run_learning_pass_with_tools": "native_scientific_pass",
+    "CodexCliProvider.discover_learning": "scientific_hypothesis_and_legacy",
+    "CodexCliProvider.test_learning_hypothesis": "scientific_hypothesis_and_legacy",
+    "CodexCliProvider.test_learning_hypothesis_with_tools": "scientific_hypothesis_and_legacy",
+    "CodexCliProvider.test_learning_hypotheses": "scientific_hypothesis_and_legacy",
+    "CodexCliProvider.run_goal_reasoning_with_tools": "goal_reasoning",
+    "AskResponsesProvider.deliberate": "product_ask_responses",
+    "ProductAskCliProvider.deliberate": "product_ask_cli",
+    "CodexWorkModel.next": "company_work",
+    "OpenAIEmbeddingTransport.embed": "embeddings_and_wrappers",
+    "BudgetedModelAdapter.deliberate": "embeddings_and_wrappers",
+    "BudgetedModelAdapter.deliberate_with_search": "embeddings_and_wrappers",
+    "CompanyTrialProvider.deliberate": "embeddings_and_wrappers",
+    "CompanyTrialProvider.deliberate_with_search": "embeddings_and_wrappers",
+    "CompanyTrialProvider.propose_atomic_joint_batch": "embeddings_and_wrappers",
+    "CompanyTrialProvider.review_atomic_joint_proposal": "embeddings_and_wrappers",
+    "CompanyTrialProvider.reconcile_identity_batch": "embeddings_and_wrappers",
+    "CompanyTrialProvider.rebased_identity_turn": "embeddings_and_wrappers",
+    "CodexWorkflowAuthoringModel.select": "workflow_authoring",
+    "CodexWorkflowAuthoringModel.propose": "workflow_authoring",
+    "CodexWorkflowAuthoringModel.bind": "workflow_authoring",
+    "QualifiedPursuitTransport.models": "qualified_pursuit_transport"
+  },
+  "mcp_scopes": {
+    "_register_search": [
+      "search_memory"
+    ],
+    "_register_identity_batch": [
+      "apply_identity_decisions",
+      "lookup_objects"
+    ],
+    "_register_state_review": [
+      "amend_state_changes",
+      "read_state_draft",
+      "stage_state_changes"
+    ],
+    "_register_goals": [
+      "lookup_goals"
+    ],
+    "_register_investigations": [
+      "lookup_investigations"
+    ],
+    "_register_identity_lookup": [
+      "lookup_objects"
+    ],
+    "_register_identity_submission": [
+      "apply_identity_decisions"
+    ],
+    "_register_learning_hypothesis": [
+      "read_learning_history",
+      "read_learning_source",
+      "search_state_history",
+      "submit_learning_result"
+    ],
+    "_register_goal_reasoning": [
+      "correct_goal_reasoning",
+      "read_goal_reasoning",
+      "read_goal_source",
+      "read_goal_sources",
+      "search_goal_reasoning",
+      "submit_goal_reasoning"
+    ],
+    "_register_learning_pass": [
+      "finish_learning_explanation",
+      "prepare_learning_question",
+      "publish_learning_capabilities",
+      "read_learning_capabilities",
+      "read_learning_history",
+      "read_learning_material",
+      "read_learning_source",
+      "search_state_history",
+      "select_learning_questions",
+      "submit_learning_result"
+    ],
+    "__init__": [
+      "read_document_sections",
+      "read_evidence",
+      "read_goal_source",
+      "read_identity_source",
+      "read_person_goal",
+      "read_person_source",
+      "review_person_goal_coverage",
+      "search_goal_context",
+      "search_identity_evidence",
+      "search_person_sources",
+      "submit_goal_review",
+      "submit_identity_review",
+      "submit_person_goals"
+    ],
+    "_register_code_search_v2": [
+      "search_code_v2"
+    ]
+  },
+  "composition_roots": {
+    "src/fyralis/app/source_trial.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/qualify_rook_goal_small.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/run_company_sources.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/qualify_goal_gap_integrated.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/run_scientific_learning_world_model.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/qualify_goal_lifecycle.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/run_state_first_longitudinal_assay.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/run_state_history_longitudinal_assay.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/qualify_goal_brief_live.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/serve_goal_next_lifecycle_demo.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/qualify_goal_next.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/serve_capability_pilot.py": {
+      "status": "supported_optional",
+      "owner": "app composition maintainers",
+      "purpose": "Current operator/product composition"
+    },
+    "scripts/qualify_goal_selection.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/qualify_capability_full_flow.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/qualify_demo_learning_live.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/qualify_goal_maintenance_live.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/serve_company_preview.py": {
+      "status": "active",
+      "owner": "app composition maintainers",
+      "purpose": "Current operator/product composition"
+    },
+    "scripts/run_fyralis_world_model_benchmark.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/run_current.py": {
+      "status": "active",
+      "owner": "app composition maintainers",
+      "purpose": "Current operator/product composition"
+    },
+    "scripts/run_jira_trial_scale_rehearsal.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/qualify_goal_gap_core.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/qualify_inferred_goal_full_demo.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/qualify_integrated_capabilities_alpen.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/run_capability_autonomy_alpen.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/run_capability_inquiry_alpen.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/qualify_goal_internal_pilot.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/qualify_goal_discovery.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/qualify_goal_interventions.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/qualify_assimilation_sufficiency.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/qualify_goal_core.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/qualify_reconciliation_live.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/qualify_goal_source_pilot.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/support/assimilation_fail_fast_cases.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "demo/rook/server.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "fyralis_evaluation/companyyear.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "fyralis_evaluation/goals/outcome_cases.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "fyralis_evaluation/goals/outcome_story.py": {
+      "status": "qualification_only",
+      "owner": "app composition maintainers",
+      "purpose": "Explicit qualification/demo composition; no default pilot selection"
+    },
+    "scripts/run_human_inquiry_live.py": {
+      "status": "qualification_only",
+      "owner": "human inquiry qualification",
+      "purpose": "Explicit bounded native/model qualification; never selected by the product host"
+    },
+    "scripts/run_alpen_human_inquiry.py": {
+      "status": "qualification_only",
+      "owner": "human inquiry qualification",
+      "purpose": "Explicit bounded native/model qualification; never selected by the product host"
+    },
+    "scripts/run_contextual_walkthrough.py": {
+      "status": "qualification_only",
+      "owner": "human inquiry qualification",
+      "purpose": "Explicit fresh eight-contact synthetic walkthrough; source-bound proof and audit required"
+    },
+    "scripts/qualify_ask_completeness.py": {
+      "status": "qualification_only",
+      "owner": "Ask completeness qualification",
+      "purpose": "Explicit bounded records-only actual-Ask benchmark; no product-host selection or reviewer"
+    },
+    "scripts/run_whatsapp_gateway_core.py": {
+      "status": "supported_optional",
+      "owner": "WhatsApp gateway maintainers",
+      "purpose": "The gateway explicitly enables bounded Product Ask under restricted bot admission. The default gateway runs metadata only."
+    }
+  },
+  "current_bindings": {
+    "scripts/run_current.py": {
+      "identity_model": "provider",
+      "scientific_learning_model": "provider",
+      "belief_reconciliation_model": "provider"
+    },
+    "scripts/serve_company_preview.py": {
+      "company_work_installation": "reviewed_work.installation if reviewed_work else None"
+    }
+  },
+  "required_constructors": {
+    "scripts/run_current.py": [
+      "CodexCliProvider"
+    ],
+    "scripts/serve_company_preview.py": [
+      "ProductAskCliProvider"
+    ],
+    "scripts/run_whatsapp_gateway_core.py": [
+      "CodexCliProvider",
+      "AskCalls"
+    ]
+  },
+  "product_forbidden_imports": [
+    "fyralis.providers.ask_responses",
+    "fyralis_evaluation",
+    "fyralis.evaluation"
+  ],
+  "retired_symbols": [
+    {
+      "path": "src/fyralis/providers/goal_wire.py",
+      "symbol": "_parse_optional_assessments",
+      "replacement": "Current parse and explicitly selected historical parse_assessed; no implicit reviewed/unreviewed dispatcher",
+      "reason": "No definition consumer across runtime, scripts, evaluation or tests",
+      "owner": "provider maintainers"
+    },
+    {
+      "path": "src/fyralis/providers/codex_search_mcp.py",
+      "symbol": "_AMENDMENT_INPUT_SCHEMA",
+      "replacement": "Current issued native amendment schemas and scoped replacements",
+      "reason": "The source merge carried an obsolete adjacent dictionary with zero runtime/test consumers; current contract ownership remains authoritative",
+      "owner": "provider maintainers"
+    }
+  ],
+  "historical_readers": [
+    {
+      "path": "src/fyralis/providers/goal_wire.py",
+      "symbol": "parse_assessed",
+      "owner": "provider maintainers",
+      "cleanup_gate": "No retained goal_assessments receipt or explicit historical decoder consumer; successful current and historical cold replay before removal."
+    }
+  ],
+  "preserved_evidence": [
+    "historical migrations",
+    "failed-run bundles",
+    "saved receipts",
+    "frozen runtime manifests and protected bundles",
+    "closed/held usage ledgers and human pauses"
+  ],
+  "qualification_exclusion": "Existing architecture import gate forbids the qualification API Ask adapter from all canonical source consumers; explicit qualification tests may import it directly."
+}

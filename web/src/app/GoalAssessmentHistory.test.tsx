@@ -49,7 +49,7 @@ describe("explicit historical assessment reading", () => {
       screen.queryByRole("button", { name: /Start|Run|Adopt/ }),
     ).not.toBeInTheDocument();
     await user.click(
-      screen.getByRole("button", { name: "Earlier source 1 ↗" }),
+      screen.getByRole("button", { name: "Earlier source 1" }),
     );
     expect(props.onOpenEvidence).toHaveBeenCalledWith(
       data.gap.brief!.evidence_ids[0],

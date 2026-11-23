@@ -70,6 +70,33 @@ class GoalOutcomeAnswer(Contract):
     disposition_reason: Text
 
     @property
+    def grounded_claims(self) -> tuple[tuple[str, tuple[RunHandle, ...]], ...]:
+        """One host-owned presentation of the authored assessment and its limits."""
+        return (
+            (
+                f"Execution ({self.execution_outcome}): {self.execution_summary}",
+                self.execution_basis,
+            ),
+            (
+                f"Immediate effect ({self.immediate_effect.status}): "
+                f"{self.immediate_effect.summary}",
+                self.immediate_effect.basis_evidence,
+            ),
+            (
+                f"Parent effect ({self.parent_effect.status}): {self.parent_effect.summary}",
+                self.parent_effect.basis_evidence,
+            ),
+            (
+                "Observation limits: "
+                + self.observation_sufficiency
+                + " "
+                + self.concurrent_changes,
+                self.evidence_handles,
+            ),
+            ("Review: " + self.disposition + ". " + self.disposition_reason, self.evidence_handles),
+        )
+
+    @property
     def evidence_handles(self) -> tuple[RunHandle, ...]:
         return tuple(
             dict.fromkeys(

@@ -1,0 +1,270 @@
+{
+  "base": "ae2281306215f63fe6c274b6ef5c2bc850fd8264",
+  "reason": "Generalize one shared human inquiry implementation; retain capability assessment, authority, correction and historical replay. Native tool fixture now reads paginated material and retains issued choices; canonical stale-version guards remain explicit. All existing incoming assertion targets retained. Static rebindings are not semantic proof; see executed native report.",
+  "rebindings": [
+    {
+      "input": "src/fyralis/providers/learning_material.py",
+      "before": "329dd716017668e3c1fa4f152b8a41962ba99c10bff5ced626e9a252ddff900a",
+      "after": "7a2776dc40ae79f88bc63beef0d53cae5d197409401b972a1a9e3389ee303d8a",
+      "guarantees": [
+        "model-host-bookkeeping-ownership",
+        "learning-cross-cycle-core-closure",
+        "learning-provider-callback-phase-continuity",
+        "company-learning-intent-conformance",
+        "learning-complete-operation-reuse",
+        "active-path-lifecycle-and-learning-delivery",
+        "semantic-contract-ownership",
+        "learning-host-contact-checkpoint-and-page-reuse"
+      ]
+    },
+    {
+      "input": "src/fyralis/providers/learning_wire.py",
+      "before": "2e387bb20dc56808a4c61b74321d5de7e9d4f38b3ba9ee135652ea282582899d",
+      "after": "b3b0aea846602e01b247300f30f536f272e002829e1cae1143535c76ccc2a50c",
+      "guarantees": [
+        "model-host-bookkeeping-ownership",
+        "company-learning-intent-conformance",
+        "semantic-contract-ownership"
+      ]
+    },
+    {
+      "input": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "before": "de0095d2f74bfb104741874afe9e6da907f8470b3de2243bf58ebd68510b936a",
+      "after": "e40ee31a843c0194d35efa1979a1bbefc45cfeb3430918cc0a13d0c3f23aa4ac",
+      "guarantees": [
+        "model-host-bookkeeping-ownership",
+        "company-learning-intent-conformance"
+      ]
+    },
+    {
+      "input": "src/fyralis/semantic_loop/scientific_learning.py",
+      "before": "5b5776d8863cedcf951c9fa9aac5063eb9aff9ca6edecf0bb8bdb7ab456376c9",
+      "after": "c5e72fd76639ba4ff8bb925f5e3e6c5f25bfcad116958a8f6922e3428e37bc7b",
+      "guarantees": [
+        "model-host-bookkeeping-ownership",
+        "learning-cross-cycle-core-closure",
+        "learning-provider-callback-phase-continuity",
+        "company-learning-intent-conformance",
+        "learning-complete-operation-reuse",
+        "assimilation-learning-graceful-settlement",
+        "active-path-lifecycle-and-learning-delivery",
+        "learning-complete-authorization-batching",
+        "semantic-contract-ownership",
+        "learning-provider-inquiry-complete-operation-batching",
+        "learning-verified-receipt-and-source-work",
+        "structural-host-work-owner-bounds",
+        "learning-host-contact-checkpoint-and-page-reuse"
+      ]
+    },
+    {
+      "input": "tests/capabilities/test_inquiry_loop.py",
+      "before": "86eee0ae8b7ff8c37cd69b334542f7bf81fd138956067e567b795dc4f3636a74",
+      "after": "55fc5cda3f03846a26236620cc41a3cf8f113ff77ce64b567600d0b32670043c",
+      "guarantees": [
+        "model-host-bookkeeping-ownership",
+        "company-learning-intent-conformance"
+      ]
+    },
+    {
+      "input": "src/fyralis/app/learning_worker.py",
+      "before": "07e8df202cf803cc6ec4935a101f9023a7dd7aed6f393a1968129829e14e4a69",
+      "after": "d3408dc77f2ceef62c3843e846fe2fcb1cf7450546a7ed83a54cb7a40343e3d5",
+      "guarantees": [
+        "learning-cross-cycle-core-closure",
+        "company-learning-intent-conformance",
+        "pilot-native-interaction-qualification",
+        "assimilation-learning-graceful-settlement"
+      ]
+    },
+    {
+      "input": "src/fyralis/app/compose.py",
+      "before": "c25224a62798bc8d1f6251f6181fd0c64514b0962127ddbd4fce06b51fc1bd51",
+      "after": "74542120071071e06dcce4ef09fbc42ca5fc60df748f69f369bcf25c258d6e27",
+      "guarantees": [
+        "learning-provider-callback-phase-continuity",
+        "pilot-native-interaction-qualification"
+      ]
+    },
+    {
+      "input": "scripts/serve_company_preview.py",
+      "before": "4fa6a9eac8449b556ac6a81376ef13daefe22a64d5e95dc89de7dabd47678bb7",
+      "after": "54c8fca7e3c3b6888dccae2f89e05e30f9307ada9553f793738028430421ace5",
+      "guarantees": [
+        "learning-provider-callback-phase-continuity",
+        "product-original-source-input-boundary",
+        "product-comparison-packet-delivery",
+        "goal-flow-core-continuity"
+      ]
+    },
+    {
+      "symbol_before": "CapabilityInquiryService.process_answer",
+      "symbol_after": "HumanInquiryService.process_answer",
+      "guarantees": [
+        "company-learning-intent-conformance"
+      ]
+    },
+    {
+      "symbol_before": "CapabilityInquiryService.authorize_capability_disclosure",
+      "symbol_after": "HumanInquiryService.authorize_capability_disclosure",
+      "guarantees": [
+        "company-learning-intent-conformance"
+      ]
+    },
+    {
+      "input": "src/fyralis/app/pilot_worker.py",
+      "before": "dc9b92f0e4ebbaaa471cb121d8afe1d75ba8d54cf1a116d922047cac28879a73",
+      "after": "ad655ba88fc94cd37809127ce4057b1797166d7a97c0c1d7bc84ac39980dbf85",
+      "guarantees": [
+        "company-learning-intent-conformance",
+        "pilot-native-interaction-qualification",
+        "assimilation-learning-graceful-settlement"
+      ]
+    },
+    {
+      "input": "src/fyralis/app/capability_inquiries.py",
+      "before": "4825c4030530aee92f7878a465f259186ffc5ea61604c42699bc4658b295b4b8",
+      "after": "fa3de619e27e653b421d95f3150d3ba06581ed5c54915efa64ab583dcd24dedc",
+      "guarantees": [
+        "company-learning-intent-conformance"
+      ]
+    },
+    {
+      "input": "migrations/manifest.json",
+      "before": "3abd4ae463cfd42f23411b3756519fcf16d3ce9aa87cc4802c418b23695a96a2",
+      "after": "75fd5bb92f50a68d8472eeca410b37c1929716e2f81b914f07d748e997c799c2",
+      "guarantees": [
+        "pilot-native-interaction-qualification"
+      ]
+    },
+    {
+      "input": "src/fyralis/product/goals.py",
+      "before": "8386ef16d9be84dc6089a2cb44067c0b75ffcf280814db41ac99676c07cfba3d",
+      "after": "7187b07586dd8505b92b0530925f907f9fad558753a1b0e30bbb20911b2a7da0",
+      "guarantees": [
+        "goal-flow-core-continuity",
+        "semantic-contract-ownership"
+      ]
+    },
+    {
+      "input": "src/fyralis/app/__init__.py",
+      "before": "5467f03ec2cb33edd301c9b1b02d0631b44a71291c77fe882aa2232d6886b788",
+      "after": "80e705bf697d912a2cb785318c339cee39869f2372d4c8b65e5c6bd6612737dd",
+      "guarantees": [
+        "goal-flow-core-continuity"
+      ]
+    },
+    {
+      "input": "src/fyralis/semantic_loop/__init__.py",
+      "before": "1dd19435a2a7f22cf9323227526c9b09d3adcfff6fc827b9678cbdb44413a69e",
+      "after": "e65e559010a74880b60c75f60b38ecee64a9d820355ff6a1a3ed8c761b7e5fb0",
+      "guarantees": [
+        "goal-flow-core-continuity"
+      ]
+    },
+    {
+      "input": "src/fyralis/providers/learning_wire.py",
+      "before": "b3b0aea846602e01b247300f30f536f272e002829e1cae1143535c76ccc2a50c",
+      "after": "a8bd465795c43a6aea6c40c6b3b9ec3f7803b41f2e1f9e94fc165d34d0ed420c",
+      "guarantees": [
+        "model-host-bookkeeping-ownership",
+        "company-learning-intent-conformance",
+        "semantic-contract-ownership"
+      ]
+    },
+    {
+      "input": "src/fyralis/semantic_loop/scientific_learning.py",
+      "before": "c5e72fd76639ba4ff8bb925f5e3e6c5f25bfcad116958a8f6922e3428e37bc7b",
+      "after": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "guarantees": [
+        "model-host-bookkeeping-ownership",
+        "learning-cross-cycle-core-closure",
+        "learning-provider-callback-phase-continuity",
+        "company-learning-intent-conformance",
+        "learning-complete-operation-reuse",
+        "assimilation-learning-graceful-settlement",
+        "active-path-lifecycle-and-learning-delivery",
+        "learning-complete-authorization-batching",
+        "semantic-contract-ownership",
+        "learning-provider-inquiry-complete-operation-batching",
+        "learning-verified-receipt-and-source-work",
+        "structural-host-work-owner-bounds",
+        "learning-host-contact-checkpoint-and-page-reuse"
+      ]
+    },
+    {
+      "input": "tests/capabilities/test_inquiry_loop.py",
+      "before": "55fc5cda3f03846a26236620cc41a3cf8f113ff77ce64b567600d0b32670043c",
+      "after": "9d4286fa22a1863acffc2bb974d83ccd7934b71cd4f58823719e260e99b891fb",
+      "guarantees": [
+        "model-host-bookkeeping-ownership",
+        "company-learning-intent-conformance"
+      ]
+    },
+    {
+      "input": "Makefile",
+      "before": "b5e954adb79ff74ad828fe2eeadbfecf61e91cf12099fb39260a915211510027",
+      "after": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "guarantees": [
+        "learning-provider-callback-phase-continuity",
+        "company-learning-intent-conformance",
+        "goal-native-identity-continuity",
+        "learning-complete-operation-reuse",
+        "product-comparison-packet-delivery",
+        "product-context-budget-discoverability",
+        "pilot-native-interaction-qualification",
+        "ask-material-coverage-identity-support",
+        "learning-complete-authorization-batching",
+        "learning-complete-host-performance-qualification",
+        "learning-provider-inquiry-complete-operation-batching",
+        "learning-verified-receipt-and-source-work",
+        "structural-host-work-owner-bounds",
+        "learning-host-contact-checkpoint-and-page-reuse"
+      ]
+    },
+    {
+      "input": "src/fyralis/app/capability_inquiries.py",
+      "before": "fa3de619e27e653b421d95f3150d3ba06581ed5c54915efa64ab583dcd24dedc",
+      "after": "9ec4c61461554318296450b18634326b35548d439b460fd088f8d89a9acece21",
+      "guarantees": [
+        "company-learning-intent-conformance"
+      ]
+    },
+    {
+      "input": "src/fyralis/semantic_loop/investigations.py",
+      "before": "7386b7e89f1340446825cb0f75b5cbae5efd6f82ea6a06b8865bfb84887254c2",
+      "after": "637c4c68eb74a1202be32087bbac5f671610c0b5d7490c517cb11d5f687176bc",
+      "guarantees": [
+        "native-host-operation-work",
+        "goal-host-work-owned-boundaries",
+        "goal-dominant-host-work"
+      ]
+    },
+    {
+      "input": "src/fyralis/app/__init__.py",
+      "before": "80e705bf697d912a2cb785318c339cee39869f2372d4c8b65e5c6bd6612737dd",
+      "after": "75865e50980ae23f0d922c4cdf5e732ddb722cdf9c0b4ce41481c05037a308d2",
+      "guarantees": [
+        "goal-flow-core-continuity"
+      ]
+    },
+    {
+      "input": "src/fyralis/providers/learning_wire.py",
+      "before": "a8bd465795c43a6aea6c40c6b3b9ec3f7803b41f2e1f9e94fc165d34d0ed420c",
+      "after": "62b2113e73a13d4d7a194c815a435edab8dd778606ea57a31f2abd97b8d34cf1",
+      "guarantees": [
+        "model-host-bookkeeping-ownership",
+        "company-learning-intent-conformance",
+        "semantic-contract-ownership"
+      ]
+    },
+    {
+      "input": "src/fyralis/app/capability_inquiries.py",
+      "before": "9ec4c61461554318296450b18634326b35548d439b460fd088f8d89a9acece21",
+      "after": "ea8181a540da9bc461f63c845692742f50329c17c26b9230cdd732932aafd029",
+      "guarantees": [
+        "company-learning-intent-conformance"
+      ]
+    }
+  ],
+  "format": "Grouped identical source/assertion transitions; every before/after hash and guarantee mapping retained."
+}

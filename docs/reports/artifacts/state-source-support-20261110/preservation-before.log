@@ -1,0 +1,392 @@
+Consolidation preservation check failed:
+- document-continuation: witness setup/body changed without review: tests/providers/test_acquisition_continuation.py::test_author_registers_document_and_goal_original_reads_before_native_staging
+- goal-basis-original-read: witness setup/body changed without review: tests/providers/test_acquisition_continuation.py::test_author_registers_document_and_goal_original_reads_before_native_staging
+- native-staging-composed-work: witness setup/body changed without review: tests/app/test_native_staging_full_flow.py::test_native_stage_amend_publication_and_cold_replay_bound_total_work
+- goal-read-citation-flow: witness setup/body changed without review: tests/app/test_goal_read_citation_flow.py::test_original_read_is_citable_through_native_writers_correction_and_cold_recovery
+- goal-read-citation-flow: witness input file changed: tests/app/test_goal_read_citation_flow.py
+- current-reference-binding: witness setup/body changed without review: tests/app/test_participation_source_adjudication.py::test_source_adjudicated_role_correction_retains_identity_uncertainty_and_cold_replays
+- current-reference-binding: witness input file changed: tests/app/test_participation_source_adjudication.py
+- explicit-state-lookup-handoff: witness setup/body changed without review: tests/app/test_catalog_state_lookup_flow.py::test_catalog_owner_lookup_preserves_account_under_protected_overflow_and_cold_replays
+- explicit-state-lookup-handoff: witness input file changed: tests/app/test_catalog_state_lookup_flow.py
+- native-read-identity-publication-work: witness setup/body changed without review: tests/app/test_native_staging_full_flow.py::test_native_stage_amend_publication_and_cold_replay_bound_total_work
+- native-read-identity-publication-work: witness input file changed: tests/app/test_native_staging_full_flow.py
+- native-read-identity-publication-work: witness input file changed: tests/app/test_review_only_source_reads.py
+- native-read-identity-publication-work: witness setup/body changed without review: tests/app/test_review_only_source_reads.py::test_native_author_original_reads_reauthorize_without_a_reviewer
+- author-only-core-assimilation: witness setup/body changed without review: tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay
+- author-only-core-assimilation: witness fixture/setup changed: {'path': 'tests/app/test_author_only_assimilation.py', 'symbol': 'OneNativeAuthor', 'body_sha256': '8486cf9fd85c36efbb825ea2deae73d0a48b8b343441c2900264836705993a72'}
+- author-only-core-assimilation: required assertion absent in tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay: saved['request']['native_author_contract'] == 'native-subject-state-v6-source-claim-precision'
+- author-only-core-assimilation: witness fixture/setup changed: {'path': 'tests/app/test_author_only_assimilation.py', 'symbol': 'OneNativeAuthor', 'body_sha256': '8486cf9fd85c36efbb825ea2deae73d0a48b8b343441c2900264836705993a72'}
+- author-only-core-assimilation: witness fixture/setup changed: {'path': 'tests/app/test_author_only_assimilation.py', 'symbol': 'OneNativeAuthor', 'body_sha256': '8486cf9fd85c36efbb825ea2deae73d0a48b8b343441c2900264836705993a72'}
+- scoped-goal-and-context-work: witness setup/body changed without review: tests/app/test_native_recovery_core.py::test_three_goal_correction_publishes_and_fresh_forbidden_provider_replays
+- scoped-goal-and-context-work: witness setup/body changed without review: tests/app/test_native_recovery_core.py::test_late_identity_context_corrects_in_same_native_author_and_replays
+- scoped-goal-and-context-work: witness setup/body changed without review: tests/app/test_native_goal_withdrawal.py::test_selected_goal_withdrawal_keeps_state_and_supported_goal_through_cold_replay
+- scoped-goal-and-context-work: witness setup/body changed without review: tests/app/test_current_command.py::test_current_atomic_cli_wire_publishes_identity_state_goal_and_replays
+- scoped-goal-and-context-work: witness setup/body changed without review: tests/app/test_native_staging_full_flow.py::test_native_stage_amend_publication_and_cold_replay_bound_total_work
+- scoped-goal-and-context-work: witness setup/body changed without review: tests/app/test_scoped_goal_native_flow.py::test_native_scoped_current_lookup_reads_basis_before_first_stage_and_cold_replays
+- atomic-author-host-owned-references: witness setup/body changed without review: tests/providers/test_author_short_references.py::test_unknown_mcp_choice_never_reaches_staging_and_host_digest_stays_canonical
+- atomic-author-host-owned-references: witness setup/body changed without review: tests/providers/test_author_short_references.py::test_actual_atomic_author_prompt_schema_tools_and_terminal_use_one_map
+- atomic-author-host-owned-references: witness setup/body changed without review: tests/providers/test_author_short_references.py::test_dynamic_mcp_context_issues_choices_without_issuing_rejected_proposal_ids
+- atomic-author-host-owned-references: witness setup/body changed without review: tests/providers/test_atomic_joint_contract.py::test_atomic_saved_checkpoint_recovers_through_native_read_and_empty_amendment
+- atomic-author-host-owned-references: witness setup/body changed without review: tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay
+- atomic-author-host-owned-references: witness fixture/setup changed: {'path': 'tests/app/test_author_only_assimilation.py', 'symbol': 'OneNativeAuthor', 'body_sha256': '8486cf9fd85c36efbb825ea2deae73d0a48b8b343441c2900264836705993a72'}
+- atomic-author-host-owned-references: required assertion absent in tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay: saved['request']['native_author_contract'] == 'native-subject-state-v6-source-claim-precision'
+- single-admission-and-draft-identity: witness setup/body changed without review: tests/providers/test_native_staging_consistency.py::test_native_bad_evidence_corrects_before_validator_and_late_read_preserves_ack
+- single-admission-and-draft-identity: witness setup/body changed without review: tests/app/test_native_staging_full_flow.py::test_native_stage_amend_publication_and_cold_replay_bound_total_work
+- single-admission-and-draft-identity: witness setup/body changed without review: tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay
+- single-admission-and-draft-identity: required assertion absent in tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay: saved['request']['native_author_contract'] == 'native-subject-state-v6-source-claim-precision'
+- incremental-batch-workspace: witness setup/body changed without review: tests/app/test_native_staging_full_flow.py::test_native_stage_amend_publication_and_cold_replay_bound_total_work
+- single-final-state-selection-and-selected-hydration: witness setup/body changed without review: tests/app/test_native_staging_full_flow.py::test_native_stage_amend_publication_and_cold_replay_bound_total_work
+- exact-authored-context-and-checked-original-acquisition: witness setup/body changed without review: tests/app/test_native_staging_full_flow.py::test_native_stage_amend_publication_and_cold_replay_bound_total_work[compact_search]
+- exact-authored-context-and-checked-original-acquisition: witness fixture/setup changed: {'path': 'tests/app/test_native_staging_full_flow.py', 'symbol': 'test_native_stage_amend_publication_and_cold_replay_bound_total_work', 'body_sha256': '847932674b77f75f6dd48c42e9a5d0b2f09e26f5e62a4c1f9e6e32f6ec31ad51'}
+- exact-authored-context-and-checked-original-acquisition: witness fixture/setup changed: {'path': 'tests/app/test_native_staging_full_flow.py', 'symbol': 'test_native_stage_amend_publication_and_cold_replay_bound_total_work', 'body_sha256': '847932674b77f75f6dd48c42e9a5d0b2f09e26f5e62a4c1f9e6e32f6ec31ad51'}
+- exact-authored-context-and-checked-original-acquisition: witness setup/body changed without review: tests/app/test_native_lookup_scope_recovery.py::test_native_named_state_scope_reaches_goal_inquiry_original_and_cold_recovery
+- host-owned-model-bookkeeping: witness input file changed: tests/app/test_identity_occurrence_choices.py
+- host-owned-model-bookkeeping: witness setup/body changed without review: tests/app/test_identity_occurrence_choices.py::test_native_ambiguous_mention_choices_correct_publish_and_cold_replay
+- host-owned-model-bookkeeping: witness input file changed: tests/app/test_identity_occurrence_choices.py
+- host-owned-model-bookkeeping: witness setup/body changed without review: tests/app/test_exact_state_question_recovery.py::test_native_exact_question_repairs_same_entry_and_cold_publication_preserves_siblings
+- host-owned-model-bookkeeping: witness input file changed: tests/app/test_exact_state_question_recovery.py
+- host-owned-model-bookkeeping: witness setup/body changed without review: tests/app/test_host_owned_author_version.py::test_previous_v35_native_v4_replays_complete_but_preserves_pending_old_wire
+- host-owned-model-bookkeeping: witness input file changed: tests/app/test_host_owned_author_version.py
+- host-owned-model-bookkeeping: witness setup/body changed without review: tests/app/test_host_owned_author_version.py::test_current_author_policy_names_the_host_owned_wire_boundary
+- host-owned-model-bookkeeping: witness input file changed: tests/app/test_host_owned_author_version.py
+- host-owned-model-bookkeeping: required assertion absent in tests/app/test_host_owned_author_version.py::test_current_author_policy_names_the_host_owned_wire_boundary: VERSION == 'native-subject-state-v6-source-claim-precision'
+- model-host-bookkeeping-ownership: witness input file changed: src/fyralis/providers/codex_cli.py
+- model-host-bookkeeping-ownership: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- assimilation-boundary-correction-laws: witness input file changed: tests/providers/test_common_state_precheck_laws.py
+- assimilation-boundary-correction-laws: witness setup/body changed without review: tests/providers/test_common_state_precheck_laws.py::test_actual_native_common_root_corrects_rejected_state_and_returns_canonical_output
+- assimilation-boundary-correction-laws: witness input file changed: tests/providers/test_common_state_precheck_laws.py
+- assimilation-boundary-correction-laws: witness setup/body changed without review: tests/providers/test_common_sibling_prechecks.py::test_common_native_sibling_rejection_corrects_then_completes_without_losing_state
+- assimilation-boundary-correction-laws: witness input file changed: tests/providers/test_common_sibling_prechecks.py
+- assimilation-boundary-correction-laws: witness input file changed: tests/providers/test_common_sibling_prechecks.py
+- assimilation-boundary-correction-laws: witness input file changed: tests/providers/test_common_sibling_prechecks.py
+- assimilation-boundary-correction-laws: witness input file changed: tests/providers/test_assimilation_last_settled.py
+- assimilation-boundary-correction-laws: witness input file changed: tests/providers/test_assimilation_last_settled.py
+- assimilation-boundary-correction-laws: witness input file changed: tests/providers/test_assimilation_last_settled.py
+- assimilation-boundary-correction-laws: witness setup/body changed without review: tests/providers/test_assimilation_last_settled.py::test_registered_native_restore_choice_recovers_without_paths_or_model_digests
+- assimilation-boundary-correction-laws: witness input file changed: tests/providers/test_assimilation_last_settled.py
+- assimilation-boundary-correction-laws: witness setup/body changed without review: tests/providers/test_assimilation_historical_schema.py::test_registered_native_amendment_cannot_switch_into_a_historical_generation_wrapper
+- assimilation-boundary-correction-laws: witness input file changed: tests/providers/test_assimilation_historical_schema.py
+- assimilation-boundary-correction-laws: witness setup/body changed without review: tests/providers/test_assimilation_historical_schema.py::test_restored_historical_candidate_uses_canonical_schema_without_rewriting_saved_bytes
+- assimilation-boundary-correction-laws: witness input file changed: tests/providers/test_assimilation_historical_schema.py
+- assimilation-boundary-correction-laws: witness input file changed: tests/providers/test_assimilation_historical_schema.py
+- assimilation-boundary-correction-laws: witness setup/body changed without review: tests/providers/test_lookup_only_assimilation.py::test_sdk_lookup_only_issues_goal_corrects_and_finishes_current_ordinary_schema
+- assimilation-boundary-correction-laws: witness input file changed: tests/providers/test_lookup_only_assimilation.py
+- assimilation-boundary-correction-laws: witness setup/body changed without review: tests/app/test_native_required_review_contract.py::test_required_review_sdk_correction_publication_and_fresh_process_replay
+- assimilation-boundary-correction-laws: witness input file changed: tests/app/test_native_required_review_contract.py
+- assimilation-boundary-correction-laws: witness setup/body changed without review: tests/app/test_late_required_review_recovery.py::test_late_identity_required_review_uses_retained_full_author_then_publishes_and_cold_replays
+- assimilation-boundary-correction-laws: witness input file changed: tests/app/test_late_required_review_recovery.py
+- assimilation-boundary-correction-laws: witness setup/body changed without review: tests/app/test_lookup_name_scope.py::test_native_broad_then_new_exact_name_reads_state_after_rollback_and_publishes
+- assimilation-boundary-correction-laws: witness input file changed: tests/app/test_lookup_name_scope.py
+- assimilation-boundary-correction-laws: witness input file changed: tests/app/test_lookup_name_scope.py
+- assimilation-known-source-review-recovery: witness input file changed: tests/providers/test_state_source_review.py
+- assimilation-known-source-review-recovery: witness input file changed: tests/providers/test_state_source_review.py
+- assimilation-known-source-review-recovery: witness input file changed: tests/providers/test_state_source_review.py
+- assimilation-known-source-review-recovery: witness input file changed: tests/providers/test_state_source_review.py
+- assimilation-known-source-review-recovery: witness input file changed: tests/providers/test_state_source_review.py
+- assimilation-known-source-review-recovery: witness input file changed: tests/providers/test_state_source_review.py
+- assimilation-known-source-review-recovery: witness input file changed: tests/providers/test_state_source_review.py
+- assimilation-known-source-review-recovery: witness input file changed: tests/providers/test_state_source_review.py
+- assimilation-known-source-review-recovery: witness setup/body changed without review: tests/providers/test_state_source_review.py::test_actual_mcp_correction_needs_host_review_without_exposing_approval_tool
+- assimilation-known-source-review-recovery: witness input file changed: tests/providers/test_state_source_review.py
+- assimilation-known-source-review-recovery: witness input file changed: tests/app/test_source_review_native_recovery.py
+- assimilation-known-source-review-recovery: witness input file changed: tests/app/test_source_review_native_recovery.py
+- assimilation-known-source-review-recovery: witness input file changed: tests/app/test_source_review_native_recovery.py
+- assimilation-known-source-review-recovery: witness setup/body changed without review: tests/app/test_source_review_native_recovery.py::test_source_review_sdk_correction_publication_and_cold_recovery
+- assimilation-known-source-review-recovery: witness input file changed: tests/app/test_source_review_native_recovery.py
+- assimilation-known-source-review-recovery: required assertion absent in tests/app/test_source_review_native_recovery.py::test_source_review_sdk_correction_publication_and_cold_recovery: approved['settled']
+- learning-cross-cycle-core-closure: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-cross-cycle-core-closure: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-provider-callback-phase-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_cli.py
+- company-learning-intent-conformance: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- goal-native-identity-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-native-identity-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-native-identity-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-native-identity-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-native-identity-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-native-identity-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-native-identity-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-native-identity-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-native-identity-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-native-identity-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-complete-operation-reuse: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-complete-operation-reuse: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-complete-operation-reuse: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-complete-operation-reuse: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-complete-operation-reuse: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-complete-operation-reuse: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-complete-operation-reuse: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-complete-operation-reuse: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-complete-operation-reuse: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-complete-operation-reuse: witness input file changed: src/fyralis/providers/codex_cli.py
+- native-goal-read-ownership: witness input file changed: src/fyralis/providers/codex_cli.py
+- native-goal-read-ownership: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- native-goal-read-ownership: witness input file changed: src/fyralis/providers/codex_cli.py
+- native-goal-read-ownership: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- native-goal-read-ownership: witness input file changed: src/fyralis/providers/codex_cli.py
+- native-goal-read-ownership: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- native-goal-read-ownership: witness input file changed: src/fyralis/providers/codex_cli.py
+- native-goal-read-ownership: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- native-goal-read-ownership: witness input file changed: src/fyralis/providers/codex_cli.py
+- native-goal-read-ownership: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- native-host-operation-work: witness input file changed: tests/app/test_catalog_state_lookup_flow.py
+- native-host-operation-work: witness input file changed: tests/app/test_catalog_state_lookup_flow.py
+- native-host-operation-work: witness input file changed: tests/app/test_catalog_state_lookup_flow.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-flow-core-continuity: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- goal-host-work-owned-boundaries: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-host-work-owned-boundaries: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-host-work-owned-boundaries: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-host-work-owned-boundaries: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-host-work-owned-boundaries: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-host-work-owned-boundaries: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-host-work-owned-boundaries: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-host-work-owned-boundaries: witness input file changed: src/fyralis/providers/codex_cli.py
+- goal-host-work-owned-boundaries: witness input file changed: src/fyralis/providers/codex_cli.py
+- assimilation-learning-graceful-settlement: witness input file changed: src/fyralis/providers/codex_cli.py
+- assimilation-learning-graceful-settlement: witness input file changed: src/fyralis/providers/codex_cli.py
+- assimilation-learning-graceful-settlement: witness input file changed: src/fyralis/providers/codex_cli.py
+- assimilation-learning-graceful-settlement: witness input file changed: src/fyralis/providers/codex_cli.py
+- assimilation-learning-graceful-settlement: witness input file changed: src/fyralis/providers/codex_cli.py
+- assimilation-learning-graceful-settlement: witness input file changed: src/fyralis/providers/codex_cli.py
+- assimilation-learning-graceful-settlement: witness input file changed: src/fyralis/providers/codex_cli.py
+- assimilation-learning-graceful-settlement: witness input file changed: src/fyralis/providers/codex_cli.py
+- assimilation-learning-graceful-settlement: witness input file changed: src/fyralis/providers/codex_cli.py
+- assimilation-learning-graceful-settlement: witness input file changed: src/fyralis/providers/codex_cli.py
+- assimilation-learning-graceful-settlement: witness input file changed: src/fyralis/providers/codex_cli.py
+- assimilation-learning-graceful-settlement: witness input file changed: src/fyralis/providers/codex_cli.py
+- assimilation-learning-graceful-settlement: witness input file changed: src/fyralis/providers/codex_cli.py
+- assimilation-learning-graceful-settlement: witness input file changed: src/fyralis/providers/codex_cli.py
+- assimilation-learning-graceful-settlement: witness input file changed: src/fyralis/providers/codex_cli.py
+- assimilation-goal-reference-correction: witness input file changed: src/fyralis/providers/state_review_session.py
+- assimilation-goal-reference-correction: witness input file changed: tests/providers/test_common_sibling_prechecks.py
+- assimilation-goal-reference-correction: witness setup/body changed without review: tests/app/test_assimilation_first_attempt.py::test_lookup_choice_first_submission_publishes_state_goal_and_replays
+- active-path-lifecycle-and-learning-delivery: witness input file changed: src/fyralis/providers/codex_cli.py
+- active-path-lifecycle-and-learning-delivery: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- active-path-lifecycle-and-learning-delivery: witness input file changed: src/fyralis/providers/codex_cli.py
+- active-path-lifecycle-and-learning-delivery: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- active-path-lifecycle-and-learning-delivery: witness input file changed: src/fyralis/providers/codex_cli.py
+- active-path-lifecycle-and-learning-delivery: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- active-path-lifecycle-and-learning-delivery: witness input file changed: src/fyralis/providers/codex_cli.py
+- active-path-lifecycle-and-learning-delivery: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- active-path-lifecycle-and-learning-delivery: witness input file changed: src/fyralis/providers/codex_cli.py
+- active-path-lifecycle-and-learning-delivery: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- active-path-lifecycle-and-learning-delivery: witness input file changed: src/fyralis/providers/codex_cli.py
+- active-path-lifecycle-and-learning-delivery: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- active-path-lifecycle-and-learning-delivery: witness input file changed: src/fyralis/providers/codex_cli.py
+- active-path-lifecycle-and-learning-delivery: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- active-path-lifecycle-and-learning-delivery: witness input file changed: src/fyralis/providers/codex_cli.py
+- active-path-lifecycle-and-learning-delivery: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- active-path-lifecycle-and-learning-delivery: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- active-path-lifecycle-and-learning-delivery: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- active-path-lifecycle-and-learning-delivery: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- active-path-lifecycle-and-learning-delivery: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- semantic-contract-ownership: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- semantic-contract-ownership: witness input file changed: src/fyralis/providers/codex_cli.py
+- semantic-contract-ownership: witness setup/body changed without review: tests/providers/test_assimilation_intent_ownership.py::test_typed_native_correction_preserves_siblings_and_current_authority
+- semantic-contract-ownership: witness input file changed: tests/providers/test_assimilation_intent_ownership.py
+- semantic-contract-ownership: witness input file changed: src/fyralis/providers/state_review_session.py
+- semantic-contract-ownership: witness input file changed: src/fyralis/app/shared_identity_batch.py
+- semantic-contract-ownership: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- semantic-contract-ownership: witness input file changed: src/fyralis/providers/codex_cli.py
+- semantic-contract-ownership: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- semantic-contract-ownership: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- structural-host-work-owner-bounds: witness input file changed: src/fyralis/app/shared_identity_batch.py
+- structural-host-work-owner-bounds: witness input file changed: src/fyralis/providers/codex_cli.py
+- structural-host-work-owner-bounds: witness input file changed: src/fyralis/app/shared_identity_batch.py
+- structural-host-work-owner-bounds: witness input file changed: src/fyralis/providers/codex_cli.py
+- structural-host-work-owner-bounds: witness input file changed: src/fyralis/app/shared_identity_batch.py
+- structural-host-work-owner-bounds: witness input file changed: src/fyralis/providers/codex_cli.py
+- structural-host-work-owner-bounds: witness input file changed: src/fyralis/app/shared_identity_batch.py
+- structural-host-work-owner-bounds: witness input file changed: src/fyralis/providers/codex_cli.py
+- structural-host-work-owner-bounds: witness input file changed: src/fyralis/app/shared_identity_batch.py
+- structural-host-work-owner-bounds: witness input file changed: src/fyralis/providers/codex_cli.py
+- structural-host-work-owner-bounds: witness input file changed: src/fyralis/app/shared_identity_batch.py
+- structural-host-work-owner-bounds: witness input file changed: src/fyralis/providers/codex_cli.py
+- structural-host-work-owner-bounds: witness input file changed: src/fyralis/app/shared_identity_batch.py
+- structural-host-work-owner-bounds: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-host-contact-checkpoint-and-page-reuse: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-host-contact-checkpoint-and-page-reuse: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-host-contact-checkpoint-and-page-reuse: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-host-contact-checkpoint-and-page-reuse: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- learning-host-contact-checkpoint-and-page-reuse: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-host-contact-checkpoint-and-page-reuse: witness input file changed: src/fyralis/providers/codex_cli.py
+- learning-host-contact-checkpoint-and-page-reuse: witness input file changed: src/fyralis/providers/codex_cli.py
+- validated-provider-completion-and-native-fault-settlement: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- validated-provider-completion-and-native-fault-settlement: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- validated-provider-completion-and-native-fault-settlement: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- validated-provider-completion-and-native-fault-settlement: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- validated-provider-completion-and-native-fault-settlement: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- validated-provider-completion-and-native-fault-settlement: witness input file changed: src/fyralis/providers/codex_search_mcp.py
+- validated-provider-completion-and-native-fault-settlement: witness input file changed: src/fyralis/providers/codex_search_mcp.py

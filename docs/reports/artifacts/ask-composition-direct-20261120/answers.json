@@ -1,0 +1,622 @@
+[
+  {
+    "case": "alpen",
+    "arm": "first",
+    "words": 602,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "For TestNet 3, releases/0.3.0 tracked the deployed release while main remained the development branch. The team reported using selected backports and staging tests for upgrades; it did not settle on continuously synchronizing the branches.",
+          "conditions": [
+            "Verification-key changes and database migrations could require manual intervention. Even unrelated code changes could alter a verification key, so compatibility depended on the deployment target.",
+            "A proposed direction was to keep nonbreaking backports on 0.3.0, cut a new release branch for breaking changes, and eventually cut a 1.0.0 branch from main for mainnet. The proposed version bounds and general branch policy remained open to debate."
+          ],
+          "uncertainty": [
+            "The records do not establish adoption of that general policy or a final branch choice for later features."
+          ],
+          "basis": [
+            "frozen-9-v1",
+            "frozen-12-v1",
+            "h_e31be4ae70db8267401d76e5"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "Cross-repository dependencies were reported as pinned by tags on main and releases/0.3.0, but the team was still debating whether fast-moving main should use tags or commit references.",
+          "conditions": [
+            "Tags offered readable version labels; commit references avoided frequent manual tagging. Participants also raised the work of coordinating dependency versions across repositories and the security concern with automatic tagging."
+          ],
+          "uncertainty": [
+            "The discussion does not establish a final main-branch pinning rule or an adopted tagging policy."
+          ],
+          "basis": [
+            "frozen-13-v1",
+            "h_afc501682435ced90b90255f",
+            "h_11987c0eb16cde4cd28778da",
+            "h_ed079ce86e46ab764e271925",
+            "h_09041fac310edab132aed4c5"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The August QA discussion sought an engineering-tested, persistent release state that QA could test and accept before distribution. A v0.3.1 tag for both node and CLI was offered for testing.",
+          "conditions": [
+            "The QA participant wanted no further code changes to the handed-over state once QA began, plus a way for documentation to know when a release was ready for testing. Public CLI documentation had a version problem: 0.3.0 errored, while installations labeled 0.3.0-alpha.1 showed different Git hashes on three machines."
+          ],
+          "uncertainty": [
+            "The records do not confirm that the requested QA acceptance process was adopted, that v0.3.1 passed QA, why the hashes differed, or that public guides were updated."
+          ],
+          "basis": [
+            "frozen-7-v1",
+            "frozen-5-v1",
+            "h_4f66d368307fe85bf788658b"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The September proof incident had a reported recovery, while its release rollout remained open. The implementer reported that all proofs were generated and an SAU was posted after 52 failed tasks were addressed; a separate report said a concurrency-limiting hotfix had been applied on testnet but was absent from the release branch and mainnet.",
+          "conditions": [
+            "For the 52 tasks, the proposed recovery choices were a one-time reset after PR #2273 and node scale-up, or smaller reset batches with scale cycles. For the testnet hotfix, participants sought a choice between reverting testnet to match release code and updating the release for mainnet; a later proposal was to front-port the hotfix to main and let Engineering choose the next release branch.",
+            "A growing-memory client fix and a prover edge-case fix were also reported under testing, with staging deployment planned."
+          ],
+          "uncertainty": [
+            "The exact task-reset route was not independently confirmed. The records do not identify the testnet hotfix as PR #2273, establish the release-branch decision, or confirm mainnet rollout."
+          ],
+          "basis": [
+            "frozen-6-v1",
+            "frozen-8-v1",
+            "frozen-10-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The June Testnet Alpha bridge rollout was reported about 90% complete: all five operators were deployed and onboarded and all 20 garbling directions verified, while stake setup remained the final reported pre-go-live phase.",
+          "conditions": [
+            "Earlier Mosaic and bridge-client startup failures depended on external load-balancer and DNS endpoints; the later deployment report superseded that blockage as a status. The remaining reported stake-setup blocker was a fee-rate configuration fix in progress."
+          ],
+          "uncertainty": [
+            "Neither the issue's Done status nor the rollout report verifies stake completion or go-live. A later participant suspected configuration drift, without establishing it as the cause."
+          ],
+          "basis": [
+            "frozen-2-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The most useful further evidence would be the adopted release and tagging guidelines, actual branch and tag history, QA acceptance and documentation updates, and deployment records for the September fixes and Testnet Alpha go-live.",
+          "conditions": [],
+          "uncertainty": [
+            "Those records would distinguish proposals and reported progress from the choices, acceptance, and production outcomes actually completed."
+          ],
+          "basis": [
+            "frozen-9-v1",
+            "frozen-7-v1",
+            "frozen-5-v1",
+            "frozen-8-v1",
+            "frozen-2-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "The answer covers the consequential release-process decisions, QA handoff, reported rollout progress, and unresolved execution in the supplied records; later operational outcomes are unverified."
+    },
+    "segments": [
+      {
+        "text": "For TestNet 3, releases/0.3.0 tracked the deployed release while main remained the development branch. The team reported using selected backports and staging tests for upgrades; it did not settle on continuously synchronizing the branches. Verification-key changes and database migrations could require manual intervention. Even unrelated code changes could alter a verification key, so compatibility depended on the deployment target. A proposed direction was to keep nonbreaking backports on 0.3.0, cut a new release branch for breaking changes, and eventually cut a 1.0.0 branch from main for mainnet. The proposed version bounds and general branch policy remained open to debate. The records do not establish adoption of that general policy or a final branch choice for later features.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_04da0a873d9a3e8a53e98e27f83642bf",
+          "ev_1b63a25f001ea51ea6c958c958f84b55",
+          "ev_1d569d0294149ba43d29f81489b22a0d",
+          "ev_337729adf3e527e3088443cb2c3d8e25",
+          "ev_959c7d1e0dba640d2e775d951fd556c5",
+          "ev_9aec7969d6a0e60b6c2a977df43c8b4d",
+          "ev_cd914daf2d06d0ddee63c491cf1be85b",
+          "ev_d5a409b72334c0d151fde75143fa9fb2",
+          "ev_e2204cb39644363547ae5d263c9b64b4",
+          "ev_f8017406d2955afae00115ad16c2dc91"
+        ]
+      },
+      {
+        "text": "Cross-repository dependencies were reported as pinned by tags on main and releases/0.3.0, but the team was still debating whether fast-moving main should use tags or commit references. Tags offered readable version labels; commit references avoided frequent manual tagging. Participants also raised the work of coordinating dependency versions across repositories and the security concern with automatic tagging. The discussion does not establish a final main-branch pinning rule or an adopted tagging policy.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_1d569d0294149ba43d29f81489b22a0d",
+          "ev_39f8c182c3151ea99c5ce7f1f94ee52d",
+          "ev_49846e6e5ce695215dacde0f31c79616",
+          "ev_57fb44b099e76eb3f93f9969ef0c885e",
+          "ev_79769a8c1541798d9e8e657bf186e975"
+        ]
+      },
+      {
+        "text": "The August QA discussion sought an engineering-tested, persistent release state that QA could test and accept before distribution. A v0.3.1 tag for both node and CLI was offered for testing. The QA participant wanted no further code changes to the handed-over state once QA began, plus a way for documentation to know when a release was ready for testing. Public CLI documentation had a version problem: 0.3.0 errored, while installations labeled 0.3.0-alpha.1 showed different Git hashes on three machines. The records do not confirm that the requested QA acceptance process was adopted, that v0.3.1 passed QA, why the hashes differed, or that public guides were updated.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_5584dc3bbd6e48077b504bcc30e67f4d",
+          "ev_5bc3f9742865d14765a2025dfe39217d",
+          "ev_a4b272a69b738d251ce0c6329579ebac",
+          "ev_bf58eb95b1440ce943e814d5f9d01086",
+          "ev_d6518b97200debd897eb0c4ffc2f700a"
+        ]
+      },
+      {
+        "text": "The September proof incident had a reported recovery, while its release rollout remained open. The implementer reported that all proofs were generated and an SAU was posted after 52 failed tasks were addressed; a separate report said a concurrency-limiting hotfix had been applied on testnet but was absent from the release branch and mainnet. For the 52 tasks, the proposed recovery choices were a one-time reset after PR #2273 and node scale-up, or smaller reset batches with scale cycles. For the testnet hotfix, participants sought a choice between reverting testnet to match release code and updating the release for mainnet; a later proposal was to front-port the hotfix to main and let Engineering choose the next release branch. A growing-memory client fix and a prover edge-case fix were also reported under testing, with staging deployment planned. The exact task-reset route was not independently confirmed. The records do not identify the testnet hotfix as PR #2273, establish the release-branch decision, or confirm mainnet rollout.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_0f57ba377685f65ce4279c14517b31df",
+          "ev_321c963f639a7c4d27fb2341117d32c3",
+          "ev_4817d1d70e9b8acf3384cf2eb90f9055",
+          "ev_5301881012c9e83f85765f3f1e841f39",
+          "ev_57258832071cc747e6db7a0372e2c518",
+          "ev_58095029186c5b8157d49148944e2cf5",
+          "ev_5f8a7778af4876693cbd53142f79af3a",
+          "ev_61e7c73be16084f3b8436ab42af00528",
+          "ev_687f32ac79f2141c33852788991bc01d",
+          "ev_7560cf69d1f1c468f21e0fa37e656274",
+          "ev_76ef5b3b09a83b297a34a38ff282c942",
+          "ev_ab4d741b292cfb5e16172c8ec4410faf",
+          "ev_f1fc06c2124c4bd452db9da221b77e02",
+          "ev_ffb0ea024a3745353160cff0b45f78b1"
+        ]
+      },
+      {
+        "text": "The June Testnet Alpha bridge rollout was reported about 90% complete: all five operators were deployed and onboarded and all 20 garbling directions verified, while stake setup remained the final reported pre-go-live phase. Earlier Mosaic and bridge-client startup failures depended on external load-balancer and DNS endpoints; the later deployment report superseded that blockage as a status. The remaining reported stake-setup blocker was a fee-rate configuration fix in progress. Neither the issue's Done status nor the rollout report verifies stake completion or go-live. A later participant suspected configuration drift, without establishing it as the cause.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_45b41724cd0eca39a9b5cccb023f8541",
+          "ev_ee9f1048616e2187e4a7ecf078a92080",
+          "ev_f2f3b75a1fae7364a42c4adc7bf6eae6"
+        ]
+      },
+      {
+        "text": "The most useful further evidence would be the adopted release and tagging guidelines, actual branch and tag history, QA acceptance and documentation updates, and deployment records for the September fixes and Testnet Alpha go-live. Those records would distinguish proposals and reported progress from the choices, acceptance, and production outcomes actually completed.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_04da0a873d9a3e8a53e98e27f83642bf",
+          "ev_1b63a25f001ea51ea6c958c958f84b55",
+          "ev_1d569d0294149ba43d29f81489b22a0d",
+          "ev_337729adf3e527e3088443cb2c3d8e25",
+          "ev_45b41724cd0eca39a9b5cccb023f8541",
+          "ev_5584dc3bbd6e48077b504bcc30e67f4d",
+          "ev_57258832071cc747e6db7a0372e2c518",
+          "ev_58095029186c5b8157d49148944e2cf5",
+          "ev_5bc3f9742865d14765a2025dfe39217d",
+          "ev_5f8a7778af4876693cbd53142f79af3a",
+          "ev_959c7d1e0dba640d2e775d951fd556c5",
+          "ev_9aec7969d6a0e60b6c2a977df43c8b4d",
+          "ev_a4b272a69b738d251ce0c6329579ebac",
+          "ev_bf58eb95b1440ce943e814d5f9d01086",
+          "ev_cd914daf2d06d0ddee63c491cf1be85b",
+          "ev_d5a409b72334c0d151fde75143fa9fb2",
+          "ev_d6518b97200debd897eb0c4ffc2f700a",
+          "ev_e2204cb39644363547ae5d263c9b64b4",
+          "ev_ee9f1048616e2187e4a7ecf078a92080",
+          "ev_f2f3b75a1fae7364a42c4adc7bf6eae6",
+          "ev_f8017406d2955afae00115ad16c2dc91",
+          "ev_ffb0ea024a3745353160cff0b45f78b1"
+        ]
+      }
+    ]
+  },
+  {
+    "case": "alpen",
+    "arm": "repeat",
+    "words": 733,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "The release work was moving through selective changes to the Testnet 3 release branch, while the broader branch and versioning policy remained unsettled.",
+          "conditions": [
+            "In July, releases/0.3.0 tracked the Testnet 3 deployment. Purushotam said selectively backporting usually nonbreaking changes from main had worked for staging and production upgrades. Verification-key changes and database migrations made continuous synchronization with main difficult because they could require manual intervention.",
+            "Jose proposed keeping nonbreaking changes on releases/0.3.0, cutting a new versioned release branch for breaking changes, and eventually cutting releases/1.0.0 from main for mainnet. Others questioned whether verification-key changes alone should determine version numbers and favored choices tied to a concrete deployment."
+          ],
+          "uncertainty": [
+            "The proposed general policy was still open to discussion. The records do not establish which branch was ultimately chosen for later features or whether automatic handling of verification-key upgrades and database migrations became available."
+          ],
+          "basis": [
+            "frozen-9-v1",
+            "frozen-12-v1",
+            "h_d1516d3dea5996308acf72d2",
+            "h_c3b4d6df17342b974a5695b7"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "Dependency pinning and release handoff were consequential parts of the work, but the records do not establish a settled end-to-end QA process.",
+          "conditions": [
+            "Jose reported using tags to pin dependencies across repositories on main and releases/0.3.0. The June discussion also considered pinning development dependencies to specific commits; engineers disagreed about the value and workload of frequent tags on main.",
+            "In August, a QA participant requested a persistent branch, tag or release that had passed engineering tests, would stop changing once QA began, and would become ready for distribution after QA acceptance. Engineering said releases and tags were cut for handoff, and a v0.3.1 node and CLI tag was offered for testing on August 24.",
+            "The QA participant reported that CLI documentation pointed to 0.3.0-alpha.1 because 0.3.0 errored, while installations on three machines showed the same version with different Git hashes."
+          ],
+          "uncertainty": [
+            "The records do not confirm adoption of the requested QA acceptance process, acceptance of v0.3.1, the reason for the differing CLI hashes, or publication of updated versioned guides."
+          ],
+          "basis": [
+            "frozen-7-v1",
+            "frozen-5-v1",
+            "frozen-13-v1",
+            "h_7a24d51ad59bb55887294d9f",
+            "h_5fcc3837b7d8fac21700e6b0",
+            "h_b13f29695c1626870ed082e1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The September proof incident had a reported recovery, while its release integration and wider rollout were still open.",
+          "conditions": [
+            "On September 4, the implementer reported 52 proof tasks in PermanentFailure. They identified two recovery routes: merge PR #2273 and reset all 52 once while scaling the node up, or reset roughly six at a time with scale-up and monitoring cycles. They warned that resetting all 52 without the PR would make them fail again. Later that day, they reported that all proofs had been generated and an SAU posted to OL.",
+            "The implementer proposed a prover-core concurrency limiter as the immediate hotfix and an equivalent alpen-ee limiter after the storage refactor. PR #2273 was approved, but the implementer said the release-merge PR remained open at incident close.",
+            "On September 7, an engineer reported that a Friday testnet hotfix limiting concurrent proof generation had been applied but was absent from the release branch and mainnet. The choices raised were to revert it on testnet to match release code or update the release for mainnet, alongside client-memory and prover edge-case fixes. On September 15, a participant proposed bringing the hotfix to main and letting Engineering choose a new release branch or continued 0.3.0 for new features."
+          ],
+          "uncertainty": [
+            "The records do not independently confirm the exact reset route, identify the Friday hotfix as PR #2273, or establish the final branch choice, release merge, or mainnet rollout."
+          ],
+          "basis": [
+            "frozen-6-v1",
+            "frozen-10-v1",
+            "frozen-8-v1",
+            "frozen-11-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The separate Testnet Alpha bridge effort reported substantial deployment progress in June, but the available records stop short of go-live.",
+          "conditions": [
+            "A June 24 issue marked the three Alpen operators and onboarding corrections done, while Mosaic and bridge-client still depended on external load-balancer and DNS endpoints. On June 25, the deployment lead reported all five Alpen, Stakely and Chainflow operators deployed and onboarded, with stake setup remaining and a fee-rate fix in progress."
+          ],
+          "uncertainty": [
+            "That report does not verify completed stake setup or go-live. A June 28 participant separately suspected configuration drift, without establishing it as the cause of a remaining block."
+          ],
+          "basis": [
+            "frozen-2-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "Release history, QA handoff records and deployment evidence would materially clarify the current direction.",
+          "conditions": [
+            "The branch and tag history, including the fate of PR #2273 and the testnet hotfix, would settle what was merged and which release route was used. QA acceptance records and published node and CLI guides would settle whether the offered version was approved for distribution. Staging and mainnet deployment records would distinguish prepared code from a completed rollout."
+          ],
+          "uncertainty": [
+            "These records were not established in the supplied answers, so the reported status should not be treated as a verified current production state."
+          ],
+          "basis": [
+            "frozen-8-v1",
+            "frozen-9-v1",
+            "frozen-7-v1",
+            "frozen-5-v1",
+            "frozen-10-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "The supplied records support these historical reports and proposals through September 2026. They do not establish a later approved release policy or independently verified current production status."
+    },
+    "segments": [
+      {
+        "text": "The release work was moving through selective changes to the Testnet 3 release branch, while the broader branch and versioning policy remained unsettled. In July, releases/0.3.0 tracked the Testnet 3 deployment. Purushotam said selectively backporting usually nonbreaking changes from main had worked for staging and production upgrades. Verification-key changes and database migrations made continuous synchronization with main difficult because they could require manual intervention. Jose proposed keeping nonbreaking changes on releases/0.3.0, cutting a new versioned release branch for breaking changes, and eventually cutting releases/1.0.0 from main for mainnet. Others questioned whether verification-key changes alone should determine version numbers and favored choices tied to a concrete deployment. The proposed general policy was still open to discussion. The records do not establish which branch was ultimately chosen for later features or whether automatic handling of verification-key upgrades and database migrations became available.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_04da0a873d9a3e8a53e98e27f83642bf",
+          "ev_1b63a25f001ea51ea6c958c958f84b55",
+          "ev_1d569d0294149ba43d29f81489b22a0d",
+          "ev_337729adf3e527e3088443cb2c3d8e25",
+          "ev_959c7d1e0dba640d2e775d951fd556c5",
+          "ev_9aec7969d6a0e60b6c2a977df43c8b4d",
+          "ev_cd914daf2d06d0ddee63c491cf1be85b",
+          "ev_d5a409b72334c0d151fde75143fa9fb2",
+          "ev_e2204cb39644363547ae5d263c9b64b4",
+          "ev_ede0844f094f2624716171b6b300865f",
+          "ev_f8017406d2955afae00115ad16c2dc91"
+        ]
+      },
+      {
+        "text": "Dependency pinning and release handoff were consequential parts of the work, but the records do not establish a settled end-to-end QA process. Jose reported using tags to pin dependencies across repositories on main and releases/0.3.0. The June discussion also considered pinning development dependencies to specific commits; engineers disagreed about the value and workload of frequent tags on main. In August, a QA participant requested a persistent branch, tag or release that had passed engineering tests, would stop changing once QA began, and would become ready for distribution after QA acceptance. Engineering said releases and tags were cut for handoff, and a v0.3.1 node and CLI tag was offered for testing on August 24. The QA participant reported that CLI documentation pointed to 0.3.0-alpha.1 because 0.3.0 errored, while installations on three machines showed the same version with different Git hashes. The records do not confirm adoption of the requested QA acceptance process, acceptance of v0.3.1, the reason for the differing CLI hashes, or publication of updated versioned guides.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_1d569d0294149ba43d29f81489b22a0d",
+          "ev_49846e6e5ce695215dacde0f31c79616",
+          "ev_5584dc3bbd6e48077b504bcc30e67f4d",
+          "ev_57fb44b099e76eb3f93f9969ef0c885e",
+          "ev_5bc3f9742865d14765a2025dfe39217d",
+          "ev_a4b272a69b738d251ce0c6329579ebac",
+          "ev_bf58eb95b1440ce943e814d5f9d01086",
+          "ev_d6518b97200debd897eb0c4ffc2f700a"
+        ]
+      },
+      {
+        "text": "The September proof incident had a reported recovery, while its release integration and wider rollout were still open. On September 4, the implementer reported 52 proof tasks in PermanentFailure. They identified two recovery routes: merge PR #2273 and reset all 52 once while scaling the node up, or reset roughly six at a time with scale-up and monitoring cycles. They warned that resetting all 52 without the PR would make them fail again. Later that day, they reported that all proofs had been generated and an SAU posted to OL. The implementer proposed a prover-core concurrency limiter as the immediate hotfix and an equivalent alpen-ee limiter after the storage refactor. PR #2273 was approved, but the implementer said the release-merge PR remained open at incident close. On September 7, an engineer reported that a Friday testnet hotfix limiting concurrent proof generation had been applied but was absent from the release branch and mainnet. The choices raised were to revert it on testnet to match release code or update the release for mainnet, alongside client-memory and prover edge-case fixes. On September 15, a participant proposed bringing the hotfix to main and letting Engineering choose a new release branch or continued 0.3.0 for new features. The records do not independently confirm the exact reset route, identify the Friday hotfix as PR #2273, or establish the final branch choice, release merge, or mainnet rollout.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_0f57ba377685f65ce4279c14517b31df",
+          "ev_2d6e9453ecbace3ee57c384bef08782d",
+          "ev_321c963f639a7c4d27fb2341117d32c3",
+          "ev_34ea9fcc74de7b822f3bb93c2fecf616",
+          "ev_4817d1d70e9b8acf3384cf2eb90f9055",
+          "ev_5301881012c9e83f85765f3f1e841f39",
+          "ev_57258832071cc747e6db7a0372e2c518",
+          "ev_58095029186c5b8157d49148944e2cf5",
+          "ev_5f8a7778af4876693cbd53142f79af3a",
+          "ev_61e7c73be16084f3b8436ab42af00528",
+          "ev_687f32ac79f2141c33852788991bc01d",
+          "ev_7560cf69d1f1c468f21e0fa37e656274",
+          "ev_76ef5b3b09a83b297a34a38ff282c942",
+          "ev_ab4d741b292cfb5e16172c8ec4410faf",
+          "ev_cb6bed4532ace3c426f87d3fa5db4ace",
+          "ev_f1fc06c2124c4bd452db9da221b77e02",
+          "ev_ffb0ea024a3745353160cff0b45f78b1"
+        ]
+      },
+      {
+        "text": "The separate Testnet Alpha bridge effort reported substantial deployment progress in June, but the available records stop short of go-live. A June 24 issue marked the three Alpen operators and onboarding corrections done, while Mosaic and bridge-client still depended on external load-balancer and DNS endpoints. On June 25, the deployment lead reported all five Alpen, Stakely and Chainflow operators deployed and onboarded, with stake setup remaining and a fee-rate fix in progress. That report does not verify completed stake setup or go-live. A June 28 participant separately suspected configuration drift, without establishing it as the cause of a remaining block.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_45b41724cd0eca39a9b5cccb023f8541",
+          "ev_ee9f1048616e2187e4a7ecf078a92080",
+          "ev_f2f3b75a1fae7364a42c4adc7bf6eae6"
+        ]
+      },
+      {
+        "text": "Release history, QA handoff records and deployment evidence would materially clarify the current direction. The branch and tag history, including the fate of PR #2273 and the testnet hotfix, would settle what was merged and which release route was used. QA acceptance records and published node and CLI guides would settle whether the offered version was approved for distribution. Staging and mainnet deployment records would distinguish prepared code from a completed rollout. These records were not established in the supplied answers, so the reported status should not be treated as a verified current production state.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_04da0a873d9a3e8a53e98e27f83642bf",
+          "ev_1b63a25f001ea51ea6c958c958f84b55",
+          "ev_1d569d0294149ba43d29f81489b22a0d",
+          "ev_321c963f639a7c4d27fb2341117d32c3",
+          "ev_337729adf3e527e3088443cb2c3d8e25",
+          "ev_5301881012c9e83f85765f3f1e841f39",
+          "ev_5584dc3bbd6e48077b504bcc30e67f4d",
+          "ev_57258832071cc747e6db7a0372e2c518",
+          "ev_58095029186c5b8157d49148944e2cf5",
+          "ev_5bc3f9742865d14765a2025dfe39217d",
+          "ev_5f8a7778af4876693cbd53142f79af3a",
+          "ev_61e7c73be16084f3b8436ab42af00528",
+          "ev_7560cf69d1f1c468f21e0fa37e656274",
+          "ev_959c7d1e0dba640d2e775d951fd556c5",
+          "ev_9aec7969d6a0e60b6c2a977df43c8b4d",
+          "ev_a4b272a69b738d251ce0c6329579ebac",
+          "ev_ab4d741b292cfb5e16172c8ec4410faf",
+          "ev_bf58eb95b1440ce943e814d5f9d01086",
+          "ev_cd914daf2d06d0ddee63c491cf1be85b",
+          "ev_d5a409b72334c0d151fde75143fa9fb2",
+          "ev_d6518b97200debd897eb0c4ffc2f700a",
+          "ev_e2204cb39644363547ae5d263c9b64b4",
+          "ev_f1fc06c2124c4bd452db9da221b77e02",
+          "ev_f8017406d2955afae00115ad16c2dc91",
+          "ev_ffb0ea024a3745353160cff0b45f78b1"
+        ]
+      }
+    ]
+  },
+  {
+    "case": "beacon",
+    "arm": "current",
+    "words": 302,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "state_answer": "frozen-1-v1"
+        },
+        {
+          "state_answer": "frozen-0-v1"
+        },
+        {
+          "state_answer": "frozen-2-v1"
+        },
+        {
+          "state_answer": "frozen-3-v1"
+        },
+        {
+          "state_answer": "frozen-4-v1"
+        },
+        {
+          "state_answer": "frozen-5-v1"
+        },
+        {
+          "factual": true,
+          "claim": "Execution and release records would materially clarify how the 31 orders were cleared, whether production or delivery followed, and whether any lot met the dispatch requirements.",
+          "conditions": [
+            "The relevant records are queue replay logs and approvals, production and delivery records, and lot-level heat inspections, purchase-order matches and dispatch sign-offs."
+          ],
+          "uncertainty": [
+            "The existing records do not establish those outcomes."
+          ],
+          "basis": [
+            "frozen-0-v1",
+            "frozen-1-v1",
+            "frozen-3-v1",
+            "frozen-4-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "Installation, pilot and policy records would clarify whether Scale S9 was installed, whether the pilot advanced toward rollout, and how the wider regional quality policy was resolved.",
+          "conditions": [
+            "The relevant records are an S9 installation record, pilot delivery or rollout approval records, and the regional quality policy decision."
+          ],
+          "uncertainty": [
+            "The existing records establish selection of S9 and electronic certificates and report two issued pilot labels, but do not settle those later steps."
+          ],
+          "basis": [
+            "frozen-2-v1",
+            "frozen-4-v1",
+            "frozen-5-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "This covers the supplied Beacon Steel records. Reconciliation coverage is incomplete, so these records do not establish a company-wide current status beyond the reported events and decisions."
+    },
+    "segments": [
+      {
+        "text": "The coordinator reported 31 planning orders cleared. The route used was not recorded and clearance was not independently verified. Planning clearance did not establish physical production or customer delivery.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_dc98b673ad7f0aebe9e5ab16196a5fc1"
+        ]
+      },
+      {
+        "text": "Bulk replay required validated fix R8 and a supervisor-reviewed preview. Alternatively, one order could be replayed at a time without R8, but that route required a saved queue snapshot. Bulk replay without R8 was expected to repeat errors. These were software planning orders, not furnace runs.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_e673673688757ef85942534276338895"
+        ]
+      },
+      {
+        "text": "Electronic mill-test certificates were selected over scanned PDF certificates. The wider regional quality policy remained open; that did not reopen the format choice.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_0794b4e4b668e90d0131a0d26743618f"
+        ]
+      },
+      {
+        "text": "External dispatch requires both signed heat inspection and a matching purchase order. Without the purchase-order match the material remains on an internal receiving hold. No specific lot is shown as released.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_6e49a0c240a7dc9899f2edbcc681f28d"
+        ]
+      },
+      {
+        "text": "The handling instruction was reported published without requiring dispatch sign-off. Sign-off remains required for dispatch. Scale S9 was selected but installation remained unconfirmed.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_0851d605350eb378cf8e9af729ffc516"
+        ]
+      },
+      {
+        "text": "Two pilot labels were reportedly issued, not confirmed as deliveries or general-rollout approval. An earlier test generated 80 synthetic labels, not physical customer products.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_7e0a302a81650e8d6f3de3e3f1bc8dc4"
+        ]
+      },
+      {
+        "text": "Execution and release records would materially clarify how the 31 orders were cleared, whether production or delivery followed, and whether any lot met the dispatch requirements. The relevant records are queue replay logs and approvals, production and delivery records, and lot-level heat inspections, purchase-order matches and dispatch sign-offs. The existing records do not establish those outcomes.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_0851d605350eb378cf8e9af729ffc516",
+          "ev_6e49a0c240a7dc9899f2edbcc681f28d",
+          "ev_dc98b673ad7f0aebe9e5ab16196a5fc1",
+          "ev_e673673688757ef85942534276338895"
+        ]
+      },
+      {
+        "text": "Installation, pilot and policy records would clarify whether Scale S9 was installed, whether the pilot advanced toward rollout, and how the wider regional quality policy was resolved. The relevant records are an S9 installation record, pilot delivery or rollout approval records, and the regional quality policy decision. The existing records establish selection of S9 and electronic certificates and report two issued pilot labels, but do not settle those later steps.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_0794b4e4b668e90d0131a0d26743618f",
+          "ev_0851d605350eb378cf8e9af729ffc516",
+          "ev_7e0a302a81650e8d6f3de3e3f1bc8dc4"
+        ]
+      }
+    ]
+  },
+  {
+    "case": "peregrine",
+    "arm": "current",
+    "words": 260,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "state_answer": "frozen-2-v1"
+        },
+        {
+          "state_answer": "frozen-0-v1"
+        },
+        {
+          "state_answer": "frozen-1-v1"
+        },
+        {
+          "state_answer": "frozen-3-v1"
+        },
+        {
+          "state_answer": "frozen-4-v1"
+        },
+        {
+          "state_answer": "frozen-5-v1"
+        },
+        {
+          "factual": true,
+          "claim": "These November 2026 records show a selected manifest format and limited reported progress, but do not establish general rollout, completed customer migration, external release or production cutover.",
+          "conditions": [
+            "Recovery logs showing the method used and its patch or snapshot prerequisites would clarify the 12-document report.",
+            "Artifact checksums and counterparty receipts would establish whether an external release occurred; shipping approval and cutover records would clarify production status.",
+            "Current rollout records and a customer migration tally would establish the scale of deployment. A packaging policy decision would settle the remaining policy question."
+          ],
+          "uncertainty": [
+            "The records are historical and do not establish Peregrine Data\u2019s status after the reported period."
+          ],
+          "basis": [
+            "frozen-0-v1",
+            "frozen-1-v1",
+            "frozen-2-v1",
+            "frozen-3-v1",
+            "frozen-4-v1",
+            "frozen-5-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "The supplied records cover the reported recovery, format decision, release controls, runbook and pilot exports. Their reconciliation coverage is incomplete, and no later operational records were supplied."
+    },
+    "segments": [
+      {
+        "text": "Content-addressed manifests were selected over time-based manifests. The broader packaging policy remained unsettled; that did not reverse the format selection.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_41f04754bf8096f55e7bee42e1019453"
+        ]
+      },
+      {
+        "text": "Bulk recovery required patch T3 and a verified restore point. The alternative was at most four documents per pass with a saved snapshot, without T3. Bulk recovery without T3 risked duplicate documents.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_1c2af3a88963adf6be1e7662b41e7e53"
+        ]
+      },
+      {
+        "text": "An operator reported 12 blocked documents processed. The method used was not recorded and external receipt was not independently verified. Processing did not establish customer migration completion.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_a36e525c69fea7edd50d7fb8d993fe44"
+        ]
+      },
+      {
+        "text": "External release requires both an artifact checksum and a counterparty receipt. Without the checksum the artifact is limited to internal staging. The record does not establish a completed external release.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_20379a5ab146932498cc8c471b6898c7"
+        ]
+      },
+      {
+        "text": "The runbook was reported published. Shipping approval was required for production cutover, not runbook publication. Production cutover approval remained unconfirmed.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_951205490df0befa5e51baf9634acb1f"
+        ]
+      },
+      {
+        "text": "Two pilot customers reported successful exports, without confirmed general rollout or an all-customer migration total. A past prototype ran 120 synthetic exports; those were not customer deployments.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_a5aaa33ced5d8f1e835e0d1799466bce"
+        ]
+      },
+      {
+        "text": "These November 2026 records show a selected manifest format and limited reported progress, but do not establish general rollout, completed customer migration, external release or production cutover. Recovery logs showing the method used and its patch or snapshot prerequisites would clarify the 12-document report. Artifact checksums and counterparty receipts would establish whether an external release occurred; shipping approval and cutover records would clarify production status. Current rollout records and a customer migration tally would establish the scale of deployment. A packaging policy decision would settle the remaining policy question. The records are historical and do not establish Peregrine Data\u2019s status after the reported period.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_1c2af3a88963adf6be1e7662b41e7e53",
+          "ev_20379a5ab146932498cc8c471b6898c7",
+          "ev_41f04754bf8096f55e7bee42e1019453",
+          "ev_951205490df0befa5e51baf9634acb1f",
+          "ev_a36e525c69fea7edd50d7fb8d993fe44",
+          "ev_a5aaa33ced5d8f1e835e0d1799466bce"
+        ]
+      }
+    ]
+  }
+]

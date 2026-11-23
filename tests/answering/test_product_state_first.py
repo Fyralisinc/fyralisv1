@@ -7,7 +7,7 @@ import httpx2
 import pytest
 from pydantic import ValidationError
 
-from fyralis.answering import QuestionRequest
+from fyralis.answering import QuestionRequest, QuestionNotAnswered
 from fyralis.app.compose import compose_runtime
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import FrozenClock, RunId
@@ -30,12 +30,15 @@ from fyralis.semantic_loop import (
 from fyralis.semantic_loop.errors import SemanticModelProtocolError
 from tests.retrieval.conftest import principal, register_object
 from tests.support.semantic_loop_state_discovery import seed
+from tests.support.answer_basis import authored_answer
 
 
 @pytest.mark.parametrize(
     "case",
     [
         "source",
+        "missing_source_hint",
+        "missing_explicit_original",
         "correct_quote",
         "revoke",
         "uncited",
@@ -77,7 +80,9 @@ def test_nominated_state_originals_release_without_broad_bootstrap(
         object_registry,
         tenant,
         owner,
-        "Vega requires a reviewed recovery rehearsal before launch.",
+        "Vega requires a reviewed recovery rehearsal before launch."
+        + (" Release remains blocked until the cost ambiguity is resolved."
+           if case == "api_final_facets" else ""),
     )
     other = None
     candidates = [f"{owner.object_id}-role-v1"]
@@ -141,7 +146,7 @@ def test_nominated_state_originals_release_without_broad_bootstrap(
                         ).encode(),
                     )
             assert SemanticToolName.ANSWER in turn.allowed_tools
-            if case == "ordinary":
+            if case in {"ordinary", "missing_source_hint"}:
                 assert turn.context.visible_evidence == ()
                 entry = turn.object_local_states[0].entries[0]
                 return SemanticTurnResponse(calls=(AnswerCall(segments=(AnswerSegment(
@@ -194,7 +199,7 @@ def test_nominated_state_originals_release_without_broad_bootstrap(
                 text = "Vega already completed every recovery rehearsal."
             if self.calls == 2 and case != "post_search":
                 if case in {"bad_quote_ref", "wrong_quote_source"}:
-                    assert "answer_quote_reference_not_issued_or_cited" in turn.instructions
+                    assert "answer_quote_reference_not_issued" in turn.instructions
                 else:
                     assert turn.repair_scope is not None
                     assert "answer_quote_not_exact" in turn.instructions
@@ -215,7 +220,7 @@ def test_nominated_state_originals_release_without_broad_bootstrap(
                     )
                 return _parse_transport_response(
                     turn,
-                    json.dumps(
+                    json.dumps(authored_answer(
                         {
                             "calls": [
                                 {
@@ -231,7 +236,7 @@ def test_nominated_state_originals_release_without_broad_bootstrap(
                                     "coverage_statement": "Captured original only.",
                                 }
                             ]
-                        }
+                        }, _strict_output_schema(turn))
                     ).encode(),
                 )
             if case in {"revoke", "uncited"}:
@@ -273,17 +278,20 @@ def test_nominated_state_originals_release_without_broad_bootstrap(
                             if "Vega requires" in e["content"])
         if case == "api_final_facets":
             assert any(original["handle"] in lead["read_original_references"]
-                       and "Vega requires" in lead["excerpt"] for lead in packet["source_leads"])
+                       for lead in packet["source_leads"])
             assert "state_leads_omitted" not in packet
-            assert any("Release remains blocked until the cost ambiguity is resolved."
-                       in lead["excerpt"] for lead in packet["source_leads"])
+            assert "Release remains blocked until the cost ambiguity is resolved." in original[
+                "content"
+            ]
+            assert all("excerpt" not in lead for lead in packet["source_leads"])
+            assert " Details." not in body["input"]
         marker = (re.search(r"\[\[quote:([^\]]+)\]\]", original["content"])[1]
                   if case not in {"api_state_support", "api_empty_state_support"} else "")
         if case == "api_bad_quote_ref":
             if provider.calls == 1:
                 marker = "q_not_issued"
             else:
-                assert "answer_quote_reference_not_issued_or_cited" in body["input"]
+                assert "answer_quote_reference_not_issued" in body["input"]
         if case == "api_punctuated_fragment" and provider.calls == 2:
             assert "answer_quote_not_exact" in body["input"]
             assert "remove all other quotation marks" in body["input"]
@@ -300,7 +308,7 @@ def test_nominated_state_originals_release_without_broad_bootstrap(
             if provider.calls == 1:
                 citations = ["not-issued-in-this-run"]
             else:
-                assert "segments.citation_handles" in body["input"]
+                assert "segments.basis" in body["input"]
                 assert "reference:Evidence:" in body["input"]
                 assert original["handle"] in body["input"]
         if case in {"api_state_support", "api_empty_state_support"}:
@@ -311,7 +319,7 @@ def test_nominated_state_originals_release_without_broad_bootstrap(
             if case == "api_empty_state_support":
                 citations = []
         return httpx2.Response(200, json={"status": "completed", "output": [{
-            "type": "message", "content": [{"type": "output_text", "text": json.dumps({
+            "type": "message", "content": [{"type": "output_text", "text": json.dumps(authored_answer({
                 "calls": [{"tool": "answer", "segments": [{
                     "text": original["content"] + " (State: " + "; ".join(state_ids) + ")"
                             if case in {"api_state_support", "api_empty_state_support"}
@@ -327,7 +335,7 @@ def test_nominated_state_originals_release_without_broad_bootstrap(
                     "factual": True, "citation_handles": citations,
                     "state_entry_version_ids": state_ids}],
                     "coverage_statement": "bounded original"}],
-            })}]}]})
+            }, body["text"]["format"]["schema"]))}]}]})
 
     api_provider = AskResponsesProvider(CodexCliConfig(), invoke=lambda body, send: send(body),
         client=httpx2.Client(transport=httpx2.MockTransport(api_response)))
@@ -344,7 +352,9 @@ def test_nominated_state_originals_release_without_broad_bootstrap(
         principal=viewer,
         question_run_id=RunId("state-first-" + case),
         question=(
-            "Quote the exact original Vega and Rigel launch requirements."
+            "How should Vega approach STR-9999?" if case == "missing_source_hint"
+            else "Read STR-9999" if case == "missing_explicit_original"
+            else "Quote the exact original Vega and Rigel launch requirements."
             if case == "api_comma_references"
             else
             "Compare the original source records for Vega and Rigel launch requirements."
@@ -352,7 +362,7 @@ def test_nominated_state_originals_release_without_broad_bootstrap(
             else "Quote the original reviewed recovery rehearsal requirement."
             if case == "relevance"
             else "Were Vega's launch requirements completed and verified?"
-            if case in {"ordinary", "api_state_support", "api_empty_state_support"}
+            if case in {"ordinary", "missing_source_hint", "api_state_support", "api_empty_state_support"}
             else "Quote the exact original Vega launch requirement."
         ),
         state_candidate_version_ids=tuple(candidates),
@@ -364,6 +374,16 @@ def test_nominated_state_originals_release_without_broad_bootstrap(
             search_max_results=1 if case == "post_search" else 12,
         ),
     )
+    if case == "missing_explicit_original":
+        with pytest.raises(QuestionNotAnswered):
+            service.ask_with_receipt(request)
+        assert provider.calls == 0
+        original_question = request.question
+        request = request.model_copy(update={
+            "question": "Quote the exact original Vega launch requirement.",
+            "question_run_id": RunId(str(request.question_run_id) + "-corrected"),
+        })
+        assert original_question == "Read STR-9999"
     if case in {"revoke", "uncited"}:
         with pytest.raises(
             Exception, match=r"inaccessible|visible|authorized|unresolvable|coverage changed"
@@ -377,12 +397,13 @@ def test_nominated_state_originals_release_without_broad_bootstrap(
             raise provider.failure from None
         raise
     assert provider.calls == (
-        2 if case in {"correct_quote", "bad_quote_ref", "wrong_quote_source", "post_search",
+        2 if case in {"correct_quote", "bad_quote_ref", "post_search",
                       "api_bad_quote_ref", "api_stale_citation", "api_punctuated_fragment"} else 1
     )
     assert released.answer.searches == (1 if case == "post_search" else 0)
     expected = ("Vega requires a reviewed recovery rehearsal before launch."
-                if case in {"ordinary", "api_state_support", "api_empty_state_support"}
+                if case in {"ordinary", "missing_source_hint", "api_state_support", "api_empty_state_support"}
+                else other.candidate.content if case == "wrong_quote_source"
                 else evidence.candidate.content)
     assert expected in released.answer.segments[0].text
     if case in {"api", "api_square_references", "api_comma_references", "api_state_support",
@@ -390,7 +411,14 @@ def test_nominated_state_originals_release_without_broad_bootstrap(
         assert not re.search(r"[\[(](?:State:|h_)", released.answer.segments[0].text)
     assert evidence.evidence_id in {c.evidence_id for c in released.answer.segments[0].citations}
     service.reauthorize(viewer, released)
-    assert expected in evidence_ledger.get(tenant, evidence.evidence_id, viewer).candidate.content
+    if case == "wrong_quote_source":
+        # Current quote selectors bind their actual visible source before validation.
+        # Choosing Rigel cannot present its text as Vega's original. Unissued markers
+        # still receive explicit feedback and bounded correction in bad_quote_ref.
+        assert other.evidence_id in {c.evidence_id for c in released.answer.segments[0].citations}
+        assert expected in evidence_ledger.get(tenant, other.evidence_id, viewer).candidate.content
+    else:
+        assert expected in evidence_ledger.get(tenant, evidence.evidence_id, viewer).candidate.content
     if case == "api_comma_references":
         assert other is not None
         assert other.candidate.content in released.answer.segments[0].text
@@ -462,7 +490,7 @@ def test_initial_source_budget_leaves_room_for_both_native_search_rounds(
             wire = CodexCliProvider(CodexCliConfig())
             size = len(wire.render_prompt(turn)) + wire.response_schema_characters(turn)
             self.sizes.append(size)
-            assert size <= turn.max_input_characters == 100_000
+            assert size <= turn.max_input_characters == 200_000
             assert sum(len(e.content) for e in turn.context.visible_evidence) <= 4_000
             if self.calls <= 2:
                 target = records[self.calls][0]
@@ -598,8 +626,14 @@ def test_full_packet_search_budget_corrects_before_consuming_search_allowance(
             if self.calls <= 2:
                 if self.calls == 2:
                     assert turn.repair_scope is not None
-                    assert any(i.code.startswith("search_result_budget_exceeded")
-                               for i in turn.repair_scope.issues)
+                    from fyralis.semantic_loop.prompts import _repair_diagnostic_guidance
+
+                    issue = next(i for i in turn.repair_scope.issues
+                                 if i.code.startswith("search_result_budget_exceeded"))
+                    assert "single_original=true" in issue.code
+                    guidance = _repair_diagnostic_guidance(issue.code)
+                    assert "Do not request this original again" in guidance
+                    assert "different issued original" in guidance
                     assert turn.remaining_search_rounds == 1
                     assert turn.search_results == ()
                 owner = records[self.calls][0]

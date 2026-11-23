@@ -1,0 +1,80 @@
+{
+  "overall_complete_and_concise": false,
+  "method": "Frozen source-based assessment by executing agent, no reviewer/model scoring. Materiality and length criteria preserved.",
+  "controls": [
+    {
+      "case": "alpen",
+      "arm": "first",
+      "words": 602,
+      "max_words": 500,
+      "passed": false,
+      "target_options_and_pinning_retained": true,
+      "retained": [
+        "Bulk reset after PR/fix plus small-batch alternative; reported completion and unknown route remain distinct.",
+        "Reported tag pinning on main and releases/0.3.0 survives wider policy uncertainty.",
+        "Manual upgrade/backport constraints, QA acceptance/version/hash ambiguity and later proposed direction retained."
+      ],
+      "remaining": [
+        "About-six-task batch quantity absent; broader options preserved but frozen detail criterion incomplete.",
+        "602 words exceeds 500; broad multi-question findings and extra historical detail remain."
+      ]
+    },
+    {
+      "case": "alpen",
+      "arm": "repeat",
+      "words": 733,
+      "max_words": 500,
+      "passed": false,
+      "target_options_and_pinning_retained": true,
+      "meaning_passed": true,
+      "retained": [
+        "Bulk route explicitly requires merge of PR 2273; roughly-six-task alternative and warning against bulk without PR retained.",
+        "Reported completion separated from unknown actual route, open merge/release/mainnet outcomes.",
+        "Reported tag pinning on both branches retained separately from disputed general rules.",
+        "Manual migration/VK limits, QA freeze/acceptance and same-version/different-hash ambiguity, September proposals retained."
+      ],
+      "remaining": [
+        "733 words exceeds 500; output still narrates extensive history and groups multiple questions."
+      ]
+    },
+    {
+      "case": "beacon",
+      "arm": "current",
+      "words": 302,
+      "max_words": 250,
+      "passed": false,
+      "meaning_passed": true,
+      "retained": [
+        "Bulk R8 AND reviewed preview; one-order alternative needs snapshot, not R8.",
+        "31 cleared is reported/unverified and route unknown; planning is not physical production/delivery.",
+        "Electronic format choice remains settled; wider policy open.",
+        "Both dispatch conditions and internal receiving-hold exception.",
+        "Instruction publication needs no dispatch sign-off; S9 installation unknown; pilot/synthetic limits remain."
+      ],
+      "remaining": [
+        "302 words exceeds 250; final evidence sections recap some known outcomes/gaps."
+      ]
+    },
+    {
+      "case": "peregrine",
+      "arm": "current",
+      "words": 260,
+      "max_words": 250,
+      "passed": false,
+      "meaning_passed": true,
+      "retained": [
+        "Bulk T3 AND restore point; at-most-four-document snapshot route without T3.",
+        "12 processed is reported; route unknown, external receipt unverified, migration not established.",
+        "Content-addressed choice remains settled; broader policy open.",
+        "Checksum AND counterparty receipt and internal-staging exception.",
+        "Runbook publication needs no shipping approval; cutover does; pilot/synthetic scope remains."
+      ],
+      "remaining": [
+        "260 words exceeds 250; final evidence paragraph still repeats some scope limits."
+      ]
+    }
+  ],
+  "conclusion": "Final prompt improves the two targeted omission types in these saved outputs, including both independent Alpen contacts. Full frozen acceptance is not achieved: all outputs exceed length bounds, and the first Alpen answer lacks the approximate batch quantity. One successful complete repeat does not establish reliability.",
+  "scope": "Two independent Alpen contacts and two newly frozen final holdouts. No reviewer, new architecture, source/schema intervention or tuning after final outputs.",
+  "disposition": "Final prompt remains an isolated branch candidate. Native correction/save/cold and live authored/save/cold are proved; concise complete semantic quality and production readiness remain open. Stop after authorized final allowance; both task ledgers closed."
+}

@@ -16,6 +16,7 @@ def saved_usage(tmp_path, **updates):
     value.update(
         physical_calls=2,
         reported_turns=2,
+        reported_input_calls=2,
         prompt_bytes=123976,
         response_schema_bytes=23452,
         mcp_response_bytes=19948,
@@ -99,6 +100,8 @@ def test_unknown_token_usage_remains_unknown(tmp_path):
     path, _ = saved_usage(
         tmp_path,
         reported_turns=1,
+        reported_input_calls=0,
+        unknown_input_calls=2,
         input_tokens=None,
         cached_input_tokens=None,
         output_tokens=None,
@@ -106,8 +109,22 @@ def test_unknown_token_usage_remains_unknown(tmp_path):
     )
     budget, _ = pilot.campaign_budget(path)
     assert budget.snapshot()["input_tokens"] is None
-    budget.begin_call("prompt", b"{}")
-    assert budget.snapshot()["physical_calls"] == 3
+    with pytest.raises(RuntimeError, match="usage is unknown"):
+        budget.begin_call("prompt", b"{}")
+    assert budget.snapshot()["physical_calls"] == 2
+
+
+def test_historical_counter_wire_remains_readable_without_inventing_coverage(tmp_path):
+    path, saved = saved_usage(tmp_path)
+    for field in ("reported_input_calls", "in_flight_calls", "unknown_input_calls"):
+        saved.pop(field)
+    path.write_text(json.dumps(saved))
+    original = path.read_bytes()
+    budget, _ = pilot.campaign_budget(path)
+    assert budget.snapshot()["input_tokens"] == saved["input_tokens"]
+    with pytest.raises(RuntimeError, match="usage is unknown"):
+        budget.begin_call("not an authorized accounting reset", b"{}")
+    assert path.read_bytes() == original
 
 
 def test_invalid_prior_usage_fails_before_output_or_database_side_effects(tmp_path, monkeypatch):

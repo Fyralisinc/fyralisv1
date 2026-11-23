@@ -1,0 +1,275 @@
+.decision-overlay {
+  align-items: center;
+  padding: 1.25rem;
+  background: #17282066;
+  backdrop-filter: none;
+}
+
+.decision-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 43rem);
+  max-height: min(48rem, calc(100dvh - 2.5rem));
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 1rem;
+}
+
+.decision-review-header,
+.decision-review-body,
+.decision-review-footer {
+  padding-inline: 1.75rem;
+}
+
+.decision-review-header {
+  padding-block: 1.375rem 1rem;
+  padding-inline-end: 4rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.decision-review-header h2 {
+  margin: 0;
+  font-size: var(--type-page-title);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.decision-review-header p {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: var(--type-control);
+  line-height: 1.5;
+}
+
+.decision-panel > .close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  inset-inline-start: auto;
+  z-index: 1;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+
+.decision-review-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-block: 1.25rem;
+  scrollbar-gutter: stable;
+  overflow-wrap: anywhere;
+}
+
+.decision-change-details {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.625rem 1.25rem;
+  margin: 0 0 1.25rem;
+  padding-block-end: 1rem;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--type-control);
+}
+
+.decision-change-details dt,
+.decision-action-fields dt {
+  color: var(--muted);
+  font-size: var(--type-meta);
+}
+
+.decision-change-details dd,
+.decision-action-fields dd {
+  margin: 0.25rem 0 0;
+  font-weight: 550;
+}
+
+.decision-change-details code,
+.decision-document code {
+  padding: 0.08em 0.3em;
+  border-radius: 0.25rem;
+  background: var(--surface-soft);
+  font-size: 0.87em;
+}
+
+.decision-document {
+  max-width: 69ch;
+  font-size: var(--type-reading);
+  line-height: 1.62;
+}
+
+.decision-document p,
+.decision-document ul {
+  margin: 0 0 0.875rem;
+}
+
+.decision-document p {
+  white-space: pre-line;
+}
+
+.decision-document h3 {
+  margin: 1.125rem 0 0.375rem;
+  font-size: var(--type-section-title);
+  font-weight: 600;
+}
+
+.decision-document ul {
+  padding-inline-start: 1.25rem;
+}
+
+.decision-document a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+.decision-patch-check h3 {
+  margin-block-start: 0;
+}
+
+.decision-source-edit {
+  margin-inline-start: 1rem;
+}
+
+.decision-source-edit pre {
+  tab-size: 4;
+}
+
+.decision-action-fields {
+  margin-block: 0 1rem;
+}
+
+.decision-action-fields > div + div {
+  margin-block-start: 0.75rem;
+}
+
+.decision-action-fields dd,
+.decision-exact-record pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.decision-exact-record {
+  margin-top: 0.6rem;
+  border-top: 1px solid var(--line);
+}
+
+.decision-exact-record summary {
+  padding-block: 0.65rem 0.1rem;
+  color: var(--muted);
+  font-size: var(--type-control);
+  cursor: pointer;
+}
+
+.decision-exact-record pre {
+  margin-block: 0.625rem 0;
+  padding: 0.875rem;
+  border-radius: 0.5rem;
+  background: var(--surface-soft);
+  font-size: 0.75rem;
+  line-height: 1.55;
+}
+
+.decision-review-footer {
+  padding-block: 0.875rem;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.decision-review-footer > p {
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+  font-size: var(--type-control);
+}
+
+.decision-review-footer .choice-list,
+.decision-review-footer .decision-confirmation {
+  margin-top: 0;
+}
+
+.decision-review-options,
+.decision-review-footer .decision-confirmation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.decision-review-options button,
+.decision-review-footer .decision-confirmation-actions button {
+  min-height: 2.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.625rem 0.875rem;
+  color: var(--ink);
+  background: var(--surface);
+  font-size: var(--type-control);
+  font-weight: 600;
+}
+
+.decision-review-options button:hover:not(:disabled),
+.decision-review-footer
+  .decision-confirmation-actions
+  button:hover:not(:disabled) {
+  background: var(--surface-soft);
+}
+
+.decision-review-options button.primary,
+.decision-review-footer .decision-confirmation-actions button.primary {
+  border-color: var(--accent);
+  color: var(--surface);
+  background: var(--accent);
+}
+
+.decision-review-options button.primary:hover:not(:disabled),
+.decision-review-footer
+  .decision-confirmation-actions
+  button.primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.decision-review-footer button:disabled {
+  opacity: 0.48;
+}
+
+.decision-review-footer .decision-confirmation {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.decision-review-footer .decision-confirmation > p {
+  margin-block: 0.25rem 0.75rem;
+}
+
+@media (max-width: 36rem) {
+  .decision-overlay {
+    padding: 0.5rem;
+  }
+
+  .decision-panel {
+    max-height: calc(100dvh - 1rem);
+  }
+
+  .decision-review-header,
+  .decision-review-body,
+  .decision-review-footer {
+    padding-inline: 1rem;
+  }
+
+  .decision-review-header {
+    padding-inline-end: 3.75rem;
+  }
+
+  .decision-review-header h2 {
+    font-size: var(--type-page-title-compact);
+  }
+
+  .decision-change-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .decision-review-options button,
+  .decision-review-footer .decision-confirmation-actions button {
+    flex: 1;
+  }
+}

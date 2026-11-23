@@ -41,14 +41,13 @@ it("shows recorded downstream goals without merging their independent needs", as
       waiting={waiting(scenario)}
       onRetry={vi.fn()}
       onOpenGoal={onOpenGoal}
-      onOpenSource={vi.fn()}
       onOpenDecision={onOpenDecision}
       onBrowseCompany={vi.fn()}
     />,
   );
   const user = userEvent.setup();
   const queue = within(
-    screen.getByRole("region", { name: "Ways to move your goals forward" }),
+    screen.getByRole("region", { name: "Needs you" }),
   );
   expect(queue.getAllByRole("article")).toHaveLength(3);
   await user.click(screen.getByRole("button", { name: "Show 2 more" }));
@@ -60,23 +59,20 @@ it("shows recorded downstream goals without merging their independent needs", as
   );
   expect(atlas.queryByText(/checks met/)).toBeNull();
   expect(atlas.queryByText("Goal context")).toBeNull();
-  await user.click(
-    atlas.getByRole("button", {
-      name: "Review decision: Choose Atlas’s certification route",
-    }),
-  );
-  expect(onOpenDecision).toHaveBeenCalledWith("atlas-route");
+  expect(atlas.getByText("2 requests")).toBeVisible();
   expect(
-    queue.getByRole("button", {
-      name: "Review decision: Set the solutions lead’s offer ceiling",
-    }),
+    queue.getByText("Set the solutions lead’s offer ceiling"),
   ).toBeVisible();
   await user.click(
     atlas.getByRole("button", {
-      name: "Open Launch Atlas for enterprise customers",
+      name: /^Open (?:goal: )?Launch Atlas for enterprise customers$/,
     }),
   );
-  expect(onOpenGoal).toHaveBeenLastCalledWith("atlas");
+  expect(onOpenGoal).toHaveBeenLastCalledWith("atlas", {
+    kind: "decision",
+    id: "atlas-route",
+  });
+  expect(onOpenDecision).not.toHaveBeenCalled();
   view.rerender(
     <GoalConnections
       goal={scenario.goals.find((goal) => goal.goal_id === "atlas")!}

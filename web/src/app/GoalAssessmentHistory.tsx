@@ -1,3 +1,4 @@
+import { ProductIcon } from "./ProductIcon";
 import { useEffect, useRef, useState } from "react";
 import { currentSessionVersion, request } from "../api/client";
 import type { GapRead } from "../model";
@@ -90,7 +91,7 @@ export function GoalAssessmentHistory({
           <p>{assessment.brief?.position ?? assessment.text}</p>
           {(assessment.brief?.evidence_ids ?? []).map((id, index) => (
             <button key={id} onClick={() => onOpenEvidence(id)}>
-              Earlier source {index + 1} ↗
+              Earlier source {index + 1} <ProductIcon name="external" size={16} />
             </button>
           ))}
         </article>

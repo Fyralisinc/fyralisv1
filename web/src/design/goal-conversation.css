@@ -10,7 +10,7 @@
 }
 .goal-conversation-context > small {
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: var(--type-meta);
 }
 .goal-conversation .answer-segment {
   margin: 1rem 0;
@@ -39,7 +39,7 @@
   border: 0;
   background: transparent;
   padding: 0.2rem 0;
-  font-size: 0.75rem;
+  font-size: var(--type-meta);
   color: #63735c;
   cursor: pointer;
   min-height: 44px;
@@ -75,7 +75,7 @@
   padding: 0.4rem 0.7rem;
   color: #62725a;
   background: #fafbf7;
-  font-size: 0.78rem;
+  font-size: var(--type-meta);
   cursor: pointer;
   min-height: 44px;
 }
@@ -109,7 +109,7 @@
   padding: 0.35rem 0.45rem;
   line-height: 1.6;
   font: inherit;
-  font-size: 0.9rem;
+  font-size: var(--type-reading);
   max-height: 12rem;
 }
 .goal-conversation-input textarea:focus-visible {
@@ -139,7 +139,7 @@
   gap: 0.6rem;
   margin-top: 0.6rem;
   color: #5e6c58;
-  font-size: 0.72rem;
+  font-size: var(--type-meta);
 }
 .goal-conversation-footer button {
   border: 0;
@@ -196,7 +196,7 @@
     max-width: 95%;
   }
   .goal-conversation-footer {
-    font-size: 0.75rem;
+    font-size: var(--type-meta);
   }
 }
 .conversation-receipt {
@@ -209,4 +209,23 @@
 }
 .conversation-receipt button {
   margin-right: 0.6rem;
+}
+.ask-assignment-receipt {
+  color: var(--ink);
+}
+.ask-assignment-outcome {
+  font-size: var(--type-reading);
+  font-weight: 600;
+}
+.ask-assignment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+}
+.ask-assignment-actions button {
+  min-height: 2.75rem;
+}
+.ask-assignment-actions span {
+  color: var(--muted);
 }

@@ -2,9 +2,16 @@
 
 from typing import Annotated, Any, Literal, cast
 
-from pydantic import Field, SerializerFunctionWrapHandler, model_serializer, model_validator
+from pydantic import (
+    Field,
+    JsonValue,
+    SerializerFunctionWrapHandler,
+    model_serializer,
+    model_validator,
+)
 
 from fyralis.foundation import Contract, HandleKind, RunHandle
+from fyralis.foundation.goal_limits import (GOAL_NEXT_BASIS, GOAL_EXECUTION_BINDINGS, GOAL_MANAGED_DESTINATIONS, GOAL_RELATED_CANDIDATES)
 from fyralis.semantic_loop.capabilities import CapabilityReference
 from fyralis.semantic_loop.decisions import DecisionOption, DecisionScope
 from fyralis.semantic_loop.goal_gap import GoalGapInquiryProposal
@@ -12,7 +19,7 @@ from fyralis.semantic_loop.goal_outcomes import GoalExpectationDraft
 
 Text = Annotated[str, Field(min_length=1, max_length=2000)]
 References = Annotated[tuple[str, ...], Field(max_length=32)]
-Basis = Annotated[tuple[RunHandle, ...], Field(min_length=1, max_length=8)]
+Basis = Annotated[tuple[RunHandle, ...], Field(min_length=1, max_length=GOAL_NEXT_BASIS)]
 
 
 class GoalNextGoalCandidate(Contract):
@@ -52,27 +59,97 @@ class GoalNextExecutionRef(Contract):
     binding_version: Annotated[int, Field(ge=1)]
 
 
+class GoalNextTool(Contract):
+    tool_id: str
+    version: int
+    description: Text
+    effect: Literal["read", "write"]
+    connection_id: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    resource_ids: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
+    output_schema: dict[str, JsonValue] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    input_schema: dict[str, JsonValue] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+
+class GoalNextQueryTerm(Contract):
+    pointer: Annotated[str, Field(max_length=500, pattern=r"^(?:/(?:[^~/]|~[01])*)+$")]
+    value_json: Annotated[str, Field(min_length=1, max_length=2000)]
+
+
+class GoalNextToolOutput(Contract):
+    tool_id: Annotated[str, Field(min_length=1, max_length=200)]
+    version: Annotated[int, Field(ge=1)]
+    pointer: Annotated[str, Field(max_length=1000, pattern=r"^(?:/(?:[^~/]|~[01])*)*$")]
+    query: tuple[GoalNextQueryTerm, ...] | None = Field(
+        default=None, max_length=8, exclude_if=lambda value: not value
+    )
+
+
+ToolOutputs = Annotated[tuple[GoalNextToolOutput, ...], Field(max_length=32)]
+
+
+class GoalNextVerification(Contract):
+    """A trusted, currently offered completion predicate, scoped by its tool."""
+
+    profile_id: str
+    tool_id: str
+    version: int
+    pointer: str
+    expected: JsonValue
+    semantics: Annotated[str, Field(min_length=1, max_length=4000)]
+    requires_resources: bool
+    required_profiles: tuple[str, ...]
+    exact_write_tool_id: str | None = Field(default=None, exclude_if=lambda v: v is None)
+
+
+class GoalNextOperations(Contract):
+    tools: Annotated[tuple[GoalNextTool, ...], Field(max_length=100)]
+    resource_ids: tuple[str, ...]
+    oneoff_available: bool
+    verification_profiles: tuple[GoalNextVerification, ...] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    handoffs: tuple[Literal["factual", "owner_choice", "action", "managed_goal"], ...]
+    managed_goal_ids: Annotated[tuple[str, ...], Field(max_length=GOAL_MANAGED_DESTINATIONS)] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    approval_bindings: dict[str, str] = Field(
+        default_factory=dict, max_length=100, exclude_if=lambda v: not v
+    )
+    requester_instruction: Annotated[str, Field(min_length=1, max_length=16000)] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+
+
 class GoalNextContext(Contract):
     """Server-issued orientation, frozen with the question; never original Evidence."""
 
     goal_version_id: str
     gap_assessment_id: str
     gap_text: Annotated[str, Field(min_length=1, max_length=20000)]
+    correction_feedback: Annotated[str, Field(max_length=4000)] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    operations: GoalNextOperations | None = Field(default=None, exclude_if=lambda v: v is None)
     gap_conditions: Annotated[tuple[GoalNextConditionCandidate, ...], Field(max_length=8)] = ()
-    related_goals: Annotated[tuple[GoalNextGoalCandidate, ...], Field(max_length=16)] = ()
+    related_goals: Annotated[tuple[GoalNextGoalCandidate, ...], Field(max_length=GOAL_RELATED_CANDIDATES)] = ()
     related_goals_complete: bool = False
     execution_bindings: tuple[GoalNextExecutionRef, ...] = Field(
-        default=(), max_length=16, exclude_if=lambda v: not v
+        default=(), max_length=GOAL_EXECUTION_BINDINGS, exclude_if=lambda v: not v
     )
-    decision_authorities: Annotated[
-        tuple[GoalNextDecisionAuthority, ...], Field(max_length=16)
-    ] = ()
+    decision_authorities: tuple[GoalNextDecisionAuthority, ...] = ()
 
 
 class GoalNextQuestion(GoalGapInquiryProposal):
     type: Literal["question"] = "question"
     purpose: Literal["factual", "owner_choice"]
     rationale: Text
+    required_tool_outputs: ToolOutputs | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     decision_request: GoalNextDecisionRequest | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
@@ -93,6 +170,9 @@ class GoalNextAction(Contract):
     intended_effect: Text
     rationale: Text
     constraints: Text
+    required_tool_outputs: ToolOutputs | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     subject_handles: Annotated[tuple[RunHandle, ...], Field(max_length=8)]
     state_entry_version_ids: References
     capability_entry_version_ids: References

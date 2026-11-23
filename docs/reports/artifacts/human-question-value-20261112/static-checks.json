@@ -1,0 +1,47 @@
+{
+  "contracts": {
+    "command": [
+      "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.venv/bin/python",
+      "scripts/check_contract_snapshot.py"
+    ],
+    "exit_code": 0,
+    "output": "contracts: PASS\n"
+  },
+  "architecture": {
+    "command": [
+      "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.venv/bin/python",
+      "scripts/check_architecture.py"
+    ],
+    "exit_code": 0,
+    "output": "architecture: PASS\n"
+  },
+  "typing": {
+    "command": [
+      "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.venv/bin/python",
+      "-m",
+      "mypy",
+      "src/fyralis/semantic_loop/capability_inquiries.py",
+      "src/fyralis/providers/learning_wire.py",
+      "src/fyralis/app/human_requests.py",
+      "src/fyralis/app/capability_inquiries.py"
+    ],
+    "exit_code": 0,
+    "output": "Success: no issues found in 4 source files\n"
+  },
+  "lint": {
+    "command": [
+      "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.venv/bin/python",
+      "-m",
+      "ruff",
+      "check",
+      "src/fyralis/semantic_loop/capability_inquiries.py",
+      "src/fyralis/providers/learning_wire.py",
+      "src/fyralis/app/human_requests.py",
+      "tests/providers/test_human_question_value.py",
+      "tests/capabilities/test_human_question_value_loop.py",
+      "tests/app/test_human_requests.py"
+    ],
+    "exit_code": 0,
+    "output": "All checks passed!\n"
+  }
+}

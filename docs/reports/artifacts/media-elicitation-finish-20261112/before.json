@@ -1,0 +1,98 @@
+{
+  "company": {
+    "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_name": "CementCo",
+    "context": {
+      "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+      "subject_object_id": null,
+      "since": null,
+      "offset": 0
+    },
+    "entries": [],
+    "practices": [],
+    "inquiries": [],
+    "next_offset": null,
+    "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+  },
+  "subjects": [
+    {
+      "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+      "subject_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+      "subject_name": "Maya",
+      "context": {
+        "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+        "subject_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+        "since": null,
+        "offset": 0
+      },
+      "entries": [
+        {
+          "entry_version_id": "olstev_c207052185c3648a92d568a91b9d47b8",
+          "statement": "Maya reports that she handles supplier-bill checks against delivery records at CementCo and identifies her voice note as explaining the pending check for bill B-017. She says the photo and PDF show the same bill, not independent corroboration, and asks that what she heard be kept separate from what the documents show.",
+          "formation": "observed",
+          "updated_at": "2026-11-12T13:05:19.632731+05:45",
+          "effective_at": "2026-11-12T13:02:15.431196+05:45",
+          "evidence_ids": [
+            "ev_d5e86fb4a4d1936f001dcba0791bcedb"
+          ]
+        }
+      ],
+      "practices": [],
+      "inquiries": [],
+      "next_offset": null,
+      "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+    },
+    {
+      "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+      "subject_object_id": "obj_9a1af81dec90e9647dcfdb23d2592690",
+      "subject_name": "Bill B-017",
+      "context": {
+        "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+        "subject_object_id": "obj_9a1af81dec90e9647dcfdb23d2592690",
+        "since": null,
+        "offset": 0
+      },
+      "entries": [
+        {
+          "entry_version_id": "olstev_d4c1172e2888207fc42d5b62a835974e",
+          "statement": "Maya says her voice note explains the pending check for this bill. Its fallible machine reading says the bill is on hold because the delivered amount may differ from the billed amount; the speaker heard 16 tons arrived but had not checked the receiving note. The note says a person rendered as 'Nor' compares the receiving note with a bill when quantities differ; that name and the person's approval authority are unconfirmed. The speaker did not know whether the bill had been paid. The heard '16 tons' cannot yet be compared as the same unit as the bill's 17 tonnes; actual receipt, quantity and unit need the receiving note or targeted confirmation.",
+          "formation": "observed",
+          "updated_at": "2026-11-12T13:05:19.632731+05:45",
+          "effective_at": "2026-11-12T13:02:15.431196+05:45",
+          "evidence_ids": [
+            "ev_58a835cb1d043858188041b1ebd187dd",
+            "ev_67cce2cfb937a42ef3c61b129ab77a69",
+            "ev_d5e86fb4a4d1936f001dcba0791bcedb"
+          ]
+        },
+        {
+          "entry_version_id": "olstev_79c45c5030057aa9730c161c7b89cfc8",
+          "statement": "A machine reading of the same bill in Maya's photo and PDF shows Bill B-017 dated 2026-11-08 from Quarry Materials, with limestone quantity 17 tonnes, rate USD 40 and amount USD 680, freight 1 trip at USD 90, and total USD 770. It shows a delivery-date alteration from 12 Nov to 14 Nov, without a year or identified editor; the rate's per-unit basis is unstated. It says to receive approval separately and does not state payment status. These are document readings, not proof of receipt, approval or payment.",
+          "formation": "observed",
+          "updated_at": "2026-11-12T13:05:19.632731+05:45",
+          "effective_at": "2026-11-12T13:02:15.431196+05:45",
+          "evidence_ids": [
+            "ev_67cce2cfb937a42ef3c61b129ab77a69",
+            "ev_0bded65afb6f1ca96e55064c84913f07",
+            "ev_67e1c538ccdddbc61c1cdc5b6d82146d",
+            "ev_f8978617709a194b13e6fc302ad3127c",
+            "ev_d5e86fb4a4d1936f001dcba0791bcedb"
+          ]
+        }
+      ],
+      "practices": [],
+      "inquiries": [
+        {
+          "investigation_id": "inv_61a1ba8ae5c0bce44f6fd956bfd533ed",
+          "status": "open",
+          "question": "What quantity and exact unit did the receiving note record for bill B-017, and what are the bill's approval and payment dispositions?",
+          "working_state": "The reported hold depends on a possible delivered-versus-billed mismatch, while heard 16 tons and billed 17 tonnes have unconfirmed comparability; disposition also depends on approval evidence.",
+          "next_needed": "Inspect the receiving note or obtain Maya's targeted confirmation of the original received quantity and unit, identify who compares it with B-017, and obtain separate approval and payment records or explicit status confirmation. Keep the machine-rendered name 'Nor' unverified until identified."
+        }
+      ],
+      "next_offset": null,
+      "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+    }
+  ]
+}

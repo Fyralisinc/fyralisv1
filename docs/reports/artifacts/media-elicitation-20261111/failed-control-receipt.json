@@ -1,0 +1,184 @@
+{
+  "completed": false,
+  "phases": [
+    {
+      "name": "save-raw-media-report",
+      "elapsed_seconds": 1.3181782918982208
+    },
+    {
+      "name": "read-intake-discover-media",
+      "elapsed_seconds": 1.3841317920014262
+    },
+    {
+      "name": "employee-answers-actual-question",
+      "elapsed_seconds": 5.719178458908573
+    },
+    {
+      "name": "save-employee-answer",
+      "elapsed_seconds": 5.7218584169168025
+    },
+    {
+      "name": "intake-review-elicited-answer",
+      "elapsed_seconds": 5.894723667064682
+    }
+  ],
+  "before": {
+    "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_name": "CementCo",
+    "context": {
+      "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+      "subject_object_id": null,
+      "since": null,
+      "offset": 0
+    },
+    "entries": [],
+    "practices": [],
+    "inquiries": [],
+    "next_offset": null,
+    "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+  },
+  "phase": "intake-review-elicited-answer",
+  "saved": {
+    "submission_id": "original-media",
+    "state": "queued",
+    "understanding_state": "none",
+    "uploads": [
+      {
+        "upload_id": "original-media-0",
+        "state": "captured",
+        "kind": "audio",
+        "content_digest": "5b71bfb009b8d47a5f5d8ede2aaf3b5e9924b8fd2beec99a10f6cd905fe44640",
+        "original_url": "/media/uploads/original-media-0/original"
+      },
+      {
+        "upload_id": "original-media-1",
+        "state": "captured",
+        "kind": "image",
+        "content_digest": "9fa49f4bd3420a6d55c40fb5c826e2f9290e0b03a7d85c166d01970dba729f65",
+        "original_url": "/media/uploads/original-media-1/original"
+      },
+      {
+        "upload_id": "original-media-2",
+        "state": "captured",
+        "kind": "pdf",
+        "content_digest": "1eab5f0213592f5cea6eac456310d685bb8f6b5599fc41e492ba37d40fc3df10",
+        "original_url": "/media/uploads/original-media-2/original"
+      }
+    ],
+    "evidence_ids": [],
+    "issue": null,
+    "question_id": null,
+    "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_object_ids": [],
+    "occurred_at": null,
+    "caption": "CementCo: I am Maya and handle supplier-bill checks against delivery records. My voice note explains the pending check for this supplier bill B-017. The photo and PDF show the same bill, not independent corroboration. Please keep what I heard separate from what the documents actually show.",
+    "current": []
+  },
+  "media_worker": {
+    "status": "completed",
+    "items": [
+      {
+        "evidence_id": "ev_d5e86fb4a4d1936f001dcba0791bcedb",
+        "status": "complete"
+      }
+    ]
+  },
+  "after_media": {
+    "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_name": "CementCo",
+    "context": {
+      "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+      "subject_object_id": null,
+      "since": null,
+      "offset": 0
+    },
+    "entries": [
+      {
+        "entry_version_id": "olstev_dd1a85f63e24eaca6bc07b2217b38a83",
+        "statement": "Machine-derived reports: CementCo: this authored control supplies a handover account. # Machine-derived media: whole Machine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope. Source unit: whole; coverage: limited. Limitations: Signature illegible # Machine-derived media: whole Derived table: Billed: 12 tonnes; USD 900. Payment unknown. # Machine-derived media: page 1 Derived table: Billed: 12 tonnes; USD 900. Payment unknown. # Machine-derived media: page 1 Machine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope. Source unit: page 1; coverage: limited. Limitations: Signature illegible # Machine-derived media: page 2 Machine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope. Source unit: page 2; coverage: limited. Limitations: Signature illegible # Machine-derived media: page 2 Derived table: Billed: 12 tonnes; USD 900. Payment unknown. CementCo: I am Maya and handle supplier-bill checks against delivery records. My voice note explains the pending check for this supplier bill B-017. The photo and PDF show the same bill, not independent corroboration. Please keep what I heard separate from what the documents actually show.",
+        "formation": "observed",
+        "updated_at": "2026-11-12T12:41:07.287593+05:45",
+        "effective_at": "2026-11-12T12:41:05.979712+05:45",
+        "evidence_ids": [
+          "ev_0031c4d34ae5cee892a0a86156843145",
+          "ev_93d86c05dd44f8c968949830dbff8730",
+          "ev_6d63bfe24d8e44bf0b7d62ddb1d7bef0",
+          "ev_8c00e7779eadb4bf20c9420eda78c57d",
+          "ev_0628aea989eba60b363967e5b62ab93a",
+          "ev_8e4b49ea11a1997067452751499c498d",
+          "ev_0c1f0344f58562f1194f106025ce2db2",
+          "ev_d5e86fb4a4d1936f001dcba0791bcedb"
+        ]
+      }
+    ],
+    "practices": [],
+    "inquiries": [
+      {
+        "investigation_id": "inv_e237ed41b8d80c87a44a59e5779c4389",
+        "status": "open",
+        "question": "What still needed to happen between issue completion and release?",
+        "working_state": "Working explanation (provisional):\nMaya reports: CementCo: I am Maya and handle supplier-bill checks against delivery records. My voice note explains the pending check for this supplier bill B-017. The photo and PDF show the same bill, not independent corroboration. Please keep what I heard separate from what the documents actually show. This is an attributed account, not verified causation.\n\nPublication assessment:\nMaya reports: CementCo: I am Maya and handle supplier-bill checks against delivery records. My voice note explains the pending check for this supplier bill B-017. The photo and PDF show the same bill, not independent corroboration. Please keep what I heard separate from what the documents actually show. This is an attributed account, not verified causation.",
+        "next_needed": "Explain how the compatibility requirement is communicated."
+      }
+    ],
+    "next_offset": null,
+    "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+  },
+  "question_id": "capability-review:fc660048f8f3729ac785b58efbc130c0:seed:1:4fdcaa7e050e",
+  "question": {
+    "question_id": "capability-review:fc660048f8f3729ac785b58efbc130c0:seed:1:4fdcaa7e050e",
+    "investigation_id": "inv_e237ed41b8d80c87a44a59e5779c4389",
+    "question": "How was the compatibility requirement communicated?",
+    "resolution_need": "Explain how the compatibility requirement is communicated.",
+    "human_question": {
+      "question": "How was the compatibility requirement communicated?",
+      "condition": "Explain how the compatibility requirement is communicated.",
+      "recipient_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+      "routing_reason": "Maya participated in this release and can explain its remaining requirement.",
+      "routing_observations": [
+        {
+          "entry_version_id": "olstev_dd1a85f63e24eaca6bc07b2217b38a83",
+          "quote": "Machine-derived reports: CementCo: this authored control supplies a handover account. # Machine-derived media: whole Machine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope. Source unit: whole; coverage: limited. Limitations: Signature illegible # Machine-derived media: whole Derived table: Billed: 12 tonnes; USD 900. Payment unknown. # Machine-derived media: page 1 Derived table: Billed: 12 tonnes; USD 900. Payment unknown. # Machine-derived media: page 1 Machine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope. Source unit: page 1; coverage: limited. Limitations: Signature illegible # Machine-derived media: page 2 Machine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope. Source unit: page 2; coverage: limited. Limitations: Signature illegible # Machine-derived media: page 2 Derived table: Billed: 12 tonnes; USD 900. Payment unknown. CementCo: I am Maya and handle supplier-bill checks against delivery records. My voice note explains the pending check for this supplier bill B-017. The photo and PDF show the same bill, not independent corroboration. Please keep what I heard separate from what the documents actually show."
+        }
+      ]
+    }
+  },
+  "answer_saved": {
+    "evidence_id": "ev_a724722928928e886169b9d878061858",
+    "question_id": "capability-review:fc660048f8f3729ac785b58efbc130c0:seed:1:4fdcaa7e050e",
+    "investigation_id": "inv_e237ed41b8d80c87a44a59e5779c4389",
+    "replayed": false
+  },
+  "failure": {
+    "type": "ValidationError",
+    "message": "1 validation error for HumanInquiryNeed\n  Value error, Answer group must contain its primary source and unique members [type=value_error, input_value={'report_owner_object_id'...562f1194f106025ce2db2']}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+  },
+  "elapsed_seconds": 7.1738602090626955,
+  "usage": {
+    "physical_calls": 0,
+    "prompt_bytes": 0,
+    "response_schema_bytes": 0,
+    "mcp_response_bytes": 0,
+    "output_bytes": 0,
+    "reported_turns": 0,
+    "input_tokens": null,
+    "cached_input_tokens": null,
+    "output_tokens": null,
+    "reasoning_output_tokens": null,
+    "reserved_input_tokens": 0,
+    "reported_input_calls": 0,
+    "in_flight_calls": 0,
+    "unknown_input_calls": 0
+  },
+  "allowance_closed": true,
+  "retained_databases": [
+    {
+      "database": "fyralis_human_live_891d94ce3fe0",
+      "oid": 651300739,
+      "label": "fresh synthetic media episode; no company DB copy",
+      "source": "fresh empty synthetic database"
+    }
+  ]
+}

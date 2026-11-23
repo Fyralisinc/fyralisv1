@@ -1,0 +1,1 @@
+{"media": {"status": "completed", "items": [{"submission_id": "b1d65256-2331-4a3c-a998-9192546044f0", "status": "published"}], "usage": {"reads": 2, "audio": 0.1, "images": 1, "pages": 0, "tokens": 123}}, "review": {"status": "completed", "items": [{"evidence_id": "ev_4ac7f38467fa5e5b95227bdfce9464de", "status": "complete"}]}, "reads": ["speech", "visual"]}

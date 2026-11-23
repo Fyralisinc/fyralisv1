@@ -13,24 +13,28 @@ const wrapper =
   ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   );
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 it("an open source follows access revocation and restoration on product events", async () => {
+  vi.useFakeTimers();
   window.history.replaceState({}, "", "/");
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, staleTime: Infinity } },
   });
   let allowed = true;
-  let invalidate: (event: MessageEvent) => void = () => {};
-  vi.stubGlobal(
-    "EventSource",
-    class {
-      addEventListener(_name: string, listener: typeof invalidate) {
-        invalidate = listener;
-      }
-      close() {}
-    },
-  );
+  let release!: (response: Response) => void;
+  const firstEvent = new Promise<Response>((resolve) => {
+    release = resolve;
+  });
+  let eventReads = 0;
+  const frame = (sequence: string) =>
+    new Response(
+      `event: invalidate\ndata: {"publication_sequence":"${sequence}"}\n\n`,
+      { headers: { "Content-Type": "text/event-stream" } },
+    );
   const source = {
     evidence_id: "source",
     content: "Authorized source passage",
@@ -38,12 +42,15 @@ it("an open source follows access revocation and restoration on product events",
     source_updated_at: "2026-07-21T12:00:00Z",
     recorded_at: "2026-09-20T12:00:00Z",
   };
-  const fetch = vi.fn(
-    async () =>
-      new Response(
-        JSON.stringify(allowed ? source : { error: "source_not_found" }),
-        { status: allowed ? 200 : 404 },
-      ),
+  const fetch = vi.fn(async (url: RequestInfo | URL) =>
+    String(url) === "/api/events"
+      ? ++eventReads === 1
+        ? firstEvent
+        : frame("restored")
+      : new Response(
+          JSON.stringify(allowed ? source : { error: "source_not_found" }),
+          { status: allowed ? 200 : 404 },
+        ),
   );
   vi.stubGlobal("fetch", fetch);
   const view = renderHook(
@@ -53,27 +60,23 @@ it("an open source follows access revocation and restoration on product events",
     },
     { wrapper: wrapper(client) },
   );
-  await waitFor(() => expect(view.result.current.data).toEqual(source));
-  act(() => {
+  await vi.waitFor(() => expect(view.result.current.data).toEqual(source));
+  await act(async () => {
     allowed = false;
-    invalidate(
-      new MessageEvent("invalidate", {
-        data: JSON.stringify({ publication_sequence: "revoked" }),
-      }),
-    );
+    release(frame("revoked"));
+    await vi.advanceTimersByTimeAsync(0);
   });
-  await waitFor(() => expect(view.result.current.isError).toBe(true));
+  await vi.waitFor(() => expect(view.result.current.isError).toBe(true));
   expect(view.result.current.data).toBeUndefined();
-  act(() => {
+  await act(async () => {
     allowed = true;
-    invalidate(
-      new MessageEvent("invalidate", {
-        data: JSON.stringify({ publication_sequence: "restored" }),
-      }),
-    );
+    await vi.advanceTimersByTimeAsync(15_000);
   });
-  await waitFor(() => expect(view.result.current.data).toEqual(source));
-  expect(fetch).toHaveBeenCalledTimes(3);
+  await vi.waitFor(() => expect(view.result.current.data).toEqual(source));
+  expect(
+    fetch.mock.calls.filter(([url]) => String(url) === "/api/evidence/source"),
+  ).toHaveLength(3);
+  expect(eventReads).toBe(2);
   view.unmount();
   client.clear();
 });

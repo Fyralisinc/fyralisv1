@@ -139,11 +139,18 @@ def test_recorded_july15_addition_real_admission(connection_factory, tenant, ver
             objects = {o.canonical_name: o.handle.token for o in request.context.resolved_objects}
             additions = []
             for entry in original.add:
-                value = entry.model_dump(mode="json")
-                value.pop("lifecycle")
-                value["basis_evidence_handles"] = [
-                    evidence[case["evidence"][h.token]] for h in entry.basis_evidence_handles
-                ]
+                # The saved domain model includes host-only lifecycle/context defaults.
+                # Send the compact authoring envelope, preserving every recorded claim.
+                assert not entry.contextual_objects
+                value = {
+                    "dimension": entry.dimension,
+                    "epistemic_form": entry.epistemic_form.value,
+                    "statement": entry.statement,
+                    "basis_evidence_handles": [
+                        evidence[case["evidence"][h.token]]
+                        for h in entry.basis_evidence_handles
+                    ],
+                }
                 additions.append(value)
             return _parse_transport_response(
                 request,

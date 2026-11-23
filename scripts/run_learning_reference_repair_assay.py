@@ -23,6 +23,7 @@ from fyralis.foundation import FrozenClock, TenantId
 from fyralis.objects import ObjectRegistry
 from fyralis.providers import CodexCliConfig, CodexCliProvider
 from fyralis.providers.codex_transport import CodexCliProtocolError
+from fyralis.semantic_loop import learning_compat
 from fyralis.semantic_loop.learning_reference_repair import prepare_reference_repair
 from fyralis.semantic_loop.scientific_learning import (
     LearningHypothesisRequest,
@@ -131,9 +132,9 @@ def main():
         loop, frontier, seed = _runtime(
             connect, instant, ledger, registry, TenantId("reference-repair-live-control"), model
         )
-        discovered = loop.run_frontier_once(frontier)
+        discovered = learning_compat.run_frontier_once(loop, frontier)
         seed = seed.model_copy(update={"seed_id": discovered.seed_ids[0]})
-        outcome = loop.run_next_seed(seed)
+        outcome = learning_compat.run_next_seed(loop, seed)
         assert (
             outcome is not None
             and outcome.disposition == "learned_belief"
@@ -148,7 +149,7 @@ def main():
             loop._investigations,
             clock=loop._clock,
         )
-        replay = fresh.run_next_seed(seed)
+        replay = learning_compat.run_next_seed(fresh, seed)
         assert replay is not None and replay.replayed and transport.calls == before == 2
         with connect() as c:
             count = c.execute(

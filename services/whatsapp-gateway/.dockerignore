@@ -1,0 +1,4 @@
+node_modules
+dist
+.fyralis-whatsapp
+npm-debug.log

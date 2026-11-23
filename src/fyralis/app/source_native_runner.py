@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Protocol
 
-from fyralis.connectors.runtime import (
+from fyralis.connectors import (
     AcquisitionInstallationV1,
     AcquisitionResourceV1,
     AcquisitionStateConflict,

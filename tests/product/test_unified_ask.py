@@ -20,12 +20,18 @@ async def request(app, headers, path, method="GET", body=None):
     async def send(message): sent.append(message)
     await app({"type":"http","method":method,"path":path,"headers":list(headers)}, receive, send)
     raw=b"".join(m.get("body",b"") for m in sent[1:])
-    if raw.startswith(b"data: "): raw=raw[6:].strip()
+    data=[line[5:].lstrip() for line in raw.splitlines() if line.startswith(b"data:")]
+    if data: raw=b"\n".join(data)
     return sent[0]["status"], json.loads(raw)
 
 
 def setup(clarifications, kind, text, *, goal_version=None, report_allowed=True):
     runtime, model, viewer, goal, _, service, _ = clarifications()
+    # The assessment fixture's separate writer does not configure runtime's
+    # default-denied saved reader, which selected-Goal Ask now uses explicitly.
+    runtime.goal_gaps._reader_authorizer = lambda principal, selected: (
+        principal == viewer and selected.goal_id == goal.goal_id
+    )
     actor=service._authorizer(viewer,goal.owner_object_id).actor_object_id
     policy=GoalHostPolicy(principal=viewer,actor_object_id=actor,
         clarification_owner_object_ids=frozenset({goal.owner_object_id}) if report_allowed else frozenset(),
@@ -98,6 +104,9 @@ def test_stale_report_basis_is_corrected_in_place_without_regenerating_answer(cl
     async def workflow():
         answer=await ask(app,headers,body);calls=model.calls
         assert answer["message_receipt"]["report"]["status"]=="needs_review"
+        row=runtime.answering.product_requests.read(viewer,answer["conversation_id"])
+        assert row["question_request"]["message_goal_version_id"]=="stale-goal-version"
+        assert row["question_request"].get("goal_saved_context") is None
         status,fixed=await request(app,headers,"/ask/"+answer["conversation_id"]+"/report","POST",{"goal_version_id":goal.version_id})
         assert status==200 and fixed["message_receipt"]["report"]["status"]=="saved_for_processing"
         assert fixed["segments"]==answer["segments"] and model.calls==calls

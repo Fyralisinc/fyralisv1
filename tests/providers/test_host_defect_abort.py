@@ -30,6 +30,7 @@ def test_missing_signal_type_is_a_host_defect():
         ("search_memory", SemanticHostDefect),
         ("stage_state_changes", SemanticHostDefect),
         ("apply_identity_decisions", SemanticHostDefect),
+        ("prepare_learning_question", SemanticHostDefect),
     ],
 )
 def test_host_defect_prevents_tool_response_and_kills_client(tmp_path, tool, failure):
@@ -49,7 +50,13 @@ def test_host_defect_prevents_tool_response_and_kills_client(tmp_path, tool, fai
     )
     if tool == "apply_identity_decisions":
         kwargs = {"identity_batch_tools": {"apply": broken, "lookup": broken}}
-    with CodexSearchMcpServer(search, **kwargs) as server:
+    if tool == "prepare_learning_question":
+        kwargs = {
+            "learning_pass_tools": {"prepare_learning_question": lambda _: {"bad": "host output"}}
+        }
+    with CodexSearchMcpServer(
+        None if tool == "prepare_learning_question" else search, **kwargs
+    ) as server:
         code = (
             """
 import asyncio, os
@@ -77,6 +84,8 @@ asyncio.run(run())
                     if tool == "search_memory"
                     else {"batch": {"sources": [], "finish": True}}
                     if tool == "apply_identity_decisions"
+                    else {"seed_id": "selected-question"}
+                    if tool == "prepare_learning_question"
                     else {"submission": {}}
                 ),
             )

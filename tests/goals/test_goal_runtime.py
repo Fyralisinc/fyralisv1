@@ -16,7 +16,7 @@ from fyralis.semantic_loop import (
     StateEntryAdd,
     UpdateObjectStateCall,
 )
-from fyralis.semantic_loop.goals import GoalUpdateCall
+from fyralis.semantic_loop.goals import GoalLookupCall, GoalUpdateCall
 from tests.retrieval.conftest import bind_objects, commit_evidence, principal, register_object
 
 CAPABILITIES = frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE, RunCapability.GOAL})
@@ -42,6 +42,8 @@ class GoalProvider:
             for item in request.context.resolved_objects
             if item.canonical_name == "Atlas"
         )
+        if self.operation == "reopen" and not request.goals:
+            return SemanticTurnResponse(calls=(GoalLookupCall(owner=owner),))
         source = request.context.trigger.evidence_handle
         assert source is not None
         existing = request.goals[0].handle if request.goals else None
@@ -166,7 +168,7 @@ def test_goal_only_lifecycle_and_exact_replay(connection_factory, inferred):
         assert replay.replayed
         assert replay.goal_receipt == outcome.goal_receipt
         outcomes.append(outcome)
-    assert len(provider.requests) == 4
+    assert len(provider.requests) == 5
     assert len({outcome.goal_receipt.versions[0].goal_id for outcome in outcomes}) == 1
     assert len(outcomes[-1].goal_receipt.versions[0].supporting_evidence_ids) == 4
 

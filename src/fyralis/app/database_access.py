@@ -25,7 +25,7 @@ DATABASE_ROLE_NAMES = (
     "code-index",
     "source-runtime",
 )
-_EXPECTED_POLICY_DIGEST = "94e47d9a405311e547b3df99509e10144e08ee8e1ec729022b3f876892657d04"
+_EXPECTED_POLICY_DIGEST = "34adee96b78d0f8d548de93a1e4f795a2778b232b7c16a1e4543f1821d9f5706"
 _POLICY_FIELDS = {"schema_version", "schemas", "objects", "functions", "principals"}
 _PRINCIPAL_FIELDS = {
     "database",
@@ -153,8 +153,17 @@ def load_database_access_policy(path: Path | None = None) -> dict[str, Any]:
     function_inventory: list[tuple[str, str, str]] = []
     for raw_function in functions:
         item = _object(raw_function, context="database function")
-        if set(item) != {"schema", "name", "arguments"}:
+        if set(item) not in (
+            {"schema", "name", "arguments"},
+            {"schema", "name", "arguments", "security_definer_sha256"},
+        ):
             raise ValueError("database function fields are not exact")
+        if "security_definer_sha256" in item and not re.fullmatch(
+            r"[0-9a-f]{64}", str(item["security_definer_sha256"])
+        ):
+            raise ValueError(
+                "database security-definer function requires its exact definition digest"
+            )
         if (
             item["schema"] not in schemas
             or not isinstance(item["name"], str)
@@ -350,6 +359,7 @@ def _specified_principal_policy() -> dict[str, object]:
                 "objects.evidence_object_postings": ["SELECT", "INSERT", "UPDATE"],
                 "objects.identity_definition_support": ["SELECT"],
                 "objects.identity_reference_support": ["SELECT"],
+                "objects.native_identity_support": ["SELECT"],
                 "objects.contextual_binding_support": ["SELECT"],
                 "objects.object_aliases": ["SELECT"],
                 "objects.object_command_receipts": ["SELECT", "INSERT"],
@@ -488,6 +498,7 @@ def _specified_principal_policy() -> dict[str, object]:
     identity["objects.object_source_refs"] = ["SELECT", "INSERT"]
     identity["objects.identity_definition_support"] = ["SELECT"]
     identity["objects.identity_reference_support"] = ["SELECT"]
+    identity["objects.native_identity_support"] = ["SELECT"]
     identity["objects.identity_alias_support"] = ["SELECT"]
     identity["objects.contextual_binding_support"] = ["SELECT"]
     for table in (
@@ -660,10 +671,16 @@ def validate_database_object_inventory(
 
 def validate_database_function_inventory(
     policy: dict[str, Any],
-    actual: tuple[tuple[str, str, str, bool], ...],
+    actual: tuple[tuple[str, str, str, str | bool], ...],
 ) -> tuple[str, ...]:
     expected = tuple(
-        (item["schema"], item["name"], item["arguments"], False) for item in policy["functions"]
+        (
+            item["schema"],
+            item["name"],
+            item["arguments"],
+            item.get("security_definer_sha256", False),
+        )
+        for item in policy["functions"]
     )
     violations: list[str] = []
     if len(actual) != len(set(actual)):
@@ -708,11 +725,14 @@ def database_function_inventory(
     connection: Connection[tuple[object, ...]],
     *,
     schemas: tuple[str, ...] | None = None,
-) -> tuple[tuple[str, str, str, bool], ...]:
+) -> tuple[tuple[str, str, str, str | bool], ...]:
     selected_schemas = schemas or tuple(load_database_access_policy()["schemas"])
     rows = connection.execute(
         """
-        SELECT n.nspname, p.proname, pg_get_function_identity_arguments(p.oid), p.prosecdef
+        SELECT n.nspname, p.proname, pg_get_function_identity_arguments(p.oid),
+               CASE WHEN p.prosecdef THEN
+                   encode(sha256(convert_to(pg_get_functiondef(p.oid), 'UTF8')), 'hex')
+               END
         FROM pg_proc p
         JOIN pg_namespace n ON n.oid = p.pronamespace
         WHERE n.nspname = ANY(%s)
@@ -720,7 +740,9 @@ def database_function_inventory(
         """,
         (list(selected_schemas),),
     ).fetchall()
-    return tuple((str(row[0]), str(row[1]), str(row[2]), bool(row[3])) for row in rows)
+    return tuple(
+        (str(row[0]), str(row[1]), str(row[2]), str(row[3]) if row[3] else False) for row in rows
+    )
 
 
 def _validate_role_mapping(role_names: dict[str, str]) -> None:

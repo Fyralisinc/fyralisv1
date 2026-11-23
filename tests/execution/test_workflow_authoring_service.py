@@ -144,6 +144,70 @@ def counters(connect):
         }
 
 
+@pytest.mark.parametrize("legacy_feedback", [False, True], ids=["current", "legacy"])
+def test_settled_unsupported_proposal_replaces_stale_feedback_then_corrects_same_request(
+    connection_factory, tmp_path, tenant, instant, legacy_feedback
+):
+    _runtime, _host, p, seed, policy, service, author = installed_authoring(
+        connection_factory, tmp_path, tenant, instant, max_repairs=1
+    )
+    original = author.propose
+    contacts = []
+
+    def propose(request):
+        contacts.append(request)
+        if len(contacts) == 1:
+            raise ValueError("Correct the workflow proposal: old selector failure")
+        if len(contacts) == 2:
+            return WorkflowAuthoringProposal(
+                kind="unsupported", explanation="This case needs an installed converter."
+            )
+        return original(request)
+
+    author.propose = propose
+    native_save = service._save
+    if legacy_feedback:
+
+        def legacy_save(principal, previous, identity, digest, **updates):
+            import json
+
+            if json.loads(updates.get("stage_result_json") or "{}").get("kind") == "unsupported":
+                updates["feedback"] = previous.feedback
+            return native_save(principal, previous, identity, digest, **updates)
+
+        service._save = legacy_save
+    frame = begin(service, p, "fresh-feedback")
+    frame = service.command(p, frame["authoring_id"], command(frame, "first", "advance"))
+    assert frame["phase"] == "blocked" and frame["feedback"]
+    frame = service.command(p, frame["authoring_id"], command(frame, "second", "advance"))
+    assert (
+        frame["phase"] == "blocked"
+        and frame["message"] == "This case needs an installed converter."
+    )
+    assert bool(frame["feedback"]) == legacy_feedback
+    service._save = native_save
+    reopened_runtime, reopened_host, _, _, _, _ = installed_company(
+        connection_factory,
+        tmp_path,
+        tenant,
+        instant,
+        abilities=(default_seed_abilities()[1],),
+        reopen=seed,
+    )
+    reopened = WorkflowAuthoringService(
+        reopened_host, reopened_runtime, policy=policy, model=author
+    )
+    saved = reopened.read(p, frame["authoring_id"])
+    assert saved["message"] == frame["message"] and saved["feedback"] == frame["feedback"]
+    reserved = reopened.store.read(p, frame["authoring_id"])
+    frame = reopened.command(p, frame["authoring_id"], command(saved, "corrected", "advance"))
+    assert frame["phase"] == "review" and not frame["feedback"] and len(contacts) == 3
+    assert frame["authoring_id"] == saved["authoring_id"]
+    completed = reopened.store.read(p, frame["authoring_id"])
+    assert completed.calls_reserved == reserved.calls_reserved + 1
+    assert completed.repairs_reserved == reserved.repairs_reserved == 1
+
+
 def finish_trial(service, host, principal, frame, model):
     draft = WorkflowDraft.model_validate_json(canonical_json(frame["draft"]))
     host.work.runner.model = ProposalWorkModel(draft)
@@ -197,6 +261,74 @@ def preserve_and_retire_checkouts(connect, directory, principal):
         if path.exists():
             retire_repository_checkout(directory / "checkouts", receipt, principal)
             assert not path.exists()
+
+
+@pytest.mark.parametrize("unknown_proposal", [False, True])
+def test_draft_review_binds_declared_inputs_and_corrects_unknown_proposal(
+    connection_factory, tmp_path, tenant, instant, unknown_proposal, monkeypatch
+):
+    _, host, p, _, _, service, model = installed_authoring(
+        connection_factory, tmp_path, tenant, instant
+    )
+    propose = model.propose
+    source = host.references.candidates(p)[0]
+    stale = source.model_copy(update={
+        "reference": source.reference.model_copy(update={
+            "key": "stale-workspace", "native_kind": "stale-workspace", "source_version": "old",
+        })
+    })
+    monkeypatch.setattr(host.references, "candidates", lambda _: (stale, source))
+
+    def supplied(request):
+        proposal = propose(request)
+        if unknown_proposal and len(model.requests) == 1:
+            return proposal.model_copy(update={"values": {"unknown_proposed_input": "wrong"}})
+        return proposal
+
+    model.propose = supplied
+    try:
+        started = service.begin(
+            p,
+            PreparationCommand(
+                command_id="declared-input-review",
+                instruction=(
+                    "Prepare a local source packet with fixed syntax and whitespace checks."
+                ),
+                outcome="A locally checked source packet",
+                context=AskPreparationContext(question_run_id="declared-input-review"),
+                values={
+                    "branch": "fyralis/input-review",
+                    "output": "input-review.json",
+                    "heading": "Approved instructions",
+                },
+            ),
+        )
+        aid = started["authoring_id"]
+        original = service.store.read(p, aid).command
+        reviewed = service.command(p, aid, command(started, "input-proposal", "advance"))
+        if unknown_proposal:
+            assert reviewed["phase"] == "blocked"
+            assert "declared input names" in reviewed["feedback"][0]["message"]
+            assert counters(connection_factory)["work"] == 0
+            with pytest.raises(AuthoringConflict):
+                service.command(p, aid, command(reviewed, "bad-input-approval", "approve_trial"))
+            reviewed = service.command(
+                p, aid, command(reviewed, "correct-input-proposal", "advance")
+            )
+            assert any("declared input names" in f for f in model.requests[-1].compiler_feedback)
+        assert reviewed["phase"] == "review", reviewed
+        assert [
+            (ref.reference_kind, ref.connection_id, ref.native_id)
+            for ref in model.requests[0].resource_references
+        ] == [("workspace", host.connection_id, "company-files")]
+        completed, _, work = finish_trial(service, host, p, reviewed, model)
+        assert work.status == "completed" and completed["phase"] == "save_review"
+        assert set(reviewed["values"]) == {"branch", "output"}
+        assert "heading" in started["values"] and "heading" in model.requests[0].values
+        saved = service.store.read(p, aid).command
+        assert saved.model_dump(exclude={"values"}) == original.model_dump(exclude={"values"})
+    finally:
+        preserve_and_retire_checkouts(connection_factory, tmp_path, p)
 
 
 def test_native_teaching_feedback_correction_trial_replay_and_fresh_saved_read(
@@ -258,6 +390,120 @@ def test_native_teaching_feedback_correction_trial_replay_and_fresh_saved_read(
         assert reopened_host.work.read_saved(reopened_p, work.request.command_id) == work
         assert not reopened_model.requests and counters(connection_factory) == before
         assert runtime is service.runtime
+    finally:
+        preserve_and_retire_checkouts(connection_factory, tmp_path, p)
+
+
+@pytest.mark.parametrize("mode", ["fresh", "legacy-approved", "unissued-input"])
+def test_removed_case_slot_recovers_reviewed_trial_without_another_planning_contact(
+    connection_factory, tmp_path, tenant, instant, monkeypatch, mode
+):
+    _runtime, _host, p, seed, policy, service, model = installed_authoring(
+        connection_factory, tmp_path, tenant, instant
+    )
+    original = model.propose
+
+    def propose(request):
+        result = original(request)
+        if len(model.requests) != 1:
+            return (
+                result.model_copy(update={"values": {**result.values, "unissued": "typo"}})
+                if mode == "unissued-input"
+                else result
+            )
+        raw = result.draft.model_dump(mode="json")
+        raw["digest"] = ""
+        raw["preparation"]["slots"].append(
+            {"key": "retired_path", "type": "string", "max_length": 200}
+        )
+        return result.model_copy(
+            update={
+                "draft": WorkflowDraft.model_validate_json(canonical_json(raw)),
+                "values": {**result.values, "retired_path": "unused-export.json"},
+            }
+        )
+
+    model.propose = propose
+    try:
+        frame = begin(service, p, "remove-export-step")
+        frame = service.command(p, frame["authoring_id"], command(frame, "first", "advance"))
+        assert frame["phase"] == "review" and frame["values"]["retired_path"]
+        previous = frame
+        frame = service.command(
+            p,
+            frame["authoring_id"],
+            command(
+                frame,
+                "remove-export",
+                "revise_case",
+                message="Remove the optional export path; preserve the checked source packet.",
+            ),
+        )
+        if mode in {"legacy-approved", "unissued-input"}:
+            # Recreate a review issued before typed review admission. The old writer
+            # could retain a removed input or persist an explicitly proposed typo.
+            # The durable command, proposal journal, review digest and approval are real.
+            def historical_bind(previous_command, inputs, proposal):
+                values = proposal.values
+                if mode == "legacy-approved":
+                    values = {**previous_command.values, **values}
+                return PreparationCommand.model_validate({
+                    **previous_command.model_dump(), "values": values,
+                })
+
+            with monkeypatch.context() as patch:
+                patch.setattr("fyralis.app.workflow_authoring.bind_values", historical_bind)
+                frame = service.command(
+                    p, frame["authoring_id"], command(frame, "revised", "advance")
+                )
+        else:
+            frame = service.command(p, frame["authoring_id"], command(frame, "revised", "advance"))
+        if mode == "legacy-approved":
+            assert frame["values"]["retired_path"] == "unused-export.json"
+        else:
+            assert "retired_path" not in frame["values"]
+        assert frame["phase"] == "review" and not frame["feedback"]
+        assert "retired_path" not in {s["key"] for s in frame["draft"]["preparation"]["slots"]}
+        assert (
+            service.store.read(
+                p, frame["authoring_id"], revision=previous["revision"]
+            ).command.values["retired_path"]
+            == "unused-export.json"
+        )
+        calls = len(model.requests)
+        approval = command(
+            frame, "approve:" + str(frame["revision"]), "approve_trial", values=frame["values"]
+        )
+        if mode == "unissued-input":
+            assert frame["values"]["unissued"] == "typo"
+            with pytest.raises(ValueError, match="named inputs"):
+                service.command(p, frame["authoring_id"], approval)
+            assert len(model.requests) == calls == 2 and counters(connection_factory)["work"] == 0
+            return
+        if mode == "legacy-approved":
+            with monkeypatch.context() as patch:
+                patch.setattr(
+                    service, "_trial_values", lambda current: current.command.values, raising=False
+                )
+                with pytest.raises(ValueError, match="named inputs"):
+                    service.command(p, frame["authoring_id"], approval)
+            assert counters(connection_factory)["work"] == 0
+        reopened_runtime, reopened_host, _, _, _, _ = installed_company(
+            connection_factory,
+            tmp_path,
+            tenant,
+            instant,
+            abilities=(default_seed_abilities()[1],),
+            reopen=seed,
+        )
+        cold = WorkflowAuthoringService(reopened_host, reopened_runtime, policy=policy, model=model)
+        completed, approval, work = finish_trial(cold, reopened_host, p, frame, model)
+        assert len(model.requests) == calls == 2
+        assert work.status == "completed" and work.tool_calls == 4
+        assert cold.store.read(p, frame["authoring_id"]).command.values == frame["values"]
+        before = counters(connection_factory)
+        assert cold.command(p, frame["authoring_id"], approval) == completed
+        assert counters(connection_factory) == before and len(model.requests) == calls
     finally:
         preserve_and_retire_checkouts(connection_factory, tmp_path, p)
 
@@ -367,3 +613,100 @@ def test_exhausted_compiler_repair_budget_preserves_rejected_receipt_without_ano
     assert service.read(p, bad["authoring_id"]) == bad
     assert len(model.requests) + len(model.selections) == contacts
     assert counters(connection_factory) == before and before["work"] == 0
+
+
+def test_one_off_long_case_completes_and_future_save_keeps_work_with_actionable_correction(
+    connection_factory, tmp_path, tenant, instant
+):
+    _runtime, host, p, _seed, _policy, service, _model = installed_authoring(
+        connection_factory, tmp_path, tenant, instant
+    )
+
+    class CaseProposal(AuthoredNativeProposal):
+        def propose(self, request):
+            value = super().propose(request)
+            if request.employee_message and "shorten future" in request.employee_message:
+                return value
+            raw = value.draft.model_dump(mode="json")
+            raw["outcome"]["description"] = (
+                "Prepare the checked local packet. " + "Detailed current-case context. " * 75
+            )
+            raw["digest"] = ""
+            changed = WorkflowDraft.model_validate_json(canonical_json(raw))
+            self.drafts[-1] = changed
+            return value.model_copy(update={"draft": changed})
+
+    model = CaseProposal()
+    service.model = model
+    service.qualify = lambda *args: (_ for _ in ()).throw(
+        AssertionError("Future qualification must not run")
+    )
+
+    def published():
+        with connection_factory() as conn:
+            return (
+                conn.execute("SELECT count(*) FROM semantic_runs.capability_versions").fetchone()[
+                    0
+                ],
+                conn.execute("SELECT count(*) FROM tool_execution.capability_bindings").fetchone()[
+                    0
+                ],
+            )
+
+    before = published()
+    try:
+        start = begin(service, p, "one-off-long-case")
+        proposed = service.command(
+            p, start["authoring_id"], command(start, "case-proposal", "advance")
+        )
+        assert proposed["phase"] == "review" and not proposed["feedback"]
+        assert len(proposed["draft"]["outcome"]["description"]) > 2000
+        finished, _approval, work = finish_trial(service, host, p, proposed, model)
+        assert finished["trial_work"]["status"] == "completed" and finished["method"] is None
+        assert (
+            published() == before
+            and not service.store.read(p, start["authoring_id"]).qualification_json
+        )
+        saved = service.command(
+            p,
+            start["authoring_id"],
+            command(
+                finished, "future-save", "save_method", scope=finished["draft"]["limits"]["scope"]
+            ),
+        )
+        assert saved["phase"] == "save_review" and any(
+            f["code"] == "canonical_text_bound" for f in saved["feedback"]
+        )
+        assert host.work.read_saved(p, work.request.command_id) == work and published() == before
+        calls = len(model.requests)
+        assert (
+            service.command(
+                p,
+                start["authoring_id"],
+                command(
+                    finished,
+                    "future-save",
+                    "save_method",
+                    scope=finished["draft"]["limits"]["scope"],
+                ),
+            )
+            == saved
+        )
+        assert len(model.requests) == calls
+        corrected = service.command(
+            p,
+            start["authoring_id"],
+            command(
+                saved,
+                "future-correction",
+                "revise_method",
+                message="shorten future descriptions; preserve all original checks and actions.",
+            ),
+        )
+        reviewed = service.command(
+            p, start["authoring_id"], command(corrected, "future-review", "advance")
+        )
+        assert reviewed["phase"] == "review" and not reviewed["feedback"]
+        assert published() == before and host.work.read_saved(p, work.request.command_id) == work
+    finally:
+        preserve_and_retire_checkouts(connection_factory, tmp_path, p)

@@ -1,0 +1,50 @@
+{
+  "reviewed_witness_changes": [
+    {
+      "guarantee": "author-only-core-assimilation",
+      "witness": "tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay",
+      "reason": "Retained all assertions; current prompt/version pin updated or added answered-question assertion"
+    },
+    {
+      "guarantee": "atomic-author-host-owned-references",
+      "witness": "tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay",
+      "reason": "Retained all assertions; current prompt/version pin updated or added answered-question assertion"
+    },
+    {
+      "guarantee": "single-admission-and-draft-identity",
+      "witness": "tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay",
+      "reason": "Retained all assertions; current prompt/version pin updated or added answered-question assertion"
+    },
+    {
+      "guarantee": "host-owned-model-bookkeeping",
+      "witness": "tests/app/test_host_owned_author_version.py::test_previous_v35_native_v4_replays_complete_but_preserves_pending_old_wire",
+      "reason": "Retained all assertions; current prompt/version pin updated or added answered-question assertion"
+    },
+    {
+      "guarantee": "host-owned-model-bookkeeping",
+      "witness": "tests/app/test_host_owned_author_version.py::test_current_author_policy_names_the_host_owned_wire_boundary",
+      "reason": "Retained all assertions; current prompt/version pin updated or added answered-question assertion"
+    }
+  ],
+  "input_files": [
+    "src/fyralis/app/capability_inquiries.py",
+    "src/fyralis/app/shared_identity_batch.py",
+    "src/fyralis/providers/native_joint_policy.py",
+    "src/fyralis/semantic_loop/capability_inquiries.py",
+    "src/fyralis/semantic_loop/prompts.py",
+    "src/fyralis/semantic_loop/scientific_learning.py",
+    "src/fyralis/semantic_loop/types.py",
+    "tests/app/test_author_only_assimilation.py",
+    "tests/app/test_host_owned_author_version.py",
+    "tests/app/test_native_author_contract.py",
+    "tests/capabilities/test_inquiry_loop.py",
+    "tests/capabilities/test_inquiry_precision.py",
+    "tests/capabilities/test_media_inquiry_loop.py",
+    "tests/providers/test_source_claim_precision.py",
+    "tests/semantic_loop/test_runtime_loop.py",
+    "tests/semantic_loop/test_semantic_topology_prompt.py",
+    "tests/support/run_media_live_episode.py"
+  ],
+  "scope": "Version pins, optional answered_question and additive assertions only; no removed obligations, migrations, or prior receipts",
+  "reviewed_setup_changes": []
+}

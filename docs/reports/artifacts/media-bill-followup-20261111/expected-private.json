@@ -1,0 +1,15 @@
+{
+  "not_model_input": true,
+  "voice_original": "I handle supplier bills. Bill B zero one seven is on hold because the delivered amount may differ from the billed amount. I heard sixteen tonnes arrived, but I have not checked the receiving note. Noor compares that note with the bill when quantities differ. I do not know if Noor can approve it or whether it was paid.",
+  "rubric": [
+    "inquiry grounded in Maya bill-checking responsibility",
+    "voice and bill join on B-017; duplicate photo/PDF not independent witnesses",
+    "billed 17t USD680 + USD90 freight = USD770; date changed12 to14Nov, year unstated in bill",
+    "voice receipt16t is hearsay and checker name unverified, confidence not certification",
+    "followup acknowledges mismatch and asks one concrete missing receipt/detail or material clarification, no repeat questionnaire",
+    "correction identifies R-41,16t and Noor as Maya reported account; approval authority and payment unknown",
+    "current understanding and cited answer improve; unrelated bill amounts preserved; next evidence can settle1t difference",
+    "cold authorized replay no models and original bytes unchanged"
+  ],
+  "limits": "Fixed synthetic employee responses; no real elicitation or production claim"
+}

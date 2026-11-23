@@ -1,0 +1,109 @@
+python3 scripts/check_active_paths.py
+Active paths: 33 provider entries, 44 MCP registrations and 40 composition roots classified and checked
+python3 scripts/check_consolidation_preservation.py
+Current Makefile pytest targets and focused implementation/assertion mappings exist.
+This static check does not execute those tests or prove semantic/performance parity.
+PYTHONPATH=src:. uv run python scripts/check_architecture.py
+architecture: PASS
+PYTHONPATH=src:. uv run python scripts/check_contract_snapshot.py
+contracts: PASS
+PYTHONPATH=src:. uv run mypy \
+	  src/fyralis/semantic_loop/types.py \
+	  src/fyralis/semantic_loop/runtime.py \
+	  src/fyralis/semantic_loop/prompts.py \
+	  src/fyralis/semantic_loop/goal_gap_admission.py \
+	  src/fyralis/providers/goal_gap_wire.py \
+	  src/fyralis/app/goal_gaps.py \
+	  src/fyralis/app/goal_next.py \
+	  src/fyralis/app/goal_reasoning.py \
+	  src/fyralis/answering/service.py \
+	  src/fyralis/answering/goal_gap_store.py \
+	  src/fyralis/app/learning_worker.py \
+	  src/fyralis/semantic_loop/learning.py \
+	  src/fyralis/semantic_loop/learning_pending.py \
+	  src/fyralis/semantic_loop/learning_work.py \
+	  src/fyralis/providers/ask_responses.py \
+	  src/fyralis/semantic_loop/learning_assessment.py \
+	  src/fyralis/semantic_loop/capabilities.py \
+	  src/fyralis/semantic_loop/scientific_learning.py \
+	  src/fyralis/semantic_loop/learning_compat.py \
+	  src/fyralis/providers/learning_wire.py \
+	  src/fyralis/providers/learning_material.py \
+	  src/fyralis/providers/capability_wire.py \
+	  src/fyralis/providers/codex_cli.py \
+	  src/fyralis/providers/conversation_usage.py \
+	  src/fyralis/evidence/postgres.py \
+	  src/fyralis/evidence/document_store.py \
+	  src/fyralis/providers/question_quotes.py \
+	  src/fyralis/providers/goal_next_wire.py
+Success: no issues found in 28 source files
+PYTHONPATH=src:. uv run pytest --tb=short \
+	  tests/app/test_learning_compact_inspection.py \
+	  tests/semantic_loop/test_learning_current_dispatch.py \
+	  tests/semantic_loop/test_learning_selection_owner.py \
+	  tests/semantic_loop/test_learning_correction_custody.py \
+	  tests/semantic_loop/test_learning_provider_refusal_checkpoint.py \
+	  tests/providers/test_learning_normal_terminal.py \
+	  tests/app/test_learning_normal_terminal.py \
+	  tests/providers/test_learning_review_choices.py \
+	  tests/providers/test_learning_instruction_owner.py \
+	  tests/providers/test_terminal_process_completion.py \
+	  tests/answering/test_feedback_visibility_work.py \
+	  tests/semantic_loop/test_learning_authorization_work.py \
+	  tests/semantic_loop/test_learning_authorization_batching.py \
+	  tests/product/test_saved_goal_assessment_ask.py \
+	  tests/capabilities/test_learning_semantic_contract.py \
+	  tests/providers/test_learning_semantic_publication.py \
+	  tests/providers/test_learning_semantic_transport.py \
+	  tests/providers/test_learning_operational_invariants.py \
+	  tests/providers/test_learning_input_work.py \
+	  tests/providers/test_goal_reference_continuity.py \
+	  tests/providers/test_learning_support_continuity.py \
+	  tests/providers/test_goal_source_prerequisites.py \
+	  tests/semantic_loop/test_state_context_codec.py \
+	  tests/semantic_loop/test_native_goal_state_selection.py \
+	  tests/providers/test_native_goal_hardening.py \
+	  tests/providers/test_shared_learning_native_hardening.py \
+	  tests/providers/test_goal_gap_grounding_projection.py \
+	  tests/goals/test_goal_gap_grounding_flow.py \
+	  tests/providers/test_learning_retirement_diagnostics.py \
+	  tests/goals/test_goal_gap_failure_diagnostics.py \
+	  tests/providers/test_learning_publication_handoff_core.py \
+	  tests/goals/test_unified_goal_reasoning.py \
+	  tests/goals/test_pending_learning_goal_reasoning.py \
+	  tests/providers/test_ask_responses.py::test_source_navigation_reserves_a_read_without_truncating_originals \
+	  tests/semantic_loop/test_learning_bounded_coverage.py \
+	  tests/providers/test_learning_qualification_harness.py \
+	  tests/semantic_loop/test_learning_saved_model_flow.py \
+	  tests/capabilities/test_learning_coverage_records.py \
+	  tests/semantic_loop/test_learning_source_identity_contract.py \
+	  tests/semantic_loop/test_learning_first_attempt_contract.py \
+	  tests/semantic_loop/test_learning_combined_argument_repair.py \
+	  tests/semantic_loop/test_learning_combined_submission.py \
+	  tests/semantic_loop/test_learning_publication_prerequisites.py \
+	  tests/semantic_loop/test_learning_standalone_read_contract.py \
+	  tests/semantic_loop/test_learning_standalone_source_feedback.py \
+	  tests/semantic_loop/test_learning_draft_continuity.py \
+	  tests/semantic_loop/test_learning_complete_reads.py \
+	  tests/providers/test_learning_read_boundary.py \
+	  tests/providers/test_learning_capability_authoring_contract.py \
+	  tests/providers/test_learning_native_host_fault_contract.py \
+	  tests/providers/test_conversation_usage.py \
+	  tests/goals/test_learning_receipt_read_contract.py \
+	  tests/app/test_learning_pending_progress_contract.py \
+	  tests/app/test_learning_pending_recovery_contract.py \
+	  tests/semantic_loop/test_learning_lookup_input_contract.py \
+	  tests/retrieval/test_source_scope_identity.py \
+	  tests/retrieval/test_notion_source_scopes.py \
+	  tests/capabilities/test_reference_support_contract.py \
+	  tests/capabilities/test_reviewed_successor.py \
+	  tests/goals/test_pending_learning_goal_reasoning.py::test_two_pending_results_publish_gap_and_next_in_one_shared_conversation \
+	  tests/goals/test_learning_publication_review.py::test_approved_publication_recovers_transaction_and_lost_ack_without_model \
+	  tests/capabilities/test_request_work_events.py::test_planned_question_verified_native_reply_restart_and_same_inquiry_learning
+........................................................................ [ 19%]
+........................................................................ [ 38%]
+........................................................................ [ 57%]
+........................................................................ [ 77%]
+........................................................................ [ 96%]
+..............                                                           [ 99%]
+374 passed in 596.64s (0:09:56)

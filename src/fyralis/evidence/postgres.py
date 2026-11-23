@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from contextlib import AbstractContextManager
 from datetime import datetime
 from typing import Any, Protocol, cast
 
@@ -56,7 +57,7 @@ from fyralis.foundation import (
     can_read,
 )
 
-ConnectionFactory = Callable[[], Connection[Any]]
+ConnectionFactory = Callable[[], AbstractContextManager[Connection[Any]]]
 
 
 class FaultInjector(Protocol):
@@ -523,14 +524,17 @@ class EvidenceLedger:
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
                 """
-                SELECT item.*, auth_head.authorized AS current_authorized
+                SELECT item.*, (auth_head.authorized AND auth_head.principal_id = %s
+                       AND auth_head.principal_policy_version = %s
+                       AND auth_head.required_compartments <@ %s::text[]) AS current_authorized
                 FROM evidence.items AS item
                 LEFT JOIN evidence.evidence_authorization_heads AS auth_head
                   ON auth_head.tenant_id = item.tenant_id
                  AND auth_head.evidence_id = item.evidence_id
                 WHERE item.tenant_id = %s AND item.evidence_id = %s
                 """,
-                (str(tenant_id), str(evidence_id)),
+                (str(principal.principal_id), principal.policy_version,
+                 sorted(principal.compartments), str(tenant_id), str(evidence_id)),
             )
             row = cursor.fetchone()
             if row is None:
@@ -561,10 +565,78 @@ class EvidenceLedger:
     def visible_ids(
         self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
     ) -> frozenset[EvidenceId]:
-        """Return IDs visible under the same current checks as ``get_many``."""
-        return frozenset(
-            evidence.evidence_id for evidence in self.get_many(tenant_id, evidence_ids, principal)
-        )
+        return frozenset(self.source_locators(tenant_id, evidence_ids, principal))
+
+    def source_locators(
+        self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
+    ) -> dict[EvidenceId, str]:
+        """Read citation metadata with the same current authority as full evidence."""
+        if principal.tenant_id != tenant_id or not evidence_ids:
+            return {}
+        with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                """
+                WITH candidate_sections AS MATERIALIZED (
+                    SELECT section.* FROM evidence.document_revision_sections section
+                    WHERE section.tenant_id=%s AND section.evidence_id=ANY(%s)
+                ), visible_sections AS MATERIALIZED (
+                    SELECT DISTINCT section.evidence_id FROM candidate_sections section
+                    JOIN evidence.document_heads head
+                      ON head.tenant_id=section.tenant_id
+                     AND head.source_instance_id=section.source_instance_id
+                     AND head.document_key=section.document_key
+                     AND head.current_revision_key=section.revision_key
+                    JOIN evidence.document_entitlement_heads entitlement
+                      ON entitlement.tenant_id=head.tenant_id
+                     AND entitlement.source_instance_id=head.source_instance_id
+                     AND entitlement.document_key=head.document_key
+                    WHERE head.is_active AND entitlement.is_active AND (
+                        entitlement.tenant_visible OR EXISTS (
+                            SELECT 1 FROM evidence.document_entitlement_acl_entries acl
+                            WHERE acl.tenant_id=entitlement.tenant_id
+                              AND acl.source_instance_id=entitlement.source_instance_id
+                              AND acl.document_key=entitlement.document_key
+                              AND acl.entitlement_version=entitlement.entitlement_version
+                              AND ((acl.entry_kind='principal' AND acl.entry_value=%s)
+                                OR (acl.entry_kind='group' AND acl.entry_value=ANY(%s::text[])))
+                        )
+                    )
+                )
+                SELECT item.evidence_id, item.source_locator, item.access_compartments, item.attributes,
+                       (auth_head.authorized AND auth_head.principal_id = %s
+                       AND auth_head.principal_policy_version = %s
+                       AND auth_head.required_compartments <@ %s::text[]) AS current_authorized
+                FROM evidence.items AS item
+                LEFT JOIN evidence.evidence_authorization_heads AS auth_head
+                  ON auth_head.tenant_id = item.tenant_id
+                 AND auth_head.evidence_id = item.evidence_id
+                WHERE item.tenant_id = %s AND item.evidence_id = ANY(%s)
+                  AND (NOT EXISTS (SELECT 1 FROM candidate_sections section
+                                   WHERE section.evidence_id=item.evidence_id)
+                       OR item.evidence_id IN (SELECT evidence_id FROM visible_sections))
+                  AND evidence.current_document_evidence_visible(
+                      item.tenant_id, item.evidence_id, %s, %s::text[]
+                  )
+                ORDER BY item.evidence_id
+                """,
+                (
+                    str(tenant_id), list(map(str, evidence_ids)),
+                    str(principal.principal_id), sorted(principal.compartments),
+                    str(principal.principal_id), principal.policy_version,
+                    sorted(principal.compartments), str(tenant_id),
+                    list(map(str, evidence_ids)),
+                    str(principal.principal_id), sorted(principal.compartments),
+                ),
+            )
+            visible = {}
+            for row in cursor.fetchall():
+                required = frozenset(row["access_compartments"])
+                if required <= principal.compartments or (
+                    _custody_fenced_access(row["attributes"], required)
+                    and row["current_authorized"] is True
+                ):
+                    visible[EvidenceId(row["evidence_id"])] = row["source_locator"]
+            return visible
 
     def get_many(
         self, tenant_id: TenantId, evidence_ids: tuple[EvidenceId, ...], principal: PrincipalContext
@@ -574,7 +646,9 @@ class EvidenceLedger:
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
                 """
-                SELECT item.*, auth_head.authorized AS current_authorized
+                SELECT item.*, (auth_head.authorized AND auth_head.principal_id = %s
+                       AND auth_head.principal_policy_version = %s
+                       AND auth_head.required_compartments <@ %s::text[]) AS current_authorized
                 FROM evidence.items AS item
                 LEFT JOIN evidence.evidence_authorization_heads AS auth_head
                   ON auth_head.tenant_id = item.tenant_id
@@ -586,7 +660,8 @@ class EvidenceLedger:
                 ORDER BY item.evidence_id
                 """,
                 (
-                    str(tenant_id),
+                    str(principal.principal_id), principal.policy_version,
+                    sorted(principal.compartments), str(tenant_id),
                     list(map(str, evidence_ids)),
                     str(principal.principal_id),
                     sorted(principal.compartments),
@@ -611,7 +686,9 @@ class EvidenceLedger:
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
                 """
-                    SELECT item.*, auth_head.authorized AS current_authorized
+                    SELECT item.*, (auth_head.authorized AND auth_head.principal_id = %s
+                       AND auth_head.principal_policy_version = %s
+                       AND auth_head.required_compartments <@ %s::text[]) AS current_authorized
                     FROM evidence.items AS item
                     LEFT JOIN evidence.evidence_authorization_heads AS auth_head
                       ON auth_head.tenant_id = item.tenant_id
@@ -623,7 +700,8 @@ class EvidenceLedger:
                     ORDER BY item.evidence_sequence
                     """,
                 (
-                    str(tenant_id),
+                    str(principal.principal_id), principal.policy_version,
+                    sorted(principal.compartments), str(tenant_id),
                     maximum_sequence,
                     str(principal.principal_id),
                     sorted(principal.compartments),
@@ -670,6 +748,8 @@ class EvidenceLedger:
         document_key: str,
         entitlement: DocumentEntitlement,
         command_id: str,
+        *,
+        legacy_command_id: str | None = None,
     ) -> DocumentEntitlementReceipt:
         from fyralis.evidence.document_store import append_document_entitlement
 
@@ -682,6 +762,7 @@ class EvidenceLedger:
             document_key,
             entitlement,
             command_id,
+            legacy_command_id=legacy_command_id,
         )
 
     def append_document_entitlement_if_current_attribute(
@@ -788,6 +869,7 @@ class EvidenceLedger:
         limit: int,
         lease_until: datetime,
         *,
+        event_ids: tuple[str, ...] | None = None,
         source_instance_id: SourceInstanceId | None = None,
     ) -> tuple[DocumentRouteEvent, ...]:
         from fyralis.evidence.document_store import claim_document_outbox
@@ -799,6 +881,7 @@ class EvidenceLedger:
             worker_id,
             limit,
             lease_until,
+            event_ids=event_ids,
             source_instance_id=source_instance_id,
         )
 
@@ -1043,7 +1126,7 @@ class EvidenceLedger:
         worker_id: str,
         lease_until: datetime,
         *,
-        _identity_ready: bool = True,
+        _identity_ready: bool | None = True,
     ) -> tuple[EvidenceRouteEvent, ...]:
         now = self._clock.now()
         if not event_ids or len(event_ids) > 100 or len(event_ids) != len(set(event_ids)):
@@ -1062,7 +1145,7 @@ class EvidenceLedger:
                     WITH selected AS (
                         SELECT tenant_id, event_id
                         FROM evidence.route_outbox
-                        WHERE identity_ready = %s AND tenant_id = %s
+                        WHERE (%s::boolean IS NULL OR identity_ready = %s) AND tenant_id = %s
                           AND evidence.current_native_source_authority_valid(
                               route_outbox.tenant_id, route_outbox.evidence_id)
                           AND event_id = ANY(%s::text[])
@@ -1109,6 +1192,7 @@ class EvidenceLedger:
                     RETURNING outbox.*
                     """,
                 (
+                    _identity_ready,
                     _identity_ready,
                     str(tenant_id),
                     list(event_ids),
@@ -1459,12 +1543,14 @@ def _optional_evidence_id(value: str | None) -> EvidenceId | None:
 
 
 def _custody_fenced(candidate: EvidenceCandidate) -> bool:
+    return _custody_fenced_access(candidate.attributes, candidate.access.required_compartments)
+
+
+def _custody_fenced_access(
+    attributes: tuple[tuple[str, str], ...], required: frozenset[str]
+) -> bool:
     return (
-        dict(candidate.attributes).get("ingestion_access_mode")
-        == "grafana_pending_authorization_custody_v1"
-        and bool(candidate.access.required_compartments)
-        and all(
-            value.startswith("grafana-pending-authorization:")
-            for value in candidate.access.required_compartments
-        )
+        dict(attributes).get("ingestion_access_mode") == "grafana_pending_authorization_custody_v1"
+        and bool(required)
+        and all(value.startswith("grafana-pending-authorization:") for value in required)
     )

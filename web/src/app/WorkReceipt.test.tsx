@@ -32,9 +32,22 @@ const waiting: WorkFrame = {
   results: [],
 };
 beforeEach(() => vi.resetAllMocks());
+it("keeps a named company approval out of requester reply controls", async () => {
+  const native = {
+    ...waiting,
+    wait: { ...waiting.wait!, native_decision_id: "work-decision:exact-action" },
+  };
+  vi.mocked(api.readWork).mockResolvedValue({ work: native });
+  render(<WorkReceipt initial={native} />);
+  await screen.findByText("This action is waiting for the authorized approver in Decisions.");
+  expect(screen.queryByRole("button", { name: "Send reply" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Approve this change" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+});
 it("replies to the exact native wait and renders the confirmed work receipt", async () => {
   vi.mocked(api.readWork).mockResolvedValue({ work: waiting });
   vi.mocked(api.controlWork).mockResolvedValue({
+    kind: "work",
     work: { ...waiting, status: "completed", wait: null, version: 8 },
   });
   render(<WorkReceipt initial={waiting} />);
@@ -54,6 +67,67 @@ it("replies to the exact native wait and renders the confirmed work receipt", as
     }),
   );
 });
+it("shows current completed text as the work result and keeps invalidated text historical", async () => {
+  const completed: WorkFrame = {
+    ...waiting,
+    status: "completed",
+    wait: null,
+    version: 8,
+    invalidated_commands: ["older"],
+    results: ["older", "current"].map((command_id) => ({
+      command_id,
+      tool: { tool_id: "artifact.write", version: 1 },
+      status: "completed",
+      feedback: null,
+      data_json: JSON.stringify({
+        text:
+          command_id === "current"
+            ? "The current review is ready."
+            : "Superseded review.",
+      }),
+    })),
+  };
+  vi.mocked(api.readWork).mockResolvedValue({ work: completed });
+  render(<WorkReceipt initial={completed} />);
+  await waitFor(() =>
+    expect(
+      screen.getByRole("region", { name: "Work result" }),
+    ).toHaveTextContent("The current review is ready."),
+  );
+  expect(
+    screen.getByRole("region", { name: "Work result" }),
+  ).not.toHaveTextContent("Superseded review.");
+  fireEvent.click(screen.getByText("Activity and source receipts (2)"));
+  expect(screen.getByText(/Historical result/)).toBeVisible();
+});
+it("promotes admitted completion output without presenting source reads or intermediate work as the result", async () => {
+  const completed: WorkFrame = {
+    ...waiting,
+    status: "completed",
+    wait: null,
+    version: 8,
+    completion_commands: ["source", "final"],
+    results: ["source", "intermediate", "final"].map((command_id) => ({
+      command_id,
+      tool: { tool_id: "fixture.operation", version: 1 },
+      status: "completed",
+      feedback: null,
+      resources:
+        command_id === "source"
+          ? [{ resource_id: "files", role: "input" }]
+          : [],
+      data_json: JSON.stringify({ text: command_id + " text" }),
+    })),
+  };
+  vi.mocked(api.readWork).mockResolvedValue({ work: completed });
+  render(<WorkReceipt initial={completed} />);
+  const result = screen.getByRole("region", { name: "Work result" });
+  expect(result).toHaveTextContent("final text");
+  expect(result).not.toHaveTextContent("source text");
+  expect(result).not.toHaveTextContent("intermediate text");
+  fireEvent.click(screen.getByText("Activity and source receipts (3)"));
+  expect(screen.getAllByText("View confirmed result")).toHaveLength(3);
+});
 it("keeps uncertain effects visible after cancellation", async () => {
   const uncertain: WorkFrame = {
     ...waiting,
@@ -63,6 +137,7 @@ it("keeps uncertain effects visible after cancellation", async () => {
   };
   vi.mocked(api.readWork).mockResolvedValue({ work: uncertain });
   vi.mocked(api.controlWork).mockResolvedValue({
+    kind: "work",
     work: { ...uncertain, status: "cancelled", version: 8 },
   });
   render(<WorkReceipt initial={uncertain} />);
@@ -87,6 +162,7 @@ it("waits for provider evidence while keeping steering available", async () => {
   };
   vi.mocked(api.readWork).mockResolvedValue({ work: external });
   vi.mocked(api.controlWork).mockResolvedValue({
+    kind: "work",
     work: { ...external, status: "queued", wait: null, version: 8 },
   });
   render(<WorkReceipt initial={external} />);
@@ -136,6 +212,7 @@ it("renders the confirmed artifact and reconciles stopped work without resuming"
   };
   vi.mocked(api.readWork).mockResolvedValue({ work: stopped });
   vi.mocked(api.controlWork).mockResolvedValue({
+    kind: "work",
     work: { ...stopped, pending: null, version: 8 },
   });
   render(<WorkReceipt initial={stopped} />);
@@ -158,7 +235,7 @@ it("renders the confirmed artifact and reconciles stopped work without resuming"
   ).not.toBeInTheDocument();
 });
 
-it("keeps stopped reconciliation feedback visible and permits a fresh explicit retry", async () => {
+it("keeps stopped reconciliation feedback visible and permits explicit recovery of the same command", async () => {
   const stopped: WorkFrame = {
     ...waiting,
     status: "cancelled",
@@ -169,6 +246,7 @@ it("keeps stopped reconciliation feedback visible and permits a fresh explicit r
   vi.mocked(api.controlWork)
     .mockRejectedValueOnce(new Error("Temporary read failure"))
     .mockResolvedValueOnce({
+      kind: "work",
       work: { ...stopped, pending: null, version: 8 },
     });
   render(<WorkReceipt initial={stopped} />);
@@ -184,11 +262,11 @@ it("keeps stopped reconciliation feedback visible and permits a fresh explicit r
   fireEvent.click(screen.getByRole("button", { name: "Retry reading work" }));
   await waitFor(() =>
     expect(
-      screen.getByRole("button", { name: "Check the recorded operation" }),
+      screen.getByRole("button", { name: "Recover previous change" }),
     ).toBeEnabled(),
   );
   fireEvent.click(
-    screen.getByRole("button", { name: "Check the recorded operation" }),
+    screen.getByRole("button", { name: "Recover previous change" }),
   );
   await waitFor(() =>
     expect(
@@ -350,8 +428,8 @@ it("keeps a newer same-work control receipt when an older read or Ask snapshot a
     )
     .mockResolvedValue({ work: completed });
   vi.mocked(api.controlWork)
-    .mockResolvedValueOnce({ work: steered })
-    .mockResolvedValueOnce({ work: completed });
+    .mockResolvedValueOnce({ kind: "work", work: steered })
+    .mockResolvedValueOnce({ kind: "work", work: completed });
   const { rerender } = render(<WorkReceipt initial={waiting} />);
   fireEvent.change(screen.getByRole("textbox"), {
     target: { value: "Keep the exact current reviewer" },
@@ -388,6 +466,7 @@ it("keeps a newer same-work control receipt when an older read or Ask snapshot a
 });
 
 it("corrects a version conflict through a read retry before explicitly resubmitting the control", async () => {
+  const onWork = vi.fn();
   const paused: WorkFrame = {
     ...waiting,
     status: "needs_attention",
@@ -401,8 +480,8 @@ it("corrects a version conflict through a read retry before explicitly resubmitt
     .mockResolvedValue({ work: resumed });
   vi.mocked(api.controlWork)
     .mockRejectedValueOnce(new ApiError(409, "work_version_conflict"))
-    .mockResolvedValueOnce({ work: resumed });
-  render(<WorkReceipt initial={paused} />);
+    .mockResolvedValueOnce({ kind: "work", work: resumed });
+  render(<WorkReceipt initial={paused} onWork={onWork} />);
   await waitFor(() => expect(api.readWork).toHaveBeenCalledTimes(1));
   fireEvent.change(screen.getByRole("textbox"), {
     target: { value: "Use the remaining original allowance" },
@@ -411,6 +490,7 @@ it("corrects a version conflict through a read retry before explicitly resubmitt
     screen.getByRole("button", { name: "Resume with remaining allowance" }),
   );
   await screen.findByText(/The change could not be confirmed/);
+  expect(onWork).not.toHaveBeenCalled();
   expect(
     screen.getByRole("button", { name: "Resume with remaining allowance" }),
   ).toBeDisabled();
@@ -431,6 +511,7 @@ it("corrects a version conflict through a read retry before explicitly resubmitt
     screen.getByRole("button", { name: "Resume with remaining allowance" }),
   );
   await screen.findByText("queued");
+  expect(onWork).toHaveBeenCalledExactlyOnceWith(resumed);
   expect(api.controlWork).toHaveBeenLastCalledWith(
     "review/123",
     expect.objectContaining({
@@ -756,13 +837,13 @@ it("leads with the current created file and verification while keeping history e
   render(<WorkReceipt initial={completed} />);
   const result = screen.getByRole("region", { name: "Work result" });
   expect(
-    within(result).getByRole("link", { name: "Download release packet" }),
+    within(result).getByRole("button", { name: "Download release packet" }),
   ).toBeVisible();
-  expect(within(result).getByRole("link")).toHaveAttribute(
-    "href",
-    "/api/artifacts/files/opaque-case%3Arelease-packet?revision=2&download=1",
+  expect(within(result).getByRole("button", { name: "Download release packet" })).toHaveAttribute(
+    "title", "opaque-case:release-packet",
   );
-  expect(within(result).getByText("Verification passed")).toBeVisible();
+  expect(within(result).getByText("Revision 2", { exact: true })).toBeVisible();
+  expect(within(result).getByText("Recorded checks passed")).toBeVisible();
   expect(within(result).getByText("Revision R3 · Reviewer: Ana")).toBeVisible();
   expect(screen.getByText(/Source revisions changed/)).not.toBeVisible();
   expect(
@@ -771,4 +852,98 @@ it("leads with the current created file and verification while keeping history e
   fireEvent.click(screen.getByText("Activity and source receipts (3)"));
   expect(screen.getByText(/Source revisions changed/)).toBeVisible();
   expect(screen.getByText(/Historical result/)).toBeVisible();
+});
+
+it("shows a committed acknowledgement while withdrawing inaccessible work details", async () => {
+  vi.mocked(api.readWork).mockResolvedValue({ work: waiting });
+  vi.mocked(api.controlWork).mockResolvedValue({
+    kind: "acknowledgement",
+    work_id: waiting.request.command_id,
+    command_id: "stop",
+    operation: "cancel",
+    committed_version: 8,
+    status: "committed",
+    details_available: false,
+  });
+  render(<WorkReceipt initial={waiting} />);
+  await waitFor(() => expect(api.readWork).toHaveBeenCalled());
+  fireEvent.click(screen.getByRole("button", { name: "Stop work" }));
+  expect(await screen.findByText(/The change is confirmed/)).toBeVisible();
+  expect(
+    screen.queryByRole("button", { name: "Send reply" }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "Stop work" }),
+  ).not.toBeInTheDocument();
+});
+
+it("sends a structured choice for the exact current decision without treating prose as approval", async () => {
+  const decision = {
+    requirement_id: "deliver",
+    basis_digest: "a".repeat(64),
+    result_commands: ["report"],
+    step_key: "send",
+    action: {
+      command_id: "send-exact",
+      tool: { tool_id: "delivery.send", version: 1 },
+      arguments_json:
+        '{"destination":"private-review","text":"Checked report"}',
+    },
+    expires_at: "2030-01-01T00:00:00Z",
+  };
+  const required: WorkFrame = {
+    ...waiting,
+    pending: decision.action,
+    wait: { ...waiting.wait!, question: "Send this exact report?", decision },
+  };
+  vi.mocked(api.readWork).mockResolvedValue({ work: required });
+  vi.mocked(api.controlWork).mockResolvedValue({
+    kind: "work",
+    work: { ...required, status: "queued", wait: null, version: 8 },
+  });
+  render(<WorkReceipt initial={required} />);
+  await waitFor(() => expect(api.readWork).toHaveBeenCalled());
+  expect(
+    screen.queryByRole("button", { name: "Send reply" }),
+  ).not.toBeInTheDocument();
+  fireEvent.click(screen.getByText("Review proposed change"));
+  expect(screen.getByText(decision.action.arguments_json)).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Approve this change" }));
+  await waitFor(() =>
+    expect(api.controlWork).toHaveBeenCalledWith(
+      "review/123",
+      expect.objectContaining({
+        kind: "reply",
+        wait_key: "reviewer",
+        expected_version: 7,
+        decision: { choice: "approve", basis_digest: decision.basis_digest },
+      }),
+    ),
+  );
+});
+
+it("saves direction from an assignment step with the current native Work version", async () => {
+  const step: WorkFrame = { ...waiting, wait: null, status: "running" };
+  vi.mocked(api.readWork).mockResolvedValue({ work: step });
+  vi.mocked(api.controlWork).mockResolvedValue({
+    kind: "work",
+    work: { ...step, version: 8, plan_needs_revision: true },
+  });
+  render(<WorkReceipt initial={step} assignmentStep />);
+  const update = screen.getByRole("button", { name: "Update direction" });
+  expect(update).toBeVisible();
+  expect(update).toBeDisabled();
+  fireEvent.change(screen.getByRole("textbox", { name: "Steer this work" }), {
+    target: { value: "Lead with the release blockers." },
+  });
+  fireEvent.click(update);
+  await screen.findByText(/Direction saved for this step/);
+  expect(api.controlWork).toHaveBeenCalledWith(
+    "review/123",
+    expect.objectContaining({
+      kind: "steer",
+      expected_version: 7,
+      message: "Lead with the release blockers.",
+    }),
+  );
 });

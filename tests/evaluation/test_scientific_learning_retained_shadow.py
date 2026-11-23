@@ -19,6 +19,7 @@ from fyralis.semantic_loop import (
     PostgresScientificLearningLoop,
     ScientificLearningFrontierRequest,
     ScientificLearningSeedRequest,
+    learning_compat,
 )
 from fyralis.semantic_loop.learning import PostgresLearningStateWriter
 from scripts.migrate import apply_migrations
@@ -162,7 +163,8 @@ def test_saved_live_responses_write_both_patterns_to_companyyear_fallback() -> N
             PostgresLearningStateWriter(connect, states),
             PostgresInvestigationStore(connect),
         )
-        frontier = loop.run_frontier_once(
+        frontier = learning_compat.run_frontier_once(
+            loop,
             ScientificLearningFrontierRequest(
                 tenant_id=tenant_id,
                 learning_run_id=RunId("scientific-learning-fallback-replay"),
@@ -170,10 +172,11 @@ def test_saved_live_responses_write_both_patterns_to_companyyear_fallback() -> N
                 principal=principal,
                 min_meaningful_transitions=DEFAULT_MAX_TRANSITIONS,
                 max_meaningful_transitions=DEFAULT_MAX_TRANSITIONS,
-            )
+            ),
         )
         outcomes = tuple(
-            loop.run_next_seed(
+            learning_compat.run_next_seed(
+                loop,
                 ScientificLearningSeedRequest(
                     tenant_id=tenant_id,
                     learning_scope=ASSAY_VERSION,
@@ -181,7 +184,7 @@ def test_saved_live_responses_write_both_patterns_to_companyyear_fallback() -> N
                     snapshot=snapshot,
                     seed_id=seed_id,
                     fallback_owner_object_id=root.object_id,
-                )
+                ),
             )
             for seed_id in frontier.seed_ids[:DEFAULT_MAX_SEEDS]
         )

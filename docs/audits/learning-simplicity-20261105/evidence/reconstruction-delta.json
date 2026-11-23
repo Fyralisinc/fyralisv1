@@ -1,0 +1,244 @@
+[
+  {
+    "file": "src/fyralis/app/learning_worker.py",
+    "old_source": "/Users/rachinkalakheti/.local/share/fyralis/qualifications/alpen-assimilation-learning-flow-20261102-01/runtime-25/src/fyralis/app/learning_worker.py",
+    "changed_functions": [
+      {
+        "qualified_name": "BackgroundLearningWorker._claim",
+        "before": [
+          287,
+          426,
+          "4c4a6b910741bcec1f234e5214dcce21b96f83e4e2b7953761c761c2133ea9c1"
+        ],
+        "after": [
+          312,
+          451,
+          "095ea1641845baf66b12af9051ff2d7147c31af1fd1da53e00677fe7e3ab04d2"
+        ]
+      },
+      {
+        "qualified_name": "BackgroundLearningWorker._inspect_job",
+        "before": null,
+        "after": [
+          194,
+          214,
+          "355344ba665c1d323024b49ffe81b404c7c78c680ff4a05d7579f6098b97f61e"
+        ]
+      },
+      {
+        "qualified_name": "BackgroundLearningWorker._resume_failed_locked",
+        "before": [
+          225,
+          285,
+          "81d9b4cab651f84442da45dc4331a89d48f13f012683ef7b91db8a25c9f6df6a"
+        ],
+        "after": [
+          237,
+          245,
+          "48aa7d723d151572abcaf00aad311b532fbfbafabb0b8878f717494d87f4de6a"
+        ]
+      },
+      {
+        "qualified_name": "BackgroundLearningWorker._resume_locked",
+        "before": null,
+        "after": [
+          247,
+          310,
+          "cd363e3c92581db257a36ae4c06eb79e54f51e1249cc67ed5d0029818fb87f31"
+        ]
+      },
+      {
+        "qualified_name": "BackgroundLearningWorker._scoped_job",
+        "before": [
+          164,
+          179,
+          "d1aa35f2c56f71d7b33acadc60f5620ca84b35c6ed66ab86313b60f438eb034d"
+        ],
+        "after": [
+          170,
+          188,
+          "8a727423413bd1e2e33b31bf49cec5b8100898a20cf37fece7d9cd055b139d21"
+        ]
+      },
+      {
+        "qualified_name": "BackgroundLearningWorker.inspect_job",
+        "before": [
+          181,
+          202,
+          "5cec2233a7b6073d4b61a01f5338af3b9d2202c266557422c07c0bc2dfb97b2d"
+        ],
+        "after": [
+          190,
+          192,
+          "16f604d78dae89e6e9eee5df4a2429115c2fcc38403b7d0834646ebda36df1b8"
+        ]
+      },
+      {
+        "qualified_name": "BackgroundLearningWorker.run_once",
+        "before": [
+          91,
+          145,
+          "fa393ef50b08b0cfb90136ebfecb4a2f74be1eaa31888a922ab72e9b967c7b4e"
+        ],
+        "after": [
+          97,
+          151,
+          "3c17ab056d57027f55a25f30b0810c6d60892d8063448a7e55ae6e4e0b693868"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "src/fyralis/providers/codex_transport.py",
+    "old_source": "/Users/rachinkalakheti/.local/share/fyralis/qualifications/alpen-assimilation-learning-flow-20261102-01/runtime-24/src/fyralis/providers/codex_transport.py",
+    "changed_functions": [
+      {
+        "qualified_name": "_terminate_process_group",
+        "before": [
+          446,
+          457,
+          "7f1952b8363d12dbf45192e98ff22364bc20f179845fc2f79de1593ae36c66ba"
+        ],
+        "after": [
+          446,
+          480,
+          "30db0a94ec3785c74db43b0272f51949f307c7ee35a4afbaa43eea2f53a141ed"
+        ]
+      },
+      {
+        "qualified_name": "_terminate_process_group.signal_group",
+        "before": null,
+        "after": [
+          449,
+          470,
+          "a79ee9e79a48f5689aad2ac6f1fdffdcf1027b7f704789374f06eaabe53c0944"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "src/fyralis/providers/codex_cli.py",
+    "old_source": "/Users/rachinkalakheti/.local/share/fyralis/qualifications/alpen-assimilation-learning-flow-20261102-01/runtime-25/src/fyralis/providers/codex_cli.py",
+    "changed_functions": [
+      {
+        "qualified_name": "CodexCliProvider.run_learning_pass_with_tools",
+        "before": [
+          4544,
+          5796,
+          "67062c851fa00bc9bf6b0f3f230fa199ea01e644d0627d2f19ea8fee8c4aad34"
+        ],
+        "after": [
+          4544,
+          5832,
+          "3d82eac377a7511fb8787fff81aa245b0df506e7560f4ad92203bb280d516940"
+        ]
+      },
+      {
+        "qualified_name": "CodexCliProvider.run_learning_pass_with_tools.check_learning_contact",
+        "before": [
+          5726,
+          5733,
+          "0c6f08591391ba90006f9f02456a2869fa6ce3731458bd6fd3fe74c68e0b671f"
+        ],
+        "after": [
+          5762,
+          5769,
+          "90390d926d1afd97fa068a1e2dd3a676d0e9b357c9e021f37aaadf869a610ea9"
+        ]
+      },
+      {
+        "qualified_name": "CodexCliProvider.run_learning_pass_with_tools.checkpoint_learning_phase",
+        "before": [
+          5134,
+          5164,
+          "3d31cfe41b17f7ef0a300345c89cb17b7b16f177a6c8a4959b89ec87e0314c3a"
+        ],
+        "after": [
+          5143,
+          5174,
+          "bc0493d99f8f7a3041ad672b8dee222973466287a94a698da8aa57be78c82b74"
+        ]
+      },
+      {
+        "qualified_name": "CodexCliProvider.run_learning_pass_with_tools.learning_tool",
+        "before": [
+          5530,
+          5590,
+          "aa19b6e79dafe4a8e1dd0b74e3acfb56cf3954e8d928d17725ae8771debdbe27"
+        ],
+        "after": [
+          5544,
+          5626,
+          "d804d3762e052551c19b5a1bd791788b2fd36c76d9869484bcd95a651fd5611f"
+        ]
+      },
+      {
+        "qualified_name": "CodexCliProvider.run_learning_pass_with_tools.learning_tool.invoke",
+        "before": [
+          5531,
+          5588,
+          "fbb084da9b9a812282ece4d50b5e016e842e1ee12410b54f7e56fe32bc4f80be"
+        ],
+        "after": [
+          5545,
+          5624,
+          "5cee2ddb72bfcc9e3deb01fab5b8c25bb4081811b81d30d7b5248a990fa3c825"
+        ]
+      },
+      {
+        "qualified_name": "CodexCliProvider.run_learning_pass_with_tools.session_time_budget",
+        "before": [
+          4566,
+          4572,
+          "5ac1364558abcca12cec568bf15ebc68c5d02607140305dcfa4e94df9e6f23f2"
+        ],
+        "after": [
+          4571,
+          4581,
+          "18a234524e40e7cf851dd7f182b7e0e3a77df0bc2b27d40e2901ab6b4ce2c6e2"
+        ]
+      }
+    ]
+  },
+  {
+    "file": "src/fyralis/retrieval/postgres.py",
+    "old_source": "/Users/rachinkalakheti/.local/share/fyralis/qualifications/alpen-assimilation-learning-flow-20261102-01/runtime-15/src/fyralis/retrieval/postgres.py",
+    "changed_functions": [
+      {
+        "qualified_name": "PostgresRetrieval._resolve_source_read",
+        "before": [
+          1643,
+          1675,
+          "2f4b70f7ab5b3d59d23d20733bdef2f8ec89ffa3fc67d709f79cb80f8c53ad9a"
+        ],
+        "after": [
+          1643,
+          1681,
+          "28433d413363396b78c1968974409db254f62ac7d12ef0e3dfd2461edddff5df"
+        ]
+      },
+      {
+        "qualified_name": "PostgresRetrieval._resolve_source_read.resolve",
+        "before": null,
+        "after": [
+          1661,
+          1668,
+          "da26bd25af4a3de633c88bb51e6644e144454cf72cb1a06ab260aa1febb61231"
+        ]
+      },
+      {
+        "qualified_name": "PostgresRetrieval.reauthorize_source_pages",
+        "before": [
+          1701,
+          1738,
+          "6f1e87edfa76cef1837fcc82fe4959bdeef7c80d373e89a299a90b5c97a78d9b"
+        ],
+        "after": [
+          1707,
+          1756,
+          "8b2cd9fee1e4423798688060bea1bcf561658b48602a1b46c189733642a49c06"
+        ]
+      }
+    ]
+  }
+]

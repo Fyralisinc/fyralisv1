@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fixtureCompany, fixtureGoals, fixtureFocus } from "../data/fixture";
-import { ApiError, api } from "./client";
+import { activateBrowserSession, ApiError, api } from "./client";
+import { workApi } from "./work";
 
 const json = (body: unknown) =>
   new Response(JSON.stringify(body), {
@@ -9,44 +10,153 @@ const json = (body: unknown) =>
   });
 
 describe("product API client", () => {
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(async () => {
+    // Each case owns a separate browser lifetime, including a prior suspended session.
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(json({ authenticated: false })),
+    );
+    await api.logout();
+    vi.unstubAllGlobals();
+  });
+
+  it("downloads the exact artifact revision using the active browser session context", async () => {
+    activateBrowserSession({
+      authenticated: true, csrf_token: "csrf",
+      actor_object_id: "requester", session_context: "bound-file", context_required: true,
+    });
+    const fetch = vi.fn().mockResolvedValue(new Response("approved bytes", {
+      headers: { "X-Fyralis-Session-Context": "bound-file" },
+    }));
+    vi.stubGlobal("fetch", fetch);
+    const file = await workApi.download(
+      {resource_id:"files",artifact_id:"case:release.md",logical_revision:2,
+       sha256:"digest",media_type:"text/markdown",byte_count:14},
+      new AbortController().signal,
+    );
+    expect(await file.text()).toBe("approved bytes");
+    const [path, init] = fetch.mock.calls[0];
+    expect(path).toBe("/api/artifacts/files/case%3Arelease.md?revision=2&download=1");
+    expect(init.credentials).toBe("same-origin");
+    expect(init.headers.get("X-Fyralis-Session-Context")).toBe("bound-file");
+  });
+
+  it("withholds a download if the operator changes while the bytes arrive", async () => {
+    activateBrowserSession({
+      authenticated: true, csrf_token: "csrf",
+      actor_object_id: "requester", session_context: "first-file", context_required: true,
+    });
+    const response = new Response("private bytes", {
+      headers: { "X-Fyralis-Session-Context": "first-file" },
+    });
+    const blob = vi.spyOn(response,"blob").mockImplementation(async () => {
+      activateBrowserSession({
+        authenticated: true, csrf_token: "csrf-new",
+        actor_object_id: "another", session_context: "second-file", context_required: true,
+      });
+      return new Blob(["private bytes"]);
+    });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response));
+    await expect(workApi.download(
+      {resource_id:"files", artifact_id:"brief.md", logical_revision:1,
+       sha256:"digest", media_type:"text/markdown",byte_count:13},
+      new AbortController().signal,
+    )).rejects.toMatchObject({status:401,code:"session_changed"});
+    expect(blob).toHaveBeenCalledOnce();
+  });
 
   it("refreshes a shared-cookie CSRF mismatch once and replays the identical unexecuted command", async () => {
-    const denied = () => new Response(JSON.stringify({ error: "csrf_required" }), { status: 403 });
-    const fetch = vi.fn()
-      .mockResolvedValueOnce(json({ authenticated: true, csrf_token: "first-tab" }))
+    const denied = () =>
+      new Response(JSON.stringify({ error: "csrf_required" }), { status: 403 });
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(
+        json({ authenticated: true, csrf_token: "first-tab" }),
+      )
       .mockResolvedValueOnce(denied())
-      .mockResolvedValueOnce(json({ authenticated: true, csrf_token: "current-cookie" }))
-      .mockResolvedValueOnce(json({ status: "completed", conversation_id: "same-command", answer: "Saved answer" }));
+      .mockResolvedValueOnce(
+        json({ authenticated: true, csrf_token: "current-cookie" }),
+      )
+      .mockResolvedValueOnce(
+        json({
+          status: "completed",
+          conversation_id: "same-command",
+          answer: "Saved answer",
+        }),
+      );
     vi.stubGlobal("fetch", fetch);
     await api.session();
-    expect((await api.ask("Show saved assessment", "atlas")).answer).toBe("Saved answer");
+    expect((await api.ask("Show saved assessment", "atlas")).answer).toBe(
+      "Saved answer",
+    );
     const posts = fetch.mock.calls.filter(([path]) => path === "/api/ask");
     expect(posts).toHaveLength(2);
     expect(posts[1][1]?.body).toBe(posts[0][1]?.body);
-    expect((posts[0][1]?.headers as Headers).get("X-Fyralis-CSRF")).toBe("first-tab");
-    expect((posts[1][1]?.headers as Headers).get("X-Fyralis-CSRF")).toBe("current-cookie");
+    expect((posts[0][1]?.headers as Headers).get("X-Fyralis-CSRF")).toBe(
+      "first-tab",
+    );
+    expect((posts[1][1]?.headers as Headers).get("X-Fyralis-CSRF")).toBe(
+      "current-cookie",
+    );
   });
 
-  it.each(["goal_read_denied", "csrf_required"])("preserves %s rejection without an unbounded session retry", async (code) => {
-    const denied = () => new Response(JSON.stringify({ error: code }), { status: 403 });
-    const fetch = vi.fn().mockImplementation(async (path) => path === "/api/session"
-      ? json({ authenticated: true, csrf_token: "current" }) : denied());
-    vi.stubGlobal("fetch", fetch);
-    await expect(api.setGoalPinned("atlas", true)).rejects.toMatchObject({ status: 403, code });
-    expect(fetch.mock.calls.filter(([path]) => path !== "/api/session")).toHaveLength(code === "csrf_required" ? 2 : 1);
-    expect(fetch.mock.calls.filter(([path]) => path === "/api/session")).toHaveLength(code === "csrf_required" ? 1 : 0);
-  });
+  it.each(["goal_read_denied", "csrf_required"])(
+    "preserves %s rejection without an unbounded session retry",
+    async (code) => {
+      const denied = () =>
+        new Response(JSON.stringify({ error: code }), { status: 403 });
+      const fetch = vi
+        .fn()
+        .mockImplementation(async (path) =>
+          path === "/api/session"
+            ? json({ authenticated: true, csrf_token: "current" })
+            : denied(),
+        );
+      vi.stubGlobal("fetch", fetch);
+      await expect(api.setGoalPinned("atlas", true)).rejects.toMatchObject({
+        status: 403,
+        code,
+      });
+      expect(
+        fetch.mock.calls.filter(([path]) => path !== "/api/session"),
+      ).toHaveLength(code === "csrf_required" ? 2 : 1);
+      expect(
+        fetch.mock.calls.filter(([path]) => path === "/api/session"),
+      ).toHaveLength(code === "csrf_required" ? 1 : 0);
+    },
+  );
 
   it("does not replay a rejected command under a different person", async () => {
-    const fetch = vi.fn()
-      .mockResolvedValueOnce(json({ authenticated: true, actor_object_id: "person-a", csrf_token: "first" }))
-      .mockResolvedValueOnce(new Response(JSON.stringify({ error: "csrf_required" }), { status: 403 }))
-      .mockResolvedValueOnce(json({ authenticated: true, actor_object_id: "person-b", csrf_token: "next" }));
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(
+        json({
+          authenticated: true,
+          actor_object_id: "person-a",
+          csrf_token: "first",
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: "csrf_required" }), {
+          status: 403,
+        }),
+      )
+      .mockResolvedValueOnce(
+        json({
+          authenticated: true,
+          actor_object_id: "person-b",
+          csrf_token: "next",
+        }),
+      );
     vi.stubGlobal("fetch", fetch);
     await api.session();
-    await expect(api.setGoalPinned("atlas", true)).rejects.toMatchObject({ status: 401, code: "session_changed" });
-    expect(fetch.mock.calls.filter(([path]) => path !== "/api/session")).toHaveLength(1);
+    await expect(api.setGoalPinned("atlas", true)).rejects.toMatchObject({
+      status: 401,
+      code: "session_changed",
+    });
+    expect(
+      fetch.mock.calls.filter(([path]) => path !== "/api/session"),
+    ).toHaveLength(1);
   });
 
   it("reads one catalog page and preserves continuation for explicit load-more", async () => {

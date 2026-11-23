@@ -597,7 +597,20 @@ def test_unavailable_preflight_is_correctable_without_claiming_an_unknown_write(
     )
     result = dispatcher.invoke(P, action)
     assert result.status == "rejected" and result.feedback.code == "slack_read_unavailable"
+    assert result.feedback.retry_not_before is None
     assert not state["writes"]
+    read = dispatcher.invoke(
+        P,
+        request(
+            bindings,
+            "slack.people.search",
+            "unavailable-standalone-read",
+            resource_ids=["UROHAN"],
+            query="Rohan",
+        ),
+    )
+    assert read.status == "rejected" and read.feedback.code == "provider_unavailable"
+    assert read.feedback.retry_not_before == NOW + timedelta(seconds=1)
     state["preflight_fail"] = False
     corrected = request(
         bindings,

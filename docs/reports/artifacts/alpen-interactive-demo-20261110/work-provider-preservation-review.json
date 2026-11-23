@@ -1,0 +1,22 @@
+{
+  "requirement": "Preserve host-owned identity, correction, handoffs, completion evidence and native effects while closing actual native tool schemas before structured dispatch.",
+  "prior_bodies": {
+    "test_host_owned_fields_complete_on_first_attempt_through_native_transport_and_runner": {
+      "existing_body_and_assertions_unchanged": true,
+      "body_sha256": "3227af9495b55dd4f3fa910d8a644d4285ed0bce673c2c622c03ea1be053e57c"
+    },
+    "test_current_bound_tools_and_host_owned_handoffs_complete_first_attempt": {
+      "existing_body_and_assertions_unchanged": true,
+      "body_sha256": "3f23dc6bed2c225b2057c5348d99f942b5b85e981c92675f3f934e6986c137dc"
+    }
+  },
+  "decoder_unchanged": true,
+  "source_change": "Close each tool schema in its own definitions scope; close final response after composition. No authority/identity/decoder/receipt/grant change.",
+  "tested_files": {
+    "src/fyralis/providers/work.py": "da23b185381c6b417ed45fa829493e9e1fbc1a97c4db84f0000717244a517abf",
+    "tests/execution/test_work_provider.py": "0d527fee4364db314426b4f5aea1905a70e45f3f712d5379634da253b8b8ca36"
+  },
+  "executed_proof": "work-schema-final.log",
+  "proof_sha256": "341d5dca33250b815baddbafb6001e174c20bf1716bb74f3d612e77777db8938",
+  "unrelated_observed_failure": "test_goal_choices_bind_execution_versions_and_authority_scope failed in the broader first run; Goal code was unchanged and is outside this Work-schema repair."
+}

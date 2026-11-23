@@ -1,0 +1,21 @@
+{
+  "samples": [
+    {
+      "sample_id": "alpen-overview-1",
+      "delivered_entry_count": 14,
+      "pinning_delivered": true,
+      "pinning_selected": true,
+      "bridge_delivered": true,
+      "bridge_selected": true
+    },
+    {
+      "sample_id": "alpen-overview-2",
+      "delivered_entry_count": 14,
+      "pinning_delivered": true,
+      "pinning_selected": false,
+      "bridge_delivered": true,
+      "bridge_selected": false
+    }
+  ],
+  "conclusion": "This repeated-overview failure skips whole available pinning/bridge answers. Unlike the previous cited-but-compressed loss, both target versions are absent from its basis. Two different semantic omission mechanisms remain possible."
+}

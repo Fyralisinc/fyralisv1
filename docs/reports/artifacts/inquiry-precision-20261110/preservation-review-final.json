@@ -1,0 +1,33 @@
+{
+  "review": "Route the shared semantic policy through the required public component export. No removed or changed witness bodies, authority, schemas or assertions; reviewed file hashes updated. Original reviewed version-only and v5-replay changes are in preservation-review.json.",
+  "files": {
+    "src/fyralis/providers/codex_cli.py": {
+      "old": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605",
+      "new": "cf8d517364ca6130444913ccb655f8345085b4772238b41d2e0e263f36b48beb",
+      "guarantees": [
+        "model-host-bookkeeping-ownership",
+        "learning-cross-cycle-core-closure",
+        "learning-provider-callback-phase-continuity",
+        "company-learning-intent-conformance",
+        "goal-native-identity-continuity",
+        "learning-complete-operation-reuse",
+        "native-goal-read-ownership",
+        "goal-flow-core-continuity",
+        "goal-host-work-owned-boundaries",
+        "assimilation-learning-graceful-settlement",
+        "active-path-lifecycle-and-learning-delivery",
+        "semantic-contract-ownership",
+        "structural-host-work-owner-bounds",
+        "learning-host-contact-checkpoint-and-page-reuse"
+      ]
+    },
+    "src/fyralis/semantic_loop/__init__.py": {
+      "old": "e65e559010a74880b60c75f60b38ecee64a9d820355ff6a1a3ed8c761b7e5fb0",
+      "new": "35a2398209f5b56ca2de8d3bb504b41f91458e01ff887584e485dc2b998c4dca",
+      "guarantees": [
+        "goal-flow-core-continuity"
+      ]
+    }
+  },
+  "guarantees_retained": 106
+}

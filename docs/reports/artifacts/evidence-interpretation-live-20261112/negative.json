@@ -1,0 +1,126 @@
+{
+  "review": {
+    "learning_run_id": "capability-review:feabba6ed1cf996688b0f41de549fd5d",
+    "result": {
+      "learning_run_id": "capability-review:feabba6ed1cf996688b0f41de549fd5d",
+      "outcomes": [
+        {
+          "capability_writes": [
+            {
+              "capability_id": "capability:6e49b47caeeef59df8f96dffaa5f0e2ae06f9cdc",
+              "version": 1
+            }
+          ],
+          "tenant_id": "human-value:negative",
+          "seed_id": "capability-review:feabba6ed1cf996688b0f41de549fd5d:seed:1:4e08f05d73ec",
+          "disposition": "investigation",
+          "provider_calls": 0,
+          "search_count": 1,
+          "admission_receipt": null,
+          "state_write": null,
+          "investigation_ids": [
+            "inv_9252fb9a3b2d28e4b91e0515eab93b52"
+          ],
+          "reason": "Working explanation (provisional):\nFor CementCo bill B-017, the billed amount in the issued account is 17 tonnes. Maya, who checks supplier bills against delivery records, corrected her earlier unchecked 16 figure after she reports inspecting receiving note R-41 in the receiving binder: she says it records 15.5 metric tonnes for B-017. On comparable mass units, the reported difference is 1.5 tonnes, a derived comparison, not verification of the original note or a determination of the right payable quantity. Her prior 16 reading remains history, not the current claim. Maya says the difference remains unsettled and B-017 remains on hold; approval and payment are unknown. Search of accessible sources returned the same account, not the original R-41, B-017 or a later reconciliation. The most useful next evidence is for someone with access to inspect the original R-41 and the bill, then obtain any reconciliation/disposition record. Maya supplied a usable locator and says she cannot supply the original; repeating a location request or asking her to approve the transcript would add little. The account supports an attributed practice of comparing supplier bills with delivery records and this reported episode of checking R-41. It does not establish a documented or approved company procedure or reliable end-to-end resolution.\n\nPublication assessment:\nMaya's correction resolves which figure she currently reports from R-41, but not what the original note actually says or which quantity CementCo should accept for the held bill. The calculated 1.5-tonne difference is based on reported values. Search found only the same report, so a discrepancy remains the best bounded account while transcription/reading error or later reconciliation cannot be ruled out. The original R-41 and any disposition could change that ranking. Maya already supplied the location and says she cannot supply the original; another interruption to her has low marginal value. No human question is issued.\n\nRead coverage (bounded):\nThe accessible search returned Maya's account, not the original R-41, bill B-017, or later disposition records; no claim of exhaustive company record coverage or current status beyond her report.",
+          "completed_at": "2026-11-12T18:30:24.980867Z",
+          "replayed": true
+        }
+      ],
+      "provider_sessions": 1,
+      "replayed": false
+    },
+    "assessment": null,
+    "question_id": null,
+    "investigation_id": "inv_9252fb9a3b2d28e4b91e0515eab93b52",
+    "question": null,
+    "resolution_need": "Inspect the original receiving note R-41 in the receiving binder against bill B-017, and obtain any later reconciliation or disposition record that determines the quantity and whether the hold was resolved. Keep 17 tonnes billed, 15.5 metric tonnes reported received, and verified received quantity distinct until then.",
+    "human_question": null
+  },
+  "inbox": [],
+  "state": {
+    "owner_object_id": "obj_642ec7985d12b9776934450b2f44f8b9",
+    "subject_object_id": "obj_642ec7985d12b9776934450b2f44f8b9",
+    "subject_name": "CementCo",
+    "context": {
+      "owner_object_id": "obj_642ec7985d12b9776934450b2f44f8b9",
+      "subject_object_id": null,
+      "since": null,
+      "offset": 0
+    },
+    "entries": [
+      {
+        "entry_version_id": "negative-existing-account:1",
+        "statement": "CementCo: Maya checks supplier bills against delivery records. Bill B-017 records 17 tonnes. In reply to 'Can you share the receiving note or point me to it?', Maya reports: 'I checked receiving note R-41 in the receiving binder after my voice note. It records 15.5 metric tonnes for B-017. I need to correct my earlier 16 figure; I had not checked it. I can point you to R-41, but I cannot supply the original. The quantity difference is still unsettled, and B-017 remains on hold.' The original receiving note has not been inspected by Fyralis; approval and payment remain unknown.",
+        "formation": "observed",
+        "updated_at": "2026-11-13T00:15:24.980867+05:45",
+        "effective_at": null,
+        "evidence_ids": [
+          "ev_618ab44549bd2a7b435cda704355786f"
+        ]
+      }
+    ],
+    "practices": [
+      {
+        "capability_id": "capability:6e49b47caeeef59df8f96dffaa5f0e2ae06f9cdc",
+        "version": 1,
+        "name": "Compare supplier bill quantities with delivery records",
+        "outcome": "A quantity comparison that can identify an unsettled bill/receipt difference for review",
+        "conditions": [],
+        "exclusions": [
+          "Does not establish approval, payment, or authority to resolve a bill"
+        ],
+        "unknowns": [
+          "Whether a written or approved procedure governs this practice",
+          "Who decides and records a discrepancy resolution"
+        ],
+        "steps": [
+          {
+            "key": "compare",
+            "action": "Check supplier bill quantity against the delivery or receiving record and note a difference",
+            "role": "Maya, as reported for CementCo",
+            "inputs": [
+              "Supplier bill",
+              "Delivery or receiving record"
+            ],
+            "outputs": [
+              "Quantity comparison"
+            ],
+            "component": null,
+            "support": [
+              {
+                "entry_version_id": "negative-existing-account:1"
+              }
+            ]
+          }
+        ],
+        "handoffs": [],
+        "episodes": [
+          {
+            "key": "b017_r41",
+            "summary": "Maya reports checking R-41 after her voice note and correcting her earlier unchecked 16 figure to 15.5 metric tonnes for B-017, whose bill records 17 tonnes. She reports the difference unsettled and the bill on hold. The original note, approval and payment remain unverified.",
+            "step_status": {
+              "compare": "reported_done"
+            },
+            "support": [
+              {
+                "entry_version_id": "negative-existing-account:1"
+              }
+            ]
+          }
+        ],
+        "needs_review": false
+      }
+    ],
+    "inquiries": [
+      {
+        "investigation_id": "inv_9252fb9a3b2d28e4b91e0515eab93b52",
+        "status": "open",
+        "question": "What quantity should CementCo use to resolve B-017's hold, given the billed 17 tonnes and Maya's corrected report that receiving note R-41 records 15.5 metric tonnes?",
+        "working_state": "Working explanation (provisional):\nFor CementCo bill B-017, the billed amount in the issued account is 17 tonnes. Maya, who checks supplier bills against delivery records, corrected her earlier unchecked 16 figure after she reports inspecting receiving note R-41 in the receiving binder: she says it records 15.5 metric tonnes for B-017. On comparable mass units, the reported difference is 1.5 tonnes, a derived comparison, not verification of the original note or a determination of the right payable quantity. Her prior 16 reading remains history, not the current claim. Maya says the difference remains unsettled and B-017 remains on hold; approval and payment are unknown. Search of accessible sources returned the same account, not the original R-41, B-017 or a later reconciliation. The most useful next evidence is for someone with access to inspect the original R-41 and the bill, then obtain any reconciliation/disposition record. Maya supplied a usable locator and says she cannot supply the original; repeating a location request or asking her to approve the transcript would add little. The account supports an attributed practice of comparing supplier bills with delivery records and this reported episode of checking R-41. It does not establish a documented or approved company procedure or reliable end-to-end resolution.\n\nPublication assessment:\nMaya's correction resolves which figure she currently reports from R-41, but not what the original note actually says or which quantity CementCo should accept for the held bill. The calculated 1.5-tonne difference is based on reported values. Search found only the same report, so a discrepancy remains the best bounded account while transcription/reading error or later reconciliation cannot be ruled out. The original R-41 and any disposition could change that ranking. Maya already supplied the location and says she cannot supply the original; another interruption to her has low marginal value. No human question is issued.\n\nRead coverage (bounded):\nThe accessible search returned Maya's account, not the original R-41, bill B-017, or later disposition records; no claim of exhaustive company record coverage or current status beyond her report.",
+        "next_needed": "Inspect the original receiving note R-41 in the receiving binder against bill B-017, and obtain any later reconciliation or disposition record that determines the quantity and whether the hold was resolved. Keep 17 tonnes billed, 15.5 metric tonnes reported received, and verified received quantity distinct until then."
+      }
+    ],
+    "next_offset": null,
+    "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+  }
+}

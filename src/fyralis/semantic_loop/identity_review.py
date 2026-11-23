@@ -14,8 +14,9 @@ from fyralis.objects import (
     ObjectReader,
     ObjectResolver,
 )
+from fyralis.semantic_loop.delivered_quotes import normalize_delivered_quotes
 
-IDENTITY_REVIEW_VERSION = "learning-identity-review-v4"
+IDENTITY_REVIEW_VERSION = "learning-identity-review-v5-source-quotes"
 IDENTITY_REVIEW_TOOL_LIMIT = 16
 
 IDENTITY_REVIEW_PROMPT = """Perform a read-only identity maintenance task inside Learning.
@@ -33,6 +34,8 @@ Ask what evidence would distinguish the same thing from related, successor or se
 Use search_identity_evidence(pair, query) for missing identity mappings or contrary evidence;
 use focused keyword queries, quoted phrases or OR, not long natural-language questions. Search
 returns at most four authorized sources, with at most four searches inside the shared tool budget.
+At most 14 of the 16 operations may acquire sources; submission and one correction are reserved
+within that same total. Budget feedback reports remaining operations.
 Acquired sources are citable only for the requested pair; acquisition creates no Object binding.
 No hit means this bounded keyword search found nothing, not that an identity mapping does not exist.
 For same/distinct, cite evidence for both Objects and explain the identity-specific inference and
@@ -128,6 +131,7 @@ class IdentityReviewSession:
         self._sources = {f"S{i}": s for i, s in enumerate(sources.values(), 1)}
         self._source_handles = {s.evidence_id: h for h, s in self._sources.items()}
         self._delivered = {h: [s.text] for h, s in self._sources.items()}
+        self._source_positions: dict[str, int] = {}
         self._searched_pairs: dict[str, set[EvidenceId]] = {h: set() for h in self._pairs}
         self._calls = 0
         self._search_calls = 0
@@ -162,6 +166,7 @@ class IdentityReviewSession:
             "registry_version": self.population.registry_version,
             "evidence_sequence": self.population.evidence_sequence,
             "coverage": self.population.coverage,
+            "budget": self.budget(),
             "objects": [
                 {
                     "handle": h,
@@ -235,6 +240,7 @@ class IdentityReviewSession:
                 "evidence_sequence": self.population.evidence_sequence,
                 "sources": [self._source_packet(h) for h in handles],
                 "coverage": "At most four authorized keyword hits; a miss is not absence proof",
+                "budget": self.budget(),
             }
         except ValueError as error:
             return self._reject(str(error))
@@ -265,15 +271,28 @@ class IdentityReviewSession:
                         "Source reference access changed; start a fresh identity review"
                     )
 
-    def _begin(self) -> None:
-        self._calls += 1
-        if self._calls > IDENTITY_REVIEW_TOOL_LIMIT:
-            raise ValueError("Identity review tool budget exhausted")
-        self._fresh()
+    def budget(self) -> dict[str, int]:
+        return {
+            "total_calls_remaining": max(0, IDENTITY_REVIEW_TOOL_LIMIT - self._calls),
+            "source_calls_remaining": max(0, IDENTITY_REVIEW_TOOL_LIMIT - 2 - self._calls),
+            "total_call_limit": IDENTITY_REVIEW_TOOL_LIMIT,
+        }
 
-    def read_source(self, source: str, offset: int) -> dict[str, object]:
+    def _begin(self, *, control: bool = False) -> None:
+        if self._calls >= IDENTITY_REVIEW_TOOL_LIMIT:
+            raise ValueError("Identity review tool budget exhausted")
+        if not control and self._calls >= IDENTITY_REVIEW_TOOL_LIMIT - 2:
+            raise ValueError(
+                "Identity source allowance exhausted; submit delivered support or "
+                "unresolved. Submission/correction remain within 16 operations."
+            )
+        self._fresh()
+        self._calls += 1
+
+    def read_source(self, source: str, offset: int | None = None) -> dict[str, object]:
         try:
             self._begin()
+            offset = self._source_positions.get(source, 0) if offset is None else offset
             if source not in self._sources:
                 raise ValueError("Unknown source; use an issued S handle")
             value = self._evidence.get(
@@ -285,6 +304,9 @@ class IdentityReviewSession:
                 raise ValueError("Offset must be inside the issued source")
             fragment = text[offset : offset + 4000]
             self._delivered[source].append(fragment)
+            self._source_positions[source] = (
+                offset + len(fragment) if offset + len(fragment) < len(text) else offset
+            )
             return {
                 "source": source,
                 "offset": offset,
@@ -293,6 +315,7 @@ class IdentityReviewSession:
                 if offset + len(fragment) < len(text)
                 else None,
                 "total_characters": len(text),
+                "budget": self.budget(),
             }
         except ValueError as error:
             return self._reject(str(error))
@@ -301,14 +324,21 @@ class IdentityReviewSession:
         result: dict[str, object] = {
             "acknowledged": False,
             "message": message,
+            "budget": self.budget(),
         }
         self.rejected.append(result)
         return result
 
     def submit(self, raw: object) -> dict[str, object]:
         try:
-            self._begin()
+            self._begin(control=True)
             output = IdentityReviewOutput.model_validate_json(json.dumps(raw))
+            normalized, issues = normalize_delivered_quotes(
+                output.model_dump(mode="json"), self._delivered
+            )
+            if issues:
+                raise ValueError(json.dumps(issues))
+            output = IdentityReviewOutput.model_validate_json(json.dumps(normalized))
             pairs = [d.pair for d in output.decisions]
             if len(pairs) != len(set(pairs)) or set(pairs) != set(self._pairs):
                 raise ValueError("Decide every issued pair exactly once: " + ",".join(self._pairs))

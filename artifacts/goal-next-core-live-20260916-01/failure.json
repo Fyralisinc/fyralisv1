@@ -1,7 +1,0 @@
-{
-  "stage": "provider_constructor",
-  "type": "TypeError",
-  "message": "Qualification harness supplied wrong diagnostic sink argument names; corrected to existing provider interface.",
-  "physical_calls": 0,
-  "database_created": false
-}

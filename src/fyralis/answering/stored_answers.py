@@ -69,10 +69,17 @@ def stored_answer(
     state_entry_version_id: str | None,
 ) -> GroundedAnswer | None:
     from fyralis.answering.service import _released_citation, render_citation
-    from fyralis.semantic_loop.question_intent import (
-        broader_state_requested, first_person_question, recent_company_question, requires_originals,
+    from fyralis.semantic_loop import (
+        broader_state_requested,
+        first_person_question,
+        recent_company_question,
+        requires_originals,
     )
 
+    # A State-only answer cannot account for an additional saved judgment. The
+    # ordinary one-author synthesis owns the combined meaning and full receipt.
+    if request.goal_saved_context is not None and request.goal_saved_context.records:
+        return None
     if service._state_reader is None:
         if state_entry_version_id is not None:
             raise QuestionNotAnswered("Stored answer lookup is unavailable")
@@ -97,7 +104,7 @@ def stored_answer(
     matched_by_embedding = False
     if (not matches and request.user_message is None and state_entry_version_id is None
             and service._question_index is not None):
-        from fyralis.semantic_loop.object_states import ObjectLocalStateConflict
+        from fyralis.semantic_loop import ObjectLocalStateConflict
 
         try:
             nomination = service._question_index.equivalent(request.tenant_id, request.question)

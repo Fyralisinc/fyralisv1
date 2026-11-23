@@ -1,4 +1,4 @@
-"""Single-operator Goal API host with explicit server-owned authority."""
+"Single-operator Goal API host with explicit server-owned authority."
 
 import json
 import re
@@ -13,14 +13,13 @@ from fyralis.app.capability_requests import CapabilityOperationGrant
 from fyralis.app.compose import RuntimeApplication
 from fyralis.app.goal_declaration_http import GoalDeclarationHttpApp
 from fyralis.app.goal_declarations import GoalDeclarationGrant
+from fyralis.app.human_contact import ContactPolicy
 from fyralis.app.goal_gap_http import GoalGapHttpApp
 from fyralis.app.shared_identity_batch import SharedBatchModel, SharedIdentityBatchRunner
-from fyralis.foundation import Contract, ObjectId, PrincipalContext
-from fyralis.semantic_loop import GoalVersion
-from fyralis.semantic_loop.capability_operations import Role
+from fyralis.foundation import Contract, ObjectId, PrincipalContext, parse_bearer_authorization
+from fyralis.semantic_loop import GoalVersion, Role
 
 _TOKEN = re.compile(r"[A-Za-z0-9._~+/-]+=*", re.ASCII)
-_AUTHORIZATION = re.compile(r"Bearer +([A-Za-z0-9._~+/-]+=*)", re.ASCII | re.IGNORECASE)
 
 
 class GoalHostPolicy(Contract):
@@ -38,6 +37,8 @@ class GoalHostPolicy(Contract):
     capability_resource_object_ids: frozenset[ObjectId] = frozenset()
     declaration_owner_object_ids: frozenset[ObjectId] = frozenset()
     clarification_owner_object_ids: frozenset[ObjectId] = frozenset()
+    human_report_owner_object_ids: frozenset[ObjectId] = frozenset()
+    human_contact_policy: ContactPolicy | None = None
     refresh_owner_object_ids: frozenset[ObjectId] = frozenset()
     review_owner_object_ids: frozenset[ObjectId] = frozenset()
     consolidate_owner_object_ids: frozenset[ObjectId] = frozenset()
@@ -58,6 +59,7 @@ class GoalHostPolicy(Contract):
             self.capability_provider_object_id
             or self.declaration_owner_object_ids
             or self.clarification_owner_object_ids
+            or self.human_report_owner_object_ids
             or self.outcome_observation_owner_object_ids
             or self.graph_owner_object_ids
             or self.authority_binding_owner_object_ids
@@ -106,10 +108,19 @@ class GoalHostPolicy(Contract):
     ) -> GoalDeclarationGrant | None:
         return self._grant(principal, owner, self.declaration_owner_object_ids)
 
+    def human_inquiry_authorizer(
+        self, principal: PrincipalContext, owner: ObjectId
+    ) -> GoalDeclarationGrant | None:
+        return self._grant(principal, owner, self.human_report_owner_object_ids)
+
     def clarification_authorizer(
         self, principal: PrincipalContext, owner: ObjectId
     ) -> GoalDeclarationGrant | None:
-        return self._grant(principal, owner, self.clarification_owner_object_ids)
+        return self._grant(
+            principal,
+            owner,
+            self.clarification_owner_object_ids | self.human_report_owner_object_ids,
+        )
 
     def gap_authorizer(self, principal: PrincipalContext, goal: GoalVersion) -> bool:
         return (
@@ -262,17 +273,17 @@ class GoalApiHttpApp:
             )
 
     def _authenticate(self, headers: Mapping[str, str]) -> PrincipalContext | None:
-        match = _AUTHORIZATION.fullmatch(headers.get("authorization", ""))
-        if match is None:
+        token = parse_bearer_authorization(headers.get("authorization", ""))
+        if token is None:
             return None
         if not secrets.compare_digest(
-            match[1].encode("ascii"), self._secret.get_secret_value().encode("ascii")
+            token.encode("ascii"), self._secret.get_secret_value().encode("ascii")
         ):
             return None
         return self._policy.principal
 
     def authenticate(self, headers: Mapping[str, str]) -> PrincipalContext | None:
-        """Expose the host's server-owned authentication to an outer product transport."""
+        "Expose the host's server-owned authentication to an outer product transport."
         return self._authenticate(headers)
 
     async def __call__(

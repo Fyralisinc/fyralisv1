@@ -43,6 +43,7 @@ from fyralis.app.goal_gaps import (
 from fyralis.app.goal_next import GoalNextService
 from fyralis.app.goal_outcomes import GoalOutcomeService
 from fyralis.foundation import PrincipalContext
+from fyralis.providers import CodexCliTimeout, ConversationAllowanceExceeded
 
 
 class GoalGapHttpApp:
@@ -214,6 +215,21 @@ class GoalGapHttpApp:
             GoalOutcomeConflict,
         ):
             code, result = 409, {"error": "goal_gap_conflict"}
+        except CodexCliTimeout:
+            code, result = 504, {
+                "error": "model_timed_out",
+                "message": (
+                    "The model timed out. Saved results remain available; "
+                    "unfinished work was not completed."
+                ),
+            }
+        except ConversationAllowanceExceeded:
+            code, result = 429, {
+                "error": "model_allowance_exhausted",
+                "message": (
+                    "The model allowance is exhausted. Already saved results remain available."
+                ),
+            }
         except (ValidationError, ValueError, UnicodeError):
             code, result = 400, {"error": "invalid_gap_request"}
         except Exception:

@@ -3,9 +3,9 @@
 import asyncio
 from collections.abc import Awaitable, Callable, Mapping
 from typing import Any, Literal
-from urllib.parse import unquote
+from urllib.parse import parse_qs, unquote
 
-from pydantic import Field, ValidationError
+from pydantic import Field, ValidationError, model_validator
 
 from fyralis.execution import (
     PreparationCommand,
@@ -15,8 +15,10 @@ from fyralis.execution import (
     WorkRequest,
     WorkService,
 )
+from fyralis.execution.decisions import DecisionReply
 from fyralis.foundation import Contract, PrincipalContext
 from fyralis.product.ask import ProductAskHttpApp
+from fyralis.product.work_assignments import list_assignments, read_assignment
 from fyralis.tools import ToolInvocation, ToolRejected
 
 
@@ -26,13 +28,25 @@ class WorkControl(Contract):
     kind: Literal["cancel", "resume", "reply", "steer", "reconcile"]
     message: str = Field(default="", max_length=4000)
     wait_key: str | None = Field(default=None, max_length=200)
+    decision: DecisionReply | None = None
+
+
+MAX_WORK_TOOL_COMMAND_BYTES = 1_048_576
 
 
 class WorkToolCommand(Contract):
+    """Complete canonical UTF-8 envelope and raw HTTP body each have the same byte budget."""
+
     command_id: str = Field(min_length=1, max_length=200)
     tool: dict[str, Any]
     arguments_json: str = Field(max_length=1_048_576)
     reconcile: bool = False
+
+    @model_validator(mode="after")
+    def bounded_envelope(self) -> "WorkToolCommand":
+        if len(self.model_dump_json().encode("utf-8")) > MAX_WORK_TOOL_COMMAND_BYTES:
+            raise ValueError("Complete UTF-8 tool command must fit within 1048576 bytes")
+        return self
 
 
 class ProductWorkHttpApp:
@@ -66,6 +80,26 @@ class ProductWorkHttpApp:
         try:
             path = str(scope.get("path", ""))
             method = scope.get("method")
+            if method == "GET" and path == "/work/assignments":
+                query = parse_qs(bytes(scope.get("query_string", b"")).decode())
+                page = await asyncio.to_thread(
+                    list_assignments,
+                    self.service.goal_pursuit_service,
+                    principal,
+                    query.get("goal_id", [None])[0],
+                    query.get("cursor", [None])[0],
+                )
+                await reply(send, 200, page.model_dump(mode="json"))
+                return
+            if method == "GET" and path.startswith("/work/assignments/"):
+                result = await asyncio.to_thread(
+                    read_assignment,
+                    self.service.goal_pursuit_service,
+                    principal,
+                    unquote(path.removeprefix("/work/assignments/")),
+                )
+                await reply(send, 200, result.model_dump(mode="json"))
+                return
             if path == "/work/context" and method == "GET":
                 if self.context is None:
                     raise PermissionError("Company work context is unavailable")
@@ -101,14 +135,27 @@ class ProductWorkHttpApp:
                 await reply(send, 200, {"improvement": result.model_dump(mode="json")})
                 return
             if path == "/work/tools/invoke" and method == "POST":
-                body = await ProductAskHttpApp._body(receive)
+                body = await self._tool_body(receive)
                 if body is None:
-                    await reply(send, 413, {"error": "request_too_large"})
+                    await reply(
+                        send,
+                        413,
+                        {
+                            "error": "request_too_large",
+                            "message": "Shorten tool arguments so the complete UTF-8 JSON command "
+                            "fits within 1048576 bytes, then submit the corrected command.",
+                            "max_body_bytes": MAX_WORK_TOOL_COMMAND_BYTES,
+                        },
+                    )
                     return
                 tool_command = WorkToolCommand.model_validate_json(body)
                 invocation = ToolInvocation.model_validate(
                     tool_command.model_dump(exclude={"reconcile"})
                 )
+                if invocation.command_id.startswith("work:"):
+                    raise ValueError(
+                        "Work-owned operations must use their guarded native lifecycle"
+                    )
                 result = await asyncio.to_thread(
                     self.service.runner.dispatcher.invoke,
                     principal,
@@ -118,8 +165,6 @@ class ProductWorkHttpApp:
                 await reply(send, 200, {"result": result.model_dump(mode="json")})
                 return
             if path == "/work" and method == "GET":
-                from urllib.parse import parse_qs
-
                 query = parse_qs(bytes(scope.get("query_string", b"")).decode())
                 page = await asyncio.to_thread(
                     self.service.list,
@@ -142,6 +187,12 @@ class ProductWorkHttpApp:
                 preparation: PreparationCommand | PreparationFeedback = (
                     PreparationCommand.model_validate_json(body)
                 )
+                if isinstance(preparation, PreparationCommand) and preparation.context.kind == "goal_completion":
+                    try:
+                        await asyncio.to_thread(self.service.read, principal, preparation.command_id)
+                    except WorkNotFound:
+                        await reply(send, 409, {"error": "legacy_goal_recovery_only"})
+                        return
                 if self.service.prepare_intent_command is not None and isinstance(
                     preparation, PreparationCommand
                 ):
@@ -183,9 +234,11 @@ class ProductWorkHttpApp:
                         await reply(send, 413, {"error": "request_too_large"})
                         return
                     command = WorkControl.model_validate_json(body)
-                    frame = await asyncio.to_thread(
-                        self.service.control, principal, work_id, **command.model_dump()
+                    result = await asyncio.to_thread(
+                        self.service.control_response, principal, work_id, **command.model_dump()
                     )
+                    await reply(send, 200, result.model_dump(mode="json"))
+                    return
                 else:
                     await reply(send, 405, {"error": "method_not_allowed"})
                     return
@@ -204,3 +257,17 @@ class ProductWorkHttpApp:
             )
         except (ValidationError, ValueError):
             await reply(send, 422, {"error": "invalid_work_request"})
+
+    @staticmethod
+    async def _tool_body(receive: Callable[[], Awaitable[dict[str, Any]]]) -> bytes | None:
+        body = bytearray()
+        while True:
+            message = await receive()
+            if message["type"] != "http.request":
+                return b""
+            chunk = message.get("body", b"")
+            if len(body) + len(chunk) > MAX_WORK_TOOL_COMMAND_BYTES:
+                return None
+            body.extend(chunk)
+            if not message.get("more_body", False):
+                return bytes(body)

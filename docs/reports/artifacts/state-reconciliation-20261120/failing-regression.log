@@ -1,0 +1,17 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_all_state_authors_reconcile_before_adding_focused_answers ________
+
+    def test_all_state_authors_reconcile_before_adding_focused_answers():
+        for prompt in (
+            SEMANTIC_POLICY,
+            *(trusted_instructions(mode, state_only=state_only)
+              for mode in (RunMode.ASSIMILATE, RunMode.RECONCILE)
+              for state_only in (False, True)),
+        ):
+>           assert "RECONCILE THE ACTIVE ANSWER SET" in prompt
+E           assert 'RECONCILE THE ACTIVE ANSWER SET' in "# Fyralis assimilation\n\n## Objective and responsibilities\n\nUpdate Fyralis's company understanding from the suppli...e superseded entries rather than leaving accidental\nduplicates or discarding their independently supported content.\n"
+
+tests/product/test_state_reconciliation_loop.py:15: AssertionError
+=========================== short test summary info ============================
+FAILED tests/product/test_state_reconciliation_loop.py::test_all_state_authors_reconcile_before_adding_focused_answers

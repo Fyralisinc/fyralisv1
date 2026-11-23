@@ -1,3 +1,4 @@
+import { ArtifactDownload } from "./ArtifactDownload";
 import {
   useCallback,
   useEffect,
@@ -7,7 +8,6 @@ import {
 } from "react";
 import { api, ApiError } from "../api/client";
 import type { WorkFrame } from "../model";
-import { artifactDownload } from "../api/work";
 import { useGoalDraft } from "./GoalDrafts";
 import {
   artifactName,
@@ -15,22 +15,44 @@ import {
   workTitle,
   workCase,
   verificationResults,
+  resultArtifacts,
+  resultData,
 } from "./workPresentation";
+
+type WorkControlCommand = Parameters<typeof api.controlWork>[1];
+type WorkWriting = {
+  text: string;
+  waitKey?: string;
+  question?: string;
+  pending?: WorkControlCommand;
+};
 
 export function WorkReceipt({
   initial,
   compact = false,
   inputControls,
+  onWork,
+  onControl,
+  readOnly = false,
+  assignmentStep = false,
+  showPlan = true,
+  decisionAction,
 }: {
   initial: WorkFrame;
   compact?: boolean;
   inputControls?: ReactNode;
+  onWork?: (work: WorkFrame) => void;
+  onControl?: () => void;
+  readOnly?: boolean;
+  assignmentStep?: boolean;
+  showPlan?: boolean;
+  decisionAction?: ReactNode;
 }) {
   const [work, setWork] = useState(initial);
-  const [draft, setDraft] = useGoalDraft(
+  const [draft, setDraft] = useGoalDraft<WorkWriting>(
     `work-reply:${initial.request.command_id}`,
     { text: "", waitKey: initial.wait?.key, question: initial.wait?.question },
-    (value) => Boolean(value.text.trim()),
+    (value) => Boolean(value.text.trim()) || Boolean(value.pending),
     (value) => ({
       title: `Work · ${workTitle(initial)}`,
       content: value.text,
@@ -40,9 +62,16 @@ export function WorkReceipt({
   );
   const message = draft.text;
   const setMessage = (text: string) =>
-    setDraft({ text, waitKey: work.wait?.key, question: work.wait?.question });
+    setDraft((current) => ({
+      ...current,
+      text,
+      waitKey: work.wait?.key,
+      question: work.wait?.question,
+    }));
   const [busy, setBusy] = useState(false);
+  const controlInFlight = useRef(false);
   const [error, setError] = useState("");
+  const [direction, setDirection] = useState("");
   const [readState, setReadState] = useState<"current" | "stale" | "denied">(
     "current",
   );
@@ -60,6 +89,7 @@ export function WorkReceipt({
     acceptFrame(initial);
   }, [initial, acceptFrame]);
   useEffect(() => {
+    if (readOnly) return;
     let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const refresh = async () => {
@@ -95,26 +125,67 @@ export function WorkReceipt({
       active = false;
       if (timer) clearTimeout(timer);
     };
-  }, [initial.request.command_id, work.status, readRetry, acceptFrame]);
+  }, [
+    initial.request.command_id,
+    work.status,
+    readRetry,
+    acceptFrame,
+    readOnly,
+  ]);
   const control = async (
     kind: "cancel" | "resume" | "reply" | "steer" | "reconcile",
+    recover = false,
+    choice?: "approve" | "revise",
   ) => {
+    if (controlInFlight.current || (draft.pending && !recover)) return;
+    const command = recover
+      ? draft.pending
+      : {
+          command_id: crypto.randomUUID(),
+          expected_version: work.version,
+          kind,
+          message,
+          wait_key: kind === "reply" ? (work.wait?.key ?? null) : null,
+          ...(choice && work.wait?.decision
+            ? {
+                decision: {
+                  choice,
+                  basis_digest: work.wait.decision.basis_digest,
+                },
+              }
+            : {}),
+        };
+    if (!command) return;
+    controlInFlight.current = true;
+    setDraft((current) => ({ ...current, pending: command }));
     setBusy(true);
     setError("");
     try {
-      const result = await api.controlWork(work.request.command_id, {
-        command_id: crypto.randomUUID(),
-        expected_version: work.version,
-        kind,
-        message,
-        wait_key: kind === "reply" ? (work.wait?.key ?? null) : null,
-      });
-      acceptFrame(result.work);
+      const result = await api.controlWork(work.request.command_id, command);
+      if (result.kind === "acknowledgement") {
+        setReadState("denied");
+        setError(
+          "The change is confirmed. Work details are unavailable under current access.",
+        );
+      } else {
+        const accepted = acceptFrame(result.work);
+        if (accepted === result.work) onWork?.(accepted);
+      }
+      onControl?.();
+      if (kind === "steer") setDirection(command.message);
       // A completed command owns only the text it sent, not a newer edit.
-      setDraft((current) =>
-        current.text === message ? { ...current, text: "" } : current,
-      );
+      setDraft((current) => ({
+        ...current,
+        pending: undefined,
+        text: current.text === command.message ? "" : current.text,
+      }));
     } catch (controlError) {
+      if (
+        controlError instanceof ApiError &&
+        [409, 422].includes(controlError.status)
+      ) {
+        setDraft((current) => ({ ...current, pending: undefined }));
+      }
       setReadState(
         controlError instanceof ApiError &&
           [401, 403, 404].includes(controlError.status)
@@ -122,15 +193,22 @@ export function WorkReceipt({
           : "stale",
       );
       setError(
-        "The change could not be confirmed. Refresh the current work before retrying.",
+        kind === "steer" &&
+          controlError instanceof ApiError &&
+          controlError.status === 409
+          ? "This step changed while you were writing. Your direction is still here. Review the latest step before sending it again."
+          : "The change could not be confirmed. Refresh the current work before retrying.",
       );
     } finally {
+      controlInFlight.current = false;
       setBusy(false);
     }
   };
   const terminal = ["completed", "failed", "cancelled"].includes(work.status);
   const canReply =
-    work.status === "waiting" && work.wait?.reason === "human_decision";
+    work.status === "waiting" &&
+    work.wait?.reason === "human_decision" &&
+    !work.wait.native_decision_id;
   const plan = work.plan_history?.at(-1);
   const activeStep = plan?.steps.find(
     (step) => step.key === work.active_step_key,
@@ -138,11 +216,37 @@ export function WorkReceipt({
   const invalidated = new Set(work.invalidated_commands ?? []);
   const files = workArtifacts(work);
   const verification = verificationResults(work);
+  const completionCommands = work.completion_commands
+    ? new Set(work.completion_commands)
+    : undefined;
+  const confirmedResults =
+    work.status === "completed" && readState === "current"
+      ? work.results.filter(
+          (result) =>
+            result.status === "completed" &&
+            result.data_json &&
+            !invalidated.has(result.command_id) &&
+            (!completionCommands ||
+              completionCommands.has(result.command_id)) &&
+            !(
+              result.resources?.some((resource) => resource.role === "input") &&
+              !result.resources?.some(
+                (resource) =>
+                  resource.role === "destination" || resource.role === "target",
+              )
+            ) &&
+            (typeof resultData(result)?.text === "string" ||
+              (!resultArtifacts(result).length &&
+                !verification.some(
+                  (check) => check.key === result.command_id,
+                ))),
+        )
+      : [];
   const retryRead = () => {
     explicitReadRetry.current = true;
     setReadRetry((value) => value + 1);
   };
-  const controlsDisabled = busy || readState !== "current";
+  const controlsDisabled = busy || readState !== "current" || !!draft.pending;
   const draftNeedsReview = Boolean(
     message.trim() &&
     canReply &&
@@ -156,15 +260,25 @@ export function WorkReceipt({
     !invalidated.has(lastResult.command_id)
       ? lastResult.feedback?.message
       : undefined;
-  const controls = !terminal && (
+  const canSteer = !work.pending && !work.wait?.native_decision_id;
+  const directSteer = assignmentStep && canSteer && !canReply;
+  const controls = !terminal && !readOnly && (
     <section
       className="work-response"
       aria-label={canReply ? "Your input for this work" : "Work controls"}
     >
       {work.wait && (
         <>
-          <h3>{canReply ? "What I need from you" : "Waiting for an update"}</h3>
-          <p className="work-current-need">{work.wait.question}</p>
+          <h3>
+            {work.wait.native_decision_id && decisionAction
+              ? "Approval required"
+              : canReply
+                ? "What I need from you"
+                : "Waiting for an update"}
+          </h3>
+          {(!work.wait.native_decision_id || !decisionAction) && (
+            <p className="work-current-need">{work.wait.question}</p>
+          )}
         </>
       )}
       {currentFeedback && (
@@ -172,15 +286,26 @@ export function WorkReceipt({
           The last attempt needs a correction: {currentFeedback}
         </p>
       )}
-      {canReply && inputControls}
-      <label>
-        {canReply ? "Your reply" : "Steer this work"}
-        <textarea
-          value={message}
-          maxLength={4000}
-          onChange={(event) => setMessage(event.target.value)}
-        />
-      </label>
+      {work.wait?.native_decision_id ? (
+        (decisionAction ?? (
+          <p>
+            This action is waiting for the authorized approver in Decisions.
+          </p>
+        ))
+      ) : (
+        <label>
+          {work.wait?.decision
+            ? "Your note (optional)"
+            : canReply
+              ? "Your reply"
+              : "Steer this work"}
+          <textarea
+            value={message}
+            maxLength={4000}
+            onChange={(event) => setMessage(event.target.value)}
+          />
+        </label>
+      )}
       {draftNeedsReview && (
         <div role="alert">
           <p>
@@ -195,7 +320,31 @@ export function WorkReceipt({
           </button>
         </div>
       )}
-      {canReply && (
+      {canReply && work.wait?.decision && (
+        <>
+          <p>
+            Your choice applies to the current result and this exact proposed
+            change.
+          </p>
+          <details>
+            <summary>Review proposed change</summary>
+            <pre>{work.wait.decision.action.arguments_json}</pre>
+          </details>
+          <button
+            disabled={controlsDisabled || draftNeedsReview}
+            onClick={() => void control("reply", false, "approve")}
+          >
+            Approve this change
+          </button>
+          <button
+            disabled={controlsDisabled || draftNeedsReview}
+            onClick={() => void control("reply", false, "revise")}
+          >
+            Request revision
+          </button>
+        </>
+      )}
+      {canReply && !work.wait?.decision && (
         <button
           className="work-continue"
           disabled={controlsDisabled || !message.trim() || draftNeedsReview}
@@ -204,6 +353,7 @@ export function WorkReceipt({
           Send reply
         </button>
       )}
+      {canReply && inputControls}
       {work.status === "needs_attention" && (
         <button
           disabled={controlsDisabled}
@@ -212,13 +362,19 @@ export function WorkReceipt({
           Resume with remaining allowance
         </button>
       )}
-      {!work.pending && (
+      {directSteer && (
+        <button
+          className="work-continue"
+          disabled={controlsDisabled || !message.trim()}
+          onClick={() => void control("steer")}
+        >
+          Update direction
+        </button>
+      )}
+      {canSteer && !directSteer && (
         <details className="work-direction">
           <summary>Change the approach</summary>
-          <p>
-            Use the text above to change the plan. This differs from answering
-            the current question.
-          </p>
+          <p>This direction applies to this step of the work.</p>
           <button
             disabled={controlsDisabled || !message.trim()}
             onClick={() => void control("steer")}
@@ -227,13 +383,19 @@ export function WorkReceipt({
           </button>
         </details>
       )}
-      <button
-        className="work-stop"
-        disabled={controlsDisabled}
-        onClick={() => void control("cancel")}
-      >
-        Stop work
-      </button>
+      {assignmentStep ? (
+        <details className="work-direction">
+          <summary>Stop this step</summary>
+          <p>Stops this step. Any effects already sent stay recorded.</p>
+          <button className="work-stop" disabled={controlsDisabled} onClick={() => void control("cancel")}>
+            Stop work
+          </button>
+        </details>
+      ) : (
+        <button className="work-stop" disabled={controlsDisabled} onClick={() => void control("cancel")}>
+          Stop work
+        </button>
+      )}
     </section>
   );
   if (readState === "denied")
@@ -242,6 +404,9 @@ export function WorkReceipt({
         <p role="alert">
           Work details are unavailable under your current access.
         </p>
+        {error.startsWith("The change is confirmed.") && (
+          <p role="status">{error}</p>
+        )}
         <button disabled={refreshing} onClick={retryRead}>
           Retry reading work
         </button>
@@ -263,24 +428,65 @@ export function WorkReceipt({
           </button>
         </>
       )}
-      <p className="work-receipt-title">
-        <strong>{workTitle(work)}</strong>
-      </p>
-      <p className="work-case">{workCase(work)}</p>
-      <p className="work-status" data-status={work.status} role="status">
-        {work.status.replaceAll("_", " ")}
-      </p>
+      {!assignmentStep && (
+        <>
+          <p className="work-receipt-title">
+            <strong>{workTitle(work)}</strong>
+          </p>
+          <p className="work-case">{workCase(work)}</p>
+          <p className="work-status" data-status={work.status} role="status">
+            {work.status.replaceAll("_", " ")}
+          </p>
+        </>
+      )}
+      {showPlan && assignmentStep && !terminal && !work.wait && activeStep && (
+        <p>{activeStep.action}</p>
+      )}
       {controls}
+      {direction && (
+        <p role="status">
+          Direction saved for this step.{" "}
+          {work.plan_needs_revision &&
+            "The plan will be reviewed before continuing."}
+        </p>
+      )}
       {error && <p role="alert">{error}</p>}
+      {!readOnly && draft.pending && !busy && (
+        <div role="status">
+          <p>
+            The previous change is unconfirmed. Recover it before sending
+            another change.
+          </p>
+          <button
+            disabled={refreshing || readState !== "current"}
+            onClick={() => void control(draft.pending!.kind, true)}
+          >
+            Recover previous change
+          </button>
+        </div>
+      )}
       {(files.outputs.length > 0 ||
         files.referenced.length > 0 ||
-        verification.length > 0) && (
+        verification.length > 0 ||
+        confirmedResults.length > 0) && (
         <section className="work-deliverables" aria-label="Work result">
           <h3>
             {work.status === "completed"
               ? "Your result"
               : "Available files and checks"}
           </h3>
+          {confirmedResults.map((result) => (
+            <div
+              id={`work-result-${encodeURIComponent(result.command_id)}`}
+              key={result.command_id}
+            >
+              <WorkResult
+                value={result.data_json!}
+                open
+                showArtifacts={false}
+              />
+            </div>
+          ))}
           {files.outputs.length > 0 && (
             <ul
               className="work-result-files"
@@ -290,13 +496,9 @@ export function WorkReceipt({
                 <li
                   key={`${ref.resource_id}:${ref.artifact_id}:${ref.logical_revision}`}
                 >
-                  <a
-                    href={artifactDownload(ref)}
-                    download
-                    title={ref.artifact_id}
-                  >
+                  <ArtifactDownload file={ref}>
                     Download {artifactName(ref)}
-                  </a>
+                  </ArtifactDownload>
                   <span>Revision {ref.logical_revision}</span>
                 </li>
               ))}
@@ -309,9 +511,9 @@ export function WorkReceipt({
                 <p
                   key={`${ref.resource_id}:${ref.artifact_id}:${ref.logical_revision}`}
                 >
-                  <a href={artifactDownload(ref)} download>
-                    {ref.artifact_id} · revision {ref.logical_revision}
-                  </a>
+                  <ArtifactDownload file={ref}>
+                    Download {ref.artifact_id} · revision {ref.logical_revision}
+                  </ArtifactDownload>
                 </p>
               ))}
             </details>
@@ -321,7 +523,7 @@ export function WorkReceipt({
               <p>
                 <strong>
                   {check.passed
-                    ? "Verification passed"
+                    ? "Recorded checks passed"
                     : "Verification needs attention"}
                 </strong>
               </p>
@@ -423,7 +625,7 @@ export function WorkReceipt({
           ))}
         </section>
       )}
-      {plan && (
+      {showPlan && plan && (
         <details
           className="work-plan"
           open={!terminal && !compact && !work.wait}
@@ -460,8 +662,8 @@ export function WorkReceipt({
           </section>
         </details>
       )}
-      {!plan && work.plan_history && <p>No work plan has been saved yet.</p>}
-      {work.plan_needs_revision && (
+      {showPlan && !plan && work.plan_history && <p>No work plan has been saved yet.</p>}
+      {showPlan && work.plan_needs_revision && (
         <p>The plan needs revision before work continues.</p>
       )}
       {workTitle(work) !== work.request.outcome && (
@@ -485,12 +687,23 @@ export function WorkReceipt({
                 </p>
               )}
               {result.feedback && ` — ${result.feedback.message}`}
-              {result.data_json && <WorkResult value={result.data_json} />}
+              {result.data_json &&
+                (confirmedResults.some(
+                  (current) => current.command_id === result.command_id,
+                ) ? (
+                  <a
+                    href={`#work-result-${encodeURIComponent(result.command_id)}`}
+                  >
+                    View result above
+                  </a>
+                ) : (
+                  <WorkResult value={result.data_json} />
+                ))}
             </li>
           ))}
         </ul>
       </details>
-      {Boolean(work.pending) && (
+      {Boolean(work.pending) && (!assignmentStep || terminal) && (
         <p>
           An operation remains recorded. Cancellation does not undo effects
           already sent.
@@ -524,7 +737,17 @@ function reviewStatus(
   return "Unknown";
 }
 
-function WorkResult({ value }: { value: string }) {
+export function WorkResult({
+  value,
+  open = false,
+  showArtifacts = true,
+  label: customLabel,
+}: {
+  value: string;
+  open?: boolean;
+  showArtifacts?: boolean;
+  label?: string;
+}) {
   let content = value;
   let label = "View confirmed result";
   let artifacts: {
@@ -571,17 +794,18 @@ function WorkResult({ value }: { value: string }) {
     // Older receipts remain readable even if their payload is plain text.
   }
   return (
-    <details>
-      <summary>{label}</summary>
-      {artifacts.map((ref) => (
-        <p key={`${ref.artifact_id}:${ref.logical_revision}`}>
-          <a
-            href={`/api/artifacts/${encodeURIComponent(ref.resource_id)}/${encodeURIComponent(ref.artifact_id)}?revision=${ref.logical_revision}&download=1`}
-          >
-            Download {ref.artifact_id} revision {ref.logical_revision}
-          </a>
-        </p>
-      ))}
+    <details open={open}>
+      <summary>{customLabel ?? label}</summary>
+      {showArtifacts &&
+        artifacts.map((ref) => (
+          <p key={`${ref.artifact_id}:${ref.logical_revision}`}>
+            <a
+              href={`/api/artifacts/${encodeURIComponent(ref.resource_id)}/${encodeURIComponent(ref.artifact_id)}?revision=${ref.logical_revision}&download=1`}
+            >
+              Download {ref.artifact_id} revision {ref.logical_revision}
+            </a>
+          </p>
+        ))}
       <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
         {content}
       </pre>

@@ -1,0 +1,575 @@
+{
+  "answer": {
+    "tenant_id": "human-value:positive",
+    "question_run_id": "value-colleague-answer",
+    "question": "What explains the gap between issue completion and deployment at Alpen? What did Maya's answer add, what remains uncertain, and what useful coordination or improvement direction follows? Distinguish reported experience from verified rules.",
+    "segments": [
+      {
+        "text": "At Alpen, the tracker shows A-204\u2019s issue completed Monday and deployment Thursday, but records no intervening steps. Maya reports that Monday meant code and unit tests were done. Release acceptance still required integration checks in a shared partner test environment; the team waited for a reserved Thursday window, she ran the checks in about half an hour, and deployment followed. Her account explains this gap as an implementation-to-release sequence, rather than establishing what the tracker statuses alone mean across releases.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_753dbd1dba11cb7066005e54"
+            },
+            "evidence_id": "ev_92b3f73765eccf366a6994be46a9b5f3",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fyralis://inquiry-answers/capability-answer:a116359de8cdb67d8edfa41607628a51"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_f7ac3a6aff55c871891aca59"
+            },
+            "evidence_id": "ev_c0fbe1f1f7a562a367a4ea9110954f39",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "synthetic://plant-paper/positive-existing-account/r1"
+          }
+        ]
+      },
+      {
+        "text": "Maya adds that a release meeting coordinated the window, but the calendar was not linked from the issue. She cannot provide the original calendar or certify policy approval. This is a useful firsthand account of A-204, not verification of a documented or approved Alpen procedure. A-197 and A-201 also had completion-to-deployment gaps, but the available account does not establish their intervening work or whether they followed the same sequence.",
+        "factual": true,
+        "citations": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_753dbd1dba11cb7066005e54"
+            },
+            "evidence_id": "ev_92b3f73765eccf366a6994be46a9b5f3",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "fyralis://inquiry-answers/capability-answer:a116359de8cdb67d8edfa41607628a51"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_f7ac3a6aff55c871891aca59"
+            },
+            "evidence_id": "ev_c0fbe1f1f7a562a367a4ea9110954f39",
+            "document_key": null,
+            "document_title": null,
+            "document_revision_key": null,
+            "section_key": null,
+            "section_ordinal": null,
+            "section_kind": null,
+            "heading_path": [],
+            "source_locator": "synthetic://plant-paper/positive-existing-account/r1"
+          }
+        ]
+      },
+      {
+        "text": "A useful next step is to make implementation completion, release acceptance checks, window coordination, and deployment visible as distinct milestones, then compare the actual release records or participant accounts for A-197 and A-201 with A-204. Treat that as an improvement direction, not an existing rule; seek a procedure or approval record before describing it as company policy.",
+        "factual": false,
+        "citations": []
+      }
+    ],
+    "coverage_statement": "Canonical semantic processing is incomplete; this answer may omit information from visible Evidence. Visible Evidence has unsettled or failed semantic processing; canonical Memory derived from it may be incomplete. The answer is limited to visible sources through Evidence watermark 2 and semantic watermark 0. Coverage limitations: reconciliation coverage is incomplete.",
+    "rendered_text": "At Alpen, the tracker shows A-204\u2019s issue completed Monday and deployment Thursday, but records no intervening steps. Maya reports that Monday meant code and unit tests were done. Release acceptance still required integration checks in a shared partner test environment; the team waited for a reserved Thursday window, she ran the checks in about half an hour, and deployment followed. Her account explains this gap as an implementation-to-release sequence, rather than establishing what the tracker statuses alone mean across releases. [Evidence ev_92b3f73765eccf366a6994be46a9b5f3] [Evidence ev_c0fbe1f1f7a562a367a4ea9110954f39]\nMaya adds that a release meeting coordinated the window, but the calendar was not linked from the issue. She cannot provide the original calendar or certify policy approval. This is a useful firsthand account of A-204, not verification of a documented or approved Alpen procedure. A-197 and A-201 also had completion-to-deployment gaps, but the available account does not establish their intervening work or whether they followed the same sequence. [Evidence ev_92b3f73765eccf366a6994be46a9b5f3] [Evidence ev_c0fbe1f1f7a562a367a4ea9110954f39]\nA useful next step is to make implementation completion, release acceptance checks, window coordination, and deployment visible as distinct milestones, then compare the actual release records or participant accounts for A-197 and A-201 with A-204. Treat that as an improvement direction, not an existing rule; seek a procedure or approval record before describing it as company policy.\nCanonical semantic processing is incomplete; this answer may omit information from visible Evidence. Visible Evidence has unsettled or failed semantic processing; canonical Memory derived from it may be incomplete. The answer is limited to visible sources through Evidence watermark 2 and semantic watermark 0. Coverage limitations: reconciliation coverage is incomplete.",
+    "snapshot": {
+      "scope_id": "value-colleague-answer",
+      "frozen_at": "2026-11-13T00:15:24.980867+05:45",
+      "evidence_cutoff_sequence": 2,
+      "semantic_cutoff_version": 0,
+      "object_cutoff_version": 3,
+      "binding_cutoff_sequence": 2,
+      "document_catalog_version": 0,
+      "document_entitlement_version": 0,
+      "access_policy_version": 1,
+      "access_scope_digest": "7d2d4c3a07bc7a16347b9b50d07ec5821a74bf3b0bea29d327dc6491e27c6e97",
+      "compiler_version": "deterministic-query-v7",
+      "program_version": "retrieval-algebra-v3",
+      "fusion_version": "integer-rrf-v5",
+      "candidate_backend": null,
+      "candidate_backend_omission": null
+    },
+    "resolved_object_names": [
+      "Maya",
+      "Alpen"
+    ],
+    "semantic_calls": 1,
+    "searches": 0,
+    "replayed": false
+  },
+  "receipt": {
+    "version": 3,
+    "request": {
+      "context_evidence_ids": [
+        "ev_92b3f73765eccf366a6994be46a9b5f3"
+      ],
+      "context_object_ids": [
+        "obj_38f1ec4851e53f9cb514b43ac26b2b48"
+      ],
+      "tenant_id": "human-value:positive",
+      "question_run_id": "value-colleague-answer",
+      "principal": {
+        "tenant_id": "human-value:positive",
+        "principal_id": "colleague",
+        "compartments": [],
+        "policy_version": 1
+      },
+      "question": "What explains the gap between issue completion and deployment at Alpen? What did Maya's answer add, what remains uncertain, and what useful coordination or improvement direction follows? Distinguish reported experience from verified rules.",
+      "snapshot": {
+        "scope_id": "value-colleague-answer",
+        "frozen_at": "2026-11-13T00:15:24.980867+05:45",
+        "evidence_cutoff_sequence": 2,
+        "semantic_cutoff_version": 0,
+        "object_cutoff_version": 3,
+        "binding_cutoff_sequence": 2,
+        "document_catalog_version": 0,
+        "document_entitlement_version": 0,
+        "access_policy_version": 1,
+        "access_scope_digest": "7d2d4c3a07bc7a16347b9b50d07ec5821a74bf3b0bea29d327dc6491e27c6e97",
+        "compiler_version": "deterministic-query-v7",
+        "program_version": "retrieval-algebra-v3",
+        "fusion_version": "integer-rrf-v5",
+        "candidate_backend": null,
+        "candidate_backend_omission": null
+      },
+      "config": {
+        "provider_id": "codex-cli",
+        "model_version": "gpt-6-sol:medium",
+        "prompt_version": "semantic-state-backed-answering-v90-evidence-interpretation",
+        "protocol_version": "capability-calls-v38",
+        "retrieval_version": "deterministic-algebra-v2",
+        "investigation_frontier_version": "investigation-frontier-v2",
+        "bootstrap_max_characters": 20000,
+        "max_search_rounds": 2,
+        "max_questions_per_search": 4,
+        "search_max_results": 40,
+        "search_max_characters": 40000,
+        "max_protocol_corrections": 1,
+        "max_semantic_repairs": 1,
+        "max_actions_per_finalization": 16,
+        "max_evidence_references_per_finalization": 64,
+        "max_basis_evidence_per_action": 8,
+        "max_new_investigations_per_run": 2,
+        "max_activated_investigations_per_run": 3,
+        "max_seed_evidence_per_investigation": 8,
+        "max_open_investigations_per_tenant": 1000,
+        "investigation_inactivity_window": 5000,
+        "investigation_focus_suppression_after_no_progress": 3
+      }
+    },
+    "inputs": {
+      "version": 1,
+      "exposure": {
+        "snapshot": {
+          "scope_id": "value-colleague-answer",
+          "frozen_at": "2026-11-13T00:15:24.980867+05:45",
+          "evidence_cutoff_sequence": 2,
+          "semantic_cutoff_version": 0,
+          "object_cutoff_version": 3,
+          "binding_cutoff_sequence": 2,
+          "document_catalog_version": 0,
+          "document_entitlement_version": 0,
+          "access_policy_version": 1,
+          "access_scope_digest": "7d2d4c3a07bc7a16347b9b50d07ec5821a74bf3b0bea29d327dc6491e27c6e97",
+          "compiler_version": "deterministic-query-v7",
+          "program_version": "retrieval-algebra-v3",
+          "fusion_version": "integer-rrf-v5",
+          "candidate_backend": null,
+          "candidate_backend_omission": null
+        },
+        "evidence": [
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_753dbd1dba11cb7066005e54"
+            },
+            "evidence_id": "ev_92b3f73765eccf366a6994be46a9b5f3",
+            "bound_object_ids": [],
+            "author_object_id": "obj_315e0bf6beb0cbdf2f0b9ad01f3b3a96"
+          },
+          {
+            "handle": {
+              "kind": "evidence",
+              "token": "h_f7ac3a6aff55c871891aca59"
+            },
+            "evidence_id": "ev_c0fbe1f1f7a562a367a4ea9110954f39",
+            "bound_object_ids": [
+              "obj_315e0bf6beb0cbdf2f0b9ad01f3b3a96",
+              "obj_38f1ec4851e53f9cb514b43ac26b2b48"
+            ]
+          }
+        ],
+        "objects": [
+          {
+            "handle": {
+              "kind": "object",
+              "token": "h_173769a16921d7d553ce96c2"
+            },
+            "object_id": "obj_315e0bf6beb0cbdf2f0b9ad01f3b3a96"
+          },
+          {
+            "handle": {
+              "kind": "object",
+              "token": "h_a1be030f390ca5379f438b43"
+            },
+            "object_id": "obj_38f1ec4851e53f9cb514b43ac26b2b48"
+          }
+        ],
+        "propositions": [],
+        "current_binding_ids": [
+          "bind_be65e56cb688dd0d7178c898c5331643",
+          "bind_d356f19526251a314effc4185ccb8c98"
+        ]
+      },
+      "contexts": [
+        {
+          "tenant_id": "human-value:positive",
+          "mode": "answer",
+          "snapshot": {
+            "scope_id": "value-colleague-answer",
+            "frozen_at": "2026-11-13T00:15:24.980867+05:45",
+            "evidence_cutoff_sequence": 2,
+            "semantic_cutoff_version": 0,
+            "object_cutoff_version": 3,
+            "binding_cutoff_sequence": 2,
+            "document_catalog_version": 0,
+            "document_entitlement_version": 0,
+            "access_policy_version": 1,
+            "access_scope_digest": "7d2d4c3a07bc7a16347b9b50d07ec5821a74bf3b0bea29d327dc6491e27c6e97",
+            "compiler_version": "deterministic-query-v7",
+            "program_version": "retrieval-algebra-v3",
+            "fusion_version": "integer-rrf-v5",
+            "candidate_backend": null,
+            "candidate_backend_omission": null
+          },
+          "trigger": {
+            "mode": "answer",
+            "evidence_handles": [],
+            "previous_evidence_handle": null,
+            "question": "What explains the gap between issue completion and deployment at Alpen? What did Maya's answer add, what remains uncertain, and what useful coordination or improvement direction follows? Distinguish reported experience from verified rules.",
+            "reconciliation_instruction": null
+          },
+          "resolved_objects": [
+            {
+              "handle": {
+                "kind": "object",
+                "token": "h_173769a16921d7d553ce96c2"
+              },
+              "kind": "person",
+              "canonical_name": "Maya",
+              "aliases": []
+            },
+            {
+              "handle": {
+                "kind": "object",
+                "token": "h_a1be030f390ca5379f438b43"
+              },
+              "kind": "organization",
+              "canonical_name": "Alpen",
+              "aliases": []
+            }
+          ],
+          "source_context": [
+            {
+              "handle": {
+                "kind": "source_instance",
+                "token": "h_ab633f1277416548549f1fc1"
+              },
+              "source_type": "human_goal_outcome",
+              "semantic_role": "human factual response",
+              "authority_notes": "Authenticated human response; a source claim, not verified truth or revised intent.",
+              "freshness_notes": "Immutable observation tied to one prospective expectation.",
+              "descriptor_version": 1
+            },
+            {
+              "handle": {
+                "kind": "source_instance",
+                "token": "h_ac6da12631905110ff80ace1"
+              },
+              "source_type": "synthetic",
+              "semantic_role": "operational record",
+              "authority_notes": "authoritative for its own fields",
+              "freshness_notes": "frozen retrieval fixture",
+              "descriptor_version": 1
+            }
+          ],
+          "current_propositions": [],
+          "historical_predecessors": [],
+          "directly_affected_propositions": [],
+          "counterevidence_candidates": [],
+          "visible_evidence": [
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_f7ac3a6aff55c871891aca59"
+              },
+              "content": "Alpen: Maya implemented release A-204. Its issue was marked complete Monday, but deployment happened Thursday. Two earlier releases A-197 and A-201 also had gaps between issue completion and deployment. The tracker records implementation completion and deployment timestamps but no intervening steps or explanation. Maya participated in implementation and deployment of A-204. The recorded statuses alone do not establish what was happening during the gap.",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_ac6da12631905110ff80ace1"
+              },
+              "source_locator": "synthetic://plant-paper/positive-existing-account/r1",
+              "signal_type": "local_session.transcript.content",
+              "recorded_at": "2026-11-13T00:15:24.980867+05:45",
+              "source_created_at": null,
+              "source_updated_at": null,
+              "author_locator": "synthetic:user",
+              "source_item_key": "positive-existing-account",
+              "revision_key": "r1",
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "bound_object_handles": [
+                {
+                  "kind": "object",
+                  "token": "h_173769a16921d7d553ce96c2"
+                },
+                {
+                  "kind": "object",
+                  "token": "h_a1be030f390ca5379f438b43"
+                }
+              ],
+              "references": [
+                {
+                  "text": "Alpen",
+                  "start": 0,
+                  "end": 5,
+                  "resolution_kind": "resolved",
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_a1be030f390ca5379f438b43"
+                    }
+                  ]
+                },
+                {
+                  "text": "Maya",
+                  "start": 7,
+                  "end": 11,
+                  "resolution_kind": "resolved",
+                  "object_handles": [
+                    {
+                      "kind": "object",
+                      "token": "h_173769a16921d7d553ce96c2"
+                    }
+                  ]
+                }
+              ],
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": []
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_753dbd1dba11cb7066005e54"
+              },
+              "content": "I marked A-204 complete on Monday because the code and unit tests were done. Release acceptance still needed integration checks in the shared partner test environment. We waited for a reserved Thursday window; I ran the checks then, which took about half an hour, and we deployed afterward. So the tracker\u2019s Monday completion and Thursday deployment are consistent. The window was coordinated in a release meeting, but the calendar was not linked from the issue. I cannot provide the original calendar or certify any policy approval.",
+              "source_handle": {
+                "kind": "source_instance",
+                "token": "h_ab633f1277416548549f1fc1"
+              },
+              "source_locator": "fyralis://inquiry-answers/capability-answer:a116359de8cdb67d8edfa41607628a51",
+              "signal_type": "human_inquiry_answer.event.content",
+              "recorded_at": "2026-11-13T00:15:24.980867+05:45",
+              "source_created_at": "2026-11-13T00:15:24.980867+05:45",
+              "source_updated_at": null,
+              "author_locator": "person-object:obj_315e0bf6beb0cbdf2f0b9ad01f3b3a96",
+              "author_object_handle": {
+                "kind": "object",
+                "token": "h_173769a16921d7d553ce96c2"
+              },
+              "source_item_key": "capability-answer:a116359de8cdb67d8edfa41607628a51",
+              "revision_key": "response-v1",
+              "predecessor_revision_key": null,
+              "quality_flags": [],
+              "bound_object_handles": [],
+              "references": [],
+              "document_key": null,
+              "document_title": null,
+              "document_revision_key": null,
+              "section_key": null,
+              "section_ordinal": null,
+              "section_kind": null,
+              "heading_path": []
+            }
+          ],
+          "unsettled_reconciliation_coverage": {
+            "scope_id": "qa-coverage-06fedb04b6a3d0b32095642f",
+            "pending_target_handles": [],
+            "complete": false,
+            "note": "Visible Evidence has unsettled or failed semantic processing; canonical Memory derived from it may be incomplete."
+          },
+          "retrieval_coverage": {
+            "searched_sources": [
+              {
+                "kind": "source_instance",
+                "token": "h_ab633f1277416548549f1fc1"
+              },
+              {
+                "kind": "source_instance",
+                "token": "h_ac6da12631905110ff80ace1"
+              }
+            ],
+            "evidence_cutoff_sequence": 2,
+            "semantic_cutoff_version": 0,
+            "object_cutoff_version": 3,
+            "binding_cutoff_sequence": 2,
+            "document_catalog_version": 0,
+            "document_entitlement_version": 0,
+            "access_policy_version": 1,
+            "access_scope_digest": "7d2d4c3a07bc7a16347b9b50d07ec5821a74bf3b0bea29d327dc6491e27c6e97",
+            "omissions": [
+              "reconciliation coverage is incomplete"
+            ],
+            "truncated": false
+          },
+          "budget_report": {
+            "max_results": 10,
+            "max_characters": 20000,
+            "consumed_results": 2,
+            "consumed_characters": 1625,
+            "omitted_results": 0,
+            "mandatory_closure_results": 0,
+            "lane_reports": [
+              {
+                "lane": "proposition",
+                "offered_results": 0,
+                "selected_results": 0,
+                "omitted_results": 0
+              },
+              {
+                "lane": "evidence",
+                "offered_results": 2,
+                "selected_results": 2,
+                "omitted_results": 0
+              }
+            ],
+            "truncated": false
+          },
+          "why_retrieved": [
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_f7ac3a6aff55c871891aca59"
+              },
+              "reasons": [
+                "lexical",
+                "recent_evidence"
+              ],
+              "score": 30000000000
+            },
+            {
+              "handle": {
+                "kind": "evidence",
+                "token": "h_753dbd1dba11cb7066005e54"
+              },
+              "reasons": [
+                "lexical",
+                "recent_evidence"
+              ],
+              "score": 29999999999
+            }
+          ],
+          "evidence_candidates": [
+            {
+              "kind": "evidence",
+              "token": "h_f7ac3a6aff55c871891aca59"
+            },
+            {
+              "kind": "evidence",
+              "token": "h_753dbd1dba11cb7066005e54"
+            }
+          ]
+        }
+      ],
+      "inquiries": [
+        {
+          "investigation_id": "inv_1fd3aafc28b7587ec4fa7ff85132c311",
+          "digest": "bf67ced1924315c9afc6c6ed25df2e5210133e26efe1e84f2f4587b4e33e81ad",
+          "evidence_ids": [
+            "ev_92b3f73765eccf366a6994be46a9b5f3",
+            "ev_c0fbe1f1f7a562a367a4ea9110954f39"
+          ],
+          "object_ids": [
+            "obj_38f1ec4851e53f9cb514b43ac26b2b48"
+          ]
+        }
+      ],
+      "evidence_ids": [
+        "ev_92b3f73765eccf366a6994be46a9b5f3",
+        "ev_c0fbe1f1f7a562a367a4ea9110954f39"
+      ],
+      "object_ids": [
+        "obj_315e0bf6beb0cbdf2f0b9ad01f3b3a96",
+        "obj_38f1ec4851e53f9cb514b43ac26b2b48"
+      ],
+      "state_entry_ids": [
+        "olstev_8b0ffec094db860b65c23fcf3e9918ae"
+      ]
+    },
+    "bootstrap": {
+      "mode": "answer",
+      "scope_id": "value-colleague-answer",
+      "snapshot": {
+        "scope_id": "value-colleague-answer",
+        "frozen_at": "2026-11-13T00:15:24.980867+05:45",
+        "evidence_cutoff_sequence": 2,
+        "semantic_cutoff_version": 0,
+        "object_cutoff_version": 3,
+        "binding_cutoff_sequence": 2,
+        "document_catalog_version": 0,
+        "document_entitlement_version": 0,
+        "access_policy_version": 1,
+        "access_scope_digest": "7d2d4c3a07bc7a16347b9b50d07ec5821a74bf3b0bea29d327dc6491e27c6e97",
+        "compiler_version": "deterministic-query-v7",
+        "program_version": "retrieval-algebra-v3",
+        "fusion_version": "integer-rrf-v5",
+        "candidate_backend": null,
+        "candidate_backend_omission": null
+      },
+      "trigger_evidence_id": null,
+      "trigger_evidence_ids": [],
+      "previous_evidence_id": null,
+      "question": "What explains the gap between issue completion and deployment at Alpen? What did Maya's answer add, what remains uncertain, and what useful coordination or improvement direction follows? Distinguish reported experience from verified rules.",
+      "reconciliation_instruction": null,
+      "object_ids": [],
+      "directly_affected_proposition_ids": [],
+      "reconciliation_coverage": {
+        "scope_id": "qa-coverage-06fedb04b6a3d0b32095642f",
+        "pending_target_ids": [],
+        "complete": false,
+        "note": "Visible Evidence has unsettled or failed semantic processing; canonical Memory derived from it may be incomplete."
+      },
+      "budget": {
+        "max_results": 10,
+        "max_characters": 20000
+      }
+    },
+    "coverage": {
+      "scope_id": "qa-coverage-06fedb04b6a3d0b32095642f",
+      "pending_target_ids": [],
+      "complete": false,
+      "note": "Visible Evidence has unsettled or failed semantic processing; canonical Memory derived from it may be incomplete."
+    },
+    "answer_digest": "c522bfc0a50f8873250e4fa97349a5a3c93d2b2b8ac9a0c3dc0fc46fb47f8a85",
+    "goal_history": [],
+    "goal_names": {},
+    "goal_processing_warnings": []
+  }
+}

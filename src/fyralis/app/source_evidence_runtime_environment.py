@@ -23,7 +23,11 @@ from fyralis.app.discord_normalized_retirement import (
     build_retired_discord_gateway_control_v2,
 )
 from fyralis.app.discord_sourceauthority import load_current_discord_selection_v1
-from fyralis.app.evidence_coordinator import AuthorityLoader, TrustedAuthorityV1
+from fyralis.app.evidence_coordinator import (
+    AuthorityLoader,
+    TrustedAuthorityV1,
+    native_source_descriptor,
+)
 from fyralis.app.figma_authority import (
     load_current_figma_configuration_v1,
 )
@@ -90,9 +94,7 @@ from fyralis.connectors.runtime import PostgresAcquisitionState, RawObjectReader
 from fyralis.connectors.telegram.managed import TelegramManagedRawNormalizerV2
 from fyralis.evidence import (
     EvidenceLedger,
-    RevisionCapability,
     SourceDescriptor,
-    SourceDescriptorNotFound,
 )
 from fyralis.foundation import Clock
 from fyralis.ingestion import (
@@ -169,26 +171,8 @@ def compose_environment_native_evidence_role_process(
     ledger = EvidenceLedger(connect, clock=clock)
     descriptor_ledger = EvidenceLedger(authority_connect, clock=clock)
 
-    def descriptor(authority: Any) -> SourceDescriptor:
-        source = authority.installation
-        try:
-            existing = descriptor_ledger.descriptor(source.tenant_id, source.source_instance_id, 1)
-        except SourceDescriptorNotFound:
-            return descriptor_ledger.register_source(
-                SourceDescriptor(
-                    tenant_id=source.tenant_id,
-                    source_instance_id=source.source_instance_id,
-                    source_type=source.source_type,
-                    descriptor_version=1,
-                    revision_capability=RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
-                    semantic_role=f"attributed {source.source_type} work record",
-                    authority_notes="administrator-selected provider resources",
-                    freshness_notes="native provider acquisition",
-                )
-            )
-        if existing.source_type != source.source_type:
-            raise PermissionError("source descriptor type differs from native authority")
-        return existing
+    def descriptor(authority: TrustedAuthorityV1) -> SourceDescriptor:
+        return native_source_descriptor(descriptor_ledger, authority)
 
     capabilities = []
     for source, configured, factory, store, version in (

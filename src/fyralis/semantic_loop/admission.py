@@ -57,6 +57,7 @@ from fyralis.semantic_loop.object_states import (
     object_local_state_entry_id,
     object_local_state_entry_version_id,
     object_local_state_scope_allows,
+    object_local_state_statement_digest,
 )
 from fyralis.semantic_loop.tools import (
     InvestigateCall,
@@ -77,6 +78,9 @@ class IssuedEvidence(Contract):
     evidence_id: EvidenceId
     bound_object_ids: tuple[ObjectId, ...] = ()
     author_object_id: ObjectId | None = Field(default=None, exclude_if=lambda v: v is None)
+    identity_support_evidence_ids: tuple[EvidenceId, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
     uncertain_references: tuple[ContextReference, ...] = Field(
         default=(), exclude_if=lambda value: not value
     )
@@ -86,7 +90,14 @@ class IssuedEvidence(Contract):
         _is(self.handle, HandleKind.EVIDENCE, "Evidence")
         if len(self.bound_object_ids) != len(set(self.bound_object_ids)):
             raise ValueError("issued Evidence bound Object IDs must be unique")
+        if len(self.identity_support_evidence_ids) != len(set(self.identity_support_evidence_ids)):
+            raise ValueError("issued identity support Evidence must be unique")
         return self
+
+    @property
+    def full_support_evidence_ids(self) -> tuple[EvidenceId, ...]:
+        """The source and the exact proofs behind its issued identity interpretation."""
+        return tuple(dict.fromkeys((self.evidence_id, *self.identity_support_evidence_ids)))
 
 
 class IssuedObject(Contract):
@@ -592,6 +603,7 @@ class TrustedAdmission:
                 "Object-state formation synthesized inputs must match the frozen State snapshot"
             )
         object_by_handle = {item.handle: item for item in context.objects}
+
         def contextual_ids(handles: tuple[RunHandle, ...]) -> tuple[ObjectId, ...]:
             try:
                 return tuple(sorted((object_by_handle[h].object_id for h in handles), key=str))
@@ -686,18 +698,29 @@ class TrustedAdmission:
             active_ids = set(
                 () if target.current is None else target.current.active_entry_version_ids
             )
-            statement_by_version_id = {
-                item.entry_version_id: item.statement for item in current_entries
+            statement_digests = {
+                item.entry_version_id: item.statement_digest
+                for item in (() if target.current is None
+                             else target.current.active_entry_conflicts)
             }
-            active_statements = {
-                " ".join(statement.casefold().split()): version_id
-                for version_id, statement in statement_by_version_id.items()
-            }
+            statement_digests.update(
+                (item.entry_version_id, object_local_state_statement_digest(item.statement))
+                for item in current_entries
+            )
+            active_statements: dict[str, set[str]] = {}
+            for version_id, statement_digest in statement_digests.items():
+                active_statements.setdefault(statement_digest, set()).add(version_id)
             active_dimensions = {
+                item.dimension: item.entry_version_id
+                for item in (() if target.current is None
+                             else target.current.active_entry_conflicts)
+                if item.dimension is not None
+            }
+            active_dimensions.update({
                 normalize_object_local_state_dimension(entry.dimension): entry.entry_version_id
                 for entry in current_entries
                 if entry.dimension is not None
-            }
+            })
             mutations: list[ObjectLocalStateEntryMutation] = []
             supporting_evidence_ids: list[EvidenceId] = []
             effect_grounded: set[ObjectId] = {target.object_id}
@@ -719,7 +742,8 @@ class TrustedAdmission:
                     retained_bound_object_ids=retained_bound_object_ids,
                 )
                 for item in admitted[1]:
-                    state_evidence(item.evidence_id)
+                    for evidence_id in item.full_support_evidence_ids:
+                        state_evidence(evidence_id)
                 return admitted
 
             admitted_additions = [
@@ -751,7 +775,7 @@ class TrustedAdmission:
                     raise GroundingAdmissionError("object_registry_changed")
                 statement, basis, entry_grounded = admitted
                 statement = _admit_state_epistemic_form(addition.epistemic_form, statement)
-                normalized = " ".join(statement.casefold().split())
+                normalized = object_local_state_statement_digest(statement)
                 if normalized in active_statements:
                     raise ValueError(
                         f"add[{operation_ordinal}].statement: State-entry statement already exists"
@@ -777,7 +801,10 @@ class TrustedAdmission:
                     dimension=dimension,
                     lifecycle=addition.lifecycle,
                     statement=statement,
-                    basis_evidence_ids=tuple(item.evidence_id for item in basis),
+                    basis_evidence_ids=tuple(dict.fromkeys(
+                        evidence_id for item in basis
+                        for evidence_id in item.full_support_evidence_ids
+                    )),
                     grounded_object_ids=tuple(sorted(entry_grounded, key=str)),
                     contextual_object_ids=contextual_ids(addition.contextual_objects),
                     predecessor_version_id=None,
@@ -786,10 +813,11 @@ class TrustedAdmission:
                 )
                 mutations.append(mutation)
                 active_ids.add(entry_version_id)
-                active_statements[normalized] = entry_version_id
+                active_statements.setdefault(normalized, set()).add(entry_version_id)
                 active_dimensions[normalized_dimension] = entry_version_id
-                statement_by_version_id[entry_version_id] = statement
-                supporting_evidence_ids.extend(item.evidence_id for item in basis)
+                supporting_evidence_ids.extend(
+                    evidence_id for item in basis for evidence_id in item.full_support_evidence_ids
+                )
                 effect_grounded.update(entry_grounded)
 
             for revision in call.revise:
@@ -820,8 +848,8 @@ class TrustedAdmission:
                     ),
                 )
                 statement = _admit_state_epistemic_form(revision.epistemic_form, statement)
-                normalized = " ".join(statement.casefold().split())
-                prior_normalized = " ".join(predecessor.statement.casefold().split())
+                normalized = object_local_state_statement_digest(statement)
+                prior_normalized = object_local_state_statement_digest(predecessor.statement)
                 revised_contextual = set(contextual_ids(revision.contextual_objects))
                 if revision.support_mode == ObjectLocalStateRevisionSupportMode.EXTEND:
                     revised_contextual.update(predecessor.contextual_object_ids)
@@ -832,8 +860,7 @@ class TrustedAdmission:
                         f"revise[{revision.entry.token}].statement: "
                         "State-entry revision changes neither statement nor participants"
                     )
-                duplicate_id = active_statements.get(normalized)
-                if duplicate_id is not None and duplicate_id != predecessor.entry_version_id:
+                if active_statements.get(normalized, set()) - {predecessor.entry_version_id}:
                     raise ValueError(
                         f"revise[{revision.entry.token}].statement: "
                         "State-entry statement already exists"
@@ -854,7 +881,10 @@ class TrustedAdmission:
                     lifecycle=predecessor.lifecycle,
                     support_mode=revision.support_mode,
                     statement=statement,
-                    basis_evidence_ids=tuple(item.evidence_id for item in basis),
+                    basis_evidence_ids=tuple(dict.fromkeys(
+                        evidence_id for item in basis
+                        for evidence_id in item.full_support_evidence_ids
+                    )),
                     grounded_object_ids=tuple(sorted(entry_grounded, key=str)),
                     contextual_object_ids=tuple(sorted(revised_contextual, key=str)),
                     predecessor_version_id=predecessor.entry_version_id,
@@ -864,11 +894,13 @@ class TrustedAdmission:
                 mutations.append(mutation)
                 active_ids.remove(predecessor.entry_version_id)
                 active_ids.add(entry_version_id)
-                active_statements.pop(prior_normalized, None)
-                active_statements[normalized] = entry_version_id
-                statement_by_version_id.pop(predecessor.entry_version_id, None)
-                statement_by_version_id[entry_version_id] = statement
-                supporting_evidence_ids.extend(item.evidence_id for item in basis)
+                active_statements[prior_normalized].discard(predecessor.entry_version_id)
+                if not active_statements[prior_normalized]:
+                    active_statements.pop(prior_normalized)
+                active_statements.setdefault(normalized, set()).add(entry_version_id)
+                supporting_evidence_ids.extend(
+                    evidence_id for item in basis for evidence_id in item.full_support_evidence_ids
+                )
                 effect_grounded.update(entry_grounded)
 
             for closure in call.close:
@@ -937,7 +969,10 @@ class TrustedAdmission:
                     dimension=predecessor.dimension,
                     lifecycle=predecessor.lifecycle,
                     statement=None,
-                    basis_evidence_ids=tuple(item.evidence_id for item in basis),
+                    basis_evidence_ids=tuple(dict.fromkeys(
+                        evidence_id for item in basis
+                        for evidence_id in item.full_support_evidence_ids
+                    )),
                     grounded_object_ids=tuple(sorted(closure_grounded, key=str)),
                     predecessor_version_id=predecessor.entry_version_id,
                     close_disposition=closure.disposition,
@@ -945,18 +980,19 @@ class TrustedAdmission:
                 )
                 mutations.append(mutation)
                 active_ids.remove(predecessor.entry_version_id)
-                active_statements.pop(
-                    " ".join(predecessor.statement.casefold().split()),
-                    None,
-                )
+                prior_normalized = object_local_state_statement_digest(predecessor.statement)
+                active_statements[prior_normalized].discard(predecessor.entry_version_id)
+                if not active_statements[prior_normalized]:
+                    active_statements.pop(prior_normalized)
                 if predecessor.dimension is not None:
                     normalized_dimension = normalize_object_local_state_dimension(
                         predecessor.dimension
                     )
                     if active_dimensions.get(normalized_dimension) == predecessor.entry_version_id:
                         active_dimensions.pop(normalized_dimension)
-                statement_by_version_id.pop(predecessor.entry_version_id, None)
-                supporting_evidence_ids.extend(item.evidence_id for item in basis)
+                supporting_evidence_ids.extend(
+                    evidence_id for item in basis for evidence_id in item.full_support_evidence_ids
+                )
                 effect_grounded.update(closure_grounded)
 
             if not mutations:
@@ -1076,7 +1112,7 @@ class TrustedAdmission:
         evidence_by_handle = {item.handle: item for item in context.evidence}
         object_by_handle = {item.handle: item for item in context.objects}
         effects: list[InvestigationOpenEffect] = []
-        identities: set[tuple[str, tuple[str, ...]]] = set()
+        identities: set[tuple[str, tuple[str, ...], tuple[ObjectId, ...], str]] = set()
         for ordinal, call in enumerate(calls, start=1):
             missing_focus = tuple(
                 handle.token for handle in call.focus_objects if handle not in object_by_handle
@@ -1133,7 +1169,12 @@ class TrustedAdmission:
             ).derived_label()
             compartments = tuple(sorted(access.required_compartments))
             normalized = normalize_investigation_question(question)
-            identity = (normalized, compartments)
+            identity = (
+                normalized,
+                compartments,
+                tuple(sorted(focus_ids, key=str)),
+                resolution_need,
+            )
             if identity in identities:
                 raise ValueError("one finalization cannot open the same investigation twice")
             identities.add(identity)

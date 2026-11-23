@@ -1,6 +1,7 @@
 import type { GapRead, GoalSummary } from "../model";
 
 export type DraftRecovery = {
+  threadId?: string;
   title: string;
   content: string;
   goalId?: string;
@@ -13,14 +14,22 @@ export type DraftRecovery = {
     | "ask"
     | "goal-conversation"
     | "work"
-    | "workflow";
+    | "work-hub"
+    | "request"
+    | "workflow"
+    | "follow-up";
+  conditionId?: string;
+  interventionIndex?: number;
+  assessmentId?: string;
   versionId?: string;
 };
 export type PrivateDraftEntry = {
+  revision?: number;
   value: unknown;
   unsaved: boolean;
   recovery?: DraftRecovery;
   copiedContent?: string;
+  persisted?: boolean;
 };
 export type PrivateDrafts = Map<string, PrivateDraftEntry>;
 export type ReplyReceipt = {

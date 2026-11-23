@@ -75,6 +75,26 @@ class NotionDocumentObservationPayloadV1(Contract):
     truncated: bool
 
 
+class NotionDocumentObservationPayloadV2(Contract):
+    """Page lifecycle capture; old notion_document payload bytes remain unchanged."""
+
+    kind: Literal["notion_document_v2"] = "notion_document_v2"
+    page_id: NonBlank
+    title: NonBlank
+    blocks: tuple[NotionBlockObservationV1, ...]
+    truncated: bool
+    is_deleted: bool = Field(default=False, exclude_if=lambda value: not value)
+
+    @model_validator(mode="after")
+    def lifecycle_shape(self) -> "NotionDocumentObservationPayloadV2":
+        if self.is_deleted:
+            if self.blocks or self.truncated:
+                raise ValueError("deleted Notion page carries metadata only, without blocks")
+        elif not self.blocks:
+            raise ValueError("active Notion page requires complete captured blocks")
+        return self
+
+
 class FirefliesTranscriptObservationPayloadV1(Contract):
     kind: Literal["fireflies_transcript"] = "fireflies_transcript"
     transcript_id: NonBlank
@@ -97,6 +117,7 @@ class WebDocumentObservationPayloadV1(Contract):
 ObservationPayloadV1 = Annotated[
     SlackMessageObservationPayloadV1
     | NotionDocumentObservationPayloadV1
+    | NotionDocumentObservationPayloadV2
     | FirefliesTranscriptObservationPayloadV1
     | WebDocumentObservationPayloadV1,
     Field(discriminator="kind"),
@@ -166,8 +187,16 @@ class NormalizedObservationV1(Contract):
             if self.provider_item_id != expected_item or self.immutable_event_id != expected_event:
                 raise ValueError("Slack observation identity does not match its payload")
         elif self.source_type == "notion":
-            if not isinstance(self.payload, NotionDocumentObservationPayloadV1):
+            if not isinstance(
+                self.payload,
+                (NotionDocumentObservationPayloadV1, NotionDocumentObservationPayloadV2),
+            ):
                 raise ValueError("Notion observation requires Notion payload")
+            if (
+                isinstance(self.payload, NotionDocumentObservationPayloadV2)
+                != (self.normalizer_version == "trial-notion-normalizer-v2")
+            ):
+                raise ValueError("Notion lifecycle payload requires the v2 normalizer contract")
             if (
                 self.container_claim.reference_namespace != "notion.page.id"
                 or self.container_claim.object_kind != "document"

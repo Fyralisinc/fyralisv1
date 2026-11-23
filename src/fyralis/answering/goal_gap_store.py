@@ -32,6 +32,13 @@ from fyralis.foundation import Clock, PrincipalContext, SystemClock
 from fyralis.semantic_loop import GoalVersion
 
 
+PURSUIT_REFRESH_PREFIX = "pursuit:"
+_ADVISORY_REFRESH = (
+    f"NOT starts_with(r.command_id, '{PURSUIT_REFRESH_PREFIX}') "
+    "AND r.frozen_request #>> '{question_request,goal_assessment_context,pursuit_id}' IS NULL"
+)
+
+
 def _digest(value: Any) -> str:
     return hashlib.sha256(
         json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
@@ -179,11 +186,19 @@ class PostgresGoalGapStore:
         change_snapshot: str | None = None,
     ) -> None:
         inserted: list[dict[str, str]] = []
-        for watch in set(watches):
+        explicit = sorted({(watch.kind, watch.key) for watch in watches})
+        if explicit:
             cur.execute(
-                "INSERT INTO semantic_runs.goal_gap_watches VALUES (%s,%s,%s,%s) "
-                "ON CONFLICT DO NOTHING RETURNING kind,key",
-                (str(principal.tenant_id), view_id, watch.kind, watch.key),
+                """INSERT INTO semantic_runs.goal_gap_watches (tenant_id,view_id,kind,key)
+                   SELECT %s,%s,kind,key
+                   FROM unnest(%s::text[],%s::text[]) AS watch(kind,key)
+                   ON CONFLICT DO NOTHING RETURNING kind,key""",
+                (
+                    str(principal.tenant_id),
+                    view_id,
+                    [kind for kind, _ in explicit],
+                    [key for _, key in explicit],
+                ),
             )
             inserted.extend(cur.fetchall())
         evidence_ids = [watch.key for watch in watches if watch.kind == "evidence"]
@@ -343,20 +358,24 @@ class PostgresGoalGapStore:
                 return existing
             view = self._ensure(cur, principal, goal)
             row = self._view(cur, principal, view.view_id, lock=True)
-            cur.execute(
-                """SELECT refresh_id FROM semantic_runs.goal_gap_refreshes
-                   WHERE tenant_id=%s AND view_id=%s AND refresh_id=canonical_refresh_id
-                     AND (status='pending' OR (status='running' AND
-                          COALESCE((frozen_request->>'captured_generation')::bigint,%s)=%s))
-                   ORDER BY refresh_order LIMIT 1""",
-                (
-                    str(principal.tenant_id),
-                    view.view_id,
-                    row["active_generation"],
-                    row["requested_generation"],
-                ),
-            )
-            pending = cur.fetchone()
+            pending = None
+            if not command_id.startswith(PURSUIT_REFRESH_PREFIX):
+                # A pursuit phase owns its exact assessment attempt and model allowance.
+                cur.execute(
+                    f"""SELECT r.refresh_id FROM semantic_runs.goal_gap_refreshes r
+                       WHERE r.tenant_id=%s AND r.view_id=%s AND r.refresh_id=r.canonical_refresh_id
+                         AND {_ADVISORY_REFRESH}
+                         AND (r.status='pending' OR (r.status='running' AND
+                              COALESCE((r.frozen_request->>'captured_generation')::bigint,%s)=%s))
+                       ORDER BY r.refresh_order LIMIT 1""",
+                    (
+                        str(principal.tenant_id),
+                        view.view_id,
+                        row["active_generation"],
+                        row["requested_generation"],
+                    ),
+                )
+                pending = cur.fetchone()
             refresh_id = _identity(
                 "ggrf_", str(principal.tenant_id), str(principal.principal_id), command_id
             )
@@ -419,10 +438,11 @@ class PostgresGoalGapStore:
             raise ValueError("pending limit must be between 1 and 100")
         with self._tx() as cur:
             cur.execute(
-                """SELECT r.refresh_id FROM semantic_runs.goal_gap_refreshes r
+                f"""SELECT r.refresh_id FROM semantic_runs.goal_gap_refreshes r
                    JOIN semantic_runs.goal_gap_views v USING (tenant_id,view_id)
                    WHERE r.tenant_id=%s AND r.principal_digest=%s
                      AND r.refresh_id=r.canonical_refresh_id AND r.status IN ('pending','running')
+                     AND {_ADVISORY_REFRESH}
                      AND (v.lease_until IS NULL OR v.lease_until<=clock_timestamp())
                      AND (cardinality(%s::text[])=0 OR v.goal_id=ANY(%s))
                    ORDER BY r.refresh_order LIMIT %s""",
@@ -493,14 +513,36 @@ class PostgresGoalGapStore:
 
     def _fence(self, cur: Any, principal: PrincipalContext, lease: GapLease) -> Any:
         row = self._view(cur, principal, lease.view_id, lock=True)
-        if (
-            row["lease_owner"] != lease.owner
-            or row["lease_generation"] != lease.lease_generation
-            or row["active_refresh_id"] != lease.refresh_id
-            or row["lease_until"] is None
-            or row["lease_until"] <= row["database_now"]
-        ):
-            raise GoalGapLeaseLost("Goal gap refresh lease lost")
+        failures = [
+            reason for reason, failed in (
+                ("owner_changed", row["lease_owner"] != lease.owner),
+                ("generation_changed", row["lease_generation"] != lease.lease_generation),
+                ("refresh_changed", row["active_refresh_id"] != lease.refresh_id),
+                ("expiry_missing", row["lease_until"] is None),
+                ("expired", row["lease_until"] is not None
+                 and row["lease_until"] <= row["database_now"]),
+            ) if failed
+        ]
+        if failures:
+            # Preserve the first failed fence in the existing exception/worker receipt.
+            # A later retry or expired-fixture retirement cannot reconstruct these values.
+            diagnostics = {
+                "failures": failures,
+                "view_id": lease.view_id,
+                "expected_owner": lease.owner,
+                "actual_owner": row["lease_owner"],
+                "expected_generation": lease.lease_generation,
+                "actual_generation": row["lease_generation"],
+                "expected_refresh_id": lease.refresh_id,
+                "actual_refresh_id": row["active_refresh_id"],
+                "expected_lease_until": lease.lease_until,
+                "lease_until": row["lease_until"],
+                "database_now": row["database_now"],
+            }
+            raise GoalGapLeaseLost(
+                "Goal gap refresh lease lost; diagnostics="
+                + json.dumps(diagnostics, sort_keys=True, default=str)
+            )
         return row
 
     def renew(self, principal: PrincipalContext, lease: GapLease) -> GapLease:

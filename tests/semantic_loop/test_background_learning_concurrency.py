@@ -1,6 +1,7 @@
 import pytest
 
 from fyralis.foundation import ObjectId
+from fyralis.semantic_loop import learning_compat
 from tests.support.observed_states import _append_connected_observed_states
 from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
 
@@ -49,16 +50,17 @@ def test_frozen_frontier_and_histories_exclude_new_state_even_at_same_timestamp(
         loop._object_states,
     )
     assert _watermark(connection_factory) > watermark
-    result = loop.run_frontier_once(
-        frontier.model_copy(update={"observed_through_sequence": watermark})
+    result = learning_compat.run_frontier_once(
+        loop, frontier.model_copy(update={"observed_through_sequence": watermark})
     )
-    outcome = loop.run_next_seed(
+    outcome = learning_compat.run_next_seed(
+        loop,
         seed.model_copy(
             update={
                 "observed_through_sequence": watermark,
                 "seed_id": result.seed_ids[0],
             }
-        )
+        ),
     )
     assert outcome.disposition == "no_candidate"
     with connection_factory() as c:
@@ -118,17 +120,17 @@ def test_publication_checks_observed_dependencies_and_replays_without_calls(
         return output
 
     monkeypatch.setattr(model, "test_learning_hypothesis", concurrent_assimilation)
-    result = loop.run_frontier_once(
-        frontier.model_copy(update={"observed_through_sequence": watermark})
+    result = learning_compat.run_frontier_once(
+        loop, frontier.model_copy(update={"observed_through_sequence": watermark})
     )
     request = seed.model_copy(
         update={"observed_through_sequence": watermark, "seed_id": result.seed_ids[0]}
     )
-    outcome = loop.run_next_seed(request)
+    outcome = learning_compat.run_next_seed(loop, request)
     assert outcome.disposition == ("admission_rejected" if changed else "learned_belief")
     if changed:
         assert "changed before publication" in outcome.reason
-    replay = loop.run_next_seed(request)
+    replay = learning_compat.run_next_seed(loop, request)
     assert replay.replayed
     assert len(model.hypothesis_requests) == 1
     with connection_factory() as c:

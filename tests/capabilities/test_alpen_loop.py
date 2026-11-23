@@ -3,6 +3,7 @@
 import json
 import os
 import subprocess
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 
@@ -49,6 +50,9 @@ from fyralis.semantic_loop.scientific_learning import (
     ScientificLearningSeedRequest,
 )
 from tests.retrieval.conftest import bind_objects, commit_evidence, principal, register_object
+from tests.support.answer_basis import authored_answer
+from tests.support.capability_authoring import authored_capability_publication
+from tests.support.learning_authored_replay import current_authored_arguments
 from tests.support.semantic_loop_native_learning_effect import capability_review
 
 FIXTURE = json.loads((Path(__file__).parent / "fixtures/alpen.json").read_text())
@@ -226,7 +230,8 @@ def initial_publication(context):
 
 
 class AuthoredLearning:
-    def __init__(self):
+    def __init__(self, connect):
+        self.connect = connect
         self.phase = "initial"
         self.trace = []
         self.records = []
@@ -439,6 +444,13 @@ class AuthoredLearning:
 
         def prepared(seed_id):
             question = prepare(seed_id)
+            read = question.read_capabilities
+            assert read is not None
+
+            def host_bounded_catalog(query):
+                return read(query if "references" in query else {**query, "limit": 2})
+
+            question = replace(question, read_capabilities=host_bounded_catalog)
             selected_question.append(question)
             return question
 
@@ -510,7 +522,10 @@ class AuthoredLearning:
                     )
                     selected = await call(
                         "select_learning_questions",
-                        {"result": handles.display(proposed.model_dump(mode="json"))},
+                        current_authored_arguments(
+                            "select_learning_questions",
+                            {"result": handles.display(proposed.model_dump(mode="json"))},
+                        ),
                     )
                     seed_id = selected["seed_ids"][0]
                     question = selected_question[0]
@@ -532,10 +547,21 @@ class AuthoredLearning:
                         },
                     )
                     publication = initial_publication(question.current())
+                    first_change = publication.changes[0]
+                    invalid_definition = first_change.definition.model_copy(update={
+                        "steps": (
+                            first_change.definition.steps[0].model_copy(update={
+                                "component": CapabilityReference(
+                                    capability_id="new:missing-child", version=1
+                                ),
+                            }),
+                            *first_change.definition.steps[1:],
+                        ),
+                    })
                     invalid = publication.model_copy(
                         update={
                             "changes": (
-                                publication.changes[0].model_copy(update={"assessment": None}),
+                                first_change.model_copy(update={"definition": invalid_definition}),
                                 *publication.changes[1:],
                             )
                         }
@@ -544,16 +570,24 @@ class AuthoredLearning:
                         "publish_learning_capabilities",
                         {
                             "seed_id": seed_id,
-                            "publication": handles.display(invalid.model_dump(mode="json")),
+                            "publication": handles.display(
+                                authored_capability_publication(invalid)
+                            ),
                         },
                     )
                     assert bad["status"] == "rejected" and bad["remaining_corrections"] == 2
-                    assert "descriptive grounding" in json.dumps(bad)
+                    assert "child created in this batch" in json.dumps(bad)
+                    with self.connect() as connection:
+                        assert connection.execute(
+                            "SELECT count(*) FROM semantic_runs.capability_publications"
+                        ).fetchone() == (0,)
                     accepted = await call(
                         "publish_learning_capabilities",
                         {
                             "seed_id": seed_id,
-                            "publication": handles.display(publication.model_dump(mode="json")),
+                            "publication": handles.display(
+                                authored_capability_publication(publication)
+                            ),
                         },
                     )
                     assert accepted["status"] == "published"
@@ -561,12 +595,52 @@ class AuthoredLearning:
                         "publish_learning_capabilities",
                         {
                             "seed_id": seed_id,
-                            "publication": handles.display(publication.model_dump(mode="json")),
+                            "publication": handles.display(
+                                authored_capability_publication(publication)
+                            ),
                         },
                     )
-                    assert replay == accepted
-                    read = await call(
+                    transient = {"session_time_budget", "submission_schema"}
+                    assert {k: v for k, v in replay.items() if k not in transient} == {
+                        k: v for k, v in accepted.items() if k not in transient
+                    }
+                    first_page = await call(
                         "read_learning_capabilities", {"seed_id": seed_id, "query": {}}
+                    )
+                    assert len(
+                        first_page["capabilities"] or first_page["capability_references"]
+                    ) == 2
+                    assert first_page["continuation"] and not first_page["complete"]
+                    second_query = {"continuation": first_page["continuation"]}
+                    second_page = await call(
+                        "read_learning_capabilities", {"seed_id": seed_id, "query": second_query}
+                    )
+                    assert len(
+                        second_page["capabilities"] or second_page["capability_references"]
+                    ) == 1
+                    assert second_page["continuation"] is None and second_page["complete"]
+                    repeated_page = await call(
+                        "read_learning_capabilities", {"seed_id": seed_id, "query": second_query}
+                    )
+                    assert {
+                        k: v for k, v in repeated_page.items() if k != "session_time_budget"
+                    } == {
+                        k: v for k, v in second_page.items() if k != "session_time_budget"
+                    }
+                    returned = set()
+                    for page in (first_page, second_page):
+                        returned.update(view["record"]["capability_id"]
+                                        for view in page["capabilities"])
+                        returned.update(accepted["capability_choices"][choice]["capability_id"]
+                                        for choice in page.get("capability_references", ()))
+                    assert returned == {
+                        view["record"]["capability_id"] for view in accepted["capabilities"]
+                    }
+                    read = await call(
+                        "read_learning_capabilities", {
+                            "seed_id": seed_id,
+                            "query": {"references": list(accepted["capability_choices"])},
+                        }
                     )
                     assert len(read["capabilities"]) == 3
                     await call(
@@ -591,6 +665,9 @@ class AuthoredLearning:
                             "result": {
                                 "decision": "no_candidate",
                                 "reason": "No scientific belief",
+                                "capability_review": handles.display(
+                                    capability_review(question.current()).model_dump(mode="json")
+                                ),
                             },
                         },
                     )
@@ -598,7 +675,7 @@ class AuthoredLearning:
                         ordinary_bad["status"] == "rejected"
                         and ordinary_bad["remaining_corrections"] == 1
                     )
-                    assert "independently" in json.dumps(ordinary_bad)
+                    assert "committed_capability_review_is_host_owned" in json.dumps(ordinary_bad)
 
                     settled = await call(
                         "submit_learning_result",
@@ -606,9 +683,6 @@ class AuthoredLearning:
                             "seed_id": seed_id,
                             "result": {
                                 "decision": "no_candidate",
-                                "capability_review": handles.display(
-                                    capability_review(question.current()).model_dump(mode="json")
-                                ),
                                 "reason": (
                                     "Capability program map published; do not "
                                     "duplicate it as synthesized State."
@@ -722,6 +796,7 @@ def consume_goal_through_mcp(app, model, viewer, goal_id, receipt_root):
 
     from fyralis.app.goal_reasoning import GoalReasoningSession, goal_update_steps
     from fyralis.providers import CodexCliConfig, CodexCliProvider
+    from fyralis.providers.goal_gap_wire import capability_choices
 
     refresh = app.goal_gaps.request_refresh(viewer, goal_id, "later-goal-use")
     events = []
@@ -764,7 +839,7 @@ def consume_goal_through_mcp(app, model, viewer, goal_id, receipt_root):
 
                     async def call(name, payload):
                         result = await session.call_tool(name, payload)
-                        assert not result.is_error, result
+                        assert not result.is_error, json.dumps(result.structured_content, indent=2)
                         event = json.loads(
                             json.dumps(
                                 {
@@ -785,31 +860,62 @@ def consume_goal_through_mcp(app, model, viewer, goal_id, receipt_root):
                         assert "capability_guidance" in packet["context_delta"]
                         assert "capability_uses" in json.dumps(packet["response_schema"])
                         for original in packet["original_sources"]:
-                            offset = 0
+                            continuation = None
                             while True:
                                 page = await call(
                                     "read_goal_source",
-                                    {"source": original["handle"], "offset": offset},
+                                    {"source": original["handle"]}
+                                    | ({"continuation": continuation} if continuation else {}),
                                 )
                                 assert page["content"]
-                                if page["next_offset"] is None:
+                                if page["continuation"] is None:
                                     break
-                                offset = page["next_offset"]
-                        response = model.deliberate(native.turn.current_turn())
-                        output = wire(response.model_dump(mode="json"))
+                                continuation = page["continuation"]
+                        current_turn = native.turn.current_turn()
+                        response = model.deliberate(current_turn)
+                        output = authored_answer(
+                            wire(response.model_dump(mode="json")), packet["response_schema"]
+                        )
+                        choices = capability_choices(current_turn.capability_context)
+                        answer_schema = next(
+                            branch["properties"] for branch in packet["response_schema"]
+                            ["properties"]["calls"]["items"]["anyOf"]
+                            if branch["properties"]["tool"].get("const") == "answer"
+                        )
+                        gap_schema = answer_schema["goal_gap"]
+                        if "anyOf" in gap_schema:
+                            gap_schema = next(branch for branch in gap_schema["anyOf"]
+                                              if branch.get("type") == "object")
+                        condition_schema = gap_schema["properties"]["conditions"]["items"]
+                        issued_choices = condition_schema["properties"]["capability_uses"]
+                        issued_choices = issued_choices["items"]["properties"]["capability"]["enum"]
+                        for item in output["calls"]:
+                            for condition in (item.get("goal_gap") or {}).get("conditions", []):
+                                for use in condition.get("capability_uses", []):
+                                    reference = use["capability"]
+                                    choice = next(
+                                        choice for choice, record in choices.items()
+                                        if record.capability_id == reference["capability_id"]
+                                        and record.version == reference["version"]
+                                    )
+                                    assert choice in issued_choices
+                                    use["capability"] = choice
                         output = {
                             "calls": [
                                 {key: value for key, value in item.items() if value is not None}
                                 for item in output["calls"]
                             ]
                         }
-                        # The advertised wire requires interventions=[], while saved native
-                        # JSON omits this empty optional field. Prove same-turn correction.
-                        rejected = await call("submit_goal_reasoning", {"result": output})
-                        assert rejected["status"] == "rejected" and "response_schema" in rejected
-                        for item in output["calls"]:
-                            for condition in item.get("goal_gap", {}).get("conditions", []):
-                                condition.setdefault("interventions", [])
+                        # Empty optional fields are now host defaults. Exercise a genuine
+                        # current-envelope type error, then restore the exact authored calls.
+                        malformed_output = {**output, "calls": {}}
+                        malformed = await session.call_tool(
+                            "submit_goal_reasoning", {"result": malformed_output}
+                        )
+                        assert malformed.is_error
+                        rejected = malformed.structured_content
+                        assert rejected["status"] == "rejected" and "input_schema" in rejected
+                        assert rejected["error"] == "submit_goal_reasoning_invalid_arguments"
                         result = await call("submit_goal_reasoning", {"result": output})
                         assert result["status"] in {"pending", "completed"}, json.dumps(
                             result, indent=2
@@ -839,7 +945,7 @@ def test_alpen_goal_capability_program_later_update_and_restart(
         raise AssertionError("Physical provider/process launch forbidden")
 
     monkeypatch.setattr(subprocess, "Popen", forbidden)
-    model, learning = AuthoredGoal(), AuthoredLearning()
+    model, learning = AuthoredGoal(), AuthoredLearning(connection_factory)
 
     def compose():
         return compose_runtime(
@@ -1031,7 +1137,9 @@ def test_alpen_goal_capability_program_later_update_and_restart(
     app.capabilities._authorize_basis = checked_basis
     initial_snapshot = context.snapshot
     first = run_learning("initial-capability-map")
-    assert first.status == "completed" and len(fence_checks) >= 2
+    # The missing local component rejects before reaching the canonical writer.
+    # The one valid publication still takes the existing Next/Outcome fence.
+    assert first.status == "completed" and fence_checks == [True]
     initial_records = tuple(learning.records)
     assert len(initial_records) == 3 and all(
         LATER[1] not in json.dumps(record) for record in initial_records
@@ -1105,7 +1213,7 @@ def test_alpen_goal_capability_program_later_update_and_restart(
     closed_publication = initial_publication(closed_context).model_copy(
         update={"command_id": "closed-write"}
     )
-    with pytest.raises(PermissionError, match="exact active v50 Learning question"):
+    with pytest.raises(PermissionError, match="exact active Learning question"):
         app.capabilities.publish(
             viewer,
             ScientificLearningSeedRequest(

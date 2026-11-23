@@ -8,6 +8,7 @@ from psycopg import Connection
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import TenantId
 from fyralis.objects import ObjectRegistry
+from fyralis.semantic_loop import learning_compat
 from fyralis.semantic_loop.scientific_learning import (
     ScientificLearningSeedRequest,
 )
@@ -33,7 +34,7 @@ def test_seed_batch_preserves_per_seed_attempts_searches_outcomes_and_replay(
         tenant,
         model,  # type: ignore[arg-type]
     )
-    frontier = loop.run_frontier_once(frontier_request)
+    frontier = learning_compat.run_frontier_once(loop, frontier_request)
     assert len(frontier.seed_ids) == 4
     requests = tuple(
         ScientificLearningSeedRequest(
@@ -46,7 +47,7 @@ def test_seed_batch_preserves_per_seed_attempts_searches_outcomes_and_replay(
         for seed_id in frontier.seed_ids
     )
 
-    outcomes = loop.run_seed_batch(requests)
+    outcomes = learning_compat.run_seed_batch(loop, requests)
 
     assert len(model.hypothesis_requests) == 6
     assert tuple(item.seed_id if item is not None else None for item in outcomes) == (
@@ -90,7 +91,7 @@ def test_seed_batch_preserves_per_seed_attempts_searches_outcomes_and_replay(
     assert {row[0]: row[1] for row in searches} == {seed_id: 1 for seed_id in frontier.seed_ids[2:]}
 
     call_count = len(model.hypothesis_requests)
-    replay = loop.run_seed_batch(requests)
+    replay = learning_compat.run_seed_batch(loop, requests)
 
     assert len(model.hypothesis_requests) == call_count
     assert all(item is not None and item.replayed for item in replay)

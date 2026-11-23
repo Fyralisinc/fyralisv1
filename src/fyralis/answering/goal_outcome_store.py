@@ -16,6 +16,20 @@ class PostgresGoalOutcomeStore:
     def __init__(self, connect: Callable[[], Connection[Any]]) -> None:
         self._connect = connect
 
+    def cancel_unexecuted(self, principal: PrincipalContext, goal_id: str, expectation_id: str) -> None:
+        """Coordinator-only retirement after native cancellation proved no intervention effect."""
+        with self._connect() as conn, conn.transaction():
+            row = conn.execute(
+                "SELECT status,latest_assessment_id FROM semantic_runs.goal_expectations "
+                "WHERE tenant_id=%s AND principal_id=%s AND goal_id=%s AND expectation_id=%s FOR UPDATE",
+                (str(principal.tenant_id), str(principal.principal_id), goal_id, expectation_id),
+            ).fetchone()
+            if row is None or row[1] is not None:
+                raise ValueError("Only an accessible unevaluated expectation can be retired")
+            if row[0] == "open":
+                conn.execute("UPDATE semantic_runs.goal_expectations SET status='cancelled' "
+                    "WHERE tenant_id=%s AND expectation_id=%s", (str(principal.tenant_id), expectation_id))
+
     @staticmethod
     def create(
         connection: Connection[Any], principal: PrincipalContext, value: GoalExpectation

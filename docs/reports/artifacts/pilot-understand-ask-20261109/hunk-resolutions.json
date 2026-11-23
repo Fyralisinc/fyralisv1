@@ -1,0 +1,573 @@
+[
+  {
+    "path": "src/fyralis/answering/service.py",
+    "reason": "Retain published selected-source preparation, authorization boundary, complete receipts, latest question/reference interpretation; no older engine replacement"
+  },
+  {
+    "path": "src/fyralis/semantic_loop/question_intent.py",
+    "reason": "Retain published selected-source preparation, authorization boundary, complete receipts, latest question/reference interpretation; no older engine replacement"
+  },
+  {
+    "path": "src/fyralis/product/session.py",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Typed final session, per-principal context and successful same-person recovery"
+  },
+  {
+    "path": "src/fyralis/product/goals.py",
+    "choices": [
+      "both",
+      "base",
+      "both"
+    ],
+    "reason": "Keep artifact and runtime-settings routes and current question config alongside execution restriction and faster authorized cards"
+  },
+  {
+    "path": "src/fyralis/product/ask.py",
+    "choices": [
+      "base",
+      "both",
+      "both",
+      "base",
+      "base",
+      "base",
+      "base"
+    ],
+    "reason": "Keep published current prompt/config, source/reference/Workflow controls and native release; add disabled-execution barrier only"
+  },
+  {
+    "path": "scripts/serve_company_preview.py",
+    "choices": [
+      "from fyralis.product.session import BrowserSessionView, ProductOperatorRouter\nfrom fyralis.providers.codex_transport import CodexCliConfig, _run_process\nfrom fyralis.providers.conversation_usage import ConversationBudget, ConversationUsage, stage_contact_minimum\nfrom fyralis.providers.product_ask_cli import ProductAskCliProvider\nfrom fyralis.semantic_loop import INLINE_SEARCH_STATE_ONLY_PROMPT_VERSION, INLINE_SEARCH_STATE_ONLY_PROTOCOL_VERSION, RunCapability, SemanticExecutionConfig\nfrom scripts.browser_origin import https_origin\n",
+      "                 work_writes: bool = False, settings_writes: bool = False,\n                 on_shutdown: Callable[[], None] | None = None,\n                 release_manifest: Path | None = None, runtime_root: Path | None = None) -> Any:\n    if release_manifest is not None:\n        from scripts.company_release import verify_release\n        verify_release(release_manifest, static_root=static_root, runtime_root=runtime_root)\n",
+      "base",
+      "base",
+      "base",
+      "both",
+      "both",
+      "incoming",
+      "        reviewed_work=reviewed_work,\n        runtime_settings=runtime_settings,\n        learning_semantic_config=SemanticExecutionConfig(\n            provider_id=\"codex-cli\" if args.authorize_ask else \"disabled\",\n            model_version=f\"{args.model}:{args.reasoning_effort}\",\n        ) if active_settings is not None else None,\n",
+      "base",
+      "base",
+      "base",
+      "base"
+    ],
+    "reason": "Preserve current CLI provider, stage contact accounting, runtime settings/automation/legacy Work; add verified release and shared per-profile composition"
+  },
+  {
+    "path": "web/src/api/client.ts",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Add complete identity binding, late-result isolation, abortable streams, current directory; preserve base APIs"
+  },
+  {
+    "path": "web/src/model.ts",
+    "choices": [
+      "base"
+    ],
+    "reason": "Retain runtime-settings availability in addition to typed identity/session changes"
+  },
+  {
+    "path": "web/src/app/useProductData.ts",
+    "choices": [
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Complete session/cache/event identity isolation"
+  },
+  {
+    "path": "web/src/state/ui.ts",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Decisions becomes Home filter and identity-reset navigation retains native scopes"
+  },
+  {
+    "path": "web/src/app/AnswerContinuity.test.tsx",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/App.states.test.tsx",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/App.test.tsx",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/App.tsx",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/AskClarity.test.tsx",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/AskConversationContext.test.tsx",
+    "choices": [
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/AskReading.test.tsx",
+    "choices": [
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/CitedAnswer.tsx",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/ConversationPlacement.test.tsx",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/DecisionRequests.tsx",
+    "choices": [
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/DigestibleExperience.test.tsx",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/DraftRecovery.tsx",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/FounderEmpathy.test.tsx",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/FounderJourney.test.tsx",
+    "choices": [
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/GoalAttention.test.tsx",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/GoalBrief.test.tsx",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/GoalBrief.tsx",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/GoalComposition.test.tsx",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/GoalConversation.tsx",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/GoalFeedback.tsx",
+    "choices": [
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/GoalFollowUp.tsx",
+    "choices": [
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/GoalHome.test.tsx",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/GoalHome.tsx",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/GoalInterventionDetails.tsx",
+    "choices": [
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/GoalUpdatesComposition.test.tsx",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/HomeAttention.test.tsx",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/HomeGoalCard.tsx",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/HomeQueue.test.tsx",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/HomeRefinement.test.tsx",
+    "choices": [
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/HomeRelationships.test.tsx",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/PersonalGoalHome.tsx",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/SourceReading.tsx",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/app/goalReplies.ts",
+    "choices": [
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/design/app.css",
+    "choices": [
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/design/ask-reading.css",
+    "choices": [
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/design/digestible.css",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/design/goal-brief.css",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/design/goal-home.css",
+    "choices": [
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "web/src/design/personal-goals.css",
+    "choices": [
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming",
+      "incoming"
+    ],
+    "reason": "Accepted founder reading/action presentation; retain nonconflicting baseline behavior, with explicit independent recovery/settings gates"
+  },
+  {
+    "path": "tests/product/test_company_preview.py",
+    "choices": [
+      "both"
+    ],
+    "reason": "Retain both independent host restrictions and current provider controls; inspect resulting tests"
+  }
+]

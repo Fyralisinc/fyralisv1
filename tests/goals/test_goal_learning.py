@@ -5,6 +5,7 @@ import json
 # ruff: noqa: F811
 import pytest
 
+from fyralis.answering import QuestionNotAnswered
 from fyralis.app import compose_runtime
 from fyralis.app.goal_declarations import (
     CreateGoalRequest,
@@ -17,12 +18,43 @@ from fyralis.foundation import FrozenClock, ObjectId, PrincipalId, RunId
 from fyralis.objects import ObjectKind
 from fyralis.providers.learning_material import material_context
 from fyralis.retrieval import BootstrapMode, BootstrapRequest
+from fyralis.semantic_loop import learning_compat
 from fyralis.semantic_loop.scientific_learning import render_learning_hypothesis_prompt
 from tests.goals.test_goal_outcome_service import outcomes  # noqa: F401
 from tests.retrieval.conftest import register_object
 from tests.semantic_loop.conftest import evidence_ledger, object_registry  # noqa: F401
 from tests.support.app_identity_ingestion import NoModel
 from tests.support.semantic_loop_scientific_learning import ScientificModel, _runtime
+
+
+@pytest.mark.parametrize(
+    "failure_type,expected_type",
+    [(QuestionNotAnswered, PermissionError), (RuntimeError, RuntimeError)],
+)
+def test_learning_feedback_authorization_translates_only_known_denial(
+    tenant, failure_type, expected_type
+):
+    from fyralis.semantic_loop import LearningGoalContext
+    from tests.retrieval.conftest import principal
+
+    viewer = principal(tenant)
+    failure = failure_type("Original feedback input is unavailable")
+
+    class Answering:
+        def reauthorize_feedback(self, request):
+            assert request.principal == viewer
+            raise failure
+
+    def forbidden_database():
+        raise AssertionError("This empty-context boundary needs no database")
+
+    reader = GoalLearningReader(forbidden_database, None, None, Answering())
+    with pytest.raises(expected_type) as caught:
+        reader._authorize_feedback(viewer, LearningGoalContext(principal=viewer), ())
+    if expected_type is PermissionError:
+        assert caught.value.__cause__ is failure
+    else:
+        assert caught.value is failure
 
 
 @pytest.mark.parametrize("native", [False, True])
@@ -75,7 +107,9 @@ def test_composed_learning_freezes_goal_and_publishes_with_unchanged_authority(
     ).snapshot
     seed = seed.model_copy(update={"snapshot": snapshot})
     result = (
-        loop.run_pass_with_tools(frontier, seed) if native else loop.run_frontier_once(frontier)
+        loop.run_pass_with_tools(frontier, seed)
+        if native
+        else learning_compat.run_frontier_once(loop, frontier)
     )
     context = model.discovery_requests[-1].goal_context
     assert context and context.goals[0].goal_version_id == declaration.goal.version_id
@@ -83,7 +117,7 @@ def test_composed_learning_freezes_goal_and_publishes_with_unchanged_authority(
     target = seed.model_copy(
         update={"seed_id": result.outcomes[0].seed_id if native else result.seed_ids[0]}
     )
-    learned = result.outcomes[0] if native else loop.run_next_seed(target)
+    learned = result.outcomes[0] if native else learning_compat.run_next_seed(loop, target)
     assert learned.disposition == "learned_belief"
     packet = model.hypothesis_requests[-1]
     assert packet.goal_context == context
@@ -93,9 +127,9 @@ def test_composed_learning_freezes_goal_and_publishes_with_unchanged_authority(
     assert (
         loop.run_pass_with_tools(frontier, seed).replayed
         if native
-        else loop.run_frontier_once(frontier).replayed
+        else learning_compat.run_frontier_once(loop, frontier).replayed
     )
-    assert loop.run_next_seed(target).replayed
+    assert learning_compat.run_next_seed(loop, target).replayed
     assert len(model.hypothesis_requests) == calls
     with connection_factory() as conn:
         assert conn.execute("SELECT count(*) FROM semantic_runs.goal_versions").fetchone()[0] == 1
@@ -149,11 +183,13 @@ def test_composed_learning_freezes_goal_and_publishes_with_unchanged_authority(
 
     before = roots()
     replay = (
-        fresh.run_pass_with_tools(frontier, seed) if native else fresh.run_frontier_once(frontier)
+        fresh.run_pass_with_tools(frontier, seed)
+        if native
+        else learning_compat.run_frontier_once(fresh, frontier)
     )
     assert replay.replayed
-    assert fresh.run_next_seed(target).replayed
-    assert fresh.run_next_seed_with_tools(target).replayed
+    assert learning_compat.run_next_seed(fresh, target).replayed
+    assert learning_compat.run_next_seed_with_tools(fresh, target).replayed
     assert roots() == before
     assert len(model.hypothesis_requests) == calls
     assert len(model.discovery_requests) == 1
@@ -165,12 +201,12 @@ def test_composed_learning_freezes_goal_and_publishes_with_unchanged_authority(
             (str(declaration.evidence_id),),
         )
     with pytest.raises(PermissionError, match="no longer accessible"):
-        fresh.run_next_seed(target)
+        learning_compat.run_next_seed(fresh, target)
     with pytest.raises(PermissionError, match="no longer accessible"):
         if native:
             fresh.run_pass_with_tools(frontier, seed)
         else:
-            fresh.run_frontier_once(frontier)
+            learning_compat.run_frontier_once(fresh, frontier)
 
 
 def reader_for(app, connection_factory, grant=lambda p, g: True):
@@ -300,7 +336,7 @@ def test_goal_access_revoked_after_discovery_stops_publication(
 
     reader = Reader()
     loop._goal_reader = reader
-    result = loop.run_frontier_once(frontier)
+    result = learning_compat.run_frontier_once(loop, frontier)
     original = model.test_learning_hypothesis
 
     def revoke(request):
@@ -310,7 +346,7 @@ def test_goal_access_revoked_after_discovery_stops_publication(
 
     monkeypatch.setattr(model, "test_learning_hypothesis", revoke)
     with pytest.raises(PermissionError, match="revoked"):
-        loop.run_next_seed(seed.model_copy(update={"seed_id": result.seed_ids[0]}))
+        learning_compat.run_next_seed(loop, seed.model_copy(update={"seed_id": result.seed_ids[0]}))
     with connection_factory() as conn:
         assert (
             conn.execute(

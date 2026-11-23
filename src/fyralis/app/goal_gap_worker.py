@@ -302,6 +302,7 @@ class GoalGapWorker:
         goal_ids: tuple[str, ...] = (),
         maintain_outcomes: bool = False,
         defer_reasoning: bool = False,
+        stop_on_failure: bool = False,
     ) -> GoalGapWorkerResult:
         if self._authorize is None or not self._authorize(principal):
             raise GoalGapWorkerDenied("Automatic Goal assessment is not authorized")
@@ -313,6 +314,8 @@ class GoalGapWorker:
                 personal = self._person_review(principal)
             except Exception as error:
                 personal = {"status": "failed", "error": type(error).__name__}
+            if stop_on_failure and personal.get("status") in {"failed", "attention_required"}:
+                return GoalGapWorkerResult(person_goal_review=personal)
         reviewed = None
         if self._review is not None and max_refreshes:
             try:
@@ -320,6 +323,8 @@ class GoalGapWorker:
             except Exception as error:
                 # Durable review failure remains inspectable; existing due assessments still run.
                 reviewed = {"status": "failed", "error": type(error).__name__}
+            if stop_on_failure and reviewed.get("status") in {"failed", "needs_attention"}:
+                return GoalGapWorkerResult(person_goal_review=personal, goal_review=reviewed)
         dispatched = self._router.dispatch(principal.tenant_id, event_limit)
         delivered, invalidated = self._router.deliver(principal, event_limit)
         outcome_processed, outcome_failed = (
@@ -431,9 +436,11 @@ class GoalGapWorker:
                     if lease is not None:
                         self._store.fail(principal, lease, code="authorization_denied")
             processed += 1
+            if stop_on_failure and failed:
+                break
         next_processed, next_failed = (
             (0, 0)
-            if self._next is None or defer_reasoning
+            if self._next is None or defer_reasoning or (stop_on_failure and failed)
             else self._next.maintain(principal, limit=max_refreshes, goal_ids=goal_ids)
         )
         return GoalGapWorkerResult(

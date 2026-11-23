@@ -111,7 +111,9 @@ class EvidenceObjectBinding(Contract):
     binding_id: NonEmpty
     tenant_id: TenantId
     evidence_id: EvidenceId
-    mention: Mention
+    mention: Mention | None = None
+    decision_key: NonEmpty | None = Field(default=None, exclude_if=lambda v: v is None)
+    subject: NonEmpty | None = Field(default=None, exclude_if=lambda v: v is None)
     resolution_kind: ResolutionKind
     object_ids: tuple[ObjectId, ...] = ()
     resolver_version: NonEmpty
@@ -123,6 +125,11 @@ class EvidenceObjectBinding(Contract):
 
     @model_validator(mode="after")
     def objects_match_resolution(self) -> "EvidenceObjectBinding":
+        if self.mention is None:
+            if self.decision_key is None or self.subject is None:
+                raise ValueError("source-local binding requires its decision key and subject")
+        elif self.decision_key is not None or self.subject is not None:
+            raise ValueError("binding has either a mention or a source-local decision")
         count = len(self.object_ids)
         if self.resolution_kind == ResolutionKind.ATTRIBUTED and count != 1:
             raise ValueError("attributed bindings require exactly one author")
@@ -201,6 +208,10 @@ class BindEvidenceRequest(Contract):
 class ContextualBindEvidenceRequest(BindEvidenceRequest):
     """Trusted contextual commit; source references retain their independent exact route."""
 
+    # Trusted historical invalidation below admits no new source-local identity.
+    mention: Mention | None = None  # type: ignore[assignment]
+    decision_key: NonEmpty | None = Field(default=None, exclude_if=lambda v: v is None)
+    subject: NonEmpty | None = Field(default=None, exclude_if=lambda v: v is None)
     selected_object_ids: tuple[ObjectId, ...]
     collective: bool = False
     author_fallback: bool = False
@@ -209,6 +220,15 @@ class ContextualBindEvidenceRequest(BindEvidenceRequest):
 
     @model_validator(mode="after")
     def no_source_override(self) -> "ContextualBindEvidenceRequest":
+        if self.mention is None:
+            if (
+                self.expected_current_binding_id is None
+                or self.decision_key is None or self.subject is None
+                or self.selected_object_ids or self.author_fallback or self.collective
+            ):
+                raise ValueError("source-local history permits only explicit existing invalidation")
+        elif self.decision_key is not None or self.subject is not None:
+            raise ValueError("mention binding cannot replace a source-local decision")
         if self.source_reference is not None:
             raise ValueError("contextual binding cannot override a native source identity")
         if self.author_fallback and (self.collective or len(self.selected_object_ids) != 1):

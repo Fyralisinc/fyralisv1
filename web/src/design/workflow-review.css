@@ -6,8 +6,8 @@
   background: var(--surface);
   color: var(--ink);
   box-shadow: var(--shadow-card);
-  font-size: 14px;
-  line-height: 1.55;
+  font-size: var(--type-reading);
+  line-height: 1.65;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -22,23 +22,25 @@
 .workflow-review .eyebrow {
   margin: 0 0 5px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: var(--type-meta);
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 .workflow-review h3 {
   margin: 0;
-  font-size: 19px;
+  font-size: var(--type-section-title);
   font-weight: 600;
   letter-spacing: -0.025em;
+  line-height: 1.4;
+  color: var(--ink);
 }
 .workflow-phase {
   border-radius: 99px;
   padding: 4px 10px;
   background: var(--accent-soft);
   color: var(--accent);
-  font-size: 11px;
+  font-size: var(--type-meta);
 }
 .workflow-review p {
   margin: 0 0 12px;
@@ -61,7 +63,7 @@
 }
 .workflow-boundary {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-meta);
 }
 .workflow-question,
 .workflow-notice {
@@ -84,8 +86,9 @@
 }
 .workflow-review h4 {
   margin: 0 0 6px;
-  font-size: 12px;
+  font-size: var(--type-subheading);
   font-weight: 600;
+  line-height: 1.4;
 }
 .workflow-details ul,
 .workflow-details ol {
@@ -185,7 +188,7 @@
   padding: 12px;
 }
 .workflow-review legend {
-  font-size: 12px;
+  font-size: var(--type-meta);
   font-weight: 500;
   padding-inline: 4px;
 }
@@ -215,11 +218,14 @@
   padding: 4px 0;
   min-height: 28px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-meta);
 }
 @media (max-width: 600px) {
   .workflow-review {
     padding: 18px;
+    font-size: var(--type-reading);
+    line-height: 1.65;
+    color: var(--ink);
   }
   .workflow-review-heading {
     display: grid;
@@ -246,7 +252,7 @@
   border-bottom: 0;
 }
 .workflow-summary dt {
-  font-size: 12px;
+  font-size: var(--type-meta);
   font-weight: 600;
   color: var(--muted);
   padding-top: 2px;
@@ -356,6 +362,9 @@
 @media (max-width: 600px) {
   .workflow-review {
     padding: 16px;
+    font-size: var(--type-reading);
+    line-height: 1.65;
+    color: var(--ink);
   }
   .workflow-summary > div {
     grid-template-columns: 1fr;
@@ -365,7 +374,7 @@
     min-height: 44px;
   }
   .workflow-phase {
-    font-size: 12px;
+    font-size: var(--type-meta);
   }
 }
 

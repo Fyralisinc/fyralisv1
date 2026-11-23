@@ -1,0 +1,57 @@
+[
+  {
+    "ordinal": 1,
+    "stage": "learning-pass-response.schema.json",
+    "elapsed_seconds": 93.214,
+    "usage": {
+      "cached_input_tokens": 285184,
+      "input_tokens": 340201,
+      "output_tokens": 2497,
+      "reasoning_output_tokens": 437
+    }
+  },
+  {
+    "ordinal": 2,
+    "stage": "synthetic-employee-reply-response.schema.json",
+    "elapsed_seconds": 8.486,
+    "usage": {
+      "cached_input_tokens": 0,
+      "input_tokens": 13105,
+      "output_tokens": 182,
+      "reasoning_output_tokens": 63
+    }
+  },
+  {
+    "ordinal": 3,
+    "stage": "atomic-joint-batch-response.schema.json",
+    "elapsed_seconds": 74.903,
+    "usage": {
+      "cached_input_tokens": 263936,
+      "input_tokens": 309969,
+      "output_tokens": 3018,
+      "reasoning_output_tokens": 686
+    }
+  },
+  {
+    "ordinal": 4,
+    "stage": "learning-pass-response.schema.json",
+    "elapsed_seconds": 123.208,
+    "usage": {
+      "cached_input_tokens": 422272,
+      "input_tokens": 468176,
+      "output_tokens": 3917,
+      "reasoning_output_tokens": 755
+    }
+  },
+  {
+    "ordinal": 5,
+    "stage": "semantic-turn-response.schema.json",
+    "elapsed_seconds": 22.069,
+    "usage": {
+      "cached_input_tokens": 0,
+      "input_tokens": 22407,
+      "output_tokens": 799,
+      "reasoning_output_tokens": 233
+    }
+  }
+]

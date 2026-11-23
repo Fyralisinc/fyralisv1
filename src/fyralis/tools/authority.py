@@ -1,12 +1,22 @@
 """Server-owned connection/grant installation. No credential or browser issuance endpoint."""
 
 from collections.abc import Callable
-from typing import Any
+from typing import Any, Protocol
 
 from psycopg import Connection
 
 from fyralis.foundation import PrincipalContext, TenantId
 from fyralis.tools.contracts import ToolConnection, ToolGrant, ToolRef
+
+
+class ToolPublicationFence(Protocol):
+    """Host-supplied dependency fence, using the grant's own transaction."""
+
+    def acquire(self, cursor: Any, tenant: TenantId, *, shared: bool = False) -> None: ...
+
+    def check(
+        self, cursor: Any, tenant: TenantId, payload: Any, conflict: type[Exception]
+    ) -> None: ...
 
 
 class PostgresToolAuthority:
@@ -15,8 +25,10 @@ class PostgresToolAuthority:
         connect: Callable[[], Connection[Any]],
         *,
         can_manage: Callable[[PrincipalContext, TenantId], bool],
+        publication_fence: ToolPublicationFence,
     ):
         self.connect, self.can_manage = connect, can_manage
+        self.publication_fence = publication_fence
 
     def connection(self, tenant: TenantId, connection_id: str) -> ToolConnection | None:
         with self.connect() as conn:
@@ -77,6 +89,7 @@ class PostgresToolAuthority:
         ):
             raise PermissionError("Grant issuance requires its authenticated host manager")
         with self.connect() as conn:
+            self.publication_fence.acquire(conn, grant.tenant_id, shared=True)
             key = (
                 str(grant.tenant_id),
                 str(grant.principal_id),
@@ -94,6 +107,9 @@ class PostgresToolAuthority:
                 return
             if old != expected:
                 raise ValueError("Grant changed; review the current issuance before replacing it")
+            self.publication_fence.check(
+                conn, grant.tenant_id, grant.model_dump(mode="json"), ValueError
+            )
             conn.execute(
                 "INSERT INTO tool_execution.grants VALUES (%s,%s,%s,%s,%s) "
                 "ON CONFLICT(tenant_id,principal_id,tool_id,tool_version) "

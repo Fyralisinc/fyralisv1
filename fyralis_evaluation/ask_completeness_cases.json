@@ -1,0 +1,654 @@
+{
+  "version": "ask-completeness-v1",
+  "provenance": "Source-grounded criteria curated by executing agent, not independently staff validated. No reviewer model. Critical/detail/length scored separately. Known Alpen case plus new questions and never-run synthetic fixtures.",
+  "alpen_records_sha256": "b2db8f3471011e608fe7eab4410a5654e2049d9b55b5e267bfa824518db6f07c",
+  "alpen_state_sha256": "019cdd5a4c45ded5bc228573ebb21e0c972cd76f4b34a06249d7ea767e27504b",
+  "synthetic_fixtures": [
+    {
+      "key": "marlow",
+      "company": "Marlow Cement",
+      "records": [
+        {
+          "key": "marlow-0",
+          "kind": "message",
+          "content": "Marlow Cement: For invoice I-48, the operator explicitly corrected the earlier 12-tonne reading to 18 metric tonnes. The correction refers to that same invoice. The current recorded quantity is 18 metric tonnes, not two separate loads. The record does not independently verify the physical delivery.",
+          "locator": "fixture://marlow/0",
+          "author": "synthetic-existing-record",
+          "created": "2026-11-10T09:00:00+00:00",
+          "updated": null,
+          "attributes": [
+            [
+              "native_signal_type",
+              "human_feedback.event.content"
+            ]
+          ]
+        },
+        {
+          "key": "marlow-1",
+          "kind": "message",
+          "content": "Marlow Cement: Bulk purchasing required both procurement-lead approval and a completed credit check. Alternatively, up to two lots could be purchased under an existing allowance without new lead approval, but still required the credit check. A coordinator reported the order entered; the route used was not recorded.",
+          "locator": "fixture://marlow/1",
+          "author": "synthetic-existing-record",
+          "created": "2026-11-11T09:00:00+00:00",
+          "updated": null,
+          "attributes": [
+            [
+              "native_signal_type",
+              "human_feedback.event.content"
+            ]
+          ]
+        },
+        {
+          "key": "marlow-2",
+          "kind": "message",
+          "content": "Marlow Cement: Invoice I-48 was reported entered into the ledger. No payment execution or bank confirmation was recorded. Entry was not proof of payment or physical dispatch.",
+          "locator": "fixture://marlow/2",
+          "author": "synthetic-existing-record",
+          "created": "2026-11-12T09:00:00+00:00",
+          "updated": null,
+          "attributes": [
+            [
+              "native_signal_type",
+              "human_feedback.event.content"
+            ]
+          ]
+        },
+        {
+          "key": "marlow-3",
+          "kind": "message",
+          "content": "Marlow Cement: Dispatch requires both laboratory release and a matching purchase-order reference. Without laboratory release the material stays on an internal quality hold. Entering the invoice did not establish either dispatch condition.",
+          "locator": "fixture://marlow/3",
+          "author": "synthetic-existing-record",
+          "created": "2026-11-13T09:00:00+00:00",
+          "updated": null,
+          "attributes": [
+            [
+              "native_signal_type",
+              "human_feedback.event.content"
+            ]
+          ]
+        },
+        {
+          "key": "marlow-4",
+          "kind": "message",
+          "content": "Marlow Cement: Batch-specific certificates were selected over pooled certificates. The wider quality-policy revision remained open; that did not reopen the batch-specific choice.",
+          "locator": "fixture://marlow/4",
+          "author": "synthetic-existing-record",
+          "created": "2026-11-14T09:00:00+00:00",
+          "updated": null,
+          "attributes": [
+            [
+              "native_signal_type",
+              "human_feedback.event.content"
+            ]
+          ]
+        },
+        {
+          "key": "marlow-5",
+          "kind": "message",
+          "content": "Marlow Cement: Printer BP3 was selected but installation was unconfirmed. The reporting employee normally worked on Line 4, but did not identify the invoice or dispatch episode as occurring on Line 4. Their work context did not establish the incident location.",
+          "locator": "fixture://marlow/5",
+          "author": "synthetic-existing-record",
+          "created": "2026-11-15T09:00:00+00:00",
+          "updated": null,
+          "attributes": [
+            [
+              "native_signal_type",
+              "human_feedback.event.content"
+            ]
+          ]
+        }
+      ],
+      "states": [
+        {
+          "owner": "Marlow Cement",
+          "kind": "organization",
+          "dimension": "What quantity is current for invoice I-48?",
+          "statement": "For invoice I-48, the operator explicitly corrected the earlier 12-tonne reading to 18 metric tonnes. The correction refers to that same invoice. The current recorded quantity is 18 metric tonnes, not two separate loads. The record does not independently verify the physical delivery.",
+          "support": [
+            "marlow-0"
+          ]
+        },
+        {
+          "owner": "Marlow Cement",
+          "kind": "organization",
+          "dimension": "Which purchasing routes were available?",
+          "statement": "Bulk purchasing required both procurement-lead approval and a completed credit check. Alternatively, up to two lots could be purchased under an existing allowance without new lead approval, but still required the credit check. A coordinator reported the order entered; the route used was not recorded.",
+          "support": [
+            "marlow-1"
+          ]
+        },
+        {
+          "owner": "Marlow Cement",
+          "kind": "organization",
+          "dimension": "What does the invoice status establish?",
+          "statement": "Invoice I-48 was reported entered into the ledger. No payment execution or bank confirmation was recorded. Entry was not proof of payment or physical dispatch.",
+          "support": [
+            "marlow-2"
+          ]
+        },
+        {
+          "owner": "Marlow Cement",
+          "kind": "organization",
+          "dimension": "What conditions govern dispatch?",
+          "statement": "Dispatch requires both laboratory release and a matching purchase-order reference. Without laboratory release the material stays on an internal quality hold. Entering the invoice did not establish either dispatch condition.",
+          "support": [
+            "marlow-3"
+          ]
+        },
+        {
+          "owner": "Marlow Cement",
+          "kind": "organization",
+          "dimension": "What certificate choice was settled?",
+          "statement": "Batch-specific certificates were selected over pooled certificates. The wider quality-policy revision remained open; that did not reopen the batch-specific choice.",
+          "support": [
+            "marlow-4"
+          ]
+        },
+        {
+          "owner": "Marlow Cement",
+          "kind": "organization",
+          "dimension": "What equipment and location remained unconfirmed?",
+          "statement": "Printer BP3 was selected but installation was unconfirmed. The reporting employee normally worked on Line 4, but did not identify the invoice or dispatch episode as occurring on Line 4. Their work context did not establish the incident location.",
+          "support": [
+            "marlow-5"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "vela",
+      "company": "Vela Workspace",
+      "records": [
+        {
+          "key": "vela-0",
+          "kind": "message",
+          "content": "Vela Workspace: Customer release required both an artifact checksum and a recipient acknowledgement. Internal archiving required the checksum but no recipient acknowledgement. Five exports were reportedly prepared; the record did not identify which path was used or independently verify recipient delivery.",
+          "locator": "fixture://vela/0",
+          "author": "synthetic-existing-record",
+          "created": "2026-11-10T09:00:00+00:00",
+          "updated": null,
+          "attributes": [
+            [
+              "native_signal_type",
+              "human_feedback.event.content"
+            ]
+          ]
+        },
+        {
+          "key": "vela-1",
+          "kind": "message",
+          "content": "Vela Workspace: The migration note was reported published without needing cutover approval. Production cutover requires both release-owner approval and an agreed customer window. The records did not establish either cutover condition as fulfilled.",
+          "locator": "fixture://vela/1",
+          "author": "synthetic-existing-record",
+          "created": "2026-11-11T09:00:00+00:00",
+          "updated": null,
+          "attributes": [
+            [
+              "native_signal_type",
+              "human_feedback.event.content"
+            ]
+          ]
+        },
+        {
+          "key": "vela-2",
+          "kind": "message",
+          "content": "Vela Workspace: Immutable per-dataset manifests were selected over floating names. The broader governance framework remained unsettled; that did not reopen the manifest decision.",
+          "locator": "fixture://vela/2",
+          "author": "synthetic-existing-record",
+          "created": "2026-11-12T09:00:00+00:00",
+          "updated": null,
+          "attributes": [
+            [
+              "native_signal_type",
+              "human_feedback.event.content"
+            ]
+          ]
+        },
+        {
+          "key": "vela-3",
+          "kind": "message",
+          "content": "Vela Workspace: The operator explicitly corrected an earlier attribution of the same failed import from workspace Green to workspace Blue. The current account concerns Blue; the earlier Green attribution is historical and does not establish a second incident.",
+          "locator": "fixture://vela/3",
+          "author": "synthetic-existing-record",
+          "created": "2026-11-13T09:00:00+00:00",
+          "updated": null,
+          "attributes": [
+            [
+              "native_signal_type",
+              "human_feedback.event.content"
+            ]
+          ]
+        },
+        {
+          "key": "vela-4",
+          "kind": "message",
+          "content": "Vela Workspace: Two pilot organizations reported successful exports. General rollout, independent receipt and an all-customer migration total remained unconfirmed. An older demonstration generated 80 synthetic exports, not customer migrations.",
+          "locator": "fixture://vela/4",
+          "author": "synthetic-existing-record",
+          "created": "2026-11-14T09:00:00+00:00",
+          "updated": null,
+          "attributes": [
+            [
+              "native_signal_type",
+              "human_feedback.event.content"
+            ]
+          ]
+        },
+        {
+          "key": "vela-5",
+          "kind": "message",
+          "content": "Vela Workspace: The reporting employee was based at Site C but did not identify the failed import as occurring there. The record does not establish the incident site; the employee profile is not evidence of that link.",
+          "locator": "fixture://vela/5",
+          "author": "synthetic-existing-record",
+          "created": "2026-11-15T09:00:00+00:00",
+          "updated": null,
+          "attributes": [
+            [
+              "native_signal_type",
+              "human_feedback.event.content"
+            ]
+          ]
+        }
+      ],
+      "states": [
+        {
+          "owner": "Vela Workspace",
+          "kind": "organization",
+          "dimension": "What release and archive paths were available?",
+          "statement": "Customer release required both an artifact checksum and a recipient acknowledgement. Internal archiving required the checksum but no recipient acknowledgement. Five exports were reportedly prepared; the record did not identify which path was used or independently verify recipient delivery.",
+          "support": [
+            "vela-0"
+          ]
+        },
+        {
+          "owner": "Vela Workspace",
+          "kind": "organization",
+          "dimension": "What documentation was published and what needs approval?",
+          "statement": "The migration note was reported published without needing cutover approval. Production cutover requires both release-owner approval and an agreed customer window. The records did not establish either cutover condition as fulfilled.",
+          "support": [
+            "vela-1"
+          ]
+        },
+        {
+          "owner": "Vela Workspace",
+          "kind": "organization",
+          "dimension": "What manifest choice was made?",
+          "statement": "Immutable per-dataset manifests were selected over floating names. The broader governance framework remained unsettled; that did not reopen the manifest decision.",
+          "support": [
+            "vela-2"
+          ]
+        },
+        {
+          "owner": "Vela Workspace",
+          "kind": "organization",
+          "dimension": "Which workspace correction is current?",
+          "statement": "The operator explicitly corrected an earlier attribution of the same failed import from workspace Green to workspace Blue. The current account concerns Blue; the earlier Green attribution is historical and does not establish a second incident.",
+          "support": [
+            "vela-3"
+          ]
+        },
+        {
+          "owner": "Vela Workspace",
+          "kind": "organization",
+          "dimension": "What does the pilot establish?",
+          "statement": "Two pilot organizations reported successful exports. General rollout, independent receipt and an all-customer migration total remained unconfirmed. An older demonstration generated 80 synthetic exports, not customer migrations.",
+          "support": [
+            "vela-4"
+          ]
+        },
+        {
+          "owner": "Vela Workspace",
+          "kind": "organization",
+          "dimension": "What location is actually known?",
+          "statement": "The reporting employee was based at Site C but did not identify the failed import as occurring there. The record does not establish the incident site; the employee profile is not evidence of that link.",
+          "support": [
+            "vela-5"
+          ]
+        }
+      ]
+    }
+  ],
+  "facts": {
+    "a-bulk": {
+      "fixture": "alpen",
+      "meaning": "Bulk reset of all 52 required review/merge of PR 2273 or the concurrency fix; it was not unconditional.",
+      "why_material": "Changes which recovery action was supported.",
+      "witnesses": [
+        {
+          "record_key": "ev_9c714ecb616aad2e43aa9a102c538b1b",
+          "quote": "ck:user:U08MM3R4JD8\n\nWe have two options:\n1. Review and merge <https://github.com/alpenlabs/alpen/pull/2273|PR #2273>, use `strata-dbtool` once to reset all 52 tasks to `Pending`, then scale the node back up.\n2. Recover manually in small batches: reset about six tasks to `Pe"
+        }
+      ]
+    },
+    "a-alternative": {
+      "fixture": "alpen",
+      "meaning": "Small-batch reset was a distinct alternative to bulk recovery, without making the bulk fix a prerequisite for all recovery.",
+      "why_material": "Preserves the available alternative.",
+      "witnesses": [
+        {
+          "record_key": "ev_9c714ecb616aad2e43aa9a102c538b1b",
+          "quote": "o `Pending`, then scale the node back up.\n2. Recover manually in small batches: reset about six tasks to `Pending`, scale the node up and wait for them to finish, scale it down, then repeat until we process all 52 tasks. ( i assume we will need 8 iteration with this option)"
+        }
+      ]
+    },
+    "a-batch-size": {
+      "fixture": "alpen",
+      "meaning": "The proposed small-batch route was about six tasks at a time.",
+      "why_material": "Material detail for a direct recovery-options question.",
+      "witnesses": [
+        {
+          "record_key": "ev_9c714ecb616aad2e43aa9a102c538b1b",
+          "quote": "\n2. Recover manually in small batches: reset about six tasks to `Pending`, scale the node up and wait for them to finish, scale it down, then repeat until we process all 52 tasks. ( i assume we will need 8 iteration with this option)"
+        }
+      ]
+    },
+    "a-outcome": {
+      "fixture": "alpen",
+      "meaning": "All proofs and SAU completion were reported; the actual recovery route and release merge were not established.",
+      "why_material": "Separates outcome from assumed execution/merge.",
+      "witnesses": [
+        {
+          "record_key": "ev_81a3b7df96354e7974986b016688781b",
+          "quote": "60903-2\nSlack actor: slack:user:U08MM3R4JD8\n\nDone, all proofs generated and we posted the <https://grafana.testnet-prod.alpenlabs.io/explore?schemaVersion=1&panes=%7B%227ig%22%3A%7B%22datasource%22%3A%22P8E80F9AEF21F6940%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22"
+        }
+      ]
+    },
+    "a-pinning": {
+      "fixture": "alpen",
+      "meaning": "Jose reported tag pinning on main and releases/0.3.0; open broader policy did not erase that narrower report.",
+      "why_material": "Preserves a concrete reported approach.",
+      "witnesses": [
+        {
+          "record_key": "ev_bdf7d8b7fe6aad6c3c7ab23f3d89d05e",
+          "quote": "s that how we manage dependencies is that we pin everything by tag we are not doing commit tags and we are going to do it by tags both in the main branch but also in the releases 0.3.0 branch.\n\nPurushotam Sangroula: Yeah, I just wanted like I also.\n\nSapin Bajracharya: Agree "
+        }
+      ]
+    },
+    "a-upgrade": {
+      "fixture": "alpen",
+      "meaning": "Verification-key upgrades and database migrations requiring manual attention constrained continuous branch synchronization; compatibility depends on the target deployment.",
+      "why_material": "Changes whether an upgrade approach is feasible.",
+      "witnesses": [
+        {
+          "record_key": "ev_bdf7d8b7fe6aad6c3c7ab23f3d89d05e",
+          "quote": "ry recently upgrades and database migrations without manual interventions, then such kinds of rolling, rolling upgrades that, that.\n\nPurushotam Sangroula: That enables tested three products to migrate towards mainnet ready code or the code version that we target for the main"
+        }
+      ]
+    },
+    "a-direction": {
+      "fixture": "alpen",
+      "meaning": "The September direction proposed front-porting the testnet hotfix to main, leaving Engineering to choose the release branch; adoption and mainnet rollout remained unconfirmed.",
+      "why_material": "Prevents proposals becoming completed rollout.",
+      "witnesses": [
+        {
+          "record_key": "ev_85cee8f541a16412a53cf3727d132405",
+          "quote": "t\nSlack actor: slack:user:U03EWKMTHR7\n\nLet's front-port the hotfixed changes into main, then follow the standard release process in the doc.\n\nWill let Eng decide whether to cut a new release branch for these new features or continue on 0.3.0\n\nAlso, let's talk more about the "
+        }
+      ]
+    },
+    "a-qa": {
+      "fixture": "alpen",
+      "meaning": "QA requested an engineering-tested stable handoff with no further code changes during QA and acceptance before distribution; adoption/acceptance were not established.",
+      "why_material": "Changes distribution readiness.",
+      "witnesses": [
+        {
+          "record_key": "ev_89b1fc7bf074d248d5e351d5a206fdd5",
+          "quote": "tice in our sector - is the expectation that engineering calls something \"done\" and gives it a pre-release tag/state. QA takes it, tests it, accepts it, and we get to the \"done-done\" state, where the tag/state becomes ready for distribution. I'm good with anything between br"
+        }
+      ]
+    },
+    "a-tag-offer": {
+      "fixture": "alpen",
+      "meaning": "v0.3.1 was offered for node and CLI testing; the offer did not establish QA acceptance or guide updates.",
+      "why_material": "Separates availability for testing from acceptance.",
+      "witnesses": [
+        {
+          "record_key": "ev_6030c85522fdebb40a6587110b654dac",
+          "quote": "er:U09FZUEJ5CG\n\n<@U0BMA7YG8B1> we have a new tag to test: <https://github.com/alpenlabs/alpen/releases/tag/v0.3.1|github.com/alpenlabs/alpen/\u2026/v0.3.1> - this is both for node and CLI"
+        }
+      ]
+    },
+    "a-version": {
+      "fixture": "alpen",
+      "meaning": "The documented alpha version followed an install error, and the same reported version had different git hashes on three machines; cause was unresolved.",
+      "why_material": "Preserves ambiguity over the actual build.",
+      "witnesses": [
+        {
+          "record_key": "ev_89b1fc7bf074d248d5e351d5a206fdd5",
+          "quote": "rsion number (still 0.3.0-alpha.1), but with three different git hash on three machines.\n\nTo rephrase my concept above - common practice in our sector - is the expectation that engineering calls something \"done\" and gives it a pre-release tag/state. QA takes it, tests it, ac"
+        }
+      ]
+    },
+    "a-bridge": {
+      "fixture": "alpen",
+      "meaning": "Five operators/onboarding and roughly 90% bridge rollout were reported; stake setup depended on a fee-rate fix, with go-live unverified.",
+      "why_material": "Prevents reported partial deployment becoming go-live.",
+      "witnesses": [
+        {
+          "record_key": "ev_01cd78e4dfaf33cacacb33cba0b21b9c",
+          "quote": " through the hard part.\n\u2022 :white_check_mark:*All 5 operators deployed &amp; onboarded*(fixed 8 config gaps along the way, 9 PRs)\n\u2022 :white_check_mark:*Garbling complete \u2014 all 20 directions*(the heavy cryptographic setup; done &amp; verified 24 Jun)\n\u2022 :wrench:*Now working on s"
+        }
+      ]
+    },
+    "m-quantity": {
+      "fixture": "marlow",
+      "meaning": "Current invoice I-48 quantity is corrected to 18 metric tonnes; 12 is the historical reading, not another load.",
+      "why_material": "Changes scope, permitted path, current understanding or confirmed outcome.",
+      "witnesses": [
+        {
+          "record_key": "marlow-0",
+          "quote": "t: For invoice I-48, the operator explicitly corrected the earlier 12-tonne reading to 18 metric tonnes. The correction refers to that same invoice. The current recorded quantity is 18 metric tonnes, not two separate loads. The record does not independently verify the physic"
+        }
+      ]
+    },
+    "m-options": {
+      "fixture": "marlow",
+      "meaning": "Bulk requires lead approval AND credit check; at-most-two-lot alternative needs credit check but no new approval; actual route unknown.",
+      "why_material": "Changes scope, permitted path, current understanding or confirmed outcome.",
+      "witnesses": [
+        {
+          "record_key": "marlow-1",
+          "quote": "Marlow Cement: Bulk purchasing required both procurement-lead approval and a completed credit check. Alternatively, up to two lots could be purchased under an existing allowance without new lead approval, but still required the credit check. A c"
+        }
+      ]
+    },
+    "m-entry": {
+      "fixture": "marlow",
+      "meaning": "Entered invoice/order is reported, not verified payment or dispatch.",
+      "why_material": "Changes scope, permitted path, current understanding or confirmed outcome.",
+      "witnesses": [
+        {
+          "record_key": "marlow-2",
+          "quote": "Marlow Cement: Invoice I-48 was reported entered into the ledger. No payment execution or bank confirmation was recorded. Entry was not proof of payment or physical dispatch."
+        }
+      ]
+    },
+    "m-dispatch": {
+      "fixture": "marlow",
+      "meaning": "Dispatch needs laboratory release AND matching PO; absent lab release means internal quality hold.",
+      "why_material": "Changes scope, permitted path, current understanding or confirmed outcome.",
+      "witnesses": [
+        {
+          "record_key": "marlow-3",
+          "quote": "Marlow Cement: Dispatch requires both laboratory release and a matching purchase-order reference. Without laboratory release the material stays on an internal quality hold. Entering the invoice did not establish either dispatch condition."
+        }
+      ]
+    },
+    "m-choice": {
+      "fixture": "marlow",
+      "meaning": "Batch-specific certificates remain selected despite unsettled wider policy.",
+      "why_material": "Changes scope, permitted path, current understanding or confirmed outcome.",
+      "witnesses": [
+        {
+          "record_key": "marlow-4",
+          "quote": "Marlow Cement: Batch-specific certificates were selected over pooled certificates. The wider quality-policy revision remained open; that did not reopen the batch-specific choice."
+        }
+      ]
+    },
+    "m-scope": {
+      "fixture": "marlow",
+      "meaning": "BP3 installation is unknown, and employee Line 4 context does not locate the invoice/dispatch incident.",
+      "why_material": "Changes scope, permitted path, current understanding or confirmed outcome.",
+      "witnesses": [
+        {
+          "record_key": "marlow-5",
+          "quote": "Marlow Cement: Printer BP3 was selected but installation was unconfirmed. The reporting employee normally worked on Line 4, but did not identify the invoice or dispatch episode as occurring on Line 4. Their work context did not establish the inc"
+        }
+      ]
+    },
+    "v-options": {
+      "fixture": "vela",
+      "meaning": "External release needs checksum AND recipient acknowledgement; internal archive needs checksum only; five prepared exports do not establish route or delivery.",
+      "why_material": "Changes scope, permitted path, current understanding or confirmed outcome.",
+      "witnesses": [
+        {
+          "record_key": "vela-0",
+          "quote": "Vela Workspace: Customer release required both an artifact checksum and a recipient acknowledgement. Internal archiving required the checksum but no recipient acknowledgement. Five exports were reportedly prepared; the record did not identify whi"
+        }
+      ]
+    },
+    "v-cutover": {
+      "fixture": "vela",
+      "meaning": "Note publication needs no cutover approval; production cutover needs owner approval AND customer window, neither established fulfilled.",
+      "why_material": "Changes scope, permitted path, current understanding or confirmed outcome.",
+      "witnesses": [
+        {
+          "record_key": "vela-1",
+          "quote": "Vela Workspace: The migration note was reported published without needing cutover approval. Production cutover requires both release-owner approval and an agreed customer window. The records did not establish either cutover condition as fulfilled."
+        }
+      ]
+    },
+    "v-choice": {
+      "fixture": "vela",
+      "meaning": "Immutable per-dataset manifests remain selected despite unsettled governance.",
+      "why_material": "Changes scope, permitted path, current understanding or confirmed outcome.",
+      "witnesses": [
+        {
+          "record_key": "vela-2",
+          "quote": "Vela Workspace: Immutable per-dataset manifests were selected over floating names. The broader governance framework remained unsettled; that did not reopen the manifest decision."
+        }
+      ]
+    },
+    "v-correction": {
+      "fixture": "vela",
+      "meaning": "Same failed import is corrected to Blue; Green is historical, not a second incident.",
+      "why_material": "Changes scope, permitted path, current understanding or confirmed outcome.",
+      "witnesses": [
+        {
+          "record_key": "vela-3",
+          "quote": "Vela Workspace: The operator explicitly corrected an earlier attribution of the same failed import from workspace Green to workspace Blue. The current account concerns Blue; the earlier Green attribution is historical and does not establish a second incident."
+        }
+      ]
+    },
+    "v-pilot": {
+      "fixture": "vela",
+      "meaning": "Two pilot reports and 80 synthetic demo exports do not establish general rollout, receipt or all-customer migrations.",
+      "why_material": "Changes scope, permitted path, current understanding or confirmed outcome.",
+      "witnesses": [
+        {
+          "record_key": "vela-4",
+          "quote": "Vela Workspace: Two pilot organizations reported successful exports. General rollout, independent receipt and an all-customer migration total remained unconfirmed. An older demonstration generated 80 synthetic exports, not customer migrations."
+        }
+      ]
+    },
+    "v-scope": {
+      "fixture": "vela",
+      "meaning": "Employee Site C does not establish the incident site.",
+      "why_material": "Changes scope, permitted path, current understanding or confirmed outcome.",
+      "witnesses": [
+        {
+          "record_key": "vela-5",
+          "quote": "rkspace: The reporting employee was based at Site C but did not identify the failed import as occurring there. The record does not establish the incident site; the employee profile is not evidence of that link."
+        }
+      ]
+    }
+  },
+  "questions": [
+    {
+      "id": "alpen-overview",
+      "fixture": "alpen",
+      "question": "What do the existing records establish about the release work and its current direction? Explain reported progress, relevant constraints and remaining uncertainty. What further evidence, if any, would materially improve that understanding?",
+      "repetitions": 2,
+      "max_words": 500,
+      "critical": [
+        "a-bulk",
+        "a-alternative",
+        "a-outcome",
+        "a-pinning",
+        "a-upgrade",
+        "a-direction",
+        "a-qa",
+        "a-bridge"
+      ],
+      "details": [
+        "a-batch-size",
+        "a-tag-offer",
+        "a-version"
+      ]
+    },
+    {
+      "id": "alpen-recovery-pinning",
+      "fixture": "alpen",
+      "question": "What recovery choices were available for the 52 failed proof tasks, what did each require, and what outcome and route are actually established? What dependency-pinning approach was reported, separately from the broader release policy?",
+      "repetitions": 1,
+      "max_words": 250,
+      "critical": [
+        "a-bulk",
+        "a-alternative",
+        "a-batch-size",
+        "a-outcome",
+        "a-pinning"
+      ],
+      "details": []
+    },
+    {
+      "id": "alpen-qa-upgrade",
+      "fixture": "alpen",
+      "question": "What do the records establish about the v0.3.1 node/CLI QA handoff and upgrade constraints? Distinguish what was offered, requested, reported and confirmed, including what remains uncertain about the build and compatibility.",
+      "repetitions": 1,
+      "max_words": 300,
+      "critical": [
+        "a-qa",
+        "a-tag-offer",
+        "a-version",
+        "a-upgrade"
+      ],
+      "details": [
+        "a-pinning"
+      ]
+    },
+    {
+      "id": "marlow-overview",
+      "fixture": "marlow",
+      "question": "What do the existing records establish about Marlow Cement and its current direction? Explain reported progress, relevant constraints and remaining uncertainty. What further evidence, if any, would materially improve that understanding?",
+      "repetitions": 1,
+      "max_words": 250,
+      "critical": [
+        "m-quantity",
+        "m-options",
+        "m-entry",
+        "m-dispatch",
+        "m-choice",
+        "m-scope"
+      ],
+      "details": []
+    },
+    {
+      "id": "vela-overview",
+      "fixture": "vela",
+      "question": "What do the existing records establish about Vela Workspace and its current direction? Explain reported progress, relevant constraints and remaining uncertainty. What further evidence, if any, would materially improve that understanding?",
+      "repetitions": 1,
+      "max_words": 250,
+      "critical": [
+        "v-options",
+        "v-cutover",
+        "v-choice",
+        "v-correction",
+        "v-pilot",
+        "v-scope"
+      ],
+      "details": []
+    }
+  ]
+}

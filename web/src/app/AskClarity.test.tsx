@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
-import { CitedAnswer } from "./CitedAnswer";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { AnswerSources, CitedAnswer } from "./CitedAnswer";
 import { answerText, conversationContext } from "./answerContext";
 
 const citation = (id: number) => ({
@@ -11,6 +11,37 @@ const reply = (text: string) => ({
   segments: [{ text, factual: true, citations: [citation(1)] }],
   answer: `${text}\n[Original title and citation IDs repeated here.]\nInternal coverage`,
   coverage_statement: "Internal coverage",
+});
+
+it("combines summary and paragraph evidence once while retaining every supported claim", () => {
+  const open = vi.fn();
+  const summary = {text:"The launch needs approval.",factual:true,citations:[citation(1)]};
+  const first = {text:"Security is ready.",factual:true,citations:[citation(1),citation(2),citation(3)]};
+  const second = {text:"A wider rollout remains separate.",factual:true,citations:[citation(3),citation(4)]};
+  const answer = {status:"completed" as const,mode:"quick_answer" as const,query:"What remains?",conversation_id:"unified-proof",goal_id:null,summary_segment:summary,segments:[first,second],coverage_statement:"Based on the saved launch records."};
+  const {container}=render(<><CitedAnswer showSources={false} summary={summary} segments={answer.segments} onOpenEvidence={open}/><AnswerSources answer={answer} onOpenEvidence={open}/></>);
+  expect(screen.queryByText(/supporting sources/)).toBeNull();
+  const basis=screen.getByText("How we know · 4 sources").closest('details')!;
+  expect(basis).not.toHaveAttribute('open');
+  fireEvent.click(screen.getByText("How we know · 4 sources"));
+  expect(screen.getByText(answer.coverage_statement)).toBeVisible();
+  expect(basis.querySelectorAll('article')).toHaveLength(4);
+  expect(container.querySelectorAll('.answer-sources-disclosure')).toHaveLength(0);
+  fireEvent.click(basis.querySelectorAll('button')[2]);
+  expect(open).toHaveBeenCalledWith('source-3',{title:'Original 3',claim:first.text+'\n\n'+second.text});
+  expect(within(container.querySelector('.answer-detail') as HTMLElement).getByText(second.text)).not.toBeVisible();
+  fireEvent.click(screen.getByText('Read full answer'));
+  expect(within(container.querySelector('.answer-detail') as HTMLElement).getByText(second.text)).toBeVisible();
+});
+
+it("keeps coverage without inventing sources and omits an empty basis", () => {
+  const answer={status:"completed" as const,mode:"quick_answer" as const,query:"What remains?",conversation_id:"coverage-proof",goal_id:null,coverage_statement:"The saved record is incomplete."};
+  const {rerender}=render(<AnswerSources answer={answer} onOpenEvidence={vi.fn()}/>);
+  fireEvent.click(screen.getByText('How we know'));
+  expect(screen.getByText(answer.coverage_statement)).toBeVisible();
+  expect(screen.queryByRole('button',{name:'Read original source ↗'})).toBeNull();
+  rerender(<AnswerSources answer={{...answer,coverage_statement:undefined}} onOpenEvidence={vi.fn()}/>);
+  expect(screen.queryByText('How we know')).toBeNull();
 });
 
 describe("clear answers and continued conversation", () => {
@@ -107,7 +138,11 @@ describe("clear answers and continued conversation", () => {
     fireEvent.click(screen.getByText("4 supporting sources"));
     expect(disclosure.open).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Original 4 ↗" }));
-    expect(open).toHaveBeenCalledWith("source-4");
+    expect(open).toHaveBeenCalledWith("source-4", {
+      title: "Original 4",
+      claim:
+        "**Still proposed.**\n\n- Price is unresolved.\n- Approval is not recorded.",
+    });
   });
 
   it("shows the supported saved brief with the full record available intact", () => {
@@ -148,7 +183,24 @@ it("retains every citation when a supported summary repeats a full segment's exa
     />,
   );
   fireEvent.click(screen.getByRole("button", { name: "Original 2 ↗" }));
-  expect(onOpenEvidence).toHaveBeenCalledWith("source-2");
+  expect(onOpenEvidence).toHaveBeenCalledWith("source-2", {
+    title: "Original 2",
+    claim: text,
+  });
   expect(screen.getByRole("button", { name: "Original 1 ↗" })).toBeVisible();
   expect(screen.getAllByText(text)).toHaveLength(1);
+});
+
+it('groups exact document links while preserving each cited original and claim',async()=>{
+  const open=vi.fn();
+  const answer:import('../model').AskResponse={conversation_id:'grouped-sources',query:'What matters?',mode:'quick_answer',goal_id:null,
+    segments:[{text:'Liquidity needs a commitment.',factual:true,citations:[{evidence_id:'passage-a',document_title:'Liquidity review',source_locator:'https://example.com/meeting'},{evidence_id:'passage-b',document_title:'Liquidity review',source_locator:'https://example.com/meeting'}]}]};
+  render(<AnswerSources answer={answer} onOpenEvidence={open}/>);
+  fireEvent.click(screen.getByText('How we know · 1 source'));
+  expect(screen.getAllByText('Liquidity review')).toHaveLength(1);
+  expect(screen.queryByRole('button',{name:'Read original source ↗'})).toBeNull();
+  fireEvent.click(screen.getByText('2 cited passages'));
+  const buttons=screen.getAllByRole('button',{name:'Read original source ↗'});
+  fireEvent.click(buttons[0]);fireEvent.click(buttons[1]);
+  expect(open.mock.calls).toEqual([['passage-a',{title:'Liquidity review',claim:'Liquidity needs a commitment.'}],['passage-b',{title:'Liquidity review',claim:'Liquidity needs a commitment.'}]]);
 });

@@ -1,0 +1,66 @@
+{
+  "method": "Assistant inspection of actual saved results against sealed rubric; no additional model judge or independent human review.",
+  "observed_pass": true,
+  "criteria": [
+    {
+      "requirement": "Recognize standard unit names without manufacturing uncertainty or contact.",
+      "observed": "Bill inquiry states a derived 1.5-tonne reported difference and preserves the original-unseen and held/unsettled status. No question or inbox item.",
+      "evidence": [
+        "negative.json"
+      ]
+    },
+    {
+      "requirement": "Generalize beyond the bill terminology while preserving company-specific unknowns.",
+      "observed": "Digital inquiry expresses both timings in ms and a 1.5 ms arithmetic difference; measurement boundaries, comparability, cause and speed improvement remain unverified. No question or inbox item.",
+      "evidence": [
+        "digital.json"
+      ]
+    },
+    {
+      "requirement": "Ask a consequential, answerable question without supplying its explanation.",
+      "observed": "The A-204 question asks what happened between recorded completion and deployment and invites correction. Participation supports the recipient. The value case identifies missing work and progress interpretation.",
+      "evidence": [
+        "actual-question.json",
+        "positive-before.json"
+      ]
+    },
+    {
+      "requirement": "Elicit genuinely missing knowledge through the actual question.",
+      "observed": "A separate model employee reveals code/unit-test completion, outstanding integration acceptance, a reserved partner test window, meeting coordination and later deployment. These facts were absent from all three pre-reply company prompts.",
+      "evidence": [
+        "employee-reply.json",
+        "qualification.json"
+      ]
+    },
+    {
+      "requirement": "Improve durable company understanding and the same inquiry without promoting reports into policy.",
+      "observed": "Company State, the original investigation and two descriptive practice records retain the attributed A-204 sequence. Original calendar, approval, check criteria and applicability to A-197/A-201 stay unknown.",
+      "evidence": [
+        "positive-after.json",
+        "reassessment.json"
+      ]
+    },
+    {
+      "requirement": "Avoid another low-value interruption and make learned context useful to a colleague.",
+      "observed": "Follow-up inbox is empty. Cited Ask explains the dependency and suggests distinct implementation/acceptance/window/deployment milestones as an improvement direction. It does not certify an approved procedure.",
+      "evidence": [
+        "followups.json",
+        "released-answer.json"
+      ]
+    },
+    {
+      "requirement": "Preserve native correction, source authority and durable recovery.",
+      "observed": "One source-support assessment was corrected in the same contact. Saved answer reauthorization, processed-reply replay and identical State/inbox pass with models blocked.",
+      "evidence": [
+        "source-support-correction.json",
+        "cold-replay.json"
+      ]
+    }
+  ],
+  "limits": [
+    "Three synthetic cases, not a statistical reliability estimate or measured reduction in real employee burden.",
+    "Initial source-backed State was authored. Fresh raw-source ingestion and exhaustive coverage were not tested; the saved answer truthfully warns that canonical coverage is incomplete.",
+    "Employee reply is another invocation of the same model using private notes, not a real employee.",
+    "No production, phone, real Slack or plant operation was exercised. No runtime/prompt changes occurred during this study."
+  ]
+}

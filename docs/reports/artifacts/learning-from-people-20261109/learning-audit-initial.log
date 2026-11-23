@@ -1,0 +1,674 @@
+python3 scripts/check_active_paths.py
+Active paths: 33 provider entries, 44 MCP registrations and 37 composition roots classified and checked
+python3 scripts/check_consolidation_preservation.py
+Current Makefile pytest targets and focused implementation/assertion mappings exist.
+This static check does not execute those tests or prove semantic/performance parity.
+PYTHONPATH=src:. uv run python scripts/check_architecture.py
+   Building fyralis @ file:///Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1
+      Built fyralis @ file:///Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1
+Uninstalled 1 package in 25ms
+Installed 1 package in 7ms
+architecture: PASS
+PYTHONPATH=src:. uv run python scripts/check_contract_snapshot.py
+contracts: PASS
+PYTHONPATH=src:. uv run mypy \
+	  src/fyralis/semantic_loop/types.py \
+	  src/fyralis/semantic_loop/runtime.py \
+	  src/fyralis/semantic_loop/prompts.py \
+	  src/fyralis/semantic_loop/goal_gap_admission.py \
+	  src/fyralis/providers/goal_gap_wire.py \
+	  src/fyralis/app/goal_gaps.py \
+	  src/fyralis/app/goal_next.py \
+	  src/fyralis/app/goal_reasoning.py \
+	  src/fyralis/answering/service.py \
+	  src/fyralis/answering/goal_gap_store.py \
+	  src/fyralis/app/learning_worker.py \
+	  src/fyralis/semantic_loop/learning.py \
+	  src/fyralis/semantic_loop/learning_pending.py \
+	  src/fyralis/semantic_loop/learning_work.py \
+	  src/fyralis/providers/ask_responses.py \
+	  src/fyralis/semantic_loop/learning_assessment.py \
+	  src/fyralis/semantic_loop/capabilities.py \
+	  src/fyralis/semantic_loop/scientific_learning.py \
+	  src/fyralis/semantic_loop/learning_compat.py \
+	  src/fyralis/providers/learning_wire.py \
+	  src/fyralis/providers/learning_material.py \
+	  src/fyralis/providers/capability_wire.py \
+	  src/fyralis/providers/codex_cli.py \
+	  src/fyralis/providers/conversation_usage.py \
+	  src/fyralis/evidence/postgres.py \
+	  src/fyralis/evidence/document_store.py \
+	  src/fyralis/providers/question_quotes.py \
+	  src/fyralis/providers/goal_next_wire.py
+Success: no issues found in 28 source files
+PYTHONPATH=src:. uv run pytest --tb=short \
+	  tests/app/test_learning_compact_inspection.py \
+	  tests/semantic_loop/test_learning_current_dispatch.py \
+	  tests/semantic_loop/test_learning_selection_owner.py \
+	  tests/semantic_loop/test_learning_correction_custody.py \
+	  tests/semantic_loop/test_learning_provider_refusal_checkpoint.py \
+	  tests/providers/test_learning_normal_terminal.py \
+	  tests/app/test_learning_normal_terminal.py \
+	  tests/providers/test_learning_review_choices.py \
+	  tests/providers/test_learning_instruction_owner.py \
+	  tests/providers/test_terminal_process_completion.py \
+	  tests/answering/test_feedback_visibility_work.py \
+	  tests/semantic_loop/test_learning_authorization_work.py \
+	  tests/semantic_loop/test_learning_authorization_batching.py \
+	  tests/product/test_saved_goal_assessment_ask.py \
+	  tests/capabilities/test_learning_semantic_contract.py \
+	  tests/providers/test_learning_semantic_publication.py \
+	  tests/providers/test_learning_semantic_transport.py \
+	  tests/providers/test_learning_operational_invariants.py \
+	  tests/providers/test_learning_input_work.py \
+	  tests/providers/test_goal_reference_continuity.py \
+	  tests/providers/test_learning_support_continuity.py \
+	  tests/providers/test_goal_source_prerequisites.py \
+	  tests/semantic_loop/test_state_context_codec.py \
+	  tests/semantic_loop/test_native_goal_state_selection.py \
+	  tests/providers/test_native_goal_hardening.py \
+	  tests/providers/test_shared_learning_native_hardening.py \
+	  tests/providers/test_goal_gap_grounding_projection.py \
+	  tests/goals/test_goal_gap_grounding_flow.py \
+	  tests/providers/test_learning_retirement_diagnostics.py \
+	  tests/goals/test_goal_gap_failure_diagnostics.py \
+	  tests/providers/test_learning_publication_handoff_core.py \
+	  tests/goals/test_unified_goal_reasoning.py \
+	  tests/goals/test_pending_learning_goal_reasoning.py \
+	  tests/providers/test_ask_responses.py::test_source_navigation_reserves_a_read_without_truncating_originals \
+	  tests/semantic_loop/test_learning_bounded_coverage.py \
+	  tests/providers/test_learning_qualification_harness.py \
+	  tests/semantic_loop/test_learning_saved_model_flow.py \
+	  tests/capabilities/test_learning_coverage_records.py \
+	  tests/semantic_loop/test_learning_source_identity_contract.py \
+	  tests/semantic_loop/test_learning_first_attempt_contract.py \
+	  tests/semantic_loop/test_learning_combined_argument_repair.py \
+	  tests/semantic_loop/test_learning_combined_submission.py \
+	  tests/semantic_loop/test_learning_publication_prerequisites.py \
+	  tests/semantic_loop/test_learning_standalone_read_contract.py \
+	  tests/semantic_loop/test_learning_standalone_source_feedback.py \
+	  tests/semantic_loop/test_learning_draft_continuity.py \
+	  tests/semantic_loop/test_learning_complete_reads.py \
+	  tests/providers/test_learning_read_boundary.py \
+	  tests/providers/test_learning_capability_authoring_contract.py \
+	  tests/providers/test_learning_native_host_fault_contract.py \
+	  tests/providers/test_conversation_usage.py \
+	  tests/goals/test_learning_receipt_read_contract.py \
+	  tests/app/test_learning_pending_progress_contract.py \
+	  tests/app/test_learning_pending_recovery_contract.py \
+	  tests/semantic_loop/test_learning_lookup_input_contract.py \
+	  tests/retrieval/test_source_scope_identity.py \
+	  tests/retrieval/test_notion_source_scopes.py \
+	  tests/capabilities/test_reference_support_contract.py \
+	  tests/capabilities/test_reviewed_successor.py \
+	  tests/goals/test_pending_learning_goal_reasoning.py::test_two_pending_results_publish_gap_and_next_in_one_shared_conversation \
+	  tests/goals/test_learning_publication_review.py::test_approved_publication_recovers_transaction_and_lost_ack_without_model \
+	  tests/capabilities/test_request_work_events.py::test_planned_question_verified_native_reply_restart_and_same_inquiry_learning
+............FF.FF....................................................... [ 19%]
+........................................................................ [ 38%]
+........................................................................ [ 57%]
+................FFFFFF.......FF..FF..................................... [ 77%]
+........................................................................ [ 96%]
+..............                                                           [ 99%]
+=================================== FAILURES ===================================
+_ test_current_native_policy_preserves_each_existing_phase[False-False-2958295c4c6c5be0715783e42d588895ec69ac87483e8395818ad31158a8c8dd] _
+tests/providers/test_learning_instruction_owner.py:25: in test_current_native_policy_preserves_each_existing_phase
+    assert hashlib.sha256(emitted.encode()).hexdigest() == expected
+E   AssertionError: assert '2be150d3c3f7...b4da2fbc77e20' == '2958295c4c6c...ad31158a8c8dd'
+E     
+E     - 2958295c4c6c5be0715783e42d588895ec69ac87483e8395818ad31158a8c8dd
+E     + 2be150d3c3f7ccd5d10a4c55b8af328d152339a460d0f8fc99fb4da2fbc77e20
+_ test_current_native_policy_preserves_each_existing_phase[False-True-3f09f1f07aa41cd8def6af1fa76803ab4e477423be5bd8df42e9f42d11397bcc] _
+tests/providers/test_learning_instruction_owner.py:25: in test_current_native_policy_preserves_each_existing_phase
+    assert hashlib.sha256(emitted.encode()).hexdigest() == expected
+E   AssertionError: assert '03c2c63d08cd...0f1ea414bd2c4' == '3f09f1f07aa4...9f42d11397bcc'
+E     
+E     - 3f09f1f07aa41cd8def6af1fa76803ab4e477423be5bd8df42e9f42d11397bcc
+E     + 03c2c63d08cde78aaec0adaa6af57e29cb08209d7d0c66a520d0f1ea414bd2c4
+_ test_current_native_policy_preserves_each_existing_phase[True-False-06f8a92abd848dae50bfc3b046d2e6993f11a12c0351a7bb989efe2636fecf24] _
+tests/providers/test_learning_instruction_owner.py:25: in test_current_native_policy_preserves_each_existing_phase
+    assert hashlib.sha256(emitted.encode()).hexdigest() == expected
+E   AssertionError: assert 'a441501fc5c3...8fe063408ac34' == '06f8a92abd84...efe2636fecf24'
+E     
+E     - 06f8a92abd848dae50bfc3b046d2e6993f11a12c0351a7bb989efe2636fecf24
+E     + a441501fc5c362af192abf838c361482f33e0a87f5c31bca98e8fe063408ac34
+_ test_current_native_policy_preserves_each_existing_phase[True-True-a0724bd96cdda56fa297a3c28502211cbd13e18bdede982a7d1ff771649a6dbb] _
+tests/providers/test_learning_instruction_owner.py:25: in test_current_native_policy_preserves_each_existing_phase
+    assert hashlib.sha256(emitted.encode()).hexdigest() == expected
+E   AssertionError: assert 'a29f81c120db...f39ec6bf60889' == 'a0724bd96cdd...ff771649a6dbb'
+E     
+E     - a0724bd96cdda56fa297a3c28502211cbd13e18bdede982a7d1ff771649a6dbb
+E     + a29f81c120db7d2a13319b45bbd66e0b13e906c94aca39ad476f39ec6bf60889
+_ test_first_valid_combined_submission_publishes_without_schema_unlock_resubmission _
+  + Exception Group Traceback (most recent call last):
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 256, in test_first_valid_combined_submission_publishes_without_schema_unlock_resubmission
+  |     observations, account = _combined_native_scenario(
+  |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 227, in _combined_native_scenario
+  |     result = loop.run_pass_with_tools(frontier, request)
+  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/semantic_loop/scientific_learning.py", line 1790, in run_pass_with_tools
+  |     raise error from None
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/semantic_loop/scientific_learning.py", line 1768, in run_pass_with_tools
+  |     self._model.run_learning_pass_with_tools(
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/unittest/mock.py", line 1139, in __call__
+  |     return self._mock_call(*args, **kwargs)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+  |     return self._execute_mock_call(*args, **kwargs)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/unittest/mock.py", line 1204, in _execute_mock_call
+  |     result = effect(*args, **kwargs)
+  |              ^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 221, in drive
+  |     return provider.run_learning_pass_with_tools(discovery_request, select, capture)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 6215, in run_learning_pass_with_tools
+  |     raw = self._run_structured_stage(
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2560, in _run_structured_stage
+  |     completed = (runner or self._runner)(
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 6205, in run
+  |     return self._tool_runner(
+  |            ^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 202, in runner
+  |     asyncio.run(invoke())
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 59, in invoke
+  |     async with client(command, environment) as sdk:
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 45, in client
+  |     streamable_http_client(json.loads(config[prefix + ".url"]), http_client=http) as streams,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 736, in streamable_http_client
+  |     anyio.create_task_group() as tg,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  | Learning completion recovery also failed: LearningRunIndeterminate
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 753, in streamable_http_client
+    |     yield read_stream, write_stream
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 46, in client
+    |     ClientSession(*streams, read_timeout_seconds=tool_timeout) as sdk,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 49, in client
+      |     yield sdk
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 84, in invoke
+      |     assert "human_question" not in branch["properties"]
+      | AssertionError: assert 'human_question' not in {'capability_review': {'additionalProperties': False, 'allOf': [{'else': {'properties': {'capabilities': {...}}}, 'if'...], 'title': 'CapabilityHumanQuestion', ...}, 'next_needed': {'maxLength': 2000, 'minLength': 1, 'type': 'string'}, ...}
+      +------------------------------------
+_ test_malformed_combined_arguments_retain_account_and_correct_to_publication_and_cold_replay _
+  + Exception Group Traceback (most recent call last):
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 272, in test_malformed_combined_arguments_retain_account_and_correct_to_publication_and_cold_replay
+  |     observations, account = _combined_native_scenario(
+  |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 227, in _combined_native_scenario
+  |     result = loop.run_pass_with_tools(frontier, request)
+  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/semantic_loop/scientific_learning.py", line 1790, in run_pass_with_tools
+  |     raise error from None
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/semantic_loop/scientific_learning.py", line 1768, in run_pass_with_tools
+  |     self._model.run_learning_pass_with_tools(
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/unittest/mock.py", line 1139, in __call__
+  |     return self._mock_call(*args, **kwargs)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+  |     return self._execute_mock_call(*args, **kwargs)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/unittest/mock.py", line 1204, in _execute_mock_call
+  |     result = effect(*args, **kwargs)
+  |              ^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 221, in drive
+  |     return provider.run_learning_pass_with_tools(discovery_request, select, capture)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 6215, in run_learning_pass_with_tools
+  |     raw = self._run_structured_stage(
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2560, in _run_structured_stage
+  |     completed = (runner or self._runner)(
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 6205, in run
+  |     return self._tool_runner(
+  |            ^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 202, in runner
+  |     asyncio.run(invoke())
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 59, in invoke
+  |     async with client(command, environment) as sdk:
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 45, in client
+  |     streamable_http_client(json.loads(config[prefix + ".url"]), http_client=http) as streams,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 736, in streamable_http_client
+  |     anyio.create_task_group() as tg,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  | Learning completion recovery also failed: LearningRunIndeterminate
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 753, in streamable_http_client
+    |     yield read_stream, write_stream
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 46, in client
+    |     ClientSession(*streams, read_timeout_seconds=tool_timeout) as sdk,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 49, in client
+      |     yield sdk
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 84, in invoke
+      |     assert "human_question" not in branch["properties"]
+      | AssertionError: assert 'human_question' not in {'capability_review': {'additionalProperties': False, 'allOf': [{'else': {'properties': {'capabilities': {...}}}, 'if'...], 'title': 'CapabilityHumanQuestion', ...}, 'next_needed': {'maxLength': 2000, 'minLength': 1, 'type': 'string'}, ...}
+      +------------------------------------
+_ test_capability_first_combined_account_publishes_and_corrects_without_checkpoint[valid] _
+  + Exception Group Traceback (most recent call last):
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 295, in test_capability_first_combined_account_publishes_and_corrects_without_checkpoint
+  |     observations, account = _combined_native_scenario(
+  |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 227, in _combined_native_scenario
+  |     result = loop.run_pass_with_tools(frontier, request)
+  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/semantic_loop/scientific_learning.py", line 1790, in run_pass_with_tools
+  |     raise error from None
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/semantic_loop/scientific_learning.py", line 1768, in run_pass_with_tools
+  |     self._model.run_learning_pass_with_tools(
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/unittest/mock.py", line 1139, in __call__
+  |     return self._mock_call(*args, **kwargs)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+  |     return self._execute_mock_call(*args, **kwargs)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/unittest/mock.py", line 1204, in _execute_mock_call
+  |     result = effect(*args, **kwargs)
+  |              ^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 221, in drive
+  |     return provider.run_learning_pass_with_tools(discovery_request, select, capture)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 6215, in run_learning_pass_with_tools
+  |     raw = self._run_structured_stage(
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2560, in _run_structured_stage
+  |     completed = (runner or self._runner)(
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 6205, in run
+  |     return self._tool_runner(
+  |            ^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 202, in runner
+  |     asyncio.run(invoke())
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 59, in invoke
+  |     async with client(command, environment) as sdk:
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 45, in client
+  |     streamable_http_client(json.loads(config[prefix + ".url"]), http_client=http) as streams,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 736, in streamable_http_client
+  |     anyio.create_task_group() as tg,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  | Learning completion recovery also failed: LearningRunIndeterminate
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 753, in streamable_http_client
+    |     yield read_stream, write_stream
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 46, in client
+    |     ClientSession(*streams, read_timeout_seconds=tool_timeout) as sdk,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 49, in client
+      |     yield sdk
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 84, in invoke
+      |     assert "human_question" not in branch["properties"]
+      | AssertionError: assert 'human_question' not in {'capability_review': {'additionalProperties': False, 'allOf': [{'else': {'properties': {'capabilities': {...}}}, 'if'...], 'title': 'CapabilityHumanQuestion', ...}, 'next_needed': {'maxLength': 2000, 'minLength': 1, 'type': 'string'}, ...}
+      +------------------------------------
+_ test_capability_first_combined_account_publishes_and_corrects_without_checkpoint[malformed] _
+  + Exception Group Traceback (most recent call last):
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 295, in test_capability_first_combined_account_publishes_and_corrects_without_checkpoint
+  |     observations, account = _combined_native_scenario(
+  |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 227, in _combined_native_scenario
+  |     result = loop.run_pass_with_tools(frontier, request)
+  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/semantic_loop/scientific_learning.py", line 1790, in run_pass_with_tools
+  |     raise error from None
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/semantic_loop/scientific_learning.py", line 1768, in run_pass_with_tools
+  |     self._model.run_learning_pass_with_tools(
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/unittest/mock.py", line 1139, in __call__
+  |     return self._mock_call(*args, **kwargs)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+  |     return self._execute_mock_call(*args, **kwargs)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/unittest/mock.py", line 1204, in _execute_mock_call
+  |     result = effect(*args, **kwargs)
+  |              ^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 221, in drive
+  |     return provider.run_learning_pass_with_tools(discovery_request, select, capture)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 6215, in run_learning_pass_with_tools
+  |     raw = self._run_structured_stage(
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2560, in _run_structured_stage
+  |     completed = (runner or self._runner)(
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 6205, in run
+  |     return self._tool_runner(
+  |            ^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 202, in runner
+  |     asyncio.run(invoke())
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 59, in invoke
+  |     async with client(command, environment) as sdk:
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 45, in client
+  |     streamable_http_client(json.loads(config[prefix + ".url"]), http_client=http) as streams,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 736, in streamable_http_client
+  |     anyio.create_task_group() as tg,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  | Learning completion recovery also failed: LearningRunIndeterminate
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 753, in streamable_http_client
+    |     yield read_stream, write_stream
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 46, in client
+    |     ClientSession(*streams, read_timeout_seconds=tool_timeout) as sdk,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 49, in client
+      |     yield sdk
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 84, in invoke
+      |     assert "human_question" not in branch["properties"]
+      | AssertionError: assert 'human_question' not in {'capability_review': {'additionalProperties': False, 'allOf': [{'else': {'properties': {'capabilities': {...}}}, 'if'...], 'title': 'CapabilityHumanQuestion', ...}, 'next_needed': {'maxLength': 2000, 'minLength': 1, 'type': 'string'}, ...}
+      +------------------------------------
+____ test_nested_capability_error_delivers_schema_corrects_and_cold_replays ____
+  + Exception Group Traceback (most recent call last):
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 319, in test_nested_capability_error_delivers_schema_corrects_and_cold_replays
+  |     observations, account = _combined_native_scenario(
+  |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 227, in _combined_native_scenario
+  |     result = loop.run_pass_with_tools(frontier, request)
+  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/semantic_loop/scientific_learning.py", line 1790, in run_pass_with_tools
+  |     raise error from None
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/semantic_loop/scientific_learning.py", line 1768, in run_pass_with_tools
+  |     self._model.run_learning_pass_with_tools(
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/unittest/mock.py", line 1139, in __call__
+  |     return self._mock_call(*args, **kwargs)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+  |     return self._execute_mock_call(*args, **kwargs)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/unittest/mock.py", line 1204, in _execute_mock_call
+  |     result = effect(*args, **kwargs)
+  |              ^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 221, in drive
+  |     return provider.run_learning_pass_with_tools(discovery_request, select, capture)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 6215, in run_learning_pass_with_tools
+  |     raw = self._run_structured_stage(
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2560, in _run_structured_stage
+  |     completed = (runner or self._runner)(
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 6205, in run
+  |     return self._tool_runner(
+  |            ^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 202, in runner
+  |     asyncio.run(invoke())
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 59, in invoke
+  |     async with client(command, environment) as sdk:
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 45, in client
+  |     streamable_http_client(json.loads(config[prefix + ".url"]), http_client=http) as streams,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 736, in streamable_http_client
+  |     anyio.create_task_group() as tg,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  | Learning completion recovery also failed: LearningRunIndeterminate
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 753, in streamable_http_client
+    |     yield read_stream, write_stream
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 46, in client
+    |     ClientSession(*streams, read_timeout_seconds=tool_timeout) as sdk,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 49, in client
+      |     yield sdk
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 84, in invoke
+      |     assert "human_question" not in branch["properties"]
+      | AssertionError: assert 'human_question' not in {'capability_review': {'additionalProperties': False, 'allOf': [{'else': {'properties': {'capabilities': {...}}}, 'if'...], 'title': 'CapabilityHumanQuestion', ...}, 'next_needed': {'maxLength': 2000, 'minLength': 1, 'type': 'string'}, ...}
+      +------------------------------------
+_ test_capability_exhaustion_preserves_valid_scientific_publication_and_replay _
+  + Exception Group Traceback (most recent call last):
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 341, in test_capability_exhaustion_preserves_valid_scientific_publication_and_replay
+  |     observations, account = _combined_native_scenario(
+  |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 227, in _combined_native_scenario
+  |     result = loop.run_pass_with_tools(frontier, request)
+  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/semantic_loop/scientific_learning.py", line 1790, in run_pass_with_tools
+  |     raise error from None
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/semantic_loop/scientific_learning.py", line 1768, in run_pass_with_tools
+  |     self._model.run_learning_pass_with_tools(
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/unittest/mock.py", line 1139, in __call__
+  |     return self._mock_call(*args, **kwargs)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+  |     return self._execute_mock_call(*args, **kwargs)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/unittest/mock.py", line 1204, in _execute_mock_call
+  |     result = effect(*args, **kwargs)
+  |              ^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 221, in drive
+  |     return provider.run_learning_pass_with_tools(discovery_request, select, capture)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 6215, in run_learning_pass_with_tools
+  |     raw = self._run_structured_stage(
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 2560, in _run_structured_stage
+  |     completed = (runner or self._runner)(
+  |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/src/fyralis/providers/codex_cli.py", line 6205, in run
+  |     return self._tool_runner(
+  |            ^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 202, in runner
+  |     asyncio.run(invoke())
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 195, in run
+  |     return runner.run(main)
+  |            ^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/runners.py", line 118, in run
+  |     return self._loop.run_until_complete(task)
+  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+  |     return future.result()
+  |            ^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 59, in invoke
+  |     async with client(command, environment) as sdk:
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 45, in client
+  |     streamable_http_client(json.loads(config[prefix + ".url"]), http_client=http) as streams,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/contextlib.py", line 231, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 736, in streamable_http_client
+  |     anyio.create_task_group() as tg,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+  |     raise BaseExceptionGroup(
+  | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+  | Learning completion recovery also failed: LearningRunIndeterminate
+  +-+---------------- 1 ----------------
+    | Exception Group Traceback (most recent call last):
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/streamable_http.py", line 753, in streamable_http_client
+    |     yield read_stream, write_stream
+    |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 46, in client
+    |     ClientSession(*streams, read_timeout_seconds=tool_timeout) as sdk,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/mcp/client/session.py", line 514, in __aexit__
+    |     result = await self._task_group.__aexit__(exc_type, exc_val, exc_tb)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/Users/rachinkalakheti/.codex/worktrees/pilot-understand-ask-20261109/fyralisv1/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py", line 847, in __aexit__
+    |     raise BaseExceptionGroup(
+    | ExceptionGroup: unhandled errors in a TaskGroup (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/support/native_mcp.py", line 49, in client
+      |     yield sdk
+      |   File "/Users/rachinkalakheti/.codex/worktrees/learning-from-people-20261109/fyralisv1/tests/semantic_loop/test_learning_first_attempt_contract.py", line 84, in invoke
+      |     assert "human_question" not in branch["properties"]
+      | AssertionError: assert 'human_question' not in {'capability_review': {'additionalProperties': False, 'allOf': [{'else': {'properties': {'capabilities': {...}}}, 'if'...], 'title': 'CapabilityHumanQuestion', ...}, 'next_needed': {'maxLength': 2000, 'minLength': 1, 'type': 'string'}, ...}
+      +------------------------------------
+_ test_applicable_effect_schema_only_offers_current_target_and_need_contract[False-True-False] _
+tests/semantic_loop/test_learning_first_attempt_contract.py:469: in test_applicable_effect_schema_only_offers_current_target_and_need_contract
+    assert ("human_question" in properties) == (has_need and alternatives == ["investigation"])
+E   AssertionError: assert ('human_question' in {'capability_review': {'additionalProperties': False, 'allOf': [{'else': {'properties': {'capabilities': {...}}}, 'if'...gth': 1, 'type': 'string'}}, 'required': ['entry_version_id'], 'type': 'object'}, 'minItems': 1, 'type': 'array'}, ...}) == ((True and ['investigation'] == ['investigation']
+E     
+E     Use -v to get more diff))
+_ test_applicable_effect_schema_only_offers_current_target_and_need_contract[False-True-True] _
+tests/semantic_loop/test_learning_first_attempt_contract.py:469: in test_applicable_effect_schema_only_offers_current_target_and_need_contract
+    assert ("human_question" in properties) == (has_need and alternatives == ["investigation"])
+E   AssertionError: assert ('human_question' in {'capability_review': {'additionalProperties': False, 'allOf': [{'else': {'properties': {'capabilities': {...}}}, 'if'...gth': 1, 'type': 'string'}}, 'required': ['entry_version_id'], 'type': 'object'}, 'minItems': 1, 'type': 'array'}, ...}) == ((True and ['investigation'] == ['investigation']
+E     
+E     Use -v to get more diff))
+_ test_applicable_effect_schema_only_offers_current_target_and_need_contract[True-True-False] _
+tests/semantic_loop/test_learning_first_attempt_contract.py:469: in test_applicable_effect_schema_only_offers_current_target_and_need_contract
+    assert ("human_question" in properties) == (has_need and alternatives == ["investigation"])
+E   AssertionError: assert ('human_question' in {'capability_review': {'additionalProperties': False, 'allOf': [{'else': {'properties': {'capabilities': {...}}}, 'if'...gth': 1, 'type': 'string'}}, 'required': ['entry_version_id'], 'type': 'object'}, 'minItems': 1, 'type': 'array'}, ...}) == ((True and ['investigation'] == ['investigation']
+E     
+E     Use -v to get more diff))
+_ test_applicable_effect_schema_only_offers_current_target_and_need_contract[True-True-True] _
+tests/semantic_loop/test_learning_first_attempt_contract.py:469: in test_applicable_effect_schema_only_offers_current_target_and_need_contract
+    assert ("human_question" in properties) == (has_need and alternatives == ["investigation"])
+E   AssertionError: assert ('human_question' in {'capability_review': {'additionalProperties': False, 'allOf': [{'else': {'properties': {'capabilities': {...}}}, 'if'...gth': 1, 'type': 'string'}}, 'required': ['entry_version_id'], 'type': 'object'}, 'minItems': 1, 'type': 'array'}, ...}) == ((True and ['investigation'] == ['investigation']
+E     
+E     Use -v to get more diff))
+=========================== short test summary info ============================
+FAILED tests/providers/test_learning_instruction_owner.py::test_current_native_policy_preserves_each_existing_phase[False-False-2958295c4c6c5be0715783e42d588895ec69ac87483e8395818ad31158a8c8dd]
+FAILED tests/providers/test_learning_instruction_owner.py::test_current_native_policy_preserves_each_existing_phase[False-True-3f09f1f07aa41cd8def6af1fa76803ab4e477423be5bd8df42e9f42d11397bcc]
+FAILED tests/providers/test_learning_instruction_owner.py::test_current_native_policy_preserves_each_existing_phase[True-False-06f8a92abd848dae50bfc3b046d2e6993f11a12c0351a7bb989efe2636fecf24]
+FAILED tests/providers/test_learning_instruction_owner.py::test_current_native_policy_preserves_each_existing_phase[True-True-a0724bd96cdda56fa297a3c28502211cbd13e18bdede982a7d1ff771649a6dbb]
+FAILED tests/semantic_loop/test_learning_first_attempt_contract.py::test_first_valid_combined_submission_publishes_without_schema_unlock_resubmission
+FAILED tests/semantic_loop/test_learning_first_attempt_contract.py::test_malformed_combined_arguments_retain_account_and_correct_to_publication_and_cold_replay
+FAILED tests/semantic_loop/test_learning_first_attempt_contract.py::test_capability_first_combined_account_publishes_and_corrects_without_checkpoint[valid]
+FAILED tests/semantic_loop/test_learning_first_attempt_contract.py::test_capability_first_combined_account_publishes_and_corrects_without_checkpoint[malformed]
+FAILED tests/semantic_loop/test_learning_first_attempt_contract.py::test_nested_capability_error_delivers_schema_corrects_and_cold_replays
+FAILED tests/semantic_loop/test_learning_first_attempt_contract.py::test_capability_exhaustion_preserves_valid_scientific_publication_and_replay
+FAILED tests/semantic_loop/test_learning_first_attempt_contract.py::test_applicable_effect_schema_only_offers_current_target_and_need_contract[False-True-False]
+FAILED tests/semantic_loop/test_learning_first_attempt_contract.py::test_applicable_effect_schema_only_offers_current_target_and_need_contract[False-True-True]
+FAILED tests/semantic_loop/test_learning_first_attempt_contract.py::test_applicable_effect_schema_only_offers_current_target_and_need_contract[True-True-False]
+FAILED tests/semantic_loop/test_learning_first_attempt_contract.py::test_applicable_effect_schema_only_offers_current_target_and_need_contract[True-True-True]
+14 failed, 360 passed in 567.87s (0:09:27)
+make: *** [test-learning-audit] Error 1

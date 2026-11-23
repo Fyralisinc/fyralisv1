@@ -1,0 +1,219 @@
+{
+  "reviewed_against": "1160d2b8e3a7c4b2505df0afa460384f307d51d1",
+  "scope": "v36 complete State answer selection and focused formation; older wires and all independent assertions retained",
+  "files": {
+    "src/fyralis/answering/service.py": {
+      "before_sha256": "75cbf967c1d896c44686fc8d91db8e60bce509b862032a610dd6afbfae6a8075",
+      "after_sha256": "534b69f06d3fe3ca7b5d081cf63c6ca923ac231bc8d342d6bd0b06fed257cb2b",
+      "changed_symbols": [
+        "_product_source_references"
+      ],
+      "added_symbols": [],
+      "removed_symbols": [],
+      "all_prior_assertions_retained_modulo_explicit_version_and_wire_feedback_mapping": false
+    },
+    "src/fyralis/product/ask.py": {
+      "before_sha256": "e3fcb49fb148688ec2964ab6d298069ce48d6740822515f60c0077992ef9c8f8",
+      "after_sha256": "bd0817c4aef241ab8a3039269e3c6a1d722788e81c535fdcef86c9331a13373f",
+      "changed_symbols": [
+        "ProductAskHttpApp",
+        "ProductAskHttpApp.__call__"
+      ],
+      "added_symbols": [],
+      "removed_symbols": [],
+      "all_prior_assertions_retained_modulo_explicit_version_and_wire_feedback_mapping": false
+    },
+    "src/fyralis/product/goals.py": {
+      "before_sha256": "a7fd039ae270615c106e51ab6f0ec5ab077cdee9f25a5f0f01ad87cd4bcf5781",
+      "after_sha256": "a4b7d7858a57bcd07b461fb62c0a7ea39e3530badc8f37ab9f0b29b323e8d686",
+      "changed_symbols": [
+        "ProductGoalService",
+        "ProductGoalService.enrich_question"
+      ],
+      "added_symbols": [],
+      "removed_symbols": [],
+      "all_prior_assertions_retained_modulo_explicit_version_and_wire_feedback_mapping": false
+    },
+    "src/fyralis/providers/answer_wire.py": {
+      "before_sha256": "c3e10d45c96272a88088aec8046583157ec8c80c86a41240d48d1d5c37ad0e9b",
+      "after_sha256": "6bce46a2e2d722180490009b6b9ccad2c4f5b58d31eb94c486a0488adb700fe0",
+      "changed_symbols": [
+        "compile_segment",
+        "segment_schema"
+      ],
+      "added_symbols": [],
+      "removed_symbols": [],
+      "all_prior_assertions_retained_modulo_explicit_version_and_wire_feedback_mapping": false
+    },
+    "src/fyralis/providers/native_joint_policy.py": {
+      "before_sha256": "681dbfe29b385814007be5cd70d19463d15da3e43dd4bb8e1795e770b492b6b9",
+      "after_sha256": "91dbbdf1d25988979e4b18cda00bb83fe9dd47bb9db44e25bc01c0f066d7eb01",
+      "changed_symbols": [],
+      "added_symbols": [],
+      "removed_symbols": [],
+      "all_prior_assertions_retained_modulo_explicit_version_and_wire_feedback_mapping": false
+    },
+    "src/fyralis/providers/product_ask_cli.py": {
+      "before_sha256": "c58182a90e9f68bd98c48b20c5f4fb6f5d6e5e2d639a2cce16e6867bbef264e6",
+      "after_sha256": "7031c5f54881314522dd08ee87629966a73ea5a7a733d91cb4d85db6e5b22fa4",
+      "changed_symbols": [
+        "ProductAskCliProvider",
+        "ProductAskCliProvider._build_question"
+      ],
+      "added_symbols": [],
+      "removed_symbols": [],
+      "all_prior_assertions_retained_modulo_explicit_version_and_wire_feedback_mapping": false
+    },
+    "src/fyralis/providers/question_quotes.py": {
+      "before_sha256": "4eed88c37c4c3b70680c48b2e2c9369af670b52160be4fbab4ad6ea0f7beb7e5",
+      "after_sha256": "f1f2f61980ee61972ff951b21a3f2a27c3f88d8ecb5293989c362850f476a908",
+      "changed_symbols": [
+        "expand"
+      ],
+      "added_symbols": [],
+      "removed_symbols": [],
+      "all_prior_assertions_retained_modulo_explicit_version_and_wire_feedback_mapping": false
+    },
+    "src/fyralis/semantic_loop/prompts.py": {
+      "before_sha256": "a74085e565e26da4652aa0853e69908db79799a268d9931b1209aa887e6c7893",
+      "after_sha256": "fe27ac6521576b58f4936b7cdfd35afcc75f1b78ea5bafaeda531e2d21275230",
+      "changed_symbols": [
+        "trusted_instructions"
+      ],
+      "added_symbols": [],
+      "removed_symbols": [],
+      "all_prior_assertions_retained_modulo_explicit_version_and_wire_feedback_mapping": false
+    },
+    "src/fyralis/semantic_loop/runtime.py": {
+      "before_sha256": "4cd2023ccad4a33378462fd2c0f0a8fbeb668e16e8951ea4bc7b6ca29d0168a1",
+      "after_sha256": "25b8904e3b59a7512d3a1c1770d31d77d204cbc35efdcb59b299b171b5e51bc0",
+      "changed_symbols": [
+        "SemanticLoop",
+        "SemanticLoop._read_initial_object_state",
+        "SemanticLoop._search",
+        "SemanticLoop._turn_request"
+      ],
+      "added_symbols": [],
+      "removed_symbols": [],
+      "all_prior_assertions_retained_modulo_explicit_version_and_wire_feedback_mapping": false
+    },
+    "src/fyralis/semantic_loop/types.py": {
+      "before_sha256": "4ca096ecb93c949d2bafb9dd36507f6a7ccafdf0316023801a6f79cfa08abfc3",
+      "after_sha256": "4499a03c666f3c5d6749038099e41f6bc35eab1002684bafd7e1114295f00a4d",
+      "changed_symbols": [
+        "SemanticExecutionConfig",
+        "SemanticTurnRequest",
+        "SemanticTurnRequest.coherent_turn"
+      ],
+      "added_symbols": [],
+      "removed_symbols": [],
+      "all_prior_assertions_retained_modulo_explicit_version_and_wire_feedback_mapping": false
+    },
+    "tests/app/test_author_only_assimilation.py": {
+      "before_sha256": "06d7769f92ecb0f851ff7e2a465a4d80e7574df2f91da9c5a61aeb86050f8d67",
+      "after_sha256": "25de663b9b5f697fad8a0cc5e0396efe9ad8f1bd355a672af177dee606d27d9b",
+      "changed_symbols": [
+        "test_native_author_only_publication_and_cold_replay"
+      ],
+      "added_symbols": [],
+      "removed_symbols": [],
+      "all_prior_assertions_retained_modulo_explicit_version_and_wire_feedback_mapping": true
+    },
+    "tests/app/test_host_owned_author_version.py": {
+      "before_sha256": "c4f5d87666d1e7fdc4b606c364b3c759511055ac9976d4a5314256b52e5bbc74",
+      "after_sha256": "17b6f39abe091bfa40f06d34177c191f9a175b271ea435ee1b266bd682a3b3cf",
+      "changed_symbols": [
+        "test_current_author_policy_names_the_host_owned_wire_boundary"
+      ],
+      "added_symbols": [],
+      "removed_symbols": [],
+      "all_prior_assertions_retained_modulo_explicit_version_and_wire_feedback_mapping": true
+    },
+    "tests/app/test_native_author_contract.py": {
+      "before_sha256": "c893a105fad24cb6d2b3dd6b01378069ca12a6815cb45ba5bca607cb7cb03506",
+      "after_sha256": "a77cc56477c51b3c9c550849ecbb17cf9f5ccb5be3780d8670e62843c06f31a3",
+      "changed_symbols": [
+        "test_author_contract_is_frozen_only_for_native_atomic_staging"
+      ],
+      "added_symbols": [],
+      "removed_symbols": [],
+      "all_prior_assertions_retained_modulo_explicit_version_and_wire_feedback_mapping": true
+    },
+    "tests/product/test_qualified_findings_loop.py": {
+      "before_sha256": "346a6ccd13f1ad46317cedccd48ed51d9e3a9b97a07e57342b19fa80132489d1",
+      "after_sha256": "26c5522e61883860a5caac324976ce89efae3eb88d7665c7f822cf378c216942",
+      "changed_symbols": [
+        "test_current_product_corrects_an_old_answer_shape_and_cold_reads_complete_findings"
+      ],
+      "added_symbols": [],
+      "removed_symbols": [],
+      "all_prior_assertions_retained_modulo_explicit_version_and_wire_feedback_mapping": true
+    },
+    "tests/semantic_loop/test_runtime_loop.py": {
+      "before_sha256": "aea3138b23b8845e4390b74c8afb4214fa0077ba459a44a6b5aa534d6b3999cd",
+      "after_sha256": "2cb5a3cb38b86dc786d1bdee81fe0dab0f078ed5ee0b7eab8c7cfd65ea540c8f",
+      "changed_symbols": [
+        "test_object_state_synthesis_uses_authorized_bootstrap_and_search_evidence"
+      ],
+      "added_symbols": [],
+      "removed_symbols": [],
+      "all_prior_assertions_retained_modulo_explicit_version_and_wire_feedback_mapping": true
+    },
+    "tests/semantic_loop/test_semantic_topology_prompt.py": {
+      "before_sha256": "02841d8b8287ecf13e2f1bb7ef1ba1b8b3571584bcd66323f360652e0dd138ff",
+      "after_sha256": "c019362b6a28087ef0a0d9f4ec5d007fa0a455961a264f7cff3d39da54f86ee6",
+      "changed_symbols": [
+        "test_prompt_versions_and_shared_result_first_contract"
+      ],
+      "added_symbols": [],
+      "removed_symbols": [],
+      "all_prior_assertions_retained_modulo_explicit_version_and_wire_feedback_mapping": true
+    }
+  },
+  "version_mapping": {
+    "native-subject-state-v11-evidence-interpretation": "native-subject-state-v12-focused-state-answers",
+    "semantic-state-backed-answering-v90-evidence-interpretation": "semantic-state-backed-answering-v91-focused-state-answers",
+    "semantic-object-state-only-v128-evidence-interpretation": "semantic-object-state-only-v129-focused-state-answers",
+    "semantic-object-state-only-v150-evidence-interpretation": "semantic-object-state-only-v151-focused-state-answers",
+    "product-ask-v35-qualified-findings": "product-ask-v36-state-answers"
+  },
+  "current_product_fixture_mapping": "The current HTTP loop now corrects old generated State-basis output to state_answer selection. Exact full emitted text, two contacts, citations and fresh-process recovery assertions survive.",
+  "all_prior_assertions_preserved": true,
+  "removed_symbols": [],
+  "fixture_fingerprints_updated": 347,
+  "proof_bodies_updated": 5,
+  "Makefile": {
+    "before_sha256": "89ff5bd962e24ea0ffb9a773b7eae597b72ef55377c889d96ed834f89fa0472c",
+    "after_sha256": "f00bb216b69af7bf8f718c6e17d672f079761bb58423d453249a512ef498dcb2",
+    "change": "Only two new focused tests added to the existing qualified-findings gate; all prior gate nodes and unrelated commands retained.",
+    "fixture_fingerprints_updated": 168
+  },
+  "public_policy_export": {
+    "src/fyralis/semantic_loop/__init__.py": {
+      "before_sha256": "f50c227ac06d85a6f01c63e57a65a46101f0f56748f5c98e159344b2f9cf394d",
+      "after_sha256": "0b04e30283f257efa62c9c1ce3cc1b5d3f5e44808cb276748a431fe7d1670064",
+      "scope": "Export/reuse the same trusted State formation string through the public semantic port; no changed policy text or runtime decisions."
+    },
+    "src/fyralis/providers/native_joint_policy.py": {
+      "before_sha256": "91dbbdf1d25988979e4b18cda00bb83fe9dd47bb9db44e25bc01c0f066d7eb01",
+      "after_sha256": "562422e98658e8a5377db81b9bc6a038e1e6599f8bc2d46c5dea4e7a38f0c9a6",
+      "scope": "Export/reuse the same trusted State formation string through the public semantic port; no changed policy text or runtime decisions."
+    }
+  },
+  "post_live_type_only_delta": {
+    "changes": {
+      "src/fyralis/providers/wire_references.py": {
+        "before_sha256": "74f711e84c77d722327fdede265a8020d1c174394470d1465f06b30d93da095f",
+        "after_sha256": "6f147fdf9f1039c61b4715759f68ca8c414cb9544ee77ca9969611932915f9a5"
+      },
+      "Makefile": {
+        "before_sha256": "f00bb216b69af7bf8f718c6e17d672f079761bb58423d453249a512ef498dcb2",
+        "after_sha256": "8501340b9ccf598f82d8d77d4a897dafeb677a246251b4143f9db538d53cc0a0"
+      }
+    },
+    "all_reference_runtime_functions_and_classes_AST_identical": true,
+    "model_guidance_and_output_schema_unchanged": true,
+    "reason": "A final direct producer mypy check revealed State missing from the ReferenceKind Literal. The required Learning audit checked Codex consumers but did not report this module-local annotation error. Add the explicit producer type check to the existing qualified gate. No live inference is repeated for this type-only correction."
+  },
+  "new_witness_setup_binding": "Bind each new whole test module, including native author/setup helpers and statement fixtures; a quote-boundary check explicitly exercises nonempty quote choices. Runtime producer code and model-facing instructions/schema unchanged after live qualification."
+}

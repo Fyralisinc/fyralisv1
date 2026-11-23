@@ -1,0 +1,65 @@
+{
+  "scope": "Reviewed input fingerprint changes only. All previous guarantee IDs, target/setup AST fingerprints, assertions, raises and gates are retained. Checker execution must pass. No broad live/performance claim.",
+  "inputs": {
+    "tests/providers/test_conversation_usage.py": {
+      "old_sha256": "39e3a82285273c707eb1617719215b3d2d66f0eed149a397126e3540ba06ec3c",
+      "new_sha256": "4b5e0ca04ceb0c373ae77118e1746cf5378ad5818e29d88920fe83671a65527f"
+    },
+    "src/fyralis/semantic_loop/capability_inquiries.py": {
+      "old_sha256": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf",
+      "new_sha256": "fd5eb37cc891bc411b2b239db1d9bafd206b2f1a03735106ce611799b353ad81"
+    },
+    "src/fyralis/semantic_loop/scientific_learning.py": {
+      "old_sha256": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488",
+      "new_sha256": "c5eda43e11c774d1275c63af1f99261e6cc0e906d1b50155c1ce3884a996645d"
+    },
+    "src/fyralis/evidence/postgres.py": {
+      "old_sha256": "7ea09eb9dd32fcc22f2629309453b432bd0985b5c45502ad4f7359c0576c7eec",
+      "new_sha256": "d04b0d73894fa3d7d5b901cee0c22d5f8f7245d63a42e7260a1a98334bda9c52"
+    },
+    "src/fyralis/app/compose.py": {
+      "old_sha256": "a36c3262a280b2019d7fabb18025c82c9a4d163563064a927d41ed6ba1379480",
+      "new_sha256": "f7186b32af69951f51e828a028eff3eefaa18a558e10868db56b6f1e594cd949"
+    },
+    "scripts/serve_company_preview.py": {
+      "old_sha256": "6a1ba141af38bc34f68e03e2bb8e6a633dd87c4be409ae06af706b9a45292780",
+      "new_sha256": "a13f543b4410a716c72d07ffc72347b40ba09297a5bbc426a5dd0201a1df5862"
+    },
+    "src/fyralis/app/capability_inquiries.py": {
+      "old_sha256": "d07ce1a3d186ceb98451c695f01992ecaaed24f102792f5b094887554128420d",
+      "new_sha256": "ac1063add366853894528c07f6bc718648639467014c85ebfb9577c076b143ea"
+    },
+    "migrations/manifest.json": {
+      "old_sha256": "75fd5bb92f50a68d8472eeca410b37c1929716e2f81b914f07d748e997c799c2",
+      "new_sha256": "01e963a3743ef26dd1cf3b97f62b0b52fb130890d112bea4e5b367208da3abb1"
+    },
+    "src/fyralis/product/goals.py": {
+      "old_sha256": "3a1bdb563f2ef99c02579c13b2c4a10d4cc8fd547f2d6ae7c738ce23f42eb399",
+      "new_sha256": "8031cf8526cad108554a5a0b6c2dfc6d4f65bb2c7d9ddbce5e592e95c5035d3e"
+    },
+    "src/fyralis/app/__init__.py": {
+      "old_sha256": "93e1c8a7b9b55c763911a3a7b05da0efb8c1778deb9c9cc1f2cd01c4c2e31d40",
+      "new_sha256": "bdb945be94d77cbe672e4afef9a1463a12e909c42d891a065305c8d3887bdb24"
+    },
+    "web/src/api/client.ts": {
+      "old_sha256": "c1534bfbe174d9fc50ce953ad1cce9c4a1bf667991b3ead5055b49e6d6d511a9",
+      "new_sha256": "942f97274c9e1a6e18032b39670c90500f433946a8aa715e98bf0fc46a4319e4"
+    },
+    "src/fyralis/app/shared_identity_batch.py": {
+      "old_sha256": "906765b8ea352a12c27d7a1582253510101d6bce206bef75c5b9e4e414e53fa8",
+      "new_sha256": "25c1ad518551a425f86d5bd84b02fd65d0c71ebe884eabec0866d6f4a9835aa9"
+    },
+    "tests/capabilities/test_human_inquiry_loop.py": {
+      "old_sha256": "10b84253c4f59d14034465fd8535df38b6a7becc09fc32ef20c865a3f0403ec1",
+      "new_sha256": "c056eb18ba380a5141a907d295410662f5e666634a4e3591c1c348857667e0c3"
+    }
+  },
+  "changes": {
+    "shared_identity_batch": "Exact frozen mixed-caption/document admission is explicit and atomic; default scalar and ready-only calls retain behavior. Formatting restored with AST equality check.",
+    "scientific_learning": "Optional exact answer-source group preload/State selection; legacy singleton is unchanged.",
+    "evidence/postgres": "Exact mixed claim uses nullable internal ready selector; default true and false unchanged.",
+    "compose and preview": "Optional save-only media service plus explicitly authorized shared worker/reader and current roster authorizer; no default paid processing.",
+    "capability_inquiries": "Optional typed group only, empty omitted; primary membership and unique members validated.",
+    "tests": "Existing assertions preserved. Authored HumanLearning fixture accepts machine source locators. Usage regression appended."
+  }
+}

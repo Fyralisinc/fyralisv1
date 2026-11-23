@@ -1,0 +1,27 @@
+{
+  "owner_object_id": "obj_38f1ec4851e53f9cb514b43ac26b2b48",
+  "subject_object_id": "obj_38f1ec4851e53f9cb514b43ac26b2b48",
+  "subject_name": "Alpen",
+  "context": {
+    "owner_object_id": "obj_38f1ec4851e53f9cb514b43ac26b2b48",
+    "subject_object_id": null,
+    "since": null,
+    "offset": 0
+  },
+  "entries": [
+    {
+      "entry_version_id": "positive-existing-account:1",
+      "statement": "Alpen: Maya implemented release A-204. Its issue was marked complete Monday, but deployment happened Thursday. Two earlier releases A-197 and A-201 also had gaps between issue completion and deployment. The tracker records implementation completion and deployment timestamps but no intervening steps or explanation. Maya participated in implementation and deployment of A-204. The recorded statuses alone do not establish what was happening during the gap.",
+      "formation": "observed",
+      "updated_at": "2026-11-13T00:15:24.980867+05:45",
+      "effective_at": null,
+      "evidence_ids": [
+        "ev_c0fbe1f1f7a562a367a4ea9110954f39"
+      ]
+    }
+  ],
+  "practices": [],
+  "inquiries": [],
+  "next_offset": null,
+  "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+}

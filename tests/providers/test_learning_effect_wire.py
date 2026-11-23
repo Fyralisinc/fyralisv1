@@ -60,8 +60,9 @@ def _learned_effect(*, change="new", roles=None):
     ]
     value = assessment(cases, claim_change=change, owner_object_id=ObjectId("company"))
     wire = value.model_dump(mode="json", exclude={"contribution_explanation"})
-    proposal = {"text": "The second release cleared review sooner.", "capability": None}
+    proposal = {"text": "The second release cleared review sooner."}
     if change == "new":
+        wire.pop("claim_change")
         proposal["dimension"] = "review outcome contrast"
     else:
         wire.pop("owner_object_id")
@@ -75,7 +76,7 @@ def _learned_effect(*, change="new", roles=None):
 
 
 def _compile(effect, context):
-    Draft202012Validator(learning_effect_schema()).validate(effect)
+    Draft202012Validator(learning_effect_schema(context=context)).validate(effect)
     output, issues = decode_learning_effect({"result": effect}, context)
     assert not issues
     assert output is not None
@@ -241,7 +242,9 @@ def test_learned_effect_preserves_the_full_positive_policy_and_inherits_only_acc
     assert _admit(output, context).rejection_reasons == ()
     assert learning_effect_policy_issues(context, output) == []
     original_assessment = dict(
-        effect["assessment"], contribution_explanation="Separate canonical contribution."
+        effect["assessment"],
+        claim_change="new",
+        contribution_explanation="Separate canonical contribution.",
     )
     old, issues = decode_learning_submission(
         {"result": dict(effect, assessment=original_assessment)}
@@ -280,7 +283,9 @@ def test_compact_effect_cannot_relax_existing_positive_admission(failure):
             "result": dict(
                 effect,
                 assessment=dict(
-                    effect["assessment"], contribution_explanation="Original contribution."
+                    effect["assessment"],
+                    claim_change="new",
+                    contribution_explanation="Original contribution.",
                 ),
             )
         }
@@ -299,7 +304,7 @@ def test_positive_declared_policy_is_correctable_before_the_publication_callback
         return {"status": "accepted"}
 
     provider = CodexCliProvider(CodexCliConfig())
-    _, submit, accepted = provider._learning_question_tools(
+    _learning_controls = provider._learning_question_tools(
         context,
         lambda _: {},
         acknowledge,
@@ -308,6 +313,8 @@ def test_positive_declared_policy_is_correctable_before_the_publication_callback
         decode_submission=lambda envelope: decode_learning_effect(envelope, context),
         preflight_result=learning_effect_policy_issues,
     )
+    submit = _learning_controls.submit
+    accepted = _learning_controls.accepted
     effect = _learned_effect()
     effect["assessment"]["cases"] = effect["assessment"]["cases"][:1]
     rejected = submit({"result": effect})
@@ -328,7 +335,7 @@ def test_positive_policy_preflight_preserves_the_existing_frozen_reference_corre
     context = _context()
     acknowledged = []
     provider = CodexCliProvider(CodexCliConfig())
-    _, submit, accepted = provider._learning_question_tools(
+    _learning_controls = provider._learning_question_tools(
         context,
         lambda _: {},
         lambda value: acknowledged.append(value) or {"status": "accepted"},
@@ -337,6 +344,8 @@ def test_positive_policy_preflight_preserves_the_existing_frozen_reference_corre
         decode_submission=lambda envelope: decode_learning_effect(envelope, context),
         preflight_result=learning_effect_policy_issues,
     )
+    submit = _learning_controls.submit
+    accepted = _learning_controls.accepted
     effect = _learned_effect()
     effect["assessment"]["cases"][0]["observations"][0]["entry_version_id"] = "other-question"
     output, issues = decode_learning_effect({"result": effect}, context)
@@ -421,7 +430,19 @@ def test_long_account_is_preserved_once_and_bound_to_its_exact_bytes_without_tru
     ],
 )
 def test_format_errors_identify_the_native_effect_field_to_correct(effect, path):
-    output, issues = decode_learning_effect({"result": effect}, _context())
+    context = _context()
+    if effect["decision"] == "resolve_investigation":
+        context = context.model_copy(
+            update={
+                "investigation": LearningInvestigationContext(
+                    investigation_id="inquiry",
+                    question=context.hypothesis,
+                    resolution_need="Its recorded review outcome.",
+                    focus_object_ids=(ObjectId("project"),),
+                )
+            }
+        )
+    output, issues = decode_learning_effect({"result": effect}, context)
     assert output is None and any(issue["path"] == path for issue in issues)
 
 

@@ -119,3 +119,50 @@ def test_installed_workspace_root_cannot_be_replaced_by_symlink(tmp_path):
     workspace.unlink()
     (tmp_path / "original-root").rename(workspace)
     assert s.read(P, ref) == b"original"
+
+
+def test_current_workspace_and_transitive_source_restrictions_preserve_original_manifests(tmp_path):
+    import hashlib
+
+    import pytest
+
+    from fyralis.app.work_artifacts import WorkArtifactService
+    from fyralis.foundation import AccessLabel
+    from tests.tools.test_dispatch import P
+
+    public = AccessLabel(tenant_id=P.tenant_id)
+    private = AccessLabel(tenant_id=P.tenant_id, required_compartments=frozenset({"security"}))
+    roots = {key: tmp_path / key for key in ("source", "derived", "private")}
+    for path in roots.values():
+        path.mkdir()
+    s = WorkArtifactService(
+        {key: (path, private if key == "private" else public) for key, path in roots.items()},
+        authorize=lambda p, r: True,
+    )
+    source = s.put(P, "original", "source", "source.txt", b"Original bytes", "text/plain")
+    derived = s.put(
+        P, "derived", "derived", "derived.txt", b"Derived bytes", "text/plain", sources=(source,)
+    )
+    original = {
+        path: hashlib.sha256(path.read_bytes()).hexdigest() for path in tmp_path.rglob("*.json")
+    }
+    s.workspaces["source"] = (roots["source"], private)
+    assert s.manifest(P, source).access == private
+    assert s.manifest(P, derived).access == private
+    with pytest.raises(PermissionError):
+        s.put(
+            P,
+            "public-copy",
+            "derived",
+            "public-copy.txt",
+            b"Copy",
+            "text/plain",
+            sources=(derived,),
+        )
+    copied = s.put(
+        P, "private-copy", "private", "private-copy.txt", b"Copy", "text/plain", sources=(derived,)
+    )
+    assert s.read(P, copied) == b"Copy" and s.read(P, source) == b"Original bytes"
+    assert all(
+        hashlib.sha256(path.read_bytes()).hexdigest() == digest for path, digest in original.items()
+    )

@@ -36,6 +36,7 @@
   background: white;
   font: inherit;
   box-sizing: border-box;
+  font-size: var(--type-reading);
 }
 .goal-feedback textarea {
   min-height: 90px;
@@ -99,7 +100,7 @@
 
   background: #15271e42;
 
-  backdrop-filter: blur(6px);
+  backdrop-filter: blur(3px);
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -115,6 +116,7 @@
   border-radius: 8px;
   background: white;
   font: inherit;
+  font-size: var(--type-reading);
 }
 @media (max-width: 600px) {
   .goal-editor-backdrop {
@@ -142,8 +144,11 @@
   border-radius: 8px;
   background: white;
   padding: 8px 11px;
-  font-size: 12px;
+  font-size: var(--type-control);
   cursor: pointer;
+  font-weight: 500;
+  line-height: 1.4;
+  min-height: 44px;
 }
 .goal-feedback button:hover,
 .brief-recorded-decisions button:hover {
@@ -178,7 +183,7 @@
 }
 .brief-recorded-decisions h3 {
   margin: 0 0 10px;
-  font-size: 12px;
+  font-size: var(--type-meta);
   font-weight: 600;
 }
 .brief-recorded-decisions article + article {
@@ -192,7 +197,7 @@
   display: block;
   margin-bottom: 8px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--type-meta);
 }
 .brief-recorded-decisions button {
   margin: 0 6px 0 0;
@@ -204,7 +209,7 @@
   border-radius: 8px;
 }
 .outcome-checkpoint > strong {
-  font-size: 12px;
+  font-size: var(--type-meta);
   color: #526b5a;
 }
 

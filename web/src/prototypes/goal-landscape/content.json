@@ -1,0 +1,58 @@
+[
+  {
+    "key": "docs",
+    "source_file": "data-current-focus.json",
+    "source_sha256": "24ded0973bbd53ea19f10badfc38e50cd7078d6a05c92802cb4f1db7f8c3914c",
+    "title": "Make Testnet III the default docs",
+    "scope_notes": {
+      "gga_e71a67e0252f6e63d56d175b01f1526d2d3257e8:condition:2": "Scope to clarify: the original goal ends retention at sunset; this saved check also asks about teardown and later cleanup."
+    },
+    "coverage_notice": "The saved assessment is based on incomplete processing and search coverage.",
+    "situation": "Docs were reported live; the default version is still unverified.",
+    "context": "A later ticket mentions a page awaiting approval. Retention through Testnet II’s sunset also remains unverified.",
+    "orientation_points": [
+      "The main Alpen docs page should open Testnet III.",
+      "Keep Testnet II selectable until its network is sunset."
+    ]
+  },
+  {
+    "key": "erpc",
+    "source_file": "data-focus-00153b307f92880c6e89fa3899740f5f.json",
+    "source_sha256": "a15635889a351dc4961be998a8fb6740d525a94bc7deae2d0fd7073c14d70103",
+    "title": "Make ERPC fail fast on ignored methods",
+    "coverage_notice": "The saved assessment is based on incomplete processing and search coverage.",
+    "situation": "A draft describes the delay; a deployed fix is unverified.",
+    "context": "The draft conflicts on the chart version and does not establish that the fail-fast change reached production.",
+    "orientation_points": [
+      "Applies when every upstream ignores a JSON-RPC method.",
+      "Return -32601 immediately, without retries or hedges.",
+      "Keep eligible methods working."
+    ]
+  },
+  {
+    "key": "funding",
+    "source_file": "data-focus-0042ade930e948d764cbcadd0f9bb88f.json",
+    "source_sha256": "f424d4c42d735b4e1b4e3a37e47390138536ddfe36a43a9c163ef2dfa6331aba",
+    "title": "Advance Alpen’s next funding round",
+    "coverage_notice": "The saved assessment is based on incomplete processing and search coverage.",
+    "situation": "A technical launch is reported; the funding trigger remains unclear.",
+    "context": "The round was described as in process. The mainnet milestone intended for the raise, and subsequent financing progress, are unclear.",
+    "orientation_points": [
+      "Planned after the intended mainnet milestone.",
+      "Target amount and closing date are not specified."
+    ]
+  },
+  {
+    "key": "bridge",
+    "source_file": "data-focus-00a71221fd5bfdee84bf6e183889b195.json",
+    "source_sha256": "86157233dac2dede2834b7f97a3f7e2b70a3378c8533bc78fb33e7d2debe5a64",
+    "title": "Give bridge operators a technical coordination channel",
+    "coverage_notice": "The saved assessment is based on incomplete processing and search coverage.",
+    "situation": "An infrastructure contact route is reported; bridge coordination is unverified.",
+    "context": "The saved records do not establish whether operators have the dedicated Testnet III channel and cross-channel coordination this goal calls for.",
+    "orientation_points": [
+      "For operators’ Testnet III technical issues.",
+      "Coordinate with infrastructure when issues overlap."
+    ]
+  }
+]

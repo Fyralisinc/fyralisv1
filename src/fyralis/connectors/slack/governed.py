@@ -56,7 +56,7 @@ class SlackRawCustody(RawObjectStore, Protocol):
 
 
 @dataclass(frozen=True)
-class SlackProviderFreeAcquisitionConfigV1:
+class SlackGovernedAcquisitionConfigV1:
     authority: SlackInstallationAuthorityV1
     base_url: str
     http_limits: SourceHttpLimitsV1
@@ -64,6 +64,20 @@ class SlackProviderFreeAcquisitionConfigV1:
     max_pages: int = 10_000
     max_messages_per_page: int = 200
 
+    def __post_init__(self) -> None:
+        if self.base_url.rstrip("/") != "https://slack.com":
+            raise ValueError("governed Slack API origin must be https://slack.com")
+        if (
+            not 1 <= self.page_size <= 200
+            or not 1 <= self.max_messages_per_page <= 200
+            or not 1 <= self.max_pages <= 100000
+        ):
+            raise ValueError("Slack acquisition bounds are invalid")
+        object.__setattr__(self, "base_url", self.base_url.rstrip("/"))
+
+
+@dataclass(frozen=True)
+class SlackProviderFreeAcquisitionConfigV1(SlackGovernedAcquisitionConfigV1):
     def __post_init__(self) -> None:
         parsed = urlsplit(self.base_url)
         production_origin = (
@@ -118,7 +132,7 @@ class SlackResourcePageV1(Contract):
 class SlackResourceClientV1:
     def __init__(
         self,
-        configuration: SlackProviderFreeAcquisitionConfigV1,
+        configuration: SlackGovernedAcquisitionConfigV1,
         credential: SlackRuntimeCredentialV1,
         *,
         current_authority: Callable[[], SlackInstallationAuthorityV1],
@@ -286,6 +300,18 @@ class SlackResourceClientV1:
             ) from error
         except (SourceHttpError, SourceMalformedResponse) as error:
             raise SlackAcquisitionError(str(error)) from error
+        if response.payload.get("ok") is False and response.payload.get("error") == "missing_scope":
+            self.assert_current_authority()
+            return SlackResourcePageV1(
+                installation_generation=self._configuration.authority.installation_generation,
+                resource_kind="slack_message_file_inaccessible",
+                resource_id=resource.resource_id,
+                request_cursor=None,
+                next_cursor=None,
+                complete=True,
+                raw_response=response.raw,
+                raw_digest=hashlib.sha256(response.raw).hexdigest(),
+            )
         file = response.payload.get("file")
         if response.payload.get("ok") is not True or type(file) is not dict:
             raise SlackAcquisitionError("Slack returned malformed file metadata")
@@ -515,21 +541,18 @@ class SlackGovernedAcquisitionWorker:
             raise
         if attempt.receipt is None:
             return None
+        command = self.state.capture_command(self.installation, capture_id)
+        if not isinstance(command, RawCaptureCommandV3):
+            raise SlackAcquisitionError(
+                "current Slack capture cannot resume a pre-V3 prepared attempt"
+            )
         raw = self.objects.read(attempt.receipt.object_receipt.object_key)
         if hashlib.sha256(raw).hexdigest() != attempt.page_digest:
             raise SlackAcquisitionError("durable Slack raw custody failed integrity verification")
-        file_identity = _parse_file_resource(resource.resource_id)
-        parent = None if file_identity is not None else _parse_resource(resource.resource_id)[1]
         return (
             SlackResourcePageV1(
                 installation_generation=self.installation.installation_generation,
-                resource_kind=(
-                    "slack_message_file"
-                    if file_identity is not None
-                    else "slack_channel_history"
-                    if parent is None
-                    else "slack_thread_replies"
-                ),
+                resource_kind=command.resource_kind,
                 resource_id=resource.resource_id,
                 request_cursor=attempt.cursor_before,
                 next_cursor=attempt.cursor_after,

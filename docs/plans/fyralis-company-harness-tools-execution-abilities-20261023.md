@@ -94,8 +94,9 @@ Specific implementation constraints:
 
 - [SourceConnector](../../src/fyralis/connectors/api.py) is a polling interface. Do not turn it
   into a general command executor or make acquisition credentials implicitly writable.
-- [AskResponsesProvider](../../src/fyralis/providers/ask_responses.py) uses a structured answer
-  request without an external tool loop. Preserve this useful answering lane.
+- [ProductAskCliProvider](../../src/fyralis/providers/product_ask_cli.py) uses the shared structured
+  product answer contract over CLI, without an external tool loop. The explicitly selected API
+  adapter preserves the same prompt/decoder. [Current transport decision](../learnings/decisions.md#dec-20261031-pilot-cli-reasoning--app-ask-follows-the-cli-reasoning-setup).
 - [Codex transport](../../src/fyralis/providers/codex_transport.py) disables shell, apps and web
   search. Do not globally enable those capabilities for Assimilation or Learning.
 - [Goal Next acceptance](../../src/fyralis/app/goal_next.py) can record recommendation acceptance

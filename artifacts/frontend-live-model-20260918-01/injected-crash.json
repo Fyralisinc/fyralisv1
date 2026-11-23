@@ -1,5 +1,0 @@
-{
-  "error": "injected source pilot crash after committed semantic result",
-  "physical_calls": 1,
-  "point": "after_state_commit"
-}

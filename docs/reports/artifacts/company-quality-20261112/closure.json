@@ -1,0 +1,471 @@
+{
+  "completed": true,
+  "study_closed": true,
+  "additional_dispatch_authorized": false,
+  "remaining_numeric_capacity_is_not_authority": true,
+  "entrypoint_reentry_refused_before_allowance": true,
+  "receipt": {
+    "completed": true,
+    "limits": {
+      "calls": 12,
+      "wall_seconds": 1200,
+      "input_tokens": 5000000,
+      "input_bytes": 30000000
+    },
+    "phases": [
+      {
+        "phase": "alpen-ordinary-intake-1",
+        "elapsed": 1.4330775840207934
+      },
+      {
+        "phase": "alpen-ordinary-intake-2",
+        "elapsed": 188.06406195880845
+      },
+      {
+        "phase": "alpen-current-inquiry-reassessment",
+        "elapsed": 254.27499104198068
+      },
+      {
+        "phase": "alpen-cited-current-reading",
+        "elapsed": 389.92333050002344
+      },
+      {
+        "phase": "synthetic-useful-question",
+        "elapsed": 443.52134237485006
+      },
+      {
+        "phase": "separate-sealed-employee-answer",
+        "elapsed": 511.0240510839503
+      },
+      {
+        "phase": "synthetic-native-reply-intake-and-review",
+        "elapsed": 520.988223124994
+      },
+      {
+        "phase": "synthetic-cited-colleague-answer",
+        "elapsed": 649.885310833808
+      },
+      {
+        "phase": "independent-source-account-value-review",
+        "elapsed": 668.9987483338919
+      }
+    ],
+    "checks": {
+      "alpen_native_loop_and_cold": true,
+      "synthetic_native_loop_and_cold": true
+    },
+    "elapsed_seconds": 694.782137000002,
+    "usage": {
+      "physical_calls": 11,
+      "prompt_bytes": 922450,
+      "response_schema_bytes": 12514,
+      "mcp_response_bytes": 1513949,
+      "output_bytes": 8278,
+      "reported_turns": 11,
+      "input_tokens": 4016264,
+      "cached_input_tokens": 3489664,
+      "output_tokens": 26348,
+      "reasoning_output_tokens": 7872,
+      "reserved_input_tokens": 0,
+      "reported_input_calls": 11,
+      "in_flight_calls": 0,
+      "unknown_input_calls": 0
+    },
+    "allowance_closed": true
+  },
+  "original_database_unchanged": true,
+  "original_protected_files_unchanged": true,
+  "live_owned_databases_retired": {
+    "databases": [
+      {
+        "database": "fyralis_human_live_17b2eb960e7d",
+        "oid": 659185995,
+        "label": "fresh empty synthetic positive value case; no company copy",
+        "source": "fresh empty synthetic database",
+        "retired": true,
+        "clients_before_drop": []
+      },
+      {
+        "database": "fyralis_human_live_98476ad4ac85",
+        "oid": 659185830,
+        "label": "isolated continuation of retained failed Alpen study",
+        "source": "fyralis_human_live_b6d1160343f6",
+        "retired": true,
+        "clients_before_drop": []
+      }
+    ],
+    "free_bytes": 16366383104
+  },
+  "all_preparation_and_live_owned_targets_absent": [
+    {
+      "database": "fyralis_human_live_88dfdae33fa7",
+      "oid": 659166033,
+      "label": "fresh empty synthetic positive value case; no company copy",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_170dd559f144",
+      "oid": 659165945,
+      "label": "isolated continuation of retained failed Alpen study",
+      "source": "fyralis_human_live_b6d1160343f6",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_17b2eb960e7d",
+      "oid": 659185995,
+      "label": "fresh empty synthetic positive value case; no company copy",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_98476ad4ac85",
+      "oid": 659185830,
+      "label": "isolated continuation of retained failed Alpen study",
+      "source": "fyralis_human_live_b6d1160343f6",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_2e2204e237d5",
+      "oid": 659151108,
+      "label": "isolated continuation of retained failed Alpen study",
+      "source": "fyralis_human_live_b6d1160343f6",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_6673d90c194c",
+      "oid": 659151090,
+      "label": "isolated continuation of retained failed Alpen study",
+      "source": "fyralis_human_live_b6d1160343f6",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_ea9d94ea9847",
+      "oid": 659033717,
+      "label": "isolated continuation of retained failed Alpen study",
+      "source": "fyralis_human_live_b6d1160343f6",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_ddf0c56c3968",
+      "oid": 659151128,
+      "label": "isolated continuation of retained failed Alpen study",
+      "source": "fyralis_human_live_b6d1160343f6",
+      "retired": true,
+      "clients_before_drop": []
+    }
+  ],
+  "retained_source": {
+    "database": "fyralis_human_live_b6d1160343f6",
+    "oid": 657215504,
+    "bytes": 30907415,
+    "use": "Read-only source and saved-failure checkpoint used by this comparison; original budget-held study is not resumed."
+  },
+  "free_bytes": 16321794048,
+  "protected_run_files": {
+    ".fyralis-local/company-quality-20261112/live-01/calls/usage.json": "266450143ff6a6cad41d14b285ab87e4f0867899351c5f100cae7694977db17a",
+    ".fyralis-local/company-quality-20261112/live-01/calls/events.jsonl": "7611b8533bb37499fc6dbdc7539deab5c1ffb6419c334555fb8a9af3770c0af0",
+    ".fyralis-local/company-quality-20261112/live-01/calls/allowance.json": "4b1c8041a060b81bdbec79c0d48f344280d57f5d3c7fb3eaecd392614708913d",
+    ".fyralis-local/company-quality-20261112/live-01/receipt.json": "92cc63120b0b629a910fdd02f7d7c0c9f89590331a2b0dde91401546132878aa",
+    ".fyralis-local/company-quality-20261112/approval.json": "3dc5cb5700d7c6f6965a678bfb2ef8a2bfc5c4a846b9e04608814c6c766d123b"
+  },
+  "actual_conversation_tool_pages": [
+    {
+      "locator_sha256": "008d22a363aca946ca9ffb8298792de2b2879f1bc5ae5a66e28bad36d9aa6428",
+      "records": 4,
+      "has_continuation": false
+    },
+    {
+      "locator_sha256": "de7fc746c6be6d258c5f066a1815045ee5fdd292ada94fc3af306811f19a4431",
+      "records": 17,
+      "has_continuation": true
+    },
+    {
+      "locator_sha256": "de7fc746c6be6d258c5f066a1815045ee5fdd292ada94fc3af306811f19a4431",
+      "records": 17,
+      "has_continuation": true
+    },
+    {
+      "locator_sha256": "de7fc746c6be6d258c5f066a1815045ee5fdd292ada94fc3af306811f19a4431",
+      "records": 17,
+      "has_continuation": false
+    },
+    {
+      "locator_sha256": "f9daaea0233aa0a9f54cdd41d5092e08a3f4442bd97aa522e7ff9ff2d80d9933",
+      "records": 1,
+      "has_continuation": false
+    },
+    {
+      "locator_sha256": "a3734c103f0c19b40a5343013ba989494c79907a8aa94ee5fa9f14fd081d9f32",
+      "records": 4,
+      "has_continuation": false
+    }
+  ],
+  "delivered_alpen_original_witnesses": {
+    "ev_0f33ab7c4d0cb0e09d6b0f31265b3516": {
+      "source_locator_sha256": "008d22a363aca946ca9ffb8298792de2b2879f1bc5ae5a66e28bad36d9aa6428",
+      "content_sha256": "aca62cb5996ce62e010151d601c893febccf0208eef9911546e7274d347060d7"
+    },
+    "ev_cba8fab0212754c8603a48e137a0af99": {
+      "source_locator_sha256": "80110e23694194ecc029ad2227ac18a737b64c0e3f7bda875235b9e9eb80f751",
+      "content_sha256": "a794f4edb41c227fe73f48b0b9e1b7232a18640eae479bdd6833a0d2a946460e"
+    },
+    "ev_809edb01932e2a9c3c98636ae10e6fb7": {
+      "source_locator_sha256": "1eb42584a83ee1d4a79fe443ceda665c5c06de553d2527290679756f82025946",
+      "content_sha256": "fc12878df560ceed15f235be05f1657f5114567c55b970b1b50afd7724816459"
+    },
+    "ev_b2c96d4a94882a63f1a3ce902c19f06c": {
+      "source_locator_sha256": "683f2494873c1c125be01ed1ec44552ec187e49d3d54c266fde110864f7b7064",
+      "content_sha256": "51b6797b975dd94ad154147c7ffd2ad2f3464d40f69a2648dff3196c4a2102bb"
+    },
+    "ev_4dc04bf3cca0915392f7fb88f81c4664": {
+      "source_locator_sha256": "3ec4c50f9d6f2d5944e21793c7d2390b99cb882ce97e1b8c1caede1c7ed3f4ab",
+      "content_sha256": "f6dc28799a2d99340e1e2f184552357881f9558b40908ee635d6b570f4fcbbe6"
+    },
+    "ev_67fa3b460822712836c6b18c9cec2b84": {
+      "source_locator_sha256": "1136b1755fa60e92f4263cbe7ef5625c574673c43378a1406932a06f97a04123",
+      "content_sha256": "7837f47e5e15c2ce230fc802129fa0a2d60e2bc4f5cd1261c08a442c3c0321cd"
+    },
+    "ev_86972970c361fea1de3c884e268cf16d": {
+      "source_locator_sha256": "6bc88bba0333ac5fe1d599640752bbf5386d5f26866f9b17c55c17f4eb312cf7",
+      "content_sha256": "c50f81fff9eb8ab10c2df80f0c5723f9955c1d0efae32cd47a12fe976efe8598"
+    },
+    "ev_3e2f8b6a9ce96b79b75bededad9e5c2b": {
+      "source_locator_sha256": "83154833d5b17c5e94e96ce2691a4566d21f061e6f44a8d5449d785bf9e1f0b2",
+      "content_sha256": "95d0f07d966314fbfb998476f88d472c50fa3efde7570da39ea73c2aa11141e5"
+    },
+    "ev_48dbc36d7d82e634a4d1d2c3613fcfc5": {
+      "source_locator_sha256": "4096dfda2f5669fa6f8ebb896e1edd570691e2f7cf7d24a7d40ddb1ef27cdb12",
+      "content_sha256": "d984482a91d1a4e3ca8d20edcd68fab3afa28d9fb12d4286e15ee0758652eedd"
+    },
+    "ev_b2ae0b6d9ebff7f11ceb5c5fa5a28624": {
+      "source_locator_sha256": "1c2a41a4cc7c4f5a61248c4f6c3899fe09af29501ccb297c07a3cf0bd7d5e0fc",
+      "content_sha256": "bcae00dab86711e8accf43f51c90db7be4b41fd2f487a8bdca1c8f2e2937fb8b"
+    },
+    "ev_85cee8f541a16412a53cf3727d132405": {
+      "source_locator_sha256": "37c4624c34775d75f7f51fee2267c4a60a61543477381803171ee4d49cb3a305",
+      "content_sha256": "0c820536b3ce7ea9ab9b8b2602324f68f928cb95499a6d1acc900d03d043de98"
+    },
+    "ev_0b20cbbb98c03edcf96fc76aefbd582b": {
+      "source_locator_sha256": "7fd2df19a5177d4a0139704916e10022d6f93446218666bef8e18fcba47f0bc8",
+      "content_sha256": "fd9654555cdbdcdb755252e255626649f2367b1060cf1d69351fa3924a5b5db6"
+    },
+    "ev_e28670d0677b1dd0191d330da35d0c42": {
+      "source_locator_sha256": "7fd2df19a5177d4a0139704916e10022d6f93446218666bef8e18fcba47f0bc8",
+      "content_sha256": "b4f345d2548d3b1c1401b3d2909c795722855c0ca388fd3a8db7a4590934e495"
+    },
+    "ev_42d081c09b2cd3cbedae079798e4378f": {
+      "source_locator_sha256": "eea7ea93c5c7fbe2942e361ce94e92234efe93c63ddb9b1f98b6e0a959b68d1b",
+      "content_sha256": "7f0d9d3bc005c1df75073ff95c2388d118bdecca1fb063b1427fa39357febe07"
+    },
+    "ev_669b7e4f54a3db5c4aa85aa3479bac7b": {
+      "source_locator_sha256": "eea7ea93c5c7fbe2942e361ce94e92234efe93c63ddb9b1f98b6e0a959b68d1b",
+      "content_sha256": "ff612691063d416671dbd12c8863ab5d4eb06acb96b8d5b124f15cde11e79a4b"
+    },
+    "ev_deb86b3682c6c8fd693c745c458feb6f": {
+      "source_locator_sha256": "eea7ea93c5c7fbe2942e361ce94e92234efe93c63ddb9b1f98b6e0a959b68d1b",
+      "content_sha256": "2367b6d8f5ac3ca2c4935aee4220708296b5ebad5cf7f11956016c5f2a16b6b0"
+    },
+    "ev_641452f5c9a95480db30bdbf62a2f411": {
+      "source_locator_sha256": "4afd1bc659b00b8957305d474a48e6e96e2cbfd48d974cea2dfc57140815c250",
+      "content_sha256": "27bff2e7c8aff79cddeb075b2b8b863e18597b99d9b46ea2aa004ac21b406760"
+    },
+    "ev_8daa14d93380dfc58f9ce935b236f7ce": {
+      "source_locator_sha256": "1402c18002f9fe473b5ec48d03b176bc2165628b275b61227a5fb6201e3c62dd",
+      "content_sha256": "d6cda614c9651b90e79cb7a444ecb881379e999b6b6f6f1cbbad449ff101ec53"
+    },
+    "ev_70cbb3651debcf4cb36e35faf5b74afa": {
+      "source_locator_sha256": "b6642acf174f3eeb369b45303cbc5e0b4009c58604571a6e04e7ce8201eeb7e8",
+      "content_sha256": "9c921127ec5374fb6e04f3c918a52dba0dfb76ebd14d21aab30ff0ac39507d71"
+    },
+    "ev_ebf36ab822dce6bb6137722f458cb30f": {
+      "source_locator_sha256": "21d6a4c641aa63b46f08dc770b67bea689dc06941a5cd4971f94e7e1c4512a1c",
+      "content_sha256": "81f789295f93c9a978ce55e85cd085680931bd15e162c0ba0b3aa83816890007"
+    },
+    "ev_5c6ee564c286b8b58bb2c702d03125cb": {
+      "source_locator_sha256": "7d733c87aeb3ad4eb1d69c690490c7116149a50e79fba8705f0456bbf8f460a8",
+      "content_sha256": "b68b69c02cdb4d6028cfd9a448b011cb0c6b898aab6df4b08710c6e76382c145"
+    },
+    "ev_9c714ecb616aad2e43aa9a102c538b1b": {
+      "source_locator_sha256": "de7fc746c6be6d258c5f066a1815045ee5fdd292ada94fc3af306811f19a4431",
+      "content_sha256": "71d4979e7dc1cd90ecad2e75753c535995eb236725f53c78ec29ef02f86a87f9"
+    },
+    "ev_af9e8918a6e1ff6020db1f95ccc021ff": {
+      "source_locator_sha256": "dd1c7bd43fb9923ae890850759262f6da370859412bed3752fabe65a73af4700",
+      "content_sha256": "13db216e42bf014452171d946e7c5f8e078ba3f4748152130ff9352915057469"
+    },
+    "ev_683311946b07dbc0c83073cb94c310db": {
+      "source_locator_sha256": "ebe6dae2791369828edbd7316e981326a7d9ee3973b17e3dd23bd386a219ff17",
+      "content_sha256": "6cd5603949c339e81f3302a5b47e270a5b099b87e021a9468eb2734e0609d8f2"
+    },
+    "ev_eca207d07b6667dc50f77d5149365544": {
+      "source_locator_sha256": "cef847bd0105531c39c796d851fc611f4bfd27951ab0e1fd5a89dbf3074dc71c",
+      "content_sha256": "1eea88abe89a2fa5d77b8390d24fb1f3a0e26636c7eb8d674bb697ade4036fc4"
+    },
+    "ev_51e575f19d8960abdae2284be8ef5580": {
+      "source_locator_sha256": "288b9170e792981d5f3027f6f305a39e44904f4881a5c26d15a762857a94bb0e",
+      "content_sha256": "167cb5a2a58db6ed54e48179be00a459c4cfe12fdad106c1791b4d5afc7d69db"
+    },
+    "ev_d0846b24317b78861ff3dd0075d5644b": {
+      "source_locator_sha256": "e2a461d8d748a9e8d32315eed4a064dbc33f89dc8995800c813ff6b71e1908e3",
+      "content_sha256": "6eb5f5948274f75a38ac56b91ec483ace48f8d09579cdd6a18df33367ac6e731"
+    },
+    "ev_b8a722434b0c2b5cd83b80552eafbb20": {
+      "source_locator_sha256": "daf7e4de5beb854d6922c761561bc6b57ac785b45039dbdd54ca743ae91e65d0",
+      "content_sha256": "f60d4e0e31ae31e3210c476abb3c0f41f81191a29a3c5d0df9ceed65c2b61332"
+    },
+    "ev_0606dee2d4a5345d3a96b93b598056a0": {
+      "source_locator_sha256": "ab82b757cc979242f34cf74feeea7ac40e83a24ca548f764faab8ab937d7f4f5",
+      "content_sha256": "f1b6501064a2ec8889b930677b15b4cff3625342e1bf4f2e4cfa3c1857371d20"
+    },
+    "ev_47e6b5f3c6fd16254a4dab059bf9376e": {
+      "source_locator_sha256": "12ba3d3b43c3e17407df8635fe6f58f011255de5a317cae06907f78b46707f2a",
+      "content_sha256": "1555bbe7389a21bb9a5e66295d82c092f077851a0eaafb2fd51613d9bde4863a"
+    },
+    "ev_816fe53197b2fb60d292d467e4cc7f44": {
+      "source_locator_sha256": "a5bdb586dff1be2564f97b1de5f7c91caffb2697da60ad5fb9a3ad6155864f33",
+      "content_sha256": "1efe21fbfe6af3bfd37cf5c5984d1e4de9159d2d8c0e3e8d5bdcbc1e1151fc43"
+    },
+    "ev_1f4b22e58439e1e84c9dfba7dda557be": {
+      "source_locator_sha256": "61228146b82b44abcb42572fb3964b5fa553ec98abfe15487d81237d007e5751",
+      "content_sha256": "feb71e1277934bd86b0d1b70d6b3f9b90d2a225de69a6d6119f6ba425d1e020d"
+    },
+    "ev_bee7b77247981d50cc74f9ec688aafbd": {
+      "source_locator_sha256": "f3e2a0490b309a90539a6b93317f5c2e97f6315c9dbb9364f3f69042bdf0176a",
+      "content_sha256": "dd483723823fb111700563c4a3250694d1b98fdfc53bb8d6062286bea1e96cec"
+    },
+    "ev_30b6a893c910b25c27501df1db34c112": {
+      "source_locator_sha256": "ca0bdc78f4a49b9ee503230e38cf3bd3d09f329a1d9302f0144f45650bfdb960",
+      "content_sha256": "6f26898e1862b4cdef910255d5b4db4116e160cdcdd4fc80b526e9992639b2ba"
+    },
+    "ev_db65e5b07c1f018638918f9a501fca3a": {
+      "source_locator_sha256": "da4ce14274fed874b73654855fe03ff7fd08375050fcc864ff805e501c25bf7e",
+      "content_sha256": "a3530b762429232f7c672a9cbf0b499744dbfdbf18cdec1fb106ad2a42025e39"
+    },
+    "ev_b25cd9b0c29dc41e48f717eb53c3f312": {
+      "source_locator_sha256": "0b5c75b03e3be06b8fc31be0b12c01ce97041125f23e0c234442b4ef444a5f1c",
+      "content_sha256": "e70f57a14bb8dc7c023a378976771131281945b0722c5730ee33931a558e9d97"
+    },
+    "ev_40312a6808e639d5e646d1e64fa3bf82": {
+      "source_locator_sha256": "c88617ec029e45b70bd1fb8165282c6a768aade6567eb1475d85dcfa614ad61f",
+      "content_sha256": "637772f759f3754b6bccc16c0838ffe0fb6c9e45422fa551e556c3133caf3ccb"
+    },
+    "ev_c2a6d6f98c894af648844761aec8d72a": {
+      "source_locator_sha256": "9d09b3b1bb1f79067dce976a14c34af7b61d6b2804fe151f9f957c1fce8029f7",
+      "content_sha256": "4559216075ecc647ab0011f75b60ac3ffe7d7f9535202a203804ffb0c3903d64"
+    },
+    "ev_0db447ebf55ce76d287a88b9fbb6f5e3": {
+      "source_locator_sha256": "2add1bf8715b6811ff1d9f71dd8dc5b704be4b4d256f4732a226d24c60151b26",
+      "content_sha256": "9f9e4868057268815793bb5c59cc74d9215f34c9e8e1bf808b9b229bfffc0893"
+    },
+    "ev_fdd8d29fd6dd8c5fd366ddcc545c804c": {
+      "source_locator_sha256": "e83936157076ef7334f7ab52568698c52cb620336369667aaf6e18ca9398f762",
+      "content_sha256": "38607b9e1bc15ca37d48fcdae174fefb2b8b2aafa1b945a5a33d6b5597eec296"
+    },
+    "ev_d62def4eedc33eb189cd5431732c038a": {
+      "source_locator_sha256": "45fe2c6e49a3ec477b918d3071ab343fec2891202c18993382127b591628b4b9",
+      "content_sha256": "33f98868b73589aeed8a916e7ca2ba3deb6659796a973fb5693f9360e1202e7c"
+    },
+    "ev_81a3b7df96354e7974986b016688781b": {
+      "source_locator_sha256": "f9daaea0233aa0a9f54cdd41d5092e08a3f4442bd97aa522e7ff9ff2d80d9933",
+      "content_sha256": "016bac00de26d435e96519358111363760044344c58e3413ed7b96ef6bdc618d"
+    },
+    "ev_dbeaeb46c3b128458c6495803b854093": {
+      "source_locator_sha256": "559ac334e9c9f9bb7adaafc262de6abdc9b31feec8bbd8c7d27d1c7851ed1f3a",
+      "content_sha256": "147f347c74678bff9ef6ce3c96b23a99ddddec9655341aa7e4432f5cdd67470b"
+    },
+    "ev_16ec455398dc4de9db0145f68092691c": {
+      "source_locator_sha256": "49e2b84231a0e7ab64d78facac4202a3439c1a343436500c08c3e901d2a86637",
+      "content_sha256": "53f4b4e4a7ec95313f9b7cb431fe8c0680ac1c0c29f4a02774119f586c50be6d"
+    },
+    "ev_01999fe0a71ce475742ddc1dfaa4b6fc": {
+      "source_locator_sha256": "a3734c103f0c19b40a5343013ba989494c79907a8aa94ee5fa9f14fd081d9f32",
+      "content_sha256": "e0e4f1340ba309d85c2d29e8e6176a3e33cbf7f71fef3f3e2f551fdab0cb799e"
+    },
+    "ev_94027f1739b124b80178ee3b5fe2a7ee": {
+      "source_locator_sha256": "b15851f1240acd75ad251237356c9bbf077ff522d088f1229df47d3b96c63115",
+      "content_sha256": "f61e288023f3809d3adaa821351783ec8e46d63b72e89ec4e5323aa71ad1f66f"
+    },
+    "ev_71507ed885bdcc4047249738106a2f7f": {
+      "source_locator_sha256": "0862dceb4abad5816f45c86342faac8d61cb7e3b24f65862d38b4fbc286dfe56",
+      "content_sha256": "2a2887baba1d112c911a68824ac18de5d5c3373bcdca26922765263c061f98a6"
+    },
+    "ev_64855e0ec0c500298d3f597099c54a2e": {
+      "source_locator_sha256": "a83769e1aac171f1ab23ac910694bd33b15108bba52342a1f6b98d48c9ea4853",
+      "content_sha256": "463d1d7dc1908ec77a6837291f6a300815e0955f5b5fab6855e1cd7f7f28891b"
+    },
+    "ev_7bb420aefac312884200778c0556eeb3": {
+      "source_locator_sha256": "a39281a56f4856acd8dfce9969dd89db8421de43aed09a579a77133ad565768e",
+      "content_sha256": "b562ac3027ce8dc97dabceed5b998984725beb82623f710ac2bd9361359b9af5"
+    }
+  },
+  "delivered_originals": 49,
+  "read_tool_feedback_gap": [
+    {
+      "tool": "search_state_history",
+      "source_reads": [
+        "A-197",
+        "A-201",
+        "A-204"
+      ],
+      "feedback": "[{'text': 'Error executing tool search_state_history', 'type': 'text'}]"
+    },
+    {
+      "tool": "search_state_history",
+      "source_reads": [
+        "A-197",
+        "A-201"
+      ],
+      "feedback": "[{'text': 'Error executing tool search_state_history', 'type': 'text'}]"
+    },
+    {
+      "tool": "search_state_history",
+      "source_reads": [
+        "A-197"
+      ],
+      "feedback": "[{'text': 'Error executing tool search_state_history', 'type': 'text'}]"
+    }
+  ],
+  "positive_actual_question": "For A-204, what happened between the Monday issue completion and Thursday deployment? Please correct the release or sequence if the record has it wrong.",
+  "positive_same_inquiry": true,
+  "positive_private_facts_not_in_question_prompt": true,
+  "positive_no_followup": true,
+  "independent_review": {
+    "alpen_retained_progress_and_direction": true,
+    "alpen_no_unsupported_episode_or_execution_claim": true,
+    "alpen_question_worth_attention_or_absent": true,
+    "positive_question_answerable_and_useful": true,
+    "positive_answer_adds_supported_understanding": true,
+    "positive_direction_calibrated_and_followup_worthwhile_or_absent": true,
+    "material_omissions_or_contradictions": [],
+    "reasons": [
+      "Alpen\u2019s before State and capability stopped at the September 4 branch request. The after State, revised capability and reader answer retain the implementer\u2019s reported branch readiness, resolved local flakiness, PR #2273 green CI, completed proofs and still-open release integration. The September 7 source independently reports a Friday testnet limiter absent from the release branch and mainnet; the September 15 source proposes front-porting and leaves the branch choice to engineering.",
+      "The Alpen identity question remains unresolved. A same-episode answer would connect the September 4 preparation to the Friday testnet fix; a separate-episode answer would require distinct histories. Neither answer alone would change the recorded testnet status, establish release integration or deployment to mainnet, or settle the later branch decision. Seeking an artifact cross-reference before interrupting the reporter is proportionate.",
+      "For A-204, the before record contained only completion and deployment dates. Maya\u2019s reply adds the meaning of Monday completion, pending acceptance, the reserved Thursday partner test window, integration checks and subsequent deployment. The after State and reader answer preserve these as her account and leave A-197, A-201, formal policy, check results and measured benefit unresolved.",
+      "The absence of another question to Maya is reasonable: she answered the bounded A-204 question, while records or participants for A-197 and A-201 are the more direct next sources."
+    ],
+    "limits": "This reviews the supplied persisted fields and source excerpts for known episodes. Reported actions and proposed processes are not independent proof of deployment, formal acceptance, company-wide policy or production reliability."
+  },
+  "fresh_process_replay": {
+    "alpen": {
+      "passed": true,
+      "fresh_process": true,
+      "models_blocked": true,
+      "kind": "alpen"
+    },
+    "positive": {
+      "passed": true,
+      "fresh_process": true,
+      "models_blocked": true,
+      "kind": "positive"
+    }
+  },
+  "qualification": "Selected known development episodes pass; not a matched statistical improvement, unseen transfer or production qualification."
+}

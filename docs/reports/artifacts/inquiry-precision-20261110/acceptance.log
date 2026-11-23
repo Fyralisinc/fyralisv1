@@ -1,0 +1,23 @@
+python3 scripts/check_active_paths.py
+Active paths: 33 provider entries, 44 MCP registrations and 40 composition roots classified and checked
+python3 scripts/check_consolidation_preservation.py
+Current Makefile pytest targets and focused implementation/assertion mappings exist.
+This static check does not execute those tests or prove semantic/performance parity.
+PYTHONPATH=src:. uv run python scripts/check_architecture.py
+architecture: PASS
+PYTHONPATH=src:. uv run python scripts/check_contract_snapshot.py
+contracts: PASS
+PYTHONPATH=src:. .venv/bin/python -m pytest -x --tb=short \
+	  tests/providers/test_source_claim_precision.py \
+	  tests/providers/test_learning_instruction_owner.py \
+	  tests/semantic_loop/test_semantic_topology_prompt.py \
+	  tests/semantic_loop/test_runtime_loop.py::test_object_state_synthesis_uses_authorized_bootstrap_and_search_evidence \
+	  tests/capabilities/test_inquiry_precision.py \
+	  tests/capabilities/test_human_inquiry_loop.py \
+	  tests/capabilities/test_contextual_walkthrough.py \
+	  tests/app/test_host_owned_author_version.py \
+	  tests/app/test_native_author_contract.py::test_author_contract_is_frozen_only_for_native_atomic_staging \
+	  tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay \
+	  tests/app/test_human_inquiry_qualification.py
+.....................................................                    [100%]
+53 passed in 62.97s (0:01:02)

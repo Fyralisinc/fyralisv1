@@ -1,0 +1,5 @@
+{
+  "response_text": "I marked A-204 complete on Monday because the code and unit tests were done. Release acceptance still needed integration checks in the shared partner test environment. We waited for a reserved Thursday window; I ran the checks then, which took about half an hour, and we deployed afterward. So the tracker\u2019s Monday completion and Thursday deployment are consistent. The window was coordinated in a release meeting, but the calendar was not linked from the issue. I cannot provide the original calendar or certify any policy approval.",
+  "answerable": true,
+  "limits": "I cannot independently verify the original partner calendar or policy approval."
+}

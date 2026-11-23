@@ -1,0 +1,8 @@
+{
+  "all_prior_guarantees_assertions_and_test_bodies_retained": true,
+  "registry_change": "Only add the new runner as qualification_only; all preexisting composition roots and bindings are identical.",
+  "before_sha256": "c581f7c5252e665afcc5f6ae631b5a66da5fca01d0f78d7a65324b61c5ebf982",
+  "after_sha256": "c6730f155912bca6e6dc4eebafbb4d0737a43f167d4ccc74baedb52e6946f9ae",
+  "updated_registry_fixture_pins": 19,
+  "no_product_runtime_or_prompt_change": true
+}

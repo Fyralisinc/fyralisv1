@@ -4,12 +4,17 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
-from fyralis.answering import GoalGapConflict, GoalNextConflict, GoalNextDenied, GoalNextNotReady
-from fyralis.answering.goal_next_types import GoalNextResolveRequest
+from fyralis.answering import (
+    GoalGapConflict,
+    GoalNextConflict,
+    GoalNextDenied,
+    GoalNextNotReady,
+    GoalNextResolveRequest,
+)
 from fyralis.app.goal_gaps import GoalGapService, GoalGapStatus
 from fyralis.app.goal_next import GoalNextService
 from fyralis.foundation import Contract, PrincipalContext
-from fyralis.semantic_loop.goals import goal_digest
+from fyralis.semantic_loop import goal_digest
 
 
 class GoalBriefRefreshRequest(Contract):
@@ -42,8 +47,11 @@ def refresh_goal_brief(
     command: GoalBriefRefreshRequest,
 ) -> GoalBriefRefreshResult:
     """No new writer, allowance or retry loop. Each underlying command owns its recovery."""
-    current = gaps.get(principal, goal_id, include_connections=False)
-    if current.goal.version_id != command.expected_goal_version_id:
+    # Routing needs the selected Goal, not its potentially large prior assessment.
+    # Preserve both native visibility and the independent saved-Goal read purpose.
+    goal, _, _ = gaps._current_goal(principal, goal_id)
+    gaps._authorize_read(principal, goal)
+    if goal.version_id != command.expected_goal_version_id:
         raise GoalGapConflict("Goal changed; review the current outcome before refreshing")
     key = "brief:" + goal_digest([command.command_id])[:32]
     refresh = gaps.refresh(

@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { ProductIcon } from "./ProductIcon";
 import type { DraftRecovery as Recovery } from "./goalReplies";
 import { useDraftRecovery } from "./GoalDrafts";
 import { useDialogFocus } from "./useDialogFocus";
@@ -10,14 +11,20 @@ export function DraftRecovery({
   onResumeGoal,
   onResumeConversation,
   onResumeWork,
+  onResumeWorkHub,
+  onResumeRequest,
   onResumeWorkflow,
+  onResumeFollowUp,
 }: {
   onClose: () => void;
   onOpenGoal: (id: string) => void;
   onResumeGoal?: (id?: string) => void;
   onResumeConversation?: (draft: Recovery) => void;
   onResumeWork?: (workId: string) => void;
+  onResumeWorkHub?: () => void;
+  onResumeRequest?: () => void;
   onResumeWorkflow?: (draft: Recovery) => void;
+  onResumeFollowUp?: (draft: Recovery) => void;
 }) {
   const drafts = useDraftRecovery();
   const ref = useRef<HTMLElement>(null);
@@ -43,7 +50,7 @@ export function DraftRecovery({
             </p>
           </div>
           <button aria-label="Close unsent writing" onClick={onClose}>
-            ×
+            <ProductIcon name="close"/>
           </button>
         </header>
         <p role="status">{message}</p>
@@ -109,6 +116,41 @@ export function DraftRecovery({
                       Resume goal draft
                     </button>
                   )}
+                {draft.resume === "follow-up" &&
+                  draft.goalId &&
+                  onResumeFollowUp && (
+                    <button
+                      className="primary"
+                      onClick={() => {
+                        onClose();
+                        onResumeFollowUp(draft);
+                      }}
+                    >
+                      Resume follow-up
+                    </button>
+                  )}
+                {draft.resume === "work-hub" && onResumeWorkHub && (
+                  <button
+                    className="primary"
+                    onClick={() => {
+                      onClose();
+                      onResumeWorkHub();
+                    }}
+                  >
+                    Resume Work writing
+                  </button>
+                )}
+                {draft.resume === "request" && onResumeRequest && (
+                  <button
+                    className="primary"
+                    onClick={() => {
+                      onClose();
+                      onResumeRequest();
+                    }}
+                  >
+                    Resume delivery request
+                  </button>
+                )}
                 {draft.resume === "work" && draft.workId && onResumeWork && (
                   <button
                     className="primary"
@@ -157,10 +199,14 @@ export function DraftRecovery({
                     Keep draft
                   </button>
                   <button
-                    onClick={() => {
-                      drafts.discard(key);
-                      setDiscarding(undefined);
-                      setMessage("Draft discarded.");
+                    onClick={async () => {
+                      try {
+                        await drafts.discard(key);
+                        setDiscarding(undefined);
+                        setMessage("Draft discarded.");
+                      } catch {
+                        setMessage("Couldn’t discard the saved draft. Your writing is still here; try again.");
+                      }
                     }}
                   >
                     Confirm discard

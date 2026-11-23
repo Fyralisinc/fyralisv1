@@ -1,5 +1,13 @@
+import { getAskReturn } from '../test/askSurface';
+import { findAskSurface, getAskSurface } from '../test/askSurface';
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, within, waitFor } from "@testing-library/react";
+import {
+  render,
+  screen,
+  within,
+  waitFor,
+  fireEvent,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createPreviewApi } from "../preview/api";
@@ -78,18 +86,18 @@ describe("answer to goal continuity", () => {
         await screen.findAllByRole("button", { name: /Ask about your company/ })
       )[0],
     );
-    await user.type(
-      screen.getByRole("textbox", { name: "Ask Fyralis" }),
-      "What needs my attention first?{Enter}",
-    );
-    const result = await screen.findByRole("main", { name: "Ask result" });
-    const open = within(result).getByRole("button", {
+    fireEvent.change(screen.getByRole("textbox", { name: "Ask Fyralis" }), {
+      target: { value: "What needs my attention first?" },
+    });
+    await user.click(screen.getByRole("button", { name: "Send to Fyralis" }));
+    let result = await findAskSurface();
+    let open = within(result).getByRole("button", {
       name: "Open goal from answer: Keep Acme’s renewal on track",
     });
+    await user.click(within(result).getByText(/How we know/));
+    expect(within(result).getByText("Keep Acme’s renewal on track — team update")).toBeVisible();
     await user.click(
-      within(result).getByRole("button", {
-        name: "Keep Acme’s renewal on track — team update ↗",
-      }),
+      within(within(result).getByText("Keep Acme’s renewal on track — team update").closest("article")!).getByRole("button", { name: "Read original source ↗" }),
     );
     await user.click(
       await screen.findByRole("button", { name: "Close source" }),
@@ -98,32 +106,33 @@ describe("answer to goal continuity", () => {
     expect(result).not.toBeVisible();
     await user.click(
       await screen.findByRole("button", {
-        name: "Review details: Review Maya’s recovery commitments before the October 20 renewal call.",
+        name: "Review blocker: Review Maya’s recovery commitments before the October 20 renewal call.",
       }),
     );
     await user.click(screen.getByText("Draft a message", { exact: true }));
     await user.clear(
       screen.getByRole("textbox", { name: "Follow-up message" }),
     );
-    await user.type(
+    fireEvent.change(
       screen.getByRole("textbox", { name: "Follow-up message" }),
-      "Maya, can we review the recovery commitments?",
+      { target: { value: "Maya, can we review the recovery commitments?" } },
     );
     await user.keyboard("{Escape}");
-    await user.click(screen.getByRole("button", { name: /Return to answer/ }));
+    await user.click(screen.getByRole("button", { name: /Return to conversation/ }));
+    result=await findAskSurface();
+    open=await within(result).findByRole('button',{name:'Open goal from answer: Keep Acme’s renewal on track'});
     expect(result).toBeVisible();
-    await waitFor(() => expect(open).toHaveFocus());
     const followUp = within(result).getByRole("textbox", {
       name: "Ask Fyralis",
     });
     await user.click(followUp);
     expect(followUp).toHaveFocus();
-    expect(screen.queryByRole("dialog", { name: "Ask Fyralis" })).toBeNull();
-    expect(screen.getByRole("main", { name: "Ask result" })).toBe(result);
+    expect(screen.getAllByRole("main", { name: "Ask Fyralis conversation" })).toHaveLength(1);
+    expect(getAskSurface()).toBe(result);
     await user.click(open);
     await user.click(
       await screen.findByRole("button", {
-        name: "Review details: Review Maya’s recovery commitments before the October 20 renewal call.",
+        name: "Review blocker: Review Maya’s recovery commitments before the October 20 renewal call.",
       }),
     );
     expect(
@@ -133,11 +142,10 @@ describe("answer to goal continuity", () => {
       fetch.mock.calls.filter(([path]) => String(path) === "/api/ask"),
     ).toHaveLength(1);
     await user.keyboard("{Escape}");
-    await user.click(
-      screen.getByRole("button", { name: "Dismiss saved answer" }),
-    );
+    await user.click(screen.getByRole('button',{name:/Return to conversation/}));
+    await user.click(getAskReturn(/^← /));
     expect(
-      screen.queryByRole("main", { name: "Ask result", hidden: true }),
+      screen.queryByRole("main", { name: "Ask Fyralis conversation", hidden: true }),
     ).toBeNull();
     expect(screen.getByRole("main", { name: "Goal detail" })).toBeVisible();
   });

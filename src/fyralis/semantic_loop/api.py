@@ -15,6 +15,19 @@ class SemanticModel(Protocol):
     def deliberate(self, request: SemanticTurnRequest) -> SemanticTurnResponse: ...
 
 
+CallbackCapability = Literal["investigation_lookup", "goal_lookup", "proposal_validation"]
+
+
+def supports_model_callback(
+    model: object, request: SemanticTurnRequest, capability: CallbackCapability
+) -> bool:
+    """Ask the selected request path; unchanged providers retain their existing flags."""
+    query = getattr(model, "supports_callback", None)
+    if callable(query):
+        return bool(query(request, capability))
+    return bool(getattr(model, "supports_" + capability, False))
+
+
 class InlineSearchQuestions(Contract):
     """The only model-controlled input accepted by an in-session Search callback."""
 
@@ -43,7 +56,7 @@ class InlineSearchQuestions(Contract):
 
     def budget_limits(self, max_results: int, max_characters: int) -> tuple[int, int]:
         if self.effective_breadth == "focused":
-            return min(8, max_results), min(8_000, max_characters)
+            return min(16, max_results), min(16_000, max_characters)
         return max_results, max_characters
 
     def question_keys(self) -> tuple[str, ...]:

@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 import pytest
 
+from fyralis.semantic_loop import learning_compat
 from fyralis.semantic_loop.errors import SemanticRunConflict
 from fyralis.semantic_loop.scientific_learning import (
     LearningHypothesisRequest,
@@ -128,7 +129,7 @@ def test_selected_history_pages_reconstruct_omitted_versions(
             tenant,
             SparseSelectionModel(),
         )
-    seed_id = loop.run_frontier_once(frontier).seed_ids[0]
+    seed_id = learning_compat.run_frontier_once(loop, frontier).seed_ids[0]
     with connection_factory() as connection:
         seed_json = connection.execute(
             "SELECT seed_json FROM semantic_runs.learning_seeds WHERE seed_id=%s", (seed_id,)
@@ -206,10 +207,10 @@ class CompleteReadModel(SparseSelectionModel):
         assert context.complete_reads_enabled
         if resume_seed_ids is None:
             delivered = _exercise_native_provider_and_mcp(question, ids[0])
-            receipt = question.read_history(reference)
-            assert question.read_history(reference) == receipt
+            receipt = question.read_history(reference, after_sequence=0)
+            assert question.read_history(reference, after_sequence=0) == receipt
             assert receipt["next_after_sequence"] is not None
-            question.read_source("jira://offline/DEP-41")
+            question.read_source("jira://offline/DEP-41", offset=0)
             assert len(question.current().source_read_pages) == 1
             assert len(delivered["history"]["entries"]) == 6
             output = self.test_learning_hypothesis(question.current())
@@ -239,9 +240,9 @@ class CompleteReadModel(SparseSelectionModel):
             question.read_source("jira://offline/DEP-41", offset=offset)
         assert not incomplete_learning_reads(question.current())
         output = self.test_learning_hypothesis(question.current())
-        with pytest.raises(ValueError, match="Finish the current"):
-            question.submit(output)
-        question.explain(output.reason)
+        # Completing pages does not invalidate the already saved working account.
+        # Publication still sees the full acquired context and fresh source rights.
+        assert question.current().working_explanation is not None
         self.saved = question.current()
         assert question.submit(output)["status"] == "accepted"
 

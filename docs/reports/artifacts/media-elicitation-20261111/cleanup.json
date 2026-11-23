@@ -1,0 +1,25 @@
+{
+  "owned": [
+    {
+      "database": "fyralis_human_live_d2ce1960c447",
+      "oid": 652569071,
+      "label": "fresh synthetic media episode; no company DB copy",
+      "source": "fresh empty synthetic database",
+      "present": true,
+      "clients": [],
+      "current_use": "Retained incomplete real-model episode; pending first inquiry and answer/cold proof"
+    },
+    {
+      "database": "fyralis_human_live_891d94ce3fe0",
+      "oid": 651300739,
+      "label": "fresh synthetic media episode; no company DB copy",
+      "source": "fresh empty synthetic database",
+      "present": false,
+      "clients": [],
+      "current_use": "Completed authored failed-reply recovery; retired"
+    }
+  ],
+  "retained_count": 1,
+  "free_bytes": 17600471040,
+  "notes": "No forced disconnection, database copy, company DB change or deletion of incomplete live proof"
+}

@@ -1,0 +1,9 @@
+{
+  "all_prior_guarantees_and_assertions_retained": true,
+  "changed_test": [
+    "tests/providers/test_ask_meaning_prompt.py::test_current_ask_composes_independent_answers_with_locally_scoped_unknowns"
+  ],
+  "review": "The six-case first candidate failed live semantics/concision. Add direct supplied-question answer and explicit actual-choice wording; remove duplicate overview/gap narration. No schema, data, legacy policy or architecture change.",
+  "original_comparison": ".fyralis-local/ask-composition-scope-20261120/baseline",
+  "native_controls": "Existing old-shape correction, both recovery selection/composition, independent complete dependency answer, citations and fresh-process save/cold assertions retained."
+}

@@ -243,6 +243,34 @@ def test_leases_cover_long_provider_calls_and_repairs_before_connecting():
             compose_runtime(unused_connection, provider, **settings)
 
 
+def test_shared_learning_lease_covers_combined_contact_without_multiplying_retries():
+    from datetime import timedelta
+
+    import pytest
+
+    from fyralis.providers import BudgetedModelAdapter
+
+    def unused_connection():
+        raise AssertionError("lease validation must not open a database")
+
+    provider = CodexCliProvider(CodexCliConfig(timeout_seconds=120))
+    adapter = BudgetedModelAdapter(provider, physical_call_limit=5)
+    assert adapter.call_timeout_seconds == 120
+    assert provider.learning_goal_timeout_seconds == 1000
+    app = compose_runtime(unused_connection, adapter, scientific_learning_model=provider)
+    assert app.journal._lease_seconds == 1060
+    assert app.workflow_lease_duration.total_seconds() == 1120
+    with pytest.raises(ValueError, match="leases must cover"):
+        compose_runtime(
+            unused_connection,
+            adapter,
+            scientific_learning_model=provider,
+            semantic_lease_duration=timedelta(seconds=1000),
+        )
+    ordinary = compose_runtime(unused_connection, adapter)
+    assert ordinary.journal._lease_seconds == 900
+
+
 def test_configured_lease_excludes_competitor_across_multiple_long_calls(
     connection_factory,
     instant,

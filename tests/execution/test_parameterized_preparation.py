@@ -188,7 +188,10 @@ def plan():
 
 
 @pytest.mark.parametrize("case", ["F-1", "F-2"])
-def test_same_template_two_cases_plans_corrects_arguments_and_completes(admission_database, case):
+@pytest.mark.parametrize("native_selector", [False, True], ids=["name", "native-id"])
+def test_same_template_two_cases_plans_corrects_arguments_and_completes(
+    admission_database, case, native_selector
+):
     work, _, state, model, _ = installed(
         admission_database,
         (
@@ -206,7 +209,10 @@ def test_same_template_two_cases_plans_corrects_arguments_and_completes(admissio
             WorkDecision(kind="complete", evidence_commands=("correct",)),
         ),
     )
-    current = command("same-template:" + case, case)
+    current = command(
+        f"same-template:{case}:{native_selector}",
+        {"native_id": case} if native_selector else case,
+    )
     accepted = work.prepare_command(P, current)
     assert accepted.request.instruction_digest == preparation_digest(current)
     assert accepted.request.resource_ids == frozenset({case})
@@ -218,6 +224,29 @@ def test_same_template_two_cases_plans_corrects_arguments_and_completes(admissio
     assert done.status == "completed" and done.model_calls == 4 and done.tool_calls == 1
     assert len(model.contexts) == 4 and len(state["calls"]) == 1
     assert done.request == accepted.request
+
+
+def test_explicit_native_selector_needs_exact_current_authorized_identity(admission_database):
+    work, _, state, _, _ = installed(admission_database, ())
+    for value in (
+        {"native_id": "Finding"},
+        {"native_id": "hidden"},
+        {"native_id": "F-1", "canonical_id": "forged"},
+        {"native_id": 1},
+    ):
+        assert isinstance(
+            work.prepare_command(P, command("invalid-selector", value)), PreparationFeedback
+        )
+    exact = command("current-selector", {"native_id": "F-1"})
+    state["source_current"] = False
+    assert isinstance(work.prepare_command(P, exact), PreparationFeedback)
+    state["source_current"] = True
+    state["source_allowed"] = False
+    assert isinstance(work.prepare_command(P, exact), PreparationFeedback)
+    state["source_allowed"] = True
+    accepted = work.prepare_command(P, exact)
+    assert accepted.request.resource_ids == frozenset({"F-1"})
+    assert work.prepare_command(P, exact) == accepted and not state["calls"]
 
 
 def test_ambiguity_literal_type_and_stale_reference_correct_before_native_issue(admission_database):

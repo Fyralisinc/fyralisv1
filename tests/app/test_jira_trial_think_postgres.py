@@ -197,11 +197,11 @@ def test_jira_scripted_think_exposes_project_issue_and_actor_context_and_resumes
         item.canonical_name for request in requests for item in request.context.resolved_objects
     }
     assert names == {
-        "Jira Project 10001",
-        "Jira Issue 20001",
-        "Jira user account-assignee",
-        "Jira user account-commenter",
-        "Jira user account-reporter",
+        "Safety Platform",
+        "SAFE-1 Café deployment",
+        "Maya Example",
+        "Ravi Example",
+        "Sora Example",
     }
     assert all(
         evidence.bound_object_handles

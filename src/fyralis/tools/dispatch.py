@@ -4,7 +4,7 @@ import json
 import math
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Protocol
 
 from pydantic import ValidationError
@@ -20,6 +20,11 @@ from fyralis.tools.contracts import (
     ToolRef,
     ToolResource,
     ToolResult,
+)
+from fyralis.tools.reconciliation import (
+    ConfirmedReadback,
+    NotPerformedReadback,
+    Reconciliation,
 )
 
 
@@ -58,8 +63,12 @@ def _object(raw: str) -> dict[str, object]:
 class ToolRejected(Exception):
     """Safe adapter feedback; use only when a write is known not to have happened."""
 
-    def __init__(self, code: str, message: str, *, fields: tuple[str, ...] = ()):
+    def __init__(
+        self, code: str, message: str, *, fields: tuple[str, ...] = (),
+        retry_after_seconds: int | None = None,
+    ):
         self.feedback = ToolFeedback(code=code, message=message, fields=fields)
+        self.retry_after_seconds = retry_after_seconds
         super().__init__(message)
 
 
@@ -72,6 +81,8 @@ class ToolContext:
     corrects_command_id: str | None = None
     acknowledge: Callable[[str], None] = lambda _: None
     acknowledgment_json: str | None = None
+    intent_digest: str | None = None
+    effect_token: str | None = None
 
 
 @dataclass(frozen=True)
@@ -84,11 +95,21 @@ class ToolBinding:
     output_type: type[Contract]
     resolve: Callable[[ToolContext, Contract], tuple[ToolResource, ...]]
     invoke: Callable[[ToolContext, Contract], Contract]
-    reconcile: Callable[[ToolContext, Contract], Contract | None] | None = None
+    reconcile: Callable[[ToolContext, Contract], Reconciliation] | None = None
     # Read-only native readers for saved derived output. Currentness is separate:
     # a newer source head does not erase authorization of an older receipt.
     authorize_output: Callable[[ToolContext, Contract, Contract], bool] | None = None
     output_is_current: Callable[[ToolContext, Contract, Contract], bool] | None = None
+    # Discovery can learn its exact source restrictions only after validated output.
+    # This callback is native code; model-authored labels never establish custody.
+    output_labels: Callable[[ToolContext, Contract, Contract], tuple[AccessLabel, ...]] | None = (
+        None
+    )
+    # Opt in only where the connector defines one business occurrence from typed arguments.
+    effect_key: Callable[[Contract], str] | None = None
+    expected_connection: ToolConnection | None = None
+    # The exact read returns live state rather than a historical occurrence.
+    recheck_before_write: bool = False
 
     def describe(self) -> ToolDescription:
         return ToolDescription(
@@ -109,7 +130,7 @@ class EffectExecutor(Protocol):
         arguments: Contract,
         resources: tuple[ToolResource, ...],
         grant: ToolGrant,
-    ) -> Contract | None: ...
+    ) -> Reconciliation: ...
 
     def execute(
         self,
@@ -141,6 +162,14 @@ class ToolDispatcher:
         self._effects, self._clock = effects, clock or SystemClock()
 
     def register(self, binding: ToolBinding) -> None:
+        if binding.effect_key is not None and (
+            binding.effect != "write" or binding.reconcile is None
+        ):
+            raise ValueError("A shared effect requires a write with native readback")
+        if binding.effect != "read" and binding.output_labels is not None:
+            raise ValueError("Dynamic source labels are supported only for native read discovery")
+        if binding.recheck_before_write and binding.effect != "read":
+            raise ValueError("Only a read operation can provide live state for a write")
         if binding.ref in self._bindings:
             raise ValueError("Tool version is already registered; publish a new version")
         description = binding.describe()  # Exact version metadata is immutable.
@@ -150,18 +179,87 @@ class ToolDispatcher:
     def withdraw(self, ref: ToolRef) -> None:
         self._withdrawn.add(ref)
 
-    def validate_arguments(self, principal: PrincipalContext, request: ToolInvocation) -> None:
+    def live_observation_key(self, request: ToolInvocation) -> tuple[ToolRef, str] | None:
+        """Use the exact installed operation and normalized record selection."""
+        binding = self._bindings.get(request.tool)
+        if binding is None or not binding.recheck_before_write:
+            return None
+        arguments = binding.input_type.model_validate_json(request.arguments_json)
+        return request.tool, canonical_json(arguments.model_dump(mode="json"))
+
+    def correctable_commands(
+        self, principal: PrincipalContext, invocations: tuple[ToolInvocation, ...]
+    ) -> tuple[str, ...]:
+        """Offer only durable failures for currently available write tools."""
+        commands = tuple(
+            invocation.command_id
+            for invocation in invocations
+            if invocation.tool not in self._withdrawn
+            and (binding := self._bindings.get(invocation.tool)) is not None
+            and binding.effect == "write"
+        )
+        # Existing ephemeral test/local executors have no durable action identity to correct.
+        reader = getattr(self._effects, "correctable_commands", None)
+        return reader(principal, commands) if reader is not None and commands else ()
+
+    def validate_arguments(self, principal: PrincipalContext, request: ToolInvocation) -> Contract:
         """Validate typed materialized arguments without invoking or resolving an effect."""
         binding = self._bindings.get(request.tool)
         if binding is None or request.tool in self._withdrawn:
             raise ToolRejected("tool_unavailable", "Discover an installed exact tool version.")
         self._authorize(principal, binding, self._clock.now())
         try:
-            binding.input_type.model_validate_json(canonical_json(_object(request.arguments_json)))
+            return binding.input_type.model_validate_json(
+                canonical_json(_object(request.arguments_json))
+            )
         except (ValidationError, TypeError, ValueError) as error:
             raise ToolRejected(
                 "argument_type_invalid", "Correct the tool arguments to match its schema."
             ) from error
+
+    def write_targets(
+        self, principal: PrincipalContext, request: ToolInvocation,
+        *, resource_ids: frozenset[str] | None,
+    ) -> frozenset[str]:
+        """Resolve a prospective write's destinations for its independent readback."""
+        resources = self._verification_resources(principal, request, resource_ids, effect="write")
+        targets = frozenset(r.resource_id for r in resources if r.role in {"target", "destination"})
+        if not targets:
+            raise ToolRejected("destination_denied", "Choose a write with an authorized destination.")
+        return targets
+
+    def verification_targets(
+        self, principal: PrincipalContext, request: ToolInvocation,
+        *, resource_ids: frozenset[str] | None,
+    ) -> frozenset[str]:
+        resources = self._verification_resources(principal, request, resource_ids, effect="read")
+        return frozenset(resource.resource_id for resource in resources)
+
+    def _verification_resources(
+        self, principal: PrincipalContext, request: ToolInvocation,
+        resource_ids: frozenset[str] | None, *, effect: Effect,
+    ) -> tuple[ToolResource, ...]:
+        binding = self._bindings.get(request.tool)
+        if binding is None or binding.effect != effect or request.tool in self._withdrawn:
+            raise ToolRejected("tool_unavailable", "Choose a currently permitted verification route.")
+        conn, grant = self._authorize(principal, binding, self._clock.now())
+        try:
+            args = binding.input_type.model_validate_json(canonical_json(_object(request.arguments_json)))
+            candidates = binding.resolve(ToolContext(principal, request.command_id, conn), args)
+        except (ValidationError, TypeError, ValueError) as error:
+            raise ToolRejected(
+                "argument_type_invalid", "Correct the scoped operation arguments."
+            ) from error
+        if any(
+            r.connection_id != conn.connection_id or r.resource_id not in grant.resource_ids
+            or (resource_ids is not None and r.resource_id not in resource_ids)
+            or not can_read(r.label, principal)
+            for r in candidates
+        ):
+            raise ToolRejected(
+                "destination_denied", "Choose resources within the current exact scope."
+            )
+        return candidates
 
     def _authorize(
         self,
@@ -192,6 +290,8 @@ class ToolDispatcher:
             raise ToolRejected(
                 "not_authorized", "Connect the permitted account or obtain a current scoped grant."
             )
+        if binding.expected_connection is not None and conn != binding.expected_connection:
+            raise ToolRejected("connection_changed", "Reconnect the tool under its current account grant.")
         return conn, grant
 
     def discover(
@@ -224,6 +324,16 @@ class ToolDispatcher:
         resource_ids: frozenset[str] | None = None,
         result: ToolResult | None = None,
     ) -> None:
+        self.current_labels(principal, request, resource_ids=resource_ids, result=result)
+
+    def current_labels(
+        self,
+        principal: PrincipalContext,
+        request: ToolInvocation,
+        *,
+        resource_ids: frozenset[str] | None = None,
+        result: ToolResult | None = None,
+    ) -> tuple[AccessLabel, ...]:
         """Recheck saved work visibility through the installed native resource resolver."""
         binding = self._bindings.get(request.tool)
         if binding is None:
@@ -246,7 +356,9 @@ class ToolDispatcher:
                 for r in resources
             ):
                 raise PermissionError("The saved operation's resources are no longer accessible")
+            current_labels = [r.label for r in resources]
             if result is not None:
+                current_labels.append(result.access)
                 if (
                     result.command_id != request.command_id
                     or result.tool != request.tool
@@ -256,10 +368,22 @@ class ToolDispatcher:
                 ):
                     raise PermissionError("Saved output does not match its confirmed operation")
                 output = binding.output_type.model_validate_json(result.data_json)
+                if binding.output_labels is not None:
+                    labels = binding.output_labels(
+                        ToolContext(principal, request.command_id, connection), arguments, output
+                    )
+                    if any(
+                        not can_read(label, principal)
+                        or not label.required_compartments <= result.access.required_compartments
+                        for label in labels
+                    ):
+                        raise PermissionError("Saved output omits its native source restrictions")
+                    current_labels.extend(labels)
                 if binding.authorize_output is not None and not binding.authorize_output(
                     ToolContext(principal, request.command_id, connection), arguments, output
                 ):
                     raise PermissionError("Saved output's native source custody is unavailable")
+            return tuple(dict.fromkeys(current_labels))
         except (ToolRejected, ValidationError, ValueError, TypeError):
             raise PermissionError(
                 "Current tool/source permission no longer covers this result"
@@ -272,9 +396,14 @@ class ToolDispatcher:
         result: ToolResult,
         *,
         resource_ids: frozenset[str] | None = None,
+        context_labels: tuple[AccessLabel, ...] | None = None,
     ) -> bool:
         """Check whether an authorized saved result may guide another current step."""
-        self.reauthorize(principal, request, result=result, resource_ids=resource_ids)
+        current = self.current_labels(principal, request, result=result, resource_ids=resource_ids)
+        if context_labels is not None:
+            covered = frozenset().union(*(label.required_compartments for label in context_labels))
+            if any(not label.required_compartments <= covered for label in current):
+                return False
         binding = self._bindings[request.tool]
         if binding.output_is_current is None:
             return True
@@ -298,11 +427,13 @@ class ToolDispatcher:
         reconcile: bool = False,
         input_labels: tuple[AccessLabel, ...] = (),
         pre_dispatch: Callable[[], None] = lambda: None,
+        pre_write: Callable[[], None] = lambda: None,
         resource_ids: frozenset[str] | None = None,
     ) -> ToolResult:
         binding = None if request.tool in self._withdrawn else self._bindings.get(request.tool)
         started_effect = False
         output_phase = False
+        retry_after_seconds = None
         try:
             if binding is None:
                 raise ToolRejected(
@@ -347,6 +478,26 @@ class ToolDispatcher:
                 *(r.label.required_compartments for r in resources),
                 *(label.required_compartments for label in input_labels),
             )
+
+            def check_dispatch() -> None:
+                pre_dispatch()
+                if binding.effect == "write" and not reconcile:
+                    pre_write()
+                current_conn, current_grant = self._authorize(
+                    principal, binding, self._clock.now(), reconcile=reconcile
+                )
+                if current_conn != conn or current_grant != grant:
+                    raise ToolRejected(
+                        "authority_changed", "Prepare again under current authority."
+                    )
+                if request.tool in self._withdrawn or binding.resolve(context, args) != resources:
+                    raise ToolRejected(
+                        "inputs_changed", "Refresh the tool and resource revisions."
+                    )
+
+            checked_context = ToolContext(
+                principal, request.command_id, conn, check_dispatch, request.corrects_command_id
+            )
             sinks = [r for r in resources if r.role in {"target", "destination"}]
             if binding.effect == "write":
                 if not sinks:
@@ -365,33 +516,31 @@ class ToolDispatcher:
                         "execution_unavailable", "A qualified durable effect executor is required."
                     )
 
-                def check_dispatch() -> None:
-                    pre_dispatch()
-                    current_conn, current_grant = self._authorize(
-                        principal, binding, self._clock.now(), reconcile=reconcile
-                    )
-                    if current_conn != conn or current_grant != grant:
-                        raise ToolRejected(
-                            "authority_changed", "Prepare again under current authority."
-                        )
-                    if (
-                        request.tool in self._withdrawn
-                        or binding.resolve(context, args) != resources
-                    ):
-                        raise ToolRejected(
-                            "inputs_changed", "Refresh the tool and resource revisions."
-                        )
-
-                checked_context = ToolContext(
-                    principal, request.command_id, conn, check_dispatch, request.corrects_command_id
-                )
                 started_effect = True
                 if reconcile:
-                    output = self._effects.reconcile(
+                    readback = self._effects.reconcile(
                         checked_context, binding, args, resources, grant
                     )
-                    if output is None:
+                    if isinstance(readback, NotPerformedReadback):
+                        self._authorize(principal, binding, self._clock.now(), reconcile=True)
+                        return ToolResult(
+                            command_id=request.command_id,
+                            tool=request.tool,
+                            status="rejected",
+                            observed_at=self._clock.now(),
+                            access=AccessLabel(
+                                tenant_id=principal.tenant_id, required_compartments=inputs
+                            ),
+                            feedback=ToolFeedback(
+                                code="effect_not_performed",
+                                message="The original action was confirmed not performed. "
+                                "Use an explicit linked correction.",
+                            ),
+                            resources=resources,
+                        )
+                    if not isinstance(readback, ConfirmedReadback):
                         raise RuntimeError("Action remains uncertain")
+                    output = readback.output
                 else:
                     output = self._effects.execute(checked_context, binding, args, resources, grant)
             else:
@@ -404,9 +553,16 @@ class ToolDispatcher:
                         "invalid_read_scope", "A read tool cannot declare a write destination."
                     )
                 pre_dispatch()
-                output = binding.invoke(context, args)
+                output = binding.invoke(checked_context, args)
             output_phase = True
             validated = binding.output_type.model_validate_json(output.model_dump_json())
+            if binding.output_labels is not None:
+                labels = binding.output_labels(context, args, validated)
+                if any(not can_read(label, principal) for label in labels):
+                    raise ToolRejected(
+                        "output_denied", "Refresh permission for the discovered sources."
+                    )
+                inputs = inputs.union(*(label.required_compartments for label in labels))
             self._authorize(principal, binding, self._clock.now(), reconcile=reconcile)
             data = validated.model_dump_json()
             if len(data.encode()) > 1_048_576:
@@ -422,8 +578,10 @@ class ToolDispatcher:
             )
         except ToolRejected as error:
             feedback, uncertain = error.feedback, started_effect and (output_phase or reconcile)
+            if binding is not None and binding.effect == "read":
+                retry_after_seconds = error.retry_after_seconds
         except ValidationError as error:
-            if output_phase:
+            if output_phase or started_effect:
                 feedback, uncertain = (
                     ToolFeedback(
                         code="confirmation_invalid",
@@ -459,11 +617,20 @@ class ToolDispatcher:
                 else "Inspect the connection or correct the unconfirmed request.",
             )
             uncertain = started_effect
+        observed_at = self._clock.now()
+        if retry_after_seconds is not None:
+            retry_at = observed_at + timedelta(seconds=retry_after_seconds)
+            feedback = ToolFeedback(
+                code=feedback.code,
+                message=feedback.message,
+                fields=feedback.fields,
+                retry_not_before=retry_at,
+            )
         return ToolResult(
             command_id=request.command_id,
             tool=request.tool,
             status="uncertain" if uncertain else "rejected",
-            observed_at=self._clock.now(),
+            observed_at=observed_at,
             access=AccessLabel(
                 tenant_id=principal.tenant_id, required_compartments=principal.compartments
             ),

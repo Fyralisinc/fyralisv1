@@ -1,0 +1,36 @@
+{
+  "tenant_id": "synthetic-media-reading",
+  "source_instance_id": "synthetic-media",
+  "media_key": "scanned-bill.pdf",
+  "source_revision": "3535f0dbeb709cdb30e44b61a2ca29be1804cfcc6487b9643503e2be0796ed61",
+  "title": "scanned-bill.pdf",
+  "source_locator": "fyralis://synthetic-media/scanned-bill.pdf",
+  "uploader_locator": "synthetic-uploader:unknown-speaker",
+  "parent_locator": null,
+  "captured_at": "2026-11-11T23:31:46.924353Z",
+  "source_created_at": null,
+  "access": {
+    "tenant_id": "synthetic-media-reading",
+    "required_compartments": []
+  },
+  "entitlement": {
+    "capability": "fine_grained",
+    "tenant_visible": false,
+    "allowed_principal_ids": [
+      "synthetic-reader"
+    ],
+    "allowed_group_ids": [],
+    "source_acl_version": null,
+    "observed_at": "2026-11-11T23:31:46.924353Z"
+  },
+  "raw_object_key": "raw/v3/9484084638543c538f953650b2232706c601951d3f090427522fc5a58878ac49",
+  "inspection": {
+    "kind": "pdf",
+    "mime_type": "application/pdf",
+    "extension": "pdf",
+    "content_digest": "3535f0dbeb709cdb30e44b61a2ca29be1804cfcc6487b9643503e2be0796ed61",
+    "content_length": 56971,
+    "unit_count": 1,
+    "audio_seconds": null
+  }
+}

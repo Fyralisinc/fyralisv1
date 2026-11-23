@@ -1,0 +1,68 @@
+{
+  "C": {
+    "external_manifest_sha256": "eb64bcd9488961574d9383ebdc19a970059190e72efb4303516b59bd8b7298d4",
+    "historical_evidence_sha256": {
+      "artifacts/work-assignment-driver-20261120/controlled/original-reopened.json": "e14d2bca45947d3c9e60fe274f40de6d01a57efa8258af8ed4a92b25871a7ade",
+      "artifacts/work-assignment-driver-20261120/controlled/recovery.json": "0b6b0b777f64719f6f0a381434f418b74a3a38edac16685bce6df624463adf70",
+      "artifacts/work-assignment-real-20261120/live/exact-review.json": "5948f547a0429c72d602e0b7041c2e6c794e4313be9e2ff9111fbd0e076a0fd5",
+      "artifacts/work-assignment-real-20261120/live/signed-reopen.json": "ce9c25a295f88aaea1d733a7baffee5e3ba1610393c123d46b3c12323b26dadc",
+      "artifacts/work-assignment-real-20261120/live/total-usage.json": "baca2da3da9e0f7cde9a092bb1aa1357d8f3bb5e419f09832e83752c7117025d",
+      "docs/reports/artifacts/work-system-integration-20261111/run01/final-custody.json": "78a677a228f7d0ff452856b24232f86a48ccfbaf920b0227717b32a7dbd8a2be"
+    },
+    "initial_inventory_sha256": "c314c74a796fbce5910c78c41e71fd4b40e9d9bd6a2dcfd7452f28a0d088234d",
+    "initial_path_dispositions": {
+      "applied incoming delta": 453,
+      "conflict": 81,
+      "conflict-nontext-or-delete": 4,
+      "no new change against selected input": 62,
+      "same as candidate": 43,
+      "three-way clean": 44
+    },
+    "selected_paths": 687,
+    "snapshot_commit": "91d49403c3e5cfda2dce229dd7a7f98dcca6f7bd",
+    "source_commit": "48b73198f638170cd516170805cf8aa2ed9c3643"
+  },
+  "M": {
+    "external_manifest_sha256": "543e30ca7eb65f0aa94f9fecade01d8673a75349183630609d0d87c4746b046b",
+    "historical_evidence_sha256": {
+      "docs/reports/artifacts/slack-units-fix-20261120/ask-original.json": "a0d54246e3f2cc8569227b69883517638c4a4510f74b010410995f1eba6c8066",
+      "docs/reports/artifacts/slack-units-fix-20261120/ask-state.json": "f54ea62ba06d0769305c5496391f58ef9b3655bef49f6a5cf538ccb1c9a51b52",
+      "docs/reports/artifacts/slack-units-fix-20261120/original-cold-failure.json": "d53fd6d4747a00740259baf9a19c889f9f7c020c57fba6fd0da88020d56f4001",
+      "docs/reports/artifacts/slack-units-fix-20261120/quality.json": "83f5362a887b1e2cd807185f3493e8f4f62e982dca69542bcc560e643601b1fa",
+      "docs/reports/artifacts/slack-units-fix-20261120/recorded-cold-proof.json": "a2554a80579ebc2e040de33d5f1ca3a95a9366faa487151a7e23d01ae44fee15"
+    },
+    "selected_paths": 193,
+    "snapshot_commit": "74d083674a5a8f8a2c4be7c0fea39cfca0d01a9c",
+    "source_commit": "1160d2b8e3a7c4b2505df0afa460384f307d51d1"
+  },
+  "P": {
+    "external_manifest_sha256": "1505b0035a9812010dfd5613ea12e354770f36fb68de8632a271cb51b50e32af",
+    "historical_evidence_sha256": {
+      "docs/reports/artifacts/founder-refinement-20261111/native-equivalence-r21.json": "526e3a9dfff2f7aed0e517caf76f1e503cb54eec583099d734db3b9cf5886f7f",
+      "docs/reports/artifacts/product-visual-system-20261111/browser-verification-final.json": "c5bd29d180afb918c4475957c99c6b26580134311490fadce83ca697628bcf01"
+    },
+    "initial_inventory_sha256": "271a416495d8750471461369f9f02e121e78d3ec2c68011dfb55affbc78f7f56",
+    "initial_path_dispositions": {
+      "applied incoming delta": 175,
+      "conflict": 19,
+      "same as candidate": 12,
+      "three-way clean": 11
+    },
+    "selected_paths": 217,
+    "snapshot_commit": "9bc03608312e3652cb7ba11832966d04bb0d5a2c",
+    "source_commit": "ae2281306215f63fe6c274b6ef5c2bc850fd8264"
+  },
+  "W": {
+    "base_commit": "eff069427c1a2ea0889b2bec4d23ef9c655c6159",
+    "initial_inventory_sha256": "55da7eb57e2431507e36fb3a15c31e577e3a46abbc97004ef1f9eef220454221",
+    "initial_path_dispositions": {
+      "applied incoming delta": 943,
+      "conflict": 39,
+      "conflict-nontext-or-delete": 11,
+      "same as candidate": 2,
+      "three-way clean": 14
+    },
+    "source_commit": "29dbc766b872b680308e31a206a64682cbaeb254"
+  },
+  "scope": "Captured local working files are immutable Git input commits. Initial path dispositions describe the first merge only. Subsequent behavior changes, tested combinations and outstanding gates are recorded in the report. Older evidence remains at each source. External inventories live under ~/.local/share/fyralis/consolidation-20261120."
+}

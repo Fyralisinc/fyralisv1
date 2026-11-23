@@ -5,13 +5,14 @@ import tempfile
 from collections import deque
 from collections.abc import Callable, Iterable, Iterator
 from concurrent.futures import Future, ThreadPoolExecutor
-from contextlib import suppress
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Annotated, Any, Literal, cast
+from typing import Annotated, Any, Literal, TypeVar, cast
 
 from psycopg import Connection
+from psycopg.rows import dict_row
 from pydantic import AwareDatetime, Field, field_validator, model_validator
 
 from fyralis.app.compose import compose_runtime
@@ -21,7 +22,14 @@ from fyralis.connectors import (
     TrialObservationSpoolManifestV1,
     normalize_document,
 )
-from fyralis.evidence import Evidence, EvidenceLedger
+from fyralis.evidence import (
+    DocumentOccurrence,
+    Evidence,
+    EvidenceCandidate,
+    EvidenceLedger,
+    NormalizedDocumentRevision,
+    PriorDocumentSection,
+)
 from fyralis.foundation import (
     AccessLabel,
     Clock,
@@ -39,11 +47,13 @@ from fyralis.ingestion import (
     FirefliesTranscriptObservationPayloadV1,
     NormalizedObservationV1,
     NotionDocumentObservationPayloadV1,
+    NotionDocumentObservationPayloadV2,
     SlackMessageObservationPayloadV1,
     TrustedGitHubAuthorityV1,
     WebDocumentObservationPayloadV1,
     adapt_trial_fireflies_transcript_v1,
     adapt_trial_notion_document_v1,
+    adapt_trial_notion_document_v2,
     adapt_trial_slack_evidence_v1,
     adapt_trial_web_document_v1,
     observation_identity_digest_v1,
@@ -51,15 +61,16 @@ from fyralis.ingestion import (
 )
 from fyralis.objects import (
     AddAliasRequest,
-    AddSourceReferenceRequest,
     BindEvidenceRequest,
     IdentityModel,
     Mention,
+    NativeIdentityClaim,
     ObjectKind,
     ObjectRegistry,
     RegisterObjectRequest,
     ResolutionKind,
     SourceReferenceInput,
+    admit_native_identity,
 )
 from fyralis.providers import (
     BudgetedModelAdapter,
@@ -294,11 +305,26 @@ class TrialSourceImportSummaryV1(Contract):
     source_type: TrialSourceTypeV1
     source_instance_id: str
     observation_count: Annotated[int, Field(ge=1)]
-    evidence_count: Annotated[int, Field(ge=1)]
-    evidence_characters: Annotated[int, Field(ge=1)]
-    evidence_utf8_bytes: Annotated[int, Field(ge=1)]
+    evidence_count: Annotated[int, Field(ge=0)]
+    evidence_characters: Annotated[int, Field(ge=0)]
+    evidence_utf8_bytes: Annotated[int, Field(ge=0)]
+    metadata_observation_count: Annotated[int, Field(ge=0)] = Field(
+        default=0, exclude_if=lambda value: value == 0
+    )
     earliest_source_at: AwareDatetime
     latest_source_at: AwareDatetime
+
+    @model_validator(mode="after")
+    def metadata_counts(self) -> "TrialSourceImportSummaryV1":
+        if self.metadata_observation_count > self.observation_count:
+            raise ValueError("metadata-only observations exceed source observations")
+        if not self.evidence_count and self.metadata_observation_count != self.observation_count:
+            raise ValueError("zero Evidence requires explicit metadata-only observations")
+        if bool(self.evidence_count) != bool(self.evidence_characters) or bool(
+            self.evidence_count
+        ) != bool(self.evidence_utf8_bytes):
+            raise ValueError("source Evidence sizes do not match body membership")
+        return self
 
 
 class TrialCohortMemberV1(Contract):
@@ -317,16 +343,28 @@ class _TrialCanonicalImportReceiptBase(Contract):
     tenant_id: TenantId
     inputs: tuple[TrialSpoolInputV1, ...]
     observation_count: Annotated[int, Field(ge=1)]
-    evidence_count: Annotated[int, Field(ge=1)]
-    object_count: Annotated[int, Field(ge=1)]
-    binding_count: Annotated[int, Field(ge=1)]
+    evidence_count: Annotated[int, Field(ge=0)]
+    object_count: Annotated[int, Field(ge=0)]
+    binding_count: Annotated[int, Field(ge=0)]
+    metadata_observation_count: Annotated[int, Field(ge=0)] = Field(
+        default=0, exclude_if=lambda value: value == 0
+    )
     released_document_routes: Annotated[int, Field(ge=0)]
-    pending_routes: Annotated[int, Field(ge=1)]
-    planned_batches: Annotated[int, Field(ge=1)]
+    pending_routes: Annotated[int, Field(ge=0)]
+    planned_batches: Annotated[int, Field(ge=0)]
+    published_evidence_count: Annotated[int, Field(ge=0)] = Field(
+        default=0, exclude_if=lambda value: value == 0
+    )
+    historical_evidence_count: Literal[0] = Field(
+        default=0, exclude_if=lambda value: value == 0
+    )
+    evidence_ids: tuple[EvidenceId, ...] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     assimilation_batch_size: Annotated[int, Field(ge=1, le=100)]
-    evidence_characters: Annotated[int, Field(ge=1)]
-    evidence_utf8_bytes: Annotated[int, Field(ge=1)]
-    trigger_token_upper_bound: Annotated[int, Field(ge=1)]
+    evidence_characters: Annotated[int, Field(ge=0)]
+    evidence_utf8_bytes: Annotated[int, Field(ge=0)]
+    trigger_token_upper_bound: Annotated[int, Field(ge=0)]
     source_summaries: tuple[TrialSourceImportSummaryV1, ...]
     cohort: tuple[TrialCohortMemberV1, ...]
     skip_accounting: tuple[str, ...]
@@ -334,8 +372,24 @@ class _TrialCanonicalImportReceiptBase(Contract):
     corpus_digest: Sha256Hex
 
     def _common_counts_are_coherent(self) -> None:
-        if self.pending_routes != self.evidence_count:
+        if sum(item.metadata_observation_count for item in self.source_summaries) != (
+            self.metadata_observation_count
+        ):
+            raise ValueError("metadata-only observation counts do not add up")
+        if not self.evidence_count and (
+            self.metadata_observation_count != self.observation_count or any((
+                self.binding_count, self.evidence_characters, self.evidence_utf8_bytes,
+                self.trigger_token_upper_bound, self.planned_batches,
+            ))
+        ):
+            raise ValueError("zero Evidence requires honest metadata-only/no-model-work counts")
+        if self.pending_routes + self.published_evidence_count != self.evidence_count:
             raise ValueError("trial import requires one pending route per Evidence")
+        if self.evidence_ids is not None and (
+            len(self.evidence_ids) != self.evidence_count
+            or len(set(self.evidence_ids)) != self.evidence_count
+        ):
+            raise ValueError("trial receipt requires exact unique Evidence membership")
         if sum(item.observation_count for item in self.source_summaries) != self.observation_count:
             raise ValueError("trial source observation counts do not add up")
         if sum(item.evidence_count for item in self.source_summaries) != self.evidence_count:
@@ -350,6 +404,8 @@ class TrialCanonicalImportReceiptV1(_TrialCanonicalImportReceiptBase):
     @model_validator(mode="after")
     def counts_are_coherent(self) -> "TrialCanonicalImportReceiptV1":
         self._common_counts_are_coherent()
+        if not all((self.evidence_count, self.object_count, self.binding_count)):
+            raise ValueError("historical V1 receipts require positive body/identity counts")
         if self.binding_count != self.evidence_count:
             raise ValueError("V1 trial import requires one binding per Evidence")
         return self
@@ -357,7 +413,7 @@ class TrialCanonicalImportReceiptV1(_TrialCanonicalImportReceiptBase):
 
 class TrialCanonicalImportReceiptV2(_TrialCanonicalImportReceiptBase):
     schema_version: Literal["trial-canonical-import-v2"] = "trial-canonical-import-v2"
-    container_binding_count: Annotated[int, Field(ge=1)]
+    container_binding_count: Annotated[int, Field(ge=0)]
     actor_binding_count: Annotated[int, Field(ge=0)]
     entity_binding_count: Annotated[int, Field(ge=0)]
     grounding_catalog_digest: Sha256Hex
@@ -393,8 +449,17 @@ class TrialCanonicalImportReceiptV3(Contract):
     entity_binding_count: Annotated[int, Field(ge=0)]
     restricted_comment_count: Annotated[int, Field(ge=0)]
     deferred_content_count: Annotated[int, Field(ge=0)]
-    pending_routes: Annotated[int, Field(ge=1)]
-    planned_batches: Annotated[int, Field(ge=1)]
+    pending_routes: Annotated[int, Field(ge=0)]
+    planned_batches: Annotated[int, Field(ge=0)]
+    historical_evidence_count: Annotated[int, Field(ge=0)] = Field(
+        default=0, exclude_if=lambda value: value == 0
+    )
+    published_evidence_count: Annotated[int, Field(ge=0)] = Field(
+        default=0, exclude_if=lambda value: value == 0
+    )
+    evidence_ids: tuple[EvidenceId, ...] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     assimilation_batch_size: Annotated[int, Field(ge=1, le=100)]
     corpus_digest: Sha256Hex
 
@@ -404,8 +469,18 @@ class TrialCanonicalImportReceiptV3(Contract):
             raise ValueError("Jira observation categories do not balance")
         if self.evidence_count != self.observation_count:
             raise ValueError("Jira trial import requires one Evidence per observation")
-        if self.pending_routes != self.evidence_count:
-            raise ValueError("Jira trial import requires one pending route per Evidence")
+        if (self.pending_routes + self.historical_evidence_count
+                + self.published_evidence_count != self.evidence_count):
+            raise ValueError("Jira import must account for routed and historical Evidence")
+        if not self.pending_routes and self.planned_batches:
+            raise ValueError("historical-only Jira import cannot plan model work")
+        if self.evidence_ids is not None and (
+            len(set(self.evidence_ids)) != self.evidence_count
+            or len(self.evidence_ids) != self.evidence_count
+        ):
+            raise ValueError("Jira receipt requires exact unique Evidence membership")
+        if self.historical_evidence_count and self.evidence_ids is None:
+            raise ValueError("historical Jira imports require exact Evidence membership")
         if self.container_binding_count != self.evidence_count:
             raise ValueError("Jira trial import requires one Project binding per Evidence")
         if self.issue_binding_count != self.evidence_count:
@@ -482,17 +557,32 @@ class CompanySourceImportReceiptV1(Contract):
     input_digest: Sha256Hex
     evidence_ids: tuple[EvidenceId, ...]
     import_digests: tuple[Sha256Hex, ...]
-    binding_count: Annotated[int, Field(ge=1)]
-    evidence_count: Annotated[int, Field(ge=1)]
+    binding_count: Annotated[int, Field(ge=0)]
+    evidence_count: Annotated[int, Field(ge=0)]
+    metadata_observation_count: Annotated[int, Field(ge=0)] = Field(
+        default=0, exclude_if=lambda value: value == 0
+    )
+    historical_evidence_count: Annotated[int, Field(ge=0)] = Field(
+        default=0, exclude_if=lambda value: value == 0
+    )
+    published_evidence_count: Annotated[int, Field(ge=0)] = Field(
+        default=0, exclude_if=lambda value: value == 0
+    )
     assimilation_batch_size: Annotated[int, Field(ge=2, le=100)]
     corpus_digest: Sha256Hex
 
     @model_validator(mode="after")
     def exact_membership(self) -> "CompanySourceImportReceiptV1":
+        if not self.evidence_count and (
+            not self.metadata_observation_count or self.binding_count
+        ):
+            raise ValueError("zero company Evidence requires explicit metadata-only observations")
         if len(set(self.evidence_ids)) != self.evidence_count:
             raise ValueError("company receipt requires exact unique Evidence membership")
         if len(self.evidence_ids) != self.evidence_count or not self.source_instance_ids:
             raise ValueError("company receipt has incomplete membership")
+        if self.historical_evidence_count + self.published_evidence_count > self.evidence_count:
+            raise ValueError("company historical count exceeds imported Evidence")
         return self
 
 
@@ -502,6 +592,7 @@ class _MutableSourceSummary:
     source_instance_id: str
     observation_count: int = 0
     evidence_count: int = 0
+    metadata_observation_count: int = 0
     evidence_characters: int = 0
     evidence_utf8_bytes: int = 0
     earliest_source_at: datetime | None = None
@@ -512,9 +603,8 @@ class _MutableSourceSummary:
 class _ImportTask:
     observation: NormalizedObservationV1
     reference: SourceReferenceInput
-    object_id: ObjectId
     actor_reference: SourceReferenceInput | None
-    actor_object_id: ObjectId | None
+    claims: tuple[NativeIdentityClaim, ...]
     grounding_candidates: tuple[RunHandle, ...]
 
 
@@ -523,6 +613,9 @@ class _ImportResult:
     observation: NormalizedObservationV1
     evidence: tuple[Evidence, ...]
     document_route_id: str | None
+    container_object_id: ObjectId | None
+    actor_object_id: ObjectId | None
+    additional_document_route_ids: tuple[str, ...] = ()
 
 
 def _digest(value: object) -> str:
@@ -573,6 +666,25 @@ def _validated_github_authority(
 
 def _command(kind: str, value: object) -> str:
     return f"source-trial-v1-{kind}-{_digest(value)[:32]}"
+
+
+_ImportReceipt = TypeVar("_ImportReceipt", bound=Contract)
+
+
+def _retain_import_receipt(path: Path, receipt: _ImportReceipt) -> _ImportReceipt:
+    """Keep immutable import-time proof after rechecking source/control/grounding now."""
+    if path.exists():
+        existing = type(receipt).model_validate_json(path.read_bytes())
+        mutable = {"pending_routes", "planned_batches", "published_evidence_count"}
+        previous = existing.model_dump(mode="json", exclude=mutable)
+        current = receipt.model_dump(mode="json", exclude=mutable)
+        if previous.get("evidence_ids") is None:
+            current.pop("evidence_ids", None)
+        if previous != current:
+            raise TrialSourceImportError("trial import receipt belongs to different verified inputs")
+        return existing
+    _atomic_receipt(path, receipt)
+    return receipt
 
 
 def _atomic_receipt(path: Path, receipt: Contract) -> None:
@@ -683,7 +795,7 @@ class TrialSourceImporterV1:
             policy_version=1,
         )
         access = AccessLabel(tenant_id=tenant_id)
-        containers, actors, grounding_candidates = self._register_grounding_objects(
+        grounding_candidates = self._register_grounding_objects(
             ordered,
             tenant_id,
             evidence,
@@ -696,15 +808,22 @@ class TrialSourceImporterV1:
         expected_document_routes: set[str] = set()
         cohort_candidates: dict[str, list[TrialCohortMemberV1]] = {}
 
-        tasks = self._import_tasks(ordered, containers, actors, grounding_candidates)
+        containers: set[ObjectId] = set()
+        actors: set[ObjectId] = set()
+        tasks = self._import_tasks(ordered, catalog, grounding_candidates)
 
         def worker(task: _ImportTask) -> _ImportResult:
             return self._import_one(task, access, principal, evidence, objects)
 
         for imported in _bounded_parallel_results(tasks, worker, selected.import_workers):
             value = imported.observation
+            if imported.container_object_id is not None:
+                containers.add(imported.container_object_id)
+            if imported.actor_object_id is not None:
+                actors.add(imported.actor_object_id)
             if imported.document_route_id is not None:
                 expected_document_routes.add(imported.document_route_id)
+            expected_document_routes.update(imported.additional_document_route_ids)
             for item in imported.evidence:
                 corpus.update(item.stable_payload_digest.encode())
                 evidence_count += 1
@@ -728,6 +847,7 @@ class TrialSourceImporterV1:
             container_binding_count,
             actor_binding_count,
             entity_binding_count,
+            published_evidence_count,
         ) = self._audit_ready_import(tenant_id, tuple(imported_ids))
         cohort = self._cohort(cohort_candidates, selected.cohort_size)
         source_summaries = tuple(self._freeze_summary(item) for item in summaries.values())
@@ -736,10 +856,11 @@ class TrialSourceImporterV1:
             inputs=inputs,
             observation_count=sum(item.observation_count for item in inputs),
             evidence_count=evidence_count,
+            metadata_observation_count=sum(
+                item.metadata_observation_count for item in source_summaries
+            ),
             object_count=(
-                len(set(containers.values()))
-                + len(set(actors.values()))
-                + len({item.token for item in grounding_candidates})
+                len(containers) + len(actors) + len({item.token for item in grounding_candidates})
             ),
             binding_count=binding_count,
             container_binding_count=container_binding_count,
@@ -748,6 +869,8 @@ class TrialSourceImporterV1:
             grounding_catalog_digest=catalog.digest,
             released_document_routes=len(expected_document_routes),
             pending_routes=pending_routes,
+            published_evidence_count=published_evidence_count,
+            evidence_ids=tuple(EvidenceId(value) for value in imported_ids),
             planned_batches=(pending_routes + selected.assimilation_batch_size - 1)
             // selected.assimilation_batch_size,
             assimilation_batch_size=selected.assimilation_batch_size,
@@ -772,8 +895,7 @@ class TrialSourceImporterV1:
             ),
             corpus_digest=corpus.hexdigest(),
         )
-        _atomic_receipt(receipt_path, receipt)
-        return receipt
+        return _retain_import_receipt(receipt_path, receipt)
 
     def _preflight(
         self,
@@ -846,6 +968,18 @@ class TrialSourceImporterV1:
                 elif isinstance(value.payload, NotionDocumentObservationPayloadV1):
                     normalized = normalize_document(adapt_trial_notion_document_v1(value, access))
                     contents = tuple(section.content for section in normalized.sections)
+                elif isinstance(value.payload, NotionDocumentObservationPayloadV2):
+                    evidence = EvidenceLedger(self._connect, clock=self._clock)
+                    normalized, prior = self._notion_revision(
+                        value, access, evidence, self._connect
+                    )
+                    previous = {section.section_key: section.content_digest for section in prior}
+                    contents = tuple(
+                        section.content for section in normalized.sections
+                        if previous.get(section.section_key) != section.content_digest
+                    )
+                    if not contents:
+                        summary.metadata_observation_count += 1
                 elif isinstance(value.payload, FirefliesTranscriptObservationPayloadV1):
                     normalized = normalize_document(
                         adapt_trial_fireflies_transcript_v1(value, access)
@@ -881,15 +1015,8 @@ class TrialSourceImporterV1:
         evidence: EvidenceLedger,
         objects: ObjectRegistry,
         catalog: TrialGroundingCatalogV1,
-    ) -> tuple[
-        dict[tuple[str, str, str], ObjectId],
-        dict[tuple[str, str], ObjectId],
-        tuple[RunHandle, ...],
-    ]:
+    ) -> tuple[RunHandle, ...]:
         registered_sources: set[str] = set()
-        containers: dict[tuple[str, str, str], ObjectId] = {}
-        actors: dict[tuple[str, str], ObjectId] = {}
-        actor_labels = {item.author_locator: item for item in catalog.actor_labels}
         for spool, _manifest in ordered:
             for value in spool.iter_verified():
                 descriptor = trial_source_descriptor_v1(value)
@@ -897,61 +1024,6 @@ class TrialSourceImporterV1:
                 if source_key not in registered_sources:
                     evidence.register_source(descriptor)
                     registered_sources.add(source_key)
-                reference = self._reference(value)
-                key = (source_key, reference.namespace, reference.value)
-                if key not in containers:
-                    mutation = objects.register(
-                        RegisterObjectRequest(
-                            tenant_id=tenant_id,
-                            kind=ObjectKind(value.container_claim.object_kind),
-                            canonical_name=value.container_claim.display_name,
-                            source_reference=reference,
-                        ),
-                        _command("register-object", key),
-                    )
-                    containers[key] = mutation.object.object_id
-                if value.author_locator is None:
-                    continue
-                actor_key = (source_key, value.author_locator)
-                if actor_key in actors:
-                    continue
-                actor_reference = self._actor_reference(value)
-                actor_label = actor_labels.get(value.author_locator)
-                actor = objects.register(
-                    RegisterObjectRequest(
-                        tenant_id=tenant_id,
-                        kind=ObjectKind.PERSON,
-                        canonical_name=(
-                            value.author_locator
-                            if actor_label is None
-                            else actor_label.canonical_name
-                        ),
-                        source_reference=actor_reference,
-                    ),
-                    _command("register-actor", actor_key),
-                )
-                actors[actor_key] = actor.object.object_id
-                # Generic identity and State/Goal visibility read the full author locator.
-                # Keep the native user-ID key used by connector bindings on the same Person.
-                objects.add_source_reference(
-                    AddSourceReferenceRequest(
-                        tenant_id=tenant_id,
-                        object_id=actor.object.object_id,
-                        source_reference=SourceReferenceInput(
-                            source_instance_id=value.authority_assertion.source_instance_id,
-                            namespace="author",
-                            value=value.author_locator,
-                        ),
-                    ),
-                    _command("register-actor-author", actor_key),
-                )
-                if actor_label is not None:
-                    self._add_aliases(
-                        objects,
-                        tenant_id,
-                        actor.object.object_id,
-                        actor_label.aliases,
-                    )
 
         candidates: list[RunHandle] = []
         for ordinal, seed in enumerate(catalog.entities):
@@ -970,7 +1042,7 @@ class TrialSourceImporterV1:
             candidates.append(
                 RunHandle(kind=HandleKind.OBJECT, token=str(mutation.object.object_id))
             )
-        return containers, actors, tuple(candidates)
+        return tuple(candidates)
 
     @staticmethod
     def _add_aliases(
@@ -988,35 +1060,47 @@ class TrialSourceImporterV1:
     def _import_tasks(
         self,
         ordered: tuple[tuple[TrialObservationSpool, TrialObservationSpoolManifestV1], ...],
-        containers: dict[tuple[str, str, str], ObjectId],
-        actors: dict[tuple[str, str], ObjectId],
+        catalog: TrialGroundingCatalogV1,
         grounding_candidates: tuple[RunHandle, ...],
     ) -> Iterator[_ImportTask]:
-        for spool, manifest in ordered:
-            source_key = str(manifest.authority.source_instance_id)
+        actor_labels = {item.author_locator: item for item in catalog.actor_labels}
+        for spool, _manifest in ordered:
             for value in spool.iter_verified():
                 reference = self._reference(value)
-                key = (source_key, reference.namespace, reference.value)
-                object_id = containers.get(key)
-                if object_id is None:
-                    raise TrialSourceImportError("trial source container was not registered")
                 actor_reference = (
                     None if value.author_locator is None else self._actor_reference(value)
                 )
-                actor_object_id = (
-                    None
-                    if value.author_locator is None
-                    else actors.get((source_key, value.author_locator))
-                )
-                if actor_reference is not None and actor_object_id is None:
-                    raise TrialSourceImportError("trial source actor was not registered")
+                claims = [
+                    NativeIdentityClaim(
+                        kind=ObjectKind(value.container_claim.object_kind),
+                        canonical_name=value.container_claim.display_name,
+                        source_reference=reference,
+                    )
+                ]
+                if value.author_locator is not None and actor_reference is not None:
+                    label = actor_labels.get(value.author_locator)
+                    claims.append(
+                        NativeIdentityClaim(
+                            kind=ObjectKind.PERSON,
+                            canonical_name=value.author_locator
+                            if label is None
+                            else label.canonical_name,
+                            source_reference=actor_reference,
+                            aliases=(
+                                value.author_locator,
+                                *(() if label is None else label.aliases),
+                            ),
+                            additional_references=(
+                                SourceReferenceInput(
+                                    source_instance_id=value.authority_assertion.source_instance_id,
+                                    namespace="author",
+                                    value=value.author_locator,
+                                ),
+                            ),
+                        )
+                    )
                 yield _ImportTask(
-                    value,
-                    reference,
-                    object_id,
-                    actor_reference,
-                    actor_object_id,
-                    grounding_candidates,
+                    value, reference, actor_reference, tuple(claims), grounding_candidates
                 )
 
     def _import_one(
@@ -1028,45 +1112,214 @@ class TrialSourceImporterV1:
         objects: ObjectRegistry,
     ) -> _ImportResult:
         value = task.observation
+        if isinstance(value.payload, NotionDocumentObservationPayloadV2):
+            return self._import_notion_revision(task, access, principal)
         identity = observation_identity_digest_v1(value)
+        if value.normalizer_version == "notion-offline-normalizer-v2":
+            identity = hashlib.sha256(f"{identity}:{value.normalizer_version}".encode()).hexdigest()
         document_route_id: str | None = None
         imported: tuple[Evidence, ...]
+        source_proof: EvidenceCandidate | NormalizedDocumentRevision
         if isinstance(value.payload, SlackMessageObservationPayloadV1):
+            source_proof = adapt_trial_slack_evidence_v1(value, access)
             result = evidence.append(
-                adapt_trial_slack_evidence_v1(value, access),
+                source_proof,
                 _command("append-evidence", identity),
             )
             imported = (result.evidence,)
         elif isinstance(value.payload, NotionDocumentObservationPayloadV1):
-            normalized = normalize_document(adapt_trial_notion_document_v1(value, access))
+            source_proof = normalize_document(adapt_trial_notion_document_v1(value, access))
             document = evidence.append_document_revision(
-                normalized,
+                source_proof,
                 _command("append-document", identity),
             )
             imported = document.inserted_evidence
             document_route_id = document.route_event_id
         elif isinstance(value.payload, FirefliesTranscriptObservationPayloadV1):
-            normalized = normalize_document(adapt_trial_fireflies_transcript_v1(value, access))
+            source_proof = normalize_document(adapt_trial_fireflies_transcript_v1(value, access))
             document = evidence.append_document_revision(
-                normalized,
+                source_proof,
                 _command("append-document", identity),
             )
             imported = document.inserted_evidence
             document_route_id = document.route_event_id
         elif isinstance(value.payload, WebDocumentObservationPayloadV1):
-            normalized = normalize_document(adapt_trial_web_document_v1(value, access))
+            source_proof = normalize_document(adapt_trial_web_document_v1(value, access))
             document = evidence.append_document_revision(
-                normalized,
+                source_proof,
                 _command("append-document", identity),
             )
             imported = document.inserted_evidence
             document_route_id = document.route_event_id
         else:
             raise TrialSourceImportError("unsupported trial observation payload")
+        return self._admit_imported(
+            task, principal, objects, imported, source_proof, document_route_id
+        )
+
+    def _admit_imported(
+        self,
+        task: _ImportTask,
+        principal: PrincipalContext,
+        objects: ObjectRegistry,
+        imported: tuple[Evidence, ...],
+        source_proof: EvidenceCandidate | NormalizedDocumentRevision,
+        document_route_id: str | None,
+    ) -> _ImportResult:
+        value = task.observation
         self._after_stage("evidence_appended")
+        container_id: ObjectId | None = None
+        actor_id: ObjectId | None = None
         for item in imported:
-            self._bind_all(item, task, principal, objects)
-        return _ImportResult(value, imported, document_route_id)
+            admitted = tuple(
+                admit_native_identity(
+                    objects,
+                    item,
+                    principal,
+                    claim,
+                    _command("native-identity-v1", [str(item.evidence_id), ordinal]),
+                    source_proof=source_proof,
+                ).object.object_id
+                for ordinal, claim in enumerate(task.claims)
+            )
+            container_id = admitted[0]
+            actor_id = admitted[1] if len(admitted) > 1 else None
+            self._bind_all(item, task, principal, objects, container_id, actor_id)
+        if container_id is None:
+            if not isinstance(value.payload, NotionDocumentObservationPayloadV2):
+                raise TrialSourceImportError(
+                    "source observation produced no native identity Evidence"
+                )
+            # Metadata-only deletion/no-op updates do not invent proof for a new
+            # Object. Reuse an already authorized source identity when available.
+            known = objects.resolve_source_reference(value.authority_assertion.tenant_id,
+                                                      task.reference, principal)
+            container_id = None if known is None else known.object_id
+        return _ImportResult(value, imported, document_route_id, container_id, actor_id)
+
+    @staticmethod
+    def _notion_revision(
+        value: NormalizedObservationV1,
+        access: AccessLabel,
+        evidence: EvidenceLedger,
+        connect: ConnectionFactory,
+    ) -> tuple[NormalizedDocumentRevision, tuple[PriorDocumentSection, ...]]:
+        return TrialSourceImporterV1._document_revision(
+            adapt_trial_notion_document_v2(value, access), evidence, connect
+        )
+
+    @staticmethod
+    def _document_revision(
+        occurrence: DocumentOccurrence,
+        evidence: EvidenceLedger,
+        connect: ConnectionFactory,
+    ) -> tuple[NormalizedDocumentRevision, tuple[PriorDocumentSection, ...]]:
+        with connect() as connection:
+            # Replay normalization against the original predecessor, even when a
+            # later source revision is already current. Immutable receipts must match.
+            existing = connection.execute(
+                "SELECT predecessor_revision_key FROM evidence.document_revisions "
+                "WHERE tenant_id=%s AND source_instance_id=%s AND document_key=%s "
+                "AND revision_key=%s",
+                (str(occurrence.tenant_id), str(occurrence.source_instance_id),
+                 occurrence.document_key, occurrence.revision_key),
+            ).fetchone()
+            head = None if existing is not None else connection.execute(
+                "SELECT current_revision_key FROM evidence.document_heads "
+                "WHERE tenant_id=%s AND source_instance_id=%s AND document_key=%s",
+                (str(occurrence.tenant_id), str(occurrence.source_instance_id),
+                 occurrence.document_key),
+            ).fetchone()
+        predecessor = existing[0] if existing is not None else None if head is None else head[0]
+        occurrence = occurrence.model_copy(update={"predecessor_revision_key": predecessor})
+        prior = () if predecessor is None else evidence.prior_document_sections(
+            occurrence.tenant_id, occurrence.source_instance_id,
+            occurrence.document_key, predecessor,
+        )
+        return normalize_document(occurrence, prior_sections=prior), prior
+
+    def _import_notion_revision(
+        self, task: _ImportTask, access: AccessLabel, principal: PrincipalContext
+    ) -> _ImportResult:
+        value = task.observation
+        assert isinstance(value.payload, NotionDocumentObservationPayloadV2)
+        tenant = value.authority_assertion.tenant_id
+        source = value.authority_assertion.source_instance_id
+        identity = _digest([observation_identity_digest_v1(value), value.normalizer_version])
+        # New native head, explicit legacy supersession and native identity are one
+        # page-local save. Existing stores retain their own locks/CAS/savepoints.
+        with self._connect() as connection, connection.transaction():
+            connection.execute(
+                "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",
+                (f"trial-notion-page:{tenant}:{source}:{value.payload.page_id}",),
+            )
+
+            @contextmanager
+            def borrowed() -> Iterator[Connection[Any]]:
+                yield connection
+
+            connect = cast(ConnectionFactory, borrowed)
+            evidence = EvidenceLedger(connect, clock=self._clock)
+            objects = ObjectRegistry(connect, evidence, clock=self._clock)
+            normalized, _ = self._notion_revision(value, access, evidence, connect)
+            document = evidence.append_document_revision(
+                normalized, _command("append-notion-v2-document", identity)
+            )
+            extra_routes = []
+            # Match the exact historical adapter key against its native revision
+            # and source-trial ingest receipt, never a prefix/URL/title guess.
+            # Document Evidence intentionally omits trial-only payload attributes.
+            with connection.cursor(row_factory=dict_row) as cursor:
+                legacy = cursor.execute(
+                    "SELECT head.document_key,head.current_revision_key,head.is_active "
+                    "FROM evidence.document_heads head WHERE head.tenant_id=%s "
+                    "AND head.source_instance_id=%s AND head.document_key<>%s "
+                    "AND EXISTS (SELECT 1 FROM evidence.document_revisions revision "
+                    "JOIN evidence.document_ingest_receipts receipt "
+                    "USING(tenant_id,source_instance_id,document_key,revision_key) "
+                    "WHERE revision.tenant_id=head.tenant_id "
+                    "AND revision.source_instance_id=head.source_instance_id "
+                    "AND revision.document_key=head.document_key "
+                    "AND receipt.command_id LIKE 'source-trial-v1-append-document-%%' "
+                    "AND (head.document_key=('notion:' || %s || ':' || revision.revision_key) "
+                    "OR head.document_key=('notion:' || %s || ':' || revision.revision_key "
+                    "|| ':notion-offline-normalizer-v2'))) "
+                    "ORDER BY head.document_key",
+                    (str(tenant), str(source), normalized.occurrence.document_key,
+                     value.payload.page_id, value.payload.page_id),
+                ).fetchall()
+            for old in legacy:
+                retired_key = f"trial-notion-v2-supersession:{value.provider_revision_id}"
+                replay = connection.execute(
+                    "SELECT 1 FROM evidence.document_revisions WHERE tenant_id=%s "
+                    "AND source_instance_id=%s AND document_key=%s AND revision_key=%s",
+                    (str(tenant), str(source), old["document_key"], retired_key),
+                ).fetchone()
+                if not old["is_active"] and replay is None:
+                    continue
+                retirement = normalized.occurrence.model_copy(update={
+                    "document_key": old["document_key"],
+                    "revision_key": retired_key,
+                    "is_deleted": True,
+                    "blocks": (),
+                    "attributes": (*normalized.occurrence.attributes,
+                                   ("trial_document_transition", "legacy_identity_supersession")),
+                })
+                retired, _ = self._document_revision(retirement, evidence, connect)
+                receipt = evidence.append_document_revision(
+                    retired, _command("supersede-notion-v1", [identity, old["document_key"]])
+                )
+                if receipt.route_event_id is not None:
+                    extra_routes.append(receipt.route_event_id)
+            self._after_stage("notion_legacy_superseded")
+            result = self._admit_imported(
+                task, principal, objects, document.inserted_evidence, normalized,
+                document.route_event_id,
+            )
+            return _ImportResult(
+                result.observation, result.evidence, result.document_route_id,
+                result.container_object_id, result.actor_object_id, tuple(extra_routes),
+            )
 
     @staticmethod
     def _reference(value: NormalizedObservationV1) -> SourceReferenceInput:
@@ -1097,6 +1350,8 @@ class TrialSourceImporterV1:
         task: _ImportTask,
         principal: PrincipalContext,
         objects: ObjectRegistry,
+        container_object_id: ObjectId,
+        actor_object_id: ObjectId | None,
     ) -> None:
         observation = task.observation
         name = observation.container_claim.display_name
@@ -1108,13 +1363,13 @@ class TrialSourceImporterV1:
             observation,
             Mention(text=name, start=start, end=start + len(name)),
             task.reference,
-            task.object_id,
+            container_object_id,
             "trial-source-reference-v1",
             principal,
             objects,
         )
         reserved = [(start, start + len(name))]
-        if task.actor_reference is not None and task.actor_object_id is not None:
+        if task.actor_reference is not None and actor_object_id is not None:
             actor = observation.author_locator
             assert actor is not None
             actor_start = evidence.candidate.content.find(actor)
@@ -1125,7 +1380,7 @@ class TrialSourceImporterV1:
                 observation,
                 Mention(text=actor, start=actor_start, end=actor_start + len(actor)),
                 task.actor_reference,
-                task.actor_object_id,
+                actor_object_id,
                 "trial-actor-source-reference-v1",
                 principal,
                 objects,
@@ -1206,24 +1461,31 @@ class TrialSourceImporterV1:
             return
         with self._connect() as connection:
             rows = connection.execute(
-                "SELECT event_id FROM evidence.document_route_outbox WHERE tenant_id = %s",
-                (str(tenant_id),),
+                "SELECT event_id FROM evidence.document_route_outbox "
+                "WHERE tenant_id = %s AND event_id=ANY(%s::text[])",
+                (str(tenant_id), sorted(expected)),
             ).fetchall()
         if {str(row[0]) for row in rows} != expected:
             raise TrialSourceImportError("database contains an unexpected document route")
         coordinator = DocumentRouteCoordinator(evidence, clock=self._clock)
-        while coordinator.run_once(tenant_id, "source-trial-document-release", limit=100):
+        while coordinator.run_once(
+            tenant_id, "source-trial-document-release", limit=100, event_ids=tuple(sorted(expected))
+        ):
             pass
 
     def _audit_ready_import(
         self, tenant_id: TenantId, evidence_ids: tuple[str, ...]
-    ) -> tuple[int, int, int, int, int]:
+    ) -> tuple[int, int, int, int, int, int]:
         with self._connect() as connection:
             rows = connection.execute(
                 """
                 SELECT route.status,
                        count(binding.binding_id) FILTER (
                            WHERE decision.resolution_kind = 'resolved'
+                             AND decision.resolver_version IN (
+                                 'trial-source-reference-v1','trial-actor-source-reference-v1',
+                                 'trial-exact-catalog-v1'
+                             )
                        ) AS binding_count,
                        count(binding.binding_id) FILTER (
                            WHERE decision.resolution_kind = 'resolved'
@@ -1252,16 +1514,18 @@ class TrialSourceImporterV1:
             ).fetchall()
         if len(rows) != len(evidence_ids):
             raise TrialSourceImportError("canonical route count differs from imported Evidence")
-        if any(row[0] != "pending" or int(row[2]) != 1 or int(row[1]) < 1 for row in rows):
+        if any(row[0] not in {"pending", "published"}
+               or int(row[2]) != 1 or int(row[1]) < 1 for row in rows):
             raise TrialSourceImportError(
                 "trial Evidence is not pending with an exact source-container binding"
             )
         return (
-            len(rows),
+            sum(row[0] == "pending" for row in rows),
             sum(int(row[1]) for row in rows),
             sum(int(row[2]) for row in rows),
             sum(int(row[3]) for row in rows),
             sum(int(row[4]) for row in rows),
+            sum(row[0] == "published" for row in rows),
         )
 
     @staticmethod
@@ -1285,6 +1549,7 @@ class TrialSourceImporterV1:
             source_instance_id=value.source_instance_id,
             observation_count=value.observation_count,
             evidence_count=value.evidence_count,
+            metadata_observation_count=value.metadata_observation_count,
             evidence_characters=value.evidence_characters,
             evidence_utf8_bytes=value.evidence_utf8_bytes,
             earliest_source_at=value.earliest_source_at,
@@ -1398,6 +1663,44 @@ class TrialThinkPreflightV2(_TrialThinkPreflightBase):
     batches: tuple[TrialThinkBatchPlanV2, ...]
 
 
+class TrialThinkNoWorkReceiptV1(Contract):
+    """Verified metadata-only or already routed inputs need no model allowance."""
+
+    schema_version: Literal["trial-think-no-work-v1"] = "trial-think-no-work-v1"
+    tenant_id: TenantId
+    corpus_digest: Sha256Hex
+    import_receipt_digest: Sha256Hex
+    historical_evidence_count: Annotated[int, Field(ge=0)] = Field(
+        default=0, exclude_if=lambda value: value == 0
+    )
+    published_evidence_count: Annotated[int, Field(ge=0)] = Field(
+        default=0, exclude_if=lambda value: value == 0
+    )
+    metadata_observation_count: Annotated[int, Field(ge=0)] = Field(
+        default=0, exclude_if=lambda value: value == 0
+    )
+    pending_route_count: Literal[0] = 0
+    physical_call_ceiling: Literal[0] = 0
+    physical_calls: Literal[0] = 0
+    model_calls_external: Literal[0] = 0
+    completed_batches: Literal[0] = 0
+    batches: tuple[()] = ()
+    reason: Literal["historical_evidence_only", "already_published", "no_pending_routes",
+                    "metadata_only"]
+
+    @model_validator(mode="after")
+    def accounted_no_work(self) -> "TrialThinkNoWorkReceiptV1":
+        if (self.historical_evidence_count + self.published_evidence_count
+                + self.metadata_observation_count < 1):
+            raise ValueError("no-work receipt requires preserved Evidence or metadata observations")
+        if self.reason == "metadata_only" and (
+            not self.metadata_observation_count
+            or self.historical_evidence_count or self.published_evidence_count
+        ):
+            raise ValueError("metadata-only work cannot claim historical/published Evidence")
+        return self
+
+
 class TrialThinkPreflightV3(_TrialThinkPreflightBase):
     schema_version: Literal["trial-think-preflight-v3"] = "trial-think-preflight-v3"
     source_type: Literal["github"] = "github"
@@ -1414,6 +1717,16 @@ class TrialThinkPreflightV3(_TrialThinkPreflightBase):
         if self.principal_compartments != tuple(sorted(set(self.principal_compartments))):
             raise ValueError("GitHub Think compartments must be unique and sorted")
         return self
+
+
+def _read_think_preflight(
+    path: Path, expected_digest: str, *, github_authority: TrustedGitHubAuthorityV1 | None = None
+) -> TrialThinkPreflightV2 | TrialThinkPreflightV3 | TrialThinkNoWorkReceiptV1:
+    raw = _exact_receipt_bytes(path, expected_digest, "Think preflight receipt")
+    value = json.loads(raw)
+    if isinstance(value, dict) and value.get("schema_version") == "trial-think-no-work-v1":
+        return TrialThinkNoWorkReceiptV1.model_validate_json(raw)
+    return _validated_think_plan(raw, github_authority=github_authority, operation="Think")
 
 
 class TrialThinkCallReceiptV1(Contract):
@@ -1590,7 +1903,7 @@ class TrialThinkPlannerV1:
         receipt_path: Path,
         *,
         github_authority: TrustedGitHubAuthorityV1 | None = None,
-    ) -> TrialThinkPreflightV2 | TrialThinkPreflightV3:
+    ) -> TrialThinkPreflightV2 | TrialThinkPreflightV3 | TrialThinkNoWorkReceiptV1:
         receipt_bytes = _exact_receipt_bytes(
             import_receipt_path,
             import_receipt_digest,
@@ -1619,9 +1932,15 @@ class TrialThinkPlannerV1:
             raise TrialSourceImportError("trial import receipt version is unsupported")
         if controls.assimilation_batch_size != imported.assimilation_batch_size:
             raise TrialSourceImportError("Think and import batch sizes differ")
+        historical_count = (
+            imported.historical_evidence_count
+            if isinstance(imported, (TrialCanonicalImportReceiptV3, CompanySourceImportReceiptV1))
+            else 0
+        )
+        expected_routes = imported.evidence_count - historical_count
         if (
             controls.prefix_evidence_count is not None
-            and controls.prefix_evidence_count > imported.evidence_count
+            and controls.prefix_evidence_count > expected_routes
         ):
             raise TrialSourceImportError("Think prefix exceeds the imported Evidence count")
         source_instance_id = (
@@ -1653,12 +1972,56 @@ class TrialThinkPlannerV1:
         fallback_id = controls.semantic_config.company_state_owner_object_id
         if controls.understanding_contract == "company-v1" and fallback_id is None:
             raise TrialSourceImportError("company Think requires a company State owner Object")
-        exact_ids = (
-            list(map(str, imported.evidence_ids))
-            if isinstance(imported, CompanySourceImportReceiptV1)
-            else None
-        )
+        exact_ids = list(map(str, imported.evidence_ids)) if imported.evidence_ids is not None else None
         with self._connect() as connection:
+            if exact_ids is None:
+                legacy_sources = (
+                    [imported.source_instance_id]
+                    if isinstance(imported, TrialCanonicalImportReceiptV3)
+                    else [item.source_instance_id for item in cast(_TrialCanonicalImportReceiptBase, imported).inputs]
+                )
+                inventory = connection.execute(
+                    "SELECT evidence_id FROM evidence.items WHERE tenant_id=%s "
+                    "AND source_instance_id=ANY(%s) ORDER BY evidence_id",
+                    (str(imported.tenant_id), legacy_sources),
+                ).fetchall()
+                if len(inventory) != imported.evidence_count:
+                    raise TrialSourceImportError(
+                        "legacy import receipt lacks exact membership after source inventory changed"
+                    )
+                exact_ids = [str(row[0]) for row in inventory]
+            statuses = connection.execute(
+                "SELECT item.evidence_id,route.event_id,route.status, "
+                "item.historical_no_semantic_route,item.revision_order, "
+                "head.current_head_evidence_id,head.current_head_revision_order "
+                "FROM evidence.items item JOIN evidence.source_items head "
+                "ON head.tenant_id=item.tenant_id "
+                "AND head.source_instance_id=item.source_instance_id "
+                "AND head.source_item_key=item.source_item_key "
+                "LEFT JOIN evidence.route_outbox route ON route.tenant_id=item.tenant_id "
+                "AND route.evidence_id=item.evidence_id AND route.reassessment_of_event_id IS NULL "
+                "WHERE item.tenant_id=%s AND item.evidence_id=ANY(%s)",
+                (str(imported.tenant_id), exact_ids),
+            ).fetchall()
+            if len(statuses) != imported.evidence_count:
+                raise TrialSourceImportError("import readiness lost exact Evidence membership")
+            current_historical = current_published = current_pending = 0
+            for identity, event, status, suppressed, order, head, head_order in statuses:
+                if event is None:
+                    if not (suppressed and order is not None and head != identity
+                            and head_order is not None and head_order > order):
+                        raise TrialSourceImportError("current Evidence lost its required route")
+                    current_historical += 1
+                elif status == "published":
+                    current_published += 1
+                elif status == "pending":
+                    current_pending += 1
+                else:
+                    raise TrialSourceImportError("import route is neither pending nor published")
+            if current_historical != historical_count:
+                raise TrialSourceImportError("historical import suppression no longer matches")
+            expected_routes = current_pending
+            published_count = current_published
             if fallback_id is not None:
                 owner = connection.execute(
                     "SELECT object_kind FROM objects.objects WHERE tenant_id=%s AND object_id=%s",
@@ -1836,8 +2199,22 @@ class TrialThinkPlannerV1:
                 """,
                 (str(imported.tenant_id),),
             ).fetchall()
-        if len(rows) != imported.evidence_count:
+        if len(rows) != expected_routes:
             raise TrialSourceImportError("Think preflight does not cover the imported Evidence")
+        if not rows:
+            no_work = TrialThinkNoWorkReceiptV1(
+                tenant_id=imported.tenant_id, corpus_digest=imported.corpus_digest,
+                import_receipt_digest=import_receipt_digest,
+                historical_evidence_count=historical_count,
+                published_evidence_count=published_count,
+                metadata_observation_count=getattr(imported, "metadata_observation_count", 0),
+                reason=("metadata_only" if not imported.evidence_count
+                        else "historical_evidence_only" if historical_count and not published_count
+                        else "already_published" if published_count and not historical_count
+                        else "no_pending_routes"),
+            )
+            _atomic_receipt(receipt_path, no_work)
+            return no_work
         if (
             isinstance(imported, CompanySourceImportReceiptV1)
             and len(imported.source_instance_ids) > 1
@@ -1927,9 +2304,9 @@ class TrialThinkPlannerV1:
                 tenant_id=imported.tenant_id,
                 corpus_digest=imported.corpus_digest,
                 import_receipt_digest=import_receipt_digest,
-                evidence_count=imported.evidence_count,
+                evidence_count=expected_routes,
                 binding_count=imported.binding_count,
-                pending_route_count=imported.ready_routes,
+                pending_route_count=expected_routes,
                 controls=controls,
                 batches=tuple(batches),
                 maximum_physical_calls_per_batch=per_batch,
@@ -1947,9 +2324,9 @@ class TrialThinkPlannerV1:
                 tenant_id=imported.tenant_id,
                 corpus_digest=imported.corpus_digest,
                 import_receipt_digest=import_receipt_digest,
-                evidence_count=imported.evidence_count,
+                evidence_count=expected_routes,
                 binding_count=imported.binding_count,
-                pending_route_count=imported.evidence_count,
+                pending_route_count=expected_routes,
                 controls=controls,
                 batches=tuple(batches),
                 maximum_physical_calls_per_batch=per_batch,
@@ -2109,16 +2486,12 @@ class TrialScriptedThinkControllerV1:
         *,
         batch_limit: int,
         github_authority: TrustedGitHubAuthorityV1 | None = None,
-    ) -> TrialScriptedThinkReceiptV1:
-        plan = _validated_think_plan(
-            _exact_receipt_bytes(
-                preflight_receipt_path,
-                preflight_receipt_digest,
-                "Think preflight receipt",
-            ),
-            github_authority=github_authority,
-            operation="scripted Think",
-        )
+    ) -> TrialScriptedThinkReceiptV1 | TrialThinkNoWorkReceiptV1:
+        plan = _read_think_preflight(preflight_receipt_path, preflight_receipt_digest,
+                                     github_authority=github_authority)
+        if isinstance(plan, TrialThinkNoWorkReceiptV1):
+            _atomic_receipt(receipt_path, plan)
+            return plan
         if (
             plan.controls.semantic_config.prompt_version,
             plan.controls.semantic_config.protocol_version,
@@ -2301,18 +2674,14 @@ class TrialLiveThinkControllerV1:
         acknowledged_physical_call_ceiling: int,
         batch_limit: int | None = None,
         github_authority: TrustedGitHubAuthorityV1 | None = None,
-    ) -> TrialLiveThinkReceiptV2:
+    ) -> TrialLiveThinkReceiptV2 | TrialThinkNoWorkReceiptV1:
+        plan = _read_think_preflight(preflight_receipt_path, preflight_receipt_digest,
+                                     github_authority=github_authority)
+        if isinstance(plan, TrialThinkNoWorkReceiptV1):
+            _atomic_receipt(receipt_path, plan)
+            return plan
         if not data_egress_acknowledged:
             raise TrialSourceImportError("external model data egress was not acknowledged")
-        plan = _validated_think_plan(
-            _exact_receipt_bytes(
-                preflight_receipt_path,
-                preflight_receipt_digest,
-                "Think preflight receipt",
-            ),
-            github_authority=github_authority,
-            operation="live Think",
-        )
         if (
             plan.controls.semantic_config.prompt_version,
             plan.controls.semantic_config.protocol_version,
@@ -2401,39 +2770,44 @@ class TrialLiveThinkControllerV1:
                         plan.tenant_id, principal, "source-trial-live-think", batch.route_event_ids
                     )
                 )
-            except Exception as error:
-                _atomic_receipt(
-                    receipt_path.with_suffix(".failure.json"),
-                    TrialThinkFailureReceiptV1(
-                        tenant_id=plan.tenant_id,
-                        preflight_digest=preflight_receipt_digest,
-                        batch_ordinal=batch.ordinal,
-                        route_event_ids=batch.route_event_ids,
-                        evidence_ids=batch.evidence_ids,
-                        error_type=type(error).__name__,
-                        calls=tuple(
-                            TrialThinkCallReceiptV1(
-                                ordinal=r.ordinal,
-                                semantic_run_id=r.semantic_run_id or "unknown",
-                                semantic_phase=r.semantic_phase,
-                                semantic_request_characters=r.semantic_request_characters,
-                                rendered_prompt_characters=r.rendered_prompt_characters,
-                                response_schema_characters=r.response_schema_characters,
-                                effective_input_characters=r.effective_input_characters,
-                                estimated_input_tokens=r.usage.input_tokens,
-                                estimated_output_tokens=r.usage.output_tokens,
-                                token_counts_are_estimates=r.token_counts_are_estimates,
-                                reported_input_tokens=r.reported_input_tokens,
-                                reported_cached_input_tokens=r.reported_cached_input_tokens,
-                                reported_output_tokens=r.reported_output_tokens,
-                                reported_reasoning_output_tokens=r.reported_reasoning_output_tokens,
-                                succeeded=r.succeeded,
-                                error_type=r.error_type,
-                            )
-                            for r in model.records
+            except BaseException as error:
+                try:
+                    _atomic_receipt(
+                        receipt_path.with_suffix(".failure.json"),
+                        TrialThinkFailureReceiptV1(
+                            tenant_id=plan.tenant_id,
+                            preflight_digest=preflight_receipt_digest,
+                            batch_ordinal=batch.ordinal,
+                            route_event_ids=batch.route_event_ids,
+                            evidence_ids=batch.evidence_ids,
+                            error_type=type(error).__name__,
+                            calls=tuple(
+                                TrialThinkCallReceiptV1(
+                                    ordinal=r.ordinal,
+                                    semantic_run_id=r.semantic_run_id or "unknown",
+                                    semantic_phase=r.semantic_phase,
+                                    semantic_request_characters=r.semantic_request_characters,
+                                    rendered_prompt_characters=r.rendered_prompt_characters,
+                                    response_schema_characters=r.response_schema_characters,
+                                    effective_input_characters=r.effective_input_characters,
+                                    estimated_input_tokens=r.usage.input_tokens,
+                                    estimated_output_tokens=r.usage.output_tokens,
+                                    token_counts_are_estimates=r.token_counts_are_estimates,
+                                    reported_input_tokens=r.reported_input_tokens,
+                                    reported_cached_input_tokens=r.reported_cached_input_tokens,
+                                    reported_output_tokens=r.reported_output_tokens,
+                                    reported_reasoning_output_tokens=r.reported_reasoning_output_tokens,
+                                    succeeded=r.succeeded,
+                                    error_type=r.error_type,
+                                )
+                                for r in model.records
+                            ),
                         ),
-                    ),
-                )
+                    )
+                except BaseException as receipt_error:
+                    error.add_note(
+                        "Trial failure receipt also failed: " + type(receipt_error).__name__
+                    )
                 raise
             results.append(result)
             if not result.acknowledged or result.batch.status.value != "complete":

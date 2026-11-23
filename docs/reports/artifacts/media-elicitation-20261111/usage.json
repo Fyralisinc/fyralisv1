@@ -1,0 +1,17 @@
+{
+  "cached_input_tokens": 587776,
+  "in_flight_calls": 0,
+  "input_tokens": 707173,
+  "mcp_response_bytes": 325373,
+  "media_input_bytes": 266762,
+  "output_bytes": 48,
+  "output_tokens": 8312,
+  "physical_calls": 4,
+  "prompt_bytes": 165322,
+  "reasoning_output_tokens": 2001,
+  "reported_input_calls": 4,
+  "reported_turns": 4,
+  "reserved_input_tokens": 0,
+  "response_schema_bytes": 2800,
+  "unknown_input_calls": 0
+}

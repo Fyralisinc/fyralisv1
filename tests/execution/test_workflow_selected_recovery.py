@@ -129,8 +129,8 @@ def test_private_catalog_entry_does_not_block_an_authorized_method_or_hide_inter
             pass
 
         def execute(self, query, parameters):
-            self.row = (None,) if "max(binding_version)" in query else (
-                binding.model_dump_json(), False
+            self.row = (
+                (None,) if "max(binding_version)" in query else (binding.model_dump_json(), False)
             )
             return self
 
@@ -230,7 +230,27 @@ def test_known_selection_is_checkpointed_before_post_contact_authority_check(ten
     service._save = save
     service._authorize = authorize
     service.model = SimpleNamespace(
-        select=lambda request: WorkflowSelection(status="applicable", selection=selected)
+        select=lambda request: WorkflowSelection(
+            status="applicable",
+            selection=selected,
+            reasons=(
+                WorkflowApplicabilityReason(
+                    method=selected, reason="Current packet fits.", source_refs=("current-source",)
+                ),
+            ),
+        )
+    )
+    service._components = lambda principal: (
+        SimpleNamespace(
+            method=selected,
+            name="Current packet",
+            outcome="A current saved packet",
+            inputs=(),
+            conditions=(),
+            exclusions=(),
+            unknowns=(),
+            source_refs=("current-source",),
+        ),
     )
     service.host = SimpleNamespace(
         execution=SimpleNamespace(

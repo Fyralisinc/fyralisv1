@@ -1,5 +1,6 @@
 import { ApiError, request } from "./client";
 import type { WorkFrame } from "../model";
+import type { PreparationFeedback } from "../app/PreparationFields";
 export type Ref = { capability_id: string; version: number };
 export type Terms = {
   capability: Ref;
@@ -104,6 +105,8 @@ export async function sendOperation(
     const result = await request<{
       request: OperationRequest;
       replayed: boolean;
+      preparation?: PreparationFeedback;
+      work?: WorkFrame;
     }>(operation.path, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

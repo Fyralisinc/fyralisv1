@@ -14,22 +14,20 @@ from fyralis.app.source_native_runner import (
     GovernedNativeAcquisitionRunnerV1,
     durable_cycle_complete_probe_v1,
 )
-from fyralis.connectors.fireflies import (
+from fyralis.connectors import (
+    AcquisitionLaneV1,
     FirefliesAcquisitionError,
     FirefliesGovernedAcquisitionWorker,
     FirefliesGraphQLClientV1,
     FirefliesInstallationConfigV1,
+    FirefliesRawCustody,
     FirefliesResourceClientV1,
-    fireflies_acquisition_installation_v1,
-    fireflies_poll_resource_v1,
-)
-from fyralis.connectors.fireflies.governed import FirefliesRawCustody
-from fyralis.connectors.fireflies.postgres import FirefliesTranscriptCustodyStoreV1
-from fyralis.connectors.http import SourceRuntimeCredentialV1
-from fyralis.connectors.runtime import (
-    AcquisitionLaneV1,
+    FirefliesTranscriptCustodyStoreV1,
     PostgresAcquisitionState,
     RawBroker,
+    SourceRuntimeCredentialV1,
+    fireflies_acquisition_installation_v1,
+    fireflies_poll_resource_v1,
 )
 
 LoadFirefliesConfigurationV1 = Callable[[], FirefliesInstallationConfigV1 | None]

@@ -70,6 +70,9 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         "ingestion.pipeline_delivery_receipts": ["SELECT", "INSERT"],
         "objects.evidence_object_postings": ["SELECT"],
         "semantic_runs.goal_gap_changes": ["INSERT"],
+        "connector_runtime.figma_folder_inventory_heads": ["SELECT", "INSERT", "UPDATE"],
+        "connector_runtime.fireflies_transcript_custody": ["SELECT"],
+        "connector_runtime.raw_capture_attempts": ["SELECT"],
     }
     assert policy["principals"]["notion-aggregate"] == {
         "database": ["CONNECT"],
@@ -119,36 +122,50 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
             "objects.objects": ["SELECT", "INSERT"],
             "objects.registry_versions": ["SELECT", "INSERT", "UPDATE"],
             "semantic_runs.goal_gap_changes": ["INSERT"],
+            "connector_runtime.notion_capture_staging": ["SELECT"],
+            "connector_runtime.notion_resource_coverage_current": ["SELECT", "INSERT", "UPDATE"],
+            "evidence.evidence_authorization_heads": ["SELECT"],
+            "objects.contextual_binding_support": ["SELECT"],
+            "objects.identity_reference_support": ["SELECT"],
+            "objects.native_identity_support": ["SELECT"],
         },
         "sequences": {"semantic_runs.goal_gap_changes_change_id_seq": ["USAGE"]},
         "functions": {"evidence": ["EXECUTE"], "objects": ["EXECUTE"]},
         "search_path": ["pg_catalog"],
     }
     document_projection = policy["principals"]["document-projection"]
+    projection_connector_reads = {
+        "connector_runtime.current_gmail_mailbox_state": ["SELECT"],
+        "connector_runtime.current_google_calendar_lifecycle": ["SELECT"],
+        "connector_runtime.current_google_drive_document_state": ["SELECT"],
+        "connector_runtime.current_google_drive_root_custody": ["SELECT"],
+        "connector_runtime.fireflies_transcript_custody": ["SELECT"],
+        "connector_runtime.gmail_mailbox_state_revisions": ["SELECT"],
+        "connector_runtime.google_calendar_lifecycle_revisions": ["SELECT"],
+        "connector_runtime.google_drive_document_state": ["SELECT"],
+        "connector_runtime.ingestion_installations": ["SELECT"],
+        "connector_runtime.notion_installation_authorities": ["SELECT"],
+        "connector_runtime.notion_single_operator_authorizations": ["SELECT"],
+        "connector_runtime.source_connection_snapshots": ["SELECT"],
+        "connector_runtime.source_connection_transition_receipts": ["SELECT"],
+    }
     assert document_projection == {
         **policy["principals"]["notion-aggregate"],
         "table_overrides": {
-            name: privileges
-            for name, privileges in policy["principals"]["notion-aggregate"][
-                "table_overrides"
-            ].items()
-            if not name.startswith("connector_runtime.")
-            or name
-            in {
-                "connector_runtime.ingestion_installations",
-                "connector_runtime.source_connection_snapshots",
-            }
+            **{
+                name: privileges
+                for name, privileges in policy["principals"]["notion-aggregate"]["table_overrides"].items()
+                if not name.startswith("connector_runtime.")
+            },
+            **projection_connector_reads,
+            "evidence.document_route_outbox": ["SELECT", "INSERT", "UPDATE"],
+            "ingestion.pipeline_delivery_receipts": ["SELECT", "INSERT"],
         },
     }
-    assert not any(
-        name.startswith("connector_runtime.")
-        and name
-        not in {
-            "connector_runtime.ingestion_installations",
-            "connector_runtime.source_connection_snapshots",
-        }
-        for name in document_projection["table_overrides"]
-    )
+    assert {
+        name: privileges for name, privileges in document_projection["table_overrides"].items()
+        if name.startswith("connector_runtime.")
+    } == projection_connector_reads
     assert "memory" not in policy["principals"]["notion-aggregate"]["tables"]
     assert not any(
         name.startswith("retrieval.")
@@ -157,6 +174,7 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
     assert policy["principals"]["identity-repair-redrive"]["tables"] == {}
     assert policy["principals"]["identity-repair-redrive"]["table_overrides"] == {
         "objects.identity_reference_support": ["SELECT"],
+        "objects.native_identity_support": ["SELECT"],
         "objects.identity_alias_support": ["SELECT"],
         "objects.identity_definition_support": ["SELECT"],
         "objects.contextual_binding_support": ["SELECT"],
@@ -206,6 +224,14 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         "objects.objects": ["SELECT", "INSERT"],
         "objects.registry_versions": ["SELECT", "INSERT", "UPDATE"],
         "semantic_runs.goal_gap_changes": ["INSERT"],
+        "connector_runtime.figma_folder_inventory_heads": ["SELECT"],
+        "connector_runtime.fireflies_transcript_custody": ["SELECT"],
+        "connector_runtime.miro_capture_checkpoints": ["SELECT"],
+        "connector_runtime.miro_runtime_checkpoints": ["SELECT"],
+        "connector_runtime.notion_installation_authorities": ["SELECT"],
+        "connector_runtime.notion_single_operator_authorizations": ["SELECT"],
+        "connector_runtime.raw_capture_attempts": ["SELECT"],
+        "connector_runtime.source_connection_transition_receipts": ["SELECT"],
     }
     assert policy["principals"]["identity-repair-redrive"]["functions"] == {
         "evidence": ["EXECUTE"],
@@ -239,12 +265,43 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
             "connector_runtime.source_connection_transition_receipts": ["SELECT", "INSERT"],
             "connector_runtime.source_credential_versions": ["SELECT", "INSERT", "UPDATE"],
             "connector_runtime.source_oauth_authorization_states": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.current_gmail_mailbox_state": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.current_google_calendar_lifecycle": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.current_google_drive_document_state": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.current_google_drive_root_custody": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.figma_folder_inventory_heads": ["SELECT"],
+            "connector_runtime.fireflies_transcript_custody": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.gmail_mailbox_state_revisions": ["SELECT", "INSERT"],
+            "connector_runtime.google_calendar_lifecycle_revisions": ["SELECT", "INSERT"],
+            "connector_runtime.google_drive_document_state": ["SELECT", "INSERT"],
+            "connector_runtime.google_drive_initial_hydration_work": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.google_drive_root_custody": ["SELECT", "INSERT"],
+            "connector_runtime.grafana_webhook_replay_claims": ["SELECT", "INSERT"],
+            "connector_runtime.miro_capture_checkpoints": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.miro_runtime_checkpoints": ["SELECT", "INSERT", "UPDATE"],
+            "connector_runtime.notion_capture_staging": ["SELECT", "INSERT", "DELETE"],
+            "connector_runtime.notion_installation_authorities": ["SELECT", "INSERT"],
+            "connector_runtime.notion_resource_coverage_current": ["SELECT"],
+            "connector_runtime.notion_single_operator_authorizations": ["SELECT", "INSERT"],
         },
         "sequences": {"connector_runtime": ["USAGE"]},
         "functions": {},
         "search_path": ["pg_catalog"],
     }
-    assert policy["principals"]["assimilation"] == policy["principals"]["reconciliation"]
+    reconciliation = policy["principals"]["reconciliation"]
+    assert policy["principals"]["assimilation"] == {
+        **reconciliation,
+        "table_overrides": {
+            **reconciliation["table_overrides"],
+            "connector_runtime.current_gmail_mailbox_state": ["SELECT"],
+            "connector_runtime.current_google_calendar_lifecycle": ["SELECT"],
+            "connector_runtime.current_google_drive_document_state": ["SELECT"],
+            "connector_runtime.current_google_drive_root_custody": ["SELECT"],
+            "connector_runtime.gmail_mailbox_state_revisions": ["SELECT"],
+            "connector_runtime.google_calendar_lifecycle_revisions": ["SELECT"],
+            "connector_runtime.google_drive_document_state": ["SELECT"],
+        },
+    }
     assert policy["principals"]["assimilation"]["tables"]["evidence"] == ["SELECT"]
     assert policy["principals"]["assimilation"]["table_overrides"] == {
         "connector_runtime.ingestion_installations": ["SELECT"],
@@ -259,6 +316,18 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         "retrieval.embedding_generations": ["SELECT"],
         "retrieval.evidence_embeddings": ["SELECT"],
         "retrieval.proposition_embeddings": ["SELECT"],
+        "connector_runtime.current_gmail_mailbox_state": ["SELECT"],
+        "connector_runtime.current_google_calendar_lifecycle": ["SELECT"],
+        "connector_runtime.current_google_drive_document_state": ["SELECT"],
+        "connector_runtime.current_google_drive_root_custody": ["SELECT"],
+        "connector_runtime.figma_folder_inventory_heads": ["SELECT"],
+        "connector_runtime.fireflies_transcript_custody": ["SELECT"],
+        "connector_runtime.gmail_mailbox_state_revisions": ["SELECT"],
+        "connector_runtime.google_calendar_lifecycle_revisions": ["SELECT"],
+        "connector_runtime.google_drive_document_state": ["SELECT"],
+        "connector_runtime.notion_installation_authorities": ["SELECT"],
+        "connector_runtime.notion_single_operator_authorizations": ["SELECT"],
+        "connector_runtime.raw_capture_attempts": ["SELECT"],
     }
     assert "retrieval" not in policy["principals"]["assimilation"]["tables"]
     assert policy["principals"]["assimilation"]["tables"]["memory"] == [
@@ -311,6 +380,11 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         },
         {
             "schema": "evidence",
+            "name": "current_grounding_evidence_visible_before_media",
+            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[]",
+        },
+        {
+            "schema": "evidence",
             "name": "current_native_source_authority_valid",
             "arguments": "requested_tenant text, requested_evidence text",
         },
@@ -331,6 +405,17 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
                 "requested_groups text[], requested_catalog_version bigint, "
                 "requested_entitlement_version bigint"
             ),
+        },
+        {
+            "schema": "evidence",
+            "name": "document_evidence_visible_before_media_at",
+            "arguments": "requested_tenant text, requested_evidence text, requested_principal text, requested_groups text[], requested_catalog_version bigint, requested_entitlement_version bigint",
+        },
+        {
+            "schema": "evidence",
+            "name": "media_source_visible",
+            "arguments": "requested_tenant text, requested_evidence text, requested_groups text[]",
+            "security_definer_sha256": "b6522dcf331bd79f75e072301fdff8b20d10f4ec3c57797cdfecf1a4cef448bd",
         },
         {
             "schema": "objects",
@@ -356,6 +441,27 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
             "schema": "objects",
             "name": "identity_visible",
             "arguments": "tenant text, object_key text, viewer text, compartments text[]",
+        },
+        {
+            "schema": "objects",
+            "name": "native_identity_display_name",
+            "arguments": "tenant text, object_key text, viewer text, compartments text[], cutoff bigint",
+        },
+        {
+            "schema": "objects",
+            "name": "native_identity_fact_visible",
+            "arguments": "tenant text, object_key text, kind_key text, fact text, viewer text, compartments text[], cutoff bigint",
+        },
+        {
+            "schema": "semantic_runs",
+            "name": "bump_canonical_read_version",
+            "arguments": "",
+            "security_definer_sha256": "3011abefbf6af7e91bc70f25433151fedbce9636d3238d8c2de1824797b27f34",
+        },
+        {
+            "schema": "semantic_runs",
+            "name": "guard_canonical_read_version",
+            "arguments": "",
         },
         {
             "schema": "semantic_runs",
@@ -425,7 +531,8 @@ def test_database_object_inventory_rejects_missing_extra_or_wrong_kind() -> None
     assert validate_database_object_inventory(policy, tuple(changed))
 
     functions = tuple(
-        (item["schema"], item["name"], item["arguments"], False) for item in policy["functions"]
+        (item["schema"], item["name"], item["arguments"], item.get("security_definer_sha256", False))
+        for item in policy["functions"]
     )
     assert validate_database_function_inventory(policy, functions) == ()
     assert validate_database_function_inventory(

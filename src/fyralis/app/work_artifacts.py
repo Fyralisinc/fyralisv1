@@ -11,7 +11,11 @@ from contextlib import contextmanager
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from fyralis.connectors.operations.local_formats import DOCX, PDF, extract_document
+from fyralis.connectors import (
+    DOCX,
+    PDF,
+    extract_document,
+)
 from fyralis.foundation import AccessLabel, PrincipalContext, can_read
 from fyralis.tools import (
     ArtifactIndex,
@@ -266,9 +270,18 @@ class WorkArtifactService:
         for source_ref in (value.ref, ref):
             if source_ref.evidence_id and not self.authorize_evidence(principal, source_ref):
                 raise PermissionError("Artifact original source is inaccessible")
+        labels = [value.access, self.workspaces[ref.resource_id][1]]
         for source in value.sources:
-            self.manifest(principal, source, _seen | {identity}, _count)
-        return value
+            labels.append(self.manifest(principal, source, _seen | {identity}, _count).access)
+        access = AccessLabel(
+            tenant_id=value.access.tenant_id,
+            required_compartments=frozenset().union(
+                *(label.required_compartments for label in labels)
+            ),
+        )
+        if not can_read(access, principal):
+            raise PermissionError("Artifact current source restrictions are inaccessible")
+        return value.model_copy(update={"access": access})
 
     def read(self, principal: PrincipalContext, ref: ArtifactRef) -> bytes:
         self.manifest(principal, ref)
@@ -398,6 +411,17 @@ class WorkArtifactService:
 
     def is_current(self, principal: PrincipalContext, ref: ArtifactRef) -> bool:
         manifest = self.manifest(principal, ref)
+        return self._snapshot_is_current(principal, ref, manifest) and all(
+            self.is_current(principal, source) for source in manifest.sources
+        )
+
+    def snapshot_is_current(self, principal: PrincipalContext, ref: ArtifactRef) -> bool:
+        """Check this exact current file; independent checkers assess its dependencies."""
+        return self._snapshot_is_current(principal, ref, self.manifest(principal, ref))
+
+    def _snapshot_is_current(
+        self, principal: PrincipalContext, ref: ArtifactRef, manifest: ArtifactManifest
+    ) -> bool:
         head = self._head(self._managed(principal, ref.resource_id), ref.artifact_id)
         if head is None or head.model_copy(
             update={"evidence_id": None, "payload_digest": None}
@@ -410,7 +434,7 @@ class WorkArtifactService:
             with path.open("rb") as stream:
                 if digest(stream.read(MAX_BYTES + 1)) != ref.sha256:
                     return False
-        return all(self.is_current(principal, source) for source in manifest.sources)
+        return True
 
     def preview(
         self, principal: PrincipalContext, ref: ArtifactRef, offset: int = 0, limit: int = 8000

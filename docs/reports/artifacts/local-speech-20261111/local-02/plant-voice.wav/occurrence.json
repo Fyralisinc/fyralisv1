@@ -1,0 +1,36 @@
+{
+  "tenant_id": "synthetic-media-reading",
+  "source_instance_id": "synthetic-media",
+  "media_key": "plant-voice.wav",
+  "source_revision": "48263b01ea525bca8fc09ca310517b8857a79eaf6c5bf029af5c76d1069f27b7",
+  "title": "plant-voice.wav",
+  "source_locator": "fyralis://synthetic-media/plant-voice.wav",
+  "uploader_locator": "synthetic-uploader:unknown-speaker",
+  "parent_locator": null,
+  "captured_at": "2026-11-11T23:24:32.353774Z",
+  "source_created_at": null,
+  "access": {
+    "tenant_id": "synthetic-media-reading",
+    "required_compartments": []
+  },
+  "entitlement": {
+    "capability": "fine_grained",
+    "tenant_visible": false,
+    "allowed_principal_ids": [
+      "synthetic-reader"
+    ],
+    "allowed_group_ids": [],
+    "source_acl_version": null,
+    "observed_at": "2026-11-11T23:24:32.353774Z"
+  },
+  "raw_object_key": "raw/v3/c1e5d0f08308348fceb6d281acc43dde2b2060ef2b335242a9030d57a85f4d2d",
+  "inspection": {
+    "kind": "audio",
+    "mime_type": "audio/wav",
+    "extension": "wav",
+    "content_digest": "48263b01ea525bca8fc09ca310517b8857a79eaf6c5bf029af5c76d1069f27b7",
+    "content_length": 465282,
+    "unit_count": 1,
+    "audio_seconds": 14.53868750000001
+  }
+}

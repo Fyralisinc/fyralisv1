@@ -1,0 +1,51 @@
+{
+  "approved_limits": {
+    "calls": 3,
+    "wall_seconds": 300,
+    "input_tokens": 120000,
+    "input_bytes": 2000000
+  },
+  "profile": {
+    "model": "gpt-6-sol",
+    "reasoning_effort": "medium",
+    "timeout_seconds": 120
+  },
+  "usage": {
+    "physical_calls": 3,
+    "prompt_bytes": 197114,
+    "response_schema_bytes": 23829,
+    "mcp_response_bytes": 0,
+    "output_bytes": 8984,
+    "reported_turns": 3,
+    "input_tokens": 102797,
+    "cached_input_tokens": 12032,
+    "output_tokens": 2624,
+    "reasoning_output_tokens": 670,
+    "reserved_input_tokens": 0,
+    "reported_input_calls": 3,
+    "in_flight_calls": 0,
+    "unknown_input_calls": 0
+  },
+  "elapsed_seconds": 65.75505233400327,
+  "all_arms_schema_valid": true,
+  "all_arms_nonfactual_basis_check": true,
+  "source_signature_sha256": "d95c31bb0081883d6b6a15920d699a15394fc3a8fd354d73926d7d86e3e7a421",
+  "source_file_count": 2941,
+  "input_files_sha256": {
+    "probe.py": "50e921b38242288f17c187009728d307cbc7815bfd7192b68c9903f5ade28d4f",
+    "schema.json": "ee69f2ca268ae35d3db127137dacbf270f7c7d67b19da3527ea860709135993e",
+    "input-freeze.json": "df96f3039cd66e4a6564a06097893c234da0db00827e2c5728bf414a68795b05",
+    "broad-current.txt": "b29b5f0706c1c55f184c54902ce5294df052204028a96ad219757a495c2560b3",
+    "focused-current.txt": "43649eeffade2ed781a66dd7e3a2bf0553b2cfad162cb5062e109323b37161e5",
+    "broad-options-distinction.txt": "14e18d5b98244e2d40a4a25048b2c6a6fc0c7f3e563831966780301e7b9a019e"
+  },
+  "records_state_schema_identical": true,
+  "only_question_or_generic_policy_changed": true,
+  "product_changes": false,
+  "company_writes": false,
+  "databases_created": 0,
+  "reviewer_contacts": 0,
+  "closed": true,
+  "closed_reentry_denied": true,
+  "prior_source_ledgers_and_saved_inputs_exact": true
+}

@@ -257,10 +257,28 @@ def normalize_github_resource_page_v1(
         records.values(),
         key=lambda record: (_ORDER[record.resource_kind], int(record.provider_resource_id)),
     )
+    if not ordered:
+        return (_empty_page_control(message),)
     return tuple(
         output
         for record in ordered
         for output in _outputs(record, lineage, authority, producer_versions, normalized_at)
+    )
+
+
+def _empty_page_control(message: GitHubResourceCaptureMessage) -> NormalizationOutputV1:
+    body = {
+        "capture_id": message.capture_id,
+        "reason": "empty_provider_page",
+        "resource_id": message.resource_id,
+        "schema_version": "github-resource-normalization-control-v1",
+    }
+    payload = json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    return NormalizationOutputV1(
+        stream_name="fyralis.v1.control.github",
+        kind=NormalizationOutputKindV1.CONTROL,
+        message_key=hashlib.sha256(payload).hexdigest(),
+        payload=payload,
     )
 
 

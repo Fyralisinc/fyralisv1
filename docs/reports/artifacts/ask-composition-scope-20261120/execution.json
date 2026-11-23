@@ -1,0 +1,124 @@
+{
+  "branch": "codex/multimodal-ingestion-20261111",
+  "prompt_identity": "product-ask-v37-independent-answers",
+  "limits": {
+    "calls": 6,
+    "calls_per_case": 2,
+    "wall_seconds": 300,
+    "input_tokens": 200000,
+    "input_bytes": 5000000
+  },
+  "profile": {
+    "model": "gpt-6-sol",
+    "reasoning_effort": "medium",
+    "timeout_seconds": 120
+  },
+  "usage": {
+    "physical_calls": 6,
+    "prompt_bytes": 201293,
+    "response_schema_bytes": 14128,
+    "mcp_response_bytes": 0,
+    "output_bytes": 17779,
+    "reported_turns": 6,
+    "input_tokens": 130807,
+    "cached_input_tokens": 0,
+    "output_tokens": 4878,
+    "reasoning_output_tokens": 1033,
+    "reserved_input_tokens": 0,
+    "reported_input_calls": 6,
+    "in_flight_calls": 0,
+    "unknown_input_calls": 0
+  },
+  "elapsed_seconds": 137.3109312500019,
+  "pairs": [
+    {
+      "case": "alpen",
+      "statuses": [
+        "completed",
+        "completed"
+      ],
+      "question_records_state_and_order_preserving_schema_exact_except_native_reference_labels": true,
+      "only_current_composition_policy_changed": true,
+      "emitted_text_exact_to_authored_fields": true,
+      "saved_and_fresh_process_cold_exact": true,
+      "raw_schema_sha256": {
+        "baseline": "0579610060bb5a20a1f79e10d435f9edcad5861dbe64bb0938a52c9541f1b4c4",
+        "candidate": "938df891e0c20943d56334978523346437f86748cd98f9ea310f514fa341782b"
+      }
+    },
+    {
+      "case": "cinder",
+      "statuses": [
+        "completed",
+        "completed"
+      ],
+      "question_records_state_and_order_preserving_schema_exact_except_native_reference_labels": true,
+      "only_current_composition_policy_changed": true,
+      "emitted_text_exact_to_authored_fields": true,
+      "saved_and_fresh_process_cold_exact": true,
+      "raw_schema_sha256": {
+        "baseline": "4314f72afb925cbeeb1423a5c0c2fc35c2e4470c7e961c28953dc6e234d2cfc5",
+        "candidate": "419128a8982468cec46a5d3750a373d32988db9252fb4f161c2003c87ee23699"
+      }
+    },
+    {
+      "case": "meridian",
+      "statuses": [
+        "completed",
+        "completed"
+      ],
+      "question_records_state_and_order_preserving_schema_exact_except_native_reference_labels": true,
+      "only_current_composition_policy_changed": true,
+      "emitted_text_exact_to_authored_fields": true,
+      "saved_and_fresh_process_cold_exact": true,
+      "raw_schema_sha256": {
+        "baseline": "bfd26bb9c1259713ea550fe4771e67235bfa36a02d1147cbcc85bffc87ae046b",
+        "candidate": "77100751cc377bd0da07e50397398525e994af7e8f371fcaaa86442950bc98ab"
+      }
+    }
+  ],
+  "no_product_schema_change": true,
+  "no_reviewer_or_new_architecture": true,
+  "legacy_policy_byte_exact": true,
+  "native_and_live_owned_database_count": 6,
+  "all_owned_databases_absent": true,
+  "free_bytes": 90416828416,
+  "prior_protected_ledgers_exact": true,
+  "closed_reentry_denied": true,
+  "current_source_closure_exact": true,
+  "source_signature_sha256": "8e5ebce7c3bf2f77ecd091b51989bf15a90845ea3f1f40a3f000f5fde4c0bec8",
+  "changed_source_files": {
+    "src/fyralis/providers/product_ask_cli.py": "fc01da876c342c717b4f0f7984b5e59bf883ab392e20966462c12715a5d0fd60",
+    "src/fyralis/product/ask.py": "d6ad9cc9bdbf9507925e9176342a1488ebf68b4e2e6388a780588e2673183a0d",
+    "tests/providers/test_ask_meaning_prompt.py": "a074382342fcc75b41454b74e024ecf6d9b0563c0f1fe57171c7e4d8b445b5d4",
+    "tests/product/test_qualified_findings_loop.py": "785645766bcb3a23bfb0acd7699e1f1db0aa75d39a7792d8a0e0dea3580941b1",
+    "scripts/consolidation_guarantees.json": "3a91cbc6e2d46cd37a37d60875b3ca80106492d699bd507e23dbc495e196d878"
+  },
+  "proof_logs": {
+    "failing-regression.log": "0b9345c9da31d2c84e115b91773de62b55354358ed4d174a61cc51d1c62f765d",
+    "focused.log": "700bc0322b00f8e8db3ce495047983b54ab27ab59ed1fedac05f3aeba47dae24",
+    "preservation-gate.log": "a73f2dbbdbcfd158fa3277b869784cbf85f3ab9c6dc74b3a188d8bb21a416bb3",
+    "lint-review.json": "6defe90cceca887ed951c6a0536ab28f3c2fb92b3fc996837dce259b59929640",
+    "native.log": "1c34d6abd8fd11dcd2ab032a452ac257afea31d2da29b58ffa48d631ac4fece4",
+    "preflight.log": "510eb9e04c09ba48ec500f6c94ef182979cdedb9b2b8624e8998b60c4d982bd6",
+    "live.log": "a1bd8d7064e1bc8929bc727577a5eca5801d3e71861177f8adae77372f56c018",
+    "closed.json": "e24820e60d9c1424d2dea4dc13aa9382e8775a483789118fc5f95cedfac6267d"
+  },
+  "focused_regressions": 6,
+  "full_current_suite_rerun": false,
+  "lint_review": {
+    "no_new_scoped_lint_issues": true,
+    "unchanged_preexisting_issues": [
+      [
+        "E402",
+        49,
+        "Module level import not at top of file"
+      ],
+      [
+        "E501",
+        489,
+        "Line too long (108 > 100)"
+      ]
+    ]
+  }
+}

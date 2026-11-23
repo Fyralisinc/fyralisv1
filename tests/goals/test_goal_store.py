@@ -171,7 +171,7 @@ def test_goal_contextual_participant_is_retrievable_without_source_binding(scena
         tenant, viewer, refreshed.snapshot, goal_ids=(accepted.versions[0].goal_id,)
     )
     assert len(merged.goals) == 1
-    assert merged.goals[0].contextual_object_ids == ()
+    assert merged.goals[0].contextual_object_ids == (other.object_id,)
 
 
 def test_hidden_contextual_object_cannot_select_a_public_goal(scenario, connection_factory):
@@ -739,3 +739,57 @@ def test_store_preserves_proposal_standing_and_rejects_implicit_adoption(scenari
             (promotion,),
             expected_publication_sequence=first.versions[0].publication_sequence,
         )
+
+@pytest.mark.parametrize("merged_owner", [False, True])
+def test_visibility_batches_resolvers_without_borrowing_another_goals_support(
+    scenario, connection_factory, monkeypatch, merged_owner
+):
+    from fyralis.semantic_loop import goal_store
+
+    tenant, viewer, sources, context, store, run, op, _, registry, _ = scenario
+    # Atlas is not an organization: each Goal must have its own source binding
+    # for owner authority. Another Goal about Atlas cannot supply that authority.
+    owner = op().grounded_object_ids[1]
+    operations = tuple(
+        op(
+            goal_id=f"scoped-{index}",
+            ordinal=index + 1,
+            owner_object_id=owner,
+            grounded_object_ids=(owner,),
+            operation_evidence_ids=(source.evidence_id,),
+            supporting_evidence_ids=(source.evidence_id,),
+        )
+        for index, source in enumerate(sources)
+    )
+    store.apply(tenant, RunId("first"), viewer, operations, expected_publication_sequence=0)
+    query_owner = owner
+    if merged_owner:
+        successor = register_object(registry, tenant, "Atlas successor", "owner-successor")
+        registry.merge(MergeObjectsRequest(
+            tenant_id=tenant, source_object_id=owner, target_object_id=successor.object_id,
+            expected_object_registry_version=registry.object_registry_version(tenant),
+        ), "merge-goal-owner")
+        context = run("after-owner-merge")
+        query_owner = successor.object_id
+    original = goal_store.visible_identity_representatives
+    calls = []
+
+    def counted(*args, **kwargs):
+        calls.append(args[3])
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(goal_store, "visible_identity_representatives", counted)
+    visible = store.load(tenant, viewer, context.snapshot, owner_object_ids=(query_owner,))
+    assert {v.goal_id for v in visible.goals} == {"scoped-0", "scoped-1", "scoped-2"}
+    assert len(calls) == 1  # One authorized union, retaining every Goal's own support.
+    with connection_factory() as c:
+        c.execute(
+            "DELETE FROM objects.current_evidence_bindings WHERE tenant_id=%s AND evidence_id=%s",
+            (str(tenant), str(sources[0].evidence_id)),
+        )
+    calls.clear()
+    withdrawn = store.load(tenant, viewer, context.snapshot, owner_object_ids=(query_owner,))
+    assert {v.goal_id for v in withdrawn.goals} == {"scoped-1", "scoped-2"}
+    assert not withdrawn.complete and len(calls) == 1
+    assert withdrawn.goals == tuple(v for v in visible.goals if v.goal_id != "scoped-0")
+    assert all(sources[0].evidence_id not in v.supporting_evidence_ids for v in withdrawn.goals)

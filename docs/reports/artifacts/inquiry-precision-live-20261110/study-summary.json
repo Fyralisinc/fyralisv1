@@ -1,0 +1,27 @@
+{
+  "all_requested_precision_gates_passed": false,
+  "incident_scope_passed": false,
+  "procedure_provenance_passed": true,
+  "correction_incorporated": true,
+  "useful_inquiries": true,
+  "company_understanding_improved": true,
+  "model_contacts": 10,
+  "reported_input_tokens": 1393159,
+  "aggregate_elapsed_seconds": 604.0026245117188,
+  "unknown_input_calls": 0,
+  "in_flight_calls": 0,
+  "allowance_ledgers_closed": true,
+  "native_cold_replay_passed": true,
+  "source_bound_gates_current": true,
+  "retired_databases": [
+    "fyralis_human_live_78f1687d1a22",
+    "fyralis_human_live_c9f8ba199673"
+  ],
+  "final_catalog_remaining": [],
+  "free_bytes": 28318851072,
+  "actual_review": "final-value-review.json",
+  "original_failed_harness_receipt": "live-study.json",
+  "qualification": "One synthetic study with real models and a separately simulated employee. Provenance and correction/value pass; incident-scope prevention fails. No further contacts authorized by the exhausted 10-contact cap.",
+  "private_evidence": "/Users/rachinkalakheti/fyralis-inquiry-precision-live-20261110-01",
+  "driver_sha256": "239859b6da7e3174a96d7483072476d8d5a1dcb24fe5f0938814511fd2d5319e"
+}

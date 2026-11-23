@@ -1,0 +1,12 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_raw_media_to_actual_question_text_reply_cited_answer_and_cold[person] __
+tests/support/test_media_live_episode.py:249: in test_raw_media_to_actual_question_text_reply_cited_answer_and_cold
+    assert result["completed"], result.get("failure")
+E   AssertionError: {'message': 'Raw media did not complete native understanding review', 'type': 'ValueError'}
+E   assert False
+----------------------------- Captured stdout call -----------------------------
+save-raw-media-report
+read-intake-discover-media
+=========================== short test summary info ============================
+FAILED tests/support/test_media_live_episode.py::test_raw_media_to_actual_question_text_reply_cited_answer_and_cold[person]

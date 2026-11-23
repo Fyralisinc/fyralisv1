@@ -1,0 +1,15 @@
+{
+  "schema_version": "inquiry-precision-scoped-proof-v1",
+  "base_revision": "645ade026838a3d81d013612d49d5095cdbd7849",
+  "command": [
+    "make",
+    "test-inquiry-precision",
+    "PILOT_PYTHON=.venv/bin/python"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 92.683,
+  "source_unchanged": true,
+  "source_closure_sha256": "b3b931a76625eca9cc6dad5657d2f95d65f0fa4375877f91cc54c64169a2511e",
+  "qualification": "Provider-free prompt delivery and native source-to-inquiry-to-reply/correction-to-cited-answer-to-replay; scripted semantic judgments. Not a fresh full Learning audit, live-model, browser or production qualification.",
+  "model_contacts": 0
+}

@@ -236,8 +236,14 @@ def test_large_registry_lookup_uses_label_index_before_object_hydration(
     service = IdentityService(connect, evidence_ledger, object_registry, NewProject())
     prepared = service.prepare(tenant, viewer, source.evidence_id, "compact", compact=True)
     assert [c.object_id for c in prepared.context.candidates] == [person.object_id]
-    assert len(queries) == 1
+    # One indexed discovery query precedes the current representative/name projection.
+    # The latter hydrates only that discovered Object, never the 10,000 distractors.
+    assert len(queries) == 2
     query, params = queries[0]
+    projection, projection_params = queries[1]
+    assert "objects.native_identity_display_name" in projection
+    assert "o.object_id=ANY(%s)" in projection
+    assert projection_params[-1] == [str(person.object_id)]
     with connection_factory() as connection:
         plan = connection.execute(
             "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) " + query, params

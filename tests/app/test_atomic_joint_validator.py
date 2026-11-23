@@ -773,8 +773,8 @@ def test_new_state_context_uses_saved_proposal_review_and_full_validation(
             }
         )
 
-    def mark_identity_applied(self, decisions):
-        result = original_apply(self, decisions)
+    def mark_identity_applied(self, decisions, **kwargs):
+        result = original_apply(self, decisions, **kwargs)
         self._test_identity_applied = bool(result.get("state_ready"))
         return result
 
@@ -792,7 +792,7 @@ def test_new_state_context_uses_saved_proposal_review_and_full_validation(
 
         def review_core_goal_participation(self, inputs):
             self.core_packets.append(copy.deepcopy(inputs))
-            return {"complete": True, "reviewed_evidence": inputs["trigger_evidence"], "gaps": []}
+            raise AssertionError("Author-only validation invoked an independent reviewer")
 
         def propose_atomic_joint_batch(self, request, sources, search, lookup, current, **kwargs):
             self.full_calls += 1
@@ -887,12 +887,22 @@ def test_new_state_context_uses_saved_proposal_review_and_full_validation(
 
     model = ContextReviewModel()
     if interrupted:
-        def fault(stage):
-            if stage == "after_core_participation_review":
+        from fyralis.app import shared_identity_batch as native
+        original_guard = native._new_unreviewed_state
+        held_once = False
+
+        def interrupted_guard(*args, **kwargs):
+            nonlocal held_once
+            result = original_guard(*args, **kwargs)
+            if result and not held_once:
+                held_once = True
                 raise RuntimeError("interrupted before new-context validation")
+            return result
+
+        monkeypatch.setattr(native, "_new_unreviewed_state", interrupted_guard)
         with pytest.raises(RuntimeError, match="before new-context validation"):
-            SharedIdentityBatchRunner(app, model, CONFIG, fault=fault).run(viewer, (later_id,))
-        assert len(model.core_packets) == 1
+            SharedIdentityBatchRunner(app, model, CONFIG).run(viewer, (later_id,))
+        assert model.core_packets == []
     result = SharedIdentityBatchRunner(app, model, CONFIG).run(viewer, (later_id,))
     assert result.acknowledged
     assert (model.full_calls, model.review_calls) == (
@@ -905,11 +915,7 @@ def test_new_state_context_uses_saved_proposal_review_and_full_validation(
             "semantic_runs.object_local_state_entry_versions ORDER BY entry_version"
         ).fetchall()
     assert versions[-1] == (2, "Project Lantern's delivery milestone is August 9.")
-    # An unchanged complete review packet must reuse its saved judgment; a changed
-    # proposal still requires a new review, even when only State binding changed.
-    if unchanged_review:
-        assert model.core_packets[0] == model.core_packets[-1]
-    assert len(model.core_packets) == (1 if unchanged_review else 2)
+    assert model.core_packets == []  # No separate review, even after mechanical correction.
     calls = (model.full_calls, model.review_calls)
     assert SharedIdentityBatchRunner(app, model, CONFIG).run(viewer, (later_id,)).replayed
     assert (model.full_calls, model.review_calls) == calls
@@ -1070,30 +1076,47 @@ def test_native_search_uses_delivered_evidence_without_rebuilding_state_for_nove
 
 @pytest.mark.parametrize("lookup_scope", ["owner", "history"])
 @pytest.mark.parametrize("interrupted", [False, True])
+@pytest.mark.parametrize("direct_read", [False, True])
+@pytest.mark.parametrize("many_reads", [False, True])
 def test_native_issued_goal_basis_read_corrects_unknown_ref_and_completes_replay(
-    connection_factory, tenant, lookup_scope, interrupted
+    connection_factory, tenant, lookup_scope, interrupted, direct_read, many_reads
 ):
     from fyralis.foundation import ObjectId
     from fyralis.semantic_loop import InlineSearchQuestions
     from tests.evidence.conftest import candidate
     from tests.retrieval.conftest import bind_objects
 
-    first_text = SOURCE + "\n\n" + (
-        "The recovery engine keeps cancellation-safe checkpoints for its continuing work. " * 20
+    first_text = (
+        SOURCE
+        + "\n\n"
+        + ("The recovery engine keeps cancellation-safe checkpoints for its continuing work. " * 20)
     )
     app, ids, viewer = staged(
-        connection_factory, tenant, (first_text,),
-        write_capabilities=frozenset({RunCapability.SEARCH, RunCapability.OBJECT_STATE,
-                                      RunCapability.GOAL}),
+        connection_factory,
+        tenant,
+        (first_text,),
+        write_capabilities=frozenset(
+            {RunCapability.SEARCH, RunCapability.OBJECT_STATE, RunCapability.GOAL}
+        ),
     )
-    first = SharedIdentityBatchRunner(app, AtomicProposalModel(), CONFIG).run(viewer, ids)
+
+    class Seed(AtomicProposalModel):
+        def propose_atomic_joint_batch(self, *args, **kwargs):
+            proposal = super().propose_atomic_joint_batch(*args, **kwargs)
+            if many_reads:
+                proposal["response"]["goal_updates"][0]["desired_state"] += " " + "milestone " * 350
+            return proposal
+
+    first = SharedIdentityBatchRunner(app, Seed(), CONFIG).run(viewer, ids)
     goal = first.batch.terminal_outcome.goal_receipt.versions[0]
     owner = app.objects.get(tenant, ObjectId(goal.owner_object_id), viewer)
     text = "Project Lantern status is being checked."
     later = app.evidence.append_for_identity(
-        candidate(tenant, "decisions", "later-goal-source-read", "1", order=2, content=text)
-        .model_copy(update={"attributes": (("native_signal_type",
-                                             "architecture_decisions.adr.decision"),)}),
+        candidate(
+            tenant, "decisions", "later-goal-source-read", "1", order=2, content=text
+        ).model_copy(
+            update={"attributes": (("native_signal_type", "architecture_decisions.adr.decision"),)}
+        ),
         "held:later-goal-source-read",
     ).evidence
     bind_objects(app.objects, later, (owner,), viewer)
@@ -1102,6 +1125,7 @@ def test_native_issued_goal_basis_read_corrects_unknown_ref_and_completes_replay
     class Reader:
         supports_identity_selectors = True
         supports_atomic_joint_submission = True
+        supports_evidence_content_reads = True
         calls = 0
 
         def propose_atomic_joint_batch(self, request, sources, search, lookup, current, **kwargs):
@@ -1109,31 +1133,78 @@ def test_native_issued_goal_basis_read_corrects_unknown_ref_and_completes_replay
             visible = current()
             if not visible.goal_lookup_results:
                 if lookup_scope == "owner":
-                    owner_handle = next(o.handle for o in visible.context.resolved_objects
-                                        if o.canonical_name == "Project Lantern")
+                    owner_handle = next(
+                        o.handle
+                        for o in visible.context.resolved_objects
+                        if o.canonical_name == "Project Lantern"
+                    )
                     query = {"owner": owner_handle.model_dump(mode="json")}
                 else:
-                    prior = next(g for g in visible.goals
-                                 if g.desired_state == goal.desired_state)
+                    prior = next(g for g in visible.goals if g.desired_state == goal.desired_state)
                     query = {"goal": prior.handle.model_dump(mode="json")}
-                lookup_result = kwargs["lookup_goals"](query)
+                if many_reads:
+                    failed = {
+                        "queries": [query, {"owner": {"kind": "object", "token": "h_unissued"}}]
+                    }
+                    with pytest.raises(ValueError):
+                        kwargs["lookup_goals"](failed)
+                    assert not current().goal_lookup_results
+                lookup_result = kwargs["lookup_goals"](
+                    {"queries": [{**query, "limit": i} for i in range(1, 21)]}
+                    if many_reads
+                    else query
+                )
+                if many_reads:
+                    assert len(lookup_result["results"]) == 20
+                    assert (
+                        sum(
+                            len(g["desired_state"])
+                            for page in lookup_result["results"]
+                            for g in (*page["goals"], *page["history"])
+                        )
+                        > 64000
+                    )
+                    lookup_result = lookup_result["results"][0]
                 assert lookup_result["goals" if lookup_scope == "owner" else "history"]
                 if interrupted:
                     raise RuntimeError("interrupt after durable Goal lookup")
                 visible = current()
-            assert len(visible.goal_lookup_results) == 1
+            assert len(visible.goal_lookup_results) == (20 if many_reads else 1)
             prior = next(g for g in visible.goals if g.desired_state == goal.desired_state)
             reference = prior.basis_evidence[0]
             assert reference not in visible.model_evidence_handles
-            with pytest.raises(ValueError, match="issued.*Evidence|Evidence.*issued"):
+            with pytest.raises(ValueError, match=r"issued.*Evidence|Evidence.*issued"):
                 search(InlineSearchQuestions(questions=("evidence:h_ffffffffffffffffffffffff",)))
+            if direct_read:
+                with pytest.raises(ValueError, match="issued"):
+                    kwargs["read_evidence_contents"](("h_unissued",))
+                original = kwargs["read_evidence_contents"]((reference.token,))
+                assert original == {reference.token: first_text}
+                assert current().remaining_search_rounds == config.max_search_rounds
+                return {
+                    "identity_batch": None,
+                    "response": {
+                        "kind": "finalize",
+                        "objects": [],
+                        "open_investigations": [],
+                        "investigation_decisions": [],
+                        "goal_updates": [],
+                    },
+                }
             result = search(InlineSearchQuestions(questions=("evidence:" + reference.token,)))
             assert [e.handle for e in result.search.results.visible_evidence] == [reference]
             assert result.search.results.visible_evidence[0].content == first_text
             assert result.remaining_search_rounds == config.max_search_rounds - 1
-            return {"identity_batch": None, "response": {"kind": "finalize",
-                "objects": [], "open_investigations": [], "investigation_decisions": [],
-                "goal_updates": []}}
+            return {
+                "identity_batch": None,
+                "response": {
+                    "kind": "finalize",
+                    "objects": [],
+                    "open_investigations": [],
+                    "investigation_decisions": [],
+                    "goal_updates": [],
+                },
+            }
 
     model = Reader()
     runner = SharedIdentityBatchRunner(app, model, config)
@@ -1142,6 +1213,12 @@ def test_native_issued_goal_basis_read_corrects_unknown_ref_and_completes_replay
             runner.run(viewer, (later.evidence_id,))
     result = runner.run(viewer, (later.evidence_id,))
     assert result.acknowledged and result.batch.terminal_outcome.no_change
+    with connection_factory() as c:
+        receipt_counts = c.execute(
+            "SELECT jsonb_array_length(goal_lookups) FROM semantic_runs.runs "
+            "WHERE jsonb_array_length(goal_lookups)>0"
+        ).fetchall()
+    assert (20 if many_reads else 1,) in receipt_counts
     before = counts(connection_factory)
     assert runner.run(viewer, (later.evidence_id,)).replayed
     assert model.calls == (2 if interrupted else 1) and counts(connection_factory) == before

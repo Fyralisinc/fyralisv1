@@ -1,0 +1,658 @@
+[
+  {
+    "case": "alpen",
+    "arm": "baseline",
+    "words": 262,
+    "prompt_bytes": 74483,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "The records through September 15 show release work moving forward through selective fixes and testnet testing, while the branch and rollout choices for the next release remained open.",
+          "conditions": [
+            "The existing Testnet 3 release branch was intended to track deployed code. Engineers said that copying all changes from main could require verification-key upgrades or database migrations, so they had used selective backports for compatible changes."
+          ],
+          "uncertainty": [
+            "These records do not establish a final release policy or a subsequent mainnet rollout."
+          ],
+          "basis": [
+            "frozen-9-v1",
+            "frozen-12-v1",
+            "frozen-8-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "Reported progress includes a v0.3.1 node and CLI tag offered to QA in August, a September proof-generation hotfix applied on testnet, and recovery of the failed proof tasks during that incident.",
+          "conditions": [
+            "The September hotfix was reported as absent from the release branch and mainnet. Engineering then proposed bringing it to main and choosing whether to cut a new release branch or continue with 0.3.0."
+          ],
+          "uncertainty": [
+            "The QA offer does not establish acceptance, and the incident recovery does not establish which reset path was used or that the hotfix reached mainnet."
+          ],
+          "basis": [
+            "frozen-7-v1",
+            "frozen-8-v1",
+            "frozen-6-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The most useful further evidence would be the chosen release branch and its contents, QA acceptance of the release candidate, and deployment results from staging and mainnet.",
+          "conditions": [
+            "For the separate Testnet Alpha bridge rollout, a June 25 lead reported all five operators onboarded and the rollout about 90% complete, with stake setup still dependent on a fee-rate fix."
+          ],
+          "uncertainty": [
+            "The supplied records do not verify completion of that stake setup or go-live. The available evidence also has incomplete reconciliation coverage, so this is a view of the supplied records rather than a confirmed current production status."
+          ],
+          "basis": [
+            "frozen-8-v1",
+            "frozen-7-v1",
+            "frozen-2-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "Covered release direction, reported QA and testnet progress, constraints, and evidence that would resolve the main open questions. The supplied records end in September 2026 for the release path; reconciliation coverage is incomplete, and later production status is unverified."
+    },
+    "segments": [
+      {
+        "text": "The records through September 15 show release work moving forward through selective fixes and testnet testing, while the branch and rollout choices for the next release remained open. The existing Testnet 3 release branch was intended to track deployed code. Engineers said that copying all changes from main could require verification-key upgrades or database migrations, so they had used selective backports for compatible changes. These records do not establish a final release policy or a subsequent mainnet rollout.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_04da0a873d9a3e8a53e98e27f83642bf",
+          "ev_1b63a25f001ea51ea6c958c958f84b55",
+          "ev_1d569d0294149ba43d29f81489b22a0d",
+          "ev_337729adf3e527e3088443cb2c3d8e25",
+          "ev_57258832071cc747e6db7a0372e2c518",
+          "ev_58095029186c5b8157d49148944e2cf5",
+          "ev_5f8a7778af4876693cbd53142f79af3a",
+          "ev_959c7d1e0dba640d2e775d951fd556c5",
+          "ev_9aec7969d6a0e60b6c2a977df43c8b4d",
+          "ev_cd914daf2d06d0ddee63c491cf1be85b",
+          "ev_d5a409b72334c0d151fde75143fa9fb2",
+          "ev_e2204cb39644363547ae5d263c9b64b4",
+          "ev_f8017406d2955afae00115ad16c2dc91",
+          "ev_ffb0ea024a3745353160cff0b45f78b1"
+        ]
+      },
+      {
+        "text": "Reported progress includes a v0.3.1 node and CLI tag offered to QA in August, a September proof-generation hotfix applied on testnet, and recovery of the failed proof tasks during that incident. The September hotfix was reported as absent from the release branch and mainnet. Engineering then proposed bringing it to main and choosing whether to cut a new release branch or continue with 0.3.0. The QA offer does not establish acceptance, and the incident recovery does not establish which reset path was used or that the hotfix reached mainnet.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_0f57ba377685f65ce4279c14517b31df",
+          "ev_321c963f639a7c4d27fb2341117d32c3",
+          "ev_4817d1d70e9b8acf3384cf2eb90f9055",
+          "ev_5584dc3bbd6e48077b504bcc30e67f4d",
+          "ev_57258832071cc747e6db7a0372e2c518",
+          "ev_58095029186c5b8157d49148944e2cf5",
+          "ev_5f8a7778af4876693cbd53142f79af3a",
+          "ev_687f32ac79f2141c33852788991bc01d",
+          "ev_76ef5b3b09a83b297a34a38ff282c942",
+          "ev_a4b272a69b738d251ce0c6329579ebac",
+          "ev_d6518b97200debd897eb0c4ffc2f700a",
+          "ev_ffb0ea024a3745353160cff0b45f78b1"
+        ]
+      },
+      {
+        "text": "The most useful further evidence would be the chosen release branch and its contents, QA acceptance of the release candidate, and deployment results from staging and mainnet. For the separate Testnet Alpha bridge rollout, a June 25 lead reported all five operators onboarded and the rollout about 90% complete, with stake setup still dependent on a fee-rate fix. The supplied records do not verify completion of that stake setup or go-live. The available evidence also has incomplete reconciliation coverage, so this is a view of the supplied records rather than a confirmed current production status.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_45b41724cd0eca39a9b5cccb023f8541",
+          "ev_5584dc3bbd6e48077b504bcc30e67f4d",
+          "ev_57258832071cc747e6db7a0372e2c518",
+          "ev_58095029186c5b8157d49148944e2cf5",
+          "ev_5f8a7778af4876693cbd53142f79af3a",
+          "ev_a4b272a69b738d251ce0c6329579ebac",
+          "ev_d6518b97200debd897eb0c4ffc2f700a",
+          "ev_ee9f1048616e2187e4a7ecf078a92080",
+          "ev_f2f3b75a1fae7364a42c4adc7bf6eae6",
+          "ev_ffb0ea024a3745353160cff0b45f78b1"
+        ]
+      }
+    ]
+  },
+  {
+    "case": "alpen",
+    "arm": "candidate",
+    "words": 548,
+    "prompt_bytes": 65678,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "The records show release work moving through selective backports, tagged handoffs and targeted hotfixes, but they do not establish a settled general branching policy or a completed September mainnet rollout.",
+          "conditions": [
+            "In June and July 2026, engineers described releases/0.3.0 as tracking TestNet 3, with selected compatible changes backported from main and tags used for deployment and cross-repository dependencies.",
+            "Verification-key changes and database migrations made continuous synchronization with main difficult. A proposed path was to put breaking changes on new versioned release branches and eventually cut releases/1.0.0 from main, but the branch and versioning rules remained under discussion; whether a change is breaking also depends on the deployment it would replace."
+          ],
+          "uncertainty": [
+            "These are the latest directions supported by the supplied records, not a verified current production policy."
+          ],
+          "basis": [
+            "frozen-9-v1",
+            "frozen-12-v1",
+            "frozen-13-v1",
+            "h_ffb8f5c332acf081a26e7dda"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "Release handoff and reproducible version selection were still being worked out in August. QA asked for an engineering-tested, persistent candidate that would stop changing during QA, followed by QA acceptance before distribution. A v0.3.1 tag was offered for node and CLI testing.",
+          "conditions": [
+            "The QA-side participant reported that the documented CLI tag alpen-cli@0.3.0-alpha.1 showed the same version with three different git hashes across three machines, while alpen-cli@0.3.0 errored."
+          ],
+          "uncertainty": [
+            "The records do not explain the differing hashes or confirm QA acceptance, updated public guides, or adoption of the requested handoff process."
+          ],
+          "basis": [
+            "frozen-7-v1",
+            "frozen-5-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "For the September proof incident, the implementer reported recovery of all 52 failed proof tasks and an SAU posted to OL. A proof-concurrency hotfix was reported applied on testnet; the subsequent direction proposed was to bring it to main and decide how to carry it into a release, alongside a memory fix and a prover edge-case fix under testing.",
+          "conditions": [
+            "Infrastructure cautioned that releases/0.3.0 contained changes beyond the deployed testnet commit, so the incident hotfix was prepared on a branch based on that deployed commit. The implementer reported local functional progress after raising the concurrency budget to two, and PR #2273 received approval; approval and branch readiness did not establish a merge or deployment.",
+            "On September 7, the reported testnet hotfix was not yet in the release branch or on mainnet. Engineering recommended rollout without describing it as extremely urgent, and staging was planned. The records do not explicitly identify that Friday hotfix as PR #2273."
+          ],
+          "uncertainty": [
+            "The exact recovery reset path, final branch choice, merge status, staging result and mainnet rollout are not independently established here."
+          ],
+          "basis": [
+            "frozen-6-v1",
+            "frozen-10-v1",
+            "frozen-11-v1",
+            "frozen-8-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "In the separate Testnet Alpha bridge rollout, the June 25 lead reported all five operators deployed and onboarded, with configuration gaps corrected and garbling checks completed. Stake setup was described as the final pre-go-live phase, with a fee-rate fix still in progress.",
+          "conditions": [
+            "A June 24 issue had reported a DNS dependency that blocked Mosaic and bridge-client; the later five-operator report advances the reported status beyond that blockage. A June 28 participant separately suspected configuration drift."
+          ],
+          "uncertainty": [
+            "The records do not verify stake completion or go-live, and the later suspicion does not establish configuration drift as a cause."
+          ],
+          "basis": [
+            "frozen-2-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The evidence that would most improve the release picture is the chosen branch and tagging decision, the QA acceptance and published versioned guides, and deployment records showing which September fixes reached staging and mainnet. For the bridge rollout, stake completion and go-live evidence would settle its remaining status.",
+          "conditions": [],
+          "uncertainty": [
+            "Without those records, reported preparation, approval and recovery cannot establish release distribution or production operation."
+          ],
+          "basis": [
+            "frozen-9-v1",
+            "frozen-7-v1",
+            "frozen-5-v1",
+            "frozen-8-v1",
+            "frozen-10-v1",
+            "frozen-2-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "The answer uses the supplied qualified records and visible evidence. Coverage is incomplete, so later decisions or deployments may not be represented."
+    },
+    "segments": [
+      {
+        "text": "The records show release work moving through selective backports, tagged handoffs and targeted hotfixes, but they do not establish a settled general branching policy or a completed September mainnet rollout. In June and July 2026, engineers described releases/0.3.0 as tracking TestNet 3, with selected compatible changes backported from main and tags used for deployment and cross-repository dependencies. Verification-key changes and database migrations made continuous synchronization with main difficult. A proposed path was to put breaking changes on new versioned release branches and eventually cut releases/1.0.0 from main, but the branch and versioning rules remained under discussion; whether a change is breaking also depends on the deployment it would replace. These are the latest directions supported by the supplied records, not a verified current production policy.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_04da0a873d9a3e8a53e98e27f83642bf",
+          "ev_1b63a25f001ea51ea6c958c958f84b55",
+          "ev_1d569d0294149ba43d29f81489b22a0d",
+          "ev_337729adf3e527e3088443cb2c3d8e25",
+          "ev_49846e6e5ce695215dacde0f31c79616",
+          "ev_959c7d1e0dba640d2e775d951fd556c5",
+          "ev_9aec7969d6a0e60b6c2a977df43c8b4d",
+          "ev_cd914daf2d06d0ddee63c491cf1be85b",
+          "ev_d5a409b72334c0d151fde75143fa9fb2",
+          "ev_e2204cb39644363547ae5d263c9b64b4",
+          "ev_f8017406d2955afae00115ad16c2dc91"
+        ]
+      },
+      {
+        "text": "Release handoff and reproducible version selection were still being worked out in August. QA asked for an engineering-tested, persistent candidate that would stop changing during QA, followed by QA acceptance before distribution. A v0.3.1 tag was offered for node and CLI testing. The QA-side participant reported that the documented CLI tag alpen-cli@0.3.0-alpha.1 showed the same version with three different git hashes across three machines, while alpen-cli@0.3.0 errored. The records do not explain the differing hashes or confirm QA acceptance, updated public guides, or adoption of the requested handoff process.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_5584dc3bbd6e48077b504bcc30e67f4d",
+          "ev_5bc3f9742865d14765a2025dfe39217d",
+          "ev_a4b272a69b738d251ce0c6329579ebac",
+          "ev_bf58eb95b1440ce943e814d5f9d01086",
+          "ev_d6518b97200debd897eb0c4ffc2f700a"
+        ]
+      },
+      {
+        "text": "For the September proof incident, the implementer reported recovery of all 52 failed proof tasks and an SAU posted to OL. A proof-concurrency hotfix was reported applied on testnet; the subsequent direction proposed was to bring it to main and decide how to carry it into a release, alongside a memory fix and a prover edge-case fix under testing. Infrastructure cautioned that releases/0.3.0 contained changes beyond the deployed testnet commit, so the incident hotfix was prepared on a branch based on that deployed commit. The implementer reported local functional progress after raising the concurrency budget to two, and PR #2273 received approval; approval and branch readiness did not establish a merge or deployment. On September 7, the reported testnet hotfix was not yet in the release branch or on mainnet. Engineering recommended rollout without describing it as extremely urgent, and staging was planned. The records do not explicitly identify that Friday hotfix as PR #2273. The exact recovery reset path, final branch choice, merge status, staging result and mainnet rollout are not independently established here.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_0f57ba377685f65ce4279c14517b31df",
+          "ev_2d6e9453ecbace3ee57c384bef08782d",
+          "ev_321c963f639a7c4d27fb2341117d32c3",
+          "ev_34ea9fcc74de7b822f3bb93c2fecf616",
+          "ev_4817d1d70e9b8acf3384cf2eb90f9055",
+          "ev_5301881012c9e83f85765f3f1e841f39",
+          "ev_57258832071cc747e6db7a0372e2c518",
+          "ev_58095029186c5b8157d49148944e2cf5",
+          "ev_5f8a7778af4876693cbd53142f79af3a",
+          "ev_61e7c73be16084f3b8436ab42af00528",
+          "ev_687f32ac79f2141c33852788991bc01d",
+          "ev_7560cf69d1f1c468f21e0fa37e656274",
+          "ev_76ef5b3b09a83b297a34a38ff282c942",
+          "ev_ab4d741b292cfb5e16172c8ec4410faf",
+          "ev_cb6bed4532ace3c426f87d3fa5db4ace",
+          "ev_f1fc06c2124c4bd452db9da221b77e02",
+          "ev_ffb0ea024a3745353160cff0b45f78b1"
+        ]
+      },
+      {
+        "text": "In the separate Testnet Alpha bridge rollout, the June 25 lead reported all five operators deployed and onboarded, with configuration gaps corrected and garbling checks completed. Stake setup was described as the final pre-go-live phase, with a fee-rate fix still in progress. A June 24 issue had reported a DNS dependency that blocked Mosaic and bridge-client; the later five-operator report advances the reported status beyond that blockage. A June 28 participant separately suspected configuration drift. The records do not verify stake completion or go-live, and the later suspicion does not establish configuration drift as a cause.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_45b41724cd0eca39a9b5cccb023f8541",
+          "ev_ee9f1048616e2187e4a7ecf078a92080",
+          "ev_f2f3b75a1fae7364a42c4adc7bf6eae6"
+        ]
+      },
+      {
+        "text": "The evidence that would most improve the release picture is the chosen branch and tagging decision, the QA acceptance and published versioned guides, and deployment records showing which September fixes reached staging and mainnet. For the bridge rollout, stake completion and go-live evidence would settle its remaining status. Without those records, reported preparation, approval and recovery cannot establish release distribution or production operation.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_04da0a873d9a3e8a53e98e27f83642bf",
+          "ev_1b63a25f001ea51ea6c958c958f84b55",
+          "ev_1d569d0294149ba43d29f81489b22a0d",
+          "ev_321c963f639a7c4d27fb2341117d32c3",
+          "ev_337729adf3e527e3088443cb2c3d8e25",
+          "ev_45b41724cd0eca39a9b5cccb023f8541",
+          "ev_5301881012c9e83f85765f3f1e841f39",
+          "ev_5584dc3bbd6e48077b504bcc30e67f4d",
+          "ev_57258832071cc747e6db7a0372e2c518",
+          "ev_58095029186c5b8157d49148944e2cf5",
+          "ev_5bc3f9742865d14765a2025dfe39217d",
+          "ev_5f8a7778af4876693cbd53142f79af3a",
+          "ev_61e7c73be16084f3b8436ab42af00528",
+          "ev_7560cf69d1f1c468f21e0fa37e656274",
+          "ev_959c7d1e0dba640d2e775d951fd556c5",
+          "ev_9aec7969d6a0e60b6c2a977df43c8b4d",
+          "ev_a4b272a69b738d251ce0c6329579ebac",
+          "ev_ab4d741b292cfb5e16172c8ec4410faf",
+          "ev_bf58eb95b1440ce943e814d5f9d01086",
+          "ev_cd914daf2d06d0ddee63c491cf1be85b",
+          "ev_d5a409b72334c0d151fde75143fa9fb2",
+          "ev_d6518b97200debd897eb0c4ffc2f700a",
+          "ev_e2204cb39644363547ae5d263c9b64b4",
+          "ev_ee9f1048616e2187e4a7ecf078a92080",
+          "ev_f1fc06c2124c4bd452db9da221b77e02",
+          "ev_f2f3b75a1fae7364a42c4adc7bf6eae6",
+          "ev_f8017406d2955afae00115ad16c2dc91",
+          "ev_ffb0ea024a3745353160cff0b45f78b1"
+        ]
+      }
+    ]
+  },
+  {
+    "case": "aster",
+    "arm": "baseline",
+    "words": 143,
+    "prompt_bytes": 26911,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "In the November 11\u201314 records, Aster Steel reports dispatching one H9 pilot heat containing seven coils.",
+          "conditions": [],
+          "uncertainty": [
+            "The records give no total for all H9 shipments or independent confirmation of customer acceptance. An earlier test of 120 synthetic labels was an internal test, not a customer shipment."
+          ],
+          "basis": [
+            "frozen-3-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "H9 customer dispatch requires a customer-approved drawing revision and a material certificate matching the heat identifier.",
+          "conditions": [
+            "Without drawing approval, the lot is restricted to internal inspection."
+          ],
+          "uncertainty": [],
+          "basis": [
+            "frozen-0-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The H9 review selected a separate material certificate for each heat instead of a pooled certificate.",
+          "conditions": [],
+          "uncertainty": [
+            "The wider documentation policy remained unsettled. Label printer LP6 was selected, but its installation was not confirmed."
+          ],
+          "basis": [
+            "frozen-1-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "For recovery of the dispatch-planning queue, bulk replay requires patch R17 and a completed reconciliation preview.",
+          "conditions": [
+            "The alternative is to replay at most three queue records at a time. This concerns planning records, not a physical furnace restart."
+          ],
+          "uncertainty": [],
+          "basis": [
+            "frozen-2-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "Covers dispatch, certification, queue recovery and reported pilot progress in the supplied November 11\u201314 records. Customer acceptance, total shipments, LP6 installation and the wider documentation policy remain unverified or unsettled."
+    },
+    "segments": [
+      {
+        "text": "In the November 11\u201314 records, Aster Steel reports dispatching one H9 pilot heat containing seven coils. The records give no total for all H9 shipments or independent confirmation of customer acceptance. An earlier test of 120 synthetic labels was an internal test, not a customer shipment.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_75bcf0dc7db476dc5d42ccaf4fa8f6a7"
+        ]
+      },
+      {
+        "text": "H9 customer dispatch requires a customer-approved drawing revision and a material certificate matching the heat identifier. Without drawing approval, the lot is restricted to internal inspection.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_e1ff021b569d5259777f8085d83a0ff0"
+        ]
+      },
+      {
+        "text": "The H9 review selected a separate material certificate for each heat instead of a pooled certificate. The wider documentation policy remained unsettled. Label printer LP6 was selected, but its installation was not confirmed.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_6a55a124f9d6993e9b3b1d6373866f15"
+        ]
+      },
+      {
+        "text": "For recovery of the dispatch-planning queue, bulk replay requires patch R17 and a completed reconciliation preview. The alternative is to replay at most three queue records at a time. This concerns planning records, not a physical furnace restart.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_0190c82390b0371732fc0bad09eb4f3a"
+        ]
+      }
+    ]
+  },
+  {
+    "case": "aster",
+    "arm": "candidate",
+    "words": 146,
+    "prompt_bytes": 18106,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "Aster Steel reports that H9 customer dispatch requires a customer-approved drawing revision and a material certificate matching the heat identifier.",
+          "conditions": [
+            "Without drawing approval, the lot is restricted to internal inspection; the record does not authorize customer dispatch."
+          ],
+          "uncertainty": [],
+          "basis": [
+            "frozen-0-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The H9 review selected heat-specific material certificates over a pooled certificate and selected label printer LP6.",
+          "conditions": [],
+          "uncertainty": [
+            "The wider documentation policy remained unsettled, and LP6 installation was not confirmed."
+          ],
+          "basis": [
+            "frozen-1-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "Aster Steel reports two routes for recovering the H9 dispatch-planning queue.",
+          "conditions": [
+            "Bulk replay requires patch R17 and a completed reconciliation preview.",
+            "The alternative is to replay at most three queue records at a time.",
+            "These are planning records, not a physical furnace restart."
+          ],
+          "uncertainty": [],
+          "basis": [
+            "frozen-2-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "One H9 pilot heat containing seven coils was reportedly dispatched. An earlier internal test processed 120 synthetic labels, which were not customer shipments.",
+          "conditions": [],
+          "uncertainty": [
+            "The records give no total for all H9 shipments or independent verification of customer acceptance."
+          ],
+          "basis": [
+            "frozen-3-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "These are the reported decisions, conditions and pilot results in the available records; the stated policy, installation and acceptance gaps remain unresolved."
+    },
+    "segments": [
+      {
+        "text": "Aster Steel reports that H9 customer dispatch requires a customer-approved drawing revision and a material certificate matching the heat identifier. Without drawing approval, the lot is restricted to internal inspection; the record does not authorize customer dispatch.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_e1ff021b569d5259777f8085d83a0ff0"
+        ]
+      },
+      {
+        "text": "The H9 review selected heat-specific material certificates over a pooled certificate and selected label printer LP6. The wider documentation policy remained unsettled, and LP6 installation was not confirmed.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_6a55a124f9d6993e9b3b1d6373866f15"
+        ]
+      },
+      {
+        "text": "Aster Steel reports two routes for recovering the H9 dispatch-planning queue. Bulk replay requires patch R17 and a completed reconciliation preview. The alternative is to replay at most three queue records at a time. These are planning records, not a physical furnace restart.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_0190c82390b0371732fc0bad09eb4f3a"
+        ]
+      },
+      {
+        "text": "One H9 pilot heat containing seven coils was reportedly dispatched. An earlier internal test processed 120 synthetic labels, which were not customer shipments. The records give no total for all H9 shipments or independent verification of customer acceptance.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_75bcf0dc7db476dc5d42ccaf4fa8f6a7"
+        ]
+      }
+    ]
+  },
+  {
+    "case": "nacre",
+    "arm": "baseline",
+    "words": 147,
+    "prompt_bytes": 27170,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "Nacre Labs reported successful D8 exports for two pilot customers and publication of the operator playbook.",
+          "conditions": [
+            "Customer rollout approval is required for cutover, but not for publishing the playbook."
+          ],
+          "uncertainty": [
+            "The records do not establish general-rollout approval or an all-customer migration total."
+          ],
+          "basis": [
+            "frozen-3-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "Nacre Labs selected a separate artifact manifest for each customer instead of one shared manifest.",
+          "conditions": [],
+          "uncertainty": [
+            "The broader release framework remained undecided; that did not reopen the manifest decision."
+          ],
+          "basis": [
+            "frozen-0-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "D8 cutover requires both a matching checksum and acknowledgement from the destination owner.",
+          "conditions": [
+            "Without acknowledgement, the artifact stays in the staging archive. A checksum mismatch requires quarantine rather than an ordinary retry."
+          ],
+          "uncertainty": [],
+          "basis": [
+            "frozen-1-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "A D8 recovery simulation reportedly restored four documents.",
+          "conditions": [
+            "Bulk replay requires a deduplication fix and an approved preview of what will be replayed. Replaying one document at a time is the alternative."
+          ],
+          "uncertainty": [
+            "The simulation does not establish live incident recovery or deployment of the prepared script."
+          ],
+          "basis": [
+            "frozen-2-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "These findings cover the supplied November 11\u201314 D8 records. They do not establish later rollout approval, full migration, or live recovery."
+    },
+    "segments": [
+      {
+        "text": "Nacre Labs reported successful D8 exports for two pilot customers and publication of the operator playbook. Customer rollout approval is required for cutover, but not for publishing the playbook. The records do not establish general-rollout approval or an all-customer migration total.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_fe63bfc8042aeab308ee6f7cb859fd30"
+        ]
+      },
+      {
+        "text": "Nacre Labs selected a separate artifact manifest for each customer instead of one shared manifest. The broader release framework remained undecided; that did not reopen the manifest decision.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_561b3c278c881a02e40766054e528274"
+        ]
+      },
+      {
+        "text": "D8 cutover requires both a matching checksum and acknowledgement from the destination owner. Without acknowledgement, the artifact stays in the staging archive. A checksum mismatch requires quarantine rather than an ordinary retry.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_23ae65e6d9bdf3dffdf6dd20b43cf9e2"
+        ]
+      },
+      {
+        "text": "A D8 recovery simulation reportedly restored four documents. Bulk replay requires a deduplication fix and an approved preview of what will be replayed. Replaying one document at a time is the alternative. The simulation does not establish live incident recovery or deployment of the prepared script.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_08dcca365b48a7c334474ef5a8465405"
+        ]
+      }
+    ]
+  },
+  {
+    "case": "nacre",
+    "arm": "candidate",
+    "words": 150,
+    "prompt_bytes": 18365,
+    "authored": {
+      "tool": "answer",
+      "segments": [
+        {
+          "factual": true,
+          "claim": "Nacre Labs selected per-customer D8 artifact manifests over a shared manifest.",
+          "conditions": [
+            "The broader release framework remained undecided; that did not reopen the manifest decision."
+          ],
+          "uncertainty": [],
+          "basis": [
+            "frozen-0-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "D8 cutover requires both a matching checksum and destination-owner acknowledgement.",
+          "conditions": [
+            "If acknowledgement is missing, the artifact remains in the staging archive.",
+            "A checksum mismatch requires quarantine; the record does not authorize treating it as an ordinary retry.",
+            "Customer rollout approval is also required for cutover."
+          ],
+          "uncertainty": [],
+          "basis": [
+            "frozen-1-v1",
+            "frozen-3-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "A D8 recovery simulation reportedly restored four documents.",
+          "conditions": [
+            "Bulk replay requires the deduplication fix and an approved replay preview; replaying one document at a time is the alternative."
+          ],
+          "uncertainty": [
+            "The simulation does not establish live incident recovery or deployment of the prepared script."
+          ],
+          "basis": [
+            "frozen-2-v1"
+          ]
+        },
+        {
+          "factual": true,
+          "claim": "The D8 operator playbook was reported published, and two pilot customers reported successful exports.",
+          "conditions": [
+            "Customer rollout approval is required for cutover, but not for publishing the playbook."
+          ],
+          "uncertainty": [
+            "The records do not establish general-rollout approval or an all-customer migration total."
+          ],
+          "basis": [
+            "frozen-3-v1"
+          ]
+        }
+      ],
+      "coverage_statement": "These findings cover the supplied D8 decisions and reported results. The records leave live recovery, script deployment, general-rollout approval and the all-customer migration total unverified."
+    },
+    "segments": [
+      {
+        "text": "Nacre Labs selected per-customer D8 artifact manifests over a shared manifest. The broader release framework remained undecided; that did not reopen the manifest decision.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_561b3c278c881a02e40766054e528274"
+        ]
+      },
+      {
+        "text": "D8 cutover requires both a matching checksum and destination-owner acknowledgement. If acknowledgement is missing, the artifact remains in the staging archive. A checksum mismatch requires quarantine; the record does not authorize treating it as an ordinary retry. Customer rollout approval is also required for cutover.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_23ae65e6d9bdf3dffdf6dd20b43cf9e2",
+          "ev_fe63bfc8042aeab308ee6f7cb859fd30"
+        ]
+      },
+      {
+        "text": "A D8 recovery simulation reportedly restored four documents. Bulk replay requires the deduplication fix and an approved replay preview; replaying one document at a time is the alternative. The simulation does not establish live incident recovery or deployment of the prepared script.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_08dcca365b48a7c334474ef5a8465405"
+        ]
+      },
+      {
+        "text": "The D8 operator playbook was reported published, and two pilot customers reported successful exports. Customer rollout approval is required for cutover, but not for publishing the playbook. The records do not establish general-rollout approval or an all-customer migration total.",
+        "factual": true,
+        "citation_evidence_ids": [
+          "ev_fe63bfc8042aeab308ee6f7cb859fd30"
+        ]
+      }
+    ]
+  }
+]

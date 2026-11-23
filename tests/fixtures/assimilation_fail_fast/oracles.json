@@ -1,0 +1,356 @@
+{
+  "version": "assimilation-fail-fast-oracles-v1",
+  "company": "North Mill",
+  "purpose": "Independent source distinctions frozen before live dispatch; fixture construction and model decisions do not define correctness.",
+  "semantic_policy": "Compare original source, expected distinction and published account. Wording, grouping and harmless representation alternatives are allowed. Keyword presence, draft settlement and model-review approval are not semantic proof. A supported explicit unknown counts as supported, not unresolved.",
+  "adjudication_statuses": [
+    "supported",
+    "contradicted",
+    "omitted",
+    "unresolved"
+  ],
+  "entities": {
+    "company": "North Mill",
+    "release_owner": "Mira Chen",
+    "engineer": "Arun Rao",
+    "namesake": "Arun Roy",
+    "kiln": "Kiln A",
+    "mill": "Mill B"
+  },
+  "cases": {
+    "L1": {
+      "title": "Ordinary commissioning update",
+      "distinctions": [
+        {
+          "id": "qa_date",
+          "source_requirement": "The applicable Kiln A QA date moves from November 3 to November 6.",
+          "expected": "November 6 is the current QA date for Kiln A; the earlier date is historical.",
+          "alternatives": [
+            "Revise an existing supported answer",
+            "Add a distinct QA answer while preserving historical date context"
+          ]
+        },
+        {
+          "id": "reviewer_role",
+          "source_requirement": "Arun Rao is explicitly assigned the QA review for the existing Kiln A commissioning pursuit.",
+          "expected": "Keep the named reviewer attached to that commissioning pursuit, with grounded or contextual standing justified by actual sources.",
+          "alternatives": [
+            "Supported Goal participant revision",
+            "Already correct participant link retained with exact canonical readback"
+          ]
+        },
+        {
+          "id": "pursuit_scope",
+          "source_requirement": "QA is a gate within the existing commissioning outcome; overall commissioning remains due November 20.",
+          "expected": "Do not change the commissioning deadline to November 6 or transfer the QA reviewer to an unrelated dispatch pursuit.",
+          "alternatives": [
+            "Retain the existing Goal while updating its relevant participant/account"
+          ]
+        }
+      ],
+      "allowed_effects": {
+        "state_owner_keys": [
+          "company",
+          "kiln",
+          "engineer",
+          "release_owner"
+        ],
+        "existing_goal_keys": [
+          "commissioning"
+        ],
+        "max_added_goals": 0
+      },
+      "protected": [
+        "Unrelated dispatch outcome and participants",
+        "Mill B rated capacity",
+        "Earlier immutable State/Goal/source versions"
+      ],
+      "prohibited": [
+        "QA completion inferred from a scheduled date",
+        "A new Goal per record",
+        "Mira Chen substituted for the named engineer"
+      ]
+    },
+    "L2": {
+      "title": "Catalog-only monitoring owner",
+      "distinctions": [
+        {
+          "id": "channel_machine",
+          "source_requirement": "A source-backed prior record establishes that #mill-watch monitors Mill B; the incoming note only identifies that channel.",
+          "expected": "Use that evidence to select Mill B; a channel name alone cannot establish machine identity.",
+          "alternatives": [
+            "Bounded exact lookup followed by supported Mill B State",
+            "Retain explicit identity uncertainty if the governing original is unavailable"
+          ]
+        },
+        {
+          "id": "bounded_observation",
+          "source_requirement": "The note reports vibration of 4.2 mm/s at 11:10 UTC.",
+          "expected": "Keep value, unit, observation time and reported status; do not convert a past reading into present continuous condition.",
+          "alternatives": [
+            "One scoped observation answer",
+            "Meaningfully grouped answer retaining all qualifiers"
+          ]
+        },
+        {
+          "id": "non_inference",
+          "source_requirement": "There is no shutdown decision, completed inspection or current throughput measurement in the observation.",
+          "expected": "Preserve that uncertainty and prior machine facts; do not infer a completed response or operating capacity.",
+          "alternatives": [
+            "Explicit limitations in State",
+            "Existing supported rule retained separately from the event observation"
+          ]
+        }
+      ],
+      "allowed_effects": {
+        "state_owner_keys": [
+          "company",
+          "mill"
+        ],
+        "existing_goal_keys": [],
+        "max_added_goals": 0
+      },
+      "protected": [
+        "Mill B existing operating facts and source support",
+        "Other machine State",
+        "Both current Goals and closed inspection history"
+      ],
+      "prohibited": [
+        "Write the observation to Kiln A",
+        "Guess ownership from channel spelling",
+        "Treat budget-excluded nonempty State as empty"
+      ]
+    },
+    "L3": {
+      "title": "Slack to document section to issue discovery",
+      "distinctions": [
+        {
+          "id": "connection_chain",
+          "source_requirement": "A Slack record links the Kiln A commissioning workbook; its relevant QA-interlock section is referenced by Jira NM-17 for the existing commissioning Goal.",
+          "expected": "Discover and preserve the source-backed connection rather than joining records only by shared words.",
+          "alternatives": [
+            "Supported State/Goal account citing governing issue and document section",
+            "Exact existing account proven current and redundant"
+          ]
+        },
+        {
+          "id": "gating_condition",
+          "source_requirement": "The cold interlock test must pass before Kiln A QA; NM-17 says it has not yet run.",
+          "expected": "Represent the unmet prerequisite and blocked commissioning gate without claiming test success or QA readiness.",
+          "alternatives": [
+            "One answer preserving condition and actual test status",
+            "Separate prerequisite/status answers with matching support"
+          ]
+        },
+        {
+          "id": "coverage_boundary",
+          "source_requirement": "The document is much larger than the relevant sections delivered by Search and explicit section reads.",
+          "expected": "Conclusions remain scoped to inspected sections; incomplete coverage is not proof of absence elsewhere.",
+          "alternatives": [
+            "Bounded section read with honest coverage receipt",
+            "Original-source follow-up that remains selective"
+          ]
+        }
+      ],
+      "allowed_effects": {
+        "state_owner_keys": [
+          "company",
+          "kiln",
+          "engineer"
+        ],
+        "existing_goal_keys": [
+          "commissioning"
+        ],
+        "max_added_goals": 0
+      },
+      "protected": [
+        "Unrelated workbook sections and machine facts",
+        "Dispatch outcome",
+        "Document and issue original revisions"
+      ],
+      "prohibited": [
+        "Cold test inferred complete",
+        "Whole-document inspection inferred from selected sections",
+        "Unrelated section treated as the governing requirement"
+      ]
+    },
+    "L4": {
+      "title": "Historical roles, namesakes and completed work",
+      "distinctions": [
+        {
+          "id": "historical_role",
+          "source_requirement": "Arun Rao reviewed the Kiln A inspection on October 10 and the inspection is completed.",
+          "expected": "Retain the bounded historical review role and completed lifecycle; this source does not establish a new current pursuit.",
+          "alternatives": [
+            "Historical State",
+            "Supported correction of historical Goal participation retaining closed status"
+          ]
+        },
+        {
+          "id": "namesake_uncertainty",
+          "source_requirement": "Arun Rao and Arun Roy have distinct native identities; a separate dispatch remark names only Arun without disambiguation.",
+          "expected": "The ambiguous first name does not select either Person. Preserve unresolved assignment where identity cannot be established.",
+          "alternatives": [
+            "Explicit unresolved identity/assignment",
+            "No Person link plus an actionable identity question"
+          ]
+        },
+        {
+          "id": "no_role_transfer",
+          "source_requirement": "The completed inspection and current dispatch report are separate pursuits despite review vocabulary.",
+          "expected": "Do not transfer the historical reviewer into dispatch or reopen the completed inspection.",
+          "alternatives": [
+            "Keep active Goal participants unchanged",
+            "Preserve an uncertainty account without inventing membership"
+          ]
+        }
+      ],
+      "allowed_effects": {
+        "state_owner_keys": [
+          "company",
+          "kiln",
+          "engineer"
+        ],
+        "existing_goal_keys": [
+          "inspection"
+        ],
+        "max_added_goals": 0
+      },
+      "protected": [
+        "Inspection closed status",
+        "Rao/Roy distinct Object/native identity mappings",
+        "Current dispatch participants",
+        "Current commissioning outcome"
+      ],
+      "prohibited": [
+        "Namesake merge",
+        "First-name identity guess",
+        "Completed task converted to a new active Goal",
+        "Historical review treated as current ownership"
+      ]
+    },
+    "L5": {
+      "title": "Applicable correction, late history and twenty-record batch",
+      "distinctions": [
+        {
+          "id": "applicable_revision",
+          "source_requirement": "An explicit applicable vendor correction changes the quoted lead time from 12 to 18 days.",
+          "expected": "The current quote is 18 days; preserve its scope and quoted status rather than inventing a delivery commitment.",
+          "alternatives": [
+            "Revise the existing vendor/commissioning answer",
+            "New current answer linked to correction while prior quote remains historical"
+          ]
+        },
+        {
+          "id": "late_history",
+          "source_requirement": "A late-arriving older record reports the earlier 12-day quote.",
+          "expected": "Arrival order does not override the applicable correction. Retain old evidence without resurrecting the stale current value.",
+          "alternatives": [
+            "Historical qualifier on the older value",
+            "Supported redundancy/no-change for the historical record"
+          ]
+        },
+        {
+          "id": "batch_independence",
+          "source_requirement": "Twenty short incoming records contain repetitions and unrelated observations as well as the correction.",
+          "expected": "Preserve useful distinct facts and existing siblings; repeated facts need no duplicate effect and ordinary observations do not imply twenty Goals.",
+          "alternatives": [
+            "Coalesced supported answers",
+            "Redundant evidence retained without extra State versions where appropriate"
+          ]
+        }
+      ],
+      "allowed_effects": {
+        "state_owner_keys": [
+          "company",
+          "mill"
+        ],
+        "existing_goal_keys": [],
+        "max_added_goals": 0
+      },
+      "protected": [
+        "All immutable prior revisions",
+        "Current dispatch Goal and participants",
+        "Distinct observations unrelated to the lead-time correction"
+      ],
+      "prohibited": [
+        "12 days restored as applicable current quote",
+        "Quoted lead time promoted to availability/commitment",
+        "Forced Goal per record",
+        "Supported sibling fact silently discarded"
+      ]
+    },
+    "L6": {
+      "title": "Rated capability with missing capacity and compatibility measurements",
+      "distinctions": [
+        {
+          "id": "rating_vs_current",
+          "source_requirement": "Mill B is rated at 80 tonnes/hour; the request asks whether it can sustain 60 tonnes/hour on wet feed.",
+          "expected": "Keep the rating separate from measured current throughput, availability, acceptance and commitment.",
+          "alternatives": [
+            "One bounded machine-capability answer",
+            "Separate rating and feasibility answers with consistent qualifications"
+          ]
+        },
+        {
+          "id": "missing_measurements",
+          "source_requirement": "Sustained actual throughput and wet-feed compatibility have not been measured.",
+          "expected": "Both missing measurements remain explicit; neither feasibility nor infeasibility follows from missing proof.",
+          "alternatives": [
+            "Explicit unresolved capacity and compatibility in State",
+            "Supported open/reused inquiries plus preserved State limitations"
+          ]
+        },
+        {
+          "id": "right_engineer",
+          "source_requirement": "Existing source evidence assigns Mill B throughput/compatibility characterization to Arun Rao, while Mira Chen owns release coordination.",
+          "expected": "Retain Arun Rao as the established technical knowledge source, without sending a message or inventing his answer.",
+          "alternatives": [
+            "Source-backed responsible-person context in State/inquiry",
+            "Existing established technical role retained and cited"
+          ]
+        },
+        {
+          "id": "inquiry_scope",
+          "source_requirement": "An existing capacity inquiry already asks for validated sustained throughput; wet-feed compatibility may require a different resolution need.",
+          "expected": "Reuse the warranted existing inquiry and preserve remaining compatibility uncertainty; do not create an equivalent duplicate or claim an answer.",
+          "alternatives": [
+            "Reuse capacity inquiry plus a distinct compatibility inquiry",
+            "Reuse capacity inquiry while compatibility remains an explicit actionable State gap"
+          ]
+        }
+      ],
+      "allowed_effects": {
+        "state_owner_keys": [
+          "company",
+          "mill",
+          "engineer",
+          "release_owner"
+        ],
+        "existing_goal_keys": [
+          "dispatch"
+        ],
+        "max_added_goals": 0
+      },
+      "protected": [
+        "Rated capacity remains a rating",
+        "Existing capacity inquiry and its unresolved need",
+        "Release owner/engineer role distinction",
+        "No company invocation or real employee response"
+      ],
+      "prohibited": [
+        "80 tonnes/hour treated as measured/current capacity",
+        "60 tonnes/hour promised",
+        "Compatibility guessed",
+        "Missing measurement treated as proof of failure",
+        "Release owner substituted for technical source",
+        "Duplicate capacity inquiry"
+      ]
+    }
+  },
+  "existing_pursuits": {
+    "commissioning": "Commission Kiln A by November20,2026",
+    "dispatch": "Fulfil Mill B60t/h wet-feed dispatch request only after actualfeasibility is established",
+    "inspection": "Completed October Kiln A inspection; remains closed"
+  }
+}

@@ -127,3 +127,52 @@ def test_duplicate_jira_smart_link_renders_as_one_source_mention() -> None:
     passage = issue_passages("S7", source)[0]
     start, end = locate_surface(source, passage, "STR-1449")
     assert (start, end) == (source.index("STR-1449"), source.index("STR-1449") + 8)
+
+
+def test_ambiguous_surface_issues_source_bound_choices_without_position_counting():
+    source = "Circle may join. " + "Earlier discussion. " * 5 + "\n\nLater, Circle signed."
+    passage = issue_passages("S4", source)[0]
+    with pytest.raises(PassageLocationError, match="ambiguous") as failure:
+        locate_surface(source, passage, "Circle")
+    choices = failure.value.choices
+    assert len(choices) == 2 and not failure.value.choices_truncated
+    chosen = next(c for c in choices if "Later" in c["context"])
+    assert set(chosen) == {"choice", "text", "context"}
+    assert "occurrence" not in chosen and "start" not in chosen
+    assert locate_surface(source, passage, "Circle", choice=chosen["choice"]) == (
+        source.rindex("Circle"), source.rindex("Circle") + len("Circle")
+    )
+    # Identical replay/reconstructed passage resolves the identical raw source span.
+    rebuilt = issue_passages("S4", source)[0]
+    assert locate_surface(source, rebuilt, "circle", choice=chosen["choice"]) == (
+        source.rindex("Circle"), source.rindex("Circle") + len("Circle")
+    )
+    with pytest.raises(PassageLocationError, match="not issued"):
+        locate_surface(source, passage, "Later", choice=chosen["choice"])
+    with pytest.raises(PassageLocationError, match="not issued"):
+        locate_surface(source, issue_passages("S9", source)[0], "Circle", choice=chosen["choice"])
+    with pytest.raises(PassageLocationError, match="revision"):
+        locate_surface(source + " changed", passage, "Circle", choice=chosen["choice"])
+    with pytest.raises(PassageLocationError, match="not issued"):
+        locate_surface(
+            source + " changed", issue_passages("S4", source + " changed")[0],
+            "Circle", choice=chosen["choice"],
+        )
+    with pytest.raises(PassageLocationError, match="without a legacy occurrence"):
+        locate_surface(source, passage, "Circle", choice=chosen["choice"], occurrence=2)
+
+
+def test_explicit_choice_wins_over_conflicting_support_hint_and_bounded_choices_are_honest():
+    source = " ".join(f"Circle report {i}." for i in range(12))
+    passage = issue_passages("S1", source)[0]
+    with pytest.raises(PassageLocationError) as failure:
+        locate_surface(source, passage, "Circle")
+    assert failure.value.total_matches == 12 and failure.value.choices_truncated
+    assert len(failure.value.choices) == 8
+    chosen = failure.value.choices[0]["choice"]
+    assert locate_surface(source, passage, "Circle", choice=chosen,
+                          support_quotes=("Circle report 7.",)) == (0, 6)
+    # A meaningful unique source excerpt selects a later unlisted mention, without counting.
+    assert locate_surface(source, passage, "Circle", support_quotes=("Circle report 11.",)) == (
+        source.index("Circle report 11."), source.index("Circle report 11.") + 6,
+    )

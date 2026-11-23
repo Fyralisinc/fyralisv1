@@ -1,0 +1,597 @@
+[
+  {
+    "arguments": {
+      "amendment": {
+        "support_checks": [
+          {
+            "assessment": "supported",
+            "evidence": [
+              "h_a1a772c253c1b06673196c1f",
+              "h_a0066b901bfbebdfd831e673",
+              "h_8d20767b414d901ce77bd275",
+              "h_1f59498fb979c3dbefdd67de",
+              "h_1371ee99f62d205d2e1fd4d7",
+              "h_e3fc15fd1b03bcae2d9bb46f",
+              "h_da040ad46b42692fadd5681f",
+              "h_34073bffd5742626e0f506a7"
+            ],
+            "reason": "Maya's authenticated reply explicitly ties her voice note to B-017 and says the photo and PDF depict the same bill. The note is rendered as a heard 16 tonnes with the receiving note unchecked; the bill renderings show 17 tonnes, prices, a date correction, and separate approval language. The answer attributes these readings, retains the earlier reported hold, and does not assert receipt, approval, or payment.",
+            "target": "Db15a40ead39fbed2"
+          },
+          {
+            "assessment": "supported",
+            "evidence": [
+              "h_a1a772c253c1b06673196c1f",
+              "h_a0066b901bfbebdfd831e673",
+              "h_8d20767b414d901ce77bd275",
+              "h_1f59498fb979c3dbefdd67de",
+              "h_1371ee99f62d205d2e1fd4d7",
+              "h_e3fc15fd1b03bcae2d9bb46f",
+              "h_da040ad46b42692fadd5681f",
+              "h_34073bffd5742626e0f506a7"
+            ],
+            "reason": "R16 ties the voice note to B-017 and identifies the photo/PDF as the same bill. R8 supplies the tentative 16 tonnes and missing receiving-note check; R11/R12 supply the bill's 17 tonnes; R10/R13/R15 show the date correction and absence of receipt, payment, and approval. The name and decision role remain explicitly unverified.",
+            "target": "D931367b5642f951c"
+          }
+        ]
+      }
+    },
+    "event": "state_review_amend",
+    "provider_attempt_number": null,
+    "result": {
+      "draft_digest": "c9fbd4ae4b442424b606a1c0ec3328ef52c99a7dda69737b0324f5a2b04e7540",
+      "edit_targets": [
+        {
+          "fields": [
+            "response",
+            "identity_batch"
+          ],
+          "kind": "fields",
+          "label": "proposal",
+          "target": "D3c8bf924ea69a010"
+        },
+        {
+          "fields": [
+            "kind",
+            "objects",
+            "open_investigations",
+            "investigation_decisions"
+          ],
+          "kind": "fields",
+          "label": "response",
+          "target": "Db6bfa4650e844630"
+        },
+        {
+          "entries": 1,
+          "kind": "collection",
+          "label": "objects",
+          "target": "D0144e5b72eee5d1b"
+        },
+        {
+          "fields": [
+            "object",
+            "beliefs",
+            "remove"
+          ],
+          "kind": "fields",
+          "label": "objects",
+          "owner": "h_417c9dfbc3c8cdd4bdda3ce0",
+          "owner_name": "CementCo",
+          "target": "D73998322b161bce5"
+        },
+        {
+          "entries": 1,
+          "kind": "collection",
+          "label": "beliefs",
+          "owner": "h_417c9dfbc3c8cdd4bdda3ce0",
+          "owner_name": "CementCo",
+          "target": "D3a79e5b46ddfd0bf"
+        },
+        {
+          "belief": "controlled-initial-record",
+          "fields": [
+            "decision",
+            "belief",
+            "current_answer",
+            "inherit_prior_support",
+            "admission_path",
+            "consequence",
+            "basis_evidence_handles",
+            "contextual_objects"
+          ],
+          "kind": "fields",
+          "label": "controlled-initial-record",
+          "owner": "h_417c9dfbc3c8cdd4bdda3ce0",
+          "owner_name": "CementCo",
+          "question": "controlled-initial-record",
+          "target": "Db15a40ead39fbed2"
+        },
+        {
+          "entries": 0,
+          "kind": "collection",
+          "label": "remove",
+          "owner": "h_417c9dfbc3c8cdd4bdda3ce0",
+          "owner_name": "CementCo",
+          "target": "Ddc8c11532b33dfaf"
+        },
+        {
+          "entries": 0,
+          "kind": "collection",
+          "label": "open_investigations",
+          "target": "Da183aa2e665f0bad"
+        },
+        {
+          "entries": 1,
+          "kind": "collection",
+          "label": "investigation_decisions",
+          "target": "D49e6172142c07bf6"
+        },
+        {
+          "fields": [
+            "investigation",
+            "disposition",
+            "reason",
+            "evidence_handles",
+            "working_state",
+            "next_needed",
+            "durability"
+          ],
+          "kind": "fields",
+          "label": "investigation_decisions",
+          "target": "D931367b5642f951c"
+        }
+      ],
+      "instructions": "Choose issued edit_targets. Update one target with semantic fields, add one new row to an issued collection, or explicitly remove issued rows. The host preserves every untouched sibling and binds identities, positions and versions. Do not supply paths, indices or digests. After settled:true return result:{done:true}; a pending rejection requires explicit correction first. When identity is unfinished, correct its sources through the issued identity submission; the State draft is retained. Review new State and Goals before amending them.",
+      "settled": true
+    },
+    "semantic_run_id": "assimilation-batch:4e2e1541b9fc55bad737f3869ce76fe6:1"
+  },
+  {
+    "error_code": "stage_state_changes_invalid_arguments",
+    "event": "tool_call_rejected",
+    "mcp_session_id": "mcp_2663302a31b2e7f491683911",
+    "observed_at": "2026-11-12T06:22:00.135704+00:00",
+    "provider_attempt_number": null,
+    "semantic_run_id": "assimilation-batch:9e66d43e1ff2006efa213b4e7a888846:1"
+  },
+  {
+    "arguments": {
+      "amendment": {
+        "support_checks": [
+          {
+            "assessment": "supported",
+            "evidence": [
+              "h_45f2eb29e71484de5e1cf048",
+              "h_dca987b5575e5bfa7d966acf",
+              "h_8b7cf30f764c45d8970b5f98",
+              "h_4479813b2115a7c569f3f415",
+              "h_f813820003de02c7a1c1b74a",
+              "h_f4f00c1d1d31d9d2c6fc9b88",
+              "h_9adcff6aae59dede9598cf52",
+              "h_af2110c2bb36cbe19dffecb9"
+            ],
+            "reason": "R15 establishes the B-017 pre-approval check and Maya's responsibility; R12 identifies her note and the duplicate bill renderings; R13 preserves the original fallible reading. R5 explicitly corrects that B-017 account with R-41, the 16 versus 17 tonne mismatch, Noor's comparison, unresolved difference and continuing hold, while qualifying it as Maya's reading rather than the original note or approved procedure. R14, R10, R16 and R17 support the bill fields and separate date correction. The answer does not claim approval, payment, or a settled mismatch.",
+            "target": "Df9f4cc085fb33d0a"
+          },
+          {
+            "assessment": "supported",
+            "evidence": [
+              "h_45f2eb29e71484de5e1cf048",
+              "h_af2110c2bb36cbe19dffecb9"
+            ],
+            "reason": "R5 explicitly links Maya's corrected R-41 account to B-017 and reports Noor's comparison, unsettled difference, continuing hold and unknown payment or approval authority. R17 shows the separate bill date correction but makes no connection between it and the hold. The next evidence need follows the still unresolved release decision, without claiming the note itself has been inspected.",
+            "target": "D1affcdf5f6584ae6"
+          }
+        ]
+      }
+    },
+    "event": "state_review_amend",
+    "provider_attempt_number": null,
+    "result": {
+      "admission_errors": [
+        "Assess this claim using its issued accessible original Evidence"
+      ],
+      "edit_targets": [
+        {
+          "fields": [
+            "identity_batch",
+            "response"
+          ],
+          "kind": "fields",
+          "label": "proposal",
+          "target": "D9ef6f41bea024c7f"
+        },
+        {
+          "fields": [
+            "sources"
+          ],
+          "kind": "fields",
+          "label": "identity_batch",
+          "target": "D8a7989960d038c25"
+        },
+        {
+          "entries": 1,
+          "kind": "collection",
+          "label": "sources",
+          "target": "Dc158a41e278c6744"
+        },
+        {
+          "fields": [
+            "source",
+            "decisions"
+          ],
+          "kind": "fields",
+          "label": "sources",
+          "owner": "S1",
+          "target": "D9ebea8bc795299a2"
+        },
+        {
+          "fields": [
+            "proposals"
+          ],
+          "kind": "fields",
+          "label": "decisions",
+          "owner": "S1",
+          "target": "D15142924e607ed33"
+        },
+        {
+          "entries": 1,
+          "kind": "collection",
+          "label": "proposals",
+          "owner": "S1",
+          "target": "D234229d96fb955db"
+        },
+        {
+          "fields": [
+            "action",
+            "mention",
+            "local_id",
+            "name",
+            "kind",
+            "reason"
+          ],
+          "kind": "fields",
+          "label": "Noor",
+          "owner": "S1",
+          "target": "D41fc8cdca899f83e"
+        },
+        {
+          "fields": [
+            "text",
+            "passage",
+            "choice"
+          ],
+          "kind": "fields",
+          "label": "mention",
+          "owner": "S1",
+          "target": "D41e33ce6fab277b1"
+        },
+        {
+          "fields": [
+            "kind",
+            "objects",
+            "open_investigations",
+            "investigation_decisions"
+          ],
+          "kind": "fields",
+          "label": "response",
+          "target": "D14f6aec77112f270"
+        },
+        {
+          "entries": 1,
+          "kind": "collection",
+          "label": "objects",
+          "target": "D69c5f7dbd0fea095"
+        },
+        {
+          "fields": [
+            "object",
+            "beliefs",
+            "remove"
+          ],
+          "kind": "fields",
+          "label": "objects",
+          "owner": "h_166ef4d5efe5ebe6caad9e18",
+          "owner_name": "CementCo",
+          "target": "D851381e3caf4c155"
+        },
+        {
+          "entries": 1,
+          "kind": "collection",
+          "label": "beliefs",
+          "owner": "h_166ef4d5efe5ebe6caad9e18",
+          "owner_name": "CementCo",
+          "target": "Dcdbe9bd10dc1ec88"
+        },
+        {
+          "belief": "controlled-initial-record",
+          "fields": [
+            "decision",
+            "belief",
+            "current_answer",
+            "inherit_prior_support",
+            "admission_path",
+            "consequence",
+            "basis_evidence_handles",
+            "contextual_objects"
+          ],
+          "kind": "fields",
+          "label": "controlled-initial-record",
+          "owner": "h_166ef4d5efe5ebe6caad9e18",
+          "owner_name": "CementCo",
+          "question": "controlled-initial-record",
+          "target": "Df9f4cc085fb33d0a"
+        },
+        {
+          "entries": 0,
+          "kind": "collection",
+          "label": "remove",
+          "owner": "h_166ef4d5efe5ebe6caad9e18",
+          "owner_name": "CementCo",
+          "target": "D08c49a8117cc9150"
+        },
+        {
+          "entries": 0,
+          "kind": "collection",
+          "label": "open_investigations",
+          "target": "D772494012d165d82"
+        },
+        {
+          "entries": 1,
+          "kind": "collection",
+          "label": "investigation_decisions",
+          "target": "D92fc9ae7c5a8ed94"
+        },
+        {
+          "fields": [
+            "investigation",
+            "disposition",
+            "reason",
+            "evidence_handles",
+            "working_state",
+            "next_needed",
+            "durability"
+          ],
+          "kind": "fields",
+          "label": "investigation_decisions",
+          "target": "D1affcdf5f6584ae6"
+        }
+      ],
+      "instructions": "Choose issued edit_targets. Update one target with semantic fields, add one new row to an issued collection, or explicitly remove issued rows. The host preserves every untouched sibling and binds identities, positions and versions. Do not supply paths, indices or digests. After settled:true return result:{done:true}; a pending rejection requires explicit correction first. When identity is unfinished, correct its sources through the issued identity submission; the State draft is retained. Review new State and Goals before amending them.\nSOURCE SUPPORT BEFORE STATE PUBLICATION\nAn unchecked source connection must not become a fact by entering State or a question.\nAfter staging, compare each source_support_checks target with its referenced originals and\nprior answer. source_support_originals identifies the actual originals; use their already\ndelivered contents or the existing original readers, not a State paraphrase. Assess the complete\nresulting question and claim, including any added line,\nperson, episode, time, completion, cause or approval. A work area, selected Object, storage\nowner or nearby sentence does not identify an occurrence. A question or prior AI summary\ndoes not establish its premise; a reply echoing it is not independent corroboration.\nUse amend_state_changes(amendment:{support_checks:[{target:<issued choice>,\nassessment:'supported'|'unsupported',evidence:[<issued original handles>],reason:<why>}]}).\nExplain what supports the connection, not just the surrounding facts. If it is unsupported,\nqualify or remove that claim using the existing edit targets while preserving useful supported\nmeaning, then assess the new target. Keep a consequential missing link as an unknown or neutral\ninquiry, for example 'Which line and run was involved?', without assuming the answer.\nDo not mix assessments with semantic edits: read the resulting current target first. Actual\nlater evidence can establish a previously missing link; update it instead of freezing uncertainty.\nIf a target has no original references, use the issued row edits to cite relevant accessible\nEvidence first. An assessment does not add canonical support or turn an existing inquiry\ninto Evidence.\nThis is the same author's assessment, not independent verification or publication authority.\n",
+      "repair_digest": "4e3a2d18bcefad684c16852ef2ebdab5136dc912a09b04ce40fe8ff2034eb494",
+      "settled": false,
+      "source_support_checks": [
+        {
+          "basis_evidence_handles": [
+            "h_45f2eb29e71484de5e1cf048"
+          ],
+          "owner": "h_166ef4d5efe5ebe6caad9e18",
+          "prior_answer": "CementCo: Maya handles supplier-bill checks against delivery records. Quarry Materials bill B-017 remains reported on hold before approval. Maya identifies her voice note as explaining this pending check. In the fallible transcription, she says the delivered quantity may differ from the billed quantity: she heard 16 tonnes arrived but has not checked the receiving note. The same transcription renders a name as \u201cNor\u201d for someone who compares the note with the bill when quantities differ; that name and the person's identity are unverified, and the note does not establish who can approve the bill or whether it was paid. The photo and PDF are two renderings of the same bill, not independent corroboration. Their machine readings list 17 tonnes of limestone at USD 40 (USD 680), one freight trip at USD 90, and a USD 770 total; the printed bill date is 2026-11-08. They show a delivery-date correction from 12 Nov to 14 Nov, without a printed year for that correction, and say to receive approval separately. They do not show receipt, payment, approval, or the actual delivered quantity. The receiving note, any discrepancy resolution, the release evidence, and approval authority remain unestablished.",
+          "question_and_claim": {
+            "current_answer": "CementCo: Maya handles supplier-bill checks against delivery records. Quarry Materials bill B-017 remains on hold before approval, according to Maya. She identifies her voice note as explaining this pending check. Its fallible transcription had said she heard 16 tonnes arrived without checking the receiving note and rendered the comparator's name as \u201cNor.\u201d In her later correction, Maya says she checked receiving note R-41 and it records 16 tonnes received for B-017, one tonne below the billed 17 tonnes. This is her account of reading R-41, not the original note or independent verification. She corrects the checker's name to Noor and says Noor compares the receiving note with the bill after a quantity mismatch; this does not establish a documented or approved procedure. Noor's check has not yet settled the one-tonne difference, and the bill hold remains. Maya cannot confirm payment or whether Noor can approve the bill. The photo and PDF are two renderings of the same bill, not independent corroboration. Their machine readings list 17 tonnes of limestone at USD 40 (USD 680), one freight trip at USD 90, and a USD 770 total; the printed bill date is 2026-11-08. They show a delivery-date correction from 12 Nov to 14 Nov, without a printed year for that correction, and say to receive approval separately. They do not show receipt, payment, or approval, and the date correction has no established connection to the hold. The original R-41, discrepancy resolution, release evidence, and approval authority remain unestablished.",
+            "stable_question": "controlled-initial-record"
+          },
+          "target": "Df9f4cc085fb33d0a"
+        },
+        {
+          "basis_evidence_handles": [
+            "h_45f2eb29e71484de5e1cf048"
+          ],
+          "owner": null,
+          "prior_answer": null,
+          "question_and_claim": {
+            "next_needed": "Obtain original receiving note R-41 if its contents need independent confirmation; determine how the one-tonne difference is settled, what evidence releases B-017's hold, and who may approve the bill.",
+            "reason": "Maya's correction gives her reading of R-41 and Noor's comparison, but the discrepancy remains unsettled and release evidence and authority are unestablished.",
+            "working_state": "Maya says she checked receiving note R-41, which records 16 tonnes received for B-017 against 17 billed. This is her account, not the original note. She names Noor as the checker comparing note and bill after the mismatch, says the one-tonne difference is unsettled, and reports the hold remains. She cannot confirm payment or Noor's approval authority. The bill's separate date correction has no established link to the hold. This check is an attributed practice, not an established approved procedure."
+          },
+          "target": "D1affcdf5f6584ae6"
+        }
+      ],
+      "source_support_originals": [
+        {
+          "evidence": "h_45f2eb29e71484de5e1cf048",
+          "signal_type": "human_inquiry_answer.event.content"
+        }
+      ]
+    },
+    "semantic_run_id": "assimilation-batch:9e66d43e1ff2006efa213b4e7a888846:1"
+  },
+  {
+    "arguments": {
+      "amendment": {
+        "support_checks": [
+          {
+            "assessment": "supported",
+            "evidence": [
+              "h_45f2eb29e71484de5e1cf048"
+            ],
+            "reason": "R5 explicitly links Maya's corrected R-41 reading, the 16 versus 17 tonne B-017 mismatch, Noor's comparison, unsettled difference and continuing hold. The remaining bill details and original fallible rendering are inherited from the prior answer; the update keeps their prior attribution and does not claim the original receiving note, approval, payment, or an approved procedure.",
+            "target": "Df9f4cc085fb33d0a"
+          },
+          {
+            "assessment": "supported",
+            "evidence": [
+              "h_45f2eb29e71484de5e1cf048"
+            ],
+            "reason": "R5 explicitly concerns B-017 and says Maya checked R-41, Noor compares it with the bill, the difference is unsettled and the hold remains; it also says payment and Noor's approval authority cannot be confirmed. The next needed evidence follows those unresolved questions without treating Maya's report as the original note.",
+            "target": "D1affcdf5f6584ae6"
+          }
+        ]
+      }
+    },
+    "event": "state_review_amend",
+    "provider_attempt_number": null,
+    "result": {
+      "draft_digest": "2dbd3f4464551f89d4cc3d852a537e6dcfd6d781123a1a323d23e972ce5ec967",
+      "edit_targets": [
+        {
+          "fields": [
+            "identity_batch",
+            "response"
+          ],
+          "kind": "fields",
+          "label": "proposal",
+          "target": "D9ef6f41bea024c7f"
+        },
+        {
+          "fields": [
+            "sources"
+          ],
+          "kind": "fields",
+          "label": "identity_batch",
+          "target": "D8a7989960d038c25"
+        },
+        {
+          "entries": 1,
+          "kind": "collection",
+          "label": "sources",
+          "target": "Dc158a41e278c6744"
+        },
+        {
+          "fields": [
+            "source",
+            "decisions"
+          ],
+          "kind": "fields",
+          "label": "sources",
+          "owner": "S1",
+          "target": "D9ebea8bc795299a2"
+        },
+        {
+          "fields": [
+            "proposals"
+          ],
+          "kind": "fields",
+          "label": "decisions",
+          "owner": "S1",
+          "target": "D15142924e607ed33"
+        },
+        {
+          "entries": 1,
+          "kind": "collection",
+          "label": "proposals",
+          "owner": "S1",
+          "target": "D234229d96fb955db"
+        },
+        {
+          "fields": [
+            "action",
+            "mention",
+            "local_id",
+            "name",
+            "kind",
+            "reason"
+          ],
+          "kind": "fields",
+          "label": "Noor",
+          "owner": "S1",
+          "target": "D41fc8cdca899f83e"
+        },
+        {
+          "fields": [
+            "text",
+            "passage",
+            "choice"
+          ],
+          "kind": "fields",
+          "label": "mention",
+          "owner": "S1",
+          "target": "D41e33ce6fab277b1"
+        },
+        {
+          "fields": [
+            "kind",
+            "objects",
+            "open_investigations",
+            "investigation_decisions"
+          ],
+          "kind": "fields",
+          "label": "response",
+          "target": "D14f6aec77112f270"
+        },
+        {
+          "entries": 1,
+          "kind": "collection",
+          "label": "objects",
+          "target": "D69c5f7dbd0fea095"
+        },
+        {
+          "fields": [
+            "object",
+            "beliefs",
+            "remove"
+          ],
+          "kind": "fields",
+          "label": "objects",
+          "owner": "h_166ef4d5efe5ebe6caad9e18",
+          "owner_name": "CementCo",
+          "target": "D851381e3caf4c155"
+        },
+        {
+          "entries": 1,
+          "kind": "collection",
+          "label": "beliefs",
+          "owner": "h_166ef4d5efe5ebe6caad9e18",
+          "owner_name": "CementCo",
+          "target": "Dcdbe9bd10dc1ec88"
+        },
+        {
+          "belief": "controlled-initial-record",
+          "fields": [
+            "decision",
+            "belief",
+            "current_answer",
+            "inherit_prior_support",
+            "admission_path",
+            "consequence",
+            "basis_evidence_handles",
+            "contextual_objects"
+          ],
+          "kind": "fields",
+          "label": "controlled-initial-record",
+          "owner": "h_166ef4d5efe5ebe6caad9e18",
+          "owner_name": "CementCo",
+          "question": "controlled-initial-record",
+          "target": "Df9f4cc085fb33d0a"
+        },
+        {
+          "entries": 0,
+          "kind": "collection",
+          "label": "remove",
+          "owner": "h_166ef4d5efe5ebe6caad9e18",
+          "owner_name": "CementCo",
+          "target": "D08c49a8117cc9150"
+        },
+        {
+          "entries": 0,
+          "kind": "collection",
+          "label": "open_investigations",
+          "target": "D772494012d165d82"
+        },
+        {
+          "entries": 1,
+          "kind": "collection",
+          "label": "investigation_decisions",
+          "target": "D92fc9ae7c5a8ed94"
+        },
+        {
+          "fields": [
+            "investigation",
+            "disposition",
+            "reason",
+            "evidence_handles",
+            "working_state",
+            "next_needed",
+            "durability"
+          ],
+          "kind": "fields",
+          "label": "investigation_decisions",
+          "target": "D1affcdf5f6584ae6"
+        }
+      ],
+      "instructions": "Choose issued edit_targets. Update one target with semantic fields, add one new row to an issued collection, or explicitly remove issued rows. The host preserves every untouched sibling and binds identities, positions and versions. Do not supply paths, indices or digests. After settled:true return result:{done:true}; a pending rejection requires explicit correction first. When identity is unfinished, correct its sources through the issued identity submission; the State draft is retained. Review new State and Goals before amending them.",
+      "settled": true
+    },
+    "semantic_run_id": "assimilation-batch:9e66d43e1ff2006efa213b4e7a888846:1"
+  }
+]

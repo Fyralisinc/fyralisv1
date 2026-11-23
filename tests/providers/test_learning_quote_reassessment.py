@@ -52,16 +52,20 @@ def test_captured_reassessment_one_attempt_with_fixed_sources_and_normal_checks(
         return {"disposition": "admission_rejected"}
 
     provider = CodexCliProvider(CodexCliConfig())
-    search, submit, accepted = provider._learning_question_tools(
+    _learning_controls = provider._learning_question_tools(
         request,
         lambda _: pytest.fail("Search reopened"),
         publish,
         lambda: request,
         reject_result=reject,
     )
+    search = _learning_controls.search
+    submit = _learning_controls.submit
+    accepted = _learning_controls.accepted
     feedback = submit({"result": original})
     assert feedback["code"] == "learning_quote_reassessment_required"
     assert feedback["remaining_repairs"] == 1
+    assert _learning_controls.support_frozen()
     assert len(feedback["quote_issues"]) == 3
     assert not published and not rejected
     sources = {e.entry_version_id: e.statement for t in request.trajectories for e in t.entries}

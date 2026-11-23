@@ -1,0 +1,8 @@
+{
+  "closed": true,
+  "unused_contacts": 2,
+  "rerun_blocked_before_allowance": true,
+  "ledger_unchanged": true,
+  "reason": "usage: alpen_study.py [-h] [--output OUTPUT] [--prepare] [--authorize-live]\n                      [--preflight PREFLIGHT] [--cold-input COLD_INPUT]\nalpen_study.py: error: Refuse to reopen an existing trial/allowance",
+  "remaining_arithmetic_allowance_is_not_spending_authority": true
+}

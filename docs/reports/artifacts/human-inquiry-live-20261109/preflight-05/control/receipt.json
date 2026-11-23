@@ -1,0 +1,99 @@
+{
+  "case": "unrecorded-prerequisite",
+  "records": "Northstar release log: Orion issue OR-42 was marked Done on Tuesday at 14:00. Orion deployed Friday at 10:00. The log does not define Done or explain the interval. Maya implemented OR-42 and led the release review. Noor joined on Thursday to coordinate deployment. No earlier release discussion is available in the connected records.",
+  "raw_evidence_id": "ev_f808282e3000b180bfb225b4497bc035",
+  "discovery": {
+    "result": {
+      "learning_run_id": "capability-review:19732fc48e3c2bab13f1a16994d3ce7d",
+      "outcomes": [
+        {
+          "tenant_id": "human-inquiry:unrecorded-prerequisite",
+          "seed_id": "capability-review:19732fc48e3c2bab13f1a16994d3ce7d:seed:1:fade07ff6aa4",
+          "disposition": "investigation",
+          "provider_calls": 0,
+          "search_count": 0,
+          "admission_receipt": null,
+          "state_write": null,
+          "investigation_ids": [
+            "inv_f81c71dc7d2acf896d4719e3fa3a73e6"
+          ],
+          "reason": "Working explanation (provisional):\nIssue completion does not establish that the remaining release requirement was satisfied.\n\nPublication assessment:\nIssue completion does not establish that the remaining release requirement was satisfied.",
+          "completed_at": "2026-11-09T12:00:00Z",
+          "replayed": true
+        }
+      ],
+      "provider_sessions": 1,
+      "replayed": false
+    },
+    "questions": [
+      {
+        "question_id": "capability-review:19732fc48e3c2bab13f1a16994d3ce7d:seed:1:fade07ff6aa4",
+        "investigation_id": "inv_f81c71dc7d2acf896d4719e3fa3a73e6",
+        "question": "What still needed to happen between issue completion and release?",
+        "resolution_need": "An involved engineer explains the remaining release requirement.",
+        "human_question": {
+          "question": "What still needed to happen between issue completion and release?",
+          "condition": "An involved engineer explains the remaining release requirement.",
+          "recipient_object_id": "obj_7f58f1c1f8178e53bf5e11d1baabdef9",
+          "routing_reason": "Maya participated in this release and can explain its remaining requirement.",
+          "routing_observations": [
+            {
+              "entry_version_id": "onboarding-record:1",
+              "quote": "Northstar: Maya and Noor are named participants in the release workflow."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "delivered": {
+    "question_id": "capability-review:19732fc48e3c2bab13f1a16994d3ce7d:seed:1:fade07ff6aa4",
+    "investigation_id": "inv_f81c71dc7d2acf896d4719e3fa3a73e6",
+    "question": "What still needed to happen between issue completion and release?",
+    "resolution_need": "An involved engineer explains the remaining release requirement.",
+    "human_question": {
+      "question": "What still needed to happen between issue completion and release?",
+      "condition": "An involved engineer explains the remaining release requirement.",
+      "recipient_object_id": "obj_7f58f1c1f8178e53bf5e11d1baabdef9",
+      "routing_reason": "Maya participated in this release and can explain its remaining requirement.",
+      "routing_observations": [
+        {
+          "entry_version_id": "onboarding-record:1",
+          "quote": "Northstar: Maya and Noor are named participants in the release workflow."
+        }
+      ]
+    }
+  },
+  "recipient": "Maya",
+  "before_inquiry": [
+    {
+      "investigation_id": "inv_f81c71dc7d2acf896d4719e3fa3a73e6",
+      "status": "open",
+      "question": "What still needed to happen between issue completion and release?",
+      "working_state": "Working explanation (provisional):\nIssue completion does not establish that the remaining release requirement was satisfied.\n\nPublication assessment:\nIssue completion does not establish that the remaining release requirement was satisfied.",
+      "next_needed": "An involved engineer explains the remaining release requirement."
+    }
+  ],
+  "employee_answer": {
+    "response_text": "Northstar: the compatibility check had no recorded owner.",
+    "answerable": true,
+    "limits": "Authored control only"
+  },
+  "saved": {
+    "evidence_id": "ev_a394ff00dfd90fd4f4bd30fccd0f574a",
+    "question_id": "capability-review:19732fc48e3c2bab13f1a16994d3ce7d:seed:1:fade07ff6aa4",
+    "investigation_id": "inv_f81c71dc7d2acf896d4719e3fa3a73e6",
+    "replayed": false
+  },
+  "save_without_reasoning": true,
+  "after_inquiry": [
+    {
+      "investigation_id": "inv_f81c71dc7d2acf896d4719e3fa3a73e6",
+      "status": "open",
+      "question": "What still needed to happen between issue completion and release?",
+      "working_state": "Working explanation (provisional):\nMaya reports: Northstar: the compatibility check had no recorded owner. This is an attributed account, not verified causation.\n\nPublication assessment:\nMaya reports: Northstar: the compatibility check had no recorded owner. This is an attributed account, not verified causation.",
+      "next_needed": "Explain how the compatibility requirement is communicated."
+    }
+  ],
+  "loop_status": "completed"
+}

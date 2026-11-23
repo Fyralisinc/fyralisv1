@@ -1,0 +1,2370 @@
+[
+  {
+    "file": "src/fyralis/app/learning_worker.py",
+    "line": 55,
+    "attribute": "_connect",
+    "function": "BackgroundLearningWorker.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/learning_worker.py",
+    "line": 55,
+    "attribute": "_loop",
+    "function": "BackgroundLearningWorker.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/learning_worker.py",
+    "line": 55,
+    "attribute": "_retrieval",
+    "function": "BackgroundLearningWorker.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/learning_worker.py",
+    "line": 56,
+    "attribute": "_clock",
+    "function": "BackgroundLearningWorker.__init__",
+    "annotation": null,
+    "value_kind": "BoolOp"
+  },
+  {
+    "file": "src/fyralis/app/learning_worker.py",
+    "line": 57,
+    "attribute": "_identity_review",
+    "function": "BackgroundLearningWorker.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/app/learning_worker.py",
+    "line": 58,
+    "attribute": "_goal_review",
+    "function": "BackgroundLearningWorker.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/app/learning_worker.py",
+    "line": 65,
+    "attribute": "batches_per_learning",
+    "function": "BackgroundLearningWorker.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/app/learning_worker.py",
+    "line": 66,
+    "attribute": "min_transitions",
+    "function": "BackgroundLearningWorker.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/learning_worker.py",
+    "line": 66,
+    "attribute": "max_transitions",
+    "function": "BackgroundLearningWorker.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/learning_worker.py",
+    "line": 67,
+    "attribute": "execution_profile",
+    "function": "BackgroundLearningWorker.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/app/learning_goals.py",
+    "line": 51,
+    "attribute": "_connect",
+    "function": "GoalLearningReader.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/app/learning_goals.py",
+    "line": 52,
+    "attribute": "_clock",
+    "function": "GoalLearningReader.__init__",
+    "annotation": null,
+    "value_kind": "BoolOp"
+  },
+  {
+    "file": "src/fyralis/app/learning_goals.py",
+    "line": 53,
+    "attribute": "_retrieval",
+    "function": "GoalLearningReader.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/app/learning_goals.py",
+    "line": 54,
+    "attribute": "_goals",
+    "function": "GoalLearningReader.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/app/learning_goals.py",
+    "line": 55,
+    "attribute": "_answering",
+    "function": "GoalLearningReader.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/app/learning_goals.py",
+    "line": 56,
+    "attribute": "_gap_authorizer",
+    "function": "GoalLearningReader.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/app/learning_goals.py",
+    "line": 57,
+    "attribute": "_next_authorizer",
+    "function": "GoalLearningReader.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/app/learning_goals.py",
+    "line": 58,
+    "attribute": "_outcome_authorizer",
+    "function": "GoalLearningReader.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/app/learning_goals.py",
+    "line": 59,
+    "attribute": "_gaps",
+    "function": "GoalLearningReader.__init__",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/app/learning_goals.py",
+    "line": 60,
+    "attribute": "_next",
+    "function": "GoalLearningReader.__init__",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/app/pilot_worker.py",
+    "line": 37,
+    "attribute": "runtime",
+    "function": "PilotAutomationLoop.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/pilot_worker.py",
+    "line": 37,
+    "attribute": "principal",
+    "function": "PilotAutomationLoop.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/pilot_worker.py",
+    "line": 37,
+    "attribute": "settings",
+    "function": "PilotAutomationLoop.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/pilot_worker.py",
+    "line": 38,
+    "attribute": "record",
+    "function": "PilotAutomationLoop.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/app/pilot_worker.py",
+    "line": 39,
+    "attribute": "stopping",
+    "function": "PilotAutomationLoop.__init__",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/app/pilot_worker.py",
+    "line": 40,
+    "attribute": "work",
+    "function": "PilotAutomationLoop.__init__",
+    "annotation": null,
+    "value_kind": "IfExp"
+  },
+  {
+    "file": "src/fyralis/app/pilot_worker.py",
+    "line": 51,
+    "attribute": "last",
+    "function": "PilotAutomationLoop.__init__",
+    "annotation": "dict[str, Any]",
+    "value_kind": "Dict"
+  },
+  {
+    "file": "src/fyralis/app/pilot_worker.py",
+    "line": 52,
+    "attribute": "deadline",
+    "function": "PilotAutomationLoop.__init__",
+    "annotation": "float | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/app/pilot_worker.py",
+    "line": 53,
+    "attribute": "thread",
+    "function": "PilotAutomationLoop.__init__",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/app/pilot_worker.py",
+    "line": 56,
+    "attribute": "last",
+    "function": "PilotAutomationLoop._save",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/app/pilot_worker.py",
+    "line": 105,
+    "attribute": "deadline",
+    "function": "PilotAutomationLoop._run",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/app/pilot_worker.py",
+    "line": 61,
+    "attribute": "last",
+    "function": "PilotAutomationLoop._save",
+    "annotation": null,
+    "value_kind": "Dict"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 54,
+    "attribute": "_answering",
+    "function": "GoalReasoningSession.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 54,
+    "attribute": "_loop",
+    "function": "GoalReasoningSession.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 55,
+    "attribute": "_stack",
+    "function": "GoalReasoningSession.__init__",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 56,
+    "attribute": "_answer_steps",
+    "function": "GoalReasoningSession.__init__",
+    "annotation": "Any",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 57,
+    "attribute": "_prepared_question",
+    "function": "GoalReasoningSession.__init__",
+    "annotation": "QuestionRequest | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 58,
+    "attribute": "_prepared_request",
+    "function": "GoalReasoningSession.__init__",
+    "annotation": "SemanticRunRequest | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 59,
+    "attribute": "_conversation",
+    "function": "GoalReasoningSession.__init__",
+    "annotation": "SemanticConversation | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 60,
+    "attribute": "turn",
+    "function": "GoalReasoningSession.__init__",
+    "annotation": "SemanticConversationTurn | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 61,
+    "attribute": "result",
+    "function": "GoalReasoningSession.__init__",
+    "annotation": "Any",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 62,
+    "attribute": "principal",
+    "function": "GoalReasoningSession.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 63,
+    "attribute": "started",
+    "function": "GoalReasoningSession.__init__",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 64,
+    "attribute": "started_at",
+    "function": "GoalReasoningSession.__init__",
+    "annotation": "float | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 65,
+    "attribute": "before_start",
+    "function": "GoalReasoningSession.__init__",
+    "annotation": "Callable[[], LearningRunInput | None] | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 66,
+    "attribute": "learning_run_inputs",
+    "function": "GoalReasoningSession.__init__",
+    "annotation": "tuple[LearningRunInput, ...]",
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 67,
+    "attribute": "completed",
+    "function": "GoalReasoningSession.__init__",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 68,
+    "attribute": "dispatched",
+    "function": "GoalReasoningSession.__init__",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 69,
+    "attribute": "deferred",
+    "function": "GoalReasoningSession.__init__",
+    "annotation": "dict[str, Any] | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 70,
+    "attribute": "_steps",
+    "function": "GoalReasoningSession.__init__",
+    "annotation": null,
+    "value_kind": "IfExp"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 89,
+    "attribute": "started",
+    "function": "GoalReasoningSession.start",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 108,
+    "attribute": "_prepared_question",
+    "function": "GoalReasoningSession.defer_learning",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 108,
+    "attribute": "_prepared_request",
+    "function": "GoalReasoningSession.defer_learning",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 109,
+    "attribute": "deferred",
+    "function": "GoalReasoningSession.defer_learning",
+    "annotation": null,
+    "value_kind": "Dict"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 123,
+    "attribute": "_answer_steps",
+    "function": "GoalReasoningSession._prepare_question",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 125,
+    "attribute": "_prepared_question",
+    "function": "GoalReasoningSession._prepare_question",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 125,
+    "attribute": "_prepared_request",
+    "function": "GoalReasoningSession._prepare_question",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 229,
+    "attribute": "_prepared_question",
+    "function": "GoalReasoningSession.fail",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 229,
+    "attribute": "_prepared_request",
+    "function": "GoalReasoningSession.fail",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 251,
+    "attribute": "_prepared_question",
+    "function": "GoalReasoningSession.close",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 251,
+    "attribute": "_prepared_request",
+    "function": "GoalReasoningSession.close",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 318,
+    "attribute": "_model",
+    "function": "GoalReasoningCoordinator.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 318,
+    "attribute": "_answering",
+    "function": "GoalReasoningCoordinator.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 318,
+    "attribute": "_loop",
+    "function": "GoalReasoningCoordinator.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 319,
+    "attribute": "_gaps",
+    "function": "GoalReasoningCoordinator.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 319,
+    "attribute": "_next",
+    "function": "GoalReasoningCoordinator.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 78,
+    "attribute": "started_at",
+    "function": "GoalReasoningSession.start",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 88,
+    "attribute": "learning_run_inputs",
+    "function": "GoalReasoningSession.start",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 140,
+    "attribute": "principal",
+    "function": "GoalReasoningSession._advance",
+    "annotation": null,
+    "value_kind": "Attribute"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 146,
+    "attribute": "_prepared_question",
+    "function": "GoalReasoningSession._advance",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 146,
+    "attribute": "_prepared_request",
+    "function": "GoalReasoningSession._advance",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 147,
+    "attribute": "_conversation",
+    "function": "GoalReasoningSession._advance",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 247,
+    "attribute": "turn",
+    "function": "GoalReasoningSession.fail",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 84,
+    "attribute": "started",
+    "function": "GoalReasoningSession.start",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 149,
+    "attribute": "turn",
+    "function": "GoalReasoningSession._advance",
+    "annotation": null,
+    "value_kind": "Attribute"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 172,
+    "attribute": "turn",
+    "function": "GoalReasoningSession.accept",
+    "annotation": null,
+    "value_kind": "Attribute"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 136,
+    "attribute": "completed",
+    "function": "GoalReasoningSession._advance",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 136,
+    "attribute": "result",
+    "function": "GoalReasoningSession._advance",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/goal_reasoning.py",
+    "line": 136,
+    "attribute": "turn",
+    "function": "GoalReasoningSession._advance",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/scientific_learning.py",
+    "line": 1450,
+    "attribute": "_connect",
+    "function": "PostgresScientificLearningLoop.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/scientific_learning.py",
+    "line": 1451,
+    "attribute": "_retrieval",
+    "function": "PostgresScientificLearningLoop.__init__",
+    "annotation": null,
+    "value_kind": "BoolOp"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/scientific_learning.py",
+    "line": 1452,
+    "attribute": "_model",
+    "function": "PostgresScientificLearningLoop.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/scientific_learning.py",
+    "line": 1453,
+    "attribute": "_object_states",
+    "function": "PostgresScientificLearningLoop.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/scientific_learning.py",
+    "line": 1454,
+    "attribute": "_state_writer",
+    "function": "PostgresScientificLearningLoop.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/scientific_learning.py",
+    "line": 1455,
+    "attribute": "_investigations",
+    "function": "PostgresScientificLearningLoop.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/scientific_learning.py",
+    "line": 1456,
+    "attribute": "_goal_reader",
+    "function": "PostgresScientificLearningLoop.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/scientific_learning.py",
+    "line": 1457,
+    "attribute": "_config",
+    "function": "PostgresScientificLearningLoop.__init__",
+    "annotation": null,
+    "value_kind": "BoolOp"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/scientific_learning.py",
+    "line": 1458,
+    "attribute": "_clock",
+    "function": "PostgresScientificLearningLoop.__init__",
+    "annotation": null,
+    "value_kind": "BoolOp"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/scientific_learning.py",
+    "line": 1459,
+    "attribute": "_input_batch",
+    "function": "PostgresScientificLearningLoop.__init__",
+    "annotation": "ContextVar[_LearningInputBatch | None]",
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/scientific_learning.py",
+    "line": 1462,
+    "attribute": "capabilities",
+    "function": "PostgresScientificLearningLoop.__init__",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/learning.py",
+    "line": 529,
+    "attribute": "_connect",
+    "function": "PostgresLearningStateWriter.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/learning.py",
+    "line": 530,
+    "attribute": "_object_states",
+    "function": "PostgresLearningStateWriter.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/learning.py",
+    "line": 531,
+    "attribute": "_clock",
+    "function": "PostgresLearningStateWriter.__init__",
+    "annotation": null,
+    "value_kind": "BoolOp"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/capabilities.py",
+    "line": 30,
+    "attribute": "issues",
+    "function": "CapabilityPublicationRejected.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/capability_store.py",
+    "line": 72,
+    "attribute": "_connect",
+    "function": "PostgresCapabilityStore.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/capability_store.py",
+    "line": 73,
+    "attribute": "_authorize_basis",
+    "function": "PostgresCapabilityStore.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/capability_store.py",
+    "line": 74,
+    "attribute": "_authorized",
+    "function": "PostgresCapabilityStore.__init__",
+    "annotation": "ContextVar[set[str] | None]",
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/capability_store.py",
+    "line": 77,
+    "attribute": "_records",
+    "function": "PostgresCapabilityStore.__init__",
+    "annotation": "ContextVar[dict[tuple[str, str, str, int], tuple[CapabilityRecord, int, str, str]] | None]",
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/capability_store.py",
+    "line": 80,
+    "attribute": "_stamps",
+    "function": "PostgresCapabilityStore.__init__",
+    "annotation": "ContextVar[dict[tuple[str, ...], _FreshReceiptStamps] | None]",
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/capability_store.py",
+    "line": 83,
+    "attribute": "_reviews",
+    "function": "PostgresCapabilityStore.__init__",
+    "annotation": "ContextVar[dict[tuple[str, str, str, int, int | None], CapabilityView] | None]",
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/capability_store.py",
+    "line": 86,
+    "attribute": "_receipts",
+    "function": "PostgresCapabilityStore.__init__",
+    "annotation": "OrderedDict[tuple[str, str, str, str], _VerifiedReceipt]",
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/capability_store.py",
+    "line": 87,
+    "attribute": "_receipts_lock",
+    "function": "PostgresCapabilityStore.__init__",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/capability_store.py",
+    "line": 448,
+    "attribute": "_scope",
+    "function": "PostgresCapabilityStore._get",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/capability_store.py",
+    "line": 441,
+    "attribute": "_receipts",
+    "function": "PostgresCapabilityStore._get",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/investigations.py",
+    "line": 338,
+    "attribute": "_connect",
+    "function": "PostgresInvestigationStore.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/semantic_loop/investigations.py",
+    "line": 339,
+    "attribute": "_clock",
+    "function": "PostgresInvestigationStore.__init__",
+    "annotation": null,
+    "value_kind": "BoolOp"
+  },
+  {
+    "file": "src/fyralis/providers/learning_handles.py",
+    "line": 27,
+    "attribute": "_forward",
+    "function": "LearningHandles.__init__",
+    "annotation": "dict[tuple[str, str], str]",
+    "value_kind": "Dict"
+  },
+  {
+    "file": "src/fyralis/providers/learning_handles.py",
+    "line": 28,
+    "attribute": "_reverse",
+    "function": "LearningHandles.__init__",
+    "annotation": "dict[str, tuple[str, str]]",
+    "value_kind": "Dict"
+  },
+  {
+    "file": "src/fyralis/providers/learning_handles.py",
+    "line": 29,
+    "attribute": "_counts",
+    "function": "LearningHandles.__init__",
+    "annotation": "dict[str, int]",
+    "value_kind": "Dict"
+  },
+  {
+    "file": "src/fyralis/providers/learning_handles.py",
+    "line": 45,
+    "attribute": "_counts",
+    "function": "LearningHandles._reference",
+    "annotation": null,
+    "value_kind": "BinOp"
+  },
+  {
+    "file": "src/fyralis/providers/learning_handles.py",
+    "line": 47,
+    "attribute": "_forward",
+    "function": "LearningHandles._reference",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/learning_handles.py",
+    "line": 48,
+    "attribute": "_reverse",
+    "function": "LearningHandles._reference",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/learning_handles.py",
+    "line": 168,
+    "attribute": "_reference",
+    "function": "LearningHandles.issue.records",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/learning_handles.py",
+    "line": 179,
+    "attribute": "_reference",
+    "function": "LearningHandles.issue.records",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/learning_material.py",
+    "line": 529,
+    "attribute": "_index",
+    "function": "LearningMaterialDelivery.__init__",
+    "annotation": "dict[str, MaterialIndexEntry]",
+    "value_kind": "Dict"
+  },
+  {
+    "file": "src/fyralis/providers/learning_material.py",
+    "line": 530,
+    "attribute": "_prepared",
+    "function": "LearningMaterialDelivery.__init__",
+    "annotation": "dict[str, tuple[_MaterialInput, MaterialEntry]]",
+    "value_kind": "Dict"
+  },
+  {
+    "file": "src/fyralis/providers/learning_material.py",
+    "line": 531,
+    "attribute": "_request",
+    "function": "LearningMaterialDelivery.__init__",
+    "annotation": "LearningHypothesisRequest | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/learning_material.py",
+    "line": 532,
+    "attribute": "_entries",
+    "function": "LearningMaterialDelivery.__init__",
+    "annotation": "dict[str, MaterialEntry]",
+    "value_kind": "Dict"
+  },
+  {
+    "file": "src/fyralis/providers/learning_material.py",
+    "line": 533,
+    "attribute": "_context",
+    "function": "LearningMaterialDelivery.__init__",
+    "annotation": "MaterialContext | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/learning_material.py",
+    "line": 534,
+    "attribute": "_source_counts",
+    "function": "LearningMaterialDelivery.__init__",
+    "annotation": "dict[str, int]",
+    "value_kind": "Dict"
+  },
+  {
+    "file": "src/fyralis/providers/learning_material.py",
+    "line": 535,
+    "attribute": "_frontier",
+    "function": "LearningMaterialDelivery.__init__",
+    "annotation": null,
+    "value_kind": "DictComp"
+  },
+  {
+    "file": "src/fyralis/providers/learning_material.py",
+    "line": 548,
+    "attribute": "_goal_context",
+    "function": "LearningMaterialDelivery.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/learning_material.py",
+    "line": 549,
+    "attribute": "_goal_delivered",
+    "function": "LearningMaterialDelivery.__init__",
+    "annotation": null,
+    "value_kind": "Compare"
+  },
+  {
+    "file": "src/fyralis/providers/learning_material.py",
+    "line": 550,
+    "attribute": "_capability_context",
+    "function": "LearningMaterialDelivery.__init__",
+    "annotation": "tuple[CapabilityView, ...] | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/learning_material.py",
+    "line": 681,
+    "attribute": "_source_counts",
+    "function": "LearningMaterialDelivery.context",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/providers/learning_material.py",
+    "line": 683,
+    "attribute": "_goal_context",
+    "function": "LearningMaterialDelivery.context",
+    "annotation": null,
+    "value_kind": "Attribute"
+  },
+  {
+    "file": "src/fyralis/providers/learning_material.py",
+    "line": 684,
+    "attribute": "_goal_delivered",
+    "function": "LearningMaterialDelivery.context",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/learning_material.py",
+    "line": 560,
+    "attribute": "_index",
+    "function": "LearningMaterialDelivery.checkpoint_delivery.rollback",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/providers/learning_material.py",
+    "line": 560,
+    "attribute": "_source_counts",
+    "function": "LearningMaterialDelivery.checkpoint_delivery.rollback",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/providers/learning_material.py",
+    "line": 561,
+    "attribute": "_goal_context",
+    "function": "LearningMaterialDelivery.checkpoint_delivery.rollback",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/providers/learning_material.py",
+    "line": 561,
+    "attribute": "_goal_delivered",
+    "function": "LearningMaterialDelivery.checkpoint_delivery.rollback",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/providers/learning_material.py",
+    "line": 562,
+    "attribute": "_capability_context",
+    "function": "LearningMaterialDelivery.checkpoint_delivery.rollback",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/learning_material.py",
+    "line": 579,
+    "attribute": "_entries",
+    "function": "LearningMaterialDelivery.entries",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/providers/learning_material.py",
+    "line": 580,
+    "attribute": "_context",
+    "function": "LearningMaterialDelivery.entries",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/providers/learning_material.py",
+    "line": 581,
+    "attribute": "_request",
+    "function": "LearningMaterialDelivery.entries",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/learning_material.py",
+    "line": 612,
+    "attribute": "_capability_context",
+    "function": "LearningMaterialDelivery.capability_page",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/providers/learning_material.py",
+    "line": 665,
+    "attribute": "_goal_delivered",
+    "function": "LearningMaterialDelivery.context",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/learning_material.py",
+    "line": 666,
+    "attribute": "_capability_context",
+    "function": "LearningMaterialDelivery.context",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/learning_material.py",
+    "line": 689,
+    "attribute": "_capability_context",
+    "function": "LearningMaterialDelivery.context",
+    "annotation": null,
+    "value_kind": "Attribute"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 44,
+    "attribute": "error_code",
+    "function": "ConversationAllowanceExceeded.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 58,
+    "attribute": "usage",
+    "function": "ConversationBudget.__init__",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 59,
+    "attribute": "_calls",
+    "function": "ConversationBudget.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 59,
+    "attribute": "_bytes",
+    "function": "ConversationBudget.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 59,
+    "attribute": "_tokens",
+    "function": "ConversationBudget.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 60,
+    "attribute": "_lock",
+    "function": "ConversationBudget.__init__",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 61,
+    "attribute": "_pending",
+    "function": "ConversationBudget.__init__",
+    "annotation": "dict[int, _Invocation]",
+    "value_kind": "Dict"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 62,
+    "attribute": "_transport_ordinals",
+    "function": "ConversationBudget.__init__",
+    "annotation": "dict[str, int]",
+    "value_kind": "Dict"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 64,
+    "attribute": "_contexts",
+    "function": "ConversationBudget.__init__",
+    "annotation": "dict[int, int]",
+    "value_kind": "Dict"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 65,
+    "attribute": "_context_work",
+    "function": "ConversationBudget.__init__",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 66,
+    "attribute": "_completed_tool_ids",
+    "function": "ConversationBudget.__init__",
+    "annotation": "set[tuple[int, str]]",
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 67,
+    "attribute": "_unattributed_context_bytes",
+    "function": "ConversationBudget.__init__",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 167,
+    "attribute": "_pending",
+    "function": "ConversationBudget.begin_call",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 168,
+    "attribute": "_contexts",
+    "function": "ConversationBudget.begin_call",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 169,
+    "attribute": "_context_work",
+    "function": "ConversationBudget.begin_call",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 175,
+    "attribute": "usage",
+    "function": "ConversationBudget._finish",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 237,
+    "attribute": "usage",
+    "function": "ConversationBudget.record_output",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 177,
+    "attribute": "usage",
+    "function": "ConversationBudget._finish",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 226,
+    "attribute": "_transport_ordinals",
+    "function": "ConversationBudget._ordinal",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 272,
+    "attribute": "usage",
+    "function": "ConversationBudget.observe",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 216,
+    "attribute": "_transport_ordinals",
+    "function": "ConversationBudget._ordinal",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 245,
+    "attribute": "usage",
+    "function": "ConversationBudget.observe",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 259,
+    "attribute": "_context_work",
+    "function": "ConversationBudget.observe",
+    "annotation": null,
+    "value_kind": "Subscript"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 284,
+    "attribute": "usage",
+    "function": "ConversationBudget.observe",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 287,
+    "attribute": "usage",
+    "function": "ConversationBudget.observe",
+    "annotation": null,
+    "value_kind": "Attribute"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 248,
+    "attribute": "_contexts",
+    "function": "ConversationBudget.observe",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/conversation_usage.py",
+    "line": 250,
+    "attribute": "_unattributed_context_bytes",
+    "function": "ConversationBudget.observe",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/model_budget.py",
+    "line": 35,
+    "attribute": "rendered_characters",
+    "function": "RenderedPromptLimitExceeded.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/model_budget.py",
+    "line": 36,
+    "attribute": "limit",
+    "function": "RenderedPromptLimitExceeded.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/model_budget.py",
+    "line": 137,
+    "attribute": "_delegate",
+    "function": "BudgetedModelAdapter.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/model_budget.py",
+    "line": 138,
+    "attribute": "_physical_call_limit",
+    "function": "BudgetedModelAdapter.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/model_budget.py",
+    "line": 139,
+    "attribute": "_pricing",
+    "function": "BudgetedModelAdapter.__init__",
+    "annotation": null,
+    "value_kind": "BoolOp"
+  },
+  {
+    "file": "src/fyralis/providers/model_budget.py",
+    "line": 140,
+    "attribute": "_records",
+    "function": "BudgetedModelAdapter.__init__",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/providers/model_budget.py",
+    "line": 141,
+    "attribute": "_records_lock",
+    "function": "BudgetedModelAdapter.__init__",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/providers/model_budget.py",
+    "line": 142,
+    "attribute": "_charged_calls",
+    "function": "BudgetedModelAdapter.__init__",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/providers/model_budget.py",
+    "line": 143,
+    "attribute": "_record_sink",
+    "function": "BudgetedModelAdapter.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/model_budget.py",
+    "line": 144,
+    "attribute": "_rendered_prompt_character_limit",
+    "function": "BudgetedModelAdapter.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/model_budget.py",
+    "line": 272,
+    "attribute": "_charged_calls",
+    "function": "BudgetedModelAdapter._recorded_deliberation",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_transport.py",
+    "line": 66,
+    "attribute": "diagnostics",
+    "function": "CodexCliTimeout.__init__",
+    "annotation": null,
+    "value_kind": "BoolOp"
+  },
+  {
+    "file": "src/fyralis/providers/codex_transport.py",
+    "line": 88,
+    "attribute": "diagnostic_response_bytes",
+    "function": "CodexCliProtocolError.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/codex_transport.py",
+    "line": 44,
+    "attribute": "failure_category",
+    "function": "CodexCliProviderError.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 83,
+    "attribute": "_nonce",
+    "function": "_ReadContinuations.__init__",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 84,
+    "attribute": "_choices",
+    "function": "_ReadContinuations.__init__",
+    "annotation": "dict[str, tuple[str, tuple[str, ...], int]]",
+    "value_kind": "Dict"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 85,
+    "attribute": "_entries",
+    "function": "_ReadContinuations.__init__",
+    "annotation": "dict[str, str]",
+    "value_kind": "Dict"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 86,
+    "attribute": "_goal_scopes",
+    "function": "_ReadContinuations.__init__",
+    "annotation": "dict[str, str]",
+    "value_kind": "Dict"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 87,
+    "attribute": "_goal_context_scope",
+    "function": "_ReadContinuations.__init__",
+    "annotation": "tuple[str, str] | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 388,
+    "attribute": "_rejected",
+    "function": "_StrictSearchArguments.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 389,
+    "attribute": "references",
+    "function": "_StrictSearchArguments.__init__",
+    "annotation": "AssimilationHandles | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 390,
+    "attribute": "invalid_learning_submit",
+    "function": "_StrictSearchArguments.__init__",
+    "annotation": "Callable[[object, list[dict[str, Any]], dict[str, Any]], dict[str, object]] | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 393,
+    "attribute": "invalid_learning_capability_publish",
+    "function": "_StrictSearchArguments.__init__",
+    "annotation": "Callable[[object, list[dict[str, Any]], dict[str, Any]], dict[str, object]] | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 396,
+    "attribute": "pass_budget_enabled",
+    "function": "_StrictSearchArguments.__init__",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 397,
+    "attribute": "tool_contracts",
+    "function": "_StrictSearchArguments.__init__",
+    "annotation": "Callable[[], Awaitable[list[Any]]] | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 398,
+    "attribute": "expose_shared_budget",
+    "function": "_StrictSearchArguments.__init__",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 399,
+    "attribute": "pass_calls",
+    "function": "_StrictSearchArguments.__init__",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 400,
+    "attribute": "pass_tool_limit",
+    "function": "_StrictSearchArguments.__init__",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 401,
+    "attribute": "pass_control_tools",
+    "function": "_StrictSearchArguments.__init__",
+    "annotation": "frozenset[str]",
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 402,
+    "attribute": "pass_control_reserve",
+    "function": "_StrictSearchArguments.__init__",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 403,
+    "attribute": "result_label",
+    "function": "_StrictSearchArguments.__init__",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 404,
+    "attribute": "budget_label",
+    "function": "_StrictSearchArguments.__init__",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 405,
+    "attribute": "checkpoint_budget",
+    "function": "_StrictSearchArguments.__init__",
+    "annotation": "Callable[[str, dict[str, Any]], dict[str, object]] | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 406,
+    "attribute": "contract_override",
+    "function": "_StrictSearchArguments.__init__",
+    "annotation": "Callable[[str, dict[str, Any], dict[str, Any]], dict[str, Any]] | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 409,
+    "attribute": "refresh_state_draft",
+    "function": "_StrictSearchArguments.__init__",
+    "annotation": "Callable[[], dict[str, Any]] | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 410,
+    "attribute": "learning_delivery_boundary",
+    "function": "_StrictSearchArguments.__init__",
+    "annotation": "Callable[[dict[str, Any]], dict[str, Any]] | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 411,
+    "attribute": "learning_response",
+    "function": "_StrictSearchArguments.__init__",
+    "annotation": "Callable[[CallToolResult, str], CallToolResult] | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 414,
+    "attribute": "learning_admission",
+    "function": "_StrictSearchArguments.__init__",
+    "annotation": "Callable[[CallToolRequestParams], CallToolResult | None] | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 417,
+    "attribute": "_delivery_lock",
+    "function": "_StrictSearchArguments.__init__",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 708,
+    "attribute": "_response_bytes",
+    "function": "_BearerAuthApp.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 709,
+    "attribute": "_app",
+    "function": "_BearerAuthApp.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 710,
+    "attribute": "_token",
+    "function": "_BearerAuthApp.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 711,
+    "attribute": "_rejected",
+    "function": "_BearerAuthApp.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 792,
+    "attribute": "_tool_call_limit",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 847,
+    "attribute": "token",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 848,
+    "attribute": "token_environment_variable",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": null,
+    "value_kind": "JoinedStr"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 849,
+    "attribute": "session_id",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": null,
+    "value_kind": "JoinedStr"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 850,
+    "attribute": "_read_continuations",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 851,
+    "attribute": "_navigation",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 852,
+    "attribute": "_refresh_context",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 853,
+    "attribute": "_execute_search",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 854,
+    "attribute": "_event_sink",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 855,
+    "attribute": "_tool_result_sink",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 856,
+    "attribute": "_event_context",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 857,
+    "attribute": "_execution_lock",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 858,
+    "attribute": "_host_defect",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": "SemanticHostDefect | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 859,
+    "attribute": "_host_defect_reported",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 860,
+    "attribute": "_learning_budget_checkpoint",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 861,
+    "attribute": "_learning_budget_receipt",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": "dict[str, object] | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 862,
+    "attribute": "_closed",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 863,
+    "attribute": "_call_ordinal",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 864,
+    "attribute": "_material_views",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": "dict[str, dict[str, Any]]",
+    "value_kind": "Dict"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 865,
+    "attribute": "_material_tools",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": null,
+    "value_kind": "BoolOp"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 867,
+    "attribute": "_material_limit",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": null,
+    "value_kind": "IfExp"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 868,
+    "attribute": "_socket",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": "socket.socket | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 869,
+    "attribute": "_server",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": "Server | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 870,
+    "attribute": "_thread",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": "Thread | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 873,
+    "attribute": "_mcp",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 890,
+    "attribute": "_mcp",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 97,
+    "attribute": "_choices",
+    "function": "_ReadContinuations.issue",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 204,
+    "attribute": "_goal_context_scope",
+    "function": "_ReadContinuations.goal_sources",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 892,
+    "attribute": "_mcp",
+    "function": "CodexSearchMcpServer.__init__",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 1484,
+    "attribute": "_material_views",
+    "function": "CodexSearchMcpServer._finalize_learning_response",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 152,
+    "attribute": "_entries",
+    "function": "_ReadContinuations.material",
+    "annotation": null,
+    "value_kind": "Subscript"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 224,
+    "attribute": "_goal_scopes",
+    "function": "_ReadContinuations.goal_sources",
+    "annotation": null,
+    "value_kind": "Subscript"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 3052,
+    "attribute": "_learning_budget_receipt",
+    "function": "CodexSearchMcpServer._checkpoint_learning_budget",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 2025,
+    "attribute": "_call_ordinal",
+    "function": "CodexSearchMcpServer._register_learning_hypothesis.learning_call",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 2396,
+    "attribute": "_call_ordinal",
+    "function": "CodexSearchMcpServer._register_learning_pass.pass_call",
+    "annotation": null,
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/providers/codex_search_mcp.py",
+    "line": 1491,
+    "attribute": "_material_views",
+    "function": "CodexSearchMcpServer._finalize_learning_response",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/app/capability_inquiries.py",
+    "line": 52,
+    "attribute": "learning_run_id",
+    "function": "CapabilityReviewIncomplete.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/app/capability_inquiries.py",
+    "line": 93,
+    "attribute": "_connect",
+    "function": "CapabilityInquiryService.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/capability_inquiries.py",
+    "line": 93,
+    "attribute": "_loop",
+    "function": "CapabilityInquiryService.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/capability_inquiries.py",
+    "line": 94,
+    "attribute": "_retrieval",
+    "function": "CapabilityInquiryService.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/capability_inquiries.py",
+    "line": 94,
+    "attribute": "_evidence",
+    "function": "CapabilityInquiryService.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/capability_inquiries.py",
+    "line": 95,
+    "attribute": "_authorizer",
+    "function": "CapabilityInquiryService.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/capability_inquiries.py",
+    "line": 95,
+    "attribute": "_clock",
+    "function": "CapabilityInquiryService.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/capability_requests.py",
+    "line": 107,
+    "attribute": "_connect",
+    "function": "CapabilityRequestService.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/capability_requests.py",
+    "line": 107,
+    "attribute": "_inquiries",
+    "function": "CapabilityRequestService.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/capability_requests.py",
+    "line": 107,
+    "attribute": "_retrieval",
+    "function": "CapabilityRequestService.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/capability_requests.py",
+    "line": 107,
+    "attribute": "_evidence",
+    "function": "CapabilityRequestService.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/capability_requests.py",
+    "line": 113,
+    "attribute": "_authorizer",
+    "function": "CapabilityRequestService.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/capability_requests.py",
+    "line": 113,
+    "attribute": "_clock",
+    "function": "CapabilityRequestService.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/capability_requests.py",
+    "line": 114,
+    "attribute": "_learning_principal",
+    "function": "CapabilityRequestService.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/app/capability_requests.py",
+    "line": 115,
+    "attribute": "_objects",
+    "function": "CapabilityRequestService.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/app/capability_requests.py",
+    "line": 116,
+    "attribute": "_capabilities",
+    "function": "CapabilityRequestService.__init__",
+    "annotation": null,
+    "value_kind": "Attribute"
+  },
+  {
+    "file": "src/fyralis/app/preparation.py",
+    "line": 80,
+    "attribute": "execution",
+    "function": "CompanyWorkPreparation.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/preparation.py",
+    "line": 80,
+    "attribute": "host_authority",
+    "function": "CompanyWorkPreparation.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/preparation.py",
+    "line": 81,
+    "attribute": "gap_recipe",
+    "function": "CompanyWorkPreparation.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/app/preparation.py",
+    "line": 82,
+    "attribute": "new_work_limits",
+    "function": "CompanyWorkPreparation.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/app/preparation.py",
+    "line": 83,
+    "attribute": "workflow_authoring",
+    "function": "CompanyWorkPreparation.__init__",
+    "annotation": "WorkflowTrialReader | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/app/preparation.py",
+    "line": 84,
+    "attribute": "origins",
+    "function": "CompanyWorkPreparation.__init__",
+    "annotation": "dict[str, Callable[[PrincipalContext, PreparationCommand], PreparationOrigin]]",
+    "value_kind": "Dict"
+  },
+  {
+    "file": "src/fyralis/app/preparation.py",
+    "line": 87,
+    "attribute": "historical_origins",
+    "function": "CompanyWorkPreparation.__init__",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/app/preparation.py",
+    "line": 88,
+    "attribute": "admission",
+    "function": "CompanyWorkPreparation.__init__",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/app/preparation.py",
+    "line": 89,
+    "attribute": "builder",
+    "function": "CompanyWorkPreparation.__init__",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "src/fyralis/app/preparation.py",
+    "line": 112,
+    "attribute": "origins",
+    "function": "CompanyWorkPreparation.install_origins",
+    "annotation": null,
+    "value_kind": "Attribute"
+  },
+  {
+    "file": "src/fyralis/app/preparation.py",
+    "line": 113,
+    "attribute": "historical_origins",
+    "function": "CompanyWorkPreparation.install_origins",
+    "annotation": null,
+    "value_kind": "Lambda"
+  },
+  {
+    "file": "src/fyralis/app/preparation.py",
+    "line": 116,
+    "attribute": "goal_inputs",
+    "function": "CompanyWorkPreparation.install_origins",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/app/preparation.py",
+    "line": 129,
+    "attribute": "workflow_authoring",
+    "function": "CompanyWorkPreparation.install_workflow_authoring",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/app/preparation.py",
+    "line": 130,
+    "attribute": "origins",
+    "function": "CompanyWorkPreparation.install_workflow_authoring",
+    "annotation": null,
+    "value_kind": "Attribute"
+  },
+  {
+    "file": "src/fyralis/app/preparation.py",
+    "line": 131,
+    "attribute": "historical_origins",
+    "function": "CompanyWorkPreparation.install_workflow_authoring",
+    "annotation": null,
+    "value_kind": "Lambda"
+  },
+  {
+    "file": "src/fyralis/app/preparation.py",
+    "line": 118,
+    "attribute": "origins",
+    "function": "CompanyWorkPreparation.install_origins",
+    "annotation": null,
+    "value_kind": "Attribute"
+  },
+  {
+    "file": "src/fyralis/app/preparation.py",
+    "line": 119,
+    "attribute": "origins",
+    "function": "CompanyWorkPreparation.install_origins",
+    "annotation": null,
+    "value_kind": "Attribute"
+  },
+  {
+    "file": "src/fyralis/app/preparation.py",
+    "line": 120,
+    "attribute": "historical_origins",
+    "function": "CompanyWorkPreparation.install_origins",
+    "annotation": null,
+    "value_kind": "Lambda"
+  },
+  {
+    "file": "src/fyralis/app/preparation.py",
+    "line": 123,
+    "attribute": "historical_origins",
+    "function": "CompanyWorkPreparation.install_origins",
+    "annotation": null,
+    "value_kind": "Subscript"
+  },
+  {
+    "file": "src/fyralis/app/workflow_learning.py",
+    "line": 113,
+    "attribute": "draft",
+    "function": "_ReviewedWorkflowLearning.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/workflow_learning.py",
+    "line": 113,
+    "attribute": "definition",
+    "function": "_ReviewedWorkflowLearning.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/workflow_learning.py",
+    "line": 113,
+    "attribute": "observation",
+    "function": "_ReviewedWorkflowLearning.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "src/fyralis/app/workflow_learning.py",
+    "line": 114,
+    "attribute": "command_id",
+    "function": "_ReviewedWorkflowLearning.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/app/workflow_learning.py",
+    "line": 115,
+    "attribute": "record",
+    "function": "_ReviewedWorkflowLearning.__init__",
+    "annotation": "CapabilityRecord | None",
+    "value_kind": "Constant"
+  },
+  {
+    "file": "src/fyralis/app/workflow_learning.py",
+    "line": 215,
+    "attribute": "record",
+    "function": "_ReviewedWorkflowLearning.run_learning_pass_with_tools",
+    "annotation": null,
+    "value_kind": "Subscript"
+  },
+  {
+    "file": "src/fyralis/app/workflow_learning.py",
+    "line": 252,
+    "attribute": "runtime",
+    "function": "WorkflowLearningPublisher.__init__",
+    "annotation": null,
+    "value_kind": "Name"
+  },
+  {
+    "file": "src/fyralis/app/workflow_learning.py",
+    "line": 253,
+    "attribute": "connect",
+    "function": "WorkflowLearningPublisher.__init__",
+    "annotation": null,
+    "value_kind": "BoolOp"
+  },
+  {
+    "file": "src/fyralis/app/workflow_learning.py",
+    "line": 254,
+    "attribute": "clock",
+    "function": "WorkflowLearningPublisher.__init__",
+    "annotation": null,
+    "value_kind": "BoolOp"
+  },
+  {
+    "file": "scripts/serve_company_preview.py",
+    "line": 73,
+    "attribute": "budget",
+    "function": "AskCalls.__init__",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "scripts/serve_company_preview.py",
+    "line": 79,
+    "attribute": "_lease",
+    "function": "AskCalls.__init__",
+    "annotation": null,
+    "value_kind": "Call"
+  },
+  {
+    "file": "scripts/serve_company_preview.py",
+    "line": 109,
+    "attribute": "directory",
+    "function": "AskCalls.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "scripts/serve_company_preview.py",
+    "line": 109,
+    "attribute": "runner",
+    "function": "AskCalls.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "scripts/serve_company_preview.py",
+    "line": 110,
+    "attribute": "_dispatch_lock",
+    "function": "AskCalls.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "scripts/serve_company_preview.py",
+    "line": 110,
+    "attribute": "_receipt_lock",
+    "function": "AskCalls.__init__",
+    "annotation": null,
+    "value_kind": "Tuple"
+  },
+  {
+    "file": "scripts/serve_company_preview.py",
+    "line": 90,
+    "attribute": "budget",
+    "function": "AskCalls.__init__",
+    "annotation": null,
+    "value_kind": "Call"
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "closed": true,
+  "ledger_unchanged": true,
+  "rerun_blocked_before_allowance": true,
+  "physical_calls": 5,
+  "unused_contacts": 3,
+  "additional_dispatch_waiting_for_time_authority": true
+}

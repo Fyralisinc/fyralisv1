@@ -1,0 +1,11 @@
+{
+  "files": {
+    "bill-photo.png": "8b96cbd372dfb51408eb3e5f7b1f5004fc54a44bcbf784d6eb9aea5563176f79",
+    "scanned-bill.pdf": "a4d3ddd1fdc6462894d96c509486de2ef528dc3c5fc58583424f966b1dd877b8",
+    "receiving-note.png": "abeb4ded3bad22bcdd6c0b8fe23f4630a3837a1184b93d6d536cef7b4df42bcd",
+    "noisy-initial.wav": "8b014f65f73d4a6bc69c24406e46ae418661a810108b3a4e165df74e89bb4551",
+    "noisy-correction.wav": "06e52346bc13eb23ad0b072e2d6a546fb429a889ee43a4a48a9e373cfe6a20f5"
+  },
+  "synthetic": true,
+  "noise": "Deterministic 13 dB nominal SNR broad/harmonic machinery-like noise, English macOS TTS; no real employee/plant recording."
+}

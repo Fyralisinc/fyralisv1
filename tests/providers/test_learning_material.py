@@ -40,6 +40,56 @@ def test_every_kind_is_indexed_and_exactly_readable():
     assert observed == read_material(request, tuple(f"entry-{i}" for i in range(6)))
 
 
+def test_unchanged_delivery_does_not_reproject_complete_material():
+    from unittest.mock import patch
+
+    import fyralis.providers.learning_material as material
+
+    request = request_with_entries()
+    delivery = material.LearningMaterialDelivery()
+    with patch.object(material, "MaterialEntry", wraps=material.MaterialEntry) as build:
+        first = delivery.context(request)
+        initial = build.call_count
+        repeated = delivery.context(request)
+        assert repeated.index == ()
+        assert repeated.eligible_entry_version_ids == first.eligible_entry_version_ids
+        assert build.call_count == initial
+
+
+def test_added_material_projects_only_new_record_without_sharing_question_eligibility():
+    from unittest.mock import patch
+
+    import fyralis.providers.learning_material as material
+
+    request = request_with_entries()
+    history = request.trajectories[0]
+    added = history.entries[0].model_copy(update={"entry_version_id": "entry-new"})
+    changed = request.model_copy(
+        update={
+            "trajectories": (history.model_copy(update={"entries": (*history.entries, added)}),),
+        }
+    )
+    delivery = material.LearningMaterialDelivery()
+    with patch.object(material, "MaterialEntry", wraps=material.MaterialEntry) as build:
+        delivery.context(request)
+        initial = build.call_count
+        delta = delivery.context(changed)
+        assert tuple(row.entry_version_id for row in delta.index) == ("entry-new",)
+        assert build.call_count == initial + 1
+        other_question = changed.model_copy(
+            update={
+                "seed_id": "other-question",
+                "trajectories": (history.model_copy(update={"entries": (added,)}),),
+            }
+        )
+        narrowed = delivery.context(other_question)
+        assert set(narrowed.eligible_entry_version_ids) == {"entry-new", "learned"}
+        assert build.call_count == initial + 1
+    assert {row.entry_version_id for row in material.material_context(changed).index} == set(
+        delta.eligible_entry_version_ids
+    )
+
+
 @pytest.mark.parametrize(
     "ids", [(), ("missing",), ("entry-0", "entry-0"), tuple(f"entry-{i}" for i in range(7))]
 )
@@ -158,3 +208,28 @@ def test_goal_delivery_survives_typed_roundtrip_change_removal_and_fresh_session
     cleared = roundtrip(delivery.context(changed.model_copy(update={"goal_context": None})))
     assert cleared["goal_context_update"] == "replace" and "goal_context" not in cleared
     assert material_context(request) == full
+
+
+def test_known_capability_catalog_reuses_delivery_but_exact_reads_and_restore_stay_complete():
+    from fyralis.providers.learning_material import LearningMaterialDelivery
+    from fyralis.semantic_loop.capabilities import CapabilityView
+    from tests.capabilities.test_core import apply, create
+
+    (record,) = apply((create(),))
+    view = CapabilityView(record=record)
+    request = request_with_entries().model_copy(update={"capability_context": (view,)})
+    delivery = LearningMaterialDelivery()
+    page = {"capabilities": [view.model_dump(mode="json")], "complete": True, "next_offset": None}
+    assert delivery.capability_page(page) == page  # Not previously delivered.
+    first = delivery.context(request)
+    assert first.capability_context == () and first.capability_context_update == "reuse"
+    reuse = delivery.capability_page(page)
+    assert reuse["capabilities"] == [] and reuse["capability_context_update"] == "reuse"
+    assert reuse["capability_references"] == [{"capability_id": record.capability_id, "version": 1}]
+    assert reuse["complete"] is True and reuse["next_offset"] is None
+    assert delivery.capability_page(page, exact=True) == page
+    changed = view.model_copy(update={"needs_review": True, "review_reasons": ("changed",)})
+    assert delivery.capability_page({"capabilities": [changed.model_dump(mode="json")]})[
+        "capabilities"
+    ] == [changed.model_dump(mode="json")]
+    assert delivery.context(request, restore=True).capability_context == (view,)

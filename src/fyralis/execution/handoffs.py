@@ -103,13 +103,33 @@ def materialize_handoffs(
             raise ToolRejected(
                 "handoff_pointer_invalid", "Correct the declared typed source or argument."
             ) from error
+    typed = dispatcher.validate_arguments(
+        principal, invocation.model_copy(update={"arguments_json": canonical_json(arguments)})
+    )
+    arguments = typed.model_dump(mode="json")
     for constraint in frame.request.argument_constraints:
         if constraint.step_key != step_key or constraint.tool != invocation.tool:
             continue
         try:
-            same = (
-                canonical_json(json_pointer(arguments, constraint.pointer))
-                == constraint.equals_json
+            expected = copy.deepcopy(arguments)
+            if constraint.pointer:
+                _assign(expected, constraint.pointer, json.loads(constraint.equals_json))
+            else:
+                expected = json.loads(constraint.equals_json)
+            for handoff in declared:
+                if handoff.argument_pointer.startswith(constraint.pointer + "/"):
+                    # Only this already validated, current native handoff may replace
+                    # a descendant of the fixed container. All siblings stay immutable.
+                    _assign(
+                        expected,
+                        handoff.argument_pointer,
+                        json_pointer(arguments, handoff.argument_pointer),
+                    )
+            expected = (
+                type(typed).model_validate_json(canonical_json(expected)).model_dump(mode="json")
+            )
+            same = canonical_json(json_pointer(arguments, constraint.pointer)) == canonical_json(
+                json_pointer(expected, constraint.pointer)
             )
         except (KeyError, IndexError, TypeError, ValueError):
             same = False
@@ -119,6 +139,8 @@ def materialize_handoffs(
                 "Use the original grounded argument for this step.",
                 fields=(constraint.pointer,),
             )
-    materialized = invocation.model_copy(update={"arguments_json": canonical_json(arguments)})
-    dispatcher.validate_arguments(principal, materialized)
-    return materialized
+    return ToolInvocation.model_validate_json(
+        canonical_json(
+            {**invocation.model_dump(mode="json"), "arguments_json": canonical_json(arguments)}
+        )
+    )

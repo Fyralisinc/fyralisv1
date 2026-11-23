@@ -1,0 +1,41 @@
+{
+  "learning_run_id": "capability-review:e3c2babbb769e477a042f57f662b88bf",
+  "result": {
+    "learning_run_id": "capability-review:e3c2babbb769e477a042f57f662b88bf",
+    "outcomes": [
+      {
+        "capability_writes": [
+          {
+            "capability_id": "capability:c9e28a571b77df6fddaf5e1ac51df4643dfbbf69",
+            "version": 1
+          },
+          {
+            "capability_id": "capability:0495e3317928e07bc4939cf7804075d4d3f4920b",
+            "version": 1
+          }
+        ],
+        "tenant_id": "human-value:positive",
+        "seed_id": "capability-review:e3c2babbb769e477a042f57f662b88bf:seed:1:a2a032564b39",
+        "disposition": "investigation",
+        "provider_calls": 0,
+        "search_count": 1,
+        "admission_receipt": null,
+        "state_write": null,
+        "investigation_ids": [
+          "inv_1fd3aafc28b7587ec4fa7ff85132c311"
+        ],
+        "reason": "Working explanation (provisional):\nA-204 has a bounded attributed work sequence: Maya says code and unit tests were done when she marked the issue complete Monday; release acceptance still required integration checks in a shared partner test environment; the team waited for a reserved Thursday window coordinated in a release meeting; she ran checks for about half an hour and deployment followed. The tracker corroborates the milestone gap but contains no intervening steps. The checked snapshot returned only Maya's answer and the original summarized account, not the calendar, release meeting, procedure, approval, or A-197/A-201 intervening records. This supports a partial operating map for A-204, including the separately useful integration check step, without proving check outcome criteria, release authorization, documentation, approval, recurrence, or the cause of the other two gaps. For A-197 and A-201, similar acceptance windows versus different contingencies remain live explanations. Next search or participant accounts for those releases should identify their steps and decision conditions; an original A-204 window or procedure record is useful only if a claim about coordination or policy is consequential. Maya already gave a usable account and cannot provide the calendar or certify approval, so another interruption to her now has low marginal value.\n\nPublication assessment:\nMaya's reply materially explains the A-204 milestone gap as an attributed episode, while the two earlier gaps could reflect the same acceptance-window sequence or different contingencies. The searched snapshot returned only the tracker summary and Maya's answer, so it does not distinguish those accounts for A-197 and A-201. The inquiry remains useful for interpreting what implementation completion signifies versus deployment across these releases; no further interruption to Maya is justified because she already supplied the sequence and cannot provide the original calendar or certify approval.\n\nRead coverage (bounded):\nOnly the complete S1 and S2 observed statements and two returned source records in this snapshot were examined; no original A-197/A-201 release record, A-204 calendar, meeting record, procedure or approval record was returned.\nNo claim is made that such records do not exist outside this snapshot.",
+        "completed_at": "2026-11-12T18:30:24.980867Z",
+        "replayed": true
+      }
+    ],
+    "provider_sessions": 1,
+    "replayed": false
+  },
+  "assessment": null,
+  "question_id": null,
+  "investigation_id": "inv_1fd3aafc28b7587ec4fa7ff85132c311",
+  "question": null,
+  "resolution_need": "Find release records or firsthand accounts for A-197 and A-201 that identify each interval's actual work, release acceptance conditions, window coordination and deployment decision; compare those with Maya's attributed A-204 sequence. Seek the A-204 meeting or calendar record only if corroborating that window becomes consequential, and require a procedure record or approval evidence before asserting documented or approved policy.",
+  "human_question": null
+}

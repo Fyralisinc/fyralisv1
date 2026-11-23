@@ -3,8 +3,7 @@
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from fyralis.app.compose import RuntimeApplication
-    from fyralis.app.goal_host import GoalHostPolicy
+    from fyralis.app import GoalHostPolicy, RuntimeApplication
 
 
 def product_availability(
@@ -31,6 +30,11 @@ def product_availability(
             owner_options.append({"object_id": str(owner_id), "name": owner.canonical_name})
     human = policy.actor_object_id is not None
     operations = {
+        "human_reports": human and bool(policy.human_report_owner_object_ids),
+        "human_attention": policy.human_contact_policy is not None,
+        "understanding": bool(
+            policy.product_goal_owner_object_ids | policy.human_report_owner_object_ids
+        ),
         "company_write": bool(policy.product_goal_owner_object_ids),
         "ask": True,
         "work": getattr(runtime, "work", None) is not None,
@@ -41,6 +45,9 @@ def product_availability(
         and bool(policy.next_inquiry_owner_object_ids),
         "goal_create": bool(owner_options),
         "goal_revise": bool(owner_options),
+        "feedback": human
+        and configured("goal_clarifications")
+        and bool(policy.clarification_owner_object_ids),
         "clarification": human
         and configured("goal_clarifications")
         and bool(policy.clarification_owner_object_ids),

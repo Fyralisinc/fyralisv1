@@ -36,6 +36,7 @@ _SOURCES = (
     "signal",
     "slack",
     "telegram",
+    "whatsapp",
 )
 _STAGES = ("raw", "normalized", "control", "dlq")
 _SOURCE_STAGES = {
@@ -56,6 +57,7 @@ _SOURCE_STAGES = {
     "signal": frozenset(_STAGES),
     "slack": frozenset(_STAGES),
     "telegram": frozenset(_STAGES),
+    "whatsapp": frozenset({"raw", "control", "dlq"}),
 }
 _TOPIC_PREFIX = "fyralis.v1."
 
@@ -282,7 +284,10 @@ class KafkaConfirmedPublisher:
         )
 
     def publish_output_confirmed(
-        self, output: NormalizationOutputV1
+        self,
+        output: NormalizationOutputV1,
+        *,
+        partition_key: str | None = None,
     ) -> NormalizationPublishReceiptV1:
         required_stage = {
             "normalized_envelope": "normalized",
@@ -295,6 +300,7 @@ class KafkaConfirmedPublisher:
             stream_name=output.stream_name,
             message_key=output.message_key,
             message=output.payload,
+            partition_key=partition_key,
         )
         return NormalizationPublishReceiptV1(
             stream_name=topic,

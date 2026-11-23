@@ -5,6 +5,8 @@ import { BrowserRouter } from "react-router-dom";
 import { App } from "./app/App";
 import "./design/tokens.css";
 import "./design/app.css";
+import "./design/workspace.css";
+import "./design/decision-review.css";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 15_000, retry: 1 } },

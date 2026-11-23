@@ -1,0 +1,45 @@
+{
+  "configured_team_slack": {
+    "submission_id": "f1d65aa0ad9ccefec97b1d186e0636ea2fb597139b31ac3c003a2043fc44ccf5",
+    "state": "published",
+    "understanding_state": "pending",
+    "uploads": [
+      {
+        "upload_id": "89b505b4ba63f553e13432dd064012b485768eedc468e979389ae182334317af",
+        "state": "captured",
+        "kind": "pdf",
+        "content_digest": "a4d3ddd1fdc6462894d96c509486de2ef528dc3c5fc58583424f966b1dd877b8",
+        "original_url": "/media/uploads/89b505b4ba63f553e13432dd064012b485768eedc468e979389ae182334317af/original"
+      }
+    ],
+    "evidence_ids": [
+      "ev_5a0cffd1d0d921cba6a17662133151fd",
+      "ev_ec6e888ecadb5a16f3c482496cf46285",
+      "ev_df83b2670578de1597fcb5af4794ac14",
+      "ev_7e4ea93cdc4247bc5f9088048ce54ebc"
+    ],
+    "issue": null,
+    "question_id": null,
+    "owner_object_id": null,
+    "subject_object_ids": [],
+    "occurred_at": null,
+    "caption": "",
+    "current": []
+  },
+  "configured_team_worker": {
+    "status": "completed",
+    "items": []
+  },
+  "explicit_slack_source_worker": {
+    "type": "_AtomicJointRepairExhausted",
+    "message": "atomic joint proposal rejected after two repairs: {'code': 'new_context_requires_review', 'path': 'response', 'new_state': [], 'new_goals': [], 'new_investigations': [{'handle': {'token': 'ih_26d34225f0991bd41081e7ed'}, 'focus_object_handles': [{'kind': 'object', 'token': 'h_4791b24af901b96077fb4706'}], 'question': 'For the B-042 case Maya identified, what do the original voice/photo and corresponding receiving record establish about the received quantity and delivery line, if any?', 'materiality': \"The invoice reading shows 17.0 metric tonnes, while Maya's voice is rendered as an unchecked thought of 16 tons and she cannot identify the delivery line. Different answers would change the bill-to-delivery check if B-042 is operational.\", 'resolution_need': \"Check whether B-042 is an operational or synthetic example, inspect the original voice and invoice where the quantity or negation matters, and find the corresponding receiving note or establish that none exists. Confirm quantity and delivery association without inferring them from Maya's usual line.\", 'working_state': \"Working explanation (provisional):\\nMaya's authenticated caption says she handles CementCo supplier-bill checks against delivery records and connects her voice and photo to B-042. This supports a bounded reported practice of comparing supplier bills with delivery records, with Maya as the reported responsible person. It does not establish a written or approved procedure, a completed B-042 check, or a reliable method or approval authority. The photo's fallible reading labels the sheet 'SYNTHETIC - Quarry Supply', lists 17.0 metric tonnes and USD 770, and says goods receipt is separate and invoice is not dispatch/payment approval. The voice's fallible reading attributes to Maya an unchecked '16 tons were unladen', unknown delivery line, and a garbled negation about checking the receiving note; no segment being flagged unclear does not certify these words. The authenticated caption identifies the media as her B-042 account, but does not verify the disputed words or prove an operational delivery. Search across available caption and media sources found no receiving note or later correction; that bounded retrieval does not establish that no note exists. A real short receipt, a misheard quantity or different quantity concept, and a synthetic example remain possible. Maya's usual packing line 4 cannot identify the delivery line. Next evidence should establish whether this was an operational delivery or example, then use the actual receipt or targeted correction to determine quantity and line. No financial or payment decision follows from the present records.\\n\\nPublication assessment:\\nThe original media scopes returned only fallible machine readings. The printed sheet is labeled synthetic and directs goods receipt to a separate record; no matching receipt or later correction appeared in the bounded source search. Thus it is still unclear whether there was an actual B-042 receipt to compare, whether the voice's 16-ton phrase was read correctly or refers to the same quantity, and which line, if any, was involved. A real short receipt, a transcription or quantity-concept difference, and a synthetic example remain competing accounts. Clarifying operational scope first would determine whether receipt evidence is expected and how to interpret the discrepancy. The existing inquiry remains consequential for Maya's reported bill checking; neither the sheet nor her usual line resolves it.\", 'next_needed': 'Establish whether B-042 was tied to an actual delivery or was an example; if actual, inspect the corresponding receiving record and clarify the fallible voice wording to determine received quantity and delivery line.', 'progress_count': 1, 'no_progress_count': 0, 'created_at': '2026-11-21T09:48:42.245753+05:45', 'created_evidence_sequence': 5, 'last_evaluated_evidence_sequence': 5, 'matching_evidence_handles': [{'kind': 'evidence', 'token': 'h_53b762bf234a973306b7d76f'}, {'kind': 'evidence', 'token': 'h_dc78ed10085974b8d41ca6ba'}], 'activation_routes': ['focus_resolution']}], 'allowed_tools': [<SemanticToolName.SEARCH_MEMORY: 'search_memory'>, <SemanticToolName.UPDATE_OBJECT_STATE: 'update_object_state'>, <SemanticToolName.OPEN_INVESTIGATION: 'open_investigation'>, <SemanticToolName.CONTINUE_INVESTIGATION: 'continue_investigation'>, <SemanticToolName.RESOLVE_INVESTIGATION: 'resolve_investigation'>, <SemanticToolName.REJECT_INVESTIGATION: 'reject_investigation'>, <SemanticToolName.NO_CHANGE: 'no_change'>]}"
+  },
+  "initial_zero_contact_setup": {
+    "type": "PermissionError",
+    "message": "Human processing requires explicit authority and a source-bound gate"
+  },
+  "correction_helper_failure": {
+    "type": "AssertionError",
+    "message": "Traceback (most recent call last):\n  File \"/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/plant-media-qualification-20261120/qualified/cold.py\", line 12, in <module>\n    app=compose_runtime(connect,NoModel(),identity_model=NoModel(),scientific_learning_model=NoModel(),media_objects=LocalRawObjectStore(v['objects']))\n                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/src/fyralis/connectors/runtime/local_objects.py\", line 16, in __init__\n    self.root = root.expanduser().resolve()\n                ^^^^^^^^^^^^^^^\nAttributeError: 'str' object has no attribute 'expanduser'\n"
+  }
+}

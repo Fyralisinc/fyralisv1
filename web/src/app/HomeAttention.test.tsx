@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { screen, within, waitFor } from "@testing-library/react";
 import { renderProduct as render } from "../test/render";
 import userEvent from "@testing-library/user-event";
@@ -6,7 +7,8 @@ import { fixtureCompany, fixtureFocus, fixtureWaiting } from "../data/fixture";
 import type { PersonalGoals } from "../model";
 import { PersonalGoalHome } from "./PersonalGoalHome";
 import { GoalDraftProvider } from "./GoalDrafts";
-import { homeAttention } from "./homeAttention";
+import { GoalBrief } from "./GoalBrief";
+import { homeAttention, type GoalAttentionIntent } from "./homeAttention";
 
 function records(): PersonalGoals {
   const focus = structuredClone(fixtureFocus("atlas"));
@@ -65,18 +67,72 @@ const handlers = () => ({
   onBrowseCompany: vi.fn(),
 });
 
+// Component proof keeps the native review/draft custody while Home delegates to Goal.
+function AttentionJourney({
+  data,
+  events,
+  waiting = [],
+}: {
+  data: PersonalGoals;
+  events: ReturnType<typeof handlers>;
+  waiting?: typeof fixtureWaiting;
+}) {
+  const [opened, setOpened] = useState(false);
+  const [attention, setAttention] = useState<GoalAttentionIntent>();
+  const item = data.core!.items[0];
+  const focus = {
+    ...fixtureFocus(item.goal.goal_id),
+    goal: item.goal,
+    gap: item.gap,
+  };
+  return opened ? (
+    <>
+      <button onClick={() => setOpened(false)}>Back to Home</button>
+      <GoalBrief
+        goal={item.goal}
+        focus={focus}
+        personId={data.person_id ?? undefined}
+        attention={attention}
+        onAttentionHandled={() => setAttention(undefined)}
+        loading={false}
+        failed={false}
+        waiting={waiting}
+        onRetry={events.onRetry}
+        onOpenEvidence={events.onOpenSource}
+        onOpenDecision={events.onOpenDecision}
+      />
+    </>
+  ) : (
+    <PersonalGoalHome
+      data={data}
+      {...events}
+      waiting={waiting}
+      onOpenGoal={(id, target) => {
+        events.onOpenGoal(id, target);
+        if (target) setAttention({ goalId: id, target, request: Date.now() });
+        setOpened(true);
+      }}
+    />
+  );
+}
+
 describe("Home makes supported intervention directly available", () => {
   beforeEach(() => {
     HTMLElement.prototype.scrollIntoView = vi.fn();
   });
-  it("opens the exact saved check, preserves edits, and returns focus without a goal read", async () => {
+  it("opens the Goal then its exact saved check, preserving edits and returning focus", async () => {
     const events = handlers();
     const data = records();
     const user = userEvent.setup();
     render(
       <GoalDraftProvider>
-        <PersonalGoalHome data={data} {...events} />
+        <AttentionJourney data={data} events={events} />
       </GoalDraftProvider>,
+    );
+    await user.click(
+      screen.getByRole("button", {
+        name: /^Open (?:goal: )?Atlas is live for enterprise customers$/,
+      }),
     );
     const open = screen.getByRole("button", {
       name: "Review confirmation: Check Legal approval.",
@@ -118,67 +174,93 @@ describe("Home makes supported intervention directly available", () => {
     expect(
       screen.getByRole("textbox", { name: "Follow-up message" }),
     ).toHaveValue("Could you confirm the next Legal review?");
-    expect(events.onOpenGoal).not.toHaveBeenCalled();
-  });
-  it("withdraws personal action after a failed read and completes a corrected retry", async () => {
-    const events = handlers();
-    const data = records();
-    const user = userEvent.setup();
-    const view = render(<PersonalGoalHome data={data} {...events} />);
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: "Back to Home" }));
+    await user.click(
+      screen.getByRole("button", {
+        name: /^Open (?:goal: )?Atlas is live for enterprise customers$/,
+      }),
+    );
     await user.click(
       screen.getByRole("button", {
         name: "Review confirmation: Check Legal approval.",
       }),
     );
+    expect(
+      screen.getByRole("textbox", { name: "Follow-up message" }),
+    ).toHaveValue("Could you confirm the next Legal review?");
+    expect(events.onOpenGoal).toHaveBeenCalledTimes(2);
+  });
+  it("withdraws the attention entry after a failed Home read and completes corrected retry", async () => {
+    const events = handlers();
+    const data = records();
+    const user = userEvent.setup();
+    const view = render(<PersonalGoalHome data={data} {...events} />);
+    expect(
+      screen.getByRole("button", {
+        name: /^Open (?:goal: )?Atlas is live for enterprise customers$/,
+      }),
+    ).toBeVisible();
     view.rerender(<PersonalGoalHome data={data} {...events} failed />);
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(
       screen.queryByRole("button", {
-        name: "Review confirmation: Check Legal approval.",
+        name: /^Open (?:goal: )?Atlas is live for enterprise customers$/,
       }),
-    ).not.toBeInTheDocument();
+    ).toBeNull();
     await user.click(screen.getByRole("button", { name: "Try again" }));
     expect(events.onRetry).toHaveBeenCalledOnce();
     view.rerender(<PersonalGoalHome data={data} {...events} />);
     await user.click(
       screen.getByRole("button", {
-        name: "Review confirmation: Check Legal approval.",
+        name: /^Open (?:goal: )?Atlas is live for enterprise customers$/,
       }),
     );
-    expect(
-      screen.getByRole("dialog", { name: "Review confirmation" }),
-    ).toBeVisible();
+    expect(events.onOpenGoal).toHaveBeenCalledWith(
+      "atlas",
+      expect.objectContaining({
+        kind: "condition",
+        id: "atlas-gap-1:condition:1",
+      }),
+    );
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
   it("shows decision input and affected goal without hiding other checks on that goal", async () => {
     const events = handlers();
     const data = records();
     const user = userEvent.setup();
     render(
-      <PersonalGoalHome data={data} {...events} waiting={fixtureWaiting} />,
+      <AttentionJourney data={data} events={events} waiting={fixtureWaiting} />,
     );
     const requests = within(
       screen.getByRole("article", {
         name: "Atlas is live for enterprise customers",
       }),
     );
-    expect(requests.queryByText(fixtureWaiting[0].why)).toBeNull();
-    expect(requests.getByRole("heading", { level: 2 })).toBeVisible();
+    expect(requests.getByText(fixtureWaiting[0].why)).toBeVisible();
+    expect(
+      requests.getByRole("button", {
+        name: /^Open (?:goal: )?Atlas is live for enterprise customers$/,
+      }),
+    ).toBeVisible();
     expect(requests.queryByText("Decision context")).toBeNull();
     await user.click(
       requests.getByRole("button", {
-        name: "Open Atlas is live for enterprise customers",
+        name: /^Open (?:goal: )?Atlas is live for enterprise customers$/,
       }),
     );
-    expect(events.onOpenGoal).toHaveBeenCalledWith("atlas");
+    expect(events.onOpenGoal).toHaveBeenCalledWith("atlas", {
+      kind: "decision",
+      id: fixtureWaiting[0].item_id,
+    });
     await user.click(
-      requests.getByRole("button", {
+      screen.getByRole("button", {
         name: `Review decision: ${fixtureWaiting[0].title}`,
       }),
     );
     expect(events.onOpenDecision).toHaveBeenCalledWith(
       fixtureWaiting[0].item_id,
     );
-    await user.click(requests.getByText(/Other requests/));
     await user.click(
       screen.getByRole("button", {
         name: "Review confirmation: Check Rollback verification.",
@@ -199,7 +281,7 @@ describe("Home makes supported intervention directly available", () => {
       "atlas-gap-1:condition:2",
     );
   });
-  it("offers saved company assessments when personal connections are empty without inventing personal actions", async () => {
+  it("keeps saved company assessments out of an empty personal priorities view", () => {
     const data = records();
     const item = data.core!.items[0];
     const company = {
@@ -207,34 +289,19 @@ describe("Home makes supported intervention directly available", () => {
       goal_gaps: [{ goal_id: item.goal.goal_id, gap: item.gap }],
       goal_index: { ...fixtureCompany.goal_index, next_cursor: "more" },
     };
-    const onReadCompanyContext = vi.fn();
     render(
       <PersonalGoalHome
-        onReadCompanyContext={onReadCompanyContext}
         data={{ ...data, core: { ...data.core!, items: [] } }}
         companyRecords={company}
         {...handlers()}
       />,
     );
-    expect(onReadCompanyContext).not.toHaveBeenCalled();
-    await userEvent
-      .setup()
-      .click(screen.getByText("Browse saved company context", { exact: true }));
-    await waitFor(() => expect(onReadCompanyContext).toHaveBeenCalledOnce());
     expect(
       screen.queryByRole("button", { name: /Review confirmation:/ }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("group", { name: "Saved company assessments" }),
-    ).toBeVisible();
-    expect(
-      screen.getByRole("button", { name: "Explore company goals →" }),
-    ).toBeVisible();
-    expect(
-      screen.getByText(
-        "Company records, shown without a personal priority ranking.",
-      ),
-    ).toBeVisible();
+      screen.queryByRole("group", { name: "Saved company assessments" }),
+    ).not.toBeInTheDocument();
     for (const freshness of ["stale", "unavailable", "unassessed"] as const)
       expect(
         homeAttention({
@@ -270,45 +337,10 @@ describe("Home makes supported intervention directly available", () => {
       ).toHaveTextContent(
         state === "failed"
           ? "Your personal goals couldn’t be loaded"
-          : "Reading your goal connections",
+          : "Reading your goals",
       );
     },
   );
-  it("explains an empty company fallback when saved assessments belong to earlier Goal versions", async () => {
-    const data = records();
-    const item = data.core!.items[0];
-    render(
-      <PersonalGoalHome
-        {...handlers()}
-        data={{ ...data, core: { ...data.core!, items: [] } }}
-        companyRecords={{
-          ...fixtureCompany,
-          goal_index: { ...fixtureCompany.goal_index, goals: [item.goal] },
-          goal_gaps: [
-            {
-              goal_id: item.goal.goal_id,
-              gap: { ...item.gap, goal_version_id: "earlier-goal-version" },
-            },
-          ],
-        }}
-      />,
-    );
-    await userEvent
-      .setup()
-      .click(screen.getByText("Browse saved company context", { exact: true }));
-    const context = within(
-      screen.getByRole("group", { name: "Saved company assessments" }),
-    );
-    expect(
-      context.getByText(
-        "No saved assessments are available in these loaded records.",
-      ),
-    ).toBeVisible();
-    expect(context.getAllByRole("button")).toHaveLength(1);
-    expect(
-      context.getByRole("button", { name: "Explore company goals →" }),
-    ).toBeVisible();
-  });
   it("keeps owned but unassigned checks out of personal attention and retires resolved interventions", () => {
     const data = records();
     const item = data.core!.items[0];
@@ -334,7 +366,7 @@ describe("Home makes supported intervention directly available", () => {
     }));
     render(<PersonalGoalHome data={data} {...handlers()} />);
     const region = screen.getByRole("region", {
-      name: "Ways to move your goals forward",
+      name: "Needs you",
     });
     expect(within(region).getAllByRole("article")).toHaveLength(3);
     await userEvent.setup().click(
@@ -345,9 +377,7 @@ describe("Home makes supported intervention directly available", () => {
     expect(within(region).getAllByRole("article")).toHaveLength(6);
     await waitFor(() =>
       expect(
-        within(
-          within(region).getAllByRole("heading", { level: 2 })[3],
-        ).getByRole("button"),
+        within(region).getAllByRole("button", { name: /^Open / })[3],
       ).toHaveFocus(),
     );
     await userEvent

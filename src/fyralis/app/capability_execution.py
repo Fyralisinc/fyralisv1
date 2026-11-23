@@ -8,21 +8,22 @@ from psycopg import Connection
 from pydantic import Field, model_validator
 
 from fyralis.app.demonstrations import DemonstrationBasis
-from fyralis.execution.preparation_validation import PreparationSchemaValidation, validate_preparation
 from fyralis.execution import (
     BoundStep,
     CapabilityBindingRef,
-    LiteralValue,
+    PreparationSchemaValidation,
     PreparationTemplate,
     QualifiedStep,
-    SlotValue,
     WorkFrame,
     WorkInput,
     WorkRequest,
     WorkService,
     bound_step_key,
+    validate_preparation,
 )
+from fyralis.execution.workflow_authoring import WorkflowComponent
 from fyralis.foundation import AccessLabel, Contract, EvidenceId, PrincipalContext
+from fyralis.objects import ObjectPublicationFence
 from fyralis.semantic_loop import (
     CapabilityReference,
     CapabilityView,
@@ -53,6 +54,9 @@ class CapabilityExecutionBinding(Contract):
     version: int = Field(ge=1)
     step_tools: tuple[StepTool, ...] = Field(min_length=1, max_length=100)
     demonstrations: tuple[EvidenceId, ...] = Field(min_length=1, max_length=32)
+    components: tuple[CapabilityBindingRef, ...] = Field(
+        default=(), max_length=12, exclude_if=lambda value: not value
+    )
     format_version: int | None = Field(
         default=None, ge=1, le=1, exclude_if=lambda value: value is None
     )
@@ -67,6 +71,7 @@ class CapabilityExecutionBinding(Contract):
     def versioned_preparation(self) -> "CapabilityExecutionBinding":
         if self.format_version is None and (
             self.preparation is not None
+            or self.components
             or self.demonstration_bases
             or any(item.capability_id is not None for item in self.step_tools)
         ):
@@ -125,10 +130,8 @@ class CapabilityExecutionService:
                 if current
                 else self._version(principal, reference)
             )
-            if (
-                view.record.version != reference.version
-                or view.record.status != "active"
-                or (current and view.needs_review)
+            if view.record.version != reference.version or (
+                current and (view.record.status != "active" or view.needs_review)
             ):
                 raise PermissionError("The exact composed capability requires current review")
             for step in view.record.definition.steps:
@@ -229,26 +232,47 @@ class CapabilityExecutionService:
             else self._version(principal, binding.capability)
         )
         if (
-            view.record.status != "active"
-            or (current and view.needs_review)
-            or view.record.version != binding.capability.version
-        ):
+            current and (view.record.status != "active" or view.needs_review)
+        ) or view.record.version != binding.capability.version:
             raise PermissionError("Reassess the capability before execution")
-        steps = {step.key for step in view.record.definition.steps}
-        available = {
-            tool.tool: tool
-            for tool in self.tools.discover(
-                principal, refs=frozenset(item.tool for item in binding.step_tools)
-            )
+        direct_components = {
+            (s.component.capability_id, s.component.version)
+            for s in view.record.definition.steps
+            if s.component is not None
         }
-        if any(
-            item.tool not in available
-            or (binding.preparation is None and item.step_key not in steps)
-            for item in binding.step_tools
+        if len(set(binding.components)) != len(binding.components):
+            raise ValueError("Executable component bindings must be unique")
+        if (
+            binding.components
+            and {(ref.capability_id, ref.capability_version) for ref in binding.components}
+            != direct_components
         ):
-            raise ValueError(
-                "Bind existing capability steps to currently available exact tool versions"
+            raise ValueError("Pin every declared child capability's exact execution binding")
+        for ref in binding.components:
+            if (ref.capability_id, ref.capability_version) not in direct_components:
+                raise ValueError("Bind only an exact declared child capability")
+            self._read(
+                principal,
+                CapabilityReference(
+                    capability_id=ref.capability_id, version=ref.capability_version
+                ),
+                ref.binding_version,
+                current=current,
             )
+        steps = {step.key for step in view.record.definition.steps}
+        if binding.preparation is None and any(
+            item.step_key not in steps for item in binding.step_tools
+        ):
+            raise ValueError("Bind tools only to existing capability steps")
+        if current:
+            available = {
+                tool.tool: tool
+                for tool in self.tools.discover(
+                    principal, refs=frozenset(item.tool for item in binding.step_tools)
+                )
+            }
+            if any(item.tool not in available for item in binding.step_tools):
+                raise PermissionError("Execution binding requires current access to its exact tools")
         for evidence_id in binding.demonstrations:
             self.read_demonstration(principal, evidence_id)
         if binding.demonstration_bases:
@@ -265,7 +289,10 @@ class CapabilityExecutionService:
                 )
             ):
                 raise PermissionError("A demonstration correction requires execution review")
-        if binding.preparation is not None:
+        # The exact stored binding/template was validated at publication. Historical
+        # custody rechecks its source authority, not whether its tools can run now.
+        # Current execution still validates installed schemas and all live grants.
+        if current and binding.preparation is not None:
             self._validate_preparation(principal, binding, current=current, available=available)
 
     def publish(
@@ -294,6 +321,7 @@ class CapabilityExecutionService:
             binding.capability.version,
         )
         with self.connect() as conn:
+            ObjectPublicationFence.acquire(conn, principal.tenant_id, shared=True)
             conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (repr(key),))
             prior = conn.execute(
                 "SELECT binding_version,payload_json,retired FROM "
@@ -309,6 +337,15 @@ class CapabilityExecutionService:
                 return binding
             if binding.version != (prior[0] + 1 if prior else 1):
                 raise ValueError("Publish the next binding version")
+            capability = self.capabilities.get(
+                self.capability_reader(principal), binding.capability, review=False
+            ).record
+            ObjectPublicationFence.check(
+                conn,
+                principal.tenant_id,
+                [binding.model_dump(mode="json"), capability.model_dump(mode="json")],
+                ValueError,
+            )
             conn.execute(
                 "INSERT INTO tool_execution.capability_bindings "
                 "(tenant_id,principal_id,capability_id,capability_version,"
@@ -350,7 +387,7 @@ class CapabilityExecutionService:
                     version,
                 ),
             ).fetchone()
-        if row is None or row[1]:
+        if row is None or (current and row[1]):
             raise PermissionError("Execution binding is unavailable or retired")
         binding = CapabilityExecutionBinding.model_validate_json(row[0])
         self._validate(principal, binding, current=current)
@@ -405,32 +442,37 @@ class CapabilityExecutionService:
     def options(
         self, principal: PrincipalContext, goal: GoalVersion
     ) -> tuple[GoalNextExecutionRef, ...]:
-        views = self.capabilities.catalog(
-            self.capability_reader(principal), (goal.owner_object_id, *goal.grounded_object_ids)
-        )
+        # Published meaning is optional discovery; native bindings own executability.
+        reader = self.capability_reader(principal)
+        with self.connect() as conn:
+            rows = conn.execute(
+                "SELECT b.capability_id,b.capability_version,max(b.binding_version) "
+                "FROM tool_execution.capability_bindings b "
+                "JOIN semantic_runs.capability_versions v ON v.tenant_id=b.tenant_id "
+                "AND v.capability_id=b.capability_id AND v.version=b.capability_version "
+                "WHERE b.tenant_id=%s AND b.principal_id=%s AND v.scope_digest=%s "
+                "AND v.record->>'provider_object_id'=ANY(%s) "
+                "AND v.version=(SELECT max(head.version) FROM semantic_runs.capability_versions head "
+                "WHERE head.tenant_id=v.tenant_id AND head.scope_digest=v.scope_digest "
+                "AND head.capability_id=v.capability_id) "
+                "AND b.binding_version=(SELECT max(head.binding_version) "
+                "FROM tool_execution.capability_bindings head WHERE head.tenant_id=b.tenant_id "
+                "AND head.principal_id=b.principal_id AND head.capability_id=b.capability_id "
+                "AND head.capability_version=b.capability_version) AND NOT b.retired "
+                "GROUP BY b.capability_id,b.capability_version "
+                "ORDER BY b.capability_id,b.capability_version",
+                (str(principal.tenant_id),str(principal.principal_id),
+                 self.capabilities._scope(reader)[1],
+                 [str(o) for o in (goal.owner_object_id,*goal.grounded_object_ids)]),
+            ).fetchall()
         result = []
-        for view in views:
-            ref = CapabilityReference(
-                capability_id=view.record.capability_id, version=view.record.version
-            )
-            with self.connect() as conn:
-                row = conn.execute(
-                    "SELECT max(binding_version) FROM tool_execution.capability_bindings "
-                    "WHERE tenant_id=%s AND principal_id=%s AND capability_id=%s "
-                    "AND capability_version=%s",
-                    (
-                        str(principal.tenant_id),
-                        str(principal.principal_id),
-                        ref.capability_id,
-                        ref.version,
-                    ),
-                ).fetchone()
-            if row and row[0] is not None:
-                try:
-                    self.read(principal, ref, row[0])
-                except PermissionError:
-                    continue
-                result.append(GoalNextExecutionRef(capability=ref, binding_version=row[0]))
+        for identity, version, binding_version in rows:
+            ref = CapabilityReference(capability_id=identity, version=version)
+            try:
+                self.read(principal, ref, binding_version)
+            except (PermissionError, ValueError):
+                continue
+            result.append(GoalNextExecutionRef(capability=ref, binding_version=binding_version))
         return tuple(result)
 
     def preparation_options(
@@ -468,6 +510,77 @@ class CapabilityExecutionService:
                 )
             )
         return tuple(choices)
+
+    def authoring_components(
+        self,
+        principal: PrincipalContext,
+        *,
+        tools: tuple[ToolDescription, ...],
+        refs: tuple[CapabilityBindingRef, ...] | None = None,
+        current: bool = True,
+    ) -> tuple[WorkflowComponent, ...]:
+        """Disclose exact reusable methods through their existing execution authority."""
+        choices = (
+            tuple(ref for ref, _ in self.preparation_options(principal)) if refs is None else refs
+        )
+        allowed = {tool.tool for tool in tools}
+        result = []
+        for ref in choices:
+            try:
+                reference = CapabilityReference(
+                    capability_id=ref.capability_id, version=ref.capability_version
+                )
+                binding = self.read(principal, reference, ref.binding_version, current=current)
+                steps = self.bound_steps(principal, binding, current=current)
+                if not {tool for step in steps for tool in step.tools} <= allowed:
+                    raise PermissionError("A component exceeds current authoring tool scope")
+                if binding.preparation is None:
+                    raise PermissionError("A component requires its native preparation contract")
+                definition = self._version(principal, reference).record.definition
+                result.append(
+                    WorkflowComponent(
+                        method=ref,
+                        name=definition.name,
+                        outcome=definition.outcome,
+                        inputs=definition.inputs,
+                        conditions=definition.conditions,
+                        exclusions=definition.exclusions,
+                        unknowns=definition.unknowns,
+                        source_refs=(f"capability:{ref.capability_id}:v{ref.capability_version}",),
+                        steps=steps,
+                        preparation=binding.preparation,
+                    )
+                )
+            except PermissionError:
+                if refs is not None:
+                    raise
+        return tuple(result)
+
+    def component_inputs(
+        self,
+        principal: PrincipalContext,
+        components: tuple[WorkflowComponent, ...],
+        *,
+        current: bool = True,
+    ) -> tuple[WorkInput, ...]:
+        """Keep composed execution pinned and re-authorizable after flattening its steps."""
+        return tuple(
+            item.model_copy(update={"key": "component:" + component.method.capability_id})
+            for component in components
+            for item in self.preparation_inputs(
+                principal,
+                self.read(
+                    principal,
+                    CapabilityReference(
+                        capability_id=component.method.capability_id,
+                        version=component.method.capability_version,
+                    ),
+                    component.method.binding_version,
+                    current=current,
+                ),
+                current=current,
+            )
+        )
 
     def submit(
         self,

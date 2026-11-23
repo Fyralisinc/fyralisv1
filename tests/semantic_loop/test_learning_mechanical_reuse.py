@@ -5,12 +5,14 @@ from functools import partial
 from unittest.mock import patch
 
 import httpx2
+import psycopg
 import pytest
 from mcp.client.session import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
 from fyralis.providers.codex_search_mcp import CodexSearchMcpServer
 from fyralis.providers.learning_handles import LearningHandles
+from fyralis.semantic_loop import learning_compat
 from fyralis.semantic_loop.scientific_learning import (
     LearningHypothesisRequest,
     LearningSeedProposal,
@@ -27,7 +29,7 @@ from tests.support.semantic_loop_scientific_learning import ScientificModel, _ru
 
 
 def test_history_pages_preserve_all_records_with_bounded_visibility_checks(
-    connection_factory, instant, evidence_ledger, object_registry, tenant
+    connection_factory, instant, evidence_ledger, object_registry, tenant, monkeypatch
 ):
     import fyralis.semantic_loop.scientific_learning as learning
 
@@ -43,7 +45,7 @@ def test_history_pages_preserve_all_records_with_bounded_visibility_checks(
             tenant,
             SparseSelectionModel(),
         )
-    seed_id = loop.run_frontier_once(frontier).seed_ids[0]
+    seed_id = learning_compat.run_frontier_once(loop, frontier).seed_ids[0]
     with connection_factory() as connection:
         seed_json = connection.execute(
             "SELECT seed_json FROM semantic_runs.learning_seeds WHERE seed_id=%s", (seed_id,)
@@ -65,6 +67,27 @@ def test_history_pages_preserve_all_records_with_bounded_visibility_checks(
     records = []
     after = 0
     page_sizes = []
+    acquired_page_sizes = []
+
+    class HistoryCursor(psycopg.Cursor):
+        def execute(self, query, params=None, **kwargs):
+            self.is_history_page = (
+                "ORDER BY entry.learning_sequence, entry.entry_version_id" in str(query)
+            )
+            return super().execute(query, params, **kwargs)
+
+        def fetchall(self):
+            rows = super().fetchall()
+            if self.is_history_page:
+                acquired_page_sizes.append(len(rows))
+            return rows
+
+    def connect():
+        connection = connection_factory()
+        connection.cursor_factory = HistoryCursor
+        return connection
+
+    monkeypatch.setattr(loop, "_connect", connect)
     with patch.object(
         learning, "_current_evidence_visible", wraps=learning._current_evidence_visible
     ) as visibility:
@@ -84,6 +107,8 @@ def test_history_pages_preserve_all_records_with_bounded_visibility_checks(
             after = receipt.next_after_sequence
     assert records == [(key, statement) for key, statement, _ in expected]
     assert page_sizes == [6] * 9 + [5]
+    assert acquired_page_sizes and max(acquired_page_sizes) <= 7
+    assert sum(acquired_page_sizes) <= len(expected) + len(page_sizes)
     # Includes anchor authorization and per-record trajectory hydration, not just paging.
     # The old tail scan alone evaluated 320 records, before either of those checks.
     assert visibility.call_count < 160
@@ -192,7 +217,7 @@ def test_native_search_delivery_or_explicit_continuation_completes_publication_a
                                         payload = {
                                             "seed_id": seed_id,
                                             "source_locator": pending["source_locator"],
-                                            "offset": pending["offset"],
+                                            "continuation": pending["continuation"],
                                         }
                                         self.source_calls.append(payload)
                                         page = await session.call_tool(
@@ -294,7 +319,7 @@ def test_history_continuation_looks_past_invisible_records_without_delivering_th
             tenant,
             SparseSelectionModel(),
         )
-    seed_id = loop.run_frontier_once(frontier).seed_ids[0]
+    seed_id = learning_compat.run_frontier_once(loop, frontier).seed_ids[0]
     with connection_factory() as connection:
         seed = connection.execute(
             "SELECT seed_json FROM semantic_runs.learning_seeds WHERE seed_id=%s", (seed_id,)

@@ -1,5 +1,0 @@
-{
-  "message": "The approved concrete rollout should be an Action",
-  "traceback": "Traceback (most recent call last):\n  File \"/Users/rachinkalakheti/Documents/ChatGPT/fyralisv1/scripts/qualify_goal_outcome_story.py\", line 213, in main\n    result = run_story(\n             ^^^^^^^^^^\n  File \"/Users/rachinkalakheti/Documents/ChatGPT/fyralisv1/fyralis_evaluation/goals/outcome_story.py\", line 115, in run_story\n    draft[\"status\"] == \"completed\"\nAssertionError: The approved concrete rollout should be an Action\n",
-  "type": "AssertionError"
-}

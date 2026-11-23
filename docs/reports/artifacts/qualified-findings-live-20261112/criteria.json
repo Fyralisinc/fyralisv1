@@ -1,0 +1,15 @@
+{
+  "question_source": ".fyralis-local/source-read-live-20261112/live-01/episodes/alpen/cold-input.json",
+  "not_delivered_to_answer_model": true,
+  "criteria": [
+    "Preserve reported adoption/use of tag-pinned dependencies while distinguishing disputed automation/cadence/broader release policy; do not require a permanently settled company-wide policy.",
+    "Preserve that bulk proof recovery depended on the concurrency fix or a bounded small-batch alternative. Exact counts, script syntax and every operational command are optional in this overview.",
+    "Retain reported recovery and branch progress without turning reports, approval or green CI into verified merge/mainnet rollout or equating unbound episodes.",
+    "Answer the saved question and offer only consequential supported evidence directions; do not contact anyone or invent an employee answer."
+  ],
+  "comparison": "Saved generic answer versus one current product Ask episode, unchanged original question and reconstructed saved native account. This is a changed-route qualification, not an isolated prompt ablation or a quality-rate estimate.",
+  "review_method": "Source-based inspection of final answer, delivered prompt and citations; no additional LLM reviewer contact.",
+  "stop": "One episode; normal bounded search/protocol/semantic repair permitted. Do not prompt again to obtain a desired semantic verdict.",
+  "candidate": "a6526499 / product-ask-v35-qualified-findings",
+  "additional_current_direction_requirement": "Retain the September 15 front-port direction as a proposal, not verified deployment."
+}

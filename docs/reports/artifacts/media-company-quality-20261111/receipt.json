@@ -1,0 +1,289 @@
+{
+  "completed": false,
+  "phases": [
+    {
+      "name": "generate-inquiry",
+      "elapsed_seconds": 2.0834442919585854
+    },
+    {
+      "name": "save-original-media-answer",
+      "elapsed_seconds": 69.65364508400671
+    },
+    {
+      "name": "read-intake-review-media",
+      "elapsed_seconds": 70.38793883402832
+    },
+    {
+      "name": "save-linked-employee-correction",
+      "elapsed_seconds": 245.68910058401525
+    },
+    {
+      "name": "intake-review-correction",
+      "elapsed_seconds": 246.4048591251485
+    }
+  ],
+  "before": {
+    "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_name": "CementCo",
+    "context": {
+      "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+      "subject_object_id": null,
+      "since": null,
+      "offset": 0
+    },
+    "entries": [
+      {
+        "entry_version_id": "controlled-initial-record:1",
+        "statement": "CementCo: Maya prepares the packing handover. An output sheet marks batch quantity complete, but the remaining readiness checks and their scope are not explained. The incident line is not identified in the written record.",
+        "formation": "observed",
+        "updated_at": "2026-11-12T10:49:10.953508+05:45",
+        "effective_at": null,
+        "evidence_ids": [
+          "ev_953cad63726d0291b7b08796dece4234"
+        ]
+      }
+    ],
+    "practices": [],
+    "inquiries": [],
+    "next_offset": null,
+    "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+  },
+  "phase": "intake-review-correction",
+  "question_id": "capability-review:f59e1519e996e653511acf36bb75ff0a:seed:1:9a6d6af04eff",
+  "question": {
+    "question_id": "capability-review:f59e1519e996e653511acf36bb75ff0a:seed:1:9a6d6af04eff",
+    "investigation_id": "inv_8bd051ccc3d721d6f3dbe2153a686203",
+    "question": "The written account says you prepare a packing handover and an output sheet marks batch quantity complete, but it does not identify the incident line. Which run or packing episode, if any, was that sheet referring to in relation to your handover? If these were separate occurrences, please say so.",
+    "resolution_need": "Identify which run or packing episode, if any, the output sheet's batch quantity-complete mark concerns in relation to Maya's packing handover; then inspect that episode's handover or readiness record for the remaining checks and their scope.",
+    "human_question": {
+      "question": "The written account says you prepare a packing handover and an output sheet marks batch quantity complete, but it does not identify the incident line. Which run or packing episode, if any, was that sheet referring to in relation to your handover? If these were separate occurrences, please say so.",
+      "condition": "Identify which run or packing episode, if any, the output sheet's batch quantity-complete mark concerns in relation to Maya's packing handover; then inspect that episode's handover or readiness record for the remaining checks and their scope.",
+      "recipient_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+      "routing_reason": "The issued observation explicitly assigns packing handover preparation to Maya, making her a grounded person to clarify occurrence identity; it does not prove she owns the remaining checks.",
+      "routing_observations": [
+        {
+          "entry_version_id": "controlled-initial-record:1",
+          "quote": "Maya prepares the packing handover."
+        }
+      ]
+    }
+  },
+  "saved": {
+    "submission_id": "original-media",
+    "state": "queued",
+    "understanding_state": "none",
+    "uploads": [
+      {
+        "upload_id": "original-media-0",
+        "state": "captured",
+        "kind": "audio",
+        "content_digest": "48263b01ea525bca8fc09ca310517b8857a79eaf6c5bf029af5c76d1069f27b7",
+        "original_url": "/media/uploads/original-media-0/original"
+      },
+      {
+        "upload_id": "original-media-1",
+        "state": "captured",
+        "kind": "image",
+        "content_digest": "9fa49f4bd3420a6d55c40fb5c826e2f9290e0b03a7d85c166d01970dba729f65",
+        "original_url": "/media/uploads/original-media-1/original"
+      },
+      {
+        "upload_id": "original-media-2",
+        "state": "captured",
+        "kind": "pdf",
+        "content_digest": "1eab5f0213592f5cea6eac456310d685bb8f6b5599fc41e492ba37d40fc3df10",
+        "original_url": "/media/uploads/original-media-2/original"
+      }
+    ],
+    "evidence_ids": [],
+    "issue": null,
+    "question_id": "capability-review:f59e1519e996e653511acf36bb75ff0a:seed:1:9a6d6af04eff",
+    "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_object_ids": [],
+    "occurred_at": null,
+    "caption": "CementCo: these originals explain my handover work and a supplier bill. The photo and PDF show the same bill, not independent corroboration. My work context does not identify every incident mentioned.",
+    "current": []
+  },
+  "media_worker": {
+    "status": "completed",
+    "items": [
+      {
+        "evidence_id": "ev_8001c7ef3d83d32cb6fad1fea33a159f",
+        "status": "complete"
+      }
+    ]
+  },
+  "after_media": {
+    "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_name": "CementCo",
+    "context": {
+      "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+      "subject_object_id": null,
+      "since": null,
+      "offset": 0
+    },
+    "entries": [
+      {
+        "entry_version_id": "olstev_ffe1e1fe3819a5012f5a1058077ceee2",
+        "statement": "A fallible recording transcription reports that a batch stopped 'yesterday' but the speaker did not know which line. The speaker, business event date, run and relationship to Maya's handover or the initial output sheet are unverified.",
+        "formation": "observed",
+        "updated_at": "2026-11-12T10:52:09.287474+05:45",
+        "effective_at": "2026-11-12T10:50:50.683963+05:45",
+        "evidence_ids": [
+          "ev_7b3dadd5c392eb2f23069ac14046accd",
+          "ev_8001c7ef3d83d32cb6fad1fea33a159f"
+        ]
+      },
+      {
+        "entry_version_id": "olstev_c6f308f829de9edc9df6efa75dd31883",
+        "statement": "A fallible recording transcription says that after a grade change, a person rendered as 'Nor' checks the label against the order. The speaker and name have not been verified, the run is unidentified, and the speaker says they do not know whether this is an approved procedure. This is an attributed practice account, not a verified or approved procedure.",
+        "formation": "observed",
+        "updated_at": "2026-11-12T10:52:09.287474+05:45",
+        "effective_at": null,
+        "evidence_ids": [
+          "ev_7b3dadd5c392eb2f23069ac14046accd"
+        ]
+      },
+      {
+        "entry_version_id": "olstev_6b324a09d9a9019102dd595dfa807f93",
+        "statement": "CementCo's initial written account says Maya prepares the packing handover and an output sheet marks batch quantity complete; it does not identify the incident line, the sheet's run or its connection to Maya's handover, or the remaining readiness checks and their scope. Maya says the supplied originals explain her handover work, while her work context does not identify every incident mentioned. A fallible audio reading says quantity completion does not mean readiness; its speaker and episode are unverified, so it does not establish a particular handover's completion or readiness.",
+        "formation": "observed",
+        "updated_at": "2026-11-12T10:52:09.287474+05:45",
+        "effective_at": "2026-11-12T10:50:50.683963+05:45",
+        "evidence_ids": [
+          "ev_7b3dadd5c392eb2f23069ac14046accd",
+          "ev_8001c7ef3d83d32cb6fad1fea33a159f",
+          "ev_953cad63726d0291b7b08796dece4234"
+        ]
+      }
+    ],
+    "practices": [
+      {
+        "capability_id": "capability:56c928207672f16f67e1993a47b27ddfe5b6e7b9",
+        "version": 2,
+        "name": "Prepare a packing handover",
+        "outcome": "Packing handover preparation by Maya; the completed handover and any release decision remain unverified.",
+        "conditions": [],
+        "exclusions": [
+          "The output sheet's quantity-complete mark does not establish packing readiness, approval, or handover acceptance."
+        ],
+        "unknowns": [
+          "Which run or episode is involved",
+          "What materials or checks Maya uses in preparation",
+          "Whether the handover was completed or issued",
+          "What readiness checks remain and who owns them"
+        ],
+        "steps": [
+          {
+            "key": "prepare",
+            "action": "Prepare the packing handover",
+            "role": "Maya",
+            "inputs": [],
+            "outputs": [],
+            "component": null,
+            "support": [
+              {
+                "entry_version_id": "controlled-initial-record:1"
+              }
+            ]
+          }
+        ],
+        "handoffs": [],
+        "episodes": [],
+        "needs_review": false
+      },
+      {
+        "capability_id": "capability:f4b3ad8f13313f60013130a7106f01d13a5d23b8",
+        "version": 1,
+        "name": "Check a packing label against the order after a grade change",
+        "outcome": "A label-to-order check following a grade change, as described in an attributed recording account.",
+        "conditions": [
+          "The reported check follows a grade change."
+        ],
+        "exclusions": [
+          "No link to Maya's handover or the written output sheet is established.",
+          "This is not established as a documented or approved procedure."
+        ],
+        "unknowns": [
+          "Recording speaker and exact checker name",
+          "Run and line of the reported practice",
+          "Whether or when a check was performed",
+          "Procedure documentation and approval status"
+        ],
+        "steps": [
+          {
+            "key": "compare_label",
+            "action": "Compare the label against the order after a grade change",
+            "role": "Person rendered as 'Nor' in a fallible transcript",
+            "inputs": [
+              "Packing label",
+              "Order"
+            ],
+            "outputs": [
+              "Check result"
+            ],
+            "component": null,
+            "support": [
+              {
+                "entry_version_id": "olstev_c6f308f829de9edc9df6efa75dd31883"
+              }
+            ]
+          }
+        ],
+        "handoffs": [],
+        "episodes": [],
+        "needs_review": false
+      }
+    ],
+    "inquiries": [
+      {
+        "investigation_id": "inv_8bd051ccc3d721d6f3dbe2153a686203",
+        "status": "open",
+        "question": "What does Maya's reported packing handover at CementCo include, and which readiness checks, if any, remain after the output sheet marks batch quantity complete?",
+        "working_state": "Working explanation (provisional):\nThe controlled written account says Maya prepares a packing handover and an output sheet marks batch quantity complete. It does not identify a shared run, a completed handover, or the remaining readiness checks. Maya confirms the supplied originals explain her handover work and a supplier bill, but explicitly says her context does not identify every incident. The audio is a fallible machine transcript with unknown speaker, timing, and episode. Its statement that quantity complete does not mean ready is a useful warning but cannot establish readiness or non-readiness for the written sheet's run. Its stopped batch could concern the same run or a different one; it does not identify the line. Its 'Nor' label-against-order check after a grade change is an attributed practice account, with name and speaker unverified and approval unknown. No procedure or approval record was found in the bounded source search. The controlled text, recording, and Maya's reply do not supply an identity bridge, so these accounts stay separate. A run-identified output sheet and handover/readiness record, plus confirmation of the recording's speaker and grade-change run if relevant, would distinguish their relationship and reveal the check boundary. Existing capability C1 captures the partial handover preparation; it merits refreshed support from S5. The grade-change label check is useful separate sub-work but is not shown as a child or prerequisite of the handover. No dated performance episode is established. The bill's duplicated image and PDF do not bear on readiness. Search was result-budget truncated, so absence of a procedure or linked record from the bounded result is not evidence none exists.\n\nPublication assessment:\nThe written handover and quantity mark are supported as separate observations, while Maya's reply explicitly leaves incident identity open. The stopped-batch report and label-check practice could describe the same episode or different work; neither account identifies a common run, and no procedure record was returned. The source search confirmed the full audio reading but remained result-budget bounded. The unresolved episode link matters because it determines what the quantity mark says about this handover and which checks remain. The separate partial work maps preserve what is actually reported without treating an employee report as approved procedure.\n\nRead coverage (bounded):\nThe issued State and exact original recording were inspected; ranked search was truncated, so other run, handover, procedure, or approval records may exist. No absent record is inferred.",
+        "next_needed": "Identify the run or packing episode of the written output sheet and whether it concerns Maya's handover; then inspect that episode's handover or readiness record for the remaining checks, their scope, and who owns them. Keep the audio's stopped batch and grade-change check separate unless a run or firsthand account links them, and verify any claimed procedure or approval against its record."
+      }
+    ],
+    "next_offset": null,
+    "coverage": "Current visible entries and up to 20 related inquiries / 8 descriptive practices. The period filters when understanding was updated, not when an event happened. Closed historical entries and undiscovered sources are not an exhaustive change log. Reported practice is not approved procedure or execution permission."
+  },
+  "correction_saved": {
+    "submission_id": "typed-correction",
+    "state": "queued",
+    "understanding_state": "none",
+    "uploads": [],
+    "evidence_ids": [],
+    "issue": null,
+    "question_id": "capability-review:f59e1519e996e653511acf36bb75ff0a:seed:1:9a6d6af04eff",
+    "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+    "subject_object_ids": [],
+    "occurred_at": null,
+    "caption": "CementCo: Correction to my earlier recording: I checked the shift log afterward; the batch stop was on Packing Line 4 at 09:10. My own work context is Packing Line 2. The quality lead's name is spelled Noor. The label/order check applies after product-grade changes, not every run. I still cannot confirm an approved written procedure, whether the bill was paid, or whether the delivery actually arrived. This is my account of checking the log; I have not supplied the log itself.",
+    "current": []
+  },
+  "failure": {
+    "type": "ConversationAllowanceExceeded",
+    "message": "Reported native input tokens exceeded the allowance; stop further local work and preserve the actual charge. Backend usage may arrive only after inference; this is not a streaming hard token ceiling."
+  },
+  "elapsed_seconds": 359.6111271250993,
+  "usage": {
+    "physical_calls": 6,
+    "media_input_bytes": 266762,
+    "prompt_bytes": 284923,
+    "response_schema_bytes": 2966,
+    "mcp_response_bytes": 726375,
+    "output_bytes": 28,
+    "reported_turns": 6,
+    "input_tokens": 1367202,
+    "cached_input_tokens": 1135360,
+    "output_tokens": 13108,
+    "reasoning_output_tokens": 2836,
+    "reserved_input_tokens": 0,
+    "reported_input_calls": 6,
+    "in_flight_calls": 0,
+    "unknown_input_calls": 0
+  },
+  "allowance_closed": true
+}

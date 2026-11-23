@@ -9,6 +9,7 @@ from fyralis.providers.learning_material import (
     material_entries,
 )
 from fyralis.retrieval import RetrievalError, anchors_from_contexts
+from fyralis.semantic_loop import learning_compat
 from fyralis.semantic_loop.scientific_learning import (
     LearningHypothesisRequest,
     batch_learning_hypothesis_requests,
@@ -60,9 +61,9 @@ def test_unassimilated_sources_obey_access_snapshot_delivery_and_replay(
         item="after-snapshot",
         content="Rollback ownership future-marker.",
     )
-    sid = loop.run_frontier_once(frontier).seed_ids[0]
+    sid = learning_compat.run_frontier_once(loop, frontier).seed_ids[0]
     request = seed.model_copy(update={"seed_id": sid})
-    outcome = loop.run_next_seed(request)
+    outcome = learning_compat.run_next_seed(loop, request)
     assert outcome.disposition == "no_candidate"
     context = model.hypothesis_requests[-1]
     for trajectory in context.trajectories:
@@ -162,7 +163,7 @@ def test_unassimilated_sources_obey_access_snapshot_delivery_and_replay(
     )
     assert raw.evidence_id in evidence_ids and compartments == ()
     calls = len(model.hypothesis_requests)
-    assert loop.run_next_seed(request).replayed
+    assert learning_compat.run_next_seed(loop, request).replayed
     assert len(model.hypothesis_requests) == calls
     # A retained source result is not permission after access has changed.
     with connection_factory() as c:
@@ -197,10 +198,10 @@ def test_named_family_search_reports_limits_and_complete_read_replays(
         ScientificModel(),
         fallback_owner=True,
     )
-    sid = loop.run_frontier_once(frontier).seed_ids[0]
+    sid = learning_compat.run_frontier_once(loop, frontier).seed_ids[0]
     request = seed.model_copy(update={"seed_id": sid})
     # Establish the durable attempt before exercising its Search journal.
-    loop.run_next_seed(request)
+    learning_compat.run_next_seed(loop, request)
     kwargs = dict(source_search_enabled=True, source_reads=("DEMO-112",))
     result = loop._execute_search(
         request, sid, 1, 1, ("Retrieve only Jira issue DEMO-112 and all comments",), (), **kwargs

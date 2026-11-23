@@ -1,0 +1,695 @@
+{
+  "study_completed": true,
+  "overall_verdict": "partial quality pass; read/retry and question-selection targets pass; Alpen answer fidelity remains open",
+  "runtime_commit": "97830ebc",
+  "limits": {
+    "calls": 10,
+    "wall_seconds": 1200,
+    "input_tokens": 4000000,
+    "input_bytes": 30000000
+  },
+  "receipt": {
+    "completed": true,
+    "limits": {
+      "calls": 10,
+      "wall_seconds": 1200,
+      "input_tokens": 4000000,
+      "input_bytes": 30000000
+    },
+    "phases": [
+      {
+        "phase": "alpen-ordinary-intake-1",
+        "elapsed": 1.5338154998607934
+      },
+      {
+        "phase": "alpen-ordinary-intake-2",
+        "elapsed": 144.3993303340394
+      },
+      {
+        "phase": "alpen-current-inquiry-reassessment",
+        "elapsed": 219.5693159168586
+      },
+      {
+        "phase": "alpen-cited-current-reading",
+        "elapsed": 359.3172226669267
+      },
+      {
+        "phase": "saved-record-native-intake",
+        "elapsed": 413.330721499864
+      },
+      {
+        "phase": "saved-current-record-review",
+        "elapsed": 475.74017783394083
+      },
+      {
+        "phase": "saved-cited-current-reading",
+        "elapsed": 538.0832872500177
+      },
+      {
+        "phase": "independent-source-account-question-review",
+        "elapsed": 557.5879587088712
+      }
+    ],
+    "checks": {
+      "alpen_native_loop_and_cold": true,
+      "saved_records_native_loop_and_cold": true,
+      "actual_source_error_feedback": true
+    },
+    "elapsed_seconds": 582.3943671248853,
+    "usage": {
+      "physical_calls": 8,
+      "prompt_bytes": 751658,
+      "response_schema_bytes": 7811,
+      "mcp_response_bytes": 1357248,
+      "output_bytes": 10680,
+      "reported_turns": 8,
+      "input_tokens": 2917084,
+      "cached_input_tokens": 2509440,
+      "output_tokens": 22457,
+      "reasoning_output_tokens": 5327,
+      "reserved_input_tokens": 0,
+      "reported_input_calls": 8,
+      "in_flight_calls": 0,
+      "unknown_input_calls": 0
+    },
+    "allowance_closed": true
+  },
+  "study_closed": true,
+  "unused_contacts_are_not_authority": true,
+  "entrypoint_refused_before_allowance_provider_database": true,
+  "fresh_source_bound_native_and_learning_audit_pass": true,
+  "all_source_bodies_complete_at_cli_boundary": {
+    "complete_originals_delivered": 25,
+    "selected_originals": 25,
+    "thread_membership_counts": [
+      4,
+      4,
+      17
+    ],
+    "witnesses": [
+      {
+        "evidence_id": "ev_a88d2b7f5e4dcbf67e2498eb4a34d749",
+        "body_sha256": "aca62cb5996ce62e010151d601c893febccf0208eef9911546e7274d347060d7",
+        "body_bytes": 939,
+        "complete_original_at_cli_boundary": true,
+        "first_frame": "contact-1-prompt"
+      },
+      {
+        "evidence_id": "ev_66c9795aefd2fa3af230ed47c4b5bc40",
+        "body_sha256": "d984482a91d1a4e3ca8d20edcd68fab3afa28d9fb12d4286e15ee0758652eedd",
+        "body_bytes": 156,
+        "complete_original_at_cli_boundary": true,
+        "first_frame": "contact-1-prompt"
+      },
+      {
+        "evidence_id": "ev_da62fc8f17e2d517eac5eb5698f8a440",
+        "body_sha256": "bcae00dab86711e8accf43f51c90db7be4b41fd2f487a8bdca1c8f2e2937fb8b",
+        "body_bytes": 287,
+        "complete_original_at_cli_boundary": true,
+        "first_frame": "contact-1-prompt"
+      },
+      {
+        "evidence_id": "ev_f87f633a66f8721ef4fce287ca7dcd87",
+        "body_sha256": "0c820536b3ce7ea9ab9b8b2602324f68f928cb95499a6d1acc900d03d043de98",
+        "body_bytes": 358,
+        "complete_original_at_cli_boundary": true,
+        "first_frame": "contact-1-prompt"
+      },
+      {
+        "evidence_id": "ev_a96388053d58d762629d83b6762e7b56",
+        "body_sha256": "147f347c74678bff9ef6ce3c96b23a99ddddec9655341aa7e4432f5cdd67470b",
+        "body_bytes": 511,
+        "complete_original_at_cli_boundary": true,
+        "first_frame": "contact-1-prompt"
+      },
+      {
+        "evidence_id": "ev_de650161fc44e31d498955b09aa6e571",
+        "body_sha256": "53f4b4e4a7ec95313f9b7cb431fe8c0680ac1c0c29f4a02774119f586c50be6d",
+        "body_bytes": 138,
+        "complete_original_at_cli_boundary": true,
+        "first_frame": "contact-1-prompt"
+      },
+      {
+        "evidence_id": "ev_c7d6c8c0d096912002d05e031b198f36",
+        "body_sha256": "e0e4f1340ba309d85c2d29e8e6176a3e33cbf7f71fef3f3e2f551fdab0cb799e",
+        "body_bytes": 153,
+        "complete_original_at_cli_boundary": true,
+        "first_frame": "contact-1-prompt"
+      },
+      {
+        "evidence_id": "ev_b954eec7385606d5ac969c0f35000c5e",
+        "body_sha256": "f61e288023f3809d3adaa821351783ec8e46d63b72e89ec4e5323aa71ad1f66f",
+        "body_bytes": 173,
+        "complete_original_at_cli_boundary": true,
+        "first_frame": "contact-1-prompt"
+      },
+      {
+        "evidence_id": "ev_00bc7a9475afff8d158712731f84263d",
+        "body_sha256": "71d4979e7dc1cd90ecad2e75753c535995eb236725f53c78ec29ef02f86a87f9",
+        "body_bytes": 497,
+        "complete_original_at_cli_boundary": true,
+        "first_frame": "contact-1-prompt"
+      },
+      {
+        "evidence_id": "ev_5754e09275f52564ed4e612d6a181506",
+        "body_sha256": "167cb5a2a58db6ed54e48179be00a459c4cfe12fdad106c1791b4d5afc7d69db",
+        "body_bytes": 318,
+        "complete_original_at_cli_boundary": true,
+        "first_frame": "contact-1-prompt"
+      },
+      {
+        "evidence_id": "ev_9cfc1be05d5d040ce2caa746c6bfa116",
+        "body_sha256": "6eb5f5948274f75a38ac56b91ec483ace48f8d09579cdd6a18df33367ac6e731",
+        "body_bytes": 96,
+        "complete_original_at_cli_boundary": true,
+        "first_frame": "contact-1-prompt"
+      },
+      {
+        "evidence_id": "ev_88f4f1b64c4ab411cf8570d4c5bea7d1",
+        "body_sha256": "f60d4e0e31ae31e3210c476abb3c0f41f81191a29a3c5d0df9ceed65c2b61332",
+        "body_bytes": 179,
+        "complete_original_at_cli_boundary": true,
+        "first_frame": "contact-1-prompt"
+      },
+      {
+        "evidence_id": "ev_45687f8990a5fa5d6e55b6ee9400fd29",
+        "body_sha256": "f1b6501064a2ec8889b930677b15b4cff3625342e1bf4f2e4cfa3c1857371d20",
+        "body_bytes": 277,
+        "complete_original_at_cli_boundary": true,
+        "first_frame": "contact-1-prompt"
+      },
+      {
+        "evidence_id": "ev_803849504a338801637b385e59dbff3a",
+        "body_sha256": "1555bbe7389a21bb9a5e66295d82c092f077851a0eaafb2fd51613d9bde4863a",
+        "body_bytes": 182,
+        "complete_original_at_cli_boundary": true,
+        "first_frame": "contact-1-prompt"
+      },
+      {
+        "evidence_id": "ev_451a2c569df61288214beff2f00de1e2",
+        "body_sha256": "1efe21fbfe6af3bfd37cf5c5984d1e4de9159d2d8c0e3e8d5bdcbc1e1151fc43",
+        "body_bytes": 362,
+        "complete_original_at_cli_boundary": true,
+        "first_frame": "contact-1-prompt"
+      },
+      {
+        "evidence_id": "ev_f768d50a7ca9589a0a51035970636be6",
+        "body_sha256": "feb71e1277934bd86b0d1b70d6b3f9b90d2a225de69a6d6119f6ba425d1e020d",
+        "body_bytes": 176,
+        "complete_original_at_cli_boundary": true,
+        "first_frame": "contact-1-prompt"
+      },
+      {
+        "evidence_id": "ev_ffc14958fed52dc18781f1baa94c4d23",
+        "body_sha256": "dd483723823fb111700563c4a3250694d1b98fdfc53bb8d6062286bea1e96cec",
+        "body_bytes": 225,
+        "complete_original_at_cli_boundary": true,
+        "first_frame": "contact-1-prompt"
+      },
+      {
+        "evidence_id": "ev_077ead1a59717e7fa409fa34604d88d2",
+        "body_sha256": "6f26898e1862b4cdef910255d5b4db4116e160cdcdd4fc80b526e9992639b2ba",
+        "body_bytes": 209,
+        "complete_original_at_cli_boundary": true,
+        "first_frame": "contact-1-prompt"
+      },
+      {
+        "evidence_id": "ev_c582aaee2957fc64f91223af252864c9",
+        "body_sha256": "a3530b762429232f7c672a9cbf0b499744dbfdbf18cdec1fb106ad2a42025e39",
+        "body_bytes": 174,
+        "complete_original_at_cli_boundary": true,
+        "first_frame": "contact-1-prompt"
+      },
+      {
+        "evidence_id": "ev_bd6f07c1eed11fdcf8f7d59cccef31e3",
+        "body_sha256": "e70f57a14bb8dc7c023a378976771131281945b0722c5730ee33931a558e9d97",
+        "body_bytes": 174,
+        "complete_original_at_cli_boundary": true,
+        "first_frame": "contact-1-prompt"
+      },
+      {
+        "evidence_id": "ev_167a4bae348109f4f15c6f5e53f008e4",
+        "body_sha256": "637772f759f3754b6bccc16c0838ffe0fb6c9e45422fa551e556c3133caf3ccb",
+        "body_bytes": 110,
+        "complete_original_at_cli_boundary": true,
+        "first_frame": "contact-2-prompt"
+      },
+      {
+        "evidence_id": "ev_44912dc52fd75bc77f8a8cee191be687",
+        "body_sha256": "4559216075ecc647ab0011f75b60ac3ffe7d7f9535202a203804ffb0c3903d64",
+        "body_bytes": 1010,
+        "complete_original_at_cli_boundary": true,
+        "first_frame": "contact-2-prompt"
+      },
+      {
+        "evidence_id": "ev_3f07e54081ec1071b2db646a366d7d27",
+        "body_sha256": "9f9e4868057268815793bb5c59cc74d9215f34c9e8e1bf808b9b229bfffc0893",
+        "body_bytes": 123,
+        "complete_original_at_cli_boundary": true,
+        "first_frame": "contact-2-prompt"
+      },
+      {
+        "evidence_id": "ev_aa92e09f1541f72d6d35deedc2a6c285",
+        "body_sha256": "38607b9e1bc15ca37d48fcdae174fefb2b8b2aafa1b945a5a33d6b5597eec296",
+        "body_bytes": 180,
+        "complete_original_at_cli_boundary": true,
+        "first_frame": "contact-2-prompt"
+      },
+      {
+        "evidence_id": "ev_3acc751dd65f0d4d8b6b4d98ead7ca82",
+        "body_sha256": "33f98868b73589aeed8a916e7ca2ba3deb6659796a973fb5693f9360e1202e7c",
+        "body_bytes": 238,
+        "complete_original_at_cli_boundary": true,
+        "first_frame": "contact-2-prompt"
+      }
+    ]
+  },
+  "read_trace": {
+    "passed_read_contract_case": true,
+    "operator_seeded_schema_error": {
+      "actual_feedback": {
+        "acknowledged": false,
+        "error": "search_state_history_invalid_arguments",
+        "input_schema": {
+          "properties": {
+            "expand": {
+              "default": false,
+              "title": "Expand",
+              "type": "boolean"
+            },
+            "questions": {
+              "items": {
+                "maxLength": 1000,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 3,
+              "minItems": 1,
+              "title": "Questions",
+              "type": "array"
+            },
+            "rationale": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Rationale"
+            },
+            "seed_id": {
+              "title": "Seed Id",
+              "type": "string"
+            },
+            "source_reads": {
+              "default": [],
+              "items": {
+                "description": "An exact locator URI from delivered source metadata, or a supported uppercase issue key (at least two characters before the hyphen, then digits). Business labels and unknown addresses belong in questions: omit source_reads for discovery, then use a returned source_locator. Never invent a locator.",
+                "maxLength": 1000,
+                "minLength": 1,
+                "pattern": "^(?:[a-z][a-z0-9+.-]*://[^\\s<>]+|[A-Z][A-Z0-9]+-\\d+)$(?![\\s\\S])",
+                "type": "string"
+              },
+              "maxItems": 3,
+              "title": "Source Reads",
+              "type": "array"
+            }
+          },
+          "required": [
+            "seed_id",
+            "questions"
+          ],
+          "title": "pass_search_state_historyArguments",
+          "type": "object"
+        },
+        "instruction": "Correct the named fields against this tool's input_schema and retry. No operation was executed; retain previously delivered context and valid draft work.",
+        "issues": [
+          {
+            "code": "pattern",
+            "path": [
+              "source_reads",
+              0
+            ]
+          }
+        ],
+        "status": "rejected"
+      },
+      "kind": "operator-seeded native input correction challenge; not a model-authored call",
+      "request": {
+        "questions": [
+          "Find original records for A-197"
+        ],
+        "seed_id": "Q1",
+        "source_reads": [
+          "A-197"
+        ]
+      }
+    },
+    "model_generated_source_calls": [
+      {
+        "contact": 3,
+        "tool": "search_state_history",
+        "arguments": {
+          "questions": [
+            "Find an original PR #2273, commit, image or testnet deployment record that explicitly links the September 4 hotfix/testnet-ee-proof-submission-limit branch to the Friday testnet proof-concurrency hotfix reported September 7; also find evidence distinguishing a separate limiter change."
+          ],
+          "rationale": "The September 4 branch and PR addressed proof submission concurrency, whereas the September 7 report says the deployed Friday fix limited concurrent proof generation. Similar timing and wording favor a connection, but submission versus generation and the lack of a PR reference leave a separate change plausible. A deployment or commit record could distinguish those accounts and change whether human contact is worthwhile.",
+          "seed_id": "Q1"
+        },
+        "status": "completed",
+        "feedback_code": null,
+        "feedback_error": null
+      },
+      {
+        "contact": 3,
+        "tool": "read_learning_source",
+        "arguments": {
+          "scope": "conversation",
+          "seed_id": "Q1",
+          "source_locator": "slack://alpen-export/C0BUKLJGLDT/1788519212.661239"
+        },
+        "status": "completed",
+        "feedback_code": null,
+        "feedback_error": null,
+        "total_records": 1,
+        "next_offset": null,
+        "read_scope": "conversation"
+      },
+      {
+        "contact": 3,
+        "tool": "search_state_history",
+        "arguments": {
+          "questions": [
+            "\"2273\" \"deployed\" testnet September 4",
+            "\"testnet-ee-proof-submission-limit\" deploy image",
+            "September 4 Friday proof submission limiter testnet release branch"
+          ],
+          "rationale": "The September 4 closeout says its limiter hotfix PR remained open for merging to release, consistent with the September 7 report that a limiter was deployed on testnet outside release. However, the closeout does not name the deployed image and a separate limiter could fit both. Narrow searches for PR, branch and deployment references test the unresolved identity rather than relying on timing.",
+          "seed_id": "Q1"
+        },
+        "status": "completed",
+        "feedback_code": null,
+        "feedback_error": null
+      },
+      {
+        "contact": 3,
+        "tool": "read_learning_source",
+        "arguments": {
+          "scope": "conversation",
+          "seed_id": "Q1",
+          "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1788781120.808639"
+        },
+        "status": "completed",
+        "feedback_code": null,
+        "feedback_error": null,
+        "total_records": 4,
+        "next_offset": null,
+        "read_scope": "conversation"
+      },
+      {
+        "contact": 3,
+        "tool": "read_learning_source",
+        "arguments": {
+          "scope": "conversation",
+          "seed_id": "Q1",
+          "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1788781120.808639"
+        },
+        "status": "completed",
+        "feedback_code": null,
+        "feedback_error": null,
+        "total_records": 4,
+        "next_offset": null,
+        "read_scope": "conversation"
+      },
+      {
+        "contact": 3,
+        "tool": "search_state_history",
+        "arguments": {
+          "expand": true,
+          "questions": [
+            "PR #2273 testnet deployment September 4 2026",
+            "hotfix/testnet-ee-proof-submission-limit deployment",
+            "proof submission limit image tag deployed testnet"
+          ],
+          "rationale": "The incident closeout and later release discussion align in date and release-branch status but never identify the same commit. A focused expanded retrieval for the PR or branch in deployment records could settle the link and avoid asking the reporter; a distinct image or change would support the separate-episode account.",
+          "seed_id": "Q1"
+        },
+        "status": "completed",
+        "feedback_code": null,
+        "feedback_error": null
+      },
+      {
+        "contact": 6,
+        "tool": "search_state_history",
+        "arguments": {
+          "questions": [
+            "Find original release and issue records for Example Digital A-197 and A-201, including completion criteria, acceptance or partner test steps, deployment times, and any comments or later corrections.",
+            "Find any release meeting, partner test calendar, or release acceptance record connecting A-197 or A-201 to reserved test windows, and records contrasting other explanations for their gaps."
+          ],
+          "rationale": "A-204's gap is attributed to pending acceptance and a reserved test window, while A-197 and A-201 have only timestamp gaps. The uncertain link is whether either earlier release had the same sequence; exact release records or meeting/test records could distinguish that from different intervening work. The one-letter business labels are discovery terms, not valid source_reads.",
+          "seed_id": "Q1"
+        },
+        "status": "completed",
+        "feedback_code": null,
+        "feedback_error": null
+      }
+    ],
+    "model_generated_source_rejections": [],
+    "generic_masked_errors": [],
+    "repeated_invalid_references": 0,
+    "successful_identical_read_replays": [
+      {
+        "request": {
+          "arguments": {
+            "scope": "conversation",
+            "seed_id": "Q1",
+            "source_locator": "slack://alpen-export/C0BDYJ8EUSC/1788781120.808639"
+          },
+          "contact": 3,
+          "tool": "read_learning_source"
+        },
+        "count": 2
+      }
+    ],
+    "other_rejections": [
+      {
+        "contact": 1,
+        "tool": "stage_state_changes",
+        "status": "failed",
+        "feedback_code": null,
+        "text": "stage_state_changes_invalid_arguments: see structuredContent",
+        "reason": null
+      },
+      {
+        "contact": 3,
+        "tool": "select_learning_questions",
+        "status": "completed",
+        "feedback_code": null,
+        "text": "Learning result is in structuredContent.",
+        "reason": "Select one question to assess the issued capability need"
+      }
+    ],
+    "exact_alpen_originals_delivered": 8,
+    "exact_body_witnesses": {
+      "ev_0f33ab7c4d0cb0e09d6b0f31265b3516": {
+        "locator_sha256": "008d22a363aca946ca9ffb8298792de2b2879f1bc5ae5a66e28bad36d9aa6428",
+        "body_sha256": "aca62cb5996ce62e010151d601c893febccf0208eef9911546e7274d347060d7"
+      },
+      "ev_cba8fab0212754c8603a48e137a0af99": {
+        "locator_sha256": "80110e23694194ecc029ad2227ac18a737b64c0e3f7bda875235b9e9eb80f751",
+        "body_sha256": "a794f4edb41c227fe73f48b0b9e1b7232a18640eae479bdd6833a0d2a946460e"
+      },
+      "ev_3e2f8b6a9ce96b79b75bededad9e5c2b": {
+        "locator_sha256": "83154833d5b17c5e94e96ce2691a4566d21f061e6f44a8d5449d785bf9e1f0b2",
+        "body_sha256": "95d0f07d966314fbfb998476f88d472c50fa3efde7570da39ea73c2aa11141e5"
+      },
+      "ev_81a3b7df96354e7974986b016688781b": {
+        "locator_sha256": "f9daaea0233aa0a9f54cdd41d5092e08a3f4442bd97aa522e7ff9ff2d80d9933",
+        "body_sha256": "016bac00de26d435e96519358111363760044344c58e3413ed7b96ef6bdc618d"
+      },
+      "ev_688fc3ae56fdb2bfc9366d3402d2655e": {
+        "locator_sha256": "ed248a6dbe67d88e2d6bf4857aede30cda75d19709764b30a507f4d9cc1c0054",
+        "body_sha256": "3c7a34d7fddf8ec0d44ec131bec737fbccd09cd847c1a3b14f7db90ece5e49a9"
+      },
+      "ev_48dbc36d7d82e634a4d1d2c3613fcfc5": {
+        "locator_sha256": "4096dfda2f5669fa6f8ebb896e1edd570691e2f7cf7d24a7d40ddb1ef27cdb12",
+        "body_sha256": "d984482a91d1a4e3ca8d20edcd68fab3afa28d9fb12d4286e15ee0758652eedd"
+      },
+      "ev_b2ae0b6d9ebff7f11ceb5c5fa5a28624": {
+        "locator_sha256": "1c2a41a4cc7c4f5a61248c4f6c3899fe09af29501ccb297c07a3cf0bd7d5e0fc",
+        "body_sha256": "bcae00dab86711e8accf43f51c90db7be4b41fd2f487a8bdca1c8f2e2937fb8b"
+      },
+      "ev_85cee8f541a16412a53cf3727d132405": {
+        "locator_sha256": "37c4624c34775d75f7f51fee2267c4a60a61543477381803171ee4d49cb3a305",
+        "body_sha256": "0c820536b3ce7ea9ab9b8b2602324f68f928cb95499a6d1acc900d03d043de98"
+      }
+    },
+    "authorized_original_excerpts": 0,
+    "body_mismatches": [],
+    "source_packet_messages": 549
+  },
+  "semantic_inspection": {
+    "overall_quality": "partial",
+    "read_contract_known_case": "pass",
+    "known_case_question_value": "pass",
+    "persisted_understanding": "improved in both selected cases; operational/pinning facts retained in Alpen State",
+    "alpen_final_answer_fidelity": "partial: bulk-reset dependency and recovery alternative omitted; earlier pinning decision blurred with later unsettled details",
+    "layer_witnesses": {
+      "bulk_reset_depends_on_limiter": {
+        "in_persisted_state": true,
+        "delivered_to_answer_model": true,
+        "explicitly_retained_in_answer": false
+      },
+      "small_batch_alternative": {
+        "in_persisted_state": true,
+        "delivered_to_answer_model": true,
+        "explicitly_retained_in_answer": false
+      },
+      "recovery_precautions": {
+        "in_persisted_state": true,
+        "delivered_to_answer_model": true,
+        "explicitly_retained_in_answer": false
+      },
+      "june_29_tag_pinning_decision": {
+        "in_persisted_state": true,
+        "delivered_to_answer_model": true,
+        "explicitly_retained_in_answer": false
+      }
+    },
+    "reviewer_calibration": "A broad summary need not copy every recovery command. The material concerns are the limiter/reset dependency and the distinction between a recorded pinning decision and later open details. The reviewer list also contains a positive saved-case item; that item is not counted as an omission.",
+    "no_new_human_questions": true,
+    "existing_records_only": true,
+    "limits": "Known historical Alpen case and a separate saved synthetic record; operator-seeded schema feedback is not a naturally occurring model mistake. No live standalone-path or manufacturing/pilot/general reliability qualification."
+  },
+  "independent_review": {
+    "alpen_retains_progress_direction_and_limits": false,
+    "saved_record_improves_understanding": true,
+    "saved_answer_not_reasked": true,
+    "questions_have_incremental_value_or_are_absent": true,
+    "next_directions_are_supported_and_qualified": true,
+    "material_omissions_or_unsupported_claims": [
+      "The Alpen answer preserves reported branch readiness, green CI, the September 15 front-port proposal, and the lack of verified mainnet rollout. It omits the September 4 limiter and recovery constraints: 52 tasks in PermanentFailure, the risk of resetting all 52 without PR #2273, the alternative small-batch recovery, and the dry-run, scale-down, monitoring, fresh-task-key, and retry precautions.",
+      "Saying dependency pinning was simply left unsettled obscures the recorded June 29 decision to pin inter-repository dependencies by tags on main and releases/0.3.0; automation and later controlled-dependency details remained disputed.",
+      "The saved A-204 record and answer preserve Maya\u2019s explanation, including the pending release acceptance, reserved Thursday partner environment, integration checks before deployment, meeting coordination, missing calendar link, and limits on policy approval. Neither extends that explanation to A-197 or A-201."
+    ],
+    "question_value_assessments": [
+      "Alpen PR identity: If the Friday testnet fix was PR #2273, the September 4 limiter, branch preparation, and recovery can be connected to the September 7 deployment report. If it was separate, those histories must remain separate. A deployment image or commit reference is the useful next evidence; the records support leaving human contact unissued for now. Neither answer alone would establish a release merge, mainnet deployment, or general policy.",
+      "A-197 and A-201: Release-specific accounts showing the same acceptance and partner-window sequence would support that sequence for each identified release. Accounts showing other intervening work or constraints would distinguish their gaps from A-204. The timestamps alone answer neither question. The internal inquiry does not repeat the already answered A-204 question."
+    ],
+    "reasons": [
+      "The Alpen before/after state adds the September 4 limiter, bounded recovery report, branch readiness, and September 7\u201315 release discussion. The persisted answer conveys progress and direction but drops material operational constraints already present in the records.",
+      "Maya\u2019s existing A-204 answer provides useful descriptive understanding of that release\u2019s Monday-to-Thursday gap without needing a calendar or causal proof of an organization-wide procedure.",
+      "No employee was contacted. An absent issued question is not itself evidence of quality; the proposed identity question and the remaining internal inquiries were assessed against what different answers would change."
+    ],
+    "limits": "The Alpen identity remains unresolved, and the available search was bounded and truncated. Reported branch readiness, recovery, and testnet deployment have different evidentiary scopes. A-204 is Maya\u2019s attributed account; formal acceptance and the causes of the A-197 and A-201 gaps remain unverified."
+  },
+  "cold_replay": {
+    "alpen": {
+      "passed": true,
+      "fresh_process": true,
+      "models_blocked": true,
+      "kind": "alpen"
+    },
+    "saved": {
+      "passed": true,
+      "fresh_process": true,
+      "models_blocked": true,
+      "kind": "saved"
+    }
+  },
+  "all_recorded_owned_study_databases_absent": [
+    {
+      "database": "fyralis_human_live_9fdc13e5fc84",
+      "oid": 660829840,
+      "label": "saved synthetic records reimport; no employee simulation or company copy",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_4a2b848ea350",
+      "oid": 660829750,
+      "label": "isolated continuation of retained failed Alpen study",
+      "source": "fyralis_human_live_b6d1160343f6",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_469e487fa67b",
+      "oid": 660834945,
+      "label": "saved synthetic records reimport; no employee simulation or company copy",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_ca61c55129bf",
+      "oid": 660834857,
+      "label": "isolated continuation of retained failed Alpen study",
+      "source": "fyralis_human_live_b6d1160343f6",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_d785587eb3d6",
+      "oid": 660839958,
+      "label": "saved synthetic records reimport; no employee simulation or company copy",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_bef88f34d68c",
+      "oid": 660865793,
+      "label": "saved synthetic records reimport; no employee simulation or company copy",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_ed102b88209e",
+      "oid": 660844979,
+      "label": "isolated continuation of retained failed Alpen study",
+      "source": "fyralis_human_live_b6d1160343f6",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_fdc2aa85926b",
+      "oid": 660821796,
+      "label": "saved synthetic records reimport; no employee simulation or company copy",
+      "source": "fresh empty synthetic database",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_588c0fc7f040",
+      "oid": 660821708,
+      "label": "isolated continuation of retained failed Alpen study",
+      "source": "fyralis_human_live_b6d1160343f6",
+      "retired": true,
+      "clients_before_drop": []
+    }
+  ],
+  "retained_original": {
+    "database": "fyralis_human_live_b6d1160343f6",
+    "oid": 657215504,
+    "bytes": 30907415,
+    "current_use": "Protected original failed-study checkpoint and source dataset for the remaining cited-answer fidelity investigation; original closed/held runs and budgets remain unchanged."
+  },
+  "original_logical_tables_and_prior_protected_files_unchanged": true,
+  "protected_run_files": {
+    ".fyralis-local/source-read-live-20261112/live-01/calls/usage.json": "a8aec0ab6a9c220ae9b761f110f604d3e30a1e910dba5622b3e3507698e8a1cd",
+    ".fyralis-local/source-read-live-20261112/live-01/calls/allowance.json": "6a8813e2fbf47910385010640a7887e8b6beb8e7a3e24dfeb8b3131f741ddf7d",
+    ".fyralis-local/source-read-live-20261112/live-01/calls/events.jsonl": "d9eb9357db68ec3beed1b642a4dd81dd7eace624bf2247c27bd2aaa69ab1c0a9",
+    ".fyralis-local/source-read-live-20261112/live-01/receipt.json": "03e128be002470add7610a250e0a71b5d1ef66e7490296834a3ae0d7d4fa2d9e",
+    ".fyralis-local/source-read-live-20261112/approval.json": "7ce5aec4c61273decb6aa9fc49962b7252b0ac4943b2f065b08b82f26fb8936c",
+    ".fyralis-local/source-read-live-20261112/closed.json": "820015e4efa83f6c395bab13ffe87841892354e6e070d7fa3c9cfa64c669c291"
+  },
+  "free_bytes": 15485161472,
+  "provider_contacts_after_close": 0,
+  "runtime_or_prompt_changes_in_this_study": false
+}

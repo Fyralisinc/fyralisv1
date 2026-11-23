@@ -1,0 +1,60 @@
+[
+  {
+    "command_id": "media:original-media",
+    "question_id": "capability-review:f59e1519e996e653511acf36bb75ff0a:seed:1:9a6d6af04eff",
+    "evidence_id": "ev_8001c7ef3d83d32cb6fad1fea33a159f",
+    "media_state": "published",
+    "processing_state": "complete",
+    "media_evidence_ids": [
+      "ev_8001c7ef3d83d32cb6fad1fea33a159f",
+      "ev_7b3dadd5c392eb2f23069ac14046accd",
+      "ev_3f50f8f665ab5b8d4331f8f30e820bdd",
+      "ev_4ffe66a307f5dab56ce527ede452f5fa",
+      "ev_ec93e7dbacf07c0c979cb1c6d8c333fd",
+      "ev_0f746911dd60a8bb944fe910241033aa",
+      "ev_ccebd1695004b139e47fa56e8934eef1",
+      "ev_47a687cd6c62c6bf3f243207b568aef5",
+      "ev_ce48b49f86d1c1a225209f8670e17af4"
+    ],
+    "payload": {
+      "kind": "answer",
+      "caption": "CementCo: these originals explain my handover work and a supplier bill. The photo and PDF show the same bill, not independent corroboration. My work context does not identify every incident mentioned.",
+      "command_id": "original-media",
+      "upload_ids": [
+        "original-media-0",
+        "original-media-1",
+        "original-media-2"
+      ],
+      "occurred_at": null,
+      "question_id": "capability-review:f59e1519e996e653511acf36bb75ff0a:seed:1:9a6d6af04eff",
+      "owner_object_id": null,
+      "expected_revision": 1,
+      "subject_object_ids": [],
+      "corrects_evidence_id": null,
+      "corrects_submission_id": null
+    }
+  },
+  {
+    "command_id": "media:typed-correction",
+    "question_id": "capability-review:f59e1519e996e653511acf36bb75ff0a:seed:1:9a6d6af04eff",
+    "evidence_id": "ev_3a0892fb2bca48b45ac8ab300a9be5f8",
+    "media_state": "published",
+    "processing_state": "pending",
+    "media_evidence_ids": [
+      "ev_3a0892fb2bca48b45ac8ab300a9be5f8"
+    ],
+    "payload": {
+      "kind": "answer",
+      "caption": "CementCo: Correction to my earlier recording: I checked the shift log afterward; the batch stop was on Packing Line 4 at 09:10. My own work context is Packing Line 2. The quality lead's name is spelled Noor. The label/order check applies after product-grade changes, not every run. I still cannot confirm an approved written procedure, whether the bill was paid, or whether the delivery actually arrived. This is my account of checking the log; I have not supplied the log itself.",
+      "command_id": "typed-correction",
+      "upload_ids": [],
+      "occurred_at": null,
+      "question_id": "capability-review:f59e1519e996e653511acf36bb75ff0a:seed:1:9a6d6af04eff",
+      "owner_object_id": null,
+      "expected_revision": 2,
+      "subject_object_ids": [],
+      "corrects_evidence_id": null,
+      "corrects_submission_id": "original-media"
+    }
+  }
+]

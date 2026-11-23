@@ -1,0 +1,12 @@
+{
+  "src/fyralis/semantic_loop/prompts.py": {
+    "baseline_issues": 0,
+    "current_issues": 0,
+    "introduced": 0
+  },
+  "src/fyralis/semantic_loop/types.py": {
+    "baseline_issues": 0,
+    "current_issues": 0,
+    "introduced": 0
+  }
+}

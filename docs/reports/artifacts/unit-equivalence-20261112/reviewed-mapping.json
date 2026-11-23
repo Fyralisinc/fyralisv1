@@ -1,0 +1,11 @@
+{
+  "file_hashes": 176,
+  "reviewed_witnesses": [
+    "tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay",
+    "tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay",
+    "tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay",
+    "tests/app/test_host_owned_author_version.py::test_previous_v35_native_v4_replays_complete_but_preserves_pending_old_wire",
+    "tests/app/test_host_owned_author_version.py::test_current_author_policy_names_the_host_owned_wire_boundary"
+  ],
+  "new_fixture_case": "v9 completed/current-authority replay and unfinished-v9 hold"
+}

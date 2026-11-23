@@ -1,5 +1,6 @@
 """Already-selected observations are delivered intact within the existing read envelope."""
 
+from dataclasses import replace
 from unittest.mock import Mock
 
 from fyralis.providers.learning_material import LearningMaterialDelivery
@@ -8,8 +9,7 @@ from tests.support.providers_learning_material import request_with_entries
 
 
 def test_native_preparation_inlines_selected_bodies_and_reuses_unchanged_question():
-    question = _question()
-    question.trigger_entry_version_ids = ("entry-1", "entry-2")
+    question = replace(_question(), trigger_entry_version_ids=("entry-1", "entry-2"))
     prepare = Mock(return_value=question)
 
     def invoke(tools):

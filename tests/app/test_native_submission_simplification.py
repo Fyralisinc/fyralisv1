@@ -258,6 +258,7 @@ def test_direct_joint_proposal_publishes_state_goal_and_replays(
                                     "kind": "project",
                                     "support": [],
                                     "author_fallback": False,
+                                    "distinct_from": [],
                                     "reason": "The source introduces an enduring recovery project.",
                                 }
                             ],

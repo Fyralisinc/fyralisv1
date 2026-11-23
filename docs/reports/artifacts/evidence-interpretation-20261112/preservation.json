@@ -1,0 +1,8 @@
+{
+  "command": [
+    "make",
+    "consolidation-check"
+  ],
+  "exit_code": 0,
+  "output": "python3 scripts/check_active_paths.py\nActive paths: 33 provider entries, 44 MCP registrations and 40 composition roots classified and checked\npython3 scripts/check_consolidation_preservation.py\nCurrent Makefile pytest targets and focused implementation/assertion mappings exist.\nThis static check does not execute those tests or prove semantic/performance parity.\n"
+}

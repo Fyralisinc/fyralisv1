@@ -78,6 +78,7 @@
   font: inherit;
   width: 100%;
   box-sizing: border-box;
+  font-size: var(--type-reading);
 }
 .ask-feedback textarea {
   min-height: 7rem;
@@ -103,13 +104,13 @@
   background: #fafbf8;
   color: var(--ink);
   font: inherit;
-  font-size: 1rem;
+  font-size: var(--type-reading);
   line-height: 1.65;
 }
 .ask-composer-hint,
 .message-length,
 .answer-progress small {
-  font-size: 0.8rem;
+  font-size: var(--type-meta);
   line-height: 1.6;
   color: #5e6c58;
 }
@@ -134,7 +135,7 @@
   border-top: 1px solid var(--line);
   background: var(--surface);
   color: #5e6c58;
-  font-size: 0.8rem;
+  font-size: var(--type-meta);
 }
 .source-conversation-actions button {
   min-height: 44px;
@@ -164,22 +165,7 @@
   }
   .topbar .top-actions button {
     min-height: 44px;
-    font-size: 12px;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .ask-panel {
-    animation: ask-open 0.16s ease-out;
-  }
-  @keyframes ask-open {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    font-size: var(--type-meta);
   }
 }
 
@@ -247,6 +233,8 @@
   color: var(--muted);
   cursor: pointer;
   font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 .ask-original-message > p {
   max-width: 760px;
@@ -278,7 +266,7 @@
   min-height: 72px;
   max-height: 18rem;
   padding: 12px 14px;
-  font-size: 16px;
+  font-size: var(--type-reading);
   line-height: 1.5;
   background: var(--surface);
 }
@@ -295,7 +283,7 @@
 .ask-panel .ask-mode-shortcuts .ask-composer-hint {
   flex: 1;
   margin: 0;
-  font-size: 12px;
+  font-size: var(--type-meta);
 }
 .ask-panel .ask-mode-shortcuts button[type="submit"] {
   margin-inline-start: auto;
@@ -379,3 +367,31 @@
   padding-block: 10px;
   font-size: 13px;
 }
+.source-finder label {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-block: 16px;
+}
+.source-finder input {
+  width: 100%;
+  min-height: 44px;
+}
+.source-finder blockquote {
+  margin: 16px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--type-reading);
+  line-height: 1.65;
+  color: var(--ink);
+}
+.source-claim,
+.ask-turn-scope {
+  margin-block: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.source-claim > p { font-size: var(--type-reading); line-height: 1.65; color: var(--ink); max-width: 72ch; }
+
+.source-finder input { font-size: var(--type-reading); min-height: 44px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }

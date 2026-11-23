@@ -273,7 +273,7 @@ def test_identity_upsert_reviews_new_owners_not_unrelated_entries(new_entry, cha
                 submission["identity_batch"] = None
                 packet = self.scripted_review_tools["stage"](submission)
             assert packet["settled"], packet
-            return json.dumps({"result": {"reviewed_draft": packet["draft_digest"]}}).encode()
+            return json.dumps({"result": {"done": True}}).encode()
 
     provider = Upsert(CodexCliConfig())
     output = provider.reconcile_identity_batch(

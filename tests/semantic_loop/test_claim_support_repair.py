@@ -16,6 +16,7 @@ from fyralis.semantic_loop import (
     SemanticLoop,
     SemanticRunRequest,
     SemanticTurnResponse,
+    learning_compat,
 )
 from fyralis.semantic_loop.learning import (
     PostgresLearningStateWriter,
@@ -166,13 +167,14 @@ def test_six_case_learning_and_citation_repair_preserve_comparison(
         PostgresInvestigationStore(connection_factory, clock=clock),
         clock=clock,
     )
-    learning.run_frontier_once(
+    learning_compat.run_frontier_once(
+        learning,
         ScientificLearningFrontierRequest(
             tenant_id=tenant,
             learning_run_id=RunId("claim-support-frontier"),
             learning_scope="company",
             principal=viewer,
-        )
+        ),
     )
     seed = ScientificLearningSeedRequest(
         tenant_id=tenant,
@@ -181,7 +183,7 @@ def test_six_case_learning_and_citation_repair_preserve_comparison(
         snapshot=context.snapshot,
         fallback_owner_object_id=company.object_id,
     )
-    learned = learning.run_next_seed(seed)
+    learned = learning_compat.run_next_seed(learning, seed)
     assert learned.disposition == "learned_belief", learned
     with connection_factory() as connection:
         rows = connection.execute(

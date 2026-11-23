@@ -1827,6 +1827,9 @@ class PostgresReconciliationStore:
     ) -> ReconciliationCoverageInput | None:
         self._access_authorities()
         with self._connect() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            # Current permission belongs to each candidate document, not each section.
+            # One escaped tuple-key map also avoids an underestimated materialized-head
+            # join that performed 688,860 rejected comparisons in retained Goal coverage.
             cursor.execute(
                 """
                 WITH recovered_origins AS MATERIALIZED (
@@ -1843,6 +1846,7 @@ class PostgresReconciliationStore:
                       AND original.status='published'
                       AND replacement.semantic_route='assimilate'
                       AND replacement.status='published'
+                      AND replacement.reassessment_command_id IS NOT NULL
                       AND (
                         EXISTS (SELECT 1 FROM workflow_assimilation.jobs j
                           WHERE j.tenant_id=replacement.tenant_id
@@ -1875,27 +1879,65 @@ class PostgresReconciliationStore:
                      AND members.batch_id = batches.batch_id
                     WHERE batches.tenant_id = %s AND batches.status <> 'complete'
                 ),
-                visible_units AS (
-                    SELECT units.*
-                    FROM units
-                    JOIN evidence.items AS item
-                      ON item.tenant_id = %s AND item.evidence_id = units.evidence_id
+                eligible_evidence AS MATERIALIZED (
+                    SELECT item.tenant_id,item.evidence_id
+                    FROM evidence.items item
+                    JOIN (SELECT DISTINCT evidence_id FROM units) unit
+                      ON unit.evidence_id=item.evidence_id
+                    WHERE item.tenant_id=%s AND item.access_compartments<@%s::text[]
+                      AND (%s::bigint IS NULL OR item.evidence_sequence<=%s::bigint)
+                ), candidate_sections AS MATERIALIZED (
+                    SELECT section.tenant_id,section.source_instance_id,section.document_key,
+                           section.revision_key,section.evidence_id
+                    FROM eligible_evidence item
+                    JOIN evidence.document_revision_sections section
+                      ON section.tenant_id=item.tenant_id AND section.evidence_id=item.evidence_id
+                ), candidate_documents AS MATERIALIZED (
+                    SELECT DISTINCT tenant_id,source_instance_id,document_key
+                    FROM candidate_sections
+                ), visible_document_heads AS MATERIALIZED (
+                    SELECT head.tenant_id,head.source_instance_id,head.document_key,
+                           head.current_revision_key
+                    FROM candidate_documents candidate
+                    JOIN evidence.document_heads head
+                      ON head.tenant_id=candidate.tenant_id
+                     AND head.source_instance_id=candidate.source_instance_id
+                     AND head.document_key=candidate.document_key
+                    JOIN evidence.document_entitlement_heads entitlement
+                      ON entitlement.tenant_id=head.tenant_id
+                     AND entitlement.source_instance_id=head.source_instance_id
+                     AND entitlement.document_key=head.document_key
+                    WHERE head.is_active AND entitlement.is_active
+                      AND (entitlement.tenant_visible OR EXISTS (
+                        SELECT 1 FROM evidence.document_entitlement_acl_entries acl
+                        WHERE acl.tenant_id=entitlement.tenant_id
+                          AND acl.source_instance_id=entitlement.source_instance_id
+                          AND acl.document_key=entitlement.document_key
+                          AND acl.entitlement_version=entitlement.entitlement_version
+                          AND ((acl.entry_kind='principal' AND acl.entry_value=%s)
+                            OR (acl.entry_kind='group' AND acl.entry_value=ANY(%s::text[])))
+                      ))
+                ), visible_document_head_keys AS MATERIALIZED (
+                    SELECT coalesce(jsonb_object_agg(jsonb_build_array(
+                        tenant_id,source_instance_id,document_key,current_revision_key
+                    )::text,true),'{}'::jsonb) AS keys FROM visible_document_heads
+                ), visible_document_evidence AS MATERIALIZED (
+                    SELECT DISTINCT section.evidence_id FROM candidate_sections section
+                    WHERE (SELECT keys FROM visible_document_head_keys) ? jsonb_build_array(
+                        section.tenant_id,section.source_instance_id,
+                        section.document_key,section.revision_key
+                    )::text
+                ), visible_evidence AS MATERIALIZED (
+                    SELECT item.evidence_id FROM eligible_evidence item
+                    WHERE item.evidence_id NOT IN (SELECT evidence_id FROM candidate_sections)
+                       OR item.evidence_id IN (SELECT evidence_id FROM visible_document_evidence)
+                ), visible_units AS (
+                    SELECT units.* FROM units
+                    JOIN visible_evidence item ON item.evidence_id=units.evidence_id
                     WHERE NOT (%s AND units.kind IN ('job','batch') AND units.status='failed'
                       AND EXISTS (SELECT 1 FROM recovered_origins recovered
                         WHERE recovered.event_id=units.unit_id
                           AND recovered.evidence_id=units.evidence_id))
-                      AND item.access_compartments <@ %s::text[]
-                      AND (%s::bigint IS NULL OR item.evidence_sequence <= %s::bigint)
-                      AND CASE WHEN EXISTS (
-                          SELECT 1 FROM evidence.document_revision_sections AS section
-                          WHERE section.tenant_id = item.tenant_id
-                            AND section.evidence_id = item.evidence_id
-                      ) THEN evidence.current_document_evidence_visible(
-                          item.tenant_id,
-                          item.evidence_id,
-                          %s,
-                          %s::text[]
-                      ) ELSE true END
                 )
                 SELECT
                     count(*) AS unit_count,
@@ -1943,12 +1985,12 @@ class PostgresReconciliationStore:
                     str(tenant_id),
                     str(tenant_id),
                     str(tenant_id),
-                    not include_recovered_failures,
                     sorted(principal.compartments),
                     evidence_cutoff_sequence,
                     evidence_cutoff_sequence,
                     str(principal.principal_id),
                     sorted(principal.compartments),
+                    not include_recovered_failures,
                 ),
             )
             aggregate = cursor.fetchone()
@@ -2585,7 +2627,8 @@ class ReconciliationWorker:
                 trigger_kind=ReconciliationTriggerKind.BINDING_CORRECTION,
                 subject_key=(
                     f"{event.tenant_id}|{binding.evidence_id}|"
-                    f"{binding.mention.start}:{binding.mention.end}"
+                    + (f"{binding.mention.start}:{binding.mention.end}"
+                       if binding.mention is not None else f"decision:{binding.decision_key}")
                 ),
                 old_head_evidence_id=None,
                 new_head_evidence_id=None,

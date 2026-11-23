@@ -7,13 +7,16 @@ from typing import Any, Literal, cast
 
 from psycopg import Connection
 from psycopg.types.json import Jsonb
+from pydantic import Field
 
 from fyralis.answering import GapAssessment, ReleasedQuestionAnswer
 from fyralis.evidence import EvidenceLedger
 from fyralis.foundation import Clock, Contract, EvidenceId, HandleKind, ObjectId, PrincipalContext
 from fyralis.retrieval import make_run_handle
 from fyralis.semantic_loop import (
+    CurrentInquiry,
     GoalGapInquiryProposal,
+    GoalNextQuestion,
     InvestigationCapacityExceeded,
     InvestigationOpenEffect,
     InvestigationStoreConflict,
@@ -21,6 +24,9 @@ from fyralis.semantic_loop import (
     SemanticExecutionConfig,
     normalize_investigation_question,
 )
+from fyralis.semantic_loop.goal_gap import GoalInquiryAnswer
+from fyralis.semantic_loop.investigations import InvestigationDecisionEffect
+from fyralis.semantic_loop.types import InvestigationDisposition, InvestigationDurability
 
 
 class GapSupportingQuestion(Contract):
@@ -29,12 +35,54 @@ class GapSupportingQuestion(Contract):
     resolution_need: str
     materiality: str
     assessed_inquiry_revision: str | None = None
+    current: CurrentInquiry | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class GapInquiryAdmission(Contract):
     status: Literal["none", "admitted", "rejected"]
     questions: tuple[GapSupportingQuestion, ...] = ()
     rejection_code: str | None = None
+
+
+def settlement_effects(
+    released: ReleasedQuestionAnswer,
+    settlements: tuple[GoalInquiryAnswer, ...],
+    originals: Any,
+    *,
+    first_ordinal: int,
+) -> tuple[InvestigationDecisionEffect, ...]:
+    """One deterministic effect construction for publication and verified consumption."""
+    snapshot = released.receipt.request.snapshot
+    assert snapshot is not None
+    evidence = {
+        make_run_handle(
+            released.answer.tenant_id, snapshot, HandleKind.EVIDENCE, str(e.evidence_id)
+        ): e
+        for e in originals
+    }
+    factual = {
+        c.handle
+        for segment in released.answer.segments
+        if segment.factual
+        for c in segment.citations
+    }
+    effects = []
+    for ordinal, item in enumerate(settlements, first_ordinal):
+        if not set(item.basis_evidence) <= factual:
+            raise ValueError("Inquiry answer is not factually cited")
+        cited = tuple(evidence[h] for h in item.basis_evidence)
+        effects.append(
+            InvestigationDecisionEffect(
+                effect_ordinal=ordinal,
+                investigation_id=item.investigation_id,
+                disposition=InvestigationDisposition.RESOLVED,
+                reason=item.answer,
+                evidence_ids=tuple(e.evidence_id for e in cited),
+                matched_evidence_sequence=max(e.evidence_sequence for e in cited),
+                durability=InvestigationDurability.LOCAL_ONLY,
+            )
+        )
+    return tuple(effects)
 
 
 def _inquiry_openings(
@@ -99,6 +147,7 @@ def admit_inquiry_proposals(
     clock: Clock,
     extra_evidence_ids: tuple[EvidenceId, ...] = (),
     extra_object_ids: tuple[ObjectId, ...] = (),
+    settlements: tuple[GoalInquiryAnswer, ...] = (),
 ) -> GapInquiryAdmission:
     """Shared canonical opening; caller owns the outer transaction and origin receipt."""
     answer = released.answer
@@ -143,11 +192,14 @@ def admit_inquiry_proposals(
                     evidence_cutoff_sequence=snapshot.evidence_cutoff_sequence,
                     snapshot=snapshot,
                 )
+            decisions = settlement_effects(
+                released, settlements, originals, first_ordinal=len(openings) + 1
+            )
             store.apply_effects(
                 principal.tenant_id,
                 answer.question_run_id,
                 tuple(openings),
-                (),
+                tuple(decisions),
                 max_open=config.max_open_investigations_per_tenant,
                 inactivity_window=config.investigation_inactivity_window,
                 principal=principal,
@@ -210,12 +262,13 @@ def admit_supporting_inquiries(
         result = GapInquiryAdmission(
             status="rejected", rejection_code=answer.goal_gap_rejection.error_code
         )
-    elif details is not None and details.supporting_inquiries:
+    elif details is not None and (details.supporting_inquiries or details.answered_inquiries):
         result = admit_inquiry_proposals(
             connect,
             principal,
             assessment.released,
             details.supporting_inquiries,
+            settlements=details.answered_inquiries,
             config=config,
             clock=clock,
         )
@@ -248,3 +301,53 @@ def read_inquiry_admission(
         if row is None
         else GapInquiryAdmission.model_validate_json(json.dumps(row[0]))
     )
+
+
+def current_inquiry_admission(
+    connect: Callable[[], AbstractContextManager[Connection[Any]]],
+    principal: PrincipalContext,
+    admission: GapInquiryAdmission,
+) -> GapInquiryAdmission:
+    """Enrich a read only; persisted admission remains the exact historical receipt."""
+    current = {
+        item.investigation_id: item
+        for item in PostgresInvestigationStore(cast(Any, connect)).read_current(
+            principal, tuple(q.investigation_id for q in admission.questions)
+        )
+    }
+    return admission.model_copy(
+        update={
+            "questions": tuple(
+                q.model_copy(update={"current": current[q.investigation_id]})
+                for q in admission.questions
+            )
+        }
+    )
+
+
+def current_next_inquiry(
+    connect: Callable[[], AbstractContextManager[Connection[Any]]],
+    principal: PrincipalContext,
+    released: ReleasedQuestionAnswer,
+    assessment_id: str,
+    accepted_inquiry_id: str | None = None,
+    *,
+    admission: GapInquiryAdmission | None = None,
+) -> CurrentInquiry | None:
+    proposal = (
+        None if released.answer.goal_next is None else released.answer.goal_next.recommendation
+    )
+    if not isinstance(proposal, GoalNextQuestion) or proposal.purpose != "factual":
+        return None
+    identifier = proposal.reuse_investigation_id or accepted_inquiry_id
+    if identifier is None:
+        # New factual Next is canonically admitted with this exact assessment.
+        # No search or semantic identity choice: use its existing admission record.
+        admission = admission or read_inquiry_admission(connect, principal, assessment_id)
+        identifier = next(
+            (q.investigation_id for q in admission.questions if q.question == proposal.question),
+            None,
+        )
+    if identifier is None:
+        return None  # A genuinely unadmitted proposal has no canonical current record.
+    return PostgresInvestigationStore(cast(Any, connect)).read_current(principal, (identifier,))[0]

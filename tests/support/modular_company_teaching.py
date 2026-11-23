@@ -31,7 +31,6 @@ from fyralis.semantic_loop.capabilities import (
     CapabilityPublication,
     CapabilityRecord,
     CapabilityReference,
-    CapabilityReview,
 )
 from fyralis.semantic_loop.learning_assessment import LearningObservation
 from fyralis.semantic_loop.scientific_learning import (
@@ -204,17 +203,6 @@ class AuthoredSupplierCorrection:
                 "result": {
                     "decision": "no_candidate",
                     "reason": "A supported practice correction is not a general scientific claim.",
-                    "capability_review": CapabilityReview(
-                        disposition="published",
-                        reason="The canonical procedure includes the attributed correction.",
-                        observations=(observation,),
-                        capabilities=(
-                            CapabilityReference(
-                                capability_id=self.record.capability_id,
-                                version=self.record.version,
-                            ),
-                        ),
-                    ).model_dump(mode="json"),
                 }
             },
             question.current(),

@@ -90,7 +90,7 @@ async function askFromWork(
       await screen.findAllByRole("button", { name: /Ask about your company/ })
     )[0],
   );
-  const dialog = screen.getByRole("dialog", { name: "Ask Fyralis" });
+  const dialog = screen.getByRole("region", { name: "Ask Fyralis" });
   fireEvent.change(
     within(dialog).getByRole("textbox", { name: "Ask Fyralis" }),
     {
@@ -100,7 +100,9 @@ async function askFromWork(
   await user.click(
     within(dialog).getByRole("button", { name: "Send to Fyralis" }),
   );
-  return screen.findByRole("main", { name: "Ask result" });
+  const answer = await screen.findByRole("main", { name: "Ask Fyralis conversation" });
+  await waitFor(() => expect(answer.querySelector(".conversation-answer")).not.toBeNull());
+  return answer;
 }
 
 it("returns to Work from an answer when Work is already the selected section, preserving the reply", async () => {
@@ -115,17 +117,17 @@ it("returns to Work from an answer when Work is already the selected section, pr
   expect(useUI.getState().section).toBe("work");
   expect(answer).not.toBeVisible();
   expect(
-    screen.getByRole("complementary", { name: "Your saved answer" }),
+    screen.getByRole("button", { name: "Return to conversation" }),
   ).toBeVisible();
   expect(
     screen.getByRole("region", { name: "Installed company work" }),
   ).toBeVisible();
   await user.click(screen.getByRole("button", { name: "Open installed work" }));
   expect(useWork).toHaveBeenCalledTimes(1);
-  await user.click(screen.getByRole("button", { name: /Return to answer/ }));
-  expect(answer).toBeVisible();
-  expect(work).toBeInTheDocument();
-  expect(work).not.toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Return to conversation" }));
+  const returned = await screen.findByRole("main", { name: "Ask Fyralis conversation" });
+  expect(await within(returned).findByText("What needs my attention first?")).toBeVisible();
+  expect(screen.queryByRole("region", { name: "Installed company work" })).toBeNull();
   expect(
     fetch.mock.calls.filter(([url]) => String(url) === "/api/ask"),
   ).toHaveLength(1);
@@ -158,23 +160,20 @@ it("keeps a late inline reply saved after explicit same-section Work navigation"
   await user.click(screen.getByRole("button", { name: "Work" }));
   expect(answer).not.toBeVisible();
   await act(async () => complete());
-  const saved = await screen.findByRole("complementary", {
-    name: "Your saved answer",
-  });
-  await waitFor(() =>
-    expect(saved).toHaveTextContent("Which work can proceed?"),
-  );
+  const returnToConversation = await screen.findByRole("button", { name: "Return to conversation" });
   expect(answer).not.toBeVisible();
   expect(
     screen.getByRole("region", { name: "Installed company work" }),
   ).toBeVisible();
   expect(
-    screen.queryByRole("dialog", { name: "Ask Fyralis" }),
+    screen.queryByRole("region", { name: "Ask Fyralis" }),
   ).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Open installed work" }));
   expect(useWork).toHaveBeenCalledTimes(1);
-  await user.click(screen.getByRole("button", { name: /Return to answer/ }));
-  expect(screen.getByRole("main", { name: "Ask result" })).toBeVisible();
+  await user.click(returnToConversation);
+  const returned = await screen.findByRole("main", { name: "Ask Fyralis conversation" });
+  expect(await within(returned).findByText("Which work can proceed?")).toBeVisible();
+  await waitFor(() => expect(returned.querySelectorAll(".conversation-answer")).toHaveLength(2));
   expect(
     fetch.mock.calls.filter(([url]) => String(url) === "/api/ask"),
   ).toHaveLength(2);
@@ -201,6 +200,7 @@ it("advances a newly submitted teaching intent once and never advances it on nav
     phase: "needs_input",
     question: "Who should review this packet?",
   };
+  let issuedRequest: string;
   fetch.mockImplementation(async (input, init) => {
     const url = String(input);
     if (url === "/api/workflows/authoring/workflow%3Anew-intent/commands")
@@ -212,8 +212,14 @@ it("advances a newly submitted teaching intent once and never advances it on nav
         headers: { "Content-Type": "application/json" },
       });
     const response = await original(input, init);
+    if (url.startsWith("/api/ask/threads/") && !init?.method && response.ok && issuedRequest) {
+      const thread = await response.json();
+      return Response.json({ ...thread, messages: thread.messages.map((message: { conversation_id: string }) =>
+        message.conversation_id === issuedRequest ? { ...message, message_receipt: { workflow: advanced } } : message) });
+    }
     if (url !== "/api/ask") return response;
     const answer = await response.json();
+    issuedRequest = answer.conversation_id;
     return new Response(
       JSON.stringify({ ...answer, message_receipt: { workflow: initial } }),
       { headers: { "Content-Type": "application/json" } },
@@ -230,12 +236,13 @@ it("advances a newly submitted teaching intent once and never advances it on nav
     operation: "advance",
     payload: {},
   });
-  expect(new URLSearchParams(window.location.search).get("ask")).toBeTruthy();
+  const threadId = new URLSearchParams(window.location.search).get("thread");
+  expect(threadId).toBeTruthy();
   await user.click(screen.getByRole("button", { name: "Refresh method" }));
   await user.click(screen.getByRole("button", { name: "Work" }));
-  await screen.findByRole("complementary", { name: "Your saved answer" });
-  await user.click(screen.getByRole("button", { name: /Return to answer/ }));
+  await user.click(await screen.findByRole("button", { name: "Return to conversation" }));
   await screen.findByText("Who should review this packet?");
+  expect(new URLSearchParams(window.location.search).get("thread")).toBe(threadId);
   expect(commands()).toHaveLength(1);
 });
 
@@ -286,7 +293,7 @@ it("discards a delayed first-plan response after logout without revealing the ol
       await screen.findAllByRole("button", { name: /Ask about your company/ })
     )[0],
   );
-  const dialog = screen.getByRole("dialog", { name: "Ask Fyralis" });
+  const dialog = screen.getByRole("region", { name: "Ask Fyralis" });
   fireEvent.change(
     within(dialog).getByRole("textbox", { name: "Ask Fyralis" }),
     { target: { value: "Prepare a private source packet." } },

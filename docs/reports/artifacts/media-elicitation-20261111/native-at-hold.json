@@ -1,0 +1,660 @@
+{
+  "object_local_state_entry_versions": [
+    {
+      "entry_id": "olste_12830554e3144942bbdae627b6dd044c",
+      "dimension": "What supplier-bill checking responsibility does Maya report?",
+      "lifecycle": "continuous",
+      "object_id": "obj_64cb334e651df7cb31aea76170a72867",
+      "operation": "add",
+      "statement": "Maya reports that she handles supplier-bill checks against delivery records at CementCo and identifies her voice note as explaining the pending check for bill B-017. She says the photo and PDF show the same bill, not independent corroboration, and asks that what she heard be kept separate from what the documents show.",
+      "tenant_id": "synthetic-media-company-episode",
+      "capability": null,
+      "created_at": "2026-11-12T13:05:19.632731+05:45",
+      "close_reason": null,
+      "support_mode": "replace",
+      "entry_version": 1,
+      "formation_mode": "observed",
+      "entry_version_id": "olstev_c207052185c3648a92d568a91b9d47b8",
+      "close_disposition": null,
+      "learning_sequence": 1,
+      "operation_ordinal": 1,
+      "basis_evidence_ids": [
+        "ev_d5e86fb4a4d1936f001dcba0791bcedb"
+      ],
+      "access_scope_digest": "3dc6affb527b3bc7c69314524e03952172c456b52ed7d4cefad73603fa9f46d9",
+      "formation_effect_id": "olse_61a1ba8ae5c0bce44f6fd956bfd533ed",
+      "grounded_object_ids": [
+        "obj_64cb334e651df7cb31aea76170a72867",
+        "obj_9a1af81dec90e9647dcfdb23d2592690",
+        "obj_f980f6e8f19023c0570d7064b1e16257"
+      ],
+      "entry_version_digest": "4ae179327d380ff9761a5796aca75c9ae445340fc8a7aaa803e13c83f5250956",
+      "contextual_object_ids": [
+        "obj_f980f6e8f19023c0570d7064b1e16257"
+      ],
+      "predecessor_version_id": null,
+      "content_search_document": "'-017':37 'ask':52 'b':36 'bill':4,17,35,47 'cementco':23 'check':5,18,33 'corrobor':50 'deliveri':20 'document':63 'explain':30 'handl':14 'heard':56 'identifi':25 'independ':49 'kept':58 'maya':8,10 'note':28 'pdf':43 'pend':32 'photo':41 'record':21 'report':9,11 'respons':6 'say':39 'separ':59 'show':44,64 'supplier':3,16 'supplier-bil':2,15 'voic':27",
+      "learning_receipt_digest": null,
+      "basis_state_entry_version_ids": []
+    },
+    {
+      "entry_id": "olste_5dd56a708b058d25c00e1d1e576845cb",
+      "dimension": "What does supplier bill B-017 record?",
+      "lifecycle": "continuous",
+      "object_id": "obj_9a1af81dec90e9647dcfdb23d2592690",
+      "operation": "add",
+      "statement": "A machine reading of the same bill in Maya's photo and PDF shows Bill B-017 dated 2026-11-08 from Quarry Materials, with limestone quantity 17 tonnes, rate USD 40 and amount USD 680, freight 1 trip at USD 90, and total USD 770. It shows a delivery-date alteration from 12 Nov to 14 Nov, without a year or identified editor; the rate's per-unit basis is unstated. It says to receive approval separately and does not state payment status. These are document readings, not proof of receipt, approval or payment.",
+      "tenant_id": "synthetic-media-company-episode",
+      "capability": null,
+      "created_at": "2026-11-12T13:05:19.632731+05:45",
+      "close_reason": null,
+      "support_mode": "replace",
+      "entry_version": 1,
+      "formation_mode": "observed",
+      "entry_version_id": "olstev_79c45c5030057aa9730c161c7b89cfc8",
+      "close_disposition": null,
+      "learning_sequence": 2,
+      "operation_ordinal": 1,
+      "basis_evidence_ids": [
+        "ev_67cce2cfb937a42ef3c61b129ab77a69",
+        "ev_0bded65afb6f1ca96e55064c84913f07",
+        "ev_67e1c538ccdddbc61c1cdc5b6d82146d",
+        "ev_f8978617709a194b13e6fc302ad3127c",
+        "ev_d5e86fb4a4d1936f001dcba0791bcedb"
+      ],
+      "access_scope_digest": "3dc6affb527b3bc7c69314524e03952172c456b52ed7d4cefad73603fa9f46d9",
+      "formation_effect_id": "olse_d199e19a29ccc2c4e0429471c668d873",
+      "grounded_object_ids": [
+        "obj_64cb334e651df7cb31aea76170a72867",
+        "obj_9a1af81dec90e9647dcfdb23d2592690"
+      ],
+      "entry_version_digest": "b56e1fd8b342f741ace3e9e553c4987f1ac987034bb4537616c92a10ee51c49b",
+      "contextual_object_ids": [],
+      "predecessor_version_id": null,
+      "content_search_document": "'-017':6,24 '-08':28 '-11':27 '1':45 '12':62 '14':65 '17':35 '2026':26 '40':39 '680':43 '770':53 '90':49 'alter':60 'amount':41 'approv':86,102 'b':5,23 'basi':79 'bill':4,14,22 'date':25,59 'deliveri':58 'delivery-d':57 'document':96 'editor':72 'freight':44 'identifi':71 'limeston':33 'machin':9 'materi':31 'maya':16 'nov':63,66 'payment':92,104 'pdf':20 'per':77 'per-unit':76 'photo':18 'proof':99 'quantiti':34 'quarri':30 'rate':37,74 'read':10,97 'receipt':101 'receiv':85 'record':7 'say':83 'separ':87 'show':21,55 'state':91 'status':93 'supplier':3 'tonn':36 'total':51 'trip':46 'unit':78 'unstat':81 'usd':38,42,48,52 'without':67 'year':69",
+      "learning_receipt_digest": null,
+      "basis_state_entry_version_ids": []
+    },
+    {
+      "entry_id": "olste_43b88682f7a8966a20f9b77b57590cf7",
+      "dimension": "What is the reported reconciliation status of supplier bill B-017?",
+      "lifecycle": "continuous",
+      "object_id": "obj_9a1af81dec90e9647dcfdb23d2592690",
+      "operation": "add",
+      "statement": "Maya says her voice note explains the pending check for this bill. Its fallible machine reading says the bill is on hold because the delivered amount may differ from the billed amount; the speaker heard 16 tons arrived but had not checked the receiving note. The note says a person rendered as 'Nor' compares the receiving note with a bill when quantities differ; that name and the person's approval authority are unconfirmed. The speaker did not know whether the bill had been paid. The heard '16 tons' cannot yet be compared as the same unit as the bill's 17 tonnes; actual receipt, quantity and unit need the receiving note or targeted confirmation.",
+      "tenant_id": "synthetic-media-company-episode",
+      "capability": null,
+      "created_at": "2026-11-12T13:05:19.632731+05:45",
+      "close_reason": null,
+      "support_mode": "replace",
+      "entry_version": 1,
+      "formation_mode": "observed",
+      "entry_version_id": "olstev_d4c1172e2888207fc42d5b62a835974e",
+      "close_disposition": null,
+      "learning_sequence": 3,
+      "operation_ordinal": 2,
+      "basis_evidence_ids": [
+        "ev_58a835cb1d043858188041b1ebd187dd",
+        "ev_67cce2cfb937a42ef3c61b129ab77a69",
+        "ev_d5e86fb4a4d1936f001dcba0791bcedb"
+      ],
+      "access_scope_digest": "3dc6affb527b3bc7c69314524e03952172c456b52ed7d4cefad73603fa9f46d9",
+      "formation_effect_id": "olse_d199e19a29ccc2c4e0429471c668d873",
+      "grounded_object_ids": [
+        "obj_64cb334e651df7cb31aea76170a72867"
+      ],
+      "entry_version_digest": "026339e6dc2ad3c8573ccf16c5308bc8fc103799c327ab5d29b53b653567dfc2",
+      "contextual_object_ids": [
+        "obj_64cb334e651df7cb31aea76170a72867"
+      ],
+      "predecessor_version_id": null,
+      "content_search_document": "'-017':11 '16':47,98 '17':112 'actual':114 'amount':37,43 'approv':81 'arriv':49 'author':82 'b':10 'bill':9,23,30,42,71,92,110 'cannot':100 'check':20,53 'compar':65,103 'confirm':125 'deliv':36 'differ':39,74 'explain':17 'fallibl':25 'heard':46,97 'hold':33 'know':89 'machin':26 'may':38 'maya':12 'name':76 'need':119 'note':16,56,58,68,122 'paid':95 'pend':19 'person':61,79 'quantiti':73,116 'read':27 'receipt':115 'receiv':55,67,121 'reconcili':5 'render':62 'report':4 'say':13,28,59 'speaker':45,86 'status':6 'supplier':8 'target':124 'ton':48,99 'tonn':113 'unconfirm':84 'unit':107,118 'voic':15 'whether':90 'yet':101",
+      "learning_receipt_digest": null,
+      "basis_state_entry_version_ids": []
+    }
+  ],
+  "investigations": [
+    {
+      "status": "open",
+      "question": "What quantity and exact unit did the receiving note record for bill B-017, and what are the bill's approval and payment dispositions?",
+      "closed_at": null,
+      "tenant_id": "synthetic-media-company-episode",
+      "created_at": "2026-11-12T13:05:19.626267+05:45",
+      "materiality": "The reported hold depends on a possible delivered-versus-billed mismatch, while heard 16 tons and billed 17 tonnes have unconfirmed comparability; disposition also depends on approval evidence.",
+      "next_needed": null,
+      "close_reason": null,
+      "closed_by_run": null,
+      "working_state": null,
+      "created_by_run": "assimilation-batch:95ad39cfb417328d20fef914cc8d993b:1",
+      "progress_count": 0,
+      "last_effect_run": null,
+      "resolution_need": "Inspect the receiving note or obtain Maya's targeted confirmation of the original received quantity and unit, identify who compares it with B-017, and obtain separate approval and payment records or explicit status confirmation. Keep the machine-rendered name 'Nor' unverified until identified.",
+      "search_document": "'-017':14 'and':3,15,22 'approval':21 'are':17 'b':13 'bill':12,19 'did':6 'dispositions':24 'exact':4 'for':11 'note':9 'payment':23 'quantity':2 'receiving':8 'record':10 's':20 'the':7,18 'unit':5 'what':1,16",
+      "close_durability": null,
+      "creation_ordinal": 1,
+      "focus_object_ids": [
+        "obj_9a1af81dec90e9647dcfdb23d2592690"
+      ],
+      "input_object_ids": [],
+      "investigation_id": "inv_61a1ba8ae5c0bce44f6fd956bfd533ed",
+      "no_progress_count": 0,
+      "input_evidence_ids": [],
+      "last_effect_digest": null,
+      "state_evidence_ids": [],
+      "access_compartments": [],
+      "last_effect_ordinal": null,
+      "normalized_question": "what quantity and exact unit did the receiving note record for bill b-017, and what are the bill's approval and payment dispositions?",
+      "last_effect_disposition": null,
+      "created_evidence_sequence": 9,
+      "frontier_contract_version": 2,
+      "state_access_compartments": [],
+      "resolution_search_document": "'-017':24 'and':16,25,29 'approval':28 'b':23 'compares':20 'confirmation':10,35 'explicit':33 'identified':45 'identify':18 'inspect':1 'it':21 'keep':36 'machine':39 'machine-rendered':38 'maya':7 'name':41 'nor':42 'note':4 'obtain':6,26 'of':11 'or':5,32 'original':13 'payment':30 'quantity':15 'received':14 'receiving':3 'records':31 'rendered':40 's':8 'separate':27 'status':34 'targeted':9 'the':2,12,37 'unit':17 'until':44 'unverified':43 'who':19 'with':22",
+      "represented_by_proposition_id": null,
+      "last_matched_evidence_sequence": 9,
+      "superseded_by_investigation_id": null,
+      "expires_after_evidence_sequence": 5009,
+      "last_progress_evidence_sequence": null,
+      "last_evaluated_evidence_sequence": 9
+    }
+  ],
+  "learning_batches": [],
+  "learning_seeds": [],
+  "human_requests": [],
+  "human_request_events": [
+    {
+      "action": "media_report",
+      "result": {
+        "kind": "needs_context",
+        "message": "Your report is saved. Add a concrete example or select a supported subject, then request review."
+      },
+      "payload": {
+        "kind": "report",
+        "caption": "CementCo: I am Maya and handle supplier-bill checks against delivery records. My voice note explains the pending check for this supplier bill B-017. The photo and PDF show the same bill, not independent corroboration. Please keep what I heard separate from what the documents actually show.",
+        "command_id": "original-media",
+        "upload_ids": [
+          "original-media-0",
+          "original-media-1",
+          "original-media-2"
+        ],
+        "occurred_at": null,
+        "question_id": null,
+        "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+        "expected_revision": null,
+        "subject_object_ids": [],
+        "corrects_evidence_id": null,
+        "corrects_submission_id": null
+      },
+      "tenant_id": "synthetic-media-company-episode",
+      "command_id": "media:original-media",
+      "created_at": "2026-11-12T13:01:45.289678+05:45",
+      "evidence_id": "ev_d5e86fb4a4d1936f001dcba0791bcedb",
+      "media_state": "published",
+      "question_id": null,
+      "principal_id": "maya",
+      "media_context": {
+        "grant": {
+          "actor_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+          "required_compartments": []
+        },
+        "question": null,
+        "processor": {
+          "tenant_id": "synthetic-media-company-episode",
+          "compartments": [],
+          "principal_id": "processor",
+          "policy_version": 1
+        },
+        "submitter": {
+          "tenant_id": "synthetic-media-company-episode",
+          "compartments": [],
+          "principal_id": "maya",
+          "policy_version": 1
+        },
+        "actor_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+        "owner_object_id": "obj_f980f6e8f19023c0570d7064b1e16257",
+        "corrects_evidence_id": null
+      },
+      "payload_digest": "ba8e61a38f58ef0166fa23c3529409f81af2872a8efb63c0443da9b0405f8c47",
+      "processing_state": "blocked",
+      "media_evidence_ids": [
+        "ev_d5e86fb4a4d1936f001dcba0791bcedb",
+        "ev_58a835cb1d043858188041b1ebd187dd",
+        "ev_67e1c538ccdddbc61c1cdc5b6d82146d",
+        "ev_67cce2cfb937a42ef3c61b129ab77a69",
+        "ev_0bded65afb6f1ca96e55064c84913f07",
+        "ev_458989d2c8eae6643870460f7226ceae",
+        "ev_f8978617709a194b13e6fc302ad3127c",
+        "ev_7a467a569773036acbf893b54fb976ef",
+        "ev_197ba21c8dd443a8e2bfec6192a0507f"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "status": "completed",
+      "tenant_id": "synthetic-media-company-episode",
+      "attempt_id": "sattempt_61a1ba8ae5c0bce44f6fd956bfd533ed",
+      "error_code": null,
+      "started_at": "2026-11-12T13:05:19.617509+05:45",
+      "completed_at": "2026-11-12T13:05:19.61858+05:45",
+      "response_json": {
+        "calls": [
+          {
+            "add": [
+              {
+                "dimension": "What supplier-bill checking responsibility does Maya report?",
+                "lifecycle": "continuous",
+                "statement": "Maya reports that she handles supplier-bill checks against delivery records at CementCo and identifies her voice note as explaining the pending check for bill B-017. She says the photo and PDF show the same bill, not independent corroboration, and asks that what she heard be kept separate from what the documents show.",
+                "epistemic_form": "governing_fact",
+                "contextual_objects": [
+                  {
+                    "kind": "object",
+                    "token": "h_026578b18c71b78bd3a8adf3"
+                  }
+                ],
+                "basis_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_d41a22fd5ace83343489d759"
+                  }
+                ]
+              }
+            ],
+            "keep": [],
+            "tool": "update_object_state",
+            "close": [],
+            "object": {
+              "kind": "object",
+              "token": "h_ce4fb07f09c30bcdd143a21a"
+            },
+            "revise": [],
+            "support": []
+          },
+          {
+            "add": [
+              {
+                "dimension": "What does supplier bill B-017 record?",
+                "lifecycle": "continuous",
+                "statement": "A machine reading of the same bill in Maya's photo and PDF shows Bill B-017 dated 2026-11-08 from Quarry Materials, with limestone quantity 17 tonnes, rate USD 40 and amount USD 680, freight 1 trip at USD 90, and total USD 770. It shows a delivery-date alteration from 12 Nov to 14 Nov, without a year or identified editor; the rate's per-unit basis is unstated. It says to receive approval separately and does not state payment status. These are document readings, not proof of receipt, approval or payment.",
+                "epistemic_form": "governing_fact",
+                "contextual_objects": [],
+                "basis_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_8104908f4bb4f5acdaf725a3"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_4080d17200e0a87a86ba43df"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_99e310da94c77c3f747e9b47"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_6810d3b4077d27c8bb750b6b"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_d41a22fd5ace83343489d759"
+                  }
+                ]
+              },
+              {
+                "dimension": "What is the reported reconciliation status of supplier bill B-017?",
+                "lifecycle": "continuous",
+                "statement": "Maya says her voice note explains the pending check for this bill. Its fallible machine reading says the bill is on hold because the delivered amount may differ from the billed amount; the speaker heard 16 tons arrived but had not checked the receiving note. The note says a person rendered as 'Nor' compares the receiving note with a bill when quantities differ; that name and the person's approval authority are unconfirmed. The speaker did not know whether the bill had been paid. The heard '16 tons' cannot yet be compared as the same unit as the bill's 17 tonnes; actual receipt, quantity and unit need the receiving note or targeted confirmation.",
+                "epistemic_form": "governing_fact",
+                "contextual_objects": [
+                  {
+                    "kind": "object",
+                    "token": "h_ce4fb07f09c30bcdd143a21a"
+                  }
+                ],
+                "basis_evidence_handles": [
+                  {
+                    "kind": "evidence",
+                    "token": "h_78713af372cebedb00ef6fb6"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_8104908f4bb4f5acdaf725a3"
+                  },
+                  {
+                    "kind": "evidence",
+                    "token": "h_d41a22fd5ace83343489d759"
+                  }
+                ]
+              }
+            ],
+            "keep": [],
+            "tool": "update_object_state",
+            "close": [],
+            "object": {
+              "kind": "object",
+              "token": "h_b37b308f077780a49e31cf05"
+            },
+            "revise": [],
+            "support": []
+          },
+          {
+            "tool": "open_investigation",
+            "question": "What quantity and exact unit did the receiving note record for bill B-017, and what are the bill's approval and payment dispositions?",
+            "materiality": "The reported hold depends on a possible delivered-versus-billed mismatch, while heard 16 tons and billed 17 tonnes have unconfirmed comparability; disposition also depends on approval evidence.",
+            "focus_objects": [
+              {
+                "kind": "object",
+                "token": "h_b37b308f077780a49e31cf05"
+              }
+            ],
+            "novelty_reason": "No existing open inquiry is issued for this bill.",
+            "resolution_need": "Inspect the receiving note or obtain Maya's targeted confirmation of the original received quantity and unit, identify who compares it with B-017, and obtain separate approval and payment records or explicit status confirmation. Keep the machine-rendered name 'Nor' unverified until identified.",
+            "seed_evidence_handles": [
+              {
+                "kind": "evidence",
+                "token": "h_78713af372cebedb00ef6fb6"
+              },
+              {
+                "kind": "evidence",
+                "token": "h_8104908f4bb4f5acdaf725a3"
+              },
+              {
+                "kind": "evidence",
+                "token": "h_4080d17200e0a87a86ba43df"
+              },
+              {
+                "kind": "evidence",
+                "token": "h_d41a22fd5ace83343489d759"
+              }
+            ],
+            "reuse_investigation_id": null,
+            "reviewed_investigation_ids": []
+          }
+        ]
+      },
+      "attempt_number": 1,
+      "repair_journal": null,
+      "request_digest": "bfc9ebe24adf7b8213178f069c2c3ac041676c0375337a584854b940e7815017",
+      "response_digest": "84446b9a92eecdecd2831409882c106bc017e4cdcb5b80b8bdc2b21c9698b730",
+      "semantic_run_id": "assimilation-batch:95ad39cfb417328d20fef914cc8d993b:1",
+      "publication_review": null
+    }
+  ],
+  "routes": [
+    {
+      "status": "published",
+      "attempts": 1,
+      "event_id": "route_497565443f905a00bacedda16104ef74",
+      "tenant_id": "synthetic-media-company-episode",
+      "claimed_by": null,
+      "created_at": "2026-11-12T13:02:15.360835+05:45",
+      "evidence_id": "ev_58a835cb1d043858188041b1ebd187dd",
+      "lease_until": null,
+      "published_at": "2026-11-12T13:05:19.660702+05:45",
+      "identity_ready": true,
+      "semantic_route": "assimilate",
+      "identity_command_id": null,
+      "new_head_evidence_id": "ev_58a835cb1d043858188041b1ebd187dd",
+      "old_head_evidence_id": null,
+      "route_readiness_policy": null,
+      "reassessment_command_id": null,
+      "reassessment_of_event_id": null
+    },
+    {
+      "status": "published",
+      "attempts": 1,
+      "event_id": "route_c5b7234e4a374ea34aabd9da80dff544",
+      "tenant_id": "synthetic-media-company-episode",
+      "claimed_by": null,
+      "created_at": "2026-11-12T13:02:15.385064+05:45",
+      "evidence_id": "ev_67e1c538ccdddbc61c1cdc5b6d82146d",
+      "lease_until": null,
+      "published_at": "2026-11-12T13:05:19.660702+05:45",
+      "identity_ready": true,
+      "semantic_route": "assimilate",
+      "identity_command_id": null,
+      "new_head_evidence_id": "ev_67e1c538ccdddbc61c1cdc5b6d82146d",
+      "old_head_evidence_id": null,
+      "route_readiness_policy": null,
+      "reassessment_command_id": null,
+      "reassessment_of_event_id": null
+    },
+    {
+      "status": "published",
+      "attempts": 1,
+      "event_id": "route_702c2de12009470920c96bda999c7ff3",
+      "tenant_id": "synthetic-media-company-episode",
+      "claimed_by": null,
+      "created_at": "2026-11-12T13:02:15.385064+05:45",
+      "evidence_id": "ev_67cce2cfb937a42ef3c61b129ab77a69",
+      "lease_until": null,
+      "published_at": "2026-11-12T13:05:19.660702+05:45",
+      "identity_ready": true,
+      "semantic_route": "assimilate",
+      "identity_command_id": null,
+      "new_head_evidence_id": "ev_67cce2cfb937a42ef3c61b129ab77a69",
+      "old_head_evidence_id": null,
+      "route_readiness_policy": null,
+      "reassessment_command_id": null,
+      "reassessment_of_event_id": null
+    },
+    {
+      "status": "published",
+      "attempts": 1,
+      "event_id": "route_915a63c9ac308276c9434e12a2bcfa8f",
+      "tenant_id": "synthetic-media-company-episode",
+      "claimed_by": null,
+      "created_at": "2026-11-12T13:02:15.385064+05:45",
+      "evidence_id": "ev_0bded65afb6f1ca96e55064c84913f07",
+      "lease_until": null,
+      "published_at": "2026-11-12T13:05:19.660702+05:45",
+      "identity_ready": true,
+      "semantic_route": "assimilate",
+      "identity_command_id": null,
+      "new_head_evidence_id": "ev_0bded65afb6f1ca96e55064c84913f07",
+      "old_head_evidence_id": null,
+      "route_readiness_policy": null,
+      "reassessment_command_id": null,
+      "reassessment_of_event_id": null
+    },
+    {
+      "status": "published",
+      "attempts": 1,
+      "event_id": "route_7feabe4a9b4da6a9d1e17de9bfc6b218",
+      "tenant_id": "synthetic-media-company-episode",
+      "claimed_by": null,
+      "created_at": "2026-11-12T13:02:15.394877+05:45",
+      "evidence_id": "ev_458989d2c8eae6643870460f7226ceae",
+      "lease_until": null,
+      "published_at": "2026-11-12T13:05:19.660702+05:45",
+      "identity_ready": true,
+      "semantic_route": "assimilate",
+      "identity_command_id": null,
+      "new_head_evidence_id": "ev_458989d2c8eae6643870460f7226ceae",
+      "old_head_evidence_id": null,
+      "route_readiness_policy": null,
+      "reassessment_command_id": null,
+      "reassessment_of_event_id": null
+    },
+    {
+      "status": "published",
+      "attempts": 1,
+      "event_id": "route_7a5d811199c35c7b527dacac6926d37a",
+      "tenant_id": "synthetic-media-company-episode",
+      "claimed_by": null,
+      "created_at": "2026-11-12T13:02:15.394877+05:45",
+      "evidence_id": "ev_f8978617709a194b13e6fc302ad3127c",
+      "lease_until": null,
+      "published_at": "2026-11-12T13:05:19.660702+05:45",
+      "identity_ready": true,
+      "semantic_route": "assimilate",
+      "identity_command_id": null,
+      "new_head_evidence_id": "ev_f8978617709a194b13e6fc302ad3127c",
+      "old_head_evidence_id": null,
+      "route_readiness_policy": null,
+      "reassessment_command_id": null,
+      "reassessment_of_event_id": null
+    },
+    {
+      "status": "published",
+      "attempts": 1,
+      "event_id": "route_46e5061a0f41bea5918f347648171b42",
+      "tenant_id": "synthetic-media-company-episode",
+      "claimed_by": null,
+      "created_at": "2026-11-12T13:02:15.394877+05:45",
+      "evidence_id": "ev_7a467a569773036acbf893b54fb976ef",
+      "lease_until": null,
+      "published_at": "2026-11-12T13:05:19.660702+05:45",
+      "identity_ready": true,
+      "semantic_route": "assimilate",
+      "identity_command_id": null,
+      "new_head_evidence_id": "ev_7a467a569773036acbf893b54fb976ef",
+      "old_head_evidence_id": null,
+      "route_readiness_policy": null,
+      "reassessment_command_id": null,
+      "reassessment_of_event_id": null
+    },
+    {
+      "status": "published",
+      "attempts": 1,
+      "event_id": "route_25801a67f1355af994635912dfe03881",
+      "tenant_id": "synthetic-media-company-episode",
+      "claimed_by": null,
+      "created_at": "2026-11-12T13:02:15.394877+05:45",
+      "evidence_id": "ev_197ba21c8dd443a8e2bfec6192a0507f",
+      "lease_until": null,
+      "published_at": "2026-11-12T13:05:19.660702+05:45",
+      "identity_ready": true,
+      "semantic_route": "assimilate",
+      "identity_command_id": null,
+      "new_head_evidence_id": "ev_197ba21c8dd443a8e2bfec6192a0507f",
+      "old_head_evidence_id": null,
+      "route_readiness_policy": null,
+      "reassessment_command_id": null,
+      "reassessment_of_event_id": null
+    },
+    {
+      "status": "published",
+      "attempts": 1,
+      "event_id": "route_10861a842b8a4e88341c180e2c7efb87",
+      "tenant_id": "synthetic-media-company-episode",
+      "claimed_by": null,
+      "created_at": "2026-11-12T13:02:15.431279+05:45",
+      "evidence_id": "ev_d5e86fb4a4d1936f001dcba0791bcedb",
+      "lease_until": null,
+      "published_at": "2026-11-12T13:05:19.660702+05:45",
+      "identity_ready": false,
+      "semantic_route": "assimilate",
+      "identity_command_id": "media:original-media:caption",
+      "new_head_evidence_id": "ev_d5e86fb4a4d1936f001dcba0791bcedb",
+      "old_head_evidence_id": null,
+      "route_readiness_policy": null,
+      "reassessment_command_id": null,
+      "reassessment_of_event_id": null
+    }
+  ],
+  "batches": [
+    {
+      "status": "complete",
+      "batch_id": "939c68f0530883904f9429b0cd6144a5",
+      "policy_id": "shared-identity-batch-v35-single-admission",
+      "tenant_id": "synthetic-media-company-episode",
+      "created_at": "2026-11-12T13:02:15.997495+05:45",
+      "updated_at": "2026-11-12T13:05:19.657397+05:45",
+      "target_size": 9,
+      "workflow_id": "assimilation-batch:939c68f0530883904f9429b0cd6144a5",
+      "completed_at": "2026-11-12T13:05:19.657397+05:45",
+      "config_digest": "5fa57396ada634018d770d47a190f45a9d823ef0d83fe44b2c7a4c26a98bb63a",
+      "member_digest": "b95b5f6f48ebe2a2cbb37757c4108b907e2fcf2be5a22db310923badd91f4157",
+      "current_attempt": 1,
+      "last_error_code": null,
+      "semantic_run_id": "assimilation-batch:95ad39cfb417328d20fef914cc8d993b:1",
+      "principal_digest": "fe529e3ffd0adc1f4af3b81e476902d6e007524639117b7cb794c21e64ad480f",
+      "terminal_outcome": {
+        "mode": "assimilate",
+        "answer": null,
+        "abstain": null,
+        "repairs": 0,
+        "replayed": false,
+        "searches": 1,
+        "no_change": null,
+        "tenant_id": "synthetic-media-company-episode",
+        "error_code": null,
+        "disposition": "completed_with_writes",
+        "memory_commit": null,
+        "semantic_calls": 1,
+        "semantic_run_id": "assimilation-batch:95ad39cfb417328d20fef914cc8d993b:1",
+        "answer_citations": [],
+        "semantic_repairs": 0,
+        "trigger_accounting": [
+          {
+            "disposition": "contributed",
+            "evidence_id": "ev_58a835cb1d043858188041b1ebd187dd"
+          },
+          {
+            "disposition": "contributed",
+            "evidence_id": "ev_67cce2cfb937a42ef3c61b129ab77a69"
+          },
+          {
+            "disposition": "contributed",
+            "evidence_id": "ev_0bded65afb6f1ca96e55064c84913f07"
+          },
+          {
+            "disposition": "contributed",
+            "evidence_id": "ev_67e1c538ccdddbc61c1cdc5b6d82146d"
+          },
+          {
+            "disposition": "no_change",
+            "evidence_id": "ev_197ba21c8dd443a8e2bfec6192a0507f"
+          },
+          {
+            "disposition": "no_change",
+            "evidence_id": "ev_7a467a569773036acbf893b54fb976ef"
+          },
+          {
+            "disposition": "contributed",
+            "evidence_id": "ev_f8978617709a194b13e6fc302ad3127c"
+          },
+          {
+            "disposition": "no_change",
+            "evidence_id": "ev_458989d2c8eae6643870460f7226ceae"
+          },
+          {
+            "disposition": "contributed",
+            "evidence_id": "ev_d5e86fb4a4d1936f001dcba0791bcedb"
+          }
+        ],
+        "object_state_receipt": {
+          "updates": [
+            {
+              "object_id": "obj_64cb334e651df7cb31aea76170a72867",
+              "effect_digest": "3d13e932e9d78ad6dbe1e4f60f3447b984b9cec91d13cc0720ed320da7092f00",
+              "state_version": 1
+            },
+            {
+              "object_id": "obj_9a1af81dec90e9647dcfdb23d2592690",
+              "effect_digest": "d80e92b12b10d55860e004183c093a6298ff3531bad26ddf1a2d4aa20af63102",
+              "state_version": 1
+            }
+          ],
+          "supports": []
+        },
+        "protocol_corrections": 0,
+        "investigation_receipt": {
+          "settlements": [],
+          "opened_investigation_ids": [
+            "inv_61a1ba8ae5c0bce44f6fd956bfd533ed"
+          ],
+          "expired_investigation_ids": [],
+          "open_investigation_backlog": 1,
+          "rejected_investigation_ids": [],
+          "resolved_investigation_ids": [],
+          "kept_open_investigation_ids": [],
+          "deduplicated_investigation_ids": []
+        },
+        "answer_search_coverage": null,
+        "rejected_noncanonical_calls": []
+      }
+    }
+  ]
+}

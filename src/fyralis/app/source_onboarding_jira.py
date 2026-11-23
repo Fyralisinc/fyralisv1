@@ -25,6 +25,7 @@ from fyralis.app.source_onboarding_credential_bridge import (
 )
 from fyralis.app.source_onboarding_credential_custody import (
     SourceCredentialCustodyError,
+    SourceCredentialProjectionPendingError,
     SourceOnboardingCredentialEntryV1,
 )
 from fyralis.app.source_onboarding_jira_canary import capture_jira_onboarding_canary_v1
@@ -41,12 +42,13 @@ from fyralis.connectors import (
     JiraCloudDiscoveryConfigV1,
     JiraCloudDiscoveryResultV1,
     JiraCloudTrialInstallationConfigV1,
+    SourceHttpClient,
+    SourceHttpError,
     SourceHttpLimitsV1,
     SourceRuntimeCredentialV1,
+    TrialCustodyError,
+    jira_cloud_http_route,
 )
-from fyralis.connectors.http import SourceHttpClient, SourceHttpError
-from fyralis.connectors.jira.types import jira_cloud_http_route
-from fyralis.connectors.runtime import TrialCustodyError
 
 ResolveSourceSecret = Callable[[SourceSecretReferenceV1], SecretStr]
 PersistJiraSetupContext = Callable[[SourceConnectionSnapshotV1, str, str], None]
@@ -293,6 +295,8 @@ class JiraSourceOnboardingBridgeV1:
                     self._refresh_credential if self._credential_manager is not None else None
                 ),
             ).discover()
+        except SourceCredentialProjectionPendingError:
+            raise
         except (
             JiraAcquisitionError,
             SourceHttpError,

@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "diagnostic_only": true,
+  "scope": "Exact current closure body with controlled read ports, not a database/native publication qualification.",
+  "database_connections": 0,
+  "provider_contacts": 0,
+  "results": [
+    {
+      "case": "first_read",
+      "exception": "LearningSourceUnavailable",
+      "ordinary_path_calls": 1,
+      "fast_path_calls": 0,
+      "same_well_formed_missing_locator": true
+    },
+    {
+      "case": "after_comparable_read",
+      "exception": "RetrievalNotFound",
+      "ordinary_path_calls": 0,
+      "fast_path_calls": 1,
+      "same_well_formed_missing_locator": true
+    }
+  ],
+  "source_file": "src/fyralis/semantic_loop/scientific_learning.py",
+  "source_sha256": "8e3db115dd06ab61493d5188772dcaed24b22136e2658613de65ebb3c59478a5",
+  "function_line": 2324,
+  "function_source": "def search(\n            questions: tuple[str, ...],\n            rationale: str | None = None,\n            source_reads: tuple[str, ...] = (),\n            expand: bool = False,\n        ) -> dict[str, object]:\n            ensure_active()\n            if acknowledged is not None:\n                raise SemanticRunConflict(\"Native Learning exploration closed after submission\")\n            if (\n                context.native_correction is not None\n                and context.native_correction.frozen_context_json is not None\n            ):\n                raise SemanticRunConflict(\"Native correction preserves its frozen support scope\")\n            if any(\n                questions == prior.questions\n                and expand == (prior.breadth == \"expanded\")\n                and source_reads\n                == (\n                    prior.source_search.request.source_reads\n                    if prior.source_search is not None\n                    else ()\n                )\n                for prior in context.search_rounds\n            ):\n                return context.model_dump(mode=\"json\")\n            # An accepted alias does not turn the same exact Search into a new\n            # research round. Resolve only the new spelling (fresh authority),\n            # then reuse the already prepared result and complete bodies.\n            comparable = tuple(\n                prior\n                for prior in context.search_rounds\n                if questions == prior.questions\n                and expand == (prior.breadth == \"expanded\")\n                and prior.source_search is not None\n                and prior.source_search.source_read_scopes\n            )\n            if source_reads and comparable:\n                scopes = {\n                    self._retrieval._resolve_source_read(\n                        request.tenant_id, request.principal, request.snapshot, locator\n                    )[0]\n                    for locator in dict.fromkeys(source_reads)\n                }\n                if any(\n                    prior.source_search is not None\n                    and scopes == set(prior.source_search.source_read_scopes.values())\n                    for prior in comparable\n                ):\n                    return context.model_dump(mode=\"json\")\n            expanded = self.search_question(\n                request,\n                seed_id,\n                context,\n                questions,\n                seed_contract.focus_object_ids,\n                rationale=rationale,\n                source_reads=source_reads,\n                expand=expand,\n                attempt_number=1,\n            )\n            return save_read_context(expanded)"
+}

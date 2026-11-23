@@ -1,0 +1,18 @@
+{
+  "question_id": "capability-review:fc660048f8f3729ac785b58efbc130c0:seed:1:8ec3b26fce55",
+  "investigation_id": "inv_61a1ba8ae5c0bce44f6fd956bfd533ed",
+  "question": "You said B-017's check was pending. Can you share the receiving note showing the original quantity and unit, or point me to it?",
+  "resolution_need": "Obtain B-017's original receiving note with the received quantity and exact unit, or a targeted firsthand confirmation of that original entry.",
+  "human_question": {
+    "question": "You said B-017's check was pending. Can you share the receiving note showing the original quantity and unit, or point me to it?",
+    "condition": "Obtain B-017's original receiving note with the received quantity and exact unit, or a targeted firsthand confirmation of that original entry.",
+    "recipient_object_id": "obj_64cb334e651df7cb31aea76170a72867",
+    "routing_reason": "Maya says she handles supplier-bill checks against delivery records and identifies B-017 as her pending check, so she can locate or correct the relevant receiving record.",
+    "routing_observations": [
+      {
+        "entry_version_id": "olstev_c207052185c3648a92d568a91b9d47b8",
+        "quote": "Maya reports that she handles supplier-bill checks against delivery records at CementCo and identifies her voice note as explaining the pending check for bill B-017."
+      }
+    ]
+  }
+}

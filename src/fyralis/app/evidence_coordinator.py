@@ -18,7 +18,12 @@ from fyralis.connectors import (
     ingestion_topic_v1,
     validate_bounded_native_control_v1,
 )
-from fyralis.evidence import SourceDescriptor
+from fyralis.evidence import (
+    EvidenceLedger,
+    RevisionCapability,
+    SourceDescriptor,
+    SourceDescriptorNotFound,
+)
 from fyralis.foundation import TenantId
 from fyralis.ingestion import (
     AuthorityAssertionV1,
@@ -49,6 +54,30 @@ type TrustedAuthorityV1 = (
     | TrustedBoundedSourceAuthorityV1
     | TrustedNativeChatAuthorityV1
 )
+
+
+def native_source_descriptor(
+    ledger: EvidenceLedger, authority: TrustedAuthorityV1
+) -> SourceDescriptor:
+    source = authority.installation
+    try:
+        existing = ledger.descriptor(source.tenant_id, source.source_instance_id, 1)
+    except SourceDescriptorNotFound:
+        return ledger.register_source(
+            SourceDescriptor(
+                tenant_id=source.tenant_id,
+                source_instance_id=source.source_instance_id,
+                source_type=source.source_type,
+                descriptor_version=1,
+                revision_capability=RevisionCapability.FULL_SNAPSHOT_TOTAL_ORDER,
+                semantic_role=f"attributed {source.source_type} work record",
+                authority_notes="administrator-selected provider resources",
+                freshness_notes="native provider acquisition",
+            )
+        )
+    if existing.source_type != source.source_type:
+        raise PermissionError("source descriptor type differs from native authority")
+    return existing
 
 
 class DurableDeliveryConsumer(Protocol):
@@ -446,7 +475,9 @@ def _validate_control(payload: bytes, *, source: str) -> str:
             raise ValueError("redrive control source does not match its topic")
         return schema
     if source in {"fireflies", "gmail", "google_calendar", "google_drive"}:
-        from fyralis.connectors.document_projection import DocumentNormalizationControlV1
+        from fyralis.connectors import (
+            DocumentNormalizationControlV1,
+        )
 
         try:
             control = DocumentNormalizationControlV1.model_validate(value, strict=True)
@@ -455,8 +486,54 @@ def _validate_control(payload: bytes, *, source: str) -> str:
         if control.source != source:
             raise ValueError("document normalization control source mismatch")
         return schema
+    if source == "github" and schema == "github-resource-normalization-control-v1":
+        expected = {"capture_id", "reason", "resource_id", "schema_version"}
+        if (
+            set(value) != expected
+            or type(value.get("capture_id")) is not str
+            or len(str(value["capture_id"])) != 32
+            or not set(str(value["capture_id"])) <= set("0123456789abcdef")
+            or value.get("reason") != "empty_provider_page"
+            or type(value.get("resource_id")) is not str
+            or not str(value["resource_id"]).strip()
+        ):
+            raise ValueError("invalid GitHub control record")
+        return schema
+    if source == "slack" and schema == "slack-resource-normalization-control-v1":
+        expected = {
+            "capture_id",
+            "reason",
+            "resource_id",
+            "schema_version",
+            "source_item_key",
+        }
+        if (
+            set(value) != expected
+            or type(value.get("capture_id")) is not str
+            or len(str(value["capture_id"])) != 32
+            or not set(str(value["capture_id"])) <= set("0123456789abcdef")
+            or value.get("reason")
+            not in {
+                "attachment_only_message",
+                "media_captured_pending_interpretation",
+                "media_file_lifecycle_captured",
+                "empty_file",
+                "empty_message",
+                "empty_page",
+                "file_read_scope_unavailable",
+                "file_too_large_for_text",
+                "unsupported_binary_file",
+                "unsupported_message",
+            }
+            or any(
+                type(value.get(field)) is not str or not str(value[field]).strip()
+                for field in ("resource_id", "source_item_key")
+            )
+        ):
+            raise ValueError("invalid Slack control record")
+        return schema
     if source == "github":
-        from fyralis.connectors.github.webhooks import GitHubWebhookControlV1
+        from fyralis.connectors import GitHubWebhookControlV1
 
         try:
             GitHubWebhookControlV1.model_validate_json(payload, strict=True)
@@ -464,7 +541,9 @@ def _validate_control(payload: bytes, *, source: str) -> str:
             raise ValueError("invalid GitHub webhook control") from error
         return schema
     if source == "discord":
-        from fyralis.connectors.discord.normalization import DiscordNativeControlV1
+        from fyralis.connectors import (
+            DiscordNativeControlV1,
+        )
 
         try:
             if schema == "discord-managed-gateway-control-v2":
@@ -477,7 +556,9 @@ def _validate_control(payload: bytes, *, source: str) -> str:
             raise ValueError("invalid Discord native control") from error
         return schema
     if source == "signal":
-        from fyralis.connectors.signal.normalization import SignalNativeControlV1
+        from fyralis.connectors import (
+            SignalNativeControlV1,
+        )
 
         try:
             SignalNativeControlV1.model_validate(value, strict=True)
@@ -485,8 +566,10 @@ def _validate_control(payload: bytes, *, source: str) -> str:
             raise ValueError("invalid Signal native control") from error
         return schema
     if source == "telegram":
-        from fyralis.connectors.telegram.managed import TelegramManagedControlV2
-        from fyralis.connectors.telegram.transport import TelegramNativeControlV1
+        from fyralis.connectors import (
+            TelegramManagedControlV2,
+            TelegramNativeControlV1,
+        )
 
         try:
             if schema == "telegram-managed-native-control-v2":

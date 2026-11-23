@@ -103,8 +103,8 @@ def test_temporal_synthesis_retains_complete_state_and_compiles_all_support(
             "type": "message", "content": [{"type": "output_text", "text": json.dumps({
                 "calls": [{"tool": "answer", "segments": [{
                     "text": " ".join(e["statement"] for e in delivered), "factual": True,
-                    "state_entry_version_ids": [e["entry_version_id"] for e in delivered],
-                    "citation_handles": [],
+
+                    "basis": [e["entry_version_id"] for e in delivered],
                 }], "coverage_statement": "Both dated proposals; final approval unknown."}],
             })}],
         }]})
@@ -119,6 +119,91 @@ def test_temporal_synthesis_retains_complete_state_and_compiles_all_support(
         h for entry in entries for h in entry.supporting_evidence_handles
     )
     provider.close()
+
+
+def test_api_overflow_uses_prepared_state_for_prompt_schema_and_answer_decoder():
+    from fyralis.foundation import HandleKind, RunHandle
+    from fyralis.providers.codex_cli import _strict_output_schema
+    from fyralis.semantic_loop import (
+        ObjectLocalStateContext,
+        ObjectLocalStateEntryContext,
+        ObjectLocalStateEntryHandle,
+    )
+
+    base = _request()
+    high = ObjectLocalStateEntryContext(
+        entry=ObjectLocalStateEntryHandle(token="high-lineage"),
+        entry_version_id="zz-high-v1", dimension="What approval remains for Atlas launch?",
+        statement="Atlas review remains pending. " * 1100,
+        supporting_evidence_handles=tuple(
+            RunHandle(kind=HandleKind.EVIDENCE, token=f"high-support-{i}") for i in (1, 2)
+        ),
+        support_evidence_count=2,
+    )
+    low = ObjectLocalStateEntryContext(
+        entry=ObjectLocalStateEntryHandle(token="low-lineage"),
+        entry_version_id="aa-low-v1", dimension="What operational background was recorded?",
+        statement="Supplementary operational detail. " * 1900,
+        supporting_evidence_handles=(RunHandle(kind=HandleKind.EVIDENCE, token="low-support"),),
+        support_evidence_count=1,
+    )
+    turn = base.model_copy(update={
+        "mode": RunMode.QUESTION, "max_input_characters": 100_000,
+        "capabilities": frozenset({RunCapability.ANSWER, RunCapability.SEARCH}),
+        "allowed_tools": (SemanticToolName.ANSWER, SemanticToolName.SEARCH_MEMORY),
+        "state_entry_priority": (high.entry_version_id, low.entry_version_id),
+        "object_local_states": (ObjectLocalStateContext(
+            object_handle=base.context.resolved_objects[0].handle, entries=(low, high),
+        ),),
+        "context": base.context.model_copy(update={
+            "trigger": base.context.trigger.model_copy(update={
+                "question": "Compare Atlas launch readiness and operational background.",
+            }),
+        }),
+    })
+    contacts = []
+
+    def respond(request):
+        body = json.loads(request.content)
+        contacts.append(body)
+        packet = json.JSONDecoder().raw_decode(
+            body["input"].partition("QUESTION_RECORDS_JSON\n")[2]
+        )[0]
+        schema = body["text"]["format"]["schema"]
+        assert [entry["entry_version_id"] for state in packet["object_local_states"]
+                for entry in state["entries"]] == [high.entry_version_id]
+        assert packet["omitted_state_leads"][0]["entry_version_id"] == low.entry_version_id
+        assert high.entry_version_id in json.dumps(schema)
+        assert low.entry_version_id not in json.dumps(schema)
+        assert len(body["instructions"]) + len(body["input"]) + len(json.dumps(
+            schema, ensure_ascii=False,
+        )) <= turn.max_input_characters
+        return httpx2.Response(200, json={"status": "completed", "output": [{
+            "type": "message", "content": [{"type": "output_text", "text": json.dumps({
+                "calls": [{"tool": "answer", "segments": [{
+                    "text": "Atlas review remains pending.", "factual": True,
+                     "basis": [high.entry_version_id],
+                }], "coverage_statement": "Operational background was omitted."}],
+            })}],
+        }]})
+
+    provider = AskResponsesProvider(
+        CodexCliConfig(model="gpt-6-luna"), invoke=lambda body, send: send(body),
+        client=httpx2.Client(transport=httpx2.MockTransport(respond)),
+        runner=lambda *_: pytest.fail("No CLI contact in API transport proof"),
+    )
+    try:
+        wide = turn.model_copy(update={"max_input_characters": 1_000_000})
+        assert len(provider.render_prompt(wide)) + len(json.dumps(
+            _strict_output_schema(wide), ensure_ascii=False,
+        )) > turn.max_input_characters
+        provider.preflight(turn)
+        segment = provider.deliberate(turn).calls[0].segments[0]
+        assert segment.state_entry_version_ids == (high.entry_version_id,)
+        assert segment.citation_handles == high.supporting_evidence_handles
+        assert len(contacts) == 1
+    finally:
+        provider.close()
 
 
 def test_api_question_uses_existing_native_decoder_without_cli_or_agent_prompt():
@@ -137,7 +222,7 @@ def test_api_question_uses_existing_native_decoder_without_cli_or_agent_prompt()
             "status": "completed", "output": [{"type": "message", "content": [{
                 "type": "output_text", "text": json.dumps({"calls": [{
                     "tool": "answer", "segments": [{"text": "Atlas is approved.",
-                    "factual": True, "citation_handles": ["e1"], "state_entry_version_ids": []}],
+                    "factual": True, "basis": ["e1"]}],
                     "coverage_statement": "bounded original",
                 }]})}]}], "usage": {"input_tokens": 10, "output_tokens": 5},
         })
@@ -195,17 +280,17 @@ def test_api_question_uses_existing_native_decoder_without_cli_or_agent_prompt()
     packet = json.JSONDecoder().raw_decode(
         provider.render_prompt(source_question).partition("QUESTION_RECORDS_JSON\n")[2]
     )[0]
-    projected = packet["question_uncertainties"][0]
-    assert projected["materiality"] == uncertainty.materiality[:400]
-    assert projected["materiality_truncated"] is True
-    for field in ("question", "resolution_need", "working_state", "next_needed"):
-        assert projected[field] == getattr(uncertainty, field)
+    assert "question_uncertainties" not in packet
+    assert uncertainty.question not in provider.render_prompt(source_question)
+    assert uncertainty.resolution_need not in provider.render_prompt(source_question)
     assert source_question.question_uncertainties[0] == uncertainty
     ordinary = source_question.model_copy(update={"context": turn.context})
     ordinary_packet = json.JSONDecoder().raw_decode(
         provider.render_prompt(ordinary).partition("QUESTION_RECORDS_JSON\n")[2]
     )[0]
     assert ordinary_packet["question_uncertainties"][0]["materiality"] == uncertainty.materiality
+    for field in ("question", "resolution_need", "working_state", "next_needed"):
+        assert ordinary_packet["question_uncertainties"][0][field] == getattr(uncertainty, field)
     provider.close()
 
 
@@ -278,7 +363,7 @@ def test_maintenance_cli_and_product_api_share_budget_without_blocking_each_othe
 
 
 def test_embedding_receipts_reserve_without_serializing_independent_queries(tmp_path):
-    from fyralis.providers.embedding_receipts import EmbeddingReceipts
+    from fyralis.app.embedding_receipts import EmbeddingReceipts
 
     barrier = Barrier(2)
 
@@ -326,7 +411,8 @@ def test_source_navigation_reserves_a_read_without_truncating_originals(monkeypa
     assert len(prompt) + len(json.dumps(_strict_output_schema(turn), ensure_ascii=False)) <= 87_904
     packet = json.JSONDecoder().raw_decode(prompt.partition("QUESTION_RECORDS_JSON\n")[2])[0]
     lead = packet["source_leads"][0]
-    assert "excerpt" not in lead and lead["excerpt_omitted"]
+    assert "excerpt" not in lead and "question" not in lead
+    assert "Required decision remains unconfirmed." not in prompt
     assert lead["unread_original_references"] == references
     assert "original_references" not in lead
     assert (packet["record_catalog"]["evidence"][0]["content"]

@@ -1,0 +1,2017 @@
+{
+  "changed_reader_definitions": [
+    "_exact_source_reads"
+  ],
+  "added_migrations": [
+    "retrieval/012_github_pull_bases.sql"
+  ],
+  "reviewed_witness_updates": [
+    {
+      "guarantee": "model-host-bookkeeping-ownership",
+      "target": "tests/providers/test_model_host_ownership.py::test_capability_authoring_does_not_request_publication_identity_or_flat_metadata",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/semantic_loop/test_learning_provider_continuity.py::test_search_preserves_original_provider_and_same_proposal_after_two_rank_replacements",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/semantic_loop/test_learning_provider_continuity.py::test_wrong_question_provider_is_not_eligible_even_if_its_handle_is_globally_known",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/semantic_loop/test_learning_provider_continuity.py::test_question_provider_metadata_roundtrips_batch_and_restore_with_short_object_handles",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/semantic_loop/test_learning_provider_continuity.py::test_unfinished_legacy_restore_checks_reintroduced_identity_before_issuing_context",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_cross_cycle_native.py::test_nonfallback_provider_survives_native_search_reranking_and_cold",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_cross_cycle_native.py::test_cross_cycle_capability_updates_correct_finalize_and_cold_replay",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_phase_deadlines.py::test_native_phase_accounts_host_work_and_finishes_correction_publication_handoff",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_phase_deadlines.py::test_native_phase_checkpoints_unfinished_work_once_and_defers_goal",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_phase_deadlines.py::test_shared_override_is_explicit_and_standalone_allowance_unchanged",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_phase_deadlines.py::test_native_source_delivery_metadata_does_not_change_historical_page_dump",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_phase_deadlines.py::test_large_base_timeout_keeps_a_shared_goal_reserve",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_phase_deadlines.py::test_delayed_discovery_can_explicitly_acknowledge_a_valid_empty_selection",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_phase_deadlines.py::test_delayed_unacknowledged_discovery_does_not_manufacture_checkpoint_or_completion",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_phase_deadlines.py::test_delayed_resumed_context_checkpoints_without_repreparing_or_rediscovery",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_phase_deadlines.py::test_combined_bound_metadata_and_shutdown_joins_leave_base_calls_unchanged",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_phase_deadlines.py::test_native_goal_reserve_blocks_research_but_finishes_required_reads_and_correction",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_learning_phase_deadlines.py::test_existing_full_material_reserve_view_keeps_strict_native_delivery",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_shared_learning_native_hardening.py::test_shared_sdk_learning_capability_gap_next_and_fresh_cold_replay",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/providers/test_shared_learning_native_hardening.py::test_native_phase_checkpoint_defers_goal_and_explicit_resume_cold_replays",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/goals/test_goal_question_preparation_handoff.py::test_ordinary_and_prepared_drivers_open_model_once_with_no_grant",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/goals/test_goal_question_preparation_handoff.py::test_preparation_failure_closes_slot_without_opening_a_model",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/goals/test_goal_question_preparation_handoff.py::test_factory_rejects_another_principal_before_preparing",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/goals/test_goal_callback_read_boundaries.py::test_native_compute_rechecks_withdrawal_after_model_yield_and_restores",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/goals/test_goal_callback_read_boundaries.py::test_post_save_read_stays_fresh_and_recovers_after_withdrawal",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "target": "tests/goals/test_goal_callback_read_boundaries.py::test_coordinator_prepares_next_inside_reader_then_opens_native_journal",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/system/test_company_learning_conformance.py::test_cement_company_learning_preserves_gaps_history_and_execution_fences",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/system/test_company_learning_conformance.py::test_cement_company_learning_preserves_gaps_history_and_execution_fences",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/goals/test_goal_temporal_conformance.py::test_late_processing_warning_marks_history_stale_and_can_be_reassessed",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/goals/test_goal_temporal_conformance.py::test_late_processing_warning_marks_history_stale_and_can_be_reassessed",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/goals/test_goal_temporal_conformance.py::test_reassessment_retains_authorized_prior_originals_after_new_intake",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/goals/test_goal_temporal_conformance.py::test_reassessment_retains_authorized_prior_originals_after_new_intake",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/goals/test_goal_temporal_conformance.py::test_new_intake_retains_old_next_but_blocks_acceptance_and_allows_reassessment",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/goals/test_goal_temporal_conformance.py::test_new_intake_retains_old_next_but_blocks_acceptance_and_allows_reassessment",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/goals/test_goal_coverage_product_gap.py::test_new_intake_retains_authorized_assessment_as_historical",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/goals/test_goal_coverage_product_gap.py::test_new_intake_retains_authorized_assessment_as_historical",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/providers/test_learning_intent_boundaries.py::test_native_terminal_bytes_are_checked_after_acknowledgement",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/providers/test_learning_intent_boundaries.py::test_native_terminal_bytes_are_checked_after_acknowledgement",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/providers/test_learning_intent_boundaries.py::test_standalone_targeted_mistake_receives_actionable_correction_then_accepts",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/providers/test_learning_intent_boundaries.py::test_standalone_targeted_mistake_receives_actionable_correction_then_accepts",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/providers/test_learning_intent_boundaries.py::test_inquiry_lookup_model_mistake_can_correct_in_same_native_contact",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/providers/test_learning_intent_boundaries.py::test_inquiry_lookup_model_mistake_can_correct_in_same_native_contact",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/providers/test_learning_intent_boundaries.py::test_staged_wire_fixture_omits_absent_optional_coverage_but_keeps_required_nulls",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/providers/test_learning_intent_boundaries.py::test_staged_wire_fixture_omits_absent_optional_coverage_but_keeps_required_nulls",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/providers/test_learning_capability_material_handoff.py::test_native_capability_reference_hydrates_once_then_binds_only_delivered_tail",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/providers/test_learning_capability_material_handoff.py::test_native_capability_reference_hydrates_once_then_binds_only_delivered_tail",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/providers/test_learning_capability_material_handoff.py::test_native_legal_wide_capability_reads_omitted_support_then_assesses_and_cold_replays",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/providers/test_learning_capability_material_handoff.py::test_native_legal_wide_capability_reads_omitted_support_then_assesses_and_cold_replays",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_learning_intent_dispositions.py::test_targeted_decline_is_issued_as_correctable_disposition_not_acknowledged",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_learning_intent_dispositions.py::test_targeted_decline_is_issued_as_correctable_disposition_not_acknowledged",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_learning_intent_dispositions.py::test_untargeted_decline_remains_valid_and_batch_cannot_acknowledge_targeted_decline",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_learning_intent_dispositions.py::test_untargeted_decline_remains_valid_and_batch_cannot_acknowledge_targeted_decline",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_learning_intent_dispositions.py::test_native_schema_offers_settlement_only_for_issued_open_untargeted_inquiry",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_learning_intent_dispositions.py::test_native_schema_offers_settlement_only_for_issued_open_untargeted_inquiry",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_learning_intent_host_progress.py::test_actual_pilot_preserves_pending_publication_and_learns_new_batches",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_learning_intent_host_progress.py::test_actual_pilot_preserves_pending_publication_and_learns_new_batches",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_learning_intent_host_progress.py::test_pilot_still_stops_at_real_failure_or_budget_pause",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_learning_intent_host_progress.py::test_pilot_still_stops_at_real_failure_or_budget_pause",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_learning_intent_host_progress.py::test_durable_budget_control_is_distinct_from_a_physical_failure_after_checkpoint",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_learning_intent_host_progress.py::test_durable_budget_control_is_distinct_from_a_physical_failure_after_checkpoint",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_capability_frontier_selection.py::test_targeted_frontier_selects_relevant_state_and_keeps_exact_answer",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_capability_frontier_selection.py::test_targeted_frontier_selects_relevant_state_and_keeps_exact_answer",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_capability_frontier_selection.py::test_targeted_answer_state_is_priority_selected_without_requiring_every_body",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_capability_frontier_selection.py::test_targeted_answer_state_is_priority_selected_without_requiring_every_body",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_human_loop_conformance.py::test_later_named_answer_learns_after_inquiry_resolution_without_reopening",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_human_loop_conformance.py::test_later_named_answer_learns_after_inquiry_resolution_without_reopening",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_human_loop_conformance.py::test_capability_disclosure_checks_earlier_uncited_original_for_recipient",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_human_loop_conformance.py::test_capability_disclosure_checks_earlier_uncited_original_for_recipient",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_human_loop_conformance.py::test_gap_work_stops_after_independent_answer_updates_capability_then_reassesses",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_human_loop_conformance.py::test_gap_work_stops_after_independent_answer_updates_capability_then_reassesses",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_human_loop_conformance.py::test_work_answer_retries_saved_review_after_resolving_inquiry_and_access_restore",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_human_loop_conformance.py::test_work_answer_retries_saved_review_after_resolving_inquiry_and_access_restore",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_retired_need_conformance.py::test_latest_issued_retirement_cannot_fall_back_to_an_older_active_version",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_retired_need_conformance.py::test_latest_issued_retirement_cannot_fall_back_to_an_older_active_version",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_retired_need_conformance.py::test_native_host_binding_corrects_to_latest_retired_target_without_changing_saved_context",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_retired_need_conformance.py::test_native_host_binding_corrects_to_latest_retired_target_without_changing_saved_context",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_retired_need_native.py::test_native_retired_need_corrects_without_reopening_execution_then_cold_replays",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_retired_need_native.py::test_native_retired_need_corrects_without_reopening_execution_then_cold_replays",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_design_program_conformance.py::test_saved_program_keeps_design_submission_distinct_from_acceptance_or_operation",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_design_program_conformance.py::test_saved_program_keeps_design_submission_distinct_from_acceptance_or_operation",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_design_program_conformance.py::test_well_formed_unsupported_upgrades_fail_the_case_specific_semantic_witness",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/capabilities/test_design_program_conformance.py::test_well_formed_unsupported_upgrades_fail_the_case_specific_semantic_witness",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/execution/test_retired_capability_work_history.py::test_completed_work_stays_readable_after_operational_retirement",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/execution/test_retired_capability_work_history.py::test_completed_work_stays_readable_after_operational_retirement",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_learning_historical_sources.py::test_completed_source_receipt_keeps_history_but_rechecks_actual_document_access",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_learning_historical_sources.py::test_completed_source_receipt_keeps_history_but_rechecks_actual_document_access",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/connectors/test_notion_trial_lifecycle.py::test_v2_active_revision_retains_stable_page_identity_and_complete_raw_lineage",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/connectors/test_notion_trial_lifecycle.py::test_v2_active_revision_retains_stable_page_identity_and_complete_raw_lineage",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/connectors/test_notion_trial_lifecycle.py::test_archived_metadata_is_captured_without_body_fetch_and_v2_stages_tombstone",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/connectors/test_notion_trial_lifecycle.py::test_archived_metadata_is_captured_without_body_fetch_and_v2_stages_tombstone",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/connectors/test_notion_trial_lifecycle.py::test_legacy_v1_normalizer_wire_is_exact_after_lifecycle_addition",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/connectors/test_notion_trial_lifecycle.py::test_legacy_v1_normalizer_wire_is_exact_after_lifecycle_addition",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/connectors/test_notion_trial_lifecycle.py::test_current_command_creates_v2_then_preserves_sealed_spool_without_recapture",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/connectors/test_notion_trial_lifecycle.py::test_current_command_creates_v2_then_preserves_sealed_spool_without_recapture",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/connectors/test_notion_trial_lifecycle.py::test_payload_version_cannot_be_relabelled_as_another_normalizer",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/connectors/test_notion_trial_lifecycle.py::test_payload_version_cannot_be_relabelled_as_another_normalizer",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_notion_revision_import.py::test_captured_legacy_upgrade_edit_archive_is_atomic_selective_and_cold_replayable",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_notion_revision_import.py::test_captured_legacy_upgrade_edit_archive_is_atomic_selective_and_cold_replayable",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_notion_revision_import.py::test_first_capture_archive_has_honest_zero_body_receipt_and_no_invented_identity",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_notion_revision_import.py::test_first_capture_archive_has_honest_zero_body_receipt_and_no_invented_identity",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_notion_revision_import.py::test_v2_revisions_reuse_sections_and_restore_without_retiring_unrelated_native_page",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_notion_revision_import.py::test_v2_revisions_reuse_sections_and_restore_without_retiring_unrelated_native_page",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_notion_revision_import.py::test_incomplete_current_capture_cannot_replace_a_complete_native_head",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_notion_revision_import.py::test_incomplete_current_capture_cannot_replace_a_complete_native_head",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_notion_revision_import.py::test_captured_archive_upgrades_legacy_identity_without_any_new_body",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_notion_revision_import.py::test_captured_archive_upgrades_legacy_identity_without_any_new_body",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_notion_revision_import.py::test_company_snapshot_accepts_explicit_metadata_only_import_without_model_plan",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/app/test_notion_revision_import.py::test_company_snapshot_accepts_explicit_metadata_only_import_without_model_plan",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_learning_hydration_scope.py::test_known_uncached_other_question_reference_does_not_hydrate_current_capability",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "target": "tests/semantic_loop/test_learning_hydration_scope.py::test_known_uncached_other_question_reference_does_not_hydrate_current_capability",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "target": "tests/answering/test_selected_goal_identity_context.py::test_selected_identity_metadata_is_in_current_context_without_extra_acquisition",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "target": "tests/answering/test_selected_goal_identity_context.py::test_fresh_phase_reissues_exact_same_people_and_revocation_restoration_is_fresh",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "target": "tests/providers/test_goal_identity_choices.py::test_goal_correction_labels_every_current_eligible_identity",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "target": "tests/providers/test_goal_object_reference_continuity.py::test_sdk_prior_object_rebinds_to_same_current_identity_for_each_next_branch",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "target": "tests/providers/test_goal_object_reference_continuity.py::test_same_identity_person_alias_is_typed_and_permission_is_fresh_at_submission",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "target": "tests/providers/test_goal_object_reference_continuity.py::test_identity_alias_never_promotes_absent_wrong_kind_or_unissued_reference",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "target": "tests/providers/test_goal_object_reference_continuity.py::test_object_aliases_do_not_rewrite_versioned_next_conditions",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "target": "tests/providers/test_goal_object_reference_continuity.py::test_unemitted_candidate_does_not_gain_identity_continuity_from_current_visibility",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "target": "tests/providers/test_goal_object_reference_continuity.py::test_failed_packet_does_not_register_identity_choices_that_were_never_emitted",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "target": "tests/goals/test_goal_identity_continuity.py::test_native_gap_next_preserves_canonical_person_without_reselection_and_cold",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/goals/test_learning_operation_reuse.py::test_acquisition_checks_original_bases_once_and_preserves_actual_context",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/goals/test_learning_operation_reuse.py::test_acquisition_checks_original_bases_once_and_preserves_actual_context",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/goals/test_learning_operation_reuse.py::test_current_state_support_is_shared_across_seed_snapshots_but_not_fresh_operations",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/goals/test_learning_operation_reuse.py::test_current_state_support_is_shared_across_seed_snapshots_but_not_fresh_operations",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/goals/test_learning_operation_reuse.py::test_saved_goal_uses_known_exposure_and_still_rechecks_withdrawal",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/goals/test_learning_operation_reuse.py::test_saved_goal_uses_known_exposure_and_still_rechecks_withdrawal",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/goals/test_learning_operation_reuse.py::test_reuse_key_cannot_hide_a_changed_request_snapshot",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/goals/test_learning_operation_reuse.py::test_reuse_key_cannot_hide_a_changed_request_snapshot",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/answering/test_feedback_visibility_work.py::test_complete_feedback_ids_are_batched_and_reused_only_inside_one_boundary",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/answering/test_feedback_visibility_work.py::test_complete_feedback_ids_are_batched_and_reused_only_inside_one_boundary",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/answering/test_feedback_visibility_work.py::test_failed_input_verification_cannot_authorize_a_later_correction",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/answering/test_feedback_visibility_work.py::test_failed_input_verification_cannot_authorize_a_later_correction",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/semantic_loop/test_learning_authorization_work.py::test_unchanged_native_capability_read_checks_cas_without_journaling_again",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/semantic_loop/test_learning_authorization_work.py::test_unchanged_native_capability_read_checks_cas_without_journaling_again",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/semantic_loop/test_learning_authorization_work.py::test_capability_read_owns_returned_authority_and_publication_keeps_full_uncited_input",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/semantic_loop/test_learning_authorization_work.py::test_capability_read_owns_returned_authority_and_publication_keeps_full_uncited_input",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/providers/test_learning_material.py::test_known_capability_catalog_reuses_delivery_but_exact_reads_and_restore_stay_complete",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/providers/test_learning_material.py::test_known_capability_catalog_reuses_delivery_but_exact_reads_and_restore_stay_complete",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/providers/test_shared_learning_native_hardening.py::test_shared_sdk_learning_capability_gap_next_and_fresh_cold_replay",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "target": "tests/providers/test_shared_learning_native_hardening.py::test_shared_sdk_learning_capability_gap_next_and_fresh_cold_replay",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "product-comparison-packet-delivery",
+      "target": "tests/answering/test_product_comparison_packet.py::test_comparison_packing_covers_subjects_in_ordinary_and_original_modes",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "product-comparison-packet-delivery",
+      "target": "tests/answering/test_product_comparison_packet.py::test_cli_comparison_survives_real_packet_pressure_search_release_and_replay",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "product-context-budget-discoverability",
+      "target": "tests/answering/test_product_context_budget.py::test_real_cli_overflow_preserves_subjects_and_retrieves_omitted_original",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "product-context-budget-discoverability",
+      "target": "tests/answering/test_product_context_budget.py::test_candidate_omission_keeps_authorized_relevance_and_complete_source_leads",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "product-context-budget-discoverability",
+      "target": "tests/answering/test_product_context_budget.py::test_candidate_omission_exact_read_answers_and_authorizes_unread_leads",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "product-context-budget-discoverability",
+      "target": "tests/answering/test_product_context_budget.py::test_many_candidate_leads_preserve_selected_answers_and_report_unlisted_coverage",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/app/test_pilot_automation.py::test_custom_saved_cadence_executes_each_prefix_once",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/app/test_pilot_automation.py::test_automatic_prefixes_are_isolated_across_tenants",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/app/test_pilot_automation.py::test_automatic_outcome_matrix_prevents_unapproved_redispatch",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/product/test_pilot_tenant_scope.py::test_foreign_goal_denial_then_own_goal_and_purpose_correction_succeed",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/answering/test_product_context_budget.py::test_irreducible_request_corrects_to_narrower_native_answer_without_limit_increase",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/product/test_company_preview.py::test_parallel_cli_reservations_preserve_ordinals_limits_and_unknown_holds",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/product/test_goal_ask_cli_journey.py::test_current_cli_goal_ask_source_correction_reassessment_and_recovery",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/answering/test_product_context_budget.py::test_new_search_facet_keeps_relevance_through_merge_and_overflow",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/app/test_pilot_automation.py::test_automatic_status_storage_failure_holds_next_dispatch",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/product/test_company_preview.py::test_parallel_cli_reported_token_overrun_preserves_charge_and_holds_dispatch",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/app/test_learning_intent_host_progress.py::test_actual_pilot_preserves_pending_publication_and_learns_new_batches",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/app/test_learning_pending_recovery_contract.py::test_cli_watch_continues_only_acknowledged_publication_waiters",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "target": "tests/app/test_pilot_cadence_migration.py::test_cadence_upgrade_preserves_old_jobs_checksums_and_other_constraints",
+      "path": "migrations/manifest.json",
+      "old": "b118b6126460f8209f5027523466a7ba0e377169a76c86734660a1abfbcefb07",
+      "new": "79574248f07dc56cb323bec1a137df44c5dc4bf8f88018231c20f0ec9b6b1063",
+      "review": "Adds only GitHub PR-base migration; all prior component ordering and SQL bytes preserved."
+    },
+    {
+      "guarantee": "goal-dominant-host-work",
+      "target": "tests/retrieval/test_candidate_visibility_work.py::test_ordinary_candidate_programs_skip_document_work_and_recheck_access",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "goal-dominant-host-work",
+      "target": "tests/retrieval/test_candidate_visibility_work.py::test_lexical_document_visibility_matches_function_and_bounds_document_work",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "goal-dominant-host-work",
+      "target": "tests/retrieval/test_source_lexicon_work.py::test_visible_source_lexicon_needs_one_permission_check_not_full_source_history",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "goal-dominant-host-work",
+      "target": "tests/retrieval/test_source_lexicon_work.py::test_source_lexicon_keeps_versions_frozen_cutoff_frames_and_fresh_access",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "goal-dominant-host-work",
+      "target": "tests/semantic_loop/test_inquiry_admission_authorization_work.py::test_canonical_admission_batches_candidate_authority_and_rechecks_after_rollback",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "ask-material-coverage-identity-support",
+      "target": "tests/semantic_loop/test_comparison_content_coverage.py::test_broad_title_update_and_old_facet_survive_named_subject_pressure_and_reauthorization",
+      "path": "src/fyralis/retrieval/types.py",
+      "old": "35e23af45a5fed41fbefa0c69245558f8d7fbac3faf06ac93f11b2b826d94ae9",
+      "new": "12c7b0fa7d75ec94bbf2f004355d5d5009c982d7828a09c76c21c402ed6371b6",
+      "review": "Adds native Jira colon grammar to existing typed and advertised SourceReference; preserves errors and bounds."
+    },
+    {
+      "guarantee": "ask-material-coverage-identity-support",
+      "target": "tests/semantic_loop/test_comparison_content_coverage.py::test_broad_title_update_and_old_facet_survive_named_subject_pressure_and_reauthorization",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "ask-material-coverage-identity-support",
+      "target": "tests/semantic_loop/test_comparison_content_coverage.py::test_broad_title_update_and_old_facet_survive_named_subject_pressure_and_reauthorization",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "ask-material-coverage-identity-support",
+      "target": "tests/semantic_loop/test_state_identity_support.py::test_source_binding_support_reaches_native_revision_and_legacy_saved_input",
+      "path": "src/fyralis/retrieval/types.py",
+      "old": "35e23af45a5fed41fbefa0c69245558f8d7fbac3faf06ac93f11b2b826d94ae9",
+      "new": "12c7b0fa7d75ec94bbf2f004355d5d5009c982d7828a09c76c21c402ed6371b6",
+      "review": "Adds native Jira colon grammar to existing typed and advertised SourceReference; preserves errors and bounds."
+    },
+    {
+      "guarantee": "ask-material-coverage-identity-support",
+      "target": "tests/semantic_loop/test_state_identity_support.py::test_source_binding_support_reaches_native_revision_and_legacy_saved_input",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "ask-material-coverage-identity-support",
+      "target": "tests/semantic_loop/test_state_identity_support.py::test_source_binding_support_reaches_native_revision_and_legacy_saved_input",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "ask-material-coverage-identity-support",
+      "target": "tests/answering/test_product_context_budget.py::test_real_cli_overflow_preserves_subjects_and_retrieves_omitted_original",
+      "path": "src/fyralis/retrieval/types.py",
+      "old": "35e23af45a5fed41fbefa0c69245558f8d7fbac3faf06ac93f11b2b826d94ae9",
+      "new": "12c7b0fa7d75ec94bbf2f004355d5d5009c982d7828a09c76c21c402ed6371b6",
+      "review": "Adds native Jira colon grammar to existing typed and advertised SourceReference; preserves errors and bounds."
+    },
+    {
+      "guarantee": "ask-material-coverage-identity-support",
+      "target": "tests/answering/test_product_context_budget.py::test_real_cli_overflow_preserves_subjects_and_retrieves_omitted_original",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "ask-material-coverage-identity-support",
+      "target": "tests/answering/test_product_context_budget.py::test_real_cli_overflow_preserves_subjects_and_retrieves_omitted_original",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "ask-material-coverage-identity-support",
+      "target": "tests/semantic_loop/test_state_identity_support_admission.py::test_add_carries_issued_mapping_proof_and_rejects_its_withdrawal",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-complete-authorization-batching",
+      "target": "tests/semantic_loop/test_learning_authorization_batching.py::test_recursive_native_context_uses_one_complete_source_and_state_union",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-complete-authorization-batching",
+      "target": "tests/semantic_loop/test_learning_authorization_batching.py::test_batch_failure_clears_tentative_inputs_then_real_read_and_cold_replay_succeed",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-complete-authorization-batching",
+      "target": "tests/semantic_loop/test_learning_authorization_batching.py::test_batch_keeps_uncited_source_withdrawal_fresh_then_restores",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-complete-authorization-batching",
+      "target": "tests/semantic_loop/test_learning_authorization_batching.py::test_batch_scopes_principal_snapshot_and_historical_purpose",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-complete-authorization-batching",
+      "target": "tests/semantic_loop/test_learning_authorization_batching.py::test_caught_nested_failure_cannot_turn_a_tentative_batch_into_authority",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "target": "tests/providers/test_learning_host_qualification.py::test_complete_matched_success_can_qualify",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "target": "tests/providers/test_learning_host_qualification.py::test_omitting_a_native_stage_cannot_qualify",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "target": "tests/providers/test_learning_host_qualification.py::test_zero_time_cannot_stand_in_for_a_committed_publication",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "target": "tests/providers/test_learning_host_qualification.py::test_command_exit_status_enforces_qualification",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "target": "tests/providers/test_learning_host_qualification.py::test_three_matching_substitutes_cannot_replace_the_declared_retained_case",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "target": "tests/providers/test_learning_host_qualification.py::test_faster_helpers_cannot_hide_over_budget_complete_operation",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "target": "tests/providers/test_learning_host_qualification.py::test_partial_or_unmatched_evidence_cannot_qualify",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "target": "tests/providers/test_learning_host_qualification.py::test_failed_or_modified_receipt_cannot_be_relabelled_as_pass",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "target": "tests/architecture/test_consolidation_preservation.py::test_complete_learning_host_target_cannot_be_removed_or_bypass_failure",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-inquiry-complete-operation-batching",
+      "target": "tests/semantic_loop/test_learning_provider_inquiry_batches.py::test_recursive_native_provider_and_inquiry_requirements_have_one_fresh_batch",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-inquiry-complete-operation-batching",
+      "target": "tests/semantic_loop/test_learning_provider_inquiry_batches.py::test_provider_or_inquiry_flush_fault_discards_tentative_authority_then_recovers",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-provider-inquiry-complete-operation-batching",
+      "target": "tests/semantic_loop/test_learning_lookup_input_contract.py::test_lookup_only_inquiry_input_revocation_denies_then_restores_publication_and_cold_replay",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_learning_source_page_batches.py::test_recursive_source_pages_resolve_one_fresh_membership_then_cold_replay",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_learning_source_page_batches.py::test_recursive_source_pages_resolve_one_fresh_membership_then_cold_replay",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_learning_source_page_batches.py::test_source_page_flush_fault_discards_tentative_authority_then_native_retry_succeeds",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_learning_source_page_batches.py::test_source_page_flush_fault_discards_tentative_authority_then_native_retry_succeeds",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_learning_source_page_batches.py::test_batched_pages_reject_first_changed_page_before_later_offset_then_recover",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_learning_source_page_batches.py::test_batched_pages_reject_first_changed_page_before_later_offset_then_recover",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_learning_source_page_batches.py::test_uncited_unread_source_member_withdrawal_blocks_native_and_cold_replay_then_restores",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_learning_source_page_batches.py::test_uncited_unread_source_member_withdrawal_blocks_native_and_cold_replay_then_restores",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_capability_verified_receipts.py::test_verified_receipt_reuses_typed_inputs_but_rechecks_native_sources",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_capability_verified_receipts.py::test_verified_receipt_reuses_typed_inputs_but_rechecks_native_sources",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_capability_verified_receipts.py::test_actual_receipt_changes_invalidate_prepared_inputs_then_restore",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_capability_verified_receipts.py::test_actual_receipt_changes_invalidate_prepared_inputs_then_restore",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_capability_verified_receipts.py::test_prepared_inputs_preserve_principal_cutoff_and_private_record",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_capability_verified_receipts.py::test_prepared_inputs_preserve_principal_cutoff_and_private_record",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_capability_verified_receipts.py::test_caught_prepared_authorization_fault_clears_all_boundary_state",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_capability_verified_receipts.py::test_caught_prepared_authorization_fault_clears_all_boundary_state",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_capability_verified_receipts.py::test_legacy_mutating_callback_never_retains_private_inputs",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_capability_verified_receipts.py::test_legacy_mutating_callback_never_retains_private_inputs",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/retrieval/test_notion_lookup_work.py::test_exact_notion_lookup_does_not_regex_scan_unrelated_locators",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/retrieval/test_notion_lookup_work.py::test_exact_notion_lookup_does_not_regex_scan_unrelated_locators",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/retrieval/test_notion_lookup_work.py::test_notion_prefilter_preserves_every_supported_optional_hyphen_alias_and_case",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/retrieval/test_notion_lookup_work.py::test_notion_prefilter_preserves_every_supported_optional_hyphen_alias_and_case",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/retrieval/test_notion_lookup_work.py::test_native_notion_partial_hyphen_uppercase_alias_keeps_registered_section_scope",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/retrieval/test_notion_lookup_work.py::test_native_notion_partial_hyphen_uppercase_alias_keeps_registered_section_scope",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_learning_authorization_work.py::test_grouped_capability_readback_and_goal_inputs_recheck_uncited_sources",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/semantic_loop/test_learning_authorization_work.py::test_grouped_capability_readback_and_goal_inputs_recheck_uncited_sources",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/capabilities/test_cross_cycle_admission.py::test_local_graph_rejection_precedes_historical_basis_and_new_write",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/capabilities/test_cross_cycle_admission.py::test_local_graph_rejection_precedes_historical_basis_and_new_write",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/execution/test_work_boundary_regressions.py::test_recursive_currentness_releases_connections_before_child_reads",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/execution/test_work_boundary_regressions.py::test_recursive_currentness_releases_connections_before_child_reads",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/execution/test_work_boundary_regressions.py::test_episode_only_grandchild_progress_preserves_compatible_parent_currentness",
+      "path": "src/fyralis/retrieval/postgres.py",
+      "old": "4c734cdd92e29641c7071d48c4909818e8e1aa2364e30ff6075fa55f3b0132c5",
+      "new": "55b4782ebc33d61c52144ec5398f10dafbd1cbe4c62653856353ea16fad7c856",
+      "review": "Only _exact_source_reads AST changes; native Jira plus consolidated source/citation/alias tests required."
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "target": "tests/execution/test_work_boundary_regressions.py::test_episode_only_grandchild_progress_preserves_compatible_parent_currentness",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/semantic_loop/test_capability_graph_work.py::test_sibling_references_share_one_preparation_across_fresh_reads",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/semantic_loop/test_capability_graph_work.py::test_unrelated_cached_publications_do_not_expand_requested_header_work",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/semantic_loop/test_capability_graph_work.py::test_component_review_evaluates_vertices_and_edges_once",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/semantic_loop/test_capability_graph_work.py::test_cold_publication_work_is_linear_independent_of_warm_cache_capacity",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/semantic_loop/test_capability_graph_work.py::test_cycle_tainted_reviews_do_not_become_path_independent_memo_entries",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/semantic_loop/test_capability_graph_work.py::test_operation_preparation_survives_lru_eviction_before_a_later_sibling",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/semantic_loop/test_capability_graph_work.py::test_single_requested_member_does_not_fill_all_siblings_into_operation_records",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/semantic_loop/test_capability_graph_work.py::test_deep_review_uses_one_push_pop_stack_and_copies_only_public_outputs",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/semantic_loop/test_capability_graph_work.py::test_warm_declared_dependency_closure_primes_one_reachable_batch",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/semantic_loop/test_capability_graph_work.py::test_catalog_primes_its_actual_frontier_once_and_keeps_per_row_denial_filter",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/app/test_state_original_batching.py::test_distinct_bases_union_acquisition_once_with_serial_output_parity",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/app/test_state_original_batching.py::test_native_navigation_duplicate_selections_keep_constant_work_and_exact_output",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/app/test_state_original_batching.py::test_group_failure_preserves_every_ledger_then_explicit_correction_completes",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/app/test_state_original_batching.py::test_multiple_pages_of_one_basis_hash_full_support_once",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/providers/test_native_projection_work.py::test_native_joint_builds_zero_discarded_previews_and_preserves_exact_material",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/providers/test_native_projection_work.py::test_every_native_original_reader_producer_forwards_the_batch_owner",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/providers/test_product_preparation_owner.py::test_one_actual_product_preparation_per_contact_with_exact_fitted_accounting",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/providers/test_product_preparation_owner.py::test_full_request_nested_input_and_excluded_protocol_and_config_invalidate_preparation",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/providers/test_product_preparation_owner.py::test_failed_contact_clears_preparation_before_explicit_correction",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/providers/test_product_preparation_owner.py::test_failed_preparation_and_failed_preflight_leave_no_pending_artifact",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/semantic_loop/test_capability_verified_receipts.py::test_native_cold_reads_wide_once_and_warm_dependency_headers_batch_once",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/semantic_loop/test_capability_verified_receipts.py::test_fresh_requested_version_membership_and_metadata_survive_private_reuse",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/app/test_state_original_selection_postgres.py::test_native_changed_entry_body_reference_resolves_and_rechecks_full_source_authority",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "target": "tests/goals/test_goal_callback_read_boundaries.py::test_history_checks_shared_input_once_per_page_and_freshly_after_withdrawal",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-host-contact-checkpoint-and-page-reuse",
+      "target": "tests/providers/test_learning_normal_terminal.py::test_normal_early_terminal_checkpoints_only_issued_pending_question",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "learning-host-contact-checkpoint-and-page-reuse",
+      "target": "tests/app/test_learning_normal_terminal.py::test_worker_early_terminal_restart_authority_correction_completion_and_cold",
+      "path": "Makefile",
+      "old": "69a99b0af0e2c8e32d0005e8a2b6746fb98f224f4abe224e75299e4c5c3445f4",
+      "new": "c92bc6da6fbb446d47a00febb5b4987b50764e331130a9aa7ba40a4540e1a8b6",
+      "review": "Only CODE_MODEL_ROOT/signature release recipes changed; all learning/test targets byte-identical."
+    },
+    {
+      "guarantee": "pilot-combined-migration-artifact",
+      "target": "tests/deployment/test_migration_bundle.py::test_source_migration_bundle_matches_the_immutable_hash_lock",
+      "old": "7c61acd8f6778a1e34e4bee90602063f8cb88688bc6cb58a5a0e8b4c9d2e9cc0",
+      "new": "fdf19dd8675c12905df1bfc75f7d67b1faa1ca4a0404b05775da069630204c52",
+      "review": "Identical function AST apart from277\u2192278migration count; exact lock/wheel/outside-checkout assertions preserved."
+    },
+    {
+      "guarantee": "pilot-combined-migration-artifact",
+      "target": "tests/deployment/test_migration_bundle.py::test_fresh_wheel_runs_outside_the_checkout",
+      "old": "d380b06cc1ede5222e2fed21a723003c5381e0e1ec15278d7f13398d486285ea",
+      "new": "ba3ceac3f5a1d4e57c743114cb04ced940d879ed1ef182a7587ee9786d6d4cd2",
+      "review": "Identical function AST apart from277\u2192278migration count; exact lock/wheel/outside-checkout assertions preserved."
+    }
+  ],
+  "all_109_required_guarantees_preserved": true
+}

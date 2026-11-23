@@ -1,0 +1,3910 @@
+{
+  "base_revision": "645ade026838a3d81d013612d49d5095cdbd7849",
+  "review": "Scoped source diffs reviewed: shared precision guidance and version pins; existing prior-v4 replay fixture expanded to v5. Additive test-inquiry-precision Make target only. All original assertions, setups, incoming evidence and gate targets retained; only current-version literals changed. No runtime schema, authority, allowance, publication or receipt changes.",
+  "guarantees_retained": 106,
+  "unique_refreshed_files": [
+    "Makefile",
+    "src/fyralis/app/shared_identity_batch.py",
+    "src/fyralis/providers/codex_cli.py",
+    "src/fyralis/semantic_loop/capability_inquiries.py",
+    "src/fyralis/semantic_loop/prompts.py",
+    "src/fyralis/semantic_loop/scientific_learning.py",
+    "src/fyralis/semantic_loop/types.py",
+    "tests/app/test_host_owned_author_version.py",
+    "tests/semantic_loop/test_runtime_loop.py"
+  ],
+  "updates": [
+    {
+      "guarantee": "search-budget-envelope",
+      "kind": "file",
+      "path": "tests/semantic_loop/test_runtime_loop.py",
+      "old": "19fb72e02fa176746420a4788837a8bb5655cf3b670613a5f84322e2ec70f9cb",
+      "new": "b3be886f2a2b57e2e254ff71d097d4ce9c1a1a6030e658e1cf1b035eb6769355"
+    },
+    {
+      "guarantee": "author-only-core-assimilation",
+      "target": "tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay",
+      "kind": "body",
+      "old": "7bffae4ab7eb9f5b405ec56e8c10e62074d682e9c415b818f8e4976b7139565b",
+      "new": "f2aaddbd0192a6c89f476c01c38c7459bbc82c14a655a5e9233ad2fbcf5c0e3c"
+    },
+    {
+      "guarantee": "author-only-core-assimilation",
+      "target": "tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay",
+      "kind": "assertion",
+      "old": "saved['request']['native_author_contract'] == 'native-subject-state-v5-host-owned-selections'",
+      "new": "saved['request']['native_author_contract'] == 'native-subject-state-v6-source-claim-precision'"
+    },
+    {
+      "guarantee": "atomic-author-host-owned-references",
+      "target": "tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay",
+      "kind": "body",
+      "old": "7bffae4ab7eb9f5b405ec56e8c10e62074d682e9c415b818f8e4976b7139565b",
+      "new": "f2aaddbd0192a6c89f476c01c38c7459bbc82c14a655a5e9233ad2fbcf5c0e3c"
+    },
+    {
+      "guarantee": "atomic-author-host-owned-references",
+      "target": "tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay",
+      "kind": "assertion",
+      "old": "saved['request']['native_author_contract'] == 'native-subject-state-v5-host-owned-selections'",
+      "new": "saved['request']['native_author_contract'] == 'native-subject-state-v6-source-claim-precision'"
+    },
+    {
+      "guarantee": "single-admission-and-draft-identity",
+      "target": "tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay",
+      "kind": "body",
+      "old": "7bffae4ab7eb9f5b405ec56e8c10e62074d682e9c415b818f8e4976b7139565b",
+      "new": "f2aaddbd0192a6c89f476c01c38c7459bbc82c14a655a5e9233ad2fbcf5c0e3c"
+    },
+    {
+      "guarantee": "single-admission-and-draft-identity",
+      "target": "tests/app/test_author_only_assimilation.py::test_native_author_only_publication_and_cold_replay",
+      "kind": "assertion",
+      "old": "saved['request']['native_author_contract'] == 'native-subject-state-v5-host-owned-selections'",
+      "new": "saved['request']['native_author_contract'] == 'native-subject-state-v6-source-claim-precision'"
+    },
+    {
+      "guarantee": "host-owned-model-bookkeeping",
+      "target": "tests/app/test_host_owned_author_version.py::test_previous_v35_native_v4_replays_complete_but_preserves_pending_old_wire",
+      "kind": "body",
+      "old": "017c653b2fbc6604bd393b79b2d0e3c66ed9ef552eebbdb79bcd601ce312ef3e",
+      "new": "27fdee81f429fe4c9e1161b3936616d5a500277cf7a551b0b898b83d98bed8aa"
+    },
+    {
+      "guarantee": "host-owned-model-bookkeeping",
+      "kind": "file",
+      "path": "tests/app/test_host_owned_author_version.py",
+      "old": "f0bda4b9ae3af7ac5e935fc847da7b147cfd05adb267dfdc58bde0dc5fcbb139",
+      "new": "1d33ffdd207bcc6037c317348b3d8b5be2e38a208bc57e3910d0495cb2e308f9"
+    },
+    {
+      "guarantee": "host-owned-model-bookkeeping",
+      "target": "tests/app/test_host_owned_author_version.py::test_current_author_policy_names_the_host_owned_wire_boundary",
+      "kind": "body",
+      "old": "585c43e35e4f5539bfe4b9d7a882a6648c0d49a0a8c7fb1a8a43e84444cb9d02",
+      "new": "95764d49b93c44579e4651da5af7b47ee29ab5775ac9ea2f9a576f5a30dd88da"
+    },
+    {
+      "guarantee": "host-owned-model-bookkeeping",
+      "target": "tests/app/test_host_owned_author_version.py::test_current_author_policy_names_the_host_owned_wire_boundary",
+      "kind": "assertion",
+      "old": "VERSION == 'native-subject-state-v5-host-owned-selections'",
+      "new": "VERSION == 'native-subject-state-v6-source-claim-precision'"
+    },
+    {
+      "guarantee": "host-owned-model-bookkeeping",
+      "kind": "file",
+      "path": "tests/app/test_host_owned_author_version.py",
+      "old": "f0bda4b9ae3af7ac5e935fc847da7b147cfd05adb267dfdc58bde0dc5fcbb139",
+      "new": "1d33ffdd207bcc6037c317348b3d8b5be2e38a208bc57e3910d0495cb2e308f9"
+    },
+    {
+      "guarantee": "model-host-bookkeeping-ownership",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "model-host-bookkeeping-ownership",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "model-host-bookkeeping-ownership",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/prompts.py",
+      "old": "a410d80d84bf35b680f2ef4c2c39af034de9a39a70618e8fc31a036461e02735",
+      "new": "c9454575d867ca386266923c3fb74cdbacff7aeddd4cdd9062e2ebcfc8d9a432"
+    },
+    {
+      "guarantee": "model-host-bookkeeping-ownership",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-cross-cycle-core-closure",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-cross-cycle-core-closure",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-provider-callback-phase-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "company-learning-intent-conformance",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/capability_inquiries.py",
+      "old": "1ae3f4d1c2113db9981c3eb9c15d7c9247f4766de9ab5e2d4dee4b4943ad4d11",
+      "new": "b338d71c34c454e58cd711ee1c0841c64f2bb1314e993981046e9c050eb067bf"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-native-identity-continuity",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-complete-operation-reuse",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "native-goal-read-ownership",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "native-goal-read-ownership",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "native-goal-read-ownership",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "native-goal-read-ownership",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "native-goal-read-ownership",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "product-comparison-packet-delivery",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "product-comparison-packet-delivery",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "product-context-budget-discoverability",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "product-context-budget-discoverability",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/types.py",
+      "old": "9f19a23da55ebca9e62b30290bc5c26f386ae891e78d0fc600cea14618122de4",
+      "new": "d7a4faddd1e8e39be6c1962af0e7e79a30e1f8913918ace571775cb95b46709e"
+    },
+    {
+      "guarantee": "product-context-budget-discoverability",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "product-context-budget-discoverability",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/types.py",
+      "old": "9f19a23da55ebca9e62b30290bc5c26f386ae891e78d0fc600cea14618122de4",
+      "new": "d7a4faddd1e8e39be6c1962af0e7e79a30e1f8913918ace571775cb95b46709e"
+    },
+    {
+      "guarantee": "product-context-budget-discoverability",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "product-context-budget-discoverability",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/types.py",
+      "old": "9f19a23da55ebca9e62b30290bc5c26f386ae891e78d0fc600cea14618122de4",
+      "new": "d7a4faddd1e8e39be6c1962af0e7e79a30e1f8913918ace571775cb95b46709e"
+    },
+    {
+      "guarantee": "product-context-budget-discoverability",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "product-context-budget-discoverability",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/types.py",
+      "old": "9f19a23da55ebca9e62b30290bc5c26f386ae891e78d0fc600cea14618122de4",
+      "new": "d7a4faddd1e8e39be6c1962af0e7e79a30e1f8913918ace571775cb95b46709e"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "pilot-native-interaction-qualification",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/types.py",
+      "old": "9f19a23da55ebca9e62b30290bc5c26f386ae891e78d0fc600cea14618122de4",
+      "new": "d7a4faddd1e8e39be6c1962af0e7e79a30e1f8913918ace571775cb95b46709e"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/types.py",
+      "old": "9f19a23da55ebca9e62b30290bc5c26f386ae891e78d0fc600cea14618122de4",
+      "new": "d7a4faddd1e8e39be6c1962af0e7e79a30e1f8913918ace571775cb95b46709e"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/types.py",
+      "old": "9f19a23da55ebca9e62b30290bc5c26f386ae891e78d0fc600cea14618122de4",
+      "new": "d7a4faddd1e8e39be6c1962af0e7e79a30e1f8913918ace571775cb95b46709e"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/types.py",
+      "old": "9f19a23da55ebca9e62b30290bc5c26f386ae891e78d0fc600cea14618122de4",
+      "new": "d7a4faddd1e8e39be6c1962af0e7e79a30e1f8913918ace571775cb95b46709e"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/types.py",
+      "old": "9f19a23da55ebca9e62b30290bc5c26f386ae891e78d0fc600cea14618122de4",
+      "new": "d7a4faddd1e8e39be6c1962af0e7e79a30e1f8913918ace571775cb95b46709e"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/types.py",
+      "old": "9f19a23da55ebca9e62b30290bc5c26f386ae891e78d0fc600cea14618122de4",
+      "new": "d7a4faddd1e8e39be6c1962af0e7e79a30e1f8913918ace571775cb95b46709e"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/types.py",
+      "old": "9f19a23da55ebca9e62b30290bc5c26f386ae891e78d0fc600cea14618122de4",
+      "new": "d7a4faddd1e8e39be6c1962af0e7e79a30e1f8913918ace571775cb95b46709e"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/types.py",
+      "old": "9f19a23da55ebca9e62b30290bc5c26f386ae891e78d0fc600cea14618122de4",
+      "new": "d7a4faddd1e8e39be6c1962af0e7e79a30e1f8913918ace571775cb95b46709e"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/types.py",
+      "old": "9f19a23da55ebca9e62b30290bc5c26f386ae891e78d0fc600cea14618122de4",
+      "new": "d7a4faddd1e8e39be6c1962af0e7e79a30e1f8913918ace571775cb95b46709e"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/types.py",
+      "old": "9f19a23da55ebca9e62b30290bc5c26f386ae891e78d0fc600cea14618122de4",
+      "new": "d7a4faddd1e8e39be6c1962af0e7e79a30e1f8913918ace571775cb95b46709e"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/types.py",
+      "old": "9f19a23da55ebca9e62b30290bc5c26f386ae891e78d0fc600cea14618122de4",
+      "new": "d7a4faddd1e8e39be6c1962af0e7e79a30e1f8913918ace571775cb95b46709e"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/types.py",
+      "old": "9f19a23da55ebca9e62b30290bc5c26f386ae891e78d0fc600cea14618122de4",
+      "new": "d7a4faddd1e8e39be6c1962af0e7e79a30e1f8913918ace571775cb95b46709e"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/types.py",
+      "old": "9f19a23da55ebca9e62b30290bc5c26f386ae891e78d0fc600cea14618122de4",
+      "new": "d7a4faddd1e8e39be6c1962af0e7e79a30e1f8913918ace571775cb95b46709e"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/types.py",
+      "old": "9f19a23da55ebca9e62b30290bc5c26f386ae891e78d0fc600cea14618122de4",
+      "new": "d7a4faddd1e8e39be6c1962af0e7e79a30e1f8913918ace571775cb95b46709e"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/types.py",
+      "old": "9f19a23da55ebca9e62b30290bc5c26f386ae891e78d0fc600cea14618122de4",
+      "new": "d7a4faddd1e8e39be6c1962af0e7e79a30e1f8913918ace571775cb95b46709e"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/types.py",
+      "old": "9f19a23da55ebca9e62b30290bc5c26f386ae891e78d0fc600cea14618122de4",
+      "new": "d7a4faddd1e8e39be6c1962af0e7e79a30e1f8913918ace571775cb95b46709e"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/types.py",
+      "old": "9f19a23da55ebca9e62b30290bc5c26f386ae891e78d0fc600cea14618122de4",
+      "new": "d7a4faddd1e8e39be6c1962af0e7e79a30e1f8913918ace571775cb95b46709e"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/types.py",
+      "old": "9f19a23da55ebca9e62b30290bc5c26f386ae891e78d0fc600cea14618122de4",
+      "new": "d7a4faddd1e8e39be6c1962af0e7e79a30e1f8913918ace571775cb95b46709e"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/types.py",
+      "old": "9f19a23da55ebca9e62b30290bc5c26f386ae891e78d0fc600cea14618122de4",
+      "new": "d7a4faddd1e8e39be6c1962af0e7e79a30e1f8913918ace571775cb95b46709e"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/types.py",
+      "old": "9f19a23da55ebca9e62b30290bc5c26f386ae891e78d0fc600cea14618122de4",
+      "new": "d7a4faddd1e8e39be6c1962af0e7e79a30e1f8913918ace571775cb95b46709e"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-flow-core-continuity",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/types.py",
+      "old": "9f19a23da55ebca9e62b30290bc5c26f386ae891e78d0fc600cea14618122de4",
+      "new": "d7a4faddd1e8e39be6c1962af0e7e79a30e1f8913918ace571775cb95b46709e"
+    },
+    {
+      "guarantee": "goal-host-work-owned-boundaries",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-host-work-owned-boundaries",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-host-work-owned-boundaries",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-host-work-owned-boundaries",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-host-work-owned-boundaries",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-host-work-owned-boundaries",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-host-work-owned-boundaries",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-host-work-owned-boundaries",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "goal-host-work-owned-boundaries",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "ask-material-coverage-identity-support",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/prompts.py",
+      "old": "a410d80d84bf35b680f2ef4c2c39af034de9a39a70618e8fc31a036461e02735",
+      "new": "c9454575d867ca386266923c3fb74cdbacff7aeddd4cdd9062e2ebcfc8d9a432"
+    },
+    {
+      "guarantee": "ask-material-coverage-identity-support",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "ask-material-coverage-identity-support",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/prompts.py",
+      "old": "a410d80d84bf35b680f2ef4c2c39af034de9a39a70618e8fc31a036461e02735",
+      "new": "c9454575d867ca386266923c3fb74cdbacff7aeddd4cdd9062e2ebcfc8d9a432"
+    },
+    {
+      "guarantee": "ask-material-coverage-identity-support",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "ask-material-coverage-identity-support",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/prompts.py",
+      "old": "a410d80d84bf35b680f2ef4c2c39af034de9a39a70618e8fc31a036461e02735",
+      "new": "c9454575d867ca386266923c3fb74cdbacff7aeddd4cdd9062e2ebcfc8d9a432"
+    },
+    {
+      "guarantee": "ask-material-coverage-identity-support",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "ask-material-coverage-identity-support",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "single-original-budget-correction",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/prompts.py",
+      "old": "a410d80d84bf35b680f2ef4c2c39af034de9a39a70618e8fc31a036461e02735",
+      "new": "c9454575d867ca386266923c3fb74cdbacff7aeddd4cdd9062e2ebcfc8d9a432"
+    },
+    {
+      "guarantee": "single-original-budget-correction",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/prompts.py",
+      "old": "a410d80d84bf35b680f2ef4c2c39af034de9a39a70618e8fc31a036461e02735",
+      "new": "c9454575d867ca386266923c3fb74cdbacff7aeddd4cdd9062e2ebcfc8d9a432"
+    },
+    {
+      "guarantee": "assimilation-learning-graceful-settlement",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "assimilation-learning-graceful-settlement",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "assimilation-learning-graceful-settlement",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "assimilation-learning-graceful-settlement",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "assimilation-learning-graceful-settlement",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "assimilation-learning-graceful-settlement",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "assimilation-learning-graceful-settlement",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "assimilation-learning-graceful-settlement",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "assimilation-learning-graceful-settlement",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "assimilation-learning-graceful-settlement",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "assimilation-learning-graceful-settlement",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "assimilation-learning-graceful-settlement",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "assimilation-learning-graceful-settlement",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "assimilation-learning-graceful-settlement",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "assimilation-learning-graceful-settlement",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "assimilation-learning-graceful-settlement",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "assimilation-learning-graceful-settlement",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "assimilation-learning-graceful-settlement",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "assimilation-learning-graceful-settlement",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "assimilation-learning-graceful-settlement",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "assimilation-learning-graceful-settlement",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "assimilation-learning-graceful-settlement",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "active-path-lifecycle-and-learning-delivery",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-complete-authorization-batching",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-complete-authorization-batching",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-complete-authorization-batching",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-complete-authorization-batching",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-complete-authorization-batching",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-complete-authorization-batching",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-complete-authorization-batching",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-complete-authorization-batching",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-complete-authorization-batching",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-complete-authorization-batching",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "semantic-contract-ownership",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "semantic-contract-ownership",
+      "kind": "file",
+      "path": "src/fyralis/app/shared_identity_batch.py",
+      "old": "6afd864f20547d002cd085883cb4553bc6410c139dc151c5a5360c0a2a92d48e",
+      "new": "c2d70748aac46bbe6c2a65cad17fdc477e1a7899124ae45e79c17be4b89c3fc8"
+    },
+    {
+      "guarantee": "semantic-contract-ownership",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "semantic-contract-ownership",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-complete-host-performance-qualification",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-inquiry-complete-operation-batching",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-inquiry-complete-operation-batching",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-inquiry-complete-operation-batching",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-inquiry-complete-operation-batching",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-provider-inquiry-complete-operation-batching",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-provider-inquiry-complete-operation-batching",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-verified-receipt-and-source-work",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "src/fyralis/app/shared_identity_batch.py",
+      "old": "6afd864f20547d002cd085883cb4553bc6410c139dc151c5a5360c0a2a92d48e",
+      "new": "c2d70748aac46bbe6c2a65cad17fdc477e1a7899124ae45e79c17be4b89c3fc8"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "src/fyralis/app/shared_identity_batch.py",
+      "old": "6afd864f20547d002cd085883cb4553bc6410c139dc151c5a5360c0a2a92d48e",
+      "new": "c2d70748aac46bbe6c2a65cad17fdc477e1a7899124ae45e79c17be4b89c3fc8"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "src/fyralis/app/shared_identity_batch.py",
+      "old": "6afd864f20547d002cd085883cb4553bc6410c139dc151c5a5360c0a2a92d48e",
+      "new": "c2d70748aac46bbe6c2a65cad17fdc477e1a7899124ae45e79c17be4b89c3fc8"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "src/fyralis/app/shared_identity_batch.py",
+      "old": "6afd864f20547d002cd085883cb4553bc6410c139dc151c5a5360c0a2a92d48e",
+      "new": "c2d70748aac46bbe6c2a65cad17fdc477e1a7899124ae45e79c17be4b89c3fc8"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "src/fyralis/app/shared_identity_batch.py",
+      "old": "6afd864f20547d002cd085883cb4553bc6410c139dc151c5a5360c0a2a92d48e",
+      "new": "c2d70748aac46bbe6c2a65cad17fdc477e1a7899124ae45e79c17be4b89c3fc8"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "src/fyralis/app/shared_identity_batch.py",
+      "old": "6afd864f20547d002cd085883cb4553bc6410c139dc151c5a5360c0a2a92d48e",
+      "new": "c2d70748aac46bbe6c2a65cad17fdc477e1a7899124ae45e79c17be4b89c3fc8"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "src/fyralis/app/shared_identity_batch.py",
+      "old": "6afd864f20547d002cd085883cb4553bc6410c139dc151c5a5360c0a2a92d48e",
+      "new": "c2d70748aac46bbe6c2a65cad17fdc477e1a7899124ae45e79c17be4b89c3fc8"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "structural-host-work-owner-bounds",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-host-contact-checkpoint-and-page-reuse",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-host-contact-checkpoint-and-page-reuse",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-host-contact-checkpoint-and-page-reuse",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-host-contact-checkpoint-and-page-reuse",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-host-contact-checkpoint-and-page-reuse",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-host-contact-checkpoint-and-page-reuse",
+      "kind": "file",
+      "path": "Makefile",
+      "old": "a4527baead712b948f660c241c8ba4a7d5d1ede9926071429c869977087e0c6f",
+      "new": "72438af804d2faafd39a1d224e38ff7df3082f6e9f8ce48c356cab6d5aaed06e"
+    },
+    {
+      "guarantee": "learning-host-contact-checkpoint-and-page-reuse",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    },
+    {
+      "guarantee": "learning-host-contact-checkpoint-and-page-reuse",
+      "kind": "file",
+      "path": "src/fyralis/semantic_loop/scientific_learning.py",
+      "old": "07e038ee01e6e0685c9df0e48893f390d4e86361276310a470621d0af92a357c",
+      "new": "f47dd21b3cd4b27631fe3f3168d8f0de5825affab33322b33581d96aa3c52488"
+    },
+    {
+      "guarantee": "learning-host-contact-checkpoint-and-page-reuse",
+      "kind": "file",
+      "path": "src/fyralis/providers/codex_cli.py",
+      "old": "c463ab9d9a232a80927cd2e18366ac380cfc152c9d8434149627b9ada3d906b7",
+      "new": "f1bdb4a0878002d909d208b2b9991a0d28e2ab26f4c5b175c51d98b1aee49605"
+    }
+  ]
+}

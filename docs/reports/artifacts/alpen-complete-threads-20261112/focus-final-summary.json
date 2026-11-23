@@ -1,0 +1,25 @@
+{
+  "primary_contacts": 5,
+  "additional_contacts": 2,
+  "aggregate_contacts": 7,
+  "primary_input_tokens": 2779495,
+  "additional_input_tokens": 1269978,
+  "aggregate_input_tokens": 4049473,
+  "reported_input_stop_threshold": 4000000,
+  "over_threshold_after_settlement": 49473,
+  "no_further_dispatch": true,
+  "additional_cli_process_span_seconds": 145.751382,
+  "review_completed_and_replayed": true,
+  "final_cited_answer_completed": false,
+  "failure": "ConversationAllowanceExceeded during cited-answer stage; public question outcome failed_retryable",
+  "remaining_qualification": "Question value and evidence integration remain unqualified despite key original text being returned. Not a production Slack defect diagnosis.",
+  "retained_owned_database": {
+    "database": "fyralis_human_live_b6d1160343f6",
+    "oid": 657215504,
+    "label": "archived-real-Alpen-inquiry",
+    "source": "fresh empty database; selected archived real Alpen records; no source database copy"
+  },
+  "current_consumer": "Missing final cited-answer and cold-replay proof; preserve native failure and review state.",
+  "additional_process_end": "process_interrupted",
+  "interpretation": "The question review completed and cold-replayed; it retained the clarification and under-used delivered branch-ready/limiter evidence. Final cited answer did not complete. Historical State was restored rather than every original being freshly assimilated; production cause is not isolated."
+}

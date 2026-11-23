@@ -13,13 +13,15 @@ from fyralis.app.source_connection_lifecycle import (
     SourceConnectionStateV1,
 )
 from fyralis.app.webhook_ingress import WebhookIngressRequestV1
-from fyralis.connectors.github import (
+from fyralis.connectors import (
     GitHubInstallationAuthorityV1,
+    PostgresAcquisitionState,
+    RawBroker,
+    RawObjectStore,
     custody_github_webhook_v1,
     github_acquisition_installation_v1,
     wake_github_webhook_v1,
 )
-from fyralis.connectors.runtime import PostgresAcquisitionState, RawBroker, RawObjectStore
 
 
 class GitHubWebhookWakeHandlerV1:

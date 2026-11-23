@@ -15,6 +15,17 @@ Text = Annotated[str, Field(min_length=1, max_length=2_000)]
 Reference = Annotated[str, Field(min_length=1, max_length=500)]
 
 
+class LearningReadCoverage(Contract):
+    """Authored scope intent, not a claim that the host can judge entailment."""
+
+    mode: Literal["bounded", "selected_scopes"] = Field(
+        description="Omission preserves exhaustive selected-scope completion. Bounded uses only "
+        "delivered complete records and must state unread scope/claim limits; it cannot certify "
+        "absence, persistence, or exhaustive coverage. selected_scopes requires all selected pages."
+    )
+    limits: Annotated[tuple[Text, ...], Field(min_length=1, max_length=12)]
+
+
 def resolve_learning_quote(quote: str, statement: str) -> str | None:
     """Resolve display whitespace, initial case and clause endings to exact source wording.
 

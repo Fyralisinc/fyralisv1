@@ -114,6 +114,110 @@ def test_unlocated_repair_also_cannot_silently_drop_new_knowledge():
         )
 
 
+@pytest.mark.parametrize("action", ["outside", "withdraw", "withdraw_only"])
+def test_current_unissued_basis_withdrawal_is_scoped_durable_and_replayable(
+    connection_factory,
+    instant,
+    evidence_ledger,
+    object_registry,
+    memory_ledger,
+    tenant,
+    action,
+):
+    from tests.support.semantic_loop_runtime_loop import _seed_assimilation
+
+    retrieval = PostgresRetrieval(connection_factory)
+    context, viewer, basis = _seed_assimilation(
+        retrieval,
+        evidence_ledger,
+        object_registry,
+        tenant,
+        run_id="current-withdrawal-" + action,
+        content="Atlas is approved. Atlas retention remains unresolved.",
+    )
+    neighbor = StateEntryAdd(
+        dimension="approval",
+        statement="Atlas is approved.",
+        basis_evidence_handles=(basis,),
+    )
+    mistaken = StateEntryAdd(
+        dimension="retention",
+        statement="Atlas retention remains unresolved.",
+        basis_evidence_handles=(RunHandle(kind=HandleKind.EVIDENCE, token="h_unissued"),),
+    )
+    withdrawal = StateAddWithdrawal(
+        dimension=mistaken.dimension, reason="The cited Evidence handle was never issued."
+    )
+    original = UpdateObjectStateCall(
+        object=context.resolved_objects[0].handle,
+        add=(mistaken,) if action == "withdraw_only" else (neighbor, mistaken),
+        withdraw_add=(
+            (StateAddWithdrawal(dimension="not-an-add", reason="Outside any repair."),)
+            if action == "outside"
+            else ()
+        ),
+    )
+
+    class Model:
+        calls = 0
+
+        def deliberate(self, turn):
+            self.calls += 1
+            if self.calls == 1:
+                return SemanticTurnResponse(calls=(original,))
+            assert self.calls == 2
+            assert turn.repair_scope.invalid_calls == (original,)
+            assert turn.repair_scope.issues
+            return SemanticTurnResponse(
+                calls=(
+                    original.model_copy(
+                        update={
+                            "add": () if action == "withdraw_only" else (neighbor,),
+                            "withdraw_add": (withdrawal,),
+                        }
+                    ),
+                )
+            )
+
+    model = Model()
+    loop = SemanticLoop(
+        model,
+        retrieval,
+        retrieval,
+        TrustedAdmission(evidence_ledger, object_registry),
+        memory_ledger,
+        PostgresRunJournal(connection_factory, clock=FrozenClock(instant)),
+        object_state_store=PostgresObjectLocalStateStore(
+            connection_factory, clock=FrozenClock(instant)
+        ),
+    )
+    request = _request(tenant, viewer, context)
+    outcome = loop.run(request)
+    if action == "outside":
+        assert outcome.error_code == "state_add_withdrawal_outside_repair", outcome
+        assert model.calls == 1
+    else:
+        assert outcome.disposition == (
+            SemanticDisposition.COMPLETED_NO_CHANGE
+            if action == "withdraw_only"
+            else SemanticDisposition.COMPLETED_WITH_WRITES
+        ), outcome
+        assert outcome.semantic_repairs == 1 and model.calls == 2
+        with connection_factory() as connection:
+            response = connection.execute(
+                "SELECT response_json FROM semantic_runs.attempts WHERE attempt_number=2"
+            ).fetchone()[0]
+        assert response["calls"][0]["withdraw_add"] == [withdrawal.model_dump(mode="json")]
+    with connection_factory() as connection:
+        saved = connection.execute(
+            "SELECT dimension, statement FROM semantic_runs.object_local_state_entry_versions"
+        ).fetchall()
+    assert saved == ([(neighbor.dimension, neighbor.statement)] if action == "withdraw" else [])
+    calls = model.calls
+    assert loop.run(request).replayed
+    assert model.calls == calls
+
+
 def test_recorded_fifteen_additions_pass_corrected_sources_and_real_admission(
     connection_factory, tenant
 ):
@@ -222,200 +326,6 @@ def test_recorded_fifteen_additions_pass_corrected_sources_and_real_admission(
     ).run(_request(tenant, viewer, context))
     assert replay.replayed
     assert replay.model_copy(update={"replayed": False}) == outcome
-
-
-@pytest.mark.parametrize(
-    "action", ["correct", "withdraw", "omit", "weaken", "outside", "withdraw_only"]
-)
-def test_historical_owner_diagnostic_repair_runtime_and_transport(
-    connection_factory, tenant, instant, action
-):
-    from fyralis.semantic_loop import StateEntryEpistemicForm
-    from tests.retrieval.conftest import bind_objects, commit_evidence, register_object
-
-    clock = FrozenClock(instant)
-    ledger = EvidenceLedger(connection_factory, clock=clock)
-    registry = ObjectRegistry(connection_factory, ledger, clock=clock)
-    viewer = principal(tenant)
-    atlas = register_object(registry, tenant, "Atlas", "atlas")
-    other = register_object(registry, tenant, "Other", "other")
-    sources = []
-    for index, (content, owner) in enumerate(
-        [
-            ("Atlas requires latency below 250 ms. Atlas retention remains unresolved.", atlas),
-            ("Other retention remains unresolved.", other),
-        ]
-    ):
-        evidence = commit_evidence(
-            ledger,
-            tenant,
-            source="repair-control",
-            item=str(index),
-            content=content,
-            attributes=(("native_signal_type", "rook_fixture.slack.content"),),
-        )
-        bind_objects(registry, evidence, (owner,), viewer)
-        sources.append(evidence)
-    retrieval = PostgresRetrieval(connection_factory)
-    context = retrieval.bootstrap(
-        tenant,
-        viewer,
-        BootstrapRequest(
-            mode=BootstrapMode.ASSIMILATION,
-            scope_id=RunId("repair-" + action),
-            trigger_evidence_ids=tuple(e.evidence_id for e in sources),
-        ),
-    )
-
-    class Provider:
-        count = 0
-
-        def deliberate(self, request):
-            self.count += 1
-            handles = {e.content: e.handle for e in request.context.visible_evidence}
-            obj = next(
-                o.handle for o in request.context.resolved_objects if o.canonical_name == "Atlas"
-            )
-            if self.count == 1:
-                good = StateEntryAdd(
-                    dimension="acceptance",
-                    statement="Atlas requires latency below 250 ms.",
-                    epistemic_form=StateEntryEpistemicForm.ATTRIBUTED_REPORT,
-                    basis_evidence_handles=(handles[sources[0].candidate.content],),
-                )
-                bad = StateEntryAdd(
-                    dimension="retention",
-                    statement="Atlas retention remains unresolved.",
-                    epistemic_form=StateEntryEpistemicForm.ATTRIBUTED_REPORT,
-                    basis_evidence_handles=(handles[sources[1].candidate.content],),
-                )
-                withdrawal = (
-                    (StateAddWithdrawal(dimension="invented", reason="Not established."),)
-                    if action == "outside"
-                    else ()
-                )
-                self.call = UpdateObjectStateCall(
-                    object=obj,
-                    add=(bad,) if action == "withdraw_only" else (good, bad),
-                    withdraw_add=withdrawal,
-                )
-                return SemanticTurnResponse(calls=(self.call,))
-            assert self.count == 2
-            assert request.repair_scope is not None
-            index = 1 if action == "withdraw_only" else 2
-            assert request.repair_scope.issues[0].code.endswith(f"[add_{index}]")
-            assert (
-                "withdraw_add"
-                in _call_schema(request, SemanticToolName.UPDATE_OBJECT_STATE)["properties"]
-            )
-            call = self.call
-            if action == "correct":
-                call = call.model_copy(
-                    update={
-                        "add": (
-                            call.add[0],
-                            call.add[1].model_copy(
-                                update={
-                                    "basis_evidence_handles": (
-                                        handles[sources[0].candidate.content],
-                                    )
-                                }
-                            ),
-                        )
-                    }
-                )
-            else:
-                remaining = () if action == "withdraw_only" else call.add[:1]
-                if action == "weaken":
-                    remaining = (
-                        remaining[0].model_copy(update={"statement": "Atlas has targets."}),
-                    )
-                call = call.model_copy(
-                    update={
-                        "add": remaining,
-                        "withdraw_add": ()
-                        if action == "omit"
-                        else (
-                            StateAddWithdrawal(
-                                dimension="retention",
-                                reason="The selected basis concerns Other, not Atlas.",
-                            ),
-                        ),
-                    }
-                )
-            from fyralis.providers.codex_cli import _compact_semantic_call
-
-            raw = {"calls": [_compact_semantic_call(call.model_dump(mode="json"))]}
-            for addition in raw["calls"][0]["add"]:
-                addition.pop("lifecycle")
-            return _parse_transport_response(request, json.dumps(raw).encode())
-
-    class HistoricalAdmission(TrustedAdmission):
-        """Inject the retired diagnostic to qualify replay of old repair scopes only."""
-
-        def bind_object_states(self, calls, context, *args, **kwargs):
-            from fyralis.semantic_loop.admission import GroundingAdmissionError
-
-            evidence = {e.handle: e for e in context.evidence}
-            objects = {o.handle: o.object_id for o in context.objects}
-            for call in calls:
-                bad = tuple(
-                    f"add_{i}"
-                    for i, addition in enumerate(call.add, 1)
-                    if not any(
-                        objects[call.object] in evidence[h].bound_object_ids
-                        for h in addition.basis_evidence_handles
-                    )
-                )
-                if bad:
-                    raise GroundingAdmissionError(
-                        "object_state_entry_basis_not_bound_to_target", bad
-                    )
-            return super().bind_object_states(calls, context, *args, **kwargs)
-
-    provider = Provider()
-    loop = SemanticLoop(
-        provider,
-        retrieval,
-        retrieval,
-        HistoricalAdmission(ledger, registry),
-        MemoryLedger(connection_factory, clock=clock),
-        PostgresRunJournal(connection_factory, clock=clock),
-        object_state_store=PostgresObjectLocalStateStore(connection_factory, clock=clock),
-    )
-    request = _request(tenant, viewer, context)
-    outcome = loop.run(request)
-    failures = {
-        "omit": "repair_add_unaccounted",
-        "weaken": "repair_unaffected_operations_changed",
-        "outside": "state_add_withdrawal_outside_repair",
-    }
-    if action in failures:
-        assert outcome.error_code == failures[action], outcome
-    elif action == "withdraw_only":
-        assert outcome.disposition == SemanticDisposition.COMPLETED_NO_CHANGE, outcome
-    else:
-        assert outcome.disposition == SemanticDisposition.COMPLETED_WITH_WRITES, outcome
-    with connection_factory() as conn:
-        saved = conn.execute(
-            "SELECT dimension,statement FROM semantic_runs.object_local_state_entry_versions"
-        ).fetchall()
-    assert len(saved) == (2 if action == "correct" else 1 if action == "withdraw" else 0)
-    if saved:
-        assert (
-            dict(saved)["acceptance"] == "Attributed report: Atlas requires latency below 250 ms."
-        )
-    if action in {"withdraw", "withdraw_only"}:
-        with connection_factory() as conn:
-            response = conn.execute(
-                "SELECT response_json FROM semantic_runs.attempts WHERE attempt_number = 2"
-            ).fetchone()[0]
-        assert response["calls"][0]["withdraw_add"][0]["reason"] == (
-            "The selected basis concerns Other, not Atlas."
-        )
-    before = provider.count
-    assert loop.run(request).replayed
-    assert provider.count == before
 
 
 @pytest.mark.parametrize("restart", [False, True])

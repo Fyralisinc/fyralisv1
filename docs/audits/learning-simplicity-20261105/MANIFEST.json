@@ -1,0 +1,332 @@
+{
+  "purpose": "Self-contained explanatory audit and metadata; source bodies and company data excluded",
+  "branch": "codex/fyralis-consolidated-20261030",
+  "runtime_changed": false,
+  "files": [
+    {
+      "path": "01-purpose-and-minimal-system.md",
+      "bytes": 9456,
+      "sha256": "9d2a13a5c0c7c993a909c194ef010aed1fe5f8701545c86ef1b4f3f99db1b995"
+    },
+    {
+      "path": "02-components-and-interactions.md",
+      "bytes": 19673,
+      "sha256": "f462f8e346f6922dea080b9d4f55bd4d1b938f562f5da2314305cf23b0908298"
+    },
+    {
+      "path": "03-removal-register.md",
+      "bytes": 29560,
+      "sha256": "cc06c41d69f10ed59e153fc977fe49bd0942a3bd5b9c51e024f60738d31cfa52"
+    },
+    {
+      "path": "04-micro-map-and-gates.md",
+      "bytes": 21281,
+      "sha256": "75ea66e2c117907eb0a5e9ae18aa2d5499b7632651bebc3250ef56a18b89c25e"
+    },
+    {
+      "path": "05-coverage-and-evidence.md",
+      "bytes": 10826,
+      "sha256": "fdaf11c5b1c811e5a6efc447e7e0e01e84cb27e72f365523517c894ffe282fe2"
+    },
+    {
+      "path": "CONTRACTS.md",
+      "bytes": 170828,
+      "sha256": "83c3dc3ff0b0111803819658944d91e91a8fcd45536ee5548cef198ff7030525"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6181,
+      "sha256": "2b29f9471878659d05c95829284d0d6d48475254a0825fea6dfd769efbe1d5b9"
+    },
+    {
+      "path": "evidence/README.md",
+      "bytes": 1524,
+      "sha256": "132686a6b38ea60ff302aea41719d10ee6d96cff27b51e0e4c36746f9a4d3ea4"
+    },
+    {
+      "path": "evidence/audit-check.json",
+      "bytes": 4004,
+      "sha256": "90a2addb545690bcd5a0ef9059ec3ef46a9606085d289ce554c29c5039ae8368"
+    },
+    {
+      "path": "evidence/caller-candidates.json",
+      "bytes": 3943994,
+      "sha256": "e5a6d0f0ef6afea24838b6f381a1a121bd0b82ab2a78e7d766e79c4f4dfcef94"
+    },
+    {
+      "path": "evidence/closure-state.json",
+      "bytes": 3163,
+      "sha256": "d6dedd183363809f1cd468dd91af87d445ff7f17beefa741eda67c7ba354af82"
+    },
+    {
+      "path": "evidence/contract-census.json",
+      "bytes": 706,
+      "sha256": "57997090e5517fa82f9a7c3a272ec5e0774f250acd43d89c4ef47239503cfbb7"
+    },
+    {
+      "path": "evidence/declared-fields.csv",
+      "bytes": 138614,
+      "sha256": "a95b237d3d9321616c2a00aa18475359726d72bed708e76eb13c89673e7f65e1"
+    },
+    {
+      "path": "evidence/declared-fields.json",
+      "bytes": 237144,
+      "sha256": "f632dc7e9df712124b3c3c20dfc34b2da471683796c862ed61c79de84b5f4c80"
+    },
+    {
+      "path": "evidence/entrypoint-consumers.json",
+      "bytes": 11261,
+      "sha256": "a4978efc28ae5e3d78836be591b4fff24f88b45904b7eb3696f242493ddd9c3c"
+    },
+    {
+      "path": "evidence/functions.csv",
+      "bytes": 349624,
+      "sha256": "3e678711bd3f74685c3213eca9cf07b5e4ce773a01d56a39614f384cc0c3d5ea"
+    },
+    {
+      "path": "evidence/instance-state.json",
+      "bytes": 65043,
+      "sha256": "aa3364c2c73abe914a63c627acb7da7acef9e9be03631050f529d402788873dc"
+    },
+    {
+      "path": "evidence/inventory.json",
+      "bytes": 1232913,
+      "sha256": "a57646f0d7e7f413f6024b31948405ecdb34a142784e86a2bf55bedc4f4ef645"
+    },
+    {
+      "path": "evidence/reconstruction-delta.json",
+      "bytes": 7234,
+      "sha256": "ab4c059790001f7d31530a1641362745753c57f26ce682885e986613c77f6389"
+    },
+    {
+      "path": "evidence/registered-fields.json",
+      "bytes": 57082,
+      "sha256": "3fd09dceeff1631773bee712d06983468d7aef4442b622eee6ca3c9fe38de62e"
+    },
+    {
+      "path": "evidence/registered-schemas.json",
+      "bytes": 147427,
+      "sha256": "2e4bba7661a8a2902df8c74cf5b4eb4ce0e30a1da1e0f412d285fde9967db33b"
+    },
+    {
+      "path": "evidence/type-edges.json",
+      "bytes": 335723,
+      "sha256": "b73347a30840da336f899146e925f326474569911eefb9ccf10805c30d7a51e9"
+    },
+    {
+      "path": "modules/README.md",
+      "bytes": 6134,
+      "sha256": "cfbb0dd3933e63bb1e23f2a19cf59bb0360f682117384ae5967bf40967609af4"
+    },
+    {
+      "path": "modules/scripts-run_current.md",
+      "bytes": 29994,
+      "sha256": "f4f78d699c35330ee2d007f047518d4b079155205d677d6e9c9c8cc81aa0f63e"
+    },
+    {
+      "path": "modules/scripts-serve_company_preview.md",
+      "bytes": 21548,
+      "sha256": "c1e27c6f5896794a4eee3d8eaa307ef9b11c28bb53d13fd7cdfefe469459f2f7"
+    },
+    {
+      "path": "modules/src-fyralis-answering-service.md",
+      "bytes": 11329,
+      "sha256": "bbcc84aa561c9353042662e51eaa9b572e066f02e4a37bf13946aae723b8dcd3"
+    },
+    {
+      "path": "modules/src-fyralis-app-capability_inquiries.md",
+      "bytes": 39329,
+      "sha256": "267549b6d2e2e839900175c68a0820b64027b772d4dbe370970584a9217dc144"
+    },
+    {
+      "path": "modules/src-fyralis-app-capability_requests.md",
+      "bytes": 65376,
+      "sha256": "b6bf710c5cbe8ad55aab1aa6633672daa58b72043ab4db75a21eae4db2cbb63a"
+    },
+    {
+      "path": "modules/src-fyralis-app-compose.md",
+      "bytes": 8862,
+      "sha256": "b0eab1f05fe7c87e348495ef61bb44b71aa3512843874befd816a75053e1b3b2"
+    },
+    {
+      "path": "modules/src-fyralis-app-goal_reasoning.md",
+      "bytes": 39024,
+      "sha256": "df6cc650ac8ec8c0741bcf9b01274b7b543b36280542a1ded47b3240f8fcf801"
+    },
+    {
+      "path": "modules/src-fyralis-app-learning_goals.md",
+      "bytes": 21928,
+      "sha256": "2d5e6d2bbaeab5ea7bd80cd067885f0d825bf882e76d8f55410278faa6d62ac0"
+    },
+    {
+      "path": "modules/src-fyralis-app-learning_worker.md",
+      "bytes": 39826,
+      "sha256": "b8eaff477faf91dfa5c671db75cbe91d886e693a6a8da3c3a977dd54d3ce63f3"
+    },
+    {
+      "path": "modules/src-fyralis-app-pilot_worker.md",
+      "bytes": 12734,
+      "sha256": "bbac6e2dcc51f7355bafccdfe02fa082595df8d2f2c62122c9c5d5b442d23d0d"
+    },
+    {
+      "path": "modules/src-fyralis-app-preparation.md",
+      "bytes": 36044,
+      "sha256": "13eb5a40c7ac60fd1bb067602dad7af083b8de55acf053eb88016c7d5059003b"
+    },
+    {
+      "path": "modules/src-fyralis-app-workflow_learning.md",
+      "bytes": 17521,
+      "sha256": "373b10fb0c1c33b300d26764328fe93e6a7067f62a89fd29453c089b36e9fe13"
+    },
+    {
+      "path": "modules/src-fyralis-product-ask.md",
+      "bytes": 2129,
+      "sha256": "8b18a9daaefc553918ae26bf27d5aeea0ae2cdce84b478b122923a10de34da60"
+    },
+    {
+      "path": "modules/src-fyralis-product-goals.md",
+      "bytes": 2135,
+      "sha256": "e9aa8be01d782fb3f5502002095aad44af3631b434297d8289a0ceffd6928060"
+    },
+    {
+      "path": "modules/src-fyralis-providers-capability_wire.md",
+      "bytes": 10485,
+      "sha256": "d05f84f66786a86e62df187d435b1970e7cfc6634b9ef7fa53bca462ac5cec19"
+    },
+    {
+      "path": "modules/src-fyralis-providers-codex_cli.md",
+      "bytes": 123429,
+      "sha256": "7e5aec0ebb7a1f845494ed6522a8e24f0a392e34af885f96b4abc2c5ca2f5aec"
+    },
+    {
+      "path": "modules/src-fyralis-providers-codex_search_mcp.md",
+      "bytes": 134908,
+      "sha256": "7a3551e2c7305b6af034beabf2d1dc6753d52b81f37369301246c15d168764f0"
+    },
+    {
+      "path": "modules/src-fyralis-providers-codex_transport.md",
+      "bytes": 45928,
+      "sha256": "57d3af5ae2fa79f55e8fccea0b5583b0d8e1b640e8658f40ad9e5105619e2732"
+    },
+    {
+      "path": "modules/src-fyralis-providers-conversation_usage.md",
+      "bytes": 37962,
+      "sha256": "dcf8e1dcb28009dfa8eab48142d7785cbd1ecace698c5c54d5f06d7b1fa337fe"
+    },
+    {
+      "path": "modules/src-fyralis-providers-learning_handles.md",
+      "bytes": 18773,
+      "sha256": "4fc7ec87ee3c98c77c08819299d0c10c9b217e4e084a387e9f0c6f826c01def6"
+    },
+    {
+      "path": "modules/src-fyralis-providers-learning_material.md",
+      "bytes": 48790,
+      "sha256": "babea63cb159ae23d3c74780a2c12f234354e3c96a63caf20ce5cb9b5f6f97a5"
+    },
+    {
+      "path": "modules/src-fyralis-providers-learning_wire.md",
+      "bytes": 31237,
+      "sha256": "4f0345d65db335e6e34937c7aabff35b919d46652af808bd7ac5eb89859e0846"
+    },
+    {
+      "path": "modules/src-fyralis-providers-model_budget.md",
+      "bytes": 70695,
+      "sha256": "24fde0a7aba68074fadc8f1ab54df59a503f9997c73e888a7807996eeb3a2c3c"
+    },
+    {
+      "path": "modules/src-fyralis-retrieval-postgres.md",
+      "bytes": 27139,
+      "sha256": "97b7a97a3f64c0bb4c4a016f1b9090aea92c7c42f29bc3eb8140a268c558c700"
+    },
+    {
+      "path": "modules/src-fyralis-semantic_loop-api.md",
+      "bytes": 2143,
+      "sha256": "3f166f2211a6238a5984b52b4df70c263cb1e512fafdb0147f9a565567f80cf5"
+    },
+    {
+      "path": "modules/src-fyralis-semantic_loop-capabilities.md",
+      "bytes": 46921,
+      "sha256": "aa3280b7d8c68ce07e15c98c23a90cb75eae2fce6b3db3a19b000a0df897c8c1"
+    },
+    {
+      "path": "modules/src-fyralis-semantic_loop-capability_inquiries.md",
+      "bytes": 8577,
+      "sha256": "25eac75860a417d73a6466018e70d4c4e36769d5f2e7904e138f82adefdcea8c"
+    },
+    {
+      "path": "modules/src-fyralis-semantic_loop-capability_store.md",
+      "bytes": 53331,
+      "sha256": "106c2111c6d53e01720894e1678e0aa618adfd222e5c9c839fd521c6d18d78da"
+    },
+    {
+      "path": "modules/src-fyralis-semantic_loop-inquiry_lookup.md",
+      "bytes": 11932,
+      "sha256": "2cb4131505186bfdbd3bebc9226c55398d586d34755ff9ce08cfbf1bbc69db85"
+    },
+    {
+      "path": "modules/src-fyralis-semantic_loop-inquiry_view.md",
+      "bytes": 4318,
+      "sha256": "225aa30407f30ec60ac9e73926506653c68ea4688a799480138e27d3425a0a16"
+    },
+    {
+      "path": "modules/src-fyralis-semantic_loop-investigations.md",
+      "bytes": 95474,
+      "sha256": "c2aa8bd16e83be67343a3900b61e152b18e4930f049797277ad241f03cd5c905"
+    },
+    {
+      "path": "modules/src-fyralis-semantic_loop-learning.md",
+      "bytes": 54681,
+      "sha256": "2182d17cdf79910e19812ebc4a6824a365b656e5ddf340dfc98d0bc1c0fbf411"
+    },
+    {
+      "path": "modules/src-fyralis-semantic_loop-learning_assessment.md",
+      "bytes": 10654,
+      "sha256": "e6f4e70f2d949677a036591171a9c47dae0e1b687fe976117ad27d545943a33a"
+    },
+    {
+      "path": "modules/src-fyralis-semantic_loop-learning_goals.md",
+      "bytes": 11138,
+      "sha256": "d27bc09ff10b4b2efcef4bf310bd57997a86fc6d7785a8e61e24d337a117fee6"
+    },
+    {
+      "path": "modules/src-fyralis-semantic_loop-learning_inquiry_repair.md",
+      "bytes": 5553,
+      "sha256": "f6b841431c3625f458219fb3126435a6d4220df6f442185ff5d7b95f63b1d53b"
+    },
+    {
+      "path": "modules/src-fyralis-semantic_loop-learning_inquiry_review.md",
+      "bytes": 8290,
+      "sha256": "da09c01b31da78e429a7fcecc57ccf1381771713c4a6c46074f60ec455be7b57"
+    },
+    {
+      "path": "modules/src-fyralis-semantic_loop-learning_pending.md",
+      "bytes": 8794,
+      "sha256": "b2c27d6ad0bea921a62edc75e2c45ee9a33749c0826ea0e7f712c918316ba219"
+    },
+    {
+      "path": "modules/src-fyralis-semantic_loop-learning_reference_repair.md",
+      "bytes": 18039,
+      "sha256": "4b742a92331f5aebde1cfaea696485f83f8fadc178576d8d8bc0d42dbfd15d81"
+    },
+    {
+      "path": "modules/src-fyralis-semantic_loop-learning_work.md",
+      "bytes": 4096,
+      "sha256": "7b4715eaf62665a90acf8549045e9017bb0d8242be6c69d5b983e816c2da8910"
+    },
+    {
+      "path": "modules/src-fyralis-semantic_loop-object_states.md",
+      "bytes": 16246,
+      "sha256": "567a68d2d8e6c4d2d2e05fc0927e483f986e77c4bb9dbfcc33ab29e74ea6c387"
+    },
+    {
+      "path": "modules/src-fyralis-semantic_loop-runtime.md",
+      "bytes": 2199,
+      "sha256": "d98e90187e15f64c23b71343b3680c5e63485db8476925d9a60efc3d9433e8d8"
+    },
+    {
+      "path": "modules/src-fyralis-semantic_loop-scientific_learning.md",
+      "bytes": 370845,
+      "sha256": "69d7e03b4a54649fe47610737bf08ef22b8c08cb1fe23d53940c0be6217a609e"
+    }
+  ]
+}

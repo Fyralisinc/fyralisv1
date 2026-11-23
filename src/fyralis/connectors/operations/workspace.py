@@ -21,6 +21,7 @@ from fyralis.tools import (
     ToolResource,
     canonical_json,
 )
+from fyralis.tools.reconciliation import confirmed_readback
 
 
 class FileInput(Contract):
@@ -233,7 +234,7 @@ def workspace_bindings(
             FileRecord,
             lambda c, a: resolve(c, a, write=True),
             write,
-            reconcile,
+            confirmed_readback(reconcile),
         ),
         ToolBinding(
             ToolRef(tool_id="repository.inspect", version=1),

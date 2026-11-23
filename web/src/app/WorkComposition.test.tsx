@@ -110,6 +110,7 @@ it("requires explicit review of a changed native wait before sending the recover
   expect(await screen.findByText(/The question changed while/)).toBeVisible();
   expect(screen.getByRole("button", { name: "Send reply" })).toBeDisabled();
   vi.mocked(api.controlWork).mockResolvedValue({
+    kind: "work",
     work: { ...revised, version: 7, status: "completed", wait: null },
   });
   fireEvent.click(
@@ -132,7 +133,7 @@ it("requires explicit review of a changed native wait before sending the recover
 
 it("a successful old submission does not clear text edited while it was pending", async () => {
   vi.mocked(api.readWork).mockResolvedValue({ work: waiting });
-  let finish!: (value: { work: WorkFrame }) => void;
+  let finish!: (value: { kind: "work"; work: WorkFrame }) => void;
   vi.mocked(api.controlWork).mockReturnValue(
     new Promise((resolve) => {
       finish = resolve;
@@ -146,7 +147,7 @@ it("a successful old submission does not clear text edited while it was pending"
   fireEvent.change(screen.getByLabelText("Your reply"), {
     target: { value: "My newer thought" },
   });
-  await act(async () => finish({ work: { ...waiting, version: 6 } }));
+  await act(async () => finish({ kind: "work", work: { ...waiting, version: 6 } }));
   expect(screen.getByLabelText("Your reply")).toHaveValue("My newer thought");
 });
 

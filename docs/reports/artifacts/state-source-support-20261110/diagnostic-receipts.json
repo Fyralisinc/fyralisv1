@@ -1,0 +1,30 @@
+[
+  {
+    "readable": "docs/reports/artifacts/state-source-support-20261110/affected.xml",
+    "exact_original_gzip": "docs/reports/artifacts/state-source-support-20261110/affected.xml.gz",
+    "original_sha256": "34ffae7a48d42a2c99d3eb4be858e37e6306c4f814419fb45664235e4cc40cfe",
+    "readable_sha256": "b6fc09157c5da9bd6bfd08c1f4d497afd6a95b26e176bfa217be4423e3cb1c2d",
+    "change": "Diagnostic trailing whitespace only; original bytes preserved in gzip."
+  },
+  {
+    "readable": "docs/reports/artifacts/state-source-support-20261110/native-first.log",
+    "exact_original_gzip": "docs/reports/artifacts/state-source-support-20261110/native-first.log.gz",
+    "original_sha256": "b7c6e0dda324f22fd1f0ed64283a8810b96c6bdbaaa2092b813a84d90d3cc975",
+    "readable_sha256": "f3a61be79cce41b63586bfbbc6b471b8ea48e6edc81cb21154ef29561fc03d63",
+    "change": "Diagnostic trailing whitespace only; original bytes preserved in gzip."
+  },
+  {
+    "readable": "docs/reports/artifacts/state-source-support-20261110/native-compat.log",
+    "exact_original_gzip": "docs/reports/artifacts/state-source-support-20261110/native-compat.log.gz",
+    "original_sha256": "f0aee89ee4f1a54d2247f1ae2db430de8eb419a4864a60e9933d91e87b4004db",
+    "readable_sha256": "29253317b647681e7a1beb0c671ffe1246e5ce0df402e684add6947ad942200a",
+    "change": "Diagnostic trailing whitespace only; original bytes preserved in gzip."
+  },
+  {
+    "readable": "docs/reports/artifacts/state-source-support-20261110/baseline-controls.log",
+    "exact_original_gzip": "docs/reports/artifacts/state-source-support-20261110/baseline-controls.log.gz",
+    "original_sha256": "daff0ba654e285b8c0e797b5d7500ef02cf6f31c047441fe9bbeece025c6ed68",
+    "readable_sha256": "7951a064374232218bc90645dd35a579a85a7db20fe75ed2b9226670cc1522c1",
+    "change": "Diagnostic trailing whitespace only; original bytes preserved in gzip."
+  }
+]

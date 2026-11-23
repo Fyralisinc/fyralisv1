@@ -1,3 +1,4 @@
+import { findAskSurface } from '../test/askSurface';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -77,9 +78,9 @@ it("sends readable prose and the depth preference through two actual follow-up s
   );
   const user = userEvent.setup();
   await user.click(
-    await screen.findByRole("button", { name: /Ask about this goal/ }),
+    await screen.findByRole("button", { name: /Ask Fyralis about/ }),
   );
-  let surface = screen.getByRole("dialog", { name: "Ask Fyralis" });
+  let surface = await findAskSurface();
   for (const q of [
     "What is established about insurance?",
     "Explain it in two simple sentences.",
@@ -92,25 +93,21 @@ it("sends readable prose and the depth preference through two actual follow-up s
     await user.click(
       within(surface).getByRole("button", { name: "Send to Fyralis" }),
     );
-    surface = await screen.findByRole("main", { name: "Ask result" });
-    await within(surface).findByRole("heading", { name: q });
+    surface = await findAskSurface();
+    await within(surface).findByText(q,{selector:'.conversation-question'});
+    await import('@testing-library/react').then(({waitFor})=>waitFor(()=>expect(within(surface).getByRole('textbox')).toHaveValue('')));
   }
   const bodies = fetch.mock.calls
     .filter(([p]) => String(p) === "/api/ask")
     .map(([, init]) => JSON.parse(String(init?.body)));
   expect(bodies).toHaveLength(3);
-  expect(bodies[1].message_context).toContain(
-    "An active policy is not established.",
-  );
-  expect(bodies[2].message_context).toContain(
-    "Explain it in two simple sentences.",
-  );
-  expect(bodies[2].message_context).toContain(
-    "The records show an offer, not active insurance.",
-  );
+  expect(bodies[1].thread_id).toBe(bodies[0].thread_id);
+  expect(bodies[2].parent_request_id).toBe('clarity-2');
+  expect(bodies[1].parent_request_id).toBe('clarity-1');
   for (const body of bodies.slice(1)) {
-    expect(body.message_context.length).toBeLessThanOrEqual(2200);
-    expect(body.message_context).not.toContain("CITATION_SERIALIZATION");
-    expect(body.message_context).not.toContain("INTERNAL_DIAGNOSTICS");
+    expect(body.message_context).toBeUndefined();
+    expect(body.question).not.toContain('CITATION_SERIALIZATION');
+    expect(body.question).not.toContain('INTERNAL_DIAGNOSTICS');
   }
+  expect(within(surface).getByText('An active policy is not established.',{exact:false})).toBeVisible();
 });

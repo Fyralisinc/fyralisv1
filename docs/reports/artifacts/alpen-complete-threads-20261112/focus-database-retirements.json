@@ -1,0 +1,58 @@
+{
+  "retired_databases": [
+    {
+      "database": "fyralis_human_live_b9f5d517cc36",
+      "oid": 657024216,
+      "label": "archived-real-Alpen-inquiry",
+      "source": "fresh empty database; selected archived real Alpen records; no source database copy",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_950311093a17",
+      "oid": 657029421,
+      "label": "archived-real-Alpen-inquiry",
+      "source": "fresh empty database; selected archived real Alpen records; no source database copy",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_24e6daffe9da",
+      "oid": 657084369,
+      "label": "archived-real-Alpen-inquiry",
+      "source": "fresh empty database; selected archived real Alpen records; no source database copy",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_aa1ede18ddda",
+      "oid": 657095407,
+      "label": "archived-real-Alpen-inquiry",
+      "source": "fresh empty database; selected archived real Alpen records; no source database copy",
+      "retired": true,
+      "clients_before_drop": []
+    },
+    {
+      "database": "fyralis_human_live_ce587cf309b8",
+      "oid": 657201490,
+      "label": "archived-real-Alpen-inquiry",
+      "source": "fresh empty database; selected archived real Alpen records; no source database copy",
+      "retired": true,
+      "clients_before_drop": []
+    }
+  ],
+  "all_retired_absent": true,
+  "retained_owned_databases": [
+    {
+      "database": "fyralis_human_live_b6d1160343f6",
+      "oid": 657215504,
+      "label": "archived-real-Alpen-inquiry",
+      "source": "fresh empty database; selected archived real Alpen records; no source database copy",
+      "size_bytes": 30907415,
+      "active_clients": 0,
+      "current_use": "Missing final cited-answer and cold-replay proof for the failed bounded check; original native failure and review retained."
+    }
+  ],
+  "free_bytes": 17655332864,
+  "prior_files_unchanged": true
+}

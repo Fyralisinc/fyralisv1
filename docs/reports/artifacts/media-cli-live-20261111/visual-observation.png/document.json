@@ -1,0 +1,98 @@
+{
+  "tenant_id": "synthetic-media-reading",
+  "source_instance_id": "synthetic-media",
+  "document_key": "media/visual-observation.png",
+  "revision_key": "interpretation:28d5e23fb1194890371d29eb41370ab2493ef83c7bd53116f2485409e6f32b64",
+  "predecessor_revision_key": null,
+  "revision_order": 1,
+  "title": "visual-observation.png",
+  "source_locator": "fyralis://synthetic-media/visual-observation.png",
+  "mime_type": "image/png",
+  "source_created_at": null,
+  "source_updated_at": null,
+  "author_locator": null,
+  "access": {
+    "tenant_id": "synthetic-media-reading",
+    "required_compartments": []
+  },
+  "entitlement": {
+    "capability": "fine_grained",
+    "tenant_visible": false,
+    "allowed_principal_ids": [
+      "synthetic-reader"
+    ],
+    "allowed_group_ids": [],
+    "source_acl_version": null,
+    "observed_at": "2026-11-11T23:31:41.065762Z"
+  },
+  "is_deleted": false,
+  "is_complete": true,
+  "raw_content_digest": "d205d75ab5928be5963a3d90ff6d0a791d57de2b30bc2623c83153ef565c2ca7",
+  "blocks": [
+    {
+      "kind": "heading",
+      "text": "Machine-derived media: whole",
+      "native_block_id": "media:unit:1:heading",
+      "parent_native_block_id": null,
+      "heading_level": 1,
+      "source_locator": "fyralis://synthetic-media/visual-observation.png",
+      "attributes": []
+    },
+    {
+      "kind": "callout",
+      "text": "Machine-derived reading of original media. Fallible source interpretation, not verified truth or independent corroboration. Uploader identity does not identify a speaker or performer. Work context does not establish incident scope.\nSource unit: whole ; coverage: complete.",
+      "native_block_id": "media:unit:1:coverage",
+      "parent_native_block_id": null,
+      "heading_level": null,
+      "source_locator": "fyralis://synthetic-media/visual-observation.png",
+      "attributes": []
+    },
+    {
+      "kind": "paragraph",
+      "text": "Derived observation:\nA light gray image shows a large black-outlined rectangle containing a smaller solid red rectangle with a black outline. A separate horizontal black line appears below. No text or table is visible.",
+      "native_block_id": "media:unit:1:fragment:1",
+      "parent_native_block_id": null,
+      "heading_level": null,
+      "source_locator": "fyralis://synthetic-media/visual-observation.png",
+      "attributes": []
+    }
+  ],
+  "attributes": [
+    [
+      "media_occurrence_digest",
+      "c165172ba7e2ad5f2494b1be2062924e7aebf86dfa388e6018fffa6dc397b649"
+    ],
+    [
+      "media_original_digest",
+      "d205d75ab5928be5963a3d90ff6d0a791d57de2b30bc2623c83153ef565c2ca7"
+    ],
+    [
+      "media_source_revision",
+      "d205d75ab5928be5963a3d90ff6d0a791d57de2b30bc2623c83153ef565c2ca7"
+    ],
+    [
+      "media_interpretation_digest",
+      "28d5e23fb1194890371d29eb41370ab2493ef83c7bd53116f2485409e6f32b64"
+    ],
+    [
+      "media_profile_digest",
+      "433f701b2c4c40f54c8645f0bdae10e362f6e506a2f5e656c42006e7bf6fcc76"
+    ],
+    [
+      "media_processor",
+      "codex-cli-media-v1"
+    ],
+    [
+      "media_provenance",
+      "machine-derived; not human-authored text or independent witness"
+    ],
+    [
+      "media_original_locator",
+      "fyralis://synthetic-media/visual-observation.png"
+    ],
+    [
+      "media_uploader_locator",
+      "synthetic-uploader:unknown-speaker"
+    ]
+  ]
+}

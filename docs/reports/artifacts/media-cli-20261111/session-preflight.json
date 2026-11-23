@@ -1,0 +1,16 @@
+{
+  "schema_version": "media-cli-session-preflight-v1",
+  "native_proof_sha256": "ff49a43e45a60e2ec58db6242d4c0aaef2b24d1490c371dd375b35886049f308",
+  "script_sha256": "07a5c25384d0e53d0cad6d3f8db9fe9b51a6506523943518bf3b6667f00358f4",
+  "sent_methods": [
+    "initialize",
+    "initialized",
+    "thread/start"
+  ],
+  "model_turns_started": 0,
+  "model": "gpt-6-sol",
+  "sandbox": "readOnly",
+  "approval_policy": "never",
+  "active_integrations": 0,
+  "status": "passed"
+}

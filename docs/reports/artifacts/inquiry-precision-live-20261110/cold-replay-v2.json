@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "models_blocked": true,
+  "source_to_same_inquiry_reviews_replayed": true,
+  "saved_answers_authorized": true,
+  "strict_json_roundtrip": true,
+  "native_tables_unchanged": true,
+  "native_tables": {
+    "investigations": {
+      "count": 1,
+      "sha256": "c9b77a50c50a42ffa273ba1a1c7000246b09b86bdc4f1b963970e25e6adfbc10"
+    },
+    "attempts": {
+      "count": 8,
+      "sha256": "dff5c957fe456b3629edcda1695315ddcbc475f31dc4e3e6a8229cd995524529"
+    },
+    "learning_batches": {
+      "count": 3,
+      "sha256": "6f406b56b535b5c039e09ee0050a1d585595f70ad764bc986b80f12181c4b820"
+    },
+    "learning_seeds": {
+      "count": 3,
+      "sha256": "c36f0392bdb0192341c59db43cb2e93c280cbc292a651d5644bde8b717a0b04e"
+    },
+    "object_local_state_entry_versions": {
+      "count": 7,
+      "sha256": "43c046a2bab606320eaf9ea1bcfa7763550cc051332880082cc08c9ba84b0b41"
+    },
+    "human_requests": {
+      "count": 3,
+      "sha256": "5344615926a0aaa091338c6bc81317b266b3898b4e44cb0736c55e266378666a"
+    },
+    "human_request_events": {
+      "count": 3,
+      "sha256": "a911c82c8871790e0eb46f81d6dcfdf25bec179debd0e219d828cb0ef876ba7b"
+    }
+  },
+  "input_sha256": "787cd5f4a805e26ef101c2d33470d64661c2426d99866153ba9b1b2f9c3d232e",
+  "helper_sha256": "66a359bd19ac3c5d3eefeef2c18b7076ea23434d5cf0c98c2d3fc0a4fdff0d1b"
+}

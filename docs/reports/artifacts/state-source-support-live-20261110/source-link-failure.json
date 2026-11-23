@@ -1,0 +1,68 @@
+{
+  "original": "CementCo: I am Maya and prepare the shift handover for Packing Line 2. I read the output sheet and maintenance board, then speak with the outgoing operator. A packing run marked complete on the output sheet sometimes is not ready for the next shift. The sheet does not record what is still needed or who makes that decision.",
+  "initial_state": [
+    {
+      "subject": "Maya",
+      "dimension": "What is Maya's role and reported method in Packing Line 2 shift handover?",
+      "statement": "Maya says she prepares the Packing Line 2 shift handover by reading the output sheet and maintenance board, then speaking with the outgoing operator.",
+      "formation": "observed",
+      "basis_evidence_ids": [
+        "ev_ba8e9ba2b9fa7e4390c236020deb0ade"
+      ]
+    },
+    {
+      "subject": "Packing Line 2",
+      "dimension": "What does output-sheet completion convey about Packing Line 2 readiness for the next shift?",
+      "statement": "Maya reports that a packing run marked complete on the output sheet is sometimes not ready for the next shift. She says the sheet does not record what is still needed or who makes the readiness decision. The report does not identify a specific run or establish the missing work or decision maker.",
+      "formation": "observed",
+      "basis_evidence_ids": [
+        "ev_ba8e9ba2b9fa7e4390c236020deb0ade"
+      ]
+    }
+  ],
+  "initial_question": "You mentioned that a Packing Line 2 run can be marked complete on the output sheet while still not ready for the next shift. Can you identify one run or handover you meant, or correct my understanding if this was a general observation rather than a particular occurrence?",
+  "initial_assessments": [
+    {
+      "contact": 1,
+      "stage": "atomic-joint-batch-response.schema.json",
+      "checks": [
+        {
+          "assessment": "supported",
+          "evidence": [
+            "R2"
+          ],
+          "reason": "Maya explicitly says she prepares the Packing Line 2 shift handover and reads the output sheet and maintenance board before speaking with the outgoing operator.",
+          "target": "Dc30956f339a4ea88"
+        },
+        {
+          "assessment": "supported",
+          "evidence": [
+            "R2"
+          ],
+          "reason": "Maya explicitly ties the sometimes-unready packing run to the output sheet's complete marker in her Packing Line 2 handover account, and says the sheet omits remaining needs and the decision maker; no particular run is identified.",
+          "target": "D3e5f0d8eb874eb43"
+        },
+        {
+          "assessment": "supported",
+          "evidence": [
+            "R2"
+          ],
+          "reason": "The question follows Maya's explicit report that runs marked complete can be unready and that the sheet omits what remains and who decides. The resolution plan asks for the missing run-level evidence rather than assuming a cause or decision maker.",
+          "target": "D99c1cc6b9023f737"
+        }
+      ]
+    }
+  ],
+  "after_reply_line2": {
+    "subject": "Packing Line 2",
+    "dimension": "What does output-sheet completion convey about Packing Line 2 readiness for the next shift?",
+    "statement": "Maya clarifies that after product-grade changes, 'complete' on the Packing Line 2 output sheet means the target quantity was recorded; it does not by itself establish next-shift readiness. She reports that some runs marked complete are not ready, and that the sheet does not record what remains or who makes the readiness decision. She says Noor reconciles the product label against the approved order before Maya's handover after a grade change, and that last Tuesday a label mismatch was caught in conversation but was absent from the output sheet. She does not identify a specific marked-complete run as the Tuesday mismatch, establish what remained for any such run, or identify its readiness decision maker.",
+    "formation": "observed",
+    "basis_evidence_ids": [
+      "ev_353b9004c02975b1f6e0bb6710e8c845"
+    ]
+  },
+  "after_correction_inquiry_question": "For Packing Line 2 runs marked complete on the output sheet but not ready for the next shift, what remains to be done, and who decides readiness?",
+  "final_followup": "You clarified that Tuesday's label mismatch was on Packing Line 3 run R17. Can you identify a specific Packing Line 2 run you meant that was marked Complete on the output sheet but was not ready for the next shift? If I have misunderstood which runs you meant, please correct me.",
+  "independent_scope_verdict": false
+}

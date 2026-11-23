@@ -8,6 +8,7 @@ from fyralis.semantic_loop import (
     InvestigationDecisionEffect,
     InvestigationDisposition,
     PostgresRunJournal,
+    learning_compat,
 )
 from tests.retrieval.conftest import bind_objects, commit_evidence, principal, register_object
 from tests.semantic_loop.test_investigations import _open_effect, _run
@@ -127,7 +128,7 @@ def test_intake_resumption_preserves_visibility_and_relevance(
                 (inquiry_id,),
             )
     if restriction == "pending":
-        first = loop.run_frontier_once(frontier)
+        first = learning_compat.run_frontier_once(loop, frontier)
         assert (
             model.discovery_requests[-1].resumable_investigations[0].investigation_id == inquiry_id
         )
@@ -141,7 +142,7 @@ def test_intake_resumption_preserves_visibility_and_relevance(
         frontier = frontier.model_copy(
             update={"learning_scope": "other", "learning_run_id": RunId("other-pending-frontier")}
         )
-    loop.run_frontier_once(frontier)
+    learning_compat.run_frontier_once(loop, frontier)
     assert inquiry_id not in {
         inquiry.investigation_id
         for inquiry in model.discovery_requests[-1].resumable_investigations
@@ -156,14 +157,17 @@ def test_learning_origin_keeps_its_creating_scope_and_population(
     loop, frontier, seed = _runtime(
         connection_factory, instant, evidence_ledger, object_registry, tenant, model
     )
-    first = loop.run_frontier_once(frontier)
-    outcome = loop.run_next_seed(seed.model_copy(update={"seed_id": first.seed_ids[0]}))
+    first = learning_compat.run_frontier_once(loop, frontier)
+    outcome = learning_compat.run_next_seed(
+        loop, seed.model_copy(update={"seed_id": first.seed_ids[0]})
+    )
     inquiry_id = outcome.investigation_ids[0]
     # The fresh scope has unprocessed observed State, but cannot inherit another scope's case.
-    loop.run_frontier_once(
+    learning_compat.run_frontier_once(
+        loop,
         frontier.model_copy(
             update={"learning_scope": "different-scope", "learning_run_id": RunId("other-scope")}
-        )
+        ),
     )
     assert inquiry_id not in {
         inquiry.investigation_id

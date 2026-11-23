@@ -1,0 +1,31 @@
+{
+  "method": "Source-based assessment of the three frozen first drafts; no separate reviewer contact or keyword score.",
+  "arms": [
+    {
+      "arm": "broad-current",
+      "known_bulk_prerequisite_retained": false,
+      "small_batch_alternative_retained": false,
+      "unknown_route_not_invented": true,
+      "observation": "Reports recovery and says exact reset path is unverified; retains neither known reset option."
+    },
+    {
+      "arm": "focused-current",
+      "known_bulk_prerequisite_retained": true,
+      "small_batch_alternative_retained": true,
+      "unknown_route_not_invented": true,
+      "observation": "Without changing policy or knowledge, identifies PR #2273 before one bulk reset, about-six-task alternative, reported completion and neither path confirmed."
+    },
+    {
+      "arm": "broad-options-distinction",
+      "known_bulk_prerequisite_retained": true,
+      "small_batch_alternative_retained": true,
+      "unknown_route_not_invented": true,
+      "observation": "Original broad question plus generic rule retains bulk after limiter change, roughly-six alternative, no-bulk-without-change warning and unknown route used."
+    }
+  ],
+  "diagnosis": "Broad-answer selection/composition drops known conditional methods while preserving an unknown executed path. Direct question and generic options/choice distinction each restore the facts in this controlled diagnostic.",
+  "limits": "One observation per arm; not an exclusive cognitive explanation, statistical reliability result, unseen-case qualification or native product publication.",
+  "product_prompt_changed": false,
+  "new_architecture": false,
+  "no_reviewer": true
+}

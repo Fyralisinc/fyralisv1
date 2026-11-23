@@ -1,0 +1,36 @@
+{
+  "overall_complete_and_concise": false,
+  "method": "Frozen source-based assessment by executing agent; no reviewer/model scoring.",
+  "cases": [
+    {
+      "case": "alpen",
+      "baseline_words": 501,
+      "candidate_words": 541,
+      "baseline_passed": false,
+      "candidate_passed": false,
+      "candidate_improvement": "Reports tags used for cross-repository dependencies separately from general uncertainty.",
+      "candidate_missing": "Says two reset methods existed without stating methods or bulk prerequisite.",
+      "additional_issue": "Candidate describes hotfix branch as based on deployed commit although State reports that as advice; construction is not established.",
+      "candidate_exceeds_word_bound": true
+    },
+    {
+      "case": "cinder",
+      "baseline_words": 269,
+      "candidate_words": 373,
+      "baseline_meaning_passed": true,
+      "candidate_meaning_passed": true,
+      "both_exceed_250": true,
+      "candidate_issue": "Literal independent answers retained but an extra overview and repeated evidence/gap recap add length."
+    },
+    {
+      "case": "meridian",
+      "baseline_words": 259,
+      "candidate_words": 295,
+      "baseline_meaning_passed": true,
+      "candidate_meaning_passed": true,
+      "both_exceed_250": true,
+      "candidate_issue": "Independent answers retained with repeated overview/evidence recap."
+    }
+  ],
+  "disposition": "First implementation candidate not semantically qualified. One final prompt-only refinement will answer supplied questions directly and eliminate duplicate overview/gap narration; new bounded allowance under user broad test authority, never reopen this closed ledger."
+}

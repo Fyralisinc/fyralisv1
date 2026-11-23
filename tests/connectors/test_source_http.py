@@ -41,6 +41,8 @@ def mock_source(responses: list[tuple[int, dict[str, str], bytes]]) -> Iterator[
             self.respond()
 
         def do_POST(self) -> None:
+            # Consume the request before HTTP/1.0 close; unread bytes can cause an RST.
+            self.rfile.read(int(self.headers.get("Content-Length", "0")))
             self.respond()
 
         def log_message(self, format: str, *args: object) -> None:

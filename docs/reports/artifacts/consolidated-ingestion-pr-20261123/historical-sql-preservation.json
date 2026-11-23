@@ -1,0 +1,8 @@
+{
+  "all_sql_bytes_preserved": true,
+  "donor_sql_files_checked": {
+    "fc6e076bac6bce827c2af98d247b5b85028d1a1a": 277,
+    "b98012f05d7a855cdb7251af22966695283dd0cc": 246
+  },
+  "ordered_migrations": 278
+}

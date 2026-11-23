@@ -13,6 +13,7 @@ from fyralis.semantic_loop import (
     ScientificLearningFrontierRequest,
     ScientificLearningSeedOutcome,
     ScientificLearningSeedRequest,
+    learning_compat,
 )
 from fyralis.semantic_loop.object_states import _access_scope_digest
 from fyralis_evaluation.companyyear import (
@@ -54,7 +55,7 @@ def test_companyyear_runs_four_frontier_seeds_in_one_ordered_batch(
             self.batch_calls: list[tuple[ScientificLearningSeedRequest, ...]] = []
             self.next_seed_calls = 0
 
-        def run_frontier_once(
+        def record_frontier(
             self,
             request: ScientificLearningFrontierRequest,
         ) -> ScientificLearningFrontierOutcome:
@@ -70,7 +71,7 @@ def test_companyyear_runs_four_frontier_seeds_in_one_ordered_batch(
                 completed_at=now,
             )
 
-        def run_seed_batch(
+        def record_batch(
             self,
             requests: tuple[ScientificLearningSeedRequest, ...],
         ) -> tuple[ScientificLearningSeedOutcome | None, ...]:
@@ -88,7 +89,7 @@ def test_companyyear_runs_four_frontier_seeds_in_one_ordered_batch(
                 for request in requests
             )
 
-        def run_next_seed(
+        def forbid_single_seed(
             self,
             _request: ScientificLearningSeedRequest,
         ) -> ScientificLearningSeedOutcome | None:
@@ -96,6 +97,21 @@ def test_companyyear_runs_four_frontier_seeds_in_one_ordered_batch(
             raise AssertionError("CompanyYear must use the batched seed method")
 
     loop = FakeLoop()
+    monkeypatch.setattr(
+        learning_compat,
+        "run_frontier_once",
+        lambda owner, request: owner.record_frontier(request),
+    )
+    monkeypatch.setattr(
+        learning_compat,
+        "run_seed_batch",
+        lambda owner, requests: owner.record_batch(requests),
+    )
+    monkeypatch.setattr(
+        learning_compat,
+        "run_next_seed",
+        lambda owner, request: owner.forbid_single_seed(request),
+    )
     application = cast(
         RuntimeApplication,
         SimpleNamespace(scientific_learning_loop=loop),

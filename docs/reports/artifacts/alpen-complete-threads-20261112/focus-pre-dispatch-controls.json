@@ -1,0 +1,55 @@
+{
+  "passed": true,
+  "controls": [
+    {
+      "case": "expired fresh window",
+      "blocked_before_allowance": true,
+      "reason": "Approved five-minute check deadline reached"
+    },
+    {
+      "case": "stale focused proof",
+      "blocked_before_allowance": true,
+      "reason": "Missing or stale focused native proof"
+    }
+  ],
+  "fingerprint": {
+    "files": {
+      "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-complete-focus-20261112/focus.py": "57e1e4f5d9ab4e05037355fbf10d1a4bc16f07eaaaeb0fdb9f385a998b655146",
+      "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-complete-threads-20261112/alpen_study.py": "4f82c1f981efc56847ec491ed493cabb46cc49bf1c12477d652d9aa4a6d29154",
+      "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-complete-focus-20261112/source-packet.json": "f6001dcff99a9708b0eae38ea2e07a1b8c892186f44f8938353970fb64daec6c",
+      "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-complete-focus-20261112/source-check.json": "b8e72938b385f1d4aa2cffb070f506b71d6e01fb7cb5e760f2f9aacce5cce7de",
+      "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-complete-focus-20261112/authority.json": "a0c5c89462fa6e5d8f4604b6c07ee59a218e92a9caaf782498840833adc44dcb",
+      "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-complete-threads-20261112/live-01/receipt.json": "95a964a764db94d11380bf3ffcd52476bc0c93dbecc17629891ad97c9d7c85bc",
+      "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-complete-threads-20261112/live-01/calls/usage.json": "8238e3b247a54e4c5fe29922e7333e6f6916958daca5925748dad4846996b2e4",
+      "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/evidence-interpretation-live-20261112/native-proof.json": "7ad0615b34b3bbf38a48dc766fe2ab25bf67675cbb6e093798a74c927b13eb66",
+      "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/evidence-interpretation-live-20261112/learning-audit.json": "e857573b4be7425a5255d0605768ffa2ecd179777ddeaccb00df1fcdb9199515",
+      "/Users/rachinkalakheti/fyralis-capability-autonomy-partial-alpen-20261023-01/live/discovered-programs.json": "a918bfbfb980da4891434f8155cd1a69c765989ad30b781889831d01336dd5bb"
+    },
+    "authority": {
+      "parent": "/Users/rachinkalakheti/.codex/worktrees/multimodal-ingestion-20261111/fyralisv1/.fyralis-local/alpen-complete-threads-20261112",
+      "total_contacts": 8,
+      "total_input_tokens": 4000000,
+      "remaining_calls": 3,
+      "remaining_input_tokens": 1220505,
+      "parent_usage": {
+        "cached_input_tokens": 2529280,
+        "in_flight_calls": 0,
+        "input_tokens": 2779495,
+        "mcp_response_bytes": 1575457,
+        "output_bytes": 7247,
+        "output_tokens": 16024,
+        "physical_calls": 5,
+        "prompt_bytes": 371694,
+        "reasoning_output_tokens": 3677,
+        "reported_input_calls": 5,
+        "reported_turns": 5,
+        "reserved_input_tokens": 0,
+        "response_schema_bytes": 7572,
+        "unknown_input_calls": 0
+      },
+      "question": "You reported a Friday testnet proof-concurrency hotfix on September 7. Was that the same work as the September 4 PR 2273 hotfix, or a separate episode?",
+      "user_authority": "Yes, finish within those limits: fresh five-minute window after source checks; at most 3 additional CLI contacts; 1,220,505 reported-input-token stop; aggregate 8 contacts/4M threshold. Existing records only; earlier ledgers stay closed.",
+      "authorized_window_seconds": 300
+    }
+  }
+}

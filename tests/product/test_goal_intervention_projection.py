@@ -9,7 +9,7 @@ from fyralis.app import GoalHostPolicy, compose_runtime
 from fyralis.foundation import RunId
 from fyralis.objects import ObjectKind
 from fyralis.product import ProductGoalApiHttpApp
-from fyralis.providers.codex_cli import _parse_transport_response
+from fyralis.providers.codex_cli import _parse_transport_response, _strict_output_schema
 from fyralis.semantic_loop import (
     AnswerCall,
     AnswerSegment,
@@ -26,6 +26,7 @@ from tests.goals.test_goal_store import scenario as scenario
 from tests.product.test_goal_projections import TOKEN, invoke
 from tests.retrieval.conftest import bind_objects, commit_evidence, register_object
 from tests.support.semantic_loop_object_states import _start_run
+from tests.support.answer_basis import authored_answer
 
 
 def test_shared_interventions_reach_each_person_without_goal_tags_and_recover(
@@ -57,6 +58,7 @@ def test_shared_interventions_reach_each_person_without_goal_tags_and_recover(
         def __init__(self):
             self.feedback = []
             self.answers = 0
+            self.wire_rejections = []
 
         def deliberate(self, request):
             self.calls += 1
@@ -151,7 +153,15 @@ def test_shared_interventions_reach_each_person_without_goal_tags_and_recover(
                     }
                 ]
             }
-            return _parse_transport_response(request, json.dumps(raw).encode())
+            response = _parse_transport_response(
+                request, json.dumps(authored_answer(raw, _strict_output_schema(request))).encode()
+            )
+            if self.answers == 1:
+                # Wrong-kind wire references are contained before typed Goal admission.
+                call = response.calls[0]
+                assert call.goal_gap is None and call.segments[0].text == content
+                self.wire_rejections.append(call.goal_gap_rejection)
+            return response
 
     model = Model()
     runtime = compose_runtime(
@@ -200,7 +210,9 @@ def test_shared_interventions_reach_each_person_without_goal_tags_and_recover(
     assert personal(people[0]) == []
     result = runtime.goal_gap_worker.run_once(viewer, goal_ids=(goal.goal_id,))
     assert result.processed == 1 and result.failed == 0, result
-    assert "goal_gap_intervention_person_or_evidence_not_issued" in model.feedback
+    assert model.feedback == ["goal_gap_invalid"]
+    assert len(model.wire_rejections) == 1
+    assert len(model.wire_rejections[0].proposal_digest) == 64
     for person in people[:2]:
         items = personal(person)
         assert len(items) == 1 and items[0]["goal"]["standing"] == "inferred"
@@ -274,7 +286,7 @@ def test_shared_interventions_reach_each_person_without_goal_tags_and_recover(
 
 
 def test_latest_progress_and_required_counterpart_survive_delegated_assessment(
-    scenario, connection_factory
+    scenario, connection_factory, monkeypatch
 ):
     tenant, viewer, _, _, store, _, op, retrieval, registry, ledger = scenario
     people = {
@@ -439,7 +451,25 @@ def test_latest_progress_and_required_counterpart_survive_delegated_assessment(
         assert invoke(app(name), path="/ask", method="POST", body={"question": "What needs me?"})[
             1
         ]["visual_result"]["goal_ids"] == [goal.goal_id]
-    assert invoke(app("Morgan"), path="/company/personal-goals")[1]["core"]["items"] == []
+    unrelated_reads = []
+    get_gap = runtime.goal_gaps.get
+
+    def record_gap_read(*args, **kwargs):
+        unrelated_reads.append(args[1])
+        return get_gap(*args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(runtime.goal_gaps, "get", record_gap_read)
+        assert invoke(app("Morgan"), path="/company/personal-goals")[1]["core"]["items"] == []
+    # A witness to the source is not a candidate for another person's intervention.
+    # Avoid the expensive reauthorization without changing the positive/denied paths.
+    assert unrelated_reads == []
+    with monkeypatch.context() as patch:
+        patch.setattr(runtime.goal_gaps, "_reader_authorizer", lambda p, g: False)
+        assert invoke(app("Priya"), path="/company/personal-goals")[1]["core"]["items"] == []
+    # The candidate shortcut never replaces fresh authorization, and restored
+    # authority makes the same issued intervention usable again.
+    assert len(invoke(app("Priya"), path="/company/personal-goals")[1]["core"]["items"]) == 1
     delegated = commit_evidence(
         ledger,
         tenant,

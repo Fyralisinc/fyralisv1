@@ -53,6 +53,7 @@ def test_jira_http_authorizes_without_customer_credentials(tmp_path: Path) -> No
     assert started.status == 303
     assert started.headers["Location"].startswith("https://auth.atlassian.invalid/")
     assert callback.status == 303
+    assert selection.status == 200
     assert b"Synthetic Jira" in selection.body
     assert b"synthetic-jira-token" not in selection.body
     assert b"synthetic-jira-refresh" not in selection.body
@@ -73,18 +74,19 @@ def test_jira_http_runs_callback_site_scope_canary_review_and_activation(
             origin="https://fyralis.example",
         )
         assert _callback(app).status == 303
-        assert (
-            _post(
-                app,
-                "/site",
-                [
-                    ("csrf_token", "csrf-token"),
-                    ("generation", "3"),
-                    ("cloud_id", "cloud-123"),
-                ],
-            ).status
-            == 303
+        selected = _post(
+            app,
+            "/site",
+            [("csrf_token", "csrf-token"), ("generation", "3"), ("cloud_id", "cloud-123")],
         )
+        assert selected.status == 303
+        assert selected.headers == {"Location": "/sources/jira/setup"}
+        projects = app.handle("GET", "/", {}, b"", csrf_token="csrf-token")
+        assert projects.status == 200
+        assert b"Atlas Engineering" in projects.body
+        assert b"synthetic-jira-token" not in projects.body
+        assert b"synthetic-jira-refresh" not in projects.body
+        assert b"owner@example.invalid" not in projects.body
         assert (
             _post(
                 app,

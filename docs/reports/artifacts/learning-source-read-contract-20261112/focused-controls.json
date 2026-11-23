@@ -1,0 +1,7 @@
+{
+  "sha256": "bec91693f674f84cc35662ef6806ebc5791167ab8828d16d53f118cfa219085c",
+  "passed": 53,
+  "failed_new_cold_fixtures": 2,
+  "runtime_unchanged_after_this_run": true,
+  "correction_rerun": "correction-complete.log"
+}

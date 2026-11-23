@@ -1,0 +1,12 @@
+{
+  "facts": [
+    "I am Maya. I implemented and helped deploy A-204.",
+    "In my work, marking the issue complete meant code and unit tests were done, not that release acceptance was complete.",
+    "A-204 still needed integration checks against a shared partner test environment. We had a reserved window on Thursday; the earlier days were waiting for that window, not more implementation work.",
+    "I ran those integration checks on Thursday. They took about half an hour, and we deployed afterwards.",
+    "The test-window calendar was coordinated in the release meeting and was not linked from the issue tracker.",
+    "I have seen the same waiting pattern on other releases, but I cannot certify that it explains every historical gap.",
+    "Booking the partner test window while implementation is still underway has helped us avoid waiting, in my experience. This is my reported practice, not an approved procedure or measured causal rule.",
+    "I cannot provide the original partner calendar or certify policy approval. Do not invent dates, commitments, owners or a formal procedure."
+  ]
+}

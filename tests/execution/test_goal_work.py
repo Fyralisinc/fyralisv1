@@ -11,6 +11,8 @@ from tests.goals.test_goal_next_core import resolve_next
 def test_current_goal_next_launch_replays_into_same_native_work_and_executes(
     connection_factory, instant
 ):
+    from types import SimpleNamespace
+
     from fyralis.answering import PostgresGoalGapStore
     from fyralis.app import compose_runtime
     from fyralis.app.goal_gaps import GoalGapService
@@ -19,6 +21,7 @@ def test_current_goal_next_launch_replays_into_same_native_work_and_executes(
     from fyralis_evaluation.goals.gap_cases import CASES, gap_config, seed_gap_case
     from tests.goals.test_goal_next_core import NextCoreModel
     from tests.retrieval.conftest import principal
+    from tests.support.goal_work_loop import seed_published_inquiry
 
     tenant = TenantId("gap-core-" + CASES[0].name)
     _, cap_viewer, execution, definition, work, state = build_binding(
@@ -39,6 +42,7 @@ def test_current_goal_next_launch_replays_into_same_native_work_and_executes(
         authorizer=lambda p, g: True,
     )
     goal = gap.get(viewer, seeded.goal_id).goal
+    seed_published_inquiry(SimpleNamespace(goal_gaps=gap), viewer, goal, model)
     next_service = GoalNextService(
         connection_factory,
         answering=app.answering,

@@ -1,5 +1,42 @@
 import pytest
 
+
+def test_inquiry_lookup_obeys_the_shared_pursuit_tool_cap():
+    from types import SimpleNamespace
+    from fyralis.providers.pursuit_dispatch import PursuitDispatch, pursuit_dispatch
+    from fyralis.semantic_loop.runtime import SemanticLoop
+    from tests.support.providers_native_belief_search import native_turn
+
+    context = native_turn().context
+    searches, reserved = [], set()
+
+    def reserve(key, kind):
+        if key not in reserved and reserved:
+            raise PermissionError("Shared tool allowance exhausted")
+        reserved.add(key)
+
+    def search(*args, **kwargs):
+        searches.append(args)
+        return SimpleNamespace(items=(), model_dump=lambda **kwargs: {"items": []})
+
+    loop = SimpleNamespace(
+        _investigation_store=SimpleNamespace(search_open=search),
+        _exposure_resolver=SimpleNamespace(expose=lambda *args: SimpleNamespace(objects=())),
+        preview_identity_turn=lambda request: SimpleNamespace(context=context, search_results=()),
+    )
+    request = SimpleNamespace(
+        tenant_id=context.tenant_id, principal=None, context=context, semantic_run_id="lookup-cap"
+    )
+    scope = PursuitDispatch("bounded", reserve, lambda *a, **k: None, lambda: None, True)
+    with pursuit_dispatch(scope):
+        SemanticLoop.lookup_investigations(loop, request, {"question": "Which route is approved?"})
+        with pytest.raises(PermissionError, match="allowance exhausted"):
+            SemanticLoop.lookup_investigations(
+                loop, request, {"question": "Which owner is available?"}
+            )
+    assert len(searches) == 1
+
+
 from fyralis.foundation import ObjectId
 from fyralis.semantic_loop.inquiry_lookup import (
     InvestigationLookupItem,

@@ -1,0 +1,133 @@
+{
+  "base_commit": {
+    "C": "48b73198f638170cd516170805cf8aa2ed9c3643",
+    "M": "1160d2b8e3a7c4b2505df0afa460384f307d51d1",
+    "P": "ae2281306215f63fe6c274b6ef5c2bc850fd8264",
+    "W": "eff069427c1a2ea0889b2bec4d23ef9c655c6159"
+  },
+  "deduplication": "Every original manufacturing section and every changed incoming section is verified present, ignoring trailing whitespace, including three founder extensions to shared sections. Two older journey entries differ solely by a space around a number and retain the matching manufacturing wording. Final consolidation entries are outside these imported-history hashes.",
+  "input_commit": {
+    "C": "91d49403c3e5cfda2dce229dd7a7f98dcca6f7bd",
+    "M": "74d083674a5a8f8a2c4be7c0fea39cfca0d01a9c",
+    "P": "9bc03608312e3652cb7ba11832966d04bb0d5a2c",
+    "W": "29dbc766b872b680308e31a206a64682cbaeb254"
+  },
+  "records": {
+    "current": {
+      "base_sections_preserved": 506,
+      "changes": {
+        "C": {
+          "inserted_section": 199
+        },
+        "P": {
+          "already_retained": 1,
+          "inserted_section": 16
+        },
+        "W": {}
+      },
+      "input_sha256": {
+        "C": "417049837f37dd612719a392df9abff5068b5401dabe92558c2ad800665944d5",
+        "M": "fcfa44977cac87a2ae739d4e18554698f2459261ecdd97292e193985d4ea9e7c",
+        "P": "78cbf72fa1048114fca377d6f2f8ae726933651b45fde22c1e45818b877a596a",
+        "W": "9d9fed197d6ee085ac08e39241aab8b38413432a0383bebbecd19284571d0725"
+      },
+      "merged_history_sections": 721,
+      "merged_history_sha256": "5e2187a546fb9f672e4f530bf221ae01f8da24eca639d36aca369bfdaa5d4261"
+    },
+    "decisions": {
+      "base_sections_preserved": 736,
+      "changes": {
+        "C": {
+          "inserted_section": 118
+        },
+        "P": {
+          "already_retained": 1,
+          "extended_existing_section": 1,
+          "inserted_section": 10
+        },
+        "W": {
+          "inserted_section": 82
+        }
+      },
+      "input_sha256": {
+        "C": "32ba83ac67b5a4ac9344d25f05d99f093c3d5b51d9b3052803a0eb1c8a12ae74",
+        "M": "9545a94a8461297f5b09c449b951d7cd36b7be5cfc1358fc3096eed7442c2228",
+        "P": "7b5592517f83cad6ad91b87ab73bbc86855fb76aa932bc59e708011744974ecd",
+        "W": "befb3e60d0588e5aedd34e8262b14d0b0a5edccda114fcbe96ea334502c55af2"
+      },
+      "merged_history_sections": 946,
+      "merged_history_sha256": "55f15c839446f8cd100438bc7d82a9d4682a79379ec935cdd7e73c1e1d24ac0d"
+    },
+    "journey": {
+      "base_sections_preserved": 1267,
+      "changes": {
+        "C": {
+          "inserted_section": 270
+        },
+        "P": {
+          "already_retained": 1,
+          "extended_existing_section": 1,
+          "inserted_section": 26
+        },
+        "W": {
+          "inserted_section": 113,
+          "spacing_only_historical_correction": 2
+        }
+      },
+      "input_sha256": {
+        "C": "d6ba1726ef9c77d3c562184afa544a2d713605264cef39d052e74fa508ec5a1f",
+        "M": "b9fd2c30b02df9558ac91a557b84abfed5beeee57dc57162b8bd092ca1a6937f",
+        "P": "30fe42a5eca5cb51c161899f27d06632524a1970f0a27a97518fbadb22e59a49",
+        "W": "929e538879f7682bdb0a2fee72d650ba4714c360bae4f84f7675445486a793a8"
+      },
+      "merged_history_sections": 1676,
+      "merged_history_sha256": "314f3d9c470c315dcb655ba18386df7a78d71bc7f506e97a7da306983201f152"
+    },
+    "learnings": {
+      "base_sections_preserved": 982,
+      "changes": {
+        "C": {
+          "inserted_section": 117
+        },
+        "P": {
+          "already_retained": 1,
+          "extended_existing_section": 1,
+          "inserted_section": 8
+        },
+        "W": {
+          "inserted_section": 76
+        }
+      },
+      "input_sha256": {
+        "C": "1705df6c677b4a23c24e7736f95ac42ed918e9a98dcc11fa21ecbd00301d9ca3",
+        "M": "62ca0384b702dfeeabd1397dd939928d26c9840eaf1c3cd1438eb72629af6cd0",
+        "P": "7969adc8117568cb28da31619f09a60605d7d78cfcfc4503a05613d42cdea316",
+        "W": "7f838de376d7c3fb577d5ed0feac441c91105a0f2af6f818d8c895bb1fab74a5"
+      },
+      "merged_history_sections": 1183,
+      "merged_history_sha256": "2e479e890dbc3bd1f7d54e6d0a8eed18de307d240303cb86034671931c3ed428"
+    },
+    "todo": {
+      "base_sections_preserved": 135,
+      "changes": {
+        "C": {
+          "inserted_section": 22
+        },
+        "P": {
+          "inserted_section": 5
+        },
+        "W": {
+          "inserted_section": 56
+        }
+      },
+      "input_sha256": {
+        "C": "70bb6a2a3fec6bbead4fb214795e6f82371ba21388119346958f920ddfa27b00",
+        "M": "9828a1f27a33607d5f525292add67c4bd34beab50be6792a49f97f32995a0b4a",
+        "P": "7ffd12bdd63b8918fa96a121dd563b2e80cdec76ac0f44082cdc81b1b837ff38",
+        "W": "4b3c41f48d6d4b6a6aef0b4813dc3c7b30c738410017c115026bc8b39485394b"
+      },
+      "merged_history_sections": 218,
+      "merged_history_sha256": "68ad0d91bb164f58913dff8f476cece6f30a8edd785dcf13656e171bfdd74191"
+    }
+  }
+}

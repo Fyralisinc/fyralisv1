@@ -1,3 +1,6 @@
+import { ProductIcon } from "./ProductIcon";
+import { decisionTitle } from "./ExactDecisionReview";
+import { CheckProgress, ForwardIcon } from "./GoalVisuals";
 import { useEffect, useRef, useState } from "react";
 import { fixtureInsights } from "../data/executiveFixture";
 import type {
@@ -11,7 +14,7 @@ import type {
 } from "../model";
 import "../design/goal-home.css";
 import { useDialogFocus } from "./useDialogFocus";
-import { goalTitle } from "./goalPresentation";
+import { goalTitle, goalAssessmentUpdate } from "./goalPresentation";
 import { useGoalReplyReader } from "./GoalDrafts";
 import {
   goalDecisions,
@@ -27,6 +30,7 @@ import {
 } from "./decisionAcknowledgements";
 
 interface GoalHomeProps {
+  reviewSuspended?: boolean;
   company?: CompanyProjection;
   lastOpened?: Pick<GoalFocus, "goal" | "gap">;
   loading: boolean;
@@ -38,6 +42,8 @@ interface GoalHomeProps {
   preview: boolean;
   decisionAcknowledgements?: DecisionAcknowledgement[];
   onSearch?: (query: string, pinned: boolean) => void;
+  appliedSearch?: string;
+  assessmentsLoading?: boolean;
   onLoadMore?: () => void;
   loadingMore?: boolean;
   onCreateGoal?: () => void;
@@ -82,6 +88,7 @@ function gapStatusLabel(freshness: GapRead["freshness"]) {
 }
 
 export function GoalHome({
+  reviewSuspended = false,
   company,
   lastOpened,
   loading,
@@ -94,6 +101,8 @@ export function GoalHome({
   decisionAcknowledgements = [],
   onRetry,
   onSearch,
+  appliedSearch,
+  assessmentsLoading = false,
   onLoadMore,
   loadingMore = false,
   onCreateGoal,
@@ -140,6 +149,11 @@ export function GoalHome({
     const timer = setTimeout(() => onSearch?.(query, filter === "pinned"), 250);
     return () => clearTimeout(timer);
   }, [query, filter, onSearch]);
+  const searching = Boolean(
+    onSearch &&
+    (loading ||
+      (appliedSearch !== undefined && query.trim() !== appliedSearch.trim())),
+  );
   const rememberBrowse = (nextQuery: string, nextFilter: string) => {
     const url = new URL(window.location.href);
     if (nextQuery) url.searchParams.set(searchKey, nextQuery);
@@ -170,6 +184,7 @@ export function GoalHome({
   }, [searchKey, filterKey]);
   const dialogRef = useRef<HTMLElement>(null);
   const [visibleCount, setVisibleCount] = useState(8);
+  const [continued, setContinued] = useState(false);
   const [expandedGoalIds, setExpandedGoalIds] = useState<Set<string>>(
     () => new Set(),
   );
@@ -261,36 +276,47 @@ export function GoalHome({
         !childGoalIds.has(goal.goal_id))
     );
   });
+  const continuationUnavailable =
+    matchingGoals.length <= visibleCount &&
+    (!partial || !onLoadMore || loadingMore || searching || assessmentsLoading);
   const goalActivity = new Map<string, StateChange[]>();
   for (const change of recentChanges) {
     for (const { goal_id: goalId } of change.goal_impacts)
       goalActivity.set(goalId, [...(goalActivity.get(goalId) ?? []), change]);
   }
 
-  useDialogFocus(dialogRef, Boolean(selectedInsight || selectedChange), () => {
-    setSelectedInsightId(undefined);
-    setSelectedChangeId(undefined);
-  });
+  useDialogFocus(
+    dialogRef,
+    !reviewSuspended && Boolean(selectedInsight || selectedChange),
+    () => {
+      setSelectedInsightId(undefined);
+      setSelectedChangeId(undefined);
+    },
+  );
 
   return (
-    <main className="goal-home" aria-label="Your company goals">
+    <main className="goal-home goal-catalog" aria-label="Your company goals">
       <div className="goal-home-inner">
         <header className="goal-overview-heading">
           <div>
             <h1>Company goals</h1>
-            <p>
-              {partial
-                ? loading
-                  ? `${goals.length} goals loaded · checking updates…`
-                  : `${goals.length} goals loaded · more available`
-                : loading && company
-                  ? "Checking for updates · your current view stays available."
-                  : "Find a goal, then open it for the full picture."}
+            <p role={assessmentsLoading || searching ? "status" : undefined}>
+              {assessmentsLoading
+                ? "Reading saved progress… You can open a goal now."
+                : query.trim() && searching
+                  ? "Searching company goals…"
+                  : partial
+                    ? loading
+                      ? "Checking for updates · your current view stays available."
+                      : "More company goals available"
+                    : loading && company
+                      ? "Checking for updates · your current view stays available."
+                      : ""}
             </p>
           </div>
           <div className="goal-overview-tools">
             {onCreateGoal && (
-              <button className="primary" onClick={onCreateGoal}>
+              <button className="goal-add-action" onClick={onCreateGoal}>
                 Add goal
               </button>
             )}
@@ -311,6 +337,7 @@ export function GoalHome({
               setQuery(event.target.value);
               rememberBrowse(event.target.value, filter);
               setVisibleCount(8);
+              setContinued(false);
             }}
           />
           {query && (
@@ -319,6 +346,7 @@ export function GoalHome({
                 setQuery("");
                 rememberBrowse("", filter);
                 setVisibleCount(8);
+                setContinued(false);
                 searchRef.current?.focus();
               }}
             >
@@ -344,7 +372,11 @@ export function GoalHome({
                 ["pinned", "Pinned"],
               ] as const
             )
-              .filter(([value]) => ["all", "pinned"].includes(value))
+              .filter(
+                ([value]) =>
+                  ["all", "pinned"].includes(value) ||
+                  (value === "grouped" && structure.relations.length > 0),
+              )
               .map(([value, label]) => (
                 <button
                   key={value}
@@ -354,6 +386,7 @@ export function GoalHome({
                     setFilter(value);
                     rememberBrowse(query, value);
                     setVisibleCount(8);
+                    setContinued(false);
                   }}
                 >
                   {label}
@@ -377,7 +410,11 @@ export function GoalHome({
                   ["pinned", "Pinned"],
                 ] as const
               )
-                .filter(([value]) => !["all", "pinned"].includes(value))
+                .filter(
+                  ([value]) =>
+                    !["all", "pinned"].includes(value) &&
+                    (value !== "grouped" || !structure.relations.length),
+                )
                 .map(([value, label]) => (
                   <button
                     key={value}
@@ -387,6 +424,7 @@ export function GoalHome({
                       setFilter(value);
                       rememberBrowse(query, value);
                       setVisibleCount(8);
+                      setContinued(false);
                     }}
                   >
                     {label}
@@ -460,7 +498,7 @@ export function GoalHome({
           <div className="home-message">
             <span>Last opened · </span>
             <button onClick={() => onOpenGoal(lastOpened.goal.goal_id)}>
-              {goalTitle(lastOpened.goal, lastOpened.gap)} →
+              {goalTitle(lastOpened.goal, lastOpened.gap)} <ProductIcon name="forward" size={16} />
             </button>
             <p>More company goals are available below.</p>
           </div>
@@ -478,7 +516,7 @@ export function GoalHome({
         {company &&
           (goals.length ? (
             <section
-              className="goal-card-field goal-directory"
+              className="goal-card-field goal-directory goal-scan-list"
               aria-label="Company goal list"
             >
               {matchingGoals.slice(0, visibleCount).map((goal) => {
@@ -520,7 +558,9 @@ export function GoalHome({
                     : null) ??
                   (gap?.freshness === "unavailable"
                     ? "A current assessment is unavailable. Open this goal to review its records or assess the latest evidence."
-                    : "No progress assessment saved yet.");
+                    : assessmentsLoading
+                      ? "Reading saved progress… You can open this goal now."
+                      : "No progress assessment saved yet.");
                 const sourceId =
                   gap?.answer?.segments.flatMap(
                     (segment) => segment.citations,
@@ -531,58 +571,82 @@ export function GoalHome({
                     key={goal.goal_id}
                     aria-label={goalTitle(goal, gap)}
                   >
-                    <button
-                      className="goal-card-focus"
-                      aria-label={`Open ${goalTitle(goal, gap)}`}
-                      onClick={() => onOpenGoal(goal.goal_id)}
-                    >
+                    <div className="goal-card-focus">
                       <span className="goal-card-meta">
                         {goal.standing !== "declared" && <span>Proposed</span>}
                         <span
-                          className={`goal-card-condition condition-${preview ? condition : savedGoalCondition(goal, gap, decisionAcknowledgements) === "Blocked" ? "blocked" : "unknown"}`}
+                          id={`catalog-status-${encodeURIComponent(goal.goal_id)}`}
+                          className={
+                            assessmentsLoading
+                              ? "sr-only"
+                              : `goal-card-condition condition-${preview ? condition : savedGoalCondition(goal, gap, decisionAcknowledgements) === "Blocked" ? "blocked" : "unknown"}`
+                          }
                         >
                           <i aria-hidden="true" />
-                          {beforeDecision
-                            ? "Decision recorded"
-                            : preview
-                              ? (conditionCopy[condition] ?? condition)
-                              : savedGoalCondition(
-                                  goal,
-                                  gap,
-                                  decisionAcknowledgements,
-                                )}
+                          {assessmentsLoading
+                            ? "Reading progress…"
+                            : beforeDecision
+                              ? "Decision recorded"
+                              : preview
+                                ? (conditionCopy[condition] ?? condition)
+                                : savedGoalCondition(
+                                    goal,
+                                    gap,
+                                    decisionAcknowledgements,
+                                  )}
                         </span>
                       </span>
                       <h2>{goalTitle(goal, gap)}</h2>
+                      {structure.relations
+                        .filter((link) => link.child_goal_id === goal.goal_id)
+                        .map((link) => {
+                          const parent = goals.find(
+                            (item) => item.goal_id === link.parent_goal_id,
+                          );
+                          return parent ? (
+                            <span
+                              className="goal-card-parent"
+                              key={link.relation_id}
+                            >
+                              {link.relation_type === "required_for"
+                                ? "Required for"
+                                : "Contributes to"}{" "}
+                              {goalTitle(parent)}
+                            </span>
+                          ) : null;
+                        })}
                       {replies(goal, gap).answered > 0 && (
                         <span className="goal-reply-receipt">
                           Your reply is saved · progress still needs assessment
                         </span>
                       )}
-                      <span className="goal-card-assessment">
-                        {beforeDecision ? (
-                          <span>
-                            {recordedChoices
-                              .map((choice) => choice.choice)
-                              .join(" · ")}{" "}
-                            The overview needs updating; earlier checks remain
-                            available in the goal.
-                          </span>
-                        ) : (
-                          <>
-                            <span>{summary}</span>
-                          </>
-                        )}
-                      </span>
-                      <span className="goal-directory-arrow" aria-hidden="true">
-                        →
-                      </span>
-                    </button>
+                      {gap?.assessment_id && (
+                        <CheckProgress
+                          id={`catalog-checks-${encodeURIComponent(goal.goal_id)}`}
+                          conditions={gap.conditions}
+                          historical={
+                            goal.status !== "active" ||
+                            beforeDecision ||
+                            gap.freshness !== "current" ||
+                            Boolean(goalAssessmentUpdate(goal, gap))
+                          }
+                        />
+                      )}
+                      <button
+                        className="goal-open-label"
+                        aria-label={`Open goal: ${goalTitle(goal, gap)}`}
+                        aria-describedby={`catalog-status-${encodeURIComponent(goal.goal_id)}${gap?.assessment_id && gap.conditions.length ? ` catalog-checks-${encodeURIComponent(goal.goal_id)}` : ""}`}
+                        onClick={() => onOpenGoal(goal.goal_id)}
+                      >
+                        Open goal <ForwardIcon />
+                      </button>
+                    </div>
                     {(children.length > 0 ||
                       decisions.length > 0 ||
                       sourceId ||
                       activity ||
-                      insight) && (
+                      insight ||
+                      summary) && (
                       <details
                         className="goal-directory-context"
                         open={expandedGoalIds.has(goal.goal_id)}
@@ -598,7 +662,26 @@ export function GoalHome({
                           });
                         }}
                       >
-                        <summary>More for this goal</summary>
+                        <summary>
+                          Preview
+                          <ForwardIcon down />
+                        </summary>
+                        <span className="goal-card-assessment">
+                          {beforeDecision ? (
+                            <span>
+                              {recordedChoices
+                                .map((choice) => choice.choice)
+                                .join(" · ")}{" "}
+                              The overview needs updating; earlier checks remain
+                              available in the goal.
+                            </span>
+                          ) : (
+                            <>
+                              <span>{summary}</span>
+                            </>
+                          )}
+                        </span>
+
                         {children.length > 0 && (
                           <details className="goal-card-children">
                             <summary>
@@ -646,7 +729,7 @@ export function GoalHome({
                               {item.blocking_goal_ids.includes(goal.goal_id)
                                 ? "Your decision"
                                 : "Decision on supporting work"}{" "}
-                              · {item.title}
+                              · {decisionTitle(item.title)}
                             </span>
                             <span aria-hidden="true">→</span>
                           </button>
@@ -656,14 +739,14 @@ export function GoalHome({
                             className="goal-card-decision"
                             onClick={() => onOpenGoal(goal.goal_id)}
                           >
-                            View all {decisions.length} requests for this goal →
+                            View all {decisions.length} requests for this goal <ProductIcon name="forward" size={16} />
                           </button>
                         )}
                         {(sourceId || activity || insight) && (
                           <div className="goal-card-context">
                             {sourceId && (
                               <button onClick={() => onOpenEvidence(sourceId)}>
-                                Read source ↗
+                                Read source <ProductIcon name="external" size={16} />
                               </button>
                             )}
                             {activity && (
@@ -672,7 +755,7 @@ export function GoalHome({
                                   setSelectedChangeId(activity.change_id)
                                 }
                               >
-                                Recorded change ↗
+                                Recorded change <ProductIcon name="external" size={16} />
                               </button>
                             )}
                             {insight && (
@@ -681,7 +764,7 @@ export function GoalHome({
                                   setSelectedInsightId(insight.insight_id)
                                 }
                               >
-                                Connected finding ↗
+                                Connected finding <ProductIcon name="external" size={16} />
                               </button>
                             )}
                           </div>
@@ -692,12 +775,14 @@ export function GoalHome({
                 );
               })}
             </section>
-          ) : !constrained ? (
+          ) : !constrained && !searching ? (
             <div className="home-message">
               No Goals are visible yet. Add or authorize a Goal to begin.
             </div>
           ) : null)}
         {company &&
+          !searching &&
+          !failed &&
           (goals.length > 0 || constrained) &&
           matchingGoals.length === 0 &&
           !(filter === "decisions" && (waitingLoading || waitingFailed)) && (
@@ -721,7 +806,7 @@ export function GoalHome({
                 {partial
                   ? loading
                     ? "Checking the saved results…"
-                    : "More matching records are available. Load more below; filters apply to loaded results."
+                    : "More records are available. Load more below; filters apply to loaded results."
                   : query
                     ? "Try another search or show all company goals."
                     : filter === "pinned"
@@ -744,31 +829,39 @@ export function GoalHome({
               </button>
             </div>
           )}
-        {company && matchingGoals.length > 0 && (
+        {company && (matchingGoals.length > 0 || (partial && onLoadMore)) && (
           <div className="goal-card-browse">
-            <span>
-              {Math.min(visibleCount, matchingGoals.length)} of{" "}
-              {matchingGoals.length}{" "}
-              {filter === "grouped" && !query
-                ? `goal groups · ${goals.length} total goals`
-                : `${query ? "matching" : "recorded"} goals`}
-              {partial ? " loaded so far" : ""}
-            </span>
-            {matchingGoals.length > visibleCount && (
-              <button onClick={() => setVisibleCount((value) => value + 8)}>
-                Show more Goals
+            {matchingGoals.length > 0 && (
+              <span aria-live="polite">
+                {Math.min(visibleCount, matchingGoals.length)} of{" "}
+                {matchingGoals.length}{" "}
+                {filter === "grouped" && !query
+                  ? `goal groups · ${goals.length} total goals`
+                  : `${query ? "matching" : "recorded"} goals`}
+                {partial ? " loaded so far" : ""}
+              </span>
+            )}
+            {(matchingGoals.length > visibleCount ||
+              (partial && onLoadMore) ||
+              continued) && (
+              <button
+                aria-disabled={continuationUnavailable}
+                onClick={() => {
+                  if (continuationUnavailable) return;
+                  setContinued(true);
+                  if (matchingGoals.length > visibleCount)
+                    setVisibleCount((value) => value + 8);
+                  else onLoadMore?.();
+                }}
+              >
+                {matchingGoals.length <= visibleCount && !partial
+                  ? "All results shown"
+                  : loadingMore
+                    ? "Loading more goals…"
+                    : "Show more goals"}
               </button>
             )}
           </div>
-        )}
-        {partial && onLoadMore && matchingGoals.length <= visibleCount && (
-          <button
-            className="home-more"
-            disabled={loadingMore}
-            onClick={onLoadMore}
-          >
-            {loadingMore ? "Loading more goals…" : "Load more goals"}
-          </button>
         )}
         {company && goals.length > 0 && (
           <details className="goal-catalog-basis">
@@ -784,7 +877,7 @@ export function GoalHome({
         )}
       </div>
 
-      {(selectedInsight || selectedChange) && (
+      {!reviewSuspended && (selectedInsight || selectedChange) && (
         <div className="home-dialog-backdrop" role="presentation">
           <section
             className="home-investigation"
@@ -809,7 +902,7 @@ export function GoalHome({
                 }}
                 aria-label="Close investigation"
               >
-                ×
+                <ProductIcon name="close" size={18} />
               </button>
             </div>
             {selectedInsight ? (
@@ -883,7 +976,7 @@ function InsightDetail({
               <p>{event.event}</p>
               {event.evidence_ids[0] && (
                 <button onClick={() => onOpenEvidence(event.evidence_ids[0])}>
-                  Read source ↗
+                  Read source <ProductIcon name="external" size={16} />
                 </button>
               )}
             </li>
@@ -932,7 +1025,7 @@ function InsightDetail({
       </section>
       <div className="home-investigation-actions">
         <button className="home-primary" onClick={onAsk}>
-          Challenge this with Fyralis ↗
+          Challenge this with Fyralis <ProductIcon name="external" size={16} />
         </button>
         {insight.related_goal_ids[0] &&
           goalNames.has(insight.related_goal_ids[0]) && (

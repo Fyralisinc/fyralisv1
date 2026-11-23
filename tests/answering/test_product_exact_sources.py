@@ -13,7 +13,7 @@ from fyralis.semantic_loop import (
 from tests.retrieval.conftest import commit_evidence, principal
 
 
-@pytest.mark.parametrize("case", ["ordinary", "missing", "ambiguous", "bounded"])
+@pytest.mark.parametrize("case", ["ordinary", "missing", "ambiguous", "bounded", "invalid_reference"])
 def test_explicit_product_source_corrects_reads_releases_replays_and_reauthorizes(
     connection_factory, tenant, monkeypatch, case,
 ):
@@ -67,12 +67,16 @@ def test_explicit_product_source_corrects_reads_releases_replays_and_reauthorize
         config=SemanticExecutionConfig(product_question=True, max_search_rounds=0,
                                        bootstrap_max_characters=8_000),
     )
-    if case in {"missing", "ambiguous"}:
+    if case in {"missing", "ambiguous", "invalid_reference"}:
         mistaken = request.model_copy(update={
             "question_run_id": RunId("mistaken-user-source"),
-            "question": "For DEMO-999, what was verified?" if case == "missing" else question,
+            "question": (
+                "For DEMO-999, what was verified?" if case == "missing" else
+                "For JIRA://offline/DEMO-112, what was verified?"
+                if case == "invalid_reference" else question
+            ),
         })
-        with pytest.raises(QuestionNotAnswered, match="available|ambiguous"):
+        with pytest.raises(QuestionNotAnswered, match="available|ambiguous|exact locator"):
             app.answering.ask_with_receipt(mistaken)
         assert provider.calls == 0
         # An explicit corrected key/locator completes; a rejection alone is insufficient.
