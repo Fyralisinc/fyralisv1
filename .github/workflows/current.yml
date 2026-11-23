@@ -15,6 +15,7 @@ jobs:
           --health-timeout 5s --health-retries 12
     env:
       FYRALIS_TEST_ADMIN_DSN: postgresql://postgres:postgres@localhost:5432/postgres
+      FYRALIS_WHATSAPP_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -26,3 +27,10 @@ jobs:
           enable-cache: true
       - run: uv sync --frozen --all-groups
       - run: make check
+      - run: npm ci --prefix services/whatsapp-gateway
+      - run: >-
+          PYTHONPATH=src:. uv run python scripts/migrate.py
+          --database-url "$FYRALIS_WHATSAPP_TEST_DATABASE_URL"
+      - run: npm test --prefix services/whatsapp-gateway
+        env:
+          FYRALIS_DATABASE_URL: ${{ env.FYRALIS_WHATSAPP_TEST_DATABASE_URL }}

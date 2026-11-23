@@ -1,5 +1,46 @@
 # Decision record
 
+## DEC-20261123-WHATSAPP-REPAIR — Stop-first atomic successor with ephemeral operator QR
+
+Status: accepted and provider-free tested; real provider re-pair and production key operations are
+unqualified.
+
+Require the operator to stop the live predecessor before repair; never revoke beneath an unexpired
+gateway lease while old writers could still run. Fsync a mode-0600 operator grant first, then under one
+installation advisory lock revoke the latest generation, destroy its auth snapshot and allocate the
+single successor with the same custody-key identity. Launch the successor from that grant rather
+than asking the operator to edit generation configuration.
+
+Use the same grant boundary for a fresh unpaired generation one. If an unpaired grant expires,
+authenticate the old grant and issue a new short-lived request for that exact pairing generation;
+do not revoke again or allocate another generation. Only one open grant and one unexpired gateway
+owner may exist, and a QR emitted without either authority fails the gateway closed with an
+actionable operator error.
+
+Encrypt QR material at rest under a request/successor-bound purpose and release it only during the
+short-lived pairing window through an authenticated interactive terminal alternate screen. Refuse redirection and regular
+QR files, clear the screen on acknowledgement and consume only after acknowledgement so a display
+failure remains recoverable. Pairing is complete only after Baileys supplies an account identity;
+store its keyed digest and never let `markActive` change it on restart. Paired status and successor
+launch remain available to the authenticated grant after the QR TTL, but unpaired QR access does
+not. This decision adds no key creation, rotation, export or KMS behavior.
+
+## DEC-20261123-WHATSAPP-DISCONNECTS — Terminal credential fencing and bounded transport retries
+
+Status: accepted and component-tested; live provider and production reliability remain unqualified.
+
+Treat Baileys bad-session, multidevice-mismatch, logged-out and forbidden statuses as unusable
+credentials: revoke the current encrypted installation generation and stop. Treat
+connection-replaced as terminal ownership loss: stop and release the old database owner without
+revoking the snapshot, and never reconnect from that process. Emit only a controlled reason, numeric
+status and fixed counters in operator logs; do not expose provider error bodies or identifiers.
+
+Treat connection-closed, timeout/loss, restart-required, service-unavailable and otherwise unknown
+close statuses as transient, but permit only six reconnect attempts. Use jittered exponential delay
+from one second, capped at 30 seconds, reset only after an open connection. Exhaustion stops with a
+nonzero process status for operator action. Reuse the existing durable revocation and owner-release
+paths; do not add encryption-key operations, schema, compatibility state or runtime configuration.
+
 ## DEC-20261120-WHATSAPP-MEDIA — Attachment-triggered processing and stored-source replies
 
 Status: accepted, provider-free implemented and locally activated for ordinary media and explicit-

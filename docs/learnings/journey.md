@@ -1,5 +1,67 @@
 # Implementation journey
 
+## 2026-11-23 — WhatsApp re-pairing has a controlled successor and ephemeral QR path
+
+Current position: the operator can bootstrap a fresh generation or stop the current gateway,
+durably create a short-lived repair grant, atomically revoke that generation and allocate exactly
+one successor, then launch the recorded generation without editing configuration. An expired
+unpaired grant can be reauthorized for the same successor without another revocation or generation
+allocation. Baileys QR values no longer
+reach normal logs or stdout. An authorized interactive operator can view the QR only in an
+alternate terminal screen; redirected delivery is refused, the screen is cleared on acknowledgement
+and the QR becomes consumed only afterward. Connection stores the successor's keyed account digest,
+and later activation rejects a different digest while the same encrypted snapshot restores.
+
+Requirement→affected paths→proof: migration 056 owns one open pairing/repair journal and token digest;
+`PostgresCustody` owns live-predecessor refusal, atomic revoke/allocation, pairing-owner checks,
+encrypted QR publication, one-time access, expiry continuation, paired status and identity
+continuity. The operator CLI
+fsyncs its mode-0600 grant before database mutation, removes it on definite mutation failure,
+launches the recorded successor, refuses redirected QR output and writes only bounded status to a
+new protected file. The mandatory gateway run passes 32 tests with zero skips, covering fresh
+bootstrap, live-owner refusal, revoke/successor allocation, expired-grant continuation,
+wrong/one-time token use, the scan-before-acknowledgement race, paired confirmation after QR expiry,
+actual `creds.update` event wiring, Signal-key mutation, crash windows, expired-lease takeover,
+same-key encrypted backup restoration, changed-key refusal, encrypted restart restoration and
+changed-identity rejection. The two Python PostgreSQL WhatsApp gates now use the ordinary disposable
+database fixture instead of an opt-in environment flag and pass. Fresh migration application and
+the 252-file source/hash-lock checks pass; two unrelated wheel-packaging cases cannot start because
+this checkout lacks `.venv/bin/uv`. No provider pairing, model/media call, production key rotation,
+KMS or production operation was performed.
+
+Lifecycle accounting: added migration 056, one operator entrypoint, focused custody/restart tests
+and runbook; modified the existing QR event, credential-update binding, active transition and CI
+gate. Superseded stdout QR rendering, opt-in PostgreSQL skips and manual successor-generation
+editing. Preserved all historical generations, receipts, inbox/outbox rows,
+the existing custody-key identity, Kafka/media/Ask behavior and provider-send ambiguity. The old
+generation's auth snapshot is deleted on repair but its lifecycle/evidence row remains. Actual
+provider re-pairing, production key custody/rotation, production backup/restore, HA, retention and
+monitoring remain unqualified.
+
+## 2026-11-23 — WhatsApp disconnects distinguish terminal credentials from transient transport
+
+Current position: the Baileys edge no longer reconnects every non-logout close immediately.
+Bad-session, multidevice-mismatch, logged-out and forbidden/unusable-credential statuses are terminal
+and revoke the encrypted generation before shutdown. A replaced connection stops and releases the
+old owner without revoking the usable snapshot, and never reconnects. Transport, timeout,
+restart-required, service-unavailable and unknown closes use at most six jittered exponential
+retries, capped at 30 seconds, before a bounded operator alert and fail-closed shutdown.
+
+Requirement→affected paths→proof: `connection.update` is the sole disconnect producer; the new
+pure disconnect policy classifies its bounded numeric status and computes retry delays, while the
+gateway owns scheduling, durable revocation, owner release and terminal process status. Focused unit
+tests cover every named terminal status, the known transient statuses, unknown-close containment,
+jitter bounds, exponential growth and attempt exhaustion; the focused TypeScript gateway/policy
+compile passes.
+Inbound admission, encrypted auth encoding/key operations, Kafka workers, provider-send ambiguity,
+schemas and migrations are unchanged. No live disconnect or production failure-incidence claim is
+made.
+
+Lifecycle accounting: added one policy module and its unit test; modified the existing close handler
+and operator runbook. Superseded the immediate unbounded reconnect path and the logout-only terminal
+classification. Preserved the existing encrypted revocation operation and all historical receipts.
+No compatibility path, feature flag, schema, migration or deferred cleanup was introduced.
+
 ## 2026-11-20 — Media-backed WhatsApp Ask is implemented and the paired runtime is ready
 
 Current position: an explicit `@ask-fyralis` caption on supported audio, image or bounded PDF now

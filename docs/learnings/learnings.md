@@ -1,5 +1,17 @@
 # Engineering learnings
 
+## LRN-20261123-REPAIR-HANDOFF — Persist recovery authority before irreversible replacement
+
+An atomic database replacement can still strand the operator when its access token exists only in
+process memory. Create and fsync the protected recovery grant before revoking the predecessor, then
+remove it only when the mutation definitely failed. Provider pairing material needs a different
+lifetime: keep it encrypted, refuse redirected display, clear an alternate terminal screen after
+acknowledgement and delay consumption until that acknowledgement so a pre-display failure remains
+recoverable. Do not revoke beneath a live predecessor unless every old writer is immediately fenced;
+a stop-first live-lease precondition is the smaller reliable boundary. Expiry after irreversible
+replacement must reauthorize the same unpaired successor; allocating another successor or requiring
+the now-revoked predecessor would turn a temporary QR timeout into permanent operator lockout.
+
 ## LRN-20261119-WHATSAPP-LID-ALLOWLIST — Resolve authenticated aliases before phone admission
 
 Modern WhatsApp direct messages can use an opaque LID as the chat address while carrying a distinct

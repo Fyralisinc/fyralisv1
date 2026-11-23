@@ -4706,6 +4706,17 @@ tests and encrypted restarts pass and the paired gateway is running, but run
 and group negative controls. Restricted bot-mode allowlist administration remains part of later
 identity/admission qualification.
 
+Update 2026-11-23: the provider-free operator repair core is implemented. A stop-first entrypoint
+fsyncs a protected short-lived grant, atomically revokes the latest generation and allocates its
+successor, launches that successor without manual generation editing, delivers encrypted QR
+material only through one-time interactive display, records the paired account digest and restores
+only that identity after restart. Fresh generation-one pairing uses the same channel, and an expired
+unpaired grant reauthorizes the same generation rather than stranding it. Mandatory provider-free
+tests also prove credential/Signal-key restart, crash windows, lease takeover and same-key local
+snapshot restoration. This closes the missing local operator boundary, not production
+qualification. Reviewed KMS/key injection and rotation, target deployment, real provider re-pair,
+backup/restore, HA, retention and monitoring remain under this TODO.
+
 Update 2026-11-19: the human resumed planning for intelligent **text** question answering through
 the WhatsApp gateway and subsequently authorized implementation in an isolated worktree. The
 provider-free text core in

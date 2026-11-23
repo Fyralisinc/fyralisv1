@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import hashlib
-import os
 from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
@@ -32,14 +31,11 @@ from fyralis.connectors.runtime.types import (
 from fyralis.foundation import PrincipalContext, PrincipalId, RunId, TenantId
 from fyralis.semantic_loop import SemanticExecutionConfig
 
-pytestmark = pytest.mark.skipif(
-    os.environ.get("FYRALIS_WHATSAPP_POSTGRES_INTEGRATION") != "1",
-    reason="set FYRALIS_WHATSAPP_POSTGRES_INTEGRATION=1 with the migrated local database",
-)
 
-
-def test_semantic_duplicate_survives_new_kafka_offset_and_pending_ack_restart() -> None:
-    database_url = os.environ["FYRALIS_DATABASE_URL"]
+def test_semantic_duplicate_survives_new_kafka_offset_and_pending_ack_restart(
+    postgres_database_url: str,
+) -> None:
+    database_url = postgres_database_url
     tenant = f"whatsapp-store-test-{uuid4().hex}"
     message = WhatsAppGatewayInboundV1(
         event_id="a" * 64,
@@ -105,8 +101,10 @@ def test_semantic_duplicate_survives_new_kafka_offset_and_pending_ack_restart() 
             )
 
 
-def test_question_link_product_request_outbox_and_replay_are_one_durable_flow() -> None:
-    database_url = os.environ["FYRALIS_DATABASE_URL"]
+def test_question_link_product_request_outbox_and_replay_are_one_durable_flow(
+    postgres_database_url: str,
+) -> None:
+    database_url = postgres_database_url
     tenant = f"whatsapp-question-test-{uuid4().hex}"
     principal = PrincipalContext(
         tenant_id=TenantId(tenant),
