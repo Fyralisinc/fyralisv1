@@ -1,0 +1,63 @@
+{
+  "status": "passed",
+  "ready_deployments": {
+    "fyralis-fresh-onboarding": {
+      "collaboration-document-projection": 1,
+      "collaboration-document-routes": 1,
+      "collaboration-evidence": 1,
+      "collaboration-notion-aggregate": 1,
+      "collaboration-onboarding": 1,
+      "collaboration-poll": 1,
+      "collaboration-prethink": 1,
+      "collaboration-raw": 1,
+      "collaboration-webhook": 1
+    },
+    "fyralis-slack-onboarding": {
+      "collaboration-document-routes": 1,
+      "collaboration-evidence": 1,
+      "collaboration-notion-aggregate": 1,
+      "collaboration-onboarding": 1,
+      "collaboration-poll": 1,
+      "collaboration-prethink": 1,
+      "collaboration-raw": 1,
+      "collaboration-webhook": 1
+    }
+  },
+  "managed_evidence_prethink_restart": "ready with unchanged durable counts",
+  "durable_counts": {
+    "normalized_delivery_receipts": 4,
+    "pipeline_delivery_receipts": 90,
+    "grounding_readiness_work": 4,
+    "evidence": 4
+  },
+  "eligible_prethink": 4,
+  "superseded_denials": 2,
+  "other_quarantines": {
+    "invalid_control_record": 88
+  },
+  "lifecycle_preserved": true,
+  "both_older_namespace_specs_preserved": true,
+  "nontransport_secret_version_changes": [
+    "slack-token"
+  ],
+  "provider_secret_writes_by_repair": false,
+  "new_slack_provider_slots_empty": true,
+  "new_slack_lifecycle_rows": 0,
+  "new_slack_ui_native_proof": "passed",
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "employee_access": "deferred",
+  "public_ingress": "deferred",
+  "date": "2026-11-19",
+  "frozen_evidence_image": "fyralis-collaboration-qualification:v52",
+  "frozen_overlay_modules": 1,
+  "image_parity_files": 1276,
+  "native_composition_cases": 19,
+  "split_nonowner_postgres_cases": 2,
+  "durable_denial_and_unavailable_cases": 2,
+  "lab_profile_checks": 10,
+  "real_slack_creation_qualified": false,
+  "real_provider_mutation_requested": false,
+  "human_bootstrap_used": false,
+  "cloud_qualification": false
+}

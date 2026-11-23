@@ -99,9 +99,7 @@ def main(
                     "source onboarding TLS certificate and key must be supplied together"
                 )
             tls_enabled = tls_paths[0] is not None
-            validate_source_onboarding_listen_v1(
-                args.host, args.port, tls_enabled=tls_enabled
-            )
+            validate_source_onboarding_listen_v1(args.host, args.port, tls_enabled=tls_enabled)
             config = load_source_onboarding_runtime_config_v1(args.config)
             runtime = compose_source_onboarding_runtime_v1(config, environment=environment)
             server = build_source_onboarding_admin_server(
@@ -207,7 +205,11 @@ def main(
 
         try:
             role = RuntimeRole(args.role)
-            lifecycle = LocalRoleLifecycle()
+            lifecycle = (
+                LocalRoleLifecycle(idle_wait_seconds=5.0)
+                if role is RuntimeRole.CODE_INDEX
+                else LocalRoleLifecycle()
+            )
             if args.role_command == "probe":
                 process = (
                     compose_role_process(role, environment)

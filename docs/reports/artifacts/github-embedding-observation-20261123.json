@@ -1,0 +1,279 @@
+{
+  "at": "2026-11-23T06:34:34.209083+00:00",
+  "scheduling": {
+    "at": "2026-11-23T06:32:09.844831+00:00",
+    "cache": 37666,
+    "targets": [
+      {
+        "target": "default",
+        "chunks": 56735,
+        "model_generation_id": "gix_v1_aa4f9f79145406ef7abb88ba07be075cd24accf6b5f0ab77e21445b4681bdf7d",
+        "job": [
+          "RUNNING",
+          null,
+          34
+        ],
+        "upgrade_eligible_current_capture": true,
+        "publication_complete": false
+      },
+      {
+        "target": "PR1:base",
+        "chunks": 9874,
+        "model_generation_id": "gix_v1_9815b3cd609af700b02d37cf861ebbd742d6bde597ca8ef8da462581c65f8ec8",
+        "job": null,
+        "upgrade_eligible_current_capture": true,
+        "publication_complete": false
+      },
+      {
+        "target": "PR1:head",
+        "chunks": 2120,
+        "model_generation_id": "gix_v1_58f99f82c3fc53387c6be23527338135ac4e4d565126699d07122b60aaf739bb",
+        "job": [
+          "QUEUED",
+          null,
+          3
+        ],
+        "upgrade_eligible_current_capture": true,
+        "publication_complete": false
+      },
+      {
+        "target": "PR2:base",
+        "chunks": 11129,
+        "model_generation_id": "gix_v1_1762ad88893e93c4f5a02bb5b3a7972c41278d2db62f254f4234364797d29c72",
+        "job": null,
+        "upgrade_eligible_current_capture": true,
+        "publication_complete": false
+      },
+      {
+        "target": "PR2:head",
+        "chunks": 2992,
+        "model_generation_id": "gix_v1_919f423c2c01716a73c8db597257adcfa8b3d5483080a18ae2ed374b61f46375",
+        "job": [
+          "QUEUED",
+          "worker_shutdown",
+          1
+        ],
+        "upgrade_eligible_current_capture": true,
+        "publication_complete": false
+      },
+      {
+        "target": "PR3:base",
+        "chunks": 33667,
+        "model_generation_id": "gix_v1_dc67bbbb38cdd5c48260dece0e9a64dfd59abb94165e36e43ab64917e88f7835",
+        "job": null,
+        "upgrade_eligible_current_capture": true,
+        "publication_complete": false
+      },
+      {
+        "target": "PR3:head",
+        "chunks": 2,
+        "model_generation_id": "gix_v1_35d420a8d85c199016c32feca17c0cd18240c02bb8d2b2dfb81eff4a76a44aed",
+        "job": [
+          "COMPLETE",
+          null,
+          2
+        ],
+        "upgrade_eligible_current_capture": false,
+        "publication_complete": true
+      },
+      {
+        "target": "PR12:base",
+        "chunks": 79177,
+        "model_generation_id": "gix_v1_4ff5c40fb100176715f40bfb1bf6e4a5a0a48c765c34090d89b1f5a15c138353",
+        "job": null,
+        "upgrade_eligible_current_capture": true,
+        "publication_complete": false
+      },
+      {
+        "target": "PR12:head",
+        "chunks": 1619,
+        "model_generation_id": "gix_v1_f6035c1959730b998164ef994e51f1aaed461958de191e3c9a9597e27fc51c56",
+        "job": null,
+        "upgrade_eligible_current_capture": true,
+        "publication_complete": false
+      },
+      {
+        "target": "PR19:base",
+        "chunks": 77990,
+        "model_generation_id": "gix_v1_15e16a9c5ed74d1e991f00a923106fdfbf8ce38575c158db5415bdefde3c6944",
+        "job": null,
+        "upgrade_eligible_current_capture": true,
+        "publication_complete": false
+      },
+      {
+        "target": "PR19:head",
+        "chunks": 1362,
+        "model_generation_id": "gix_v1_1bb5e4172449b7814c8dfee4984cbf90e9bbcfb3961f77dc3f18bef9953ddf96",
+        "job": [
+          "QUEUED",
+          null,
+          0
+        ],
+        "upgrade_eligible_current_capture": true,
+        "publication_complete": false
+      }
+    ],
+    "pending_publications": [
+      "default:model",
+      "PR1:head:model",
+      "PR1:base:model",
+      "PR2:head:model",
+      "PR2:base:model",
+      "PR3:base:model",
+      "PR12:head:model",
+      "PR12:base:model",
+      "PR19:head:model",
+      "PR19:base:model"
+    ],
+    "source_flags_preserved": true,
+    "cpu": 2,
+    "think_enabled": false,
+    "observation_only": true,
+    "full_completion_claim": false
+  },
+  "bounded_progress": {
+    "at": "2026-11-23T06:33:28.773623+00:00",
+    "before": {
+      "at": "2026-11-23T06:32:42.018391+00:00",
+      "cached_vectors": 37682,
+      "jobs": [
+        [
+          "cix_v1_2930c7bd26f1b5a073c9070613248842f6b88401c6e87795559e7442c9d21889",
+          "default",
+          "RUNNING",
+          34,
+          null,
+          "2026-11-23 06:32:32.919573+00:00",
+          "2026-11-23 06:37:32.863074+00:00"
+        ],
+        [
+          "cix_v1_8bf91c80f3f77bfb4207a9a26ffff556317279787342e97d6a98371110172a2e",
+          "pull_request_head_overlay",
+          "QUEUED",
+          3,
+          null,
+          "2026-11-21 15:09:06.759886+00:00",
+          null
+        ],
+        [
+          "cix_v1_94d58c957ac3c4c603b92ad97a6ed4dc7b9dfa29230d2c2947be9793fa34601c",
+          "pull_request_head_overlay",
+          "QUEUED",
+          1,
+          "worker_shutdown",
+          "2026-11-21 15:10:02.786505+00:00",
+          null
+        ],
+        [
+          "cix_v1_cf61855704dcf8198407e02139f7c7be342688c972e19c5f8d29111698e6659b",
+          "pull_request_head_overlay",
+          "QUEUED",
+          0,
+          null,
+          "2026-11-21 14:37:00.756581+00:00",
+          null
+        ]
+      ],
+      "pending": [
+        "default:model",
+        "PR1:head:model",
+        "PR1:base:model",
+        "PR2:head:model",
+        "PR2:base:model",
+        "PR3:base:model",
+        "PR12:head:model",
+        "PR12:base:model",
+        "PR19:head:model",
+        "PR19:base:model"
+      ],
+      "free_bytes": 3462565888,
+      "memory": {
+        "memory.current": "1984978944\n",
+        "memory.peak": "1989242880\n",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+      }
+    },
+    "after": {
+      "at": "2026-11-23T06:33:28.773623+00:00",
+      "cached_vectors": 37714,
+      "jobs": [
+        [
+          "cix_v1_2930c7bd26f1b5a073c9070613248842f6b88401c6e87795559e7442c9d21889",
+          "default",
+          "RUNNING",
+          34,
+          null,
+          "2026-11-23 06:33:24.381396+00:00",
+          "2026-11-23 06:38:24.324897+00:00"
+        ],
+        [
+          "cix_v1_8bf91c80f3f77bfb4207a9a26ffff556317279787342e97d6a98371110172a2e",
+          "pull_request_head_overlay",
+          "QUEUED",
+          3,
+          null,
+          "2026-11-21 15:09:06.759886+00:00",
+          null
+        ],
+        [
+          "cix_v1_94d58c957ac3c4c603b92ad97a6ed4dc7b9dfa29230d2c2947be9793fa34601c",
+          "pull_request_head_overlay",
+          "QUEUED",
+          1,
+          "worker_shutdown",
+          "2026-11-21 15:10:02.786505+00:00",
+          null
+        ],
+        [
+          "cix_v1_cf61855704dcf8198407e02139f7c7be342688c972e19c5f8d29111698e6659b",
+          "pull_request_head_overlay",
+          "QUEUED",
+          0,
+          null,
+          "2026-11-21 14:37:00.756581+00:00",
+          null
+        ]
+      ],
+      "pending": [
+        "default:model",
+        "PR1:head:model",
+        "PR1:base:model",
+        "PR2:head:model",
+        "PR2:base:model",
+        "PR3:base:model",
+        "PR12:head:model",
+        "PR12:base:model",
+        "PR19:head:model",
+        "PR19:base:model"
+      ],
+      "free_bytes": 3815141376,
+      "memory": {
+        "memory.current": "1978552320\n",
+        "memory.peak": "1989242880\n",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+      }
+    },
+    "new_cached_vectors": 32,
+    "source_flags_preserved": true,
+    "cpu": 2,
+    "think_enabled": false,
+    "model_search_invoked": false,
+    "full_completion_claim": false
+  },
+  "default_input_coverage": {
+    "recorded_at": "2026-11-23T06:31:32.315109+00:00",
+    "generation_id": "gix_v1_df9501c657adc727d05577e4e08a8cb685371732c29cb9d3f46b5a3161c89675",
+    "chunk_count": 56735,
+    "unique_inputs": 56735,
+    "cached_inputs": 36232,
+    "chunks_covered_by_cache": 36232,
+    "generation_embedding_rows": 0,
+    "completion_claim": false
+  },
+  "runtime_changes": false,
+  "source_connection_or_secret_changes": false,
+  "cloud_or_domain_work": false,
+  "full_completion_claim": false,
+  "fresh_component_test_runs": 0,
+  "test_scope_reason": "No executable runtime changes or new failure; reuse existing recovery/publication/fencing tests and execute native read-only scheduling/progress gates."
+}

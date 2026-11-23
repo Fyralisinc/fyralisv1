@@ -6,6 +6,7 @@ from psycopg import errors
 from psycopg.pq import Ping
 
 from fyralis.app import source_transport_recovery as recovery
+from fyralis.app.source_oauth_credential_manager import SourceOAuthCredentialRefreshTransientError
 from fyralis.connectors.github.errors import (
     GitHubAcquisitionError,
     GitHubAcquisitionUnavailable,
@@ -28,6 +29,7 @@ from fyralis.connectors.runtime.s3 import (
 @pytest.mark.parametrize(
     "error",
     [
+        SourceOAuthCredentialRefreshTransientError("authorization service unavailable"),
         GitHubAcquisitionUnavailable("provider unavailable"),
         GitHubRequestBudgetExhausted(),
         KafkaTransportUnavailable("timeout"),

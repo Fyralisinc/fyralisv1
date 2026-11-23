@@ -2882,6 +2882,12 @@ def _source_page(
     )
 
 
+_SOURCE_REFERENCE_PATTERN = (
+    r"[a-z][a-z0-9+.-]*://[^\s<>]+|[A-Z][A-Z0-9]+-\d+|"
+    r"jira:issue:[^:\s<>]+(?::comment:[^:\s<>]+)?"
+)
+
+
 def _exact_source_reads(
     cursor: Any,
     tenant_id: TenantId,
@@ -2905,13 +2911,15 @@ def _exact_source_reads(
         if evidence_read is not None:
             handle = issued_evidence.get(evidence_read.group(1))
             if handle is None:
-                raise RetrievalHandleError("Exact Evidence read requires an issued Evidence reference")
+                raise RetrievalHandleError(
+                    "Exact Evidence read requires an issued Evidence reference"
+                )
             result[question] = (handle,)
             continue
         # Retain the original explicit command shorthand for existing callers.
         match = re.fullmatch(
             r"\s*(?:read|open|fetch|show)\s+<?"
-            r"([a-z][a-z0-9+.-]*://[^\s<>]+|[A-Z][A-Z0-9]+-\d+)>?"
+            rf"({_SOURCE_REFERENCE_PATTERN})>?"
             r"(?:\s+about\s+(.+))?\s*",
             question,
             flags=re.IGNORECASE,
@@ -2919,11 +2927,11 @@ def _exact_source_reads(
         if match is not None:
             reads.append((question, match.group(1), False, match.group(2) or ""))
     for question, reference, family, topic in reads:
-        if not re.fullmatch(r"[a-z][a-z0-9+.-]*://[^\s<>]+|[A-Z][A-Z0-9]+-\d+", reference):
+        if not re.fullmatch(_SOURCE_REFERENCE_PATTERN, reference):
             raise RetrievalHandleError("Source read requires an exact locator or issue key")
         cursor.execute(
             """
-            SELECT item.evidence_id, item.source_locator
+            SELECT item.evidence_id, item.source_locator, item.source_instance_id
             FROM evidence.items AS item
             WHERE item.tenant_id=%s AND item.evidence_sequence<=%s
               AND item.access_compartments <@ %s::text[]
@@ -2933,6 +2941,9 @@ def _exact_source_reads(
               AND (item.source_locator=%s OR
                    (%s NOT LIKE '%%://%%' AND
                     regexp_replace(item.source_locator, '^.*/', '')=%s) OR
+                   (%s AND item.source_locator ~ '^jira:issue:[^:]+$'
+                    AND item.attributes @> jsonb_build_array(
+                        jsonb_build_array('jira_issue_key',%s::text))) OR
                    EXISTS (
                        SELECT 1 FROM evidence.document_revision_sections AS section
                        JOIN evidence.document_revisions AS revision
@@ -2957,6 +2968,8 @@ def _exact_source_reads(
                 reference,
                 reference,
                 reference,
+                bool(re.fullmatch(r"[A-Z][A-Z0-9]+-\d+", reference)),
+                reference,
                 reference,
             ),
         )
@@ -2968,7 +2981,10 @@ def _exact_source_reads(
                 )
             unavailable.add(question)
             continue
-        if "://" not in reference and len({row["source_locator"] for row in rows}) != 1:
+        if (
+            "://" not in reference
+            and len({(row["source_instance_id"], row["source_locator"]) for row in rows}) != 1
+        ):
             raise RetrievalHandleError("Source key is ambiguous; use its exact locator")
         root = rows[0]
         selected = [root]
@@ -3034,6 +3050,7 @@ def _exact_source_reads(
                       item.tenant_id,item.evidence_id,%s,%s::text[],%s,%s
                   )
                   AND starts_with(item.source_locator, %s)
+                  AND item.source_instance_id=%s
                 ORDER BY item.source_locator, item.evidence_sequence DESC
                 """,
                 (
@@ -3044,7 +3061,13 @@ def _exact_source_reads(
                     sorted(principal.compartments),
                     request.snapshot.document_catalog_version,
                     request.snapshot.document_entitlement_version,
-                    root["source_locator"] + "/comment/",
+                    root["source_locator"]
+                    + (
+                        ":comment:"
+                        if root["source_locator"].startswith("jira:issue:")
+                        else "/comment/"
+                    ),
+                    root["source_instance_id"],
                 ),
             )
             selected.extend(cursor.fetchall())

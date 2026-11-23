@@ -15,6 +15,8 @@ import psycopg
 from pydantic import Field, SecretStr, field_validator, model_validator
 
 from fyralis.app.database_access import bind_tenant_session
+from fyralis.app.jira_byoc_client import JiraBrokerOAuthCoordinatorV1
+from fyralis.app.jira_byoc_types import JiraByocBrokerConfigV1
 from fyralis.app.jira_publisher_app import JiraPublisherAppConfigV1, JiraPublisherAppStoreV1
 from fyralis.app.source_connection_lifecycle import (
     SourceConnectionLifecycleV1,
@@ -118,6 +120,7 @@ class JiraSourceOnboardingRuntimeConfigV1(Contract):
         variable_name="JIRA_OAUTH_CLIENT_SECRET"
     )
     publisher_app: JiraPublisherAppConfigV1 | None = None
+    byoc_broker: JiraByocBrokerConfigV1 | None = None
     secret_namespace: str
     secret_name: str
     secret_key: str = "credential"
@@ -127,6 +130,13 @@ class JiraSourceOnboardingRuntimeConfigV1(Contract):
 
     @model_validator(mode="after")
     def configured_publisher_or_explicit_legacy_app(self) -> Self:
+        if self.byoc_broker is not None:
+            if (
+                self.publisher_app is not None
+                or {"oauth_client_id", "oauth_client_secret_reference"} & self.model_fields_set
+            ):
+                raise ValueError("Jira BYOC broker cannot contain publisher credentials")
+            return self
         if self.publisher_app is None and (
             self.oauth_client_id == "unconfigured"
             or not self.oauth_client_id.strip()
@@ -465,18 +475,38 @@ def _compose_jira_generation(
             patch_secret=patch_secret or InClusterKubernetesSecretPatchV1(),
         )
     )
-    oauth = JiraOAuthCoordinatorV1(
-        public_base_url=config.origin,
-        client_id=jira.oauth_client_id,
-        resolve_client_secret=lambda: environment.get(
-            jira.oauth_client_secret_reference.variable_name, ""
-        ),
-        states=store.oauth_state_store(
-            source_key="jira",
-            connector_installation_id=jira.connector_installation_id,
-            installation_generation=jira.installation_generation,
-        ),
-        app_credentials=publisher.load if publisher is not None else None,
+    oauth = (
+        JiraBrokerOAuthCoordinatorV1(
+            configuration=jira.byoc_broker,
+            credential=lambda: (
+                environment.get(jira.byoc_broker.credential_reference.variable_name, "")
+                if jira.byoc_broker
+                else ""
+            ),
+            tenant_id=config.tenant_id,
+            connector_id=jira.connector_installation_id,
+            generation=jira.installation_generation,
+            origin=config.origin,
+            states=store.oauth_state_store(
+                source_key="jira",
+                connector_installation_id=jira.connector_installation_id,
+                installation_generation=jira.installation_generation,
+            ),
+        )
+        if jira.byoc_broker is not None
+        else JiraOAuthCoordinatorV1(
+            public_base_url=config.origin,
+            client_id=jira.oauth_client_id,
+            resolve_client_secret=lambda: environment.get(
+                jira.oauth_client_secret_reference.variable_name, ""
+            ),
+            states=store.oauth_state_store(
+                source_key="jira",
+                connector_installation_id=jira.connector_installation_id,
+                installation_generation=jira.installation_generation,
+            ),
+            app_credentials=publisher.load if publisher is not None else None,
+        )
     )
     credential_manager = JiraOAuthCredentialManagerV1(
         oauth=oauth,
@@ -536,6 +566,7 @@ def _compose_jira_generation(
             reconnect=reconnect,
             review_current_grant=review_current_grant,
             publisher_app=publisher,
+            byoc_authorization=jira.byoc_broker is not None,
         ),
         bridge,
     )
@@ -701,6 +732,34 @@ def _compose_jira(
             SourceConnectionStateV1.DISCONNECTED,
         }:
             raise TrialOnboardingError("Jira reconnect requires an existing reviewed installation")
+        if jira.byoc_broker is not None:
+            broker = JiraBrokerOAuthCoordinatorV1(
+                configuration=jira.byoc_broker,
+                credential=lambda: (
+                    environment.get(jira.byoc_broker.credential_reference.variable_name, "")
+                    if jira.byoc_broker
+                    else ""
+                ),
+                tenant_id=config.tenant_id,
+                connector_id=jira.connector_installation_id,
+                generation=snapshot.installation_generation,
+                origin=config.origin,
+                states=store.oauth_state_store(
+                    source_key="jira",
+                    connector_installation_id=jira.connector_installation_id,
+                    installation_generation=snapshot.installation_generation,
+                ),
+            )
+            if snapshot.state is not SourceConnectionStateV1.DISCONNECTED:
+                binding.lifecycle.disconnect(
+                    installation_generation=snapshot.installation_generation
+                )
+            broker.retire()
+            store.start_successor(
+                connector_installation_id=jira.connector_installation_id,
+                predecessor_generation=snapshot.installation_generation,
+            )
+            return  # Broker successors require fresh provider consent, never old grant copying.
         if snapshot.state is not SourceConnectionStateV1.DISCONNECTED:
             # Any needed refresh finishes before pinning; none may run while the handoff owns
             # the old version lease. A busy old refresh leaves the lifecycle unchanged.
@@ -778,7 +837,9 @@ def _compose_jira(
                 patch_secret=patch_secret,
                 previous_configuration=previous,
                 reconnect=reconnect,
-                review_current_grant=review if previous is not None else None,
+                review_current_grant=review
+                if previous is not None and jira.byoc_broker is None
+                else None,
             )
             generation = latest
         return cached
@@ -956,7 +1017,15 @@ def compose_source_onboarding_runtime_v1(
         application = SourceOnboardingAdminHttpApp(
             SourceOnboardingAdminService(
                 bindings=bindings,
-                sync_progress=PostgresSourceSyncProgress(connect, tenant_id=config.tenant_id),
+                sync_progress=PostgresSourceSyncProgress(
+                    connect,
+                    tenant_id=config.tenant_id,
+                    code_connector_installation_id=(
+                        config.github.policy.connector_installation_id
+                        if config.github is not None and config.github.policy is not None
+                        else None
+                    ),
+                ),
             ),
             bootstrap_token=SecretStr(bootstrap),
             origin=config.origin,

@@ -28,7 +28,7 @@ For the two managed Notion owners, reuse the existing server configuration Confi
   actual database grants.
 - Provide the existing raw Kafka/S3 settings and credential references for the aggregate. Set its
   `databaseNetwork`, `rawTransportNetwork` and `rawCustodyNetwork` selectors to the actual private
-  services serving those endpoints. Routes require only `databaseNetwork`. Active policies allow
+  targets serving those endpoints. Routes require only `databaseNetwork`. Active policies allow
   DNS and those dependency selectors; inactive policies deny all egress.
 
 Both managed profiles force source intake, route release and Think off even when global gates are
@@ -141,3 +141,15 @@ content/reconciliation owner. Selected page and data-source signals are supporte
 without a trusted current-parent witness remain rejected. Localhost/private callback origins show
 setup unavailable while polling continues. This chart creates no public ingress or subscription,
 and these render contracts do not qualify public delivery, provider verification or cloud operation.
+
+## GitHub code role
+
+`roles.codeIndex` now runs the native guided GitHub policy through the packaged CLI. Its active
+runtime requires exact source ConfigMap/App-key references, public database CA, distinct raw/code
+buckets and approved egress targets. It uses the image's verified offline Jina bundle and actual
+code/ingestion dependencies, with running-process HTTP probes and a bounded writable workspace.
+The role always keeps Think/route release off and rejects overlapping autoscaling. See
+`deploy/examples/github-code` for the closed profile, credential rotation and deployment prerequisites.
+
+Deployment CLI validation requires the signed manifest bundle and verified image digest before
+rendering. See `deploy/release/README.md`; offline template tests are packaging proof only.

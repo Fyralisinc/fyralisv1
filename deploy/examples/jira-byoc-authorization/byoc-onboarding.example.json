@@ -1,0 +1,22 @@
+{
+  "tenant_id": "tenant-partner-qa",
+  "origin": "https://partner-byoc.example.com",
+  "jira": {
+    "connector_installation_id": "jira-partner-qa",
+    "installation_generation": 1,
+    "source_instance_id": "jira:partner-qa",
+    "canary_item_limit": 2,
+    "credential_variable_name": "FYRALIS_SOURCE_CREDENTIAL",
+    "byoc_broker": {
+      "base_url": "https://authorization.example.com",
+      "deployment_id": "partner-qa",
+      "credential_reference": {"variable_name": "FYRALIS_JIRA_BROKER_CREDENTIAL"}
+    },
+    "secret_namespace": "fyralis",
+    "secret_name": "jira-token",
+    "secret_key": "credential",
+    "secret_mount_root": "/var/run/secrets/fyralis/jira",
+    "disabled_configuration_path": "/state/jira/disabled.json",
+    "activation_directory": "/state/jira/active"
+  }
+}

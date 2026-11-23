@@ -1,0 +1,157 @@
+{
+  "recorded_at": "2026-11-20T13:34:23.154074+00:00",
+  "scope": "GitHub release security, signed publisher/consumer wiring and completion check",
+  "think_enabled": false,
+  "route_release_enabled": false,
+  "employee_access": "deferred",
+  "public_domain": "deferred",
+  "image": {
+    "digest": "sha256:ac14bcd5320e8ec297e4fb2067aff2ffe125cab14623f39e9a76e60a288632c6",
+    "python": "3.12.16",
+    "pyjwt": "2.14.0",
+    "pypdf": "6.21.4",
+    "role_commands_proved": true,
+    "offline_model_smoke": true,
+    "working_tree_dirty": true,
+    "signed_release": false
+  },
+  "scan": {
+    "severity_match_counts": {
+      "Medium": 4
+    },
+    "blocking_high_critical": 0,
+    "exceptions": [],
+    "original_blocking_ids": 23,
+    "grype_report_sha256": "1da3fc0ec5f6b2362d0d704e7808ead1a6ca0d871a7faaaf0ed7dc4485a9f89d",
+    "sbom_sha256": "909006922bbaf9d8a62d3454857e6d0c9efef9ff945c018fcb007dbba69f56d2"
+  },
+  "signing": {
+    "workflow": ".github/workflows/release.yml",
+    "publisher": "scripts/publish_release.py",
+    "verifier": "scripts/verify_signed_release.py",
+    "deployment_signature_required": true,
+    "full_manifest_validation_required": true,
+    "component_positive_and_negative": "passed",
+    "native_invalid_bundle_rejection": "passed",
+    "genuine_github_oidc_publication": "not executed",
+    "required_external_run": "approved clean-version tag release workflow with GHCR permissions"
+  },
+  "migrations": {
+    "fresh_nonowner_apply_replay": "passed",
+    "migration_count": 246,
+    "image_digest": "sha256:ac14bcd5320e8ec297e4fb2067aff2ffe125cab14623f39e9a76e60a288632c6",
+    "existing_databases_changed": false
+  },
+  "source_parity": {
+    "modules": 794,
+    "matched": true,
+    "signed_release": false
+  },
+  "recovery": {
+    "only_changed_workload": [
+      "fyralis-github/github-code"
+    ],
+    "installations_and_lifecycle_unchanged": true,
+    "other_namespace_specs_unchanged": true,
+    "cached_vectors_retained": 17936,
+    "base_checkpoints_retained_and_advanced": true,
+    "base_completed_steps_before": 3410,
+    "base_completed_steps_after": 3462,
+    "recent_attempts": [
+      [
+        24,
+        "RUNNING",
+        null
+      ],
+      [
+        23,
+        "FAILED",
+        "worker_shutdown"
+      ],
+      [
+        22,
+        "FAILED",
+        "lexical_priority"
+      ],
+      [
+        21,
+        "FAILED",
+        "lexical_priority"
+      ]
+    ],
+    "pod_restarts": 0,
+    "resources": {
+      "uid": 65532,
+      "workspace_mode": "0o700",
+      "memory_peak": "1872822272\n",
+      "memory_events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n"
+    },
+    "github_ready_roles": 7,
+    "think_enabled": false,
+    "route_release_enabled": false
+  },
+  "embedding": {
+    "recorded_at": "2026-11-20T13:36:33.808894+00:00",
+    "generation_id": "gix_v1_df9501c657adc727d05577e4e08a8cb685371732c29cb9d3f46b5a3161c89675",
+    "chunk_count": 56735,
+    "unique_inputs": 56735,
+    "cached_inputs": 18088,
+    "chunks_covered_by_cache": 18088,
+    "generation_embedding_rows": 0,
+    "completion_claim": false
+  },
+  "pr_bases": {
+    "acquisitions": [
+      [
+        1,
+        true,
+        "acquiring",
+        1
+      ],
+      [
+        2,
+        true,
+        "acquiring",
+        1
+      ],
+      [
+        3,
+        true,
+        "acquiring",
+        1
+      ],
+      [
+        12,
+        true,
+        "acquiring",
+        1
+      ],
+      [
+        19,
+        true,
+        "acquiring",
+        1
+      ]
+    ],
+    "active_overlays": 0,
+    "full_capture_and_overlay_qualification": false
+  },
+  "proof_files": [
+    "security-consumers.xml",
+    "signed-release-qualified.xml",
+    "signing-final.xml",
+    "manifest-runtime-pin.xml",
+    "native-signature-rejection.txt",
+    "rollout-proof.json",
+    "working-image-v1/security-gates.json"
+  ],
+  "remaining": [
+    "genuine clean-tag OIDC/GHCR release and artifact retrieval",
+    "complete real PR bases and canonical-linked overlays",
+    "complete exact full model-generation promotion",
+    "target-cloud operation qualification",
+    "nonowner cloud source-UI composition"
+  ],
+  "qualification_root": "/home/sarthak/fyralis-live-qualification/github-release-security-20261120",
+  "model_checkpoint_advance_after_restart": true
+}

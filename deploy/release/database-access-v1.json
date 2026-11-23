@@ -2543,7 +2543,8 @@
         ]
       },
       "search_path": [
-        "pg_catalog"
+        "pg_catalog",
+        "public"
       ]
     },
     "source-runtime": {
@@ -2579,6 +2580,10 @@
           "SELECT",
           "INSERT",
           "UPDATE"
+        ],
+        "connector_runtime.github_installation_authorities": [
+          "SELECT",
+          "INSERT"
         ],
         "connector_runtime.gmail_mailbox_state_revisions": [
           "SELECT",
@@ -2682,6 +2687,21 @@
           "SELECT",
           "INSERT",
           "UPDATE"
+        ],
+        "retrieval.code_index_generations": [
+          "SELECT"
+        ],
+        "retrieval.code_index_jobs": [
+          "SELECT"
+        ],
+        "retrieval.code_repository_heads": [
+          "SELECT"
+        ],
+        "retrieval.github_code_acquisitions": [
+          "SELECT"
+        ],
+        "retrieval.github_code_requests": [
+          "SELECT"
         ]
       },
       "sequences": {

@@ -102,6 +102,18 @@ def test_jira_http_runs_callback_site_scope_canary_review_and_activation(
         )
         canary = app.handle("GET", "/", {}, b"", csrf_token="csrf-token")
         assert b"returned 1 issue(s)" in canary.body
+        request_count = len(_requests)
+        common = [("csrf_token", "csrf-token"), ("generation", "3")]
+        assert _post(app, "/canary", common).status == 303
+        assert len(_requests) == request_count
+        assert _post(app, "/canary", [("csrf_token", "wrong"), ("generation", "3")]).status == 403
+        assert (
+            _post(app, "/canary", [("csrf_token", "csrf-token"), ("generation", "2")]).status == 400
+        )
+        assert len(_requests) == request_count
+        current = app.handle("GET", "/", {}, b"", csrf_token="csrf-token")
+        assert b"Jira canary passed" in current.body
+        assert b"work sample validation failed" not in current.body
         assert (
             _post(app, "/ready", [("csrf_token", "csrf-token"), ("generation", "3")]).status == 303
         )

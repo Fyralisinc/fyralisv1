@@ -1,0 +1,223 @@
+{
+  "at": "2026-11-23T06:51:32.662979+00:00",
+  "user_reviewed_scope": {
+    "at": "2026-11-23T06:47:24.864470+00:00",
+    "user_choice": "finish_default_and_prove_closed_pr_retirement",
+    "default_commit": "e376cb59abce8a81739a0f30899e61be0169cc9b",
+    "source_flags": {
+      "lifecycle": [
+        [
+          "github-local",
+          1,
+          "disconnected"
+        ],
+        [
+          "github-local",
+          2,
+          "healthy"
+        ]
+      ],
+      "installations": [
+        [
+          "github-local",
+          2,
+          true,
+          false
+        ]
+      ]
+    },
+    "closed_pulls": [
+      1,
+      2,
+      3,
+      12,
+      19
+    ],
+    "prior_target_file_sha256": "316b6150e26bad5f53ea0a5ddd0c7e3ea103e4ded859d4b1db7e182a20501aa6",
+    "prior_campaign_incomplete_not_passed": true
+  },
+  "provider_closures": {
+    "at": "2026-11-23T06:49:40.442892+00:00",
+    "verified_via": "connected GitHub get_pr_info read-only calls",
+    "repository": "Fyralisinc/fyralisv1",
+    "pulls": [
+      {
+        "number": 1,
+        "state": "closed",
+        "closed_at": "2026-11-23T06:36:59Z"
+      },
+      {
+        "number": 2,
+        "state": "closed",
+        "closed_at": "2026-11-23T06:36:56Z"
+      },
+      {
+        "number": 3,
+        "state": "closed",
+        "closed_at": "2026-11-23T06:36:52Z"
+      },
+      {
+        "number": 12,
+        "state": "closed",
+        "closed_at": "2026-11-23T06:36:49Z"
+      },
+      {
+        "number": 19,
+        "state": "closed",
+        "closed_at": "2026-11-23T06:36:46Z"
+      }
+    ],
+    "provider_mutations": false
+  },
+  "retirement": {
+    "at": "2026-11-23T06:45:54.925859+00:00",
+    "closed_pulls": [
+      1,
+      2,
+      3,
+      12,
+      19
+    ],
+    "complete_provider_inventory_absence_verified": true,
+    "native_controls": [
+      {
+        "job_id": "cix_v1_cf61855704dcf8198407e02139f7c7be342688c972e19c5f8d29111698e6659b",
+        "before": "QUEUED",
+        "after": "CANCELLED",
+        "native_control": "CANCEL"
+      },
+      {
+        "job_id": "cix_v1_94d58c957ac3c4c603b92ad97a6ed4dc7b9dfa29230d2c2947be9793fa34601c",
+        "before": "QUEUED",
+        "after": "CANCELLED",
+        "native_control": "CANCEL"
+      },
+      {
+        "job_id": "cix_v1_8bf91c80f3f77bfb4207a9a26ffff556317279787342e97d6a98371110172a2e",
+        "before": "QUEUED",
+        "after": "CANCELLED",
+        "native_control": "CANCEL"
+      }
+    ],
+    "retired_reads": [
+      {
+        "pull": 12,
+        "side": "base",
+        "generation_id": "gix_v1_611612c2a7b230ebde0833cce7b8d42902a84d54d43d2bd438fb8938f1d9fd04",
+        "lexical_and_semantic_denied_before_inference": true
+      },
+      {
+        "pull": 12,
+        "side": "head",
+        "generation_id": "gix_v1_ae3bfb71edafd203b080d9aaf67b3a7a8c9b4e0e9f6a6b6bf441ffe4aabfeefb",
+        "lexical_and_semantic_denied_before_inference": true
+      },
+      {
+        "pull": 3,
+        "side": "base",
+        "generation_id": "gix_v1_2aa63439b013f55ade6f72761965c0310f37a1b5bc6819a094a0af530dd43338",
+        "lexical_and_semantic_denied_before_inference": true
+      },
+      {
+        "pull": 3,
+        "side": "head",
+        "generation_id": "gix_v1_35d420a8d85c199016c32feca17c0cd18240c02bb8d2b2dfb81eff4a76a44aed",
+        "lexical_and_semantic_denied_before_inference": true
+      },
+      {
+        "pull": 1,
+        "side": "base",
+        "generation_id": "gix_v1_66a78037b1e0d9d779f5140e56fbdded0d64184f05dfb283e82b6aa620b4235a",
+        "lexical_and_semantic_denied_before_inference": true
+      },
+      {
+        "pull": 1,
+        "side": "head",
+        "generation_id": "gix_v1_ff744c2cc29ad35f955a579f0aa2cc0bedf787ef4d633f1b554d55ce31a21325",
+        "lexical_and_semantic_denied_before_inference": true
+      },
+      {
+        "pull": 3,
+        "side": "base",
+        "generation_id": "gix_v1_2aa63439b013f55ade6f72761965c0310f37a1b5bc6819a094a0af530dd43338",
+        "lexical_and_semantic_denied_before_inference": true
+      },
+      {
+        "pull": 3,
+        "side": "head",
+        "generation_id": "gix_v1_ad56c17dd6888323fc6408345c3a8c305620eb1340248663788b580ce42aa0df",
+        "lexical_and_semantic_denied_before_inference": true
+      },
+      {
+        "pull": 19,
+        "side": "base",
+        "generation_id": "gix_v1_d8fde489ab2d2ed1571128ca3233835bc40d664e9186708a6ec8a755ddb0677b",
+        "lexical_and_semantic_denied_before_inference": true
+      },
+      {
+        "pull": 19,
+        "side": "head",
+        "generation_id": "gix_v1_a74b9a823eea397b729a4b4b035d3c2789433d52439dd5ee0611d86cbbd5e3f2",
+        "lexical_and_semantic_denied_before_inference": true
+      },
+      {
+        "pull": 2,
+        "side": "base",
+        "generation_id": "gix_v1_0181a90cfd347432eedde69b9a37cf8396fdab3cb52a474cacb5556ecf299813",
+        "lexical_and_semantic_denied_before_inference": true
+      },
+      {
+        "pull": 2,
+        "side": "head",
+        "generation_id": "gix_v1_1d1758fd17d3c857c600895dd60dc88836d838b00fc4d5720ef1abe636c1779f",
+        "lexical_and_semantic_denied_before_inference": true
+      }
+    ],
+    "source_flags_preserved": true,
+    "raw_custody_generations_and_attempt_history_preserved": true,
+    "provider_mutations": false,
+    "cpu": 2,
+    "think_enabled": false
+  },
+  "default_status": {
+    "at": "2026-11-23T06:51:03.932534+00:00",
+    "cached_vectors": 38490,
+    "pending": [
+      "default:model"
+    ],
+    "retirement_denied_views": 12,
+    "scope": "default_and_closed_pr_retirement",
+    "completion_claim": false
+  },
+  "default_input_coverage": {
+    "recorded_at": "2026-11-23T06:49:28.009550+00:00",
+    "generation_id": "gix_v1_df9501c657adc727d05577e4e08a8cb685371732c29cb9d3f46b5a3161c89675",
+    "chunk_count": 56735,
+    "unique_inputs": 56735,
+    "cached_inputs": 37008,
+    "chunks_covered_by_cache": 37008,
+    "generation_embedding_rows": 0,
+    "completion_claim": false
+  },
+  "checker_launch": {
+    "at": "2026-11-23T06:49:21.457502+00:00",
+    "pid": 893576,
+    "scope": "user-reviewed default + retired PR denial",
+    "helper_sha256": "b7f2dc3cdd61a7845f26fce4018df58bf2244f602fe7a8afd58e734143138d52",
+    "maximum_observation_hours": 24,
+    "new_model_owner_or_budget_change": false,
+    "worker_stopped": false,
+    "actual_restart_only_after_complete_publication": true,
+    "validated_helper_controls": 4,
+    "source_flags_rechecked_after_final_audit": true,
+    "old_launch_preserved": "initial-default-finisher-launch.json"
+  },
+  "checker_control_cases": 4,
+  "old_five_pr_campaign_complete": false,
+  "default_completion_claim": false,
+  "post_complete_managed_restart_not_yet_executed": true,
+  "cpu": 2,
+  "think_enabled": false,
+  "cloud_domain_work": false,
+  "application_schema_policy_or_image_changes": false
+}

@@ -30,6 +30,7 @@ from fyralis.app.release import (
     validate_grype_database_age,
     validate_release_manifest,
 )
+from fyralis.code_index.embedding import PINNED_JINA_CODE_MODEL_FILES_V1
 from scripts.check_release import (
     check_archive_members,
     check_dependency_sources,
@@ -167,12 +168,10 @@ def cosign_verify_command(*, image: str, policy_path: Path) -> list[str]:
 
 
 def _build_wheel(output: Path, *, policy: dict[str, Any]) -> tuple[Path, Path]:
-    uv = Path(sys.executable).with_name("uv")
+    discovered = shutil.which("uv")
+    uv = Path(discovered) if discovered is not None else Path(sys.executable).with_name("uv")
     if not uv.is_file():
-        discovered = shutil.which("uv")
-        if discovered is None:
-            raise RuntimeError("the pinned uv executable is not available")
-        uv = Path(discovered)
+        raise RuntimeError("the pinned uv executable is not available")
     uv_version = _run([str(uv), "--version"]).stdout
     validate_build_tool_versions(
         uv_version=uv_version,
@@ -233,6 +232,12 @@ def _build_wheel(output: Path, *, policy: dict[str, Any]) -> tuple[Path, Path]:
             "export",
             "--frozen",
             "--no-dev",
+            "--extra",
+            "code-index",
+            "--extra",
+            "code-embeddings",
+            "--extra",
+            "ingestion-runtime",
             "--no-emit-project",
             "--no-header",
             "--format",
@@ -251,6 +256,7 @@ def _prepare_image_context(
     *,
     wheel_digest: str,
     requirements_digest: str,
+    code_model_root: Path,
 ) -> Path:
     if _sha256(wheel) != wheel_digest or _sha256(requirements) != requirements_digest:
         raise RuntimeError("wheel inputs changed before preparing the image context")
@@ -265,6 +271,23 @@ def _prepare_image_context(
     copied_requirements = wheel_directory / "requirements.txt"
     shutil.copy2(wheel, copied_wheel)
     shutil.copy2(requirements, copied_requirements)
+    model_directory = destination / "code-model"
+    if not code_model_root.is_absolute() or code_model_root.is_symlink():
+        raise RuntimeError("code model must be an absolute nonsymlink directory")
+    for relative, digest in PINNED_JINA_CODE_MODEL_FILES_V1.items():
+        source = code_model_root / relative
+        if (
+            not source.is_file()
+            or source.is_symlink()
+            or any(p.is_symlink() for p in source.parents)
+        ):
+            raise RuntimeError(f"code model file is not regular: {relative}")
+        target = model_directory / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+        with target.open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
+                raise RuntimeError(f"code model file digest mismatch: {relative}")
     if _sha256(copied_wheel) != wheel_digest or _sha256(wheel) != wheel_digest:
         raise RuntimeError("wheel changed while preparing the image context")
     if (
@@ -278,6 +301,7 @@ def _prepare_image_context(
         f"wheel/{wheel.name}",
         "wheel/requirements.txt",
     }
+    expected.update("code-model/" + name for name in PINNED_JINA_CODE_MODEL_FILES_V1)
     actual = {
         path.relative_to(destination).as_posix()
         for path in destination.rglob("*")
@@ -297,6 +321,7 @@ def _build_image(
     requirements_digest: str,
     revision: str,
     policy: dict[str, Any],
+    code_model_root: Path,
 ) -> tuple[str, str, Path]:
     tag = f"{policy['image']['repository']}:{__version__}-local-{uuid.uuid4().hex[:12]}"
     metadata_path = output / "build-metadata.json"
@@ -307,6 +332,7 @@ def _build_image(
             requirements,
             wheel_digest=wheel_digest,
             requirements_digest=requirements_digest,
+            code_model_root=code_model_root,
         )
         _run(
             [
@@ -369,6 +395,27 @@ def _build_image(
     for arguments in (["version"], ["migrations", "inspect"]):
         _run(["docker", "run", "--rm", "--entrypoint", "fyralis", tag, *arguments])
     _prove_role_commands(tag)
+    _run(
+        [
+            "docker",
+            "run",
+            "--rm",
+            "--network=none",
+            "--read-only",
+            "--memory=2g",
+            "--cpus=2",
+            "--entrypoint",
+            "/opt/fyralis/bin/python",
+            tag,
+            "-c",
+            "import math; from pathlib import Path; "
+            "from fyralis.code_index import PinnedJinaCodeEmbedderV1; "
+            "m=PinnedJinaCodeEmbedderV1(Path('/opt/fyralis/models/jina-code')); "
+            "v=m.embed(('def release_checkpoint(): return True',)); "
+            "assert len(v)==1 and len(v[0])==768; "
+            "assert all(math.isfinite(x) for x in v[0]); assert abs(sum(x*x for x in v[0])-1)<1e-5",
+        ]
+    )
     runtime_inspection = json.loads(
         _run(["docker", "run", "--rm", "--entrypoint", "fyralis", tag, "release", "inspect"]).stdout
     )
@@ -712,7 +759,11 @@ def validate_candidate_artifacts(
         raise RuntimeError(f"release artifact validation failed: {violations}")
 
 
-def build_release_candidate(output: Path) -> dict[str, object]:
+def build_release_candidate(
+    output: Path,
+    *,
+    code_model_root: Path | None = None,
+) -> dict[str, object]:
     if output.exists() and any(output.iterdir()):
         raise RuntimeError(f"release output directory is not empty: {output}")
     output.mkdir(parents=True, exist_ok=True)
@@ -720,6 +771,10 @@ def build_release_candidate(output: Path) -> dict[str, object]:
     revision, status, tree_digest = initial_snapshot
     if status:
         raise RuntimeError("release candidates require a clean Git tree")
+    if code_model_root is None:
+        raise RuntimeError(
+            "release candidates require --code-model-root with the pinned local bundle"
+        )
 
     policy_path = ROOT / "deploy" / "release" / "policy.json"
     policy = load_release_policy(policy_path)
@@ -750,6 +805,7 @@ def build_release_candidate(output: Path) -> dict[str, object]:
         requirements_digest=requirements_digest,
         revision=revision,
         policy=policy,
+        code_model_root=code_model_root,
     )
     _prove_migrations(image_tag, policy=policy)
     sbom_path, sbom_value = _generate_sbom(output, image_archive, policy=policy)
@@ -823,9 +879,13 @@ def build_release_candidate(output: Path) -> dict[str, object]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output-dir", type=Path, default=ROOT / "dist" / "release")
+    parser.add_argument("--code-model-root", type=Path, required=True)
     args = parser.parse_args()
     try:
-        manifest = build_release_candidate(args.output_dir.resolve())
+        manifest = build_release_candidate(
+            args.output_dir.resolve(),
+            code_model_root=args.code_model_root.absolute(),
+        )
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
         print(f"release-candidate: FAILED: {error}")
         return 1

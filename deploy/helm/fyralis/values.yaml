@@ -203,19 +203,19 @@
       "databaseConnectionsPerPod": 4,
       "resources": {
         "requests": {
-          "cpu": "100m",
-          "memory": "128Mi"
+          "cpu": "250m",
+          "memory": "512Mi"
         },
         "limits": {
-          "cpu": "500m",
-          "memory": "512Mi"
+          "cpu": "2",
+          "memory": "2Gi"
         }
       },
       "probes": {
         "initialDelaySeconds": 2,
         "periodSeconds": 10,
-        "timeoutSeconds": 2,
-        "failureThreshold": 3
+        "timeoutSeconds": 10,
+        "failureThreshold": 30
       },
       "autoscaling": {
         "enabled": false,
@@ -226,6 +226,33 @@
       "podDisruptionBudget": {
         "enabled": false,
         "maxUnavailable": 1
+      },
+      "runtime": {
+        "sourceOnboardingConfigMapName": "",
+        "sourceOnboardingConfigMapKey": "source-onboarding.json",
+        "appSecretName": "",
+        "databaseTrustConfigMapName": "",
+        "appSecretKey": "private-key",
+        "rawS3Bucket": "",
+        "codeS3Bucket": "",
+        "rawS3Region": "us-east-1",
+        "rawS3EndpointUrl": "",
+        "rawS3ServerSideEncryption": "AES256",
+        "rawS3KmsKeyId": "",
+        "requestsPerTick": 10,
+        "egressProxyUrl": "",
+        "databaseNetwork": {
+          "namespace": "",
+          "podLabel": ""
+        },
+        "providerNetwork": {
+          "namespace": "",
+          "podLabel": ""
+        },
+        "rawCustodyNetwork": {
+          "namespace": "",
+          "podLabel": ""
+        }
       }
     },
     "assimilation": {

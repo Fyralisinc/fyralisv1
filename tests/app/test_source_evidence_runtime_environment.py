@@ -394,3 +394,50 @@ def test_native_canonical_delivery_and_observer_use_true_split_nonowner_roles(
                     f"SELECT count(*) FROM {table} WHERE tenant_id=%s AND source_instance_id=%s",
                     (installation.tenant_id, installation.source_instance_id),
                 ).fetchone() == (1,)
+
+
+@pytest.mark.parametrize("source", ("github", "jira", "slack"))
+@pytest.mark.parametrize("head,denied", [(2, True), (1, False), (None, False), (0, False)])
+def test_only_proven_superseded_native_generation_is_terminally_denied(
+    monkeypatch, source, head, denied
+):
+    from unittest.mock import MagicMock
+
+    # Exercise the actual source capability and composition closure, replacing DB I/O only.
+    observed, _ = _capture_composition(monkeypatch, selected=(source,))
+    connection = MagicMock()
+    connection.__enter__.return_value = connection
+    connection.info.transaction_status.name = "IDLE"
+    connection.execute.return_value.fetchone.return_value = None if head is None else (head,)
+    monkeypatch.setattr(runtime.psycopg, "connect", lambda *a, **k: connection)
+    registration = observed["capabilities"].evidence_capabilities().resolve(source)
+    error = RuntimeError("typed loader must still resolve current/missing/future authority")
+    store_type = getattr(
+        runtime,
+        "Postgres" + source.title().replace("Github", "GitHub") + "InstallationAuthorityStore",
+    )
+
+    def typed_loader(*args):
+        raise error
+
+    monkeypatch.setattr(store_type, "load", typed_loader)
+    assertion = AuthorityAssertionV1(
+        tenant_id=TenantId("tenant-composed-evidence"),
+        source_instance_id=SourceInstanceId(f"{source}:composed"),
+        connector_installation_id="exact-installation",
+        installation_generation=1,
+        source_type=source,
+    )
+    if denied:
+        with pytest.raises(PermissionError, match="superseded"):
+            registration.authority_loader(assertion)
+    else:
+        with pytest.raises(RuntimeError, match="typed loader"):
+            registration.authority_loader(assertion)
+    query_call = connection.execute.call_args_list[-1]
+    assert query_call.args[1] == (
+        assertion.tenant_id,
+        assertion.source_instance_id,
+        assertion.connector_installation_id,
+        source,
+    )

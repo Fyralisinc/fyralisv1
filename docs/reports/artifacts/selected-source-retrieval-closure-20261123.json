@@ -1,0 +1,92 @@
+{
+  "at": "2026-11-23T06:28:23.022813+00:00",
+  "requirement": "Native selected-source canonical content must reconstruct through exact current retrieval without changing stored locators or authorization",
+  "changed_runtime": [
+    "src/fyralis/retrieval/postgres.py"
+  ],
+  "native_adapters": [
+    "jira issues/comments + managed grounding",
+    "slack root/reply + managed grounding",
+    "notion page + database row + document projection",
+    "Google Drive Doc + document projection"
+  ],
+  "proofs": {
+    "jira-native-original-red.xml": {
+      "sha256": "feff91989f53f35d9b8622fb02438f75c6e2752787acf323a86536c326461b39",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "adapter-core.xml": {
+      "sha256": "1ad807f2356eb6e5bf76ad011b8440d756cdba43726f0003ffc5dc2fae9503d4",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "reader-guards.xml": {
+      "sha256": "4972d655c28513354370b9ef9972a606c54829659f73634b1af6f10030d2d631",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "jira-issuance.xml": {
+      "sha256": "a2aa0affafb2d38ba927ff8c299f32d7f948c5d0fb2652c516f14eb13021a5e5",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "notion-row.xml": {
+      "sha256": "17a2d1a1a469f785f0aac610dacb9f78de2ccca5136bd6d1ad359b02f9655a99",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "current_profile": {
+    "cpu": 2,
+    "memory": "2Gi",
+    "think_enabled": false,
+    "route_release_enabled": false
+  },
+  "github": {
+    "cached_vectors": 37506,
+    "pending": [
+      "default:model",
+      "PR1:head:model",
+      "PR1:base:model",
+      "PR2:head:model",
+      "PR2:base:model",
+      "PR3:base:model",
+      "PR12:head:model",
+      "PR12:base:model",
+      "PR19:head:model",
+      "PR19:base:model"
+    ],
+    "jobs": [
+      [
+        "default",
+        "RUNNING",
+        34,
+        null
+      ]
+    ],
+    "full_completion_claim": false,
+    "source_flags_preserved": true
+  },
+  "native_local_proof": true,
+  "new_live_provider_calls": 0,
+  "model_issued_search_calls": 0,
+  "source_provider_credentials_changed": false,
+  "schema_migrations_or_public_schema_changed": false,
+  "remaining": [
+    "Full GitHub embeddings/promotion/input audits and final restart proof",
+    "Actual Google account/Drive qualification",
+    "Real public event delivery and final coherent release/cloud/CEO-Think qualification",
+    "Optional semantic candidate backend and model recall are not qualified by source-page reconstruction"
+  ]
+}

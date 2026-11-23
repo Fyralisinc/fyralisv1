@@ -635,6 +635,29 @@ class SourceOnboardingAdminHttpApp:
                     f"Last checkpoint update: {html.escape(updated)}."
                 )
             rows.append(f"<li><b>{html.escape(name)}</b>: {detail}</li>")
+            if progress is not None and progress.code is not None:
+                code = progress.code
+                updated = (
+                    code.last_job_update_at.isoformat()
+                    if code.last_job_update_at is not None
+                    else "Not recorded yet"
+                )
+                rows.append(
+                    '<li><b>GitHub code indexing</b>: '
+                    f"Current snapshots: {code.repositories} repositories, "
+                    f"{code.snapshot_files} files ({code.analyzed_files} analyzed), "
+                    f"{code.chunks} chunks and {code.symbols} symbols. "
+                    f"Complete vector indexes: {code.vector_repositories}. "
+                    f"Code jobs: {code.queued_jobs} queued, {code.running_jobs} running, "
+                    f"{code.failed_jobs} failed. "
+                    f"Captures: {code.acquiring_captures} in progress, "
+                    f"{code.failed_captures} failed; "
+                    f"{code.saved_capture_steps} of {code.discovered_capture_steps} "
+                    "discovered API steps saved. The inventory can still expand. "
+                    f"Last job update: {html.escape(updated)}. "
+                    "A running embedding job keeps the completed lexical index available; "
+                    "vectors become available after the full index completes.</li>"
+                )
         key = html.escape(quote(source.key, safe=""), quote=True)
         return (
             '<section aria-label="Ingestion progress"><h2>Ingestion progress</h2>'

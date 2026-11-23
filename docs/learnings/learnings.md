@@ -1,5 +1,243 @@
 # Engineering learnings
 
+## LRN-20261123-NATIVE-LOCATORS — Test producer identities through authorized readers
+
+A hand-seeded URL-shaped retrieval fixture can pass while native producers persist colon-shaped
+locators and store issue keys only in array-of-pairs attributes. Reuse actual raw normalizers,
+canonical owners and managed grounding before testing issue lookup, family paging and current
+reads. Pending-grounding rejection is expected and must not be fixed by weakening authorization.
+Preserve historical locators; correct the reader at its shared boundary, bind expanded families
+to the resolved source instance, and prove ambiguous input→explicit correction→successful read.
+Source document persistence is distinct from complete ordered section reconstruction and current
+withdrawal/restoration. Native adapter proof is not live provider or model recall qualification.
+
+
+## LRN-20261123-LAB-BINDINGS — Reconcile addresses without changing dependency identity
+
+Retained Docker volumes do not imply retained network IPs after host restart. Recover by exact
+original lab/container identity and change only infrastructure host fields, preserving passwords,
+Kafka cluster/policy/offsets and provider state. Inventory envFrom as well as env and init
+consumers before restart. A similarly named Compose broker is not the qualification broker:
+consult original provisioning evidence and gate exact binding before mutation. Prove the original
+failed connection works through native reads, plus a second recovery with no changes. Rebooted
+host inotify limits and network-proxy failures are independent from provider rejection; label
+manual sysctl changes as temporary instead of promising restart persistence.
+
+## LRN-20261121-RECEIPT-ENOSPC — A failed write must preserve the last valid receipt
+
+Direct Path.write_text truncates its destination before ENOSPC can be reported. Protect aggregate
+and qualifier receipt files with complete temp output, flush/fsync, parse where appropriate and
+atomic replacement; inject ENOSPC to prove the old receipt survives and partial temp files are
+removed. Keep original receipts separate from aggregates so a failed report can be reconstructed,
+and label reconstruction honestly when exact old bytes were lost. A failed failure-receipt write
+can leave an empty file: inspect native database state and process liveness before claiming that
+a long-running qualifier is healthy. Reclaim rebuildable caches first; preserve historical data/
+images under their actual cleanup gate and obtain any needed exception before further removal.
+
+## LRN-20261121-EXPIRED-OWNER — Reclaimable work must not become permanently failed on wake
+
+A process can survive host suspend while its wall-clock lease expires. Cold restart reclamation
+was already covered, but a live old process returning through _finish_interrupted converted its
+reclaimable job to FAILED/lease_lost. Cover the same still-running owner explicitly: checkpoint,
+clock expiry, no partial publication, requeue, fresh claim and complete using cached inputs.
+The transition must CAS state/owner/attempt/expiry and retain the failed attempt; it must neither
+renew expiry nor touch a successor. Exercise cancellation, revocation and changed-head controls
+through the native boundary. Keep provider-free clock proof, real suspend incident and deployed
+audited retry distinct; no disruptive host-sleep test or new lease budget is implied.
+
+## LRN-20261121-GRAPH-PROJECTION — Stream the producer as well as the encoder
+
+Incremental JSON encoding does not bound graph-digest memory if the caller first constructs a
+second repository-sized graph of dumped typed objects. The original encoder test correctly bounded
+serialization, but missed projection allocations. Hash canonical fields in their exact sorted
+order while projecting one file at a time, and compare byte-identical output across Unicode,
+empty and optional SCIP/dependency fields. Trace actual stage peaks with the model resident;
+require the same sealed large bases to complete native staging/publication, replay and fencing
+under the existing limit. Preserve OOM receipts and report near-limit memory honestly: success
+on two builds is not general capacity headroom or remaining-vector completion.
+
+## LRN-20261121-HOST-DNS — Separate host interruption from source rejection
+
+A kind node can restart while its original Docker database/broker remain stopped. Recover exact
+containers/volumes, verify endpoint identity and use restart policy consistent with the intended
+lab lifecycle. A live/Ready code process does not establish provider connectivity: kube-proxy
+EMFILE from low host inotify instances left CoreDNS unsynced and native reads retrying. Verify
+proxy/DNS and pod name resolution before changing provider grants or reconnecting sources. A
+high descriptor ulimit does not rule out inotify exhaustion. Record user-applied kernel settings
+as temporary when no persistent file was written; do not claim future reboot proof.
+
+A qualification helper must revalidate saved review targets across routine metadata refresh.
+An enqueued-only inventory can temporarily omit a valid PR while a successor observation is
+acquiring. Use latest observed metadata under the same authority, preserve exact saved commit/state
+comparison and complete publication/read gates, and archive interrupted partial receipts. A missing
+unsupervised helper is not evidence that a long workload completed.
+
+## LRN-20261120-COMPLETION-DENOMINATORS — Prove publication with native positive fixtures
+
+Newly embedded chunks exclude reused checkpoints. Completion checks must use new-plus-reused counts
+and independently count/audit promoted generation rows; a cache percentage or receipt new-work count
+cannot substitute for publication. Reuse the native successful model-upgrade fixture, not only
+synthetic dictionaries rejecting missing fields. That fixture also exposes valid empty base views
+when all paths changed: qualify the full underlying generation, then prove correctly empty filtered
+reads alongside authority denial. Existing runtime consumers were correct; the new qualification
+harness needed correction. Keep its failed attempts and label synthetic fixture vectors separately
+from actual model/source proof.
+
+## LRN-20261120-MODEL-PROFILE — Compare execution settings against resident work
+
+A model-only 2/4/2-thread comparison on identical real inputs can prove sampled output equivalence
+and bounded inference timing. It does not prove full-pipeline throughput, corpus completion or memory
+safety with the code graph resident. Stop the single owner natively during comparison; preserve cache
+and checkpoints, then measure actual recovery, cgroup peak/OOM/restarts and durable capture/vector
+deltas with the full worker. Keep memory/model/input/source-budget identity fixed. Report sampled
+speedup separately from corpus promotion, and name the owner and gate for temporary resource cleanup.
+
+## LRN-20261120-NONOWNER-PR — Exercise the applied role through the real authority call
+
+A default-only nonowner index test did not exercise canonical-linked PR registration. Live capture
+completed a base but authorization-head reads were absent from the lab role. Inventory all declared
+reads and test actual native authorization under the applied code role, with canonical issuance
+performed separately by its owner. Native table reads can fail even if function EXECUTE succeeds.
+
+Apply and inspect shared a schema-only function lookup that ignored a named policy key, so both could
+agree incorrectly. Require function names at every lookup, preserve schema/wildcard rules and assert
+actual `has_function_privilege` independently: target true, unrelated false. Revoke the named grant,
+observe inspection failure, reapply and complete the successful PR/base correction. Preserve failed
+attempts; use verified native retry rather than SQL job/lifecycle edits or automatic authority retry.
+Qualification scripts needed after a laptop restart must not depend on ephemeral /tmp helper files.
+
+
+## LRN-20261120-SIGNED-BOUNDARY — Hash agreement is not complete manifest validation
+
+The shared artifact checker validates hashes/SBOM/scan, not every manifest source/image/runtime field.
+A new publisher/verifier must call the full policy validator as well, before remote operations.
+Exercise the original valid candidate and correction path plus wrong registry/runtime, self-reported
+signature, archive/push digest disagreement, changed bundle and failed crypto. A mocked successful
+runner proves command wiring; only a genuine OIDC run proves the signed-release positive boundary.
+Preserve a native pinned-Cosign invalid-bundle rejection as containment evidence, not keyless success.
+
+Use python module entrypoints for repository scripts importing scripts.* in clean CI rather than
+relying on a local PYTHONPATH. Verify the actual patched image, not merely fix-version metadata:
+this scan eliminated23 blocking IDs but exposes4 Medium matches. Report those grades separately and
+retain failed scans; never call the image vulnerability-free or change the gate for a green result.
+
+
+## LRN-20261120-CODE-RELEASE — Exercise the actual image and group-shared volume
+
+A passing native fixture did not cover Kubernetes fsGroup inheritance: mkdir0700 on its setgid
+volume produced2700, which the custody validator correctly rejected. Set0700 only after successfully
+creating a new caller-owned child; test restart reuse and rejection of an existing0750 directory.
+Do not weaken custody checks, run the image as root or chmod arbitrary existing paths to repair it.
+The actual nonroot deployment must advance durable work; an HTTP-ready pod alone is insufficient.
+
+Staging model files before `uv venv /opt/fyralis` made the real build fail because the environment
+directory already existed. Copy verified model files after environment creation. Prefer the pinned
+uv on PATH over a stale sibling tool without rewriting the developer's environment. Count/hash the
+actual complete migration manifest, including manifest.json; do not silently accept stale fixture
+counts or apply unrelated newer migrations to a preserved qualification database. The local rollout
+uses a validated existing227-plus012 bundle; fresh release proof uses the full246 migration set.
+
+A broad Helm source guard rejected an existing, separately validated Notion state initializer.
+Recognize only its exact approved closed source fragment and keep mutation rejection; do not relax
+the general init-container escape check. A real SBOM/Grype run can still fail after model smoke and
+migration success. Preserve findings and fail release qualification. Cached vectors, complete graph
+rows and promoted model-generation coverage are different evidence. Disk exhaustion during builds
+requires reproducible cache cleanup, never deletion of custody, database volumes or proof history.
+
+
+## LRN-20261120-FIRST-CONNECTION-CODE — Test empty runtime state and long-job admission
+
+An upgrade from an already indexed repository concealed that first-time embedding configuration
+would wait for every vector before publishing any lexical graph. Prove lexical visibility before
+any model call on a fresh native capture, then automatic default/PR upgrade. A real queued PR also
+showed that a long synchronous model build blocked acquisition: a callback alone was insufficient
+because admission still waited for the pending index and lookup lost its completed lexical job
+when an acquisition pointer moved to vectors. Gate metadata refresh on an actual completed visible
+snapshot and look up that completed job independently of the mutable upgrade pointer. Prove fresh
+three-response metadata reuse during a RUNNING upgrade, without tree/blob calls or recursive build.
+
+Yield after saved vectors to lexical work, renew leases inside the existing authority checkpoints,
+and check expected heads before spending model work. Head reverts need positive verified retry;
+human cancellation must remain rejected. UI must expose capture progress before a job exists and
+avoid presenting cached model totals or a CSS percentage as source-specific completion. The earlier
+negative percentage check accidentally matched CSS100%; scope assertions to the actual code panel.
+A set-image attempt initially named the wrong container and changed no image; inspect actual names
+before mutations. Applied nonowner native authority registration caught another administrator-only
+blind spot: the source actor needed its immutable GitHub authority SELECT/INSERT grant.
+
+Representative native overlap reached within3MiB of2GiB while a model callback sealed another
+snapshot. Bounded provider calls do not bound nested custody memory. Yield for captured work before
+sealing, then prove the same capture completes outside the resident graph. The first regression
+fixture incorrectly omitted that PR from its complete open inventory; fix the fixture rather than
+weaken closure reconciliation. Separately, real PR bases differed from the default snapshot even
+when targeting the default branch. Same-base component fixtures cannot prove arbitrary live bases;
+retain exact commit rejection and name the missing base-snapshot composition.
+
+
+## LRN-20261120-CODE-MEMORY-ROLE — Prove the representative model and nonowner boundary
+
+Streaming a final JSON encoding alone does not bound indexing memory: bulk raw cache rows coexist
+with decoded typed graphs, and padded model batches coexist with the whole graph. Stream cache
+reads, release consumed entries, retain only vector digests, checkpoint bounded batches and copy
+vectors inside PostgreSQL. A real32-vector partial run still exited137 near2GiB; never call a smoke
+embedding or lexical-only resource proof full-model qualification. Preserve the partial cache and
+reclaim through native lease expiry rather than SQL resetting jobs. Bound inference input/thread
+shape and test the exact representative recovery before resuming a paused deployment.
+
+Administrator tests concealed unqualified pgvector SQL under pg_catalog-only runtime search_path.
+Qualify extension types/operators and prove applied nonowner schema USAGE plus CREATE rejection.
+Local container IPs are mutable across laptop restarts: identify the original database from its
+runbook/data identity before starting containers or patching transport; a matching Secret name is
+not enough. Preserve failed connection evidence and do not reset unrelated passwords to recover it.
+
+
+## LRN-20261120-PASSED-POST — Distinguish repeated form actions from provider failures
+
+A passed lifecycle with a validation-error banner can be caused by repeating a completed action,
+not a failed sample. Reproduce the exact validated POST against current durable state, check sealed
+custody and count provider attempts before labeling the failure. Return the known passed step for
+that exact repeat while keeping malformed scope/content, CSRF and generation rejection intact.
+Prove both failure→explicit corrected provider input→native success and repeat→no additional read.
+Build/load immutable images successfully before mutating Deployment tags; a failed build followed
+by an unconditional tag update can interrupt the UI despite preserved durable state.
+
+## LRN-20261120-SHARED-CONFIG-READERS — Healthy old processes can conceal a broken restart
+
+Authorization settings may be consumed by two roles but parsed by every role sharing a config.
+Inventory parser entry points as well as credential users before adding a strict config field.
+Prove actual cold starts of all readers and keep credentials limited to the roles that need them.
+Jira broker rollout initially omitted seven shared readers; final inventory caught it before a
+cold failure. Image-only compatibility updates closed that dependency without granting them broker
+enrollment. Simultaneous local startup also outlasted the45s observation window: record timeout and
+later readiness separately, rather than treating timeout as either permanent failure or proof of
+recovery. Scoped local CA trust must still test wrong hostname and untrusted-chain rejection.
+
+## LRN-20261119-BROKER-ROTATION — Move refresh authority as well as the callback
+
+Moving only OAuth callback/code exchange does not remove publisher-secret dependence from BYOC:
+Jira refresh needs that secret too. Give one service ownership of the provider refresh family;
+customer-side native version leases then govern access-credential publication, not a second token
+rotator. Persist pending before external effects, and use known revisions to recover a saved
+response without rotating again. Ambiguous post-provider failure differs from a service outage:
+the former needs explicit reauthorization, while the latter releases native leases and retries.
+A stale encrypted backup is not safe merely because it decrypts: fence restored grants before
+refresh. An active-version assertion must confirm staged mounted projection first. Separate core,
+real local HTTP/native proof, live provider consent and production cloud operation in reports.
+
+
+## LRN-20261119-LOCAL-ROLE-OWNERSHIP — Readiness and prior fixture state can hide deployment faults
+
+SELECT1 proves connectivity, not permission to execute a role's work. A new lab bound pre-Think
+to acquisition credentials and looked initially ready until real grounding queried ingestion.
+Emit/test exact principal mapping and exercise the existing split-role path. A reconnect also
+leaves queued predecessor records behind a newer acquisition head: catching all unavailable
+errors would erase uncertainty, while never recognizing proved supersession can crash forever.
+Prove strict head comparison across every same-family producer, durable denial/replay and continued
+current work. Docker-addressed local labs also need explicit address reconciliation after host
+restart; do not reset grants to fix transport drift. Keep failed fixtures and bounded recovery
+counts distinct from whole-source coverage/production reliability.
+
+
 ## LRN-20261118-APP-CREATION — External creation needs recoverable intent
 
 A provider can create an app before the network response or Secret publication fails. Blind

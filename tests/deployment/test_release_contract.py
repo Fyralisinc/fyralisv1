@@ -49,13 +49,13 @@ def test_release_policy_pins_every_external_artifact() -> None:
     assert image["platform"] == "linux/amd64"
     assert re.fullmatch(r"3\.12\.\d+", image["python_version"])
     assert image["build_base"] == (
-        "mcr.microsoft.com/azurelinux/base/python:3.12.14-1-azl3.0.20260825-amd64@"
-        "sha256:e78d836b08c26a523812686ca426c019a190d1d5c764aadf9e9fafffde5c72e9"
+        "mcr.microsoft.com/azurelinux/base/python:3.12.16-2-azl3.0.20261116-amd64@"
+        "sha256:245cd38601c1eac71b237e00b4496afc85680fdd0c52e1c4106625ffac116cc0"
     )
     assert image["base"] == (
         "mcr.microsoft.com/azurelinux/distroless/python:"
-        "3.12.14-1-nonroot-azl3.0.20260825-amd64@"
-        "sha256:62e947ec7edfe308b97cebfab4e89e413c66a63ffcb3c021cb25ff3b70332639"
+        "3.12.16-2-nonroot-azl3.0.20261116-amd64@"
+        "sha256:6a847630f7d541c17fc4ce21a0dceffe3766167ddb6e0117fbd18eee0eb4d616"
     )
     assert image["runtime_uid"] == 65532
     assert image["runtime_gid"] == 65532
@@ -154,7 +154,7 @@ def test_cli_exposes_the_exact_pr_1b_command_surface(capsys: pytest.CaptureFixtu
 
     assert main(["migrations", "inspect"]) == 0
     migrations = json.loads(capsys.readouterr().out)
-    assert migrations["migration_count"] == 228
+    assert migrations["migration_count"] == 246
     assert len(migrations["migration_set_digest"]) == 64
 
     assert (
@@ -205,7 +205,7 @@ def test_release_manifest_is_strict_and_binds_one_digest() -> None:
         "platform": "linux/amd64",
     }
     assert manifest["runtime"] == {
-        "python_version": "3.12.14",
+        "python_version": "3.12.16",
         "base_image": policy["image"]["base"],
     }
     assert manifest["commands"] == list(APPROVED_COMMANDS)

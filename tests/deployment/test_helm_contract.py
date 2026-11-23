@@ -136,9 +136,7 @@ def test_chart_defaults_are_strict_digest_pinned_and_fully_off() -> None:
     }
     normalizer = values["roles"]["rawNormalizer"]
     assert normalizer["databaseConnectionsPerPod"] == 1
-    assert normalizer["runtime"]["consumerGroupId"] == (
-        "fyralis-source-normalizer-v1"
-    )
+    assert normalizer["runtime"]["consumerGroupId"] == ("fyralis-source-normalizer-v1")
     assert schema["properties"]["roles"]["properties"]["rawNormalizer"] == {
         "$ref": "#/$defs/sourceNormalizerRole"
     }
@@ -153,7 +151,11 @@ def test_chart_defaults_are_strict_digest_pinned_and_fully_off() -> None:
 
 def test_chart_source_has_no_override_escape_hatch_or_donor_reference() -> None:
     source = "\n".join(path.read_text() for path in sorted(CHART.rglob("*")) if path.is_file())
-    lowered = source.casefold()
+    from scripts.check_release import approved_notion_state_init_source
+
+    approved = approved_notion_state_init_source(source)
+    assert approved is not None
+    lowered = source.replace(approved, "", 1).casefold()
 
     for forbidden in (
         "fyraliscore",
@@ -310,13 +312,10 @@ def test_source_poll_chart_mounts_exact_authority_and_bounded_egress() -> None:
     selected = [
         item
         for item in documents
-        if item.get("metadata", {}).get("labels", {}).get("fyralis.io/role")
-        == "poll-backfill"
+        if item.get("metadata", {}).get("labels", {}).get("fyralis.io/role") == "poll-backfill"
     ]
     by_kind = {item["kind"]: item for item in selected}
-    assert {"Deployment", "NetworkPolicy", "Role", "RoleBinding", "ServiceAccount"} <= set(
-        by_kind
-    )
+    assert {"Deployment", "NetworkPolicy", "Role", "RoleBinding", "ServiceAccount"} <= set(by_kind)
     pod = by_kind["Deployment"]["spec"]["template"]["spec"]
     assert pod["automountServiceAccountToken"] is True
     assert {item["name"] for item in pod["volumes"]} == {
@@ -349,8 +348,7 @@ def test_source_normalizer_mounts_read_only_authority_and_bounded_egress() -> No
     selected = [
         item
         for item in documents
-        if item.get("metadata", {}).get("labels", {}).get("fyralis.io/role")
-        == "raw-normalizer"
+        if item.get("metadata", {}).get("labels", {}).get("fyralis.io/role") == "raw-normalizer"
     ]
     by_kind = {item["kind"]: item for item in selected}
     pod = by_kind["Deployment"]["spec"]["template"]["spec"]
@@ -380,8 +378,7 @@ def test_github_webhook_role_has_exact_ingress_secret_and_database_authority() -
     selected = [
         item
         for item in documents
-        if item.get("metadata", {}).get("labels", {}).get("fyralis.io/role")
-        == "webhook-api"
+        if item.get("metadata", {}).get("labels", {}).get("fyralis.io/role") == "webhook-api"
     ]
     by_kind = {item["kind"]: item for item in selected}
     pod = by_kind["Deployment"]["spec"]["template"]["spec"]
@@ -416,9 +413,7 @@ def test_github_webhook_role_has_exact_ingress_secret_and_database_authority() -
             "app.kubernetes.io/instance": "fyralis-contract",
             "fyralis.io/role": "webhook-api",
         },
-        "ports": [
-            {"name": "http", "port": 80, "targetPort": 8788, "protocol": "TCP"}
-        ],
+        "ports": [{"name": "http", "port": 80, "targetPort": 8788, "protocol": "TCP"}],
     }
     policy = by_kind["NetworkPolicy"]["spec"]
     assert len(policy["ingress"]) == 1
@@ -463,6 +458,7 @@ def test_deployment_check_rejects_manifest_changed_during_validation(
         return []
 
     monkeypatch.setattr(deployment_checker, "validate_release_manifest", lambda _value: None)
+    monkeypatch.setattr(deployment_checker, "verify_signed_release", lambda *_args, **_kwargs: None)
     monkeypatch.setattr(deployment_checker, "check_manifest_artifacts", check_artifacts)
     monkeypatch.setattr(
         deployment_checker, "current_source_identity", lambda _root: source_identity
@@ -483,6 +479,8 @@ def test_deployment_check_rejects_manifest_changed_during_validation(
             str(values),
             "--manifest",
             str(manifest),
+            "--signature-bundle",
+            str(tmp_path / "manifest.sigstore.json"),
             "--wheel",
             str(wheel),
             "--sbom",
@@ -569,6 +567,13 @@ def test_pinned_helm_render_proves_role_and_secret_isolation() -> None:
             )
             assert "FYRALIS_SOURCE_CREDENTIAL" not in by_name
             assert "FYRALIS_MODEL_CREDENTIAL" not in by_name
+        elif role == "code-index":
+            assert secret_classes == {"database"}
+            env = {item["name"]: item for item in container["env"]}
+            assert {"AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"} <= set(env)
+            assert "FYRALIS_SOURCE_CREDENTIAL" not in env
+            assert "FYRALIS_RAW_CUSTODY_CREDENTIAL" not in env
+            assert deployment["spec"]["template"]["spec"]["volumes"][1]["secret"]["secretName"]
         else:
             assert secret_classes == {
                 credential.value for credential in ROLE_SPECS[RuntimeRole(role)].credentials

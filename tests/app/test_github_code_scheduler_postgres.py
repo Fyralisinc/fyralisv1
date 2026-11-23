@@ -12,7 +12,17 @@ from tests.connectors.test_github_acquisition_runtime import mock_github
 from tests.connectors.test_s3_raw_object_store import FakeS3Client
 
 
-def scheduler(connect, instant, tmp_path, url, *, objects=None, code_objects=None, fault=None):
+def scheduler(
+    connect,
+    instant,
+    tmp_path,
+    url,
+    *,
+    objects=None,
+    code_objects=None,
+    fault=None,
+    embedding_model=None,
+):
     acquirer = setup(connect, instant, url, objects=objects, fault=fault)
     a = acquirer.configuration.authority
     code = CodeIndexAuthorityV1(
@@ -36,7 +46,27 @@ def scheduler(connect, instant, tmp_path, url, *, objects=None, code_objects=Non
         code_objects=code_objects or _store(FakeS3Client()),
         workspace=tmp_path / "cache",
         clock=acquirer.clock,
+        embedding_model=embedding_model,
     )
+
+
+def test_workspace_on_group_shared_volume_is_private_and_existing_unsafe_path_is_rejected(
+    connection_factory, instant, tmp_path
+):
+    import stat
+
+    from fyralis.app.github_code_custody import GitHubCodeSnapshotError
+
+    tmp_path.chmod(0o2770)
+    with mock_github(responses()) as (url, _server):
+        scheduler(connection_factory, instant, tmp_path, url)
+        cache = tmp_path / "cache"
+        assert stat.S_IMODE(cache.stat().st_mode) == 0o700
+        scheduler(connection_factory, instant, tmp_path, url)
+        cache.chmod(0o750)
+        with pytest.raises(GitHubCodeSnapshotError, match="caller-owned with mode 0700"):
+            scheduler(connection_factory, instant, tmp_path, url)
+        assert stat.S_IMODE(cache.stat().st_mode) == 0o750
 
 
 def test_managed_schedule_restart_custody_index_and_duplicate_free_handoff(
@@ -127,10 +157,15 @@ def test_transient_provider_outage_defers_then_resumes_same_acquisition(
         assert len(server.requests) == 6
 
 
+@pytest.mark.parametrize("upgrade_vectors", [False, True])
+@pytest.mark.parametrize("detached_base", [False, True])
 def test_managed_pr_waits_for_real_canonical_authority_then_registers_and_retires(
     connection_factory,
     instant,
     tmp_path,
+    upgrade_vectors,
+    detached_base,
+    canonical_connect=None,
 ):
     from fyralis.app.github_installation_authority import trusted_github_authority_v1
     from fyralis.app.github_prethink import GitHubPreThinkWorker
@@ -146,7 +181,7 @@ def test_managed_pr_waits_for_real_canonical_authority_then_registers_and_retire
 
     outputs = responses()
     branch = json.loads(outputs[1][2])
-    branch["commit"]["sha"] = "b" * 40
+    branch["commit"]["sha"] = ("d" if detached_base else "b") * 40
     outputs[1] = (200, {}, json.dumps(branch).encode())
     outputs[2] = (
         200,
@@ -155,7 +190,26 @@ def test_managed_pr_waits_for_real_canonical_authority_then_registers_and_retire
     )
     closing = responses()
     closing[1] = outputs[1]
-    with mock_github([*outputs, *pull_responses(), *closing]) as (url, _server):
+    base_responses = (
+        [
+            pull_responses()[0],
+            pull_responses()[1],
+            (
+                200,
+                {},
+                json.dumps({"sha": "b" * 40, "commit": {"tree": {"sha": "d" * 40}}}).encode(),
+            ),
+            pull_responses()[-1],
+        ]
+        if detached_base
+        else []
+    )
+    # Base-only correction below deliberately receives a fresh provider contradiction.
+    contradicted = pull_responses()[:2]
+    with mock_github([*outputs, *pull_responses(), *base_responses, *contradicted, *closing]) as (
+        url,
+        _server,
+    ):
         worker = scheduler(connection_factory, instant, tmp_path, url)
         for _ in range(14):
             worker.tick(maximum_requests=2)
@@ -163,7 +217,11 @@ def test_managed_pr_waits_for_real_canonical_authority_then_registers_and_retire
             assert sorted(
                 r[0]
                 for r in c.execute("SELECT branch_role FROM retrieval.code_index_jobs").fetchall()
-            ) == ["default", "pull_request_head_overlay"]
+            ) == (
+                ["default", "pull_request_base", "pull_request_head_overlay"]
+                if detached_base
+                else ["default", "pull_request_head_overlay"]
+            )
         assert worker.registry.active_overlays(worker._code()) == ()
 
         source = authority(
@@ -175,10 +233,11 @@ def test_managed_pr_waits_for_real_canonical_authority_then_registers_and_retire
                 GitHubCapabilityV1.ISSUES,
             ),
         )
-        _setup(connection_factory, tmp_path / "canonical", source=source)
-        ledger = EvidenceLedger(connection_factory, clock=FrozenClock(NOW))
+        canonical_connect = canonical_connect or connection_factory
+        _setup(canonical_connect, tmp_path / "canonical", source=source)
+        ledger = EvidenceLedger(canonical_connect, clock=FrozenClock(NOW))
         coordinator = IngestionCoordinator(
-            connection_factory,
+            canonical_connect,
             ledger,
             clock=lambda: NOW,
             accepted_normalizer_version=versions().normalizer_version,
@@ -196,7 +255,7 @@ def test_managed_pr_waits_for_real_canonical_authority_then_registers_and_retire
                 active_descriptor=descriptor(),
             )
         prethink = GitHubPreThinkWorker(
-            connection_factory,
+            canonical_connect,
             tenant_id=source.tenant_id,
             source_instance_id=source.source_instance_id,
             connector_installation_id=source.connector_installation_id,
@@ -207,6 +266,41 @@ def test_managed_pr_waits_for_real_canonical_authority_then_registers_and_retire
         overlays = worker.registry.active_overlays(worker._code())
         assert len(overlays) == 1 and overlays[0].pull_number == 94
         assert overlays[0].evidence_ids
+        if upgrade_vectors:
+            from tests.code_index.test_postgres_runtime import _EmbeddingModel
+
+            worker.embedding_model = _EmbeddingModel()
+            worker.worker._embedding_model = worker.embedding_model
+            for _ in range(3 if detached_base else 2):
+                worker.tick(maximum_requests=2)  # Upgrade default and both registered PR sides.
+            vector_overlay = worker.registry.active_overlays(worker._code())
+            assert len(vector_overlay) == 1
+            with connection_factory() as c:
+                assert c.execute(
+                    "SELECT receipt->>'embedding_complete' FROM retrieval.code_index_generations "
+                    "WHERE generation_id=%s",
+                    (vector_overlay[0].head_generation_id,),
+                ).fetchone() == ("true",)
+        # A persisted fresh pull response changing only base invalidates the prior overlay
+        # before the replacement graph can register. The native producer is covered above.
+        with connection_factory() as c:
+            c.execute(
+                """UPDATE retrieval.github_code_acquisitions
+                SET metadata=jsonb_set(metadata,'{base_sha}',to_jsonb(%s::text))
+                WHERE pull_number=94 AND NOT pull_base AND status='enqueued'""",
+                ("c" * 40,),
+            )
+        worker.tick(maximum_requests=2)
+        assert worker.registry.active_overlays(worker._code()) == ()
+        with connection_factory() as c:
+            c.execute(
+                """UPDATE retrieval.github_code_acquisitions
+                SET metadata=jsonb_set(metadata,'{base_sha}',to_jsonb(%s::text))
+                WHERE pull_number=94 AND NOT pull_base AND status='enqueued'""",
+                ("b" * 40,),
+            )
+        worker.tick(maximum_requests=2)
+        assert len(worker.registry.active_overlays(worker._code())) == 1
         # A complete provider closure inventory retires code even before canonical poll catches up.
         future = FrozenClock(instant + timedelta(minutes=6))
         worker.clock = future
@@ -215,9 +309,12 @@ def test_managed_pr_waits_for_real_canonical_authority_then_registers_and_retire
             worker.tick(maximum_requests=2)
         assert worker.registry.active_overlays(worker._code()) == ()
         with connection_factory() as c:
-            assert c.execute("SELECT count(*) FROM retrieval.code_index_jobs").fetchone() == (2,)
+            assert c.execute("SELECT count(*) FROM retrieval.code_index_jobs").fetchone() == (
+                (3 if detached_base else 2) * (2 if upgrade_vectors else 1),
+            )
             assert c.execute(
-                "SELECT status FROM retrieval.github_code_acquisitions WHERE pull_number=94"
+                "SELECT status FROM retrieval.github_code_acquisitions "
+                "WHERE pull_number=94 AND NOT pull_base"
             ).fetchone() == ("superseded",)
 
 
@@ -439,3 +536,443 @@ def test_original_oversized_capture_can_explicitly_retry_into_index_with_coverag
         assert not any("/git/blobs/" + "e" * 40 in r["path"] for r in server.requests)
         manifest = json.loads(raw.read(metadata["coverage_manifest_key"]))
         assert len(manifest["files"]) == 2
+
+
+def test_unchanged_head_refresh_reuses_visible_index_but_refreshes_open_inventory(
+    connection_factory, instant, tmp_path
+):
+    raw = InMemoryRawObjectStore()
+    code = _store(FakeS3Client())
+    with mock_github([*responses(), *responses()[:3]]) as (url, server):
+        first = scheduler(
+            connection_factory, instant, tmp_path, url, objects=raw, code_objects=code
+        )
+        for _ in range(5):
+            first.tick(maximum_requests=2)
+        with connection_factory() as c:
+            old_head = c.execute(
+                "SELECT current_generation_id FROM retrieval.code_repository_heads"
+            ).fetchone()
+        later = scheduler(
+            connection_factory,
+            instant + timedelta(minutes=6),
+            tmp_path,
+            url,
+            objects=raw,
+            code_objects=code,
+        )
+        later.tick(maximum_requests=2)
+        restarted = scheduler(
+            connection_factory,
+            instant + timedelta(minutes=6),
+            tmp_path,
+            url,
+            objects=raw,
+            code_objects=code,
+        )
+        restarted.tick(maximum_requests=2)
+        with connection_factory() as c:
+            assert c.execute("SELECT count(*) FROM retrieval.code_index_jobs").fetchone() == (1,)
+            assert (
+                c.execute(
+                    "SELECT current_generation_id FROM retrieval.code_repository_heads"
+                ).fetchone()
+                == old_head
+            )
+            latest = c.execute(
+                "SELECT status,metadata FROM retrieval.github_code_acquisitions "
+                "ORDER BY created_at DESC LIMIT 1"
+            ).fetchone()
+            assert latest[0] == "enqueued" and latest[1]["complete_open_inventory"]
+            assert latest[1]["reuse_index_job_id"]
+        assert len(server.requests) == 8
+
+
+def test_managed_embedding_upgrade_reuses_exact_snapshot_without_provider_reads(
+    connection_factory, instant, tmp_path
+):
+    from tests.code_index.test_postgres_runtime import _EmbeddingModel
+
+    raw = InMemoryRawObjectStore()
+    code = _store(FakeS3Client())
+    with mock_github(responses()) as (url, server):
+        first = scheduler(
+            connection_factory, instant, tmp_path, url, objects=raw, code_objects=code
+        )
+        for _ in range(5):
+            first.tick(maximum_requests=2)
+        model = (
+            _EmbeddingModel()
+        )  # Contract proof; the actual pinned runtime has separate live proof.
+        upgrade = scheduler(
+            connection_factory,
+            instant,
+            tmp_path,
+            url,
+            objects=raw,
+            code_objects=code,
+            embedding_model=model,
+        )
+        upgrade.tick(maximum_requests=2)
+        with connection_factory() as c:
+            assert c.execute(
+                "SELECT count(*) FROM retrieval.code_index_jobs WHERE state='COMPLETE'"
+            ).fetchone() == (2,)
+            identity = c.execute(
+                "SELECT g.identity FROM retrieval.code_repository_heads h "
+                "JOIN retrieval.code_index_generations g ON g.tenant_id=h.tenant_id "
+                "AND g.generation_id=h.current_generation_id"
+            ).fetchone()[0]
+            assert identity["embedding_model_digest"] == model.model_digest
+        assert model.inputs and len(server.requests) == 5
+        calls = len(model.inputs)
+        upgrade.tick(maximum_requests=2)
+        assert len(model.inputs) == calls and len(server.requests) == 5
+
+
+def test_branch_revert_restores_completed_graph_without_duplicate_jobs(
+    connection_factory, instant, tmp_path
+):
+    raw = InMemoryRawObjectStore()
+    code = _store(FakeS3Client())
+    middle = list(responses())
+    branch = json.loads(middle[1][2])
+    branch["commit"]["sha"] = "b" * 40
+    middle[1] = (200, {}, json.dumps(branch).encode())
+    with mock_github([*responses(), *middle, *responses()]) as (url, server):
+        heads = []
+        for minutes in [0, 6, 12]:
+            runner = scheduler(
+                connection_factory,
+                instant + timedelta(minutes=minutes),
+                tmp_path,
+                url,
+                objects=raw,
+                code_objects=code,
+            )
+            for _ in range(5):
+                runner.tick(maximum_requests=2)
+            with connection_factory() as c:
+                heads.append(
+                    c.execute(
+                        "SELECT current_generation_id FROM retrieval.code_repository_heads"
+                    ).fetchone()[0]
+                )
+        assert heads[0] == heads[2] and heads[0] != heads[1]
+        with connection_factory() as c:
+            assert c.execute("SELECT count(*) FROM retrieval.code_index_jobs").fetchone() == (2,)
+        assert len(server.requests) == 15
+
+
+def test_shared_pr_head_and_changed_base_receive_distinct_graph_identities(
+    connection_factory, instant, tmp_path
+):
+    from fyralis.foundation import FrozenClock
+    from tests.app.test_github_code_acquisition_postgres import pull_responses
+
+    with mock_github(
+        [*pull_responses(94), *pull_responses(95), *pull_responses(94, base_sha="c" * 40)]
+    ) as (url, server):
+        worker = scheduler(connection_factory, instant, tmp_path, url)
+        generations = []
+        for index, number in enumerate([94, 95, 94]):
+            worker.clock = FrozenClock(instant + timedelta(minutes=6 * index))
+            worker.acquirer.clock = worker.clock
+            acquisition = worker.acquirer.schedule(
+                501, pull_number=number, expected_head_sha="a" * 40
+            )
+            while worker.acquirer.tick(acquisition, maximum_requests=2):
+                pass
+            job = worker.handoff(acquisition)
+            generations.append(job.generation_id)
+            completed = worker.worker.run_one(
+                worker._code().tenant_id,
+                worker_id="pr-context",
+                lease_until=instant + timedelta(minutes=5),
+            )
+            assert completed.state == "COMPLETE"
+        assert len(set(generations)) == 3
+        assert len(server.requests) == 21
+
+
+def test_fresh_configured_embeddings_publish_lexical_before_vector_upgrade(
+    connection_factory, instant, tmp_path
+):
+    from tests.code_index.test_postgres_runtime import _EmbeddingModel
+
+    model = _EmbeddingModel()
+    with mock_github(responses()) as (url, server):
+        runner = scheduler(connection_factory, instant, tmp_path, url, embedding_model=model)
+        for _ in range(8):
+            runner.tick(maximum_requests=2)
+            with connection_factory() as c:
+                head = c.execute(
+                    "SELECT g.identity FROM retrieval.code_repository_heads h "
+                    "JOIN retrieval.code_index_generations g "
+                    "ON g.generation_id=h.current_generation_id"
+                ).fetchone()
+            if head:
+                break
+        assert head and head[0].get("embedding_model_digest") is None
+        assert not model.inputs
+        assert len(server.requests) == 5
+        runner.tick(maximum_requests=2)
+        with connection_factory() as c:
+            assert c.execute(
+                "SELECT g.receipt->>'embedding_complete' FROM retrieval.code_repository_heads h "
+                "JOIN retrieval.code_index_generations g "
+                "ON g.generation_id=h.current_generation_id"
+            ).fetchone() == ("true",)
+        assert model.inputs and len(server.requests) == 5
+
+
+def test_embedding_opportunity_reuses_configured_budget_without_recursive_indexing(
+    connection_factory, instant, tmp_path, monkeypatch
+):
+    from unittest.mock import Mock
+
+    from fyralis.code_index import CodeIndexGenerationIdentityV1
+    from tests.code_index.test_postgres_runtime import _EmbeddingModel
+
+    with mock_github([*responses(), *responses()[:3]]) as (url, server):
+        runner = scheduler(connection_factory, instant, tmp_path, url)
+        for _ in range(5):
+            runner.tick(maximum_requests=2)
+        with connection_factory() as c:
+            identity = CodeIndexGenerationIdentityV1.model_validate_json(
+                json.dumps(
+                    c.execute(
+                        "SELECT identity FROM retrieval.code_index_generations "
+                        "WHERE status='current'"
+                    ).fetchone()[0]
+                )
+            )
+        runner.embedding_model = _EmbeddingModel()
+        runner.worker._embedding_model = runner.embedding_model
+        runner._upgrade_completed_snapshot(runner._code())
+        runner.clock._instant = instant + timedelta(minutes=6)
+        runner.acquirer.clock._instant = runner.clock.now()
+        claimed = runner.worker.claim_one(
+            identity.tenant_id,
+            worker_id="busy-model",
+            lease_until=runner.clock.now() + timedelta(minutes=5),
+        )
+        assert claimed is not None and claimed.state == "RUNNING"
+        recursive = Mock(side_effect=AssertionError("must not recursively execute an index"))
+        monkeypatch.setattr(runner.worker, "run_one", recursive)
+        heartbeat = Mock(return_value=True)
+        original_authority = runner.acquirer.current_authority
+        assert runner._between_embedding_batches(identity, heartbeat) is False
+        assert heartbeat.call_count > 2
+        assert runner.acquirer.current_authority is original_authority
+        assert len(server.requests) == 7
+        assert runner._between_embedding_batches(identity) is False
+        assert len(server.requests) == 7
+        runner.clock._instant += timedelta(seconds=5)
+        runner.acquirer.clock._instant = runner.clock.now()
+        assert runner._between_embedding_batches(identity) is False
+        assert len(server.requests) == 8
+        for _ in range(2):
+            runner.clock._instant += timedelta(seconds=5)
+            runner.acquirer.clock._instant = runner.clock.now()
+            assert runner._between_embedding_batches(identity, heartbeat) is False
+        assert len(server.requests) == 8  # Exactly fresh repository/branch/open-PR metadata.
+        with connection_factory() as c:
+            latest = c.execute(
+                "SELECT acquisition_id,status,metadata FROM retrieval.github_code_acquisitions "
+                "ORDER BY created_at DESC LIMIT 1"
+            ).fetchone()
+            assert latest[1] == "enqueued" and latest[2]["reuse_index_job_id"]
+            assert c.execute(
+                "SELECT count(*) FROM retrieval.github_code_requests WHERE acquisition_id=%s "
+                "AND kind IN ('tree','blob')",
+                (latest[0],),
+            ).fetchone() == (0,)
+        recursive.assert_not_called()
+        assert not runner.embedding_model.inputs
+
+        runner.clock._instant += timedelta(seconds=5)
+        from fyralis.code_index import CodeIndexBuildInterrupted
+
+        with pytest.raises(CodeIndexBuildInterrupted):
+            runner._between_embedding_batches(identity, lambda: False)
+        assert runner.acquirer.current_authority is original_authority
+        assert len(server.requests) == 8
+
+
+def test_embedding_opportunity_yields_captured_snapshot_before_memory_heavy_handoff(
+    connection_factory, instant, tmp_path
+):
+    from unittest.mock import patch
+
+    from fyralis.code_index import CodeIndexGenerationIdentityV1
+    from tests.app.test_github_code_acquisition_postgres import pull_responses
+    from tests.code_index.test_postgres_runtime import _EmbeddingModel
+
+    initial = responses()
+    initial[2] = (
+        200,
+        {},
+        json.dumps([{"number": 94, "state": "open", "head": {"sha": "a" * 40}}]).encode(),
+    )
+    with mock_github([*initial, *pull_responses()]) as (url, server):
+        runner = scheduler(connection_factory, instant, tmp_path, url)
+        for _ in range(5):
+            runner.tick(maximum_requests=2)
+        with connection_factory() as c:
+            identity = CodeIndexGenerationIdentityV1.model_validate_json(
+                json.dumps(
+                    c.execute("SELECT identity FROM retrieval.code_index_generations").fetchone()[0]
+                )
+            )
+        acquisition = runner.acquirer.schedule(501, pull_number=94, expected_head_sha="a" * 40)
+        while runner.acquirer.tick(acquisition, maximum_requests=2):
+            pass
+        runner.embedding_model = _EmbeddingModel()
+        runner.worker._embedding_model = runner.embedding_model
+        runner.clock._instant += timedelta(seconds=5)
+        with (
+            patch.object(runner, "handoff", side_effect=AssertionError("graph still resident")),
+            patch.object(
+                runner,
+                "_upgrade_completed_snapshot",
+                side_effect=AssertionError("graph still resident"),
+            ),
+            patch.object(runner.worker, "run_one", side_effect=AssertionError("recursive build")),
+        ):
+            assert runner._between_embedding_batches(identity) is True
+        with connection_factory() as c:
+            assert c.execute(
+                "SELECT status,index_job_id FROM retrieval.github_code_acquisitions "
+                "WHERE acquisition_id=%s",
+                (acquisition,),
+            ).fetchone() == ("captured", None)
+        # After the caller has yielded/released its graph, the ordinary native tick
+        # seals the same custody and gives the lexical job priority over vectors.
+        runner.tick(maximum_requests=2)
+        with connection_factory() as c:
+            assert c.execute(
+                "SELECT j.state,j.generation_identity->>'embedding_model_digest' "
+                "FROM retrieval.github_code_acquisitions a JOIN retrieval.code_index_jobs j "
+                "ON j.job_id=a.index_job_id WHERE a.acquisition_id=%s",
+                (acquisition,),
+            ).fetchone() == ("COMPLETE", None)
+        assert not runner.embedding_model.inputs
+        assert len(server.requests) == 12
+
+
+def test_unchanged_pr_refresh_during_vector_build_reuses_exact_lexical_snapshot(
+    connection_factory, instant, tmp_path, monkeypatch
+):
+    from unittest.mock import Mock
+
+    from fyralis.app.github_pull_overlay import GitHubPullCodeOverlayV1
+    from fyralis.foundation import EvidenceId
+    from tests.app.test_github_code_acquisition_postgres import pull_responses
+    from tests.code_index.test_postgres_runtime import _EmbeddingModel
+
+    initial = responses()
+    branch = json.loads(initial[1][2])
+    branch["commit"]["sha"] = "b" * 40
+    initial[1] = (200, {}, json.dumps(branch).encode())
+    initial[2] = (
+        200,
+        {},
+        json.dumps([{"number": 94, "state": "open", "head": {"sha": "a" * 40}}]).encode(),
+    )
+    with mock_github([*initial, *pull_responses(), *initial[:3], *pull_responses()[:2]]) as (
+        url,
+        server,
+    ):
+        runner = scheduler(connection_factory, instant, tmp_path, url)
+        for _ in range(12):
+            runner.clock._instant += timedelta(seconds=1)
+            runner.tick(maximum_requests=2)
+        with connection_factory() as c:
+            head = c.execute(
+                "SELECT j.job_id,j.generation_id,a.metadata "
+                "FROM retrieval.github_code_acquisitions a JOIN retrieval.code_index_jobs j "
+                "ON j.job_id=a.index_job_id WHERE a.pull_number=94 AND NOT a.pull_base"
+            ).fetchone()
+        base = runner._base_generation(runner._code(), 501, "b" * 40)
+        runner.registry.register(
+            GitHubPullCodeOverlayV1(
+                tenant_id=runner._code().tenant_id,
+                source_instance_id=runner._code().source_instance_id,
+                connector_installation_id=runner._code().connector_installation_id,
+                installation_generation=runner._code().installation_generation,
+                provider_repository_id=501,
+                pull_number=94,
+                provider_pull_request_id=94001,
+                evidence_ids=(EvidenceId("ev-component-authority"),),
+                base_commit_sha="b" * 40,
+                base_generation_id=base[0],
+                head_commit_sha="a" * 40,
+                head_generation_id=head[1],
+                relationship_digest="6" * 64,
+                capture_digest=head[2]["capture_digest"],
+                changed_paths=("worker.py",),
+            ),
+            authority=runner._code(),
+        )
+        runner.embedding_model = _EmbeddingModel()
+        runner.worker._embedding_model = runner.embedding_model
+        runner._upgrade_completed_snapshot(runner._code())
+        claimed = runner.worker.claim_one(
+            runner._code().tenant_id,
+            worker_id="component-model",
+            lease_until=instant + timedelta(minutes=20),
+        )
+        assert claimed is not None and claimed.state == "RUNNING"
+        monkeypatch.setattr(
+            runner.worker, "run_one", Mock(side_effect=AssertionError("recursive index"))
+        )
+        runner.clock._instant = instant + timedelta(minutes=6)
+        for _ in range(8):
+            runner.tick(maximum_requests=2, run_index=False)
+        with connection_factory() as c:
+            latest = c.execute(
+                "SELECT acquisition_id,status,index_job_id,metadata "
+                "FROM retrieval.github_code_acquisitions WHERE pull_number=94 AND NOT pull_base "
+                "ORDER BY created_at DESC LIMIT 1"
+            ).fetchone()
+            assert latest[1:3] == ("enqueued", head[0])
+            assert latest[3]["reuse_index_job_id"] == head[0]
+            assert c.execute(
+                "SELECT kind FROM retrieval.github_code_requests "
+                "WHERE acquisition_id=%s ORDER BY kind",
+                (latest[0],),
+            ).fetchall() == [("pull",), ("repository",)]
+            assert c.execute(
+                "SELECT state FROM retrieval.code_index_jobs WHERE job_id=%s", (claimed.job_id,)
+            ).fetchone() == ("RUNNING",)
+            assert c.execute("SELECT count(*) FROM retrieval.code_index_jobs").fetchone() == (3,)
+        assert len(server.requests) == 17 and not runner.embedding_model.inputs
+
+
+def test_managed_pr_base_pipeline_uses_applied_nonowner_authority_reads(instant, tmp_path):
+    import psycopg
+
+    from fyralis.app.database_access import bind_tenant_session
+    from tests.deployment.test_database_access_postgres import _disposable_database
+
+    with _disposable_database() as (url, roles, passwords):
+
+        def code_connect():
+            c = psycopg.connect(url, user=roles["code-index"], password=passwords["code-index"])
+            bind_tenant_session(c, "tenant-synthetic")
+            return c
+
+        # Canonical issuance belongs to the ingestion owner, never the code role.
+        test_managed_pr_waits_for_real_canonical_authority_then_registers_and_retires(
+            code_connect,
+            instant,
+            tmp_path,
+            upgrade_vectors=True,
+            detached_base=True,
+            canonical_connect=lambda: psycopg.connect(url),
+        )
+        with code_connect() as c, pytest.raises(psycopg.errors.InsufficientPrivilege):
+            c.execute("UPDATE evidence.route_outbox SET status='published'")
+        with code_connect() as c, pytest.raises(psycopg.errors.InsufficientPrivilege):
+            c.execute("CREATE TABLE public.unapproved_code_table(value integer)")

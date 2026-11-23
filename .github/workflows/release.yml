@@ -1,0 +1,60 @@
+name: Verified release
+on:
+  push:
+    tags: ["v*"]
+permissions: {}
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.repository == 'Fyralisinc/fyralisv1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment: release
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    env:
+      RELEASE_OUTPUT: ${{ runner.temp }}/fyralis-release
+      CODE_MODEL_ROOT: ${{ runner.temp }}/fyralis-code-model
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff # v6
+        with:
+          version: "0.12.9"
+          python-version: "3.12.16"
+      - name: Install locked publisher dependencies
+        run: uv sync --frozen --all-extras --all-groups
+      - name: Require the exact version tag
+        run: |
+          .venv/bin/python - <<'PY'
+          import os
+          from fyralis import __version__
+          assert os.environ['GITHUB_REF'] == 'refs/tags/v' + __version__
+          PY
+      - name: Stage the verified offline model
+        run: .venv/bin/python -m scripts.fetch_pinned_code_model --output-dir "$CODE_MODEL_ROOT"
+      - name: Build and qualify clean release candidate
+        run: .venv/bin/python -m scripts.build_release --code-model-root "$CODE_MODEL_ROOT" --output-dir "$RELEASE_OUTPUT"
+      - name: Authenticate publisher registry
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+      - name: Publish, sign and cryptographically verify
+        run: .venv/bin/python -m scripts.publish_release --output-dir "$RELEASE_OUTPUT"
+      - name: Upload release proof and immutable artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: fyralis-release-${{ github.ref_name }}
+          path: ${{ runner.temp }}/fyralis-release/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove registry session
+        if: always()
+        run: docker logout ghcr.io

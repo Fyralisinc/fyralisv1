@@ -427,3 +427,67 @@ def test_exclusion_policy_preserves_metadata_validation_and_total_byte_ceiling(
                 "SELECT count(*) FROM retrieval.github_code_files WHERE acquisition_id=%s",
                 (acquisition,),
             ).fetchone() == (0,)
+
+
+@pytest.mark.parametrize("successor", [False, True])
+def test_exact_base_restarts_and_reuses_only_same_generation_immutable_objects(
+    connection_factory, instant, tmp_path, successor
+):
+    from dataclasses import replace
+
+    original = responses()
+    pull = pull_responses()
+    commit = (
+        200,
+        {},
+        json.dumps({"sha": "b" * 40, "commit": {"tree": {"sha": "d" * 40}}}).encode(),
+    )
+    base = [pull[0], pull[1], commit, *([original[3], original[4]] if successor else []), pull[-1]]
+    objects = InMemoryRawObjectStore()
+    with mock_github([*original, *base]) as (url, server):
+        old = setup(connection_factory, instant, url, objects=objects)
+        first = old.schedule(501)
+        while old.tick(first, maximum_requests=2):
+            pass
+        resumed = setup(connection_factory, instant, url, objects=objects)
+        if successor:
+            next_authority = resumed.configuration.authority.model_copy(
+                update={"installation_generation": 8}
+            )
+            resumed.configuration = replace(resumed.configuration, authority=next_authority)
+            resumed.current_authority = lambda: next_authority
+        base_id = resumed.schedule(
+            501,
+            pull_number=94,
+            expected_head_sha="a" * 40,
+            pull_base=True,
+            expected_base_sha="b" * 40,
+        )
+        assert resumed.tick(base_id, maximum_requests=2) == 2
+        restarted = setup(connection_factory, instant, url, objects=objects)
+        restarted.configuration = resumed.configuration
+        restarted.current_authority = resumed.current_authority
+        assert (
+            restarted.schedule(
+                501,
+                pull_number=94,
+                expected_head_sha="a" * 40,
+                pull_base=True,
+                expected_base_sha="b" * 40,
+            )
+            == base_id
+        )
+        while True:
+            count = len(server.requests)
+            done = restarted.tick(base_id, maximum_requests=2)
+            assert len(server.requests) - count <= 2
+            if not done:
+                break
+        root, capture, row = restarted.materialize(base_id, tmp_path)
+        assert capture.commit_sha == "b" * 40
+        assert row["pull_base"] and row["metadata"]["coverage"]["content_complete_for_repository"]
+        assert (root / "worker.py").read_bytes() == b"def checkpoint():\n    return 'ready'\n"
+        assert len(server.requests) == (11 if successor else 9)
+        if successor:
+            with pytest.raises(PermissionError):
+                restarted.materialize(first, tmp_path)

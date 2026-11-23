@@ -48,3 +48,13 @@ loopback plus native proxies supersede the preliminary alias/direct-broker prepa
 the lab. Existing source canary bounds are preserved; Telegram gets a nonsecret deployment floor.
 No human bootstrap use/provider auth/source ingestion test/activation/model call occurred. Report
 and cleanup instructions are in docs/reports/fresh-onboarding-lab-20261118.md and the lab README.
+
+## Jira acceptance preparation — 2026-11-19
+
+Jira remains generation1/Needs setup with empty publisher/grant slots in this existing lab. Native
+Jira-only config/hub proof, real HTTPS health/login and nine-role readiness pass; all namespace
+specs and existing lifecycle preserved. Restored absent8791 forward only. Reuse shared tests and
+workers, not new infrastructure or copied grants. Separate Fyralis-owned QA publisher registration
+and human authorization remain external steps; exact callback/scopes and custody flow are in
+`deploy/local/jira-onboarding/README.md`. No provider call, code/schema/migration/credential change,
+source acquisition or app test suite executed in preparation. Think/release off and deferrals stay.

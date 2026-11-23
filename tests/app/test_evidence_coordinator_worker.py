@@ -645,3 +645,39 @@ def test_real_kafka_offset_follows_durable_evidence_custody(connection_factory) 
     finally:
         consumer.close()
         publisher.close()
+
+
+def test_superseded_authority_denial_is_durable_and_idempotent_after_worker_restart(
+    connection_factory,
+):
+    def superseded(_assertion):
+        raise PermissionError("native authority generation was superseded")
+
+    registry = StaticEvidenceCapabilityRegistry(
+        (
+            EvidenceCapabilityRegistrationV1(
+                source="jira",
+                accepted_normalizer_version="jira-normalizer-v1",
+                authority_loader=superseded,
+                descriptor_loader=lambda *_: pytest.fail("denied record cannot load descriptor"),
+                coordinator=lambda *_: pytest.fail("denied record cannot publish Evidence"),
+            ),
+        )
+    )
+    for _ in range(2):
+        consumer = FakeConsumer([_delivery()])
+        worker = EvidenceCoordinatorWorker(
+            consumer=consumer,
+            registry=registry,
+            non_evidence_store=PostgresPipelineDeliveryStore(connection_factory, clock=lambda: NOW),
+            cluster_id="superseded-restart-proof",
+        )
+        outcome = worker.process_one()
+        assert outcome.reason == "source_authority_denied"
+        assert len(consumer.commits) == 1 and consumer.commits[0].outcome == "QUARANTINED"
+    with connection_factory() as connection:
+        assert connection.execute(
+            "SELECT count(*) FROM ingestion.pipeline_delivery_receipts WHERE cluster_id=%s",
+            ("superseded-restart-proof",),
+        ).fetchone() == (1,)
+        assert connection.execute("SELECT count(*) FROM evidence.items").fetchone() == (0,)

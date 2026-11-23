@@ -217,12 +217,21 @@ def test_database_access_policy_is_packaged_exact_and_fail_closed() -> None:
         "database": ["CONNECT"],
         "tables": {},
         "table_overrides": {
+            "retrieval.github_code_acquisitions": ["SELECT"],
+            "retrieval.github_code_requests": ["SELECT"],
+            "retrieval.code_index_jobs": ["SELECT"],
+            "retrieval.code_index_generations": ["SELECT"],
+            "retrieval.code_repository_heads": ["SELECT"],
+            "connector_runtime.github_installation_authorities": ["SELECT", "INSERT"],
             "connector_runtime.ingestion_installations": ["SELECT", "INSERT", "UPDATE"],
             "connector_runtime.ingestion_operator_events": ["SELECT", "INSERT"],
             "connector_runtime.ingestion_resources": ["SELECT", "INSERT", "UPDATE"],
             "connector_runtime.jira_installation_authorities": ["SELECT", "INSERT"],
             "connector_runtime.jira_source_onboarding_contexts": [
-                "SELECT", "INSERT", "UPDATE", "DELETE"
+                "SELECT",
+                "INSERT",
+                "UPDATE",
+                "DELETE",
             ],
             "connector_runtime.raw_capture_attempts": ["SELECT", "INSERT", "UPDATE"],
             "connector_runtime.slack_installation_authorities": ["SELECT", "INSERT"],
@@ -429,10 +438,39 @@ def test_document_retirement_receipts_have_only_named_journal_privileges() -> No
     policy = load_database_access_policy(POLICY)
     table = "ingestion.pipeline_delivery_receipts"
     assert policy["principals"]["document-projection"]["table_overrides"][table] == [
-        "SELECT", "INSERT"
+        "SELECT",
+        "INSERT",
     ]
     for name, principal in policy["principals"].items():
         if name in {"evidence-coordinator", "document-projection"}:
             continue
         assert "INSERT" not in principal["table_overrides"].get(table, [])
     assert table not in policy["principals"]["notion-aggregate"]["table_overrides"]
+
+
+def test_code_index_policy_permits_pgvector_schema_without_public_create() -> None:
+    policy = load_database_access_policy(POLICY)
+    assert policy["principals"]["code-index"]["search_path"] == ["pg_catalog", "public"]
+    assert policy["principals"]["code-index"]["database"] == ["CONNECT"]
+    assert policy["principals"]["code-index"]["table_overrides"][
+        "retrieval.code_embedding_cache"
+    ] == ["SELECT", "INSERT", "UPDATE"]
+
+
+def test_onboarding_code_progress_grants_metadata_only() -> None:
+    tables = load_database_access_policy(POLICY)["principals"]["source-runtime"]["table_overrides"]
+    for table in (
+        "code_index_jobs",
+        "code_index_generations",
+        "code_repository_heads",
+        "github_code_acquisitions",
+        "github_code_requests",
+    ):
+        assert tables[f"retrieval.{table}"] == ["SELECT"]
+    assert "retrieval.code_chunks" not in tables
+    assert "retrieval.code_generation_files" not in tables
+
+
+def test_github_source_runtime_can_register_but_not_rewrite_typed_authority() -> None:
+    tables = load_database_access_policy(POLICY)["principals"]["source-runtime"]["table_overrides"]
+    assert tables["connector_runtime.github_installation_authorities"] == ["SELECT", "INSERT"]

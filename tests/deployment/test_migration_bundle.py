@@ -51,7 +51,7 @@ def test_source_migration_bundle_matches_the_immutable_hash_lock() -> None:
         if line
     }
 
-    assert bundle.migration_count == 241
+    assert bundle.migration_count == 246
     assert bundle.origin == "explicit"
     assert locked == bundle.file_digests
     assert set(locked) == {"manifest.json", *bundle.migration_paths}

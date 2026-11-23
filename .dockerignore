@@ -2,3 +2,5 @@
 !Dockerfile
 !wheel/
 !wheel/**
+!code-model/
+!code-model/**

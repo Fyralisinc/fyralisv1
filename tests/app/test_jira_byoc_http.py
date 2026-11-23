@@ -1,0 +1,416 @@
+import hashlib
+import json
+import threading
+from datetime import UTC, datetime
+from urllib.error import HTTPError
+from urllib.parse import parse_qs, urlsplit
+from urllib.request import HTTPRedirectHandler, build_opener
+
+import pytest
+from cryptography.fernet import Fernet, InvalidToken
+
+from fyralis.app.jira_byoc_broker import JiraBrokerEnrollment, JiraBrokerError, JiraByocBroker
+from fyralis.app.jira_byoc_client import JiraBrokerOAuthCoordinatorV1
+from fyralis.app.jira_byoc_http import JiraBrokerHttpApp, jira_broker_http_server
+from fyralis.app.jira_byoc_store import EncryptedJiraBrokerStore
+from fyralis.app.jira_byoc_types import JiraBrokerAccessV1, JiraByocBrokerConfigV1
+from fyralis.app.source_oauth_state import MemorySourceOAuthStateStoreV1
+from fyralis.app.source_onboarding_jira_oauth import JiraOAuthError
+from fyralis.foundation import FrozenClock
+from tests.app.test_jira_byoc_broker_core import Provider
+
+CREDENTIAL = "enrollment-test-" + "x" * 40
+
+
+def enroll():
+    return JiraBrokerEnrollment(
+        "qa",
+        "tenant-qa",
+        "jira-qa",
+        "https://byoc.example/oauth/jira/callback",
+        hashlib.sha256(CREDENTIAL.encode()).hexdigest(),
+    )
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+@pytest.fixture
+def live(tmp_path):
+    key = Fernet.generate_key()
+    path = tmp_path / "private" / "state.db"
+    provider = Provider()
+    broker = JiraByocBroker(
+        store=EncryptedJiraBrokerStore(path, encryption_key=key),
+        provider=provider,
+        enrollments=(enroll(),),
+        now=lambda: 1000.0,
+    )
+    server = jira_broker_http_server(JiraBrokerHttpApp(broker), ("127.0.0.1", 0))
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{server.server_port}"
+    config = JiraByocBrokerConfigV1.model_validate_json(
+        json.dumps(
+            {
+                "base_url": base,
+                "deployment_id": "qa",
+                "credential_reference": {"variable_name": "TEST_BROKER_CREDENTIAL"},
+            }
+        )
+    )
+    client = JiraBrokerOAuthCoordinatorV1(
+        configuration=config,
+        credential=lambda: CREDENTIAL,
+        tenant_id="tenant-qa",
+        connector_id="jira-qa",
+        generation=1,
+        origin="https://byoc.example",
+        states=MemorySourceOAuthStateStoreV1(),
+        clock=FrozenClock(datetime.fromtimestamp(1000, UTC)),
+    )
+    try:
+        yield broker, client, provider, base, path, key
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join()
+
+
+def authorize(client, base):
+    url = client.begin()
+    provider_state = parse_qs(urlsplit(url).query)["state"][0]
+    with pytest.raises(HTTPError) as result:
+        build_opener(NoRedirect()).open(
+            base + "/oauth/jira/callback?state=" + provider_state + "&code=synthetic-provider-code"
+        )
+    assert result.value.code == 303
+    callback = parse_qs(urlsplit(result.value.headers["Location"]).query)
+    return client.complete(state=callback["state"][0], code=callback["code"][0])
+
+
+def test_real_http_authorization_access_only_refresh_and_cold_store(live):
+    _broker, client, provider, base, path, key = live
+    grant = authorize(client, base)
+    value = json.loads(grant.token_bundle.get_secret_value())
+    assert value["schema_version"] == "jira-broker-access-v1"
+    assert "refresh_token" not in value and "PRIVATE-REFRESH" not in json.dumps(value)
+    assert client.discover_sites(grant.token_bundle)[0].cloud_id == "site-a"
+    newer = client.refresh(grant.token_bundle)
+    assert json.loads(newer.get_secret_value())["revision"] == 2
+    assert provider.exchanges == provider.rotations == 1
+    # Response loss/local staging failure can ask again with the prior revision safely.
+    assert client.refresh(grant.token_bundle) == newer and provider.rotations == 1
+    cold = JiraByocBroker(
+        store=EncryptedJiraBrokerStore(path, encryption_key=key),
+        provider=provider,
+        enrollments=(enroll(),),
+        now=lambda: 1000.0,
+    )
+    assert (
+        cold.token(enroll(), generation=1, grant_id=value["grant_id"], known_revision=2)["revision"]
+        == 2
+    )
+    assert b"PRIVATE-REFRESH" not in path.read_bytes() and b"access-" not in path.read_bytes()
+    with (
+        pytest.raises(InvalidToken),
+        EncryptedJiraBrokerStore(path, encryption_key=Fernet.generate_key()).transaction(),
+    ):
+        pass
+    # A caller cannot downgrade to a legacy refresh-pair payload.
+    with pytest.raises(ValueError):
+        JiraBrokerAccessV1.model_validate_json(json.dumps({**value, "refresh_token": "bad"}))
+    client.retire()
+    with pytest.raises(JiraOAuthError):
+        client.refresh(newer)
+
+
+def test_http_auth_fields_origin_and_callback_replay(live):
+    broker, client, provider, base, _path, _key = live
+    app = JiraBrokerHttpApp(broker)
+    headers = {
+        "content-type": "application/json",
+        "authorization": "Bearer " + CREDENTIAL,
+        "x-fyralis-deployment": "qa",
+    }
+    body = json.dumps({"generation": 1, "return_state": "x" * 32, "challenge": "a" * 64}).encode()
+    for h in [
+        {**headers, "authorization": "Bearer wrong"},
+        {**headers, "x-fyralis-deployment": "foreign"},
+        {**headers, "origin": "https://foreign.example"},
+    ]:
+        assert app.handle("POST", "/v1/jira/begin", h, body)[0] in {400, 401}
+    assert app.handle("POST", "/v1/jira/begin", headers, body[:-1] + b',"generation":2}')[0] == 400
+    authorize(client, base)
+    before = provider.exchanges
+    assert app.handle("GET", "/oauth/jira/callback?state=missing&code=x", {}, b"")[0] == 400
+    assert provider.exchanges == before
+    assert "PRIVATE-REFRESH" not in str(app.handle("POST", "/v1/jira/token", headers, b"{}"))
+
+
+def test_ambiguous_refresh_survives_restart_without_second_provider_call(live):
+    _broker, client, provider, base, path, key = live
+    grant = authorize(client, base)
+    payload = json.loads(grant.token_bundle.get_secret_value())
+    provider.fail = True
+    from fyralis.app.source_oauth_credential_manager import (
+        SourceOAuthCredentialRefreshTransientError,
+    )
+
+    with pytest.raises(SourceOAuthCredentialRefreshTransientError):
+        client.refresh(grant.token_bundle)
+    cold = JiraByocBroker(
+        store=EncryptedJiraBrokerStore(path, encryption_key=key),
+        provider=provider,
+        enrollments=(enroll(),),
+        now=lambda: 1100.0,
+    )
+    with pytest.raises(JiraBrokerError, match="reauthorize"):
+        cold.token(enroll(), generation=1, grant_id=payload["grant_id"], known_revision=1)
+    assert provider.rotations == 1
+
+
+def test_parallel_refresh_has_one_owner_and_lost_response_reuses_current_revision(live):
+    broker, client, provider, base, _path, _key = live
+    grant = authorize(client, base)
+    payload = json.loads(grant.token_bundle.get_secret_value())
+    entered = threading.Event()
+    release = threading.Event()
+    original = provider.refresh
+    out = []
+
+    def blocked(bundle):
+        entered.set()
+        assert release.wait(5)
+        return original(bundle)
+
+    provider.refresh = blocked
+    e = enroll()
+
+    def refresh():
+        out.append(
+            broker.token(
+                e, generation=1, grant_id=payload["grant_id"], known_revision=1, force_refresh=True
+            )
+        )
+
+    thread = threading.Thread(target=refresh)
+    thread.start()
+    assert entered.wait(5)
+    try:
+        with pytest.raises(JiraBrokerError, match="refresh_pending"):
+            broker.token(
+                e, generation=1, grant_id=payload["grant_id"], known_revision=1, force_refresh=True
+            )
+    finally:
+        release.set()
+        thread.join()
+    assert provider.rotations == 1 and len(out) == 1
+    assert (
+        client.refresh(grant.token_bundle).get_secret_value()
+        == JiraBrokerAccessV1.model_validate_json(json.dumps(out[0])).encoded().get_secret_value()
+    )
+    assert provider.rotations == 1
+
+
+def test_cold_enrollment_reassignment_and_backup_restore_are_fenced(live, tmp_path):
+    _broker, client, provider, base, path, key = live
+    grant = authorize(client, base)
+    payload = json.loads(grant.token_bundle.get_secret_value())
+    other = JiraBrokerEnrollment(
+        "qa", "foreign-tenant", "jira-qa", enroll().callback, enroll().credential_digest
+    )
+    reassigned = JiraByocBroker(
+        store=EncryptedJiraBrokerStore(path, encryption_key=key),
+        provider=provider,
+        enrollments=(other,),
+        now=lambda: 1000.0,
+    )
+    with pytest.raises(JiraBrokerError, match="enrollment_changed"):
+        reassigned.token(other, generation=1, grant_id=payload["grant_id"], known_revision=1)
+    backup = tmp_path / "restore-private"
+    backup.mkdir(mode=0o700)
+    copy = backup / "state.db"
+    copy.write_bytes(path.read_bytes())
+    copy.chmod(0o600)
+    restored = JiraByocBroker(
+        store=EncryptedJiraBrokerStore(copy, encryption_key=key),
+        provider=provider,
+        enrollments=(enroll(),),
+        now=lambda: 1000.0,
+    )
+    restored.fence_restored_state()
+    restored.fence_restored_state()  # Repeating offline maintenance does not skip generations.
+    restored.begin(enroll(), generation=2, return_state="x" * 32, challenge="a" * 64)
+    with pytest.raises(JiraBrokerError, match="stale_generation"):
+        restored.token(enroll(), generation=1, grant_id=payload["grant_id"], known_revision=1)
+    assert provider.rotations == 0
+
+
+def test_successful_provider_rotation_with_failed_store_commit_requires_reauthorization(live):
+    broker, client, provider, base, path, key = live
+    grant = authorize(client, base)
+    payload = json.loads(grant.token_bundle.get_secret_value())
+    from contextlib import contextmanager
+
+    original = broker._store
+
+    class FailingCommit:
+        calls = 0
+
+        @contextmanager
+        def transaction(self):
+            self.calls += 1
+            with original.transaction() as state:
+                yield state
+                if self.calls == 2:
+                    raise OSError("simulated durable publication failure")
+
+    broker._store = FailingCommit()
+    with pytest.raises(OSError):
+        broker.token(
+            enroll(),
+            generation=1,
+            grant_id=payload["grant_id"],
+            known_revision=1,
+            force_refresh=True,
+        )
+    cold = JiraByocBroker(
+        store=EncryptedJiraBrokerStore(path, encryption_key=key),
+        provider=provider,
+        enrollments=(enroll(),),
+        now=lambda: 1100.0,
+    )
+    with pytest.raises(JiraBrokerError, match="reauthorize"):
+        cold.token(enroll(), generation=1, grant_id=payload["grant_id"], known_revision=1)
+    assert provider.rotations == 1
+
+
+def test_readiness_detects_wrong_encryption_key_without_provider_call(live):
+    broker, _client, provider, _base, path, _key = live
+    assert JiraBrokerHttpApp(broker).handle("GET", "/readyz", {}, b"")[0] == 200
+    original = path.read_bytes()
+    broker._store = EncryptedJiraBrokerStore(path, encryption_key=Fernet.generate_key())
+    assert JiraBrokerHttpApp(broker).handle("GET", "/readyz", {}, b"")[0] == 503
+    assert path.read_bytes() == original and provider.exchanges == provider.rotations == 0
+
+
+def test_expired_byoc_access_credential_can_refresh_its_bound_grant(live):
+    from datetime import UTC, datetime
+
+    from pydantic import SecretStr
+
+    from fyralis.app.source_onboarding_jira_oauth import jira_token_bundle_expiration
+
+    _broker, client, provider, base, _path, _key = live
+    grant = authorize(client, base)
+    payload = json.loads(grant.token_bundle.get_secret_value())
+    payload["expires_at"] = 900.0
+    expired = SecretStr(json.dumps(payload))
+    assert (
+        jira_token_bundle_expiration(expired, datetime.fromtimestamp(1000, UTC)).timestamp()
+        == 900.0
+    )
+    refreshed = client.refresh(expired)
+    assert json.loads(refreshed.get_secret_value())["revision"] == 2 and provider.rotations == 1
+
+
+def test_scoped_ca_trust_and_hostname_verification(tmp_path):
+    import ipaddress
+    import ssl
+    from datetime import timedelta
+
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+    from cryptography.x509.oid import NameOID
+
+    from fyralis.app.source_oauth_credential_manager import (
+        SourceOAuthCredentialRefreshTransientError,
+    )
+
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "local-test")])
+    now = datetime.now(UTC)
+    cert = (
+        x509.CertificateBuilder()
+        .subject_name(name)
+        .issuer_name(name)
+        .public_key(key.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(now - timedelta(minutes=1))
+        .not_valid_after(now + timedelta(days=1))
+        .add_extension(x509.BasicConstraints(ca=True, path_length=None), True)
+        .add_extension(
+            x509.SubjectAlternativeName([x509.IPAddress(ipaddress.ip_address("127.0.0.1"))]), False
+        )
+        .add_extension(
+            x509.KeyUsage(True, False, True, False, False, True, True, False, False), True
+        )
+        .add_extension(x509.SubjectKeyIdentifier.from_public_key(key.public_key()), False)
+        .add_extension(x509.AuthorityKeyIdentifier.from_issuer_public_key(key.public_key()), False)
+        .sign(key, hashes.SHA256())
+    )
+    ca, private = tmp_path / "ca.pem", tmp_path / "key.pem"
+    ca.write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+    private.write_bytes(
+        key.private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.PKCS8,
+            serialization.NoEncryption(),
+        )
+    )
+    broker = JiraByocBroker(
+        store=EncryptedJiraBrokerStore(
+            tmp_path / "state" / "state.db", encryption_key=Fernet.generate_key()
+        ),
+        provider=Provider(),
+        enrollments=(enroll(),),
+        now=lambda: 1000.0,
+    )
+    server = jira_broker_http_server(JiraBrokerHttpApp(broker), ("127.0.0.1", 0))
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(ca, private)
+    server.socket = context.wrap_socket(server.socket, server_side=True)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+
+    def client(host, trusted):
+        config = JiraByocBrokerConfigV1.model_validate(
+            {
+                "base_url": f"https://{host}:{server.server_port}",
+                "deployment_id": "qa",
+                "credential_reference": {"variable_name": "TEST_BROKER_CREDENTIAL"},
+                "ca_certificate_path": ca if trusted else None,
+            }
+        )
+        return JiraBrokerOAuthCoordinatorV1(
+            configuration=config,
+            credential=lambda: CREDENTIAL,
+            tenant_id="tenant-qa",
+            connector_id="jira-qa",
+            generation=1,
+            origin="https://byoc.example",
+            states=MemorySourceOAuthStateStoreV1(),
+        )
+
+    try:
+        assert client("127.0.0.1", True).begin().startswith("https://auth.atlassian.com/")
+        for host, trust in [("127.0.0.1", False), ("localhost", True)]:
+            with pytest.raises(SourceOAuthCredentialRefreshTransientError):
+                client(host, trust).begin()
+        with pytest.raises(ValueError):
+            JiraByocBrokerConfigV1.model_validate(
+                {
+                    "base_url": "https://example.com",
+                    "deployment_id": "qa",
+                    "credential_reference": {"variable_name": "TEST_BROKER_CREDENTIAL"},
+                    "ca_certificate_path": "relative.pem",
+                }
+            )
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join()

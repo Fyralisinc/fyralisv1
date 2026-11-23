@@ -32,8 +32,8 @@
     (dict "env" "FYRALIS_DATABASE_URL" "suffix" "database" "key" "database-url")))
   (dict "key" "codeIndex" "name" "code-index" "commandRole" "code-index" "gate" "sourceIntake" "think" false "secrets" (list
     (dict "env" "FYRALIS_DATABASE_URL" "suffix" "database" "key" "database-url")
-    (dict "env" "FYRALIS_SOURCE_CREDENTIAL" "suffix" "source" "key" "credential")
-    (dict "env" "FYRALIS_RAW_CUSTODY_CREDENTIAL" "suffix" "raw-custody" "key" "credential")))
+    (dict "env" "AWS_ACCESS_KEY_ID" "suffix" "raw-custody" "key" "access-key-id")
+    (dict "env" "AWS_SECRET_ACCESS_KEY" "suffix" "raw-custody" "key" "secret-access-key")))
   (dict "key" "assimilation" "name" "assimilation" "commandRole" "assimilation" "gate" "think" "think" true "secrets" (list
     (dict "env" "FYRALIS_DATABASE_URL" "suffix" "database" "key" "database-url")
     (dict "env" "FYRALIS_MODEL_CREDENTIAL" "suffix" "model" "key" "credential")))
@@ -64,6 +64,9 @@ metadata:
     {{- end }}
 spec:
   replicas: {{ ternary $config.replicas 0 $active }}
+  {{- if and (eq $role.name "code-index") $active }}
+  strategy: {type: Recreate}
+  {{- end }}
   selector:
     matchLabels:
       {{- include "fyralis.selectorLabels" $ | nindent 6 }}
@@ -78,7 +81,7 @@ spec:
     spec:
       serviceAccountName: {{ include "fyralis.resourceName" (dict "root" $ "suffix" $role.name) }}
       automountServiceAccountToken: {{ and (eq $role.name "poll-backfill") $active }}
-      terminationGracePeriodSeconds: 30
+      terminationGracePeriodSeconds: {{ ternary 60 30 (and (eq $role.name "code-index") $active) }}
       securityContext:
         runAsNonRoot: true
         runAsUser: 65532
@@ -118,9 +121,9 @@ spec:
             - name: FYRALIS_SOURCE_INTAKE_ENABLED
               value: {{ ternary false $.Values.gates.sourceIntake (or (eq $role.name "notion-aggregate") (eq $role.name "document-routes")) | quote }}
             - name: FYRALIS_ROUTE_RELEASE_ENABLED
-              value: {{ ternary false $.Values.gates.routeRelease (or (eq $role.name "notion-aggregate") (eq $role.name "document-routes")) | quote }}
+              value: {{ ternary false $.Values.gates.routeRelease (or (eq $role.name "notion-aggregate") (eq $role.name "document-routes") (eq $role.name "code-index")) | quote }}
             - name: FYRALIS_THINK_ENABLED
-              value: {{ ternary false $.Values.gates.think (or (eq $role.name "notion-aggregate") (eq $role.name "document-routes")) | quote }}
+              value: {{ ternary false $.Values.gates.think (or (eq $role.name "notion-aggregate") (eq $role.name "document-routes") (eq $role.name "code-index")) | quote }}
             - name: FYRALIS_DATABASE_CONNECTIONS_PER_POD
               value: {{ $config.databaseConnectionsPerPod | quote }}
             {{- if and (eq $role.name "evidence-coordinator") $active $.Values.sourceOnboarding.enabled }}
@@ -332,6 +335,44 @@ spec:
             - name: FYRALIS_DATABASE_CONNECT_TIMEOUT_SECONDS
               value: {{ $config.runtime.databaseConnectTimeoutSeconds | quote }}
             {{- end }}
+            {{- if and (eq $role.name "code-index") $active }}
+            - name: FYRALIS_SOURCE_ONBOARDING_CONFIG
+              value: {{ printf "/etc/fyralis/source-onboarding/%s" $config.runtime.sourceOnboardingConfigMapKey | quote }}
+            - name: FYRALIS_DATABASE_TLS_ROOT_CERT
+              value: /var/run/fyralis/database-trust/ca.pem
+            - name: FYRALIS_CODE_EMBEDDING_MODEL_ROOT
+              value: /opt/fyralis/models/jina-code
+            - name: FYRALIS_CODE_WORKSPACE
+              value: /var/lib/fyralis/code
+            - name: FYRALIS_CODE_HEALTH_PORT
+              value: "8799"
+            - name: FYRALIS_CODE_REQUESTS_PER_TICK
+              value: {{ $config.runtime.requestsPerTick | quote }}
+            - name: FYRALIS_CODE_S3_BUCKET
+              value: {{ $config.runtime.codeS3Bucket | quote }}
+            - name: FYRALIS_RAW_S3_BUCKET
+              value: {{ $config.runtime.rawS3Bucket | quote }}
+            - name: FYRALIS_RAW_S3_REGION
+              value: {{ $config.runtime.rawS3Region | quote }}
+            - name: FYRALIS_RAW_S3_RETENTION_CLASS
+              value: raw-30d
+            - name: FYRALIS_RAW_S3_ADDRESSING_STYLE
+              value: auto
+            - name: FYRALIS_RAW_S3_SERVER_SIDE_ENCRYPTION
+              value: {{ $config.runtime.rawS3ServerSideEncryption | quote }}
+            {{- if $config.runtime.rawS3KmsKeyId }}
+            - name: FYRALIS_RAW_S3_KMS_KEY_ID
+              value: {{ $config.runtime.rawS3KmsKeyId | quote }}
+            {{- end }}
+            {{- if $config.runtime.rawS3EndpointUrl }}
+            - name: FYRALIS_RAW_S3_ENDPOINT_URL
+              value: {{ $config.runtime.rawS3EndpointUrl | quote }}
+            {{- end }}
+            - name: HTTPS_PROXY
+              value: {{ $config.runtime.egressProxyUrl | quote }}
+            - name: AWS_EC2_METADATA_DISABLED
+              value: "true"
+            {{- end }}
             {{- if $active }}
             {{- range $secret := $role.secrets }}
             - name: {{ $secret.env }}
@@ -356,22 +397,34 @@ spec:
           resources:
             {{- toYaml $config.resources | nindent 12 }}
           startupProbe:
+            {{- if and (eq $role.name "code-index") $active }}
+            httpGet: {path: /live, port: 8799}
+            {{- else }}
             exec:
               command: ["fyralis", "role", "probe", {{ $role.commandRole | quote }}, "live"]
+            {{- end }}
             initialDelaySeconds: {{ $config.probes.initialDelaySeconds }}
             periodSeconds: {{ $config.probes.periodSeconds }}
             timeoutSeconds: {{ $config.probes.timeoutSeconds }}
             failureThreshold: {{ $config.probes.failureThreshold }}
           livenessProbe:
+            {{- if and (eq $role.name "code-index") $active }}
+            httpGet: {path: /live, port: 8799}
+            {{- else }}
             exec:
               command: ["fyralis", "role", "probe", {{ $role.commandRole | quote }}, "live"]
+            {{- end }}
             initialDelaySeconds: {{ $config.probes.initialDelaySeconds }}
             periodSeconds: {{ $config.probes.periodSeconds }}
             timeoutSeconds: {{ $config.probes.timeoutSeconds }}
             failureThreshold: {{ $config.probes.failureThreshold }}
           readinessProbe:
+            {{- if and (eq $role.name "code-index") $active }}
+            httpGet: {path: /ready, port: 8799}
+            {{- else }}
             exec:
               command: ["fyralis", "role", "probe", {{ $role.commandRole | quote }}, "ready"]
+            {{- end }}
             initialDelaySeconds: {{ $config.probes.initialDelaySeconds }}
             periodSeconds: {{ $config.probes.periodSeconds }}
             timeoutSeconds: {{ $config.probes.timeoutSeconds }}
@@ -516,5 +569,33 @@ spec:
                 path: {{ $credential.key }}
         {{- end }}
         {{- end }}
+      {{- end }}
+      {{- if and (eq $role.name "code-index") $active }}
+          volumeMounts:
+            - name: github-code-config
+              mountPath: /etc/fyralis/source-onboarding
+              readOnly: true
+            - name: github-code-app
+              mountPath: /var/run/secrets/fyralis/sources/github
+              readOnly: true
+            - name: github-code-database-trust
+              mountPath: /var/run/fyralis/database-trust
+              readOnly: true
+            - name: github-code-workspace
+              mountPath: /var/lib/fyralis
+      volumes:
+        - name: github-code-config
+          configMap: {name: {{ $config.runtime.sourceOnboardingConfigMapName | quote }}}
+        - name: github-code-app
+          secret:
+            secretName: {{ $config.runtime.appSecretName | quote }}
+            defaultMode: 0440
+            items:
+              - key: {{ $config.runtime.appSecretKey | quote }}
+                path: {{ $config.runtime.appSecretKey | quote }}
+        - name: github-code-database-trust
+          configMap: {name: {{ $config.runtime.databaseTrustConfigMapName | quote }}}
+        - name: github-code-workspace
+          emptyDir: {sizeLimit: 4Gi}
       {{- end }}
 {{ end }}

@@ -11,6 +11,7 @@ from pydantic import SecretStr
 
 from fyralis.app.jira_publisher_app import JiraPublisherAppStoreV1
 from fyralis.app.source_connection_lifecycle import SourceConnectionStateV1
+from fyralis.app.source_oauth_credential_manager import SourceOAuthCredentialRefreshTransientError
 from fyralis.app.source_onboarding import TrialOnboardingError
 from fyralis.app.source_onboarding_admin_http import SourceOnboardingAdminHttpResponse
 from fyralis.app.source_onboarding_credential_custody import (
@@ -41,6 +42,7 @@ class JiraSourceOnboardingHttpApp:
         reconnect: Callable[[], None] | None = None,
         review_current_grant: Callable[[], None] | None = None,
         publisher_app: JiraPublisherAppStoreV1 | None = None,
+        byoc_authorization: bool = False,
     ) -> None:
         if type(installation_generation) is not int or installation_generation < 1:
             raise ValueError("Jira onboarding installation generation is invalid")
@@ -50,6 +52,7 @@ class JiraSourceOnboardingHttpApp:
         self._reconnect = reconnect
         self._review_current_grant = review_current_grant
         self._publisher_app = publisher_app
+        self._byoc_authorization = byoc_authorization
 
     @staticmethod
     def allows_unauthenticated(method: str, path: str) -> bool:
@@ -74,14 +77,32 @@ class JiraSourceOnboardingHttpApp:
                 return self._redirect(
                     self._bridge.begin_oauth(installation_generation=self._generation)
                 )
+            except SourceOAuthCredentialRefreshTransientError:
+                return self._html(
+                    503,
+                    self._page(
+                        csrf_token,
+                        failure=(
+                            "Jira authorization service is temporarily unavailable. "
+                            "Retry shortly; do not enter publisher credentials."
+                        ),
+                    ),
+                )
             except (JiraOAuthError, TrialOnboardingError, SourceCredentialCustodyError, ValueError):
                 return self._html(
                     400,
                     self._page(
                         csrf_token,
                         failure=(
-                            "Jira authorization did not start. Configure or explicitly reuse the "
-                            "Fyralis publisher app, wait for protected Secret projection and retry."
+                            (
+                                "Jira authorization did not start. Ask the deployment operator "
+                                "to verify authorization-service enrollment, then retry."
+                            )
+                            if self._byoc_authorization
+                            else (
+                                "Jira authorization did not start. Configure or reuse the "
+                                "Fyralis publisher app, wait for Secret projection and retry."
+                            )
                         ),
                     ),
                 )
@@ -142,6 +163,17 @@ class JiraSourceOnboardingHttpApp:
             if generation != self._generation:
                 raise ValueError("Jira source generation is stale")
             self._apply(path, form)
+        except SourceOAuthCredentialRefreshTransientError:
+            return self._html(
+                503,
+                self._page(
+                    csrf_token,
+                    failure=(
+                        "Jira authorization service is temporarily unavailable. "
+                        "Retry shortly; this action has not activated ingestion."
+                    ),
+                ),
+            )
         except JiraOAuthRefreshError:
             return self._html(
                 400,
@@ -257,6 +289,11 @@ class JiraSourceOnboardingHttpApp:
             )
             return
         if path == "/canary":
+            # A double-click or browser resubmission must not relabel a durable pass as
+            # validation failure or repeat its provider reads. Form/CSRF/generation checks
+            # have already run; only the unchanged passed step is safe to redisplay.
+            if self._bridge.lifecycle.snapshot.state is SourceConnectionStateV1.CANARY_PASSED:
+                return
             self._bridge.run_canary(installation_generation=self._generation)
             return
         if path == "/ready":
@@ -375,6 +412,12 @@ class JiraSourceOnboardingHttpApp:
             + '<p><a href="https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/" '
             'target="_blank" rel="noopener noreferrer">How Atlassian 3LO access works</a>.</p>'
         )
+        if self._byoc_authorization:
+            return content + (
+                "<p>Authorization is handled by Fyralis. Jira content is acquired "
+                "directly into your cloud. Fyralis retains the refresh grant and provides "
+                "short-lived access credentials; no publisher secret is stored here.</p>"
+            )
         callback = (self._origin or "") + "/oauth/jira/callback"
         content += (
             "<details><summary>Fyralis app publisher configuration</summary>"
@@ -451,6 +494,12 @@ class JiraSourceOnboardingHttpApp:
                 409,
                 "credential projection pending; restart authorization after propagation\n",
             )
+        except SourceOAuthCredentialRefreshTransientError:
+            return self._text(
+                503,
+                "Jira authorization service is unavailable. "
+                "Start fresh authorization from setup when it recovers.\n",
+            )
         except (
             SourceCredentialCustodyError,
             JiraOAuthError,
@@ -458,7 +507,11 @@ class JiraSourceOnboardingHttpApp:
             UnicodeDecodeError,
             ValueError,
         ):
-            return self._text(400, "source callback failed safely\n")
+            return self._text(
+                400,
+                "Jira authorization could not complete. "
+                "Start fresh authorization from setup; no ingestion was activated.\n",
+            )
         return self._redirect("/sources/jira/setup")
 
     def _selection(self, csrf_token: str) -> str:

@@ -225,7 +225,7 @@
       "enabled": true,
       "replicas": 1,
       "autoscaling": {
-        "enabled": true,
+        "enabled": false,
         "minReplicas": 1,
         "maxReplicas": 2,
         "targetCPUUtilizationPercentage": 80
@@ -234,7 +234,34 @@
         "enabled": true,
         "maxUnavailable": 1
       },
-      "databaseConnectionsPerPod": 4
+      "databaseConnectionsPerPod": 4,
+      "runtime": {
+        "sourceOnboardingConfigMapName": "source-onboarding",
+        "sourceOnboardingConfigMapKey": "source-onboarding.json",
+        "appSecretName": "github-app",
+        "databaseTrustConfigMapName": "postgres-trust",
+        "appSecretKey": "private-key",
+        "rawS3Bucket": "fyralis-contract-raw",
+        "codeS3Bucket": "fyralis-contract-code",
+        "rawS3Region": "us-east-1",
+        "rawS3EndpointUrl": "",
+        "rawS3ServerSideEncryption": "AES256",
+        "rawS3KmsKeyId": "",
+        "requestsPerTick": 10,
+        "egressProxyUrl": "http://egress.security.svc:3128",
+        "databaseNetwork": {
+          "namespace": "database",
+          "podLabel": "postgres"
+        },
+        "providerNetwork": {
+          "namespace": "security",
+          "podLabel": "egress"
+        },
+        "rawCustodyNetwork": {
+          "namespace": "storage",
+          "podLabel": "s3"
+        }
+      }
     },
     "assimilation": {
       "enabled": true,

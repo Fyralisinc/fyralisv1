@@ -10,6 +10,8 @@ from typing import Any
 from fyralis.code_index.types import CodeChunkV1
 
 JINA_CODE_MODEL_DIMENSIONS_V1 = 768
+JINA_CODE_MODEL_REPOSITORY_V1 = "jinaai/jina-embeddings-v2-base-code"
+JINA_CODE_MODEL_REVISION_V1 = "516f4baf13dec4ddddda8631e019b5737c8bc250"
 JINA_CODE_MODEL_DIGEST_V1 = "5a61ebfb132e7b68793af480dff3386e1ce6f4c6b7370a4a2f75bc860bf5f795"
 PINNED_JINA_CODE_MODEL_FILES_V1 = {
     "onnx/model_quantized.onnx": (
@@ -56,7 +58,9 @@ class PinnedJinaCodeEmbedderV1:
     model_digest = JINA_CODE_MODEL_DIGEST_V1
     dimensions = JINA_CODE_MODEL_DIMENSIONS_V1
 
-    def __init__(self, model_root: Path) -> None:
+    def __init__(self, model_root: Path, *, intra_op_threads: int = 2) -> None:
+        if type(intra_op_threads) is not int or intra_op_threads not in (2, 4):
+            raise ValueError("code inference threads must use the qualified 2 or 4 thread profile")
         for relative_path, expected in sorted(PINNED_JINA_CODE_MODEL_FILES_V1.items()):
             path = model_root / relative_path
             if not path.is_file():
@@ -86,8 +90,12 @@ class PinnedJinaCodeEmbedderV1:
         self._tokenizer: Any = tokenizers.Tokenizer.from_file(str(model_root / "tokenizer.json"))
         self._tokenizer.enable_truncation(max_length=8192)
         self._tokenizer.enable_padding(pad_id=0, pad_token="<pad>")
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = intra_op_threads
+        options.inter_op_num_threads = 1
         self._session: Any = ort.InferenceSession(
             str(model_root / "onnx/model_quantized.onnx"),
+            sess_options=options,
             providers=["CPUExecutionProvider"],
         )
         if tuple(item.name for item in self._session.get_inputs()) != (
@@ -101,7 +109,12 @@ class PinnedJinaCodeEmbedderV1:
     def embed(self, texts: tuple[str, ...]) -> tuple[tuple[float, ...], ...]:
         if not texts:
             return ()
-        encodings = self._tokenizer.encode_batch(list(texts), add_special_tokens=True)
+        # Long code chunks padded together exceed the managed worker's memory
+        # budget. Keep service checkpoint batches, but bound each model execution.
+        return tuple(self._embed_one(text) for text in texts)
+
+    def _embed_one(self, text: str) -> tuple[float, ...]:
+        encodings = self._tokenizer.encode_batch([text], add_special_tokens=True)
         input_ids = self._np.asarray([item.ids for item in encodings], dtype=self._np.int64)
         attention_mask = self._np.asarray(
             [item.attention_mask for item in encodings], dtype=self._np.int64
@@ -116,4 +129,4 @@ class PinnedJinaCodeEmbedderV1:
         if bool(self._np.any(norms == 0)):
             raise ValueError("pinned code model returned a zero vector")
         normalized = pooled / norms
-        return tuple(tuple(float(value) for value in row) for row in normalized)
+        return tuple(float(value) for value in normalized[0])

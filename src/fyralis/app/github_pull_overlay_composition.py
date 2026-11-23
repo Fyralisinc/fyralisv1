@@ -588,7 +588,7 @@ def _validate_base(
 ) -> None:
     expected_embedding = base_identity.embedding_model_digest is not None
     if (
-        base_identity.branch_role != "default"
+        base_identity.branch_role not in {"default", "pull_request_base"}
         or derive_code_index_generation_id_v1(base_identity) != composition.code_generation_id
         or base_identity.tenant_id != composition.tenant_id
         or str(base_identity.source_instance_id) != composition.source_instance_id
