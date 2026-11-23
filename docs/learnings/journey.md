@@ -1,5 +1,21 @@
 # Implementation journey
 
+## 2026-11-23 — Repository contribution workflow prepared on a review branch
+
+Current position: `AGENTS.md`, `CONTRIBUTING.md` and `docs/engineering/git-workflow.md` now define
+one consistent branch, commit, review, migration and closeout policy. The owner intentionally
+retired the former MCP history/near-live instruction. Missing `SECURITY.md` and `LICENSE` links were
+removed, the sensitive migration path now matches `migrations/`, all three documents accept the
+same eight branch prefixes, and the hotfix example uses a real patch increment.
+
+The workflow distinguishes active written policy from planned enforcement. Rulesets, CODEOWNERS,
+PR templates, automated checks, release automation and deployment automation are not claimed as
+installed. Because current `main` predates the audited consolidated system, a bounded bootstrap
+exception lets governance/cutover work base from and target `codex/fyralisv1-consolidated` until the
+owner confirms `main` as the current trunk. No runtime, migration, schema, configuration, test or
+proof artifact changed; documentation review, reference checks and diff hygiene are the applicable
+verification boundary.
+
 ## 2026-11-23 — Reviewed consolidation cleanup completed
 
 Current position: after the coverage report was reviewed, the committed WhatsApp lifecycle tip

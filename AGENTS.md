@@ -4,10 +4,13 @@ These instructions apply to the entire repository.
 
 ## Before substantial work
 
-Read `docs/learnings/current.md` for the current architecture, open defects and deferrals, then
-read the relevant file under `docs/plans/`. Follow its links into `journey.md`, `decisions.md`,
-`todo.md` and `learnings.md` when the change touches a recorded boundary. Historical records remain
-mandatory evidence for the relevant decision, not a requirement to reread the entire archive.
+Read:
+
+1. `docs/learnings/journey.md` for current implementation state;
+2. `docs/learnings/decisions.md` for accepted design choices;
+3. `docs/learnings/todo.md` for explicit deferrals;
+4. `docs/learnings/learnings.md` for known engineering lessons; and
+5. the relevant file under `docs/plans/`.
 
 Treat current code, migrations, tests and proof output as stronger evidence than planning prose.
 
@@ -105,6 +108,23 @@ This operating rule does not authorize replaying committed effects, held allowan
 - Do not let preparation for a possible later subsystem leak new schemas, background work, feature
   flags or compatibility paths into the current runtime before that subsystem is authorized.
 
+## Git and GitHub workflow
+
+Before any git operation (branching, committing, rebasing, pushing, opening or updating a PR), read
+`docs/engineering/git-workflow.md` and follow it. Hard rules that always apply, even if you skip
+the document:
+
+- Never commit or push to `main`. Work on a short-lived `feat/`, `fix/`, `refactor/`, `perf/`,
+  `test/`, `docs/`, `chore/` or `ci/` branch and use Conventional Commits.
+- Never force-push except `--force-with-lease` on your own unreviewed branch. Never run destructive
+  commands (`reset --hard`, `clean -fd`, `branch -D`, `stash drop`) without explicit instruction.
+- Never commit secrets, `.env` files or real tenant data. If one is committed, stop and report it.
+- Never edit, reorder or delete an existing migration; add a new forward-only, idempotent one.
+- Never create tags, releases or version bumps, and never change GitHub settings or workflow
+  permissions.
+- Open or merge a PR only when asked.
+- At the end of any task that touched git, give the git closeout report defined in the document.
+
 ## Significant-change lifecycle accounting
 
 For every significant system change, make the replacement and cleanup lifecycle explicit before
@@ -171,6 +191,7 @@ this lineage cleanup. See `docs/plans/alpen-continuation-database-retention-2026
 - Update `learnings.md` only when the work produced a reusable lesson or invalidated an old one.
 - Update `decisions.md` only for a material architectural or behavioral decision.
 - Update `todo.md` only for explicitly deferred, resumed or completed work.
+- Commit these record updates on the same branch as the change they describe.
 - Report which records changed, or state why a record did not need a meaningful update.
 
 Do not make empty documentation edits merely to satisfy this checklist. Preserve history in dated
