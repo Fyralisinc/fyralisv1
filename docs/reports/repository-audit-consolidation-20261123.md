@@ -9,9 +9,9 @@ No original branch, worktree, PR, issue, migration, receipt or dirty file was de
 closed. Phase-two cleanup is held for human review of this report.
 
 The audit refreshed origin without pruning. Before the canonical branch was pushed, origin exposed
-30 branch refs plus its symbolic HEAD, the repository had four local branches, two worktrees, no
-stashes, five open PRs and one open issue. The task's stated 31 remote branches is the post-creation
-count once the canonical branch is included.
+31 branch refs plus its symbolic HEAD, the repository had four local branches, two worktrees, no
+stashes, five open PRs and one open issue. The task's stated 31 remote branches was exact; the new
+canonical branch raises the phase-one remote count to 32 until cleanup.
 
 ## Recovery and local work custody
 
@@ -114,7 +114,7 @@ No collaboration item was mutated in phase one.
 
 | Requirement | Executed proof | Result / boundary |
 | --- | --- | --- |
-| Every original ref is retained | `git merge-base --is-ancestor` for every original local/remote tip | 30/30 remote and 4/4 local covered |
+| Every original ref is retained | `git merge-base --is-ancestor` for every original local/remote tip | 31/31 remote and 4/4 local covered |
 | History merges do not regress selected tree | Tree hash before/after nine custody merges | Identical `1e203a60…` |
 | Consolidation guarantees and active wiring | `make consolidation-check` | Pass; 109 named guarantees plus 35 provider, 44 MCP and 42 composition entries checked |
 | Public contracts | `make contracts` | Pass; no snapshot drift |
