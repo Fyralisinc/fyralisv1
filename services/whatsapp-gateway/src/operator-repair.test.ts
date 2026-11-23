@@ -5,7 +5,11 @@ import { resolve } from "node:path";
 import { test } from "node:test";
 
 import type { GatewayConfig } from "./config.js";
-import { createRepairAccessFile, requireInteractiveTerminal } from "./operator-repair.js";
+import {
+  createRepairAccessFile,
+  operatorFailureMessage,
+  requireInteractiveTerminal,
+} from "./operator-repair.js";
 
 const partialConfig = { installationGeneration: 7 } as GatewayConfig;
 
@@ -60,4 +64,16 @@ test("QR delivery refuses redirected input or output before reading pairing mate
   assert.throws(() => requireInteractiveTerminal({ isTTY: false }, { isTTY: true }), /interactive/);
   assert.throws(() => requireInteractiveTerminal({ isTTY: true }, { isTTY: false }), /interactive/);
   assert.doesNotThrow(() => requireInteractiveTerminal({ isTTY: true }, { isTTY: true }));
+});
+
+test("operator failures retain recovery instructions without emitting secret-shaped values", () => {
+  assert.equal(
+    operatorFailureMessage(new Error("stop the live successor gateway before reissuing pairing access")),
+    "Error: stop the live successor gateway before reissuing pairing access",
+  );
+  const safe = operatorFailureMessage(new Error(
+    "database postgresql://operator:secret@db.example/fyralis token ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmn",
+  ));
+  assert.doesNotMatch(safe, /operator:secret|ABCDEFGHIJKLMNOPQRSTUVWXYZ/);
+  assert.match(safe, /\[redacted-url\].*\[redacted-token\]/);
 });

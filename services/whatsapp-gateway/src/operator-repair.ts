@@ -186,6 +186,16 @@ export function requireInteractiveTerminal(
   if (!input.isTTY || !output.isTTY) throw new Error("QR delivery requires an interactive terminal");
 }
 
+export function operatorFailureMessage(error: unknown): string {
+  if (!(error instanceof Error)) return "NonErrorFailure: operator action failed";
+  const detail = error.message
+    .replace(/(?:postgres(?:ql)?|https?):\/\/\S+/gi, "[redacted-url]")
+    .replace(/[A-Za-z0-9_-]{40,}/g, "[redacted-token]")
+    .replace(/[\r\n]+/g, " ")
+    .slice(0, 240);
+  return `${error.name}: ${detail || "operator action failed"}`;
+}
+
 async function status(custody: PostgresCustody): Promise<void> {
   const access = parseAccess(await readFile(resolve(option("--access-file")), "utf8"));
   const current = await custody.operatorRepairStatus(access.request_id, access.access_token);
@@ -203,20 +213,21 @@ async function status(custody: PostgresCustody): Promise<void> {
 }
 
 async function launch(custody: PostgresCustody): Promise<void> {
-  const access = parseAccess(await readFile(resolve(option("--access-file")), "utf8"));
-  let current;
+  let successorGeneration: number;
   try {
-    current = await custody.operatorRepairStatus(access.request_id, access.access_token);
+    const access = parseAccess(await readFile(resolve(option("--access-file")), "utf8"));
+    const current = await custody.operatorRepairStatus(access.request_id, access.access_token);
+    if (current.successorGeneration !== access.successor_generation) {
+      throw new Error("repair launch generation differs from the access grant");
+    }
+    successorGeneration = current.successorGeneration;
   } finally {
     await custody.close();
-  }
-  if (current.successorGeneration !== access.successor_generation) {
-    throw new Error("repair launch generation differs from the access grant");
   }
   const child = spawn(process.execPath, [resolve(import.meta.dirname, "index.js")], {
     env: {
       ...process.env,
-      FYRALIS_WHATSAPP_INSTALLATION_GENERATION: String(current.successorGeneration),
+      FYRALIS_WHATSAPP_INSTALLATION_GENERATION: String(successorGeneration),
     },
     stdio: "inherit",
   });
@@ -251,8 +262,7 @@ async function main(): Promise<void> {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((error: unknown) => {
-    const name = error instanceof Error ? error.name : "NonErrorFailure";
-    process.stderr.write(`WhatsApp operator repair failed: ${name}\n`);
+    process.stderr.write(`WhatsApp operator repair failed: ${operatorFailureMessage(error)}\n`);
     process.exitCode = 1;
   });
 }
