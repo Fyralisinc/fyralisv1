@@ -52,7 +52,7 @@ def test_source_migration_bundle_matches_the_immutable_hash_lock() -> None:
         if line
     }
 
-    assert bundle.migration_count == 276
+    assert bundle.migration_count == 277
     assert bundle.origin == "explicit"
     assert locked == bundle.file_digests
     assert set(locked) == {"manifest.json", *bundle.migration_paths}
@@ -189,7 +189,7 @@ def test_fresh_wheel_runs_outside_the_checkout(tmp_path: Path) -> None:
         capture_output=True,
         text=True,
     )
-    assert '"migration_count":276' in inspection.stdout
+    assert '"migration_count":277' in inspection.stdout
     assert '"origin":"package"' in inspection.stdout
 
     release = subprocess.run(
@@ -201,7 +201,7 @@ def test_fresh_wheel_runs_outside_the_checkout(tmp_path: Path) -> None:
         text=True,
     )
     assert '"version":"0.1.0"' in release.stdout
-    assert '"migration_count":276' in release.stdout
+    assert '"migration_count":277' in release.stdout
 
     imported = subprocess.run(
         [str(python), "-c", "import fyralis; print(fyralis.__version__)"],

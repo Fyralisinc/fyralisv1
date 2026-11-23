@@ -98,8 +98,10 @@ target deployment, WhatsApp support policy, HA operation, retention or backup pr
    npm start
    ```
 
-   On the first generation only, scan the terminal QR through **WhatsApp → Linked devices → Link a
-   device**. No QR image is written to disk. On the first secure startup of an existing phase-one
+   On the first generation, create a controlled `bootstrap` grant, use it to `launch` the gateway,
+   and retrieve the QR through the interactive `deliver` command documented below before scanning
+   it through **WhatsApp → Linked devices → Link a device**. No QR image is written to disk.
+   On the first secure startup of an existing phase-one
    installation, the gateway imports its legacy Baileys files and acknowledgement state into the
    encrypted database transaction, records a non-secret inventory receipt, then removes the
    plaintext files. A conflicting legacy/encrypted snapshot fails closed.
@@ -141,6 +143,60 @@ The inspection JSON contains redacted run evidence and object-head equality bool
 remain in object storage. A final reply uses the same durable delivery fence as an acknowledgement:
 its exact payload digest is retained, `sending` is persisted before the provider call, and an
 outbound `ambiguous` state is never retried automatically. Unknown or mixed control schemas are
-dead-lettered. Logout
-cryptographically revokes the current session snapshot. Re-pairing requires a fresh installation
-generation; a revoked generation cannot silently become a new identity.
+dead-lettered. Logout, bad-session, multidevice-mismatch and forbidden/unusable-credential closes
+cryptographically revoke the current session snapshot. A replaced connection fences and stops the
+old gateway without reconnecting or destroying the still-usable snapshot. Each terminal close emits
+one bounded reason/status operator alert and exits nonzero. Transport, timeout, restart-required and
+service-unavailable closes retry at most six times with jittered exponential backoff capped at 30
+seconds; exhaustion also stops for operator action. Re-pairing after revocation requires a fresh
+installation generation; a revoked generation cannot silently become a new identity.
+
+### Controlled operator re-pair
+
+Re-pairing is an explicit operator workflow. Stop the current gateway first; `begin` refuses to
+revoke a generation with a live owner lease. It then atomically revokes the configured generation
+and allocates its successor without changing the configured custody-key identity:
+
+```bash
+npm run build
+npm run operator-repair -- begin --access-file /secure/operator/whatsapp-repair.json
+npm run operator-repair -- launch --access-file /secure/operator/whatsapp-repair.json
+```
+
+For a brand-new installation, use `bootstrap` instead of `begin`; it creates or authorizes only an
+unpaired generation 1. If an unpaired grant expires, reissue authority for the same successor
+without another revocation or generation allocation:
+
+```bash
+npm run operator-repair -- bootstrap --access-file /secure/operator/whatsapp-bootstrap.json
+npm run operator-repair -- resume \
+  --previous-access-file /secure/operator/whatsapp-repair.json \
+  --access-file /secure/operator/whatsapp-repair-resumed.json
+```
+
+`launch` reads the protected grant and starts the successor gateway with the allocated generation;
+the operator does not edit `FYRALIS_WHATSAPP_INSTALLATION_GENERATION`. Once the gateway reports
+that controlled pairing material is ready, open the one-time QR in an interactive terminal:
+
+```bash
+npm run operator-repair -- deliver \
+  --access-file /secure/operator/whatsapp-repair.json
+```
+
+The QR is refused when stdin or stdout is redirected. It appears only in the terminal alternate
+screen, is cleared when the operator presses Enter, and is marked consumed only after that
+acknowledgement. It is never written to gateway logs or a regular file. The access token remains in
+the mode-0600 grant. Delivery expires after the requested 60–900 second interval and is bound to the
+successor generation and existing custody-key identity. Confirm activation through a new protected
+status receipt:
+
+```bash
+npm run operator-repair -- status \
+  --access-file /secure/operator/whatsapp-repair.json \
+  --status-file /secure/operator/whatsapp-repair-status.json
+```
+
+Successful connection stores only the paired-account digest; later restarts must present the same
+digest or activation fails closed. Keep the mode-0600 access file as the launcher authority when
+the service supervisor uses `operator-repair launch`; the QR ciphertext is already destroyed and
+cannot be read again. This workflow does not rotate or provision an encryption key.

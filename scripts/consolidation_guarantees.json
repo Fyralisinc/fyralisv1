@@ -39422,8 +39422,8 @@
             },
             {
               "path": "migrations/manifest.json",
-              "sha256": "07b7c92d621be8b0cc7b57d0817a6b8dc487acb6b6949db574a2bba05ab9effb",
-              "review": "artifacts/pilot-parallel-qualification-20261101/preservation-review.json"
+              "sha256": "b118b6126460f8209f5027523466a7ba0e377169a76c86734660a1abfbcefb07",
+              "review": "docs/reports/repository-audit-consolidation-20261123.md"
             },
             {
               "path": "migrations/semantic_runs/034_background_learning.sql",
@@ -49723,13 +49723,13 @@
           "target": "tests/deployment/test_migration_bundle.py::test_source_migration_bundle_matches_the_immutable_hash_lock",
           "gate": "test-pilot-source-onboarding",
           "assertions": [
-            "bundle.migration_count == 276",
+            "bundle.migration_count == 277",
             "bundle.origin == 'explicit'",
             "locked == bundle.file_digests",
             "set(locked) == {'manifest.json', *bundle.migration_paths}"
           ],
-          "body_sha256": "03a7186968271ec3aea62545c73f0c85bdb54920d56fe11cbbecbfcc9b9dce82",
-          "review": "docs/reports/artifacts/pilot-consolidation-20261120/preservation.json"
+          "body_sha256": "7c61acd8f6778a1e34e4bee90602063f8cb88688bc6cb58a5a0e8b4c9d2e9cc0",
+          "review": "docs/reports/repository-audit-consolidation-20261123.md"
         },
         {
           "target": "tests/deployment/test_migration_bundle.py::test_wheel_build_is_reproducible_and_carries_exact_migration_bytes",
@@ -49753,14 +49753,14 @@
           "gate": "test-pilot-source-onboarding",
           "assertions": [
             "version.stdout.strip() == '0.1.0'",
-            "'\"migration_count\":276' in inspection.stdout",
+            "'\"migration_count\":277' in inspection.stdout",
             "'\"origin\":\"package\"' in inspection.stdout",
             "'\"version\":\"0.1.0\"' in release.stdout",
-            "'\"migration_count\":276' in release.stdout",
+            "'\"migration_count\":277' in release.stdout",
             "imported.stdout.strip() == '0.1.0'"
           ],
-          "body_sha256": "1886152b120a04875a3ca8ab214a8d16cf6da6641f841bd9bcba24dd9e1765f8",
-          "review": "docs/reports/artifacts/pilot-consolidation-20261120/preservation.json"
+          "body_sha256": "d380b06cc1ede5222e2fed21a723003c5381e0e1ec15278d7f13398d486285ea",
+          "review": "docs/reports/repository-audit-consolidation-20261123.md"
         }
       ]
     },

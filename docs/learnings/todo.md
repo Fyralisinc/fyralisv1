@@ -1,5 +1,29 @@
 # Explicitly deferred work
 
+## 2026-11-23 — WhatsApp operator repair core complete; production qualification open
+
+The provider-free operator repair core is implemented. A stop-first entrypoint fsyncs a protected
+short-lived grant, atomically revokes the latest generation and allocates its successor, launches
+that successor without manual generation editing, delivers encrypted QR material only through
+one-time interactive display, records the paired account digest and restores only that identity
+after restart. Fresh generation-one pairing uses the same channel, and an expired unpaired grant
+reauthorizes the same generation rather than stranding it. Mandatory provider-free tests also prove
+credential/Signal-key restart, crash windows, lease takeover and same-key local snapshot
+restoration. This closes the missing local operator boundary, not production qualification.
+Reviewed KMS/key injection and rotation, target deployment, real provider re-pair, backup/restore,
+HA, retention and monitoring remain open.
+
+## 2026-11-23 — Repository cleanup waits for coverage-report review
+
+Status: explicitly deferred by the human's two-phase sequence. Phase one created
+`codex/fyralisv1-consolidated`, preserved every original branch tip as ancestry, integrated the
+dirty WhatsApp work and produced `docs/reports/repository-audit-consolidation-20261123.md`. Do not
+delete local/remote branches or close PRs/issues until the human reviews that report. PR #2 is an
+additional hold: its pre-redesign hybrid entity-resolution subsystem remains reachable but inactive;
+keep its branch/PR unless the human accepts historical retirement or separately authorizes a
+qualified active integration. Owner: repository cleanup phase two. Cleanup gate: explicit human
+approval of the coverage matrix and closure recommendations, followed by a fresh remote-ref check.
+
 ## 2026-11-20 — Complete the founder pilot Work integration
 
 The integrated source and portable pilot package are complete. The human deployment hold remains in effect. Fresh G15 and Goal activation proofs, actual pilot configuration and hosted operation remain open. [Pilot integration and release evidence](../reports/pilot-consolidation-20261120.md)

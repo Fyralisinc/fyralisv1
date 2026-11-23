@@ -1,5 +1,81 @@
 # Implementation journey
 
+## 2026-11-23 — Repository audit and phase-one consolidation completed without cleanup
+
+Current position: `codex/fyralisv1-consolidated` starts from the installed and checked
+`codex/pilot-consolidation-20261120` tree. Nine ancestry-maximal remote/local tips were joined as
+explicit merge parents without changing that selected tree, making every original remote branch and
+all four original local branches ancestors of the canonical branch. The dirty WhatsApp checkout was
+backed up outside the repository and its operator repair, disconnect policy, migration 056, CI and
+documentation changes were then applied to the canonical worktree. No original branch, worktree,
+PR, issue, receipt, migration or uncommitted file was deleted or rewritten.
+
+Requirement→affected paths→proof: the remote/local ref inventory and merge-base checks cover every
+branch tip; the pilot's own input receipt covers the founder, Work, native-source,
+design-partner/WhatsApp and manufacturing selections. The consolidation report distinguishes
+active-tree equivalence from history-only custody for superseded MCP acquisition, disposable
+qualification and pre-redesign hybrid-ER branches. Scoped migration, TypeScript, PostgreSQL,
+consolidation-preservation and diff checks are recorded in
+`docs/reports/repository-audit-consolidation-20261123.md`. Cleanup remains deliberately unexecuted
+pending human review.
+
+Lifecycle accounting: added the canonical branch, merge-parent custody, recovery bundle/refs and
+coverage report; modified the selected tree only for the existing dirty WhatsApp work and records.
+Superseded no branch in phase one. Retired and deleted nothing. Preserved the four required branches,
+all other branch tips, open collaboration state and historical evidence. The hybrid-ER experiment
+remains inactive and is the explicit cleanup hold.
+
+## 2026-11-23 — WhatsApp re-pairing has a controlled successor and ephemeral QR path
+
+Current position: the operator can bootstrap a fresh generation or stop the current gateway,
+durably create a short-lived repair grant, atomically revoke that generation and allocate exactly
+one successor, then launch the recorded generation without editing configuration. An expired
+unpaired grant can be reauthorized for the same successor. Baileys QR values no longer reach normal
+logs or stdout; an authorized interactive operator can view the QR only in an alternate terminal
+screen. Connection stores the successor's keyed account digest, and later activation rejects a
+different digest while the same encrypted snapshot restores.
+
+Requirement→affected paths→proof: migration 056 owns one open pairing/repair journal and token
+digest; `PostgresCustody` owns live-predecessor refusal, atomic revoke/allocation, encrypted QR
+publication, one-time access, paired status and identity continuity. The operator CLI fsyncs its
+mode-0600 grant before database mutation, launches the recorded successor, refuses redirected QR
+output and writes only bounded status to a protected file. The mandatory gateway run passes 31
+tests with zero skips, covering fresh bootstrap, live-owner refusal, revoke/successor allocation,
+expired-grant continuation, wrong/one-time token use, the scan-before-acknowledgement race, paired
+confirmation after QR expiry, actual `creds.update` event wiring, Signal-key mutation, crash
+windows, expired-lease takeover, same-key encrypted backup restoration, changed-key refusal,
+encrypted restart restoration and changed-identity rejection. The two Python PostgreSQL WhatsApp
+gates and the 277-file source/hash-lock check pass. No provider pairing, model/media call,
+production key rotation, KMS or production operation was performed.
+
+Lifecycle accounting: added migration 056, one operator entrypoint, focused tests and runbook;
+modified the existing QR event, credential-update binding, active transition and CI gate. Superseded
+stdout QR rendering, opt-in PostgreSQL skips and manual successor-generation editing. Preserved all
+historical generations, receipts, inbox/outbox rows, custody-key identity, Kafka/media/Ask behavior
+and provider-send ambiguity.
+The old generation's auth snapshot is deleted on repair but its lifecycle/evidence row remains.
+Actual provider re-pairing, production key custody/rotation, production backup/restore, HA,
+retention and monitoring remain unqualified.
+
+## 2026-11-23 — WhatsApp disconnects distinguish terminal credentials from transient transport
+
+Current position: bad-session, multidevice-mismatch, logged-out and forbidden/unusable-credential
+statuses are terminal and revoke the encrypted generation before shutdown. A replaced connection
+stops without revoking the usable snapshot. Transport and unknown closes use at most six jittered
+exponential retries, capped at 30 seconds, before a bounded operator alert and shutdown.
+
+The new pure disconnect policy owns classification and retry delays; the gateway owns scheduling,
+durable revocation, owner release and terminal process status. Focused tests cover every named
+terminal status, known transient statuses, unknown-close containment, jitter bounds, growth and
+attempt exhaustion. Inbound admission, encrypted auth encoding/key operations, Kafka workers,
+provider-send ambiguity, schemas and migrations are unchanged. No live disconnect or production
+failure-incidence claim is made.
+
+Lifecycle accounting: added one policy module and its unit test; modified the existing close
+handler and operator runbook. Superseded the immediate unbounded reconnect path and the logout-only
+terminal classification. Preserved the existing encrypted revocation operation and all historical
+receipts. No compatibility path, feature flag, schema, migration or deferred cleanup was introduced.
+
 ## Current pilot position — 2026-11-20 — Package the manufacturing release
 
 The local release is packaged from `8349327a`. Both the expanded service and wheel were verified outside the source checkout. [Pilot integration and release evidence](../reports/pilot-consolidation-20261120.md)

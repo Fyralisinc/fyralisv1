@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { access, mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
@@ -16,9 +16,10 @@ import type {
 } from "./contracts.js";
 import { PostgresCustody } from "./postgres-custody.js";
 
-const enabled = process.env.FYRALIS_WHATSAPP_POSTGRES_INTEGRATION === "1";
-
 function config(installationId: string): GatewayConfig {
+  if (!process.env.FYRALIS_DATABASE_URL) {
+    throw new Error("FYRALIS_DATABASE_URL is required for mandatory WhatsApp custody tests");
+  }
   return {
     tenantId: "whatsapp-postgres-custody-test",
     installationId,
@@ -64,7 +65,7 @@ function inbound(eventId: string, providerId: string): WhatsAppInboundMessageV1 
 }
 
 test("PostgreSQL custody encrypts snapshots, fences owners and makes revocation terminal",
-  { skip: !enabled }, async () => {
+  async () => {
     const installationId = `custody-${randomBytes(8).toString("hex")}`;
     const first = new PostgresCustody(config(installationId));
     const second = new PostgresCustody(config(installationId));
@@ -116,8 +117,193 @@ test("PostgreSQL custody encrypts snapshots, fences owners and makes revocation 
     }
   });
 
+test("fresh installation pairs only through a controlled bootstrap grant and restores", async () => {
+  const installationId = `bootstrap-${randomBytes(8).toString("hex")}`;
+  const values = config(installationId);
+  const bootstrap = new PostgresCustody(values);
+  const restarted = new PostgresCustody(values);
+  const accessToken = randomBytes(32).toString("base64url");
+  const requestId = "323e4567-e89b-42d3-a456-426614174000";
+  try {
+    const request = await bootstrap.beginOperatorBootstrap(
+      requestId,
+      createHash("sha256").update(accessToken).digest("hex"),
+      300,
+    );
+    assert.equal(request.predecessorGeneration, null);
+    assert.equal(request.successorGeneration, 1);
+
+    const session = await bootstrap.acquireSession();
+    assert.equal(session.lifecycle, "pairing");
+    assert.equal(await bootstrap.publishOperatorQr("bootstrap-qr-payload"), true);
+    assert.deepEqual(await bootstrap.readOperatorQr(requestId, accessToken), {
+      kind: "qr",
+      material: "bootstrap-qr-payload",
+      successorGeneration: 1,
+    });
+    await bootstrap.saveAuthSnapshot(Buffer.from("bootstrap-auth"), 0);
+    await bootstrap.markActive("d".repeat(64));
+    await bootstrap.markOperatorQrConsumed(requestId, accessToken);
+    await bootstrap.release();
+
+    const recovered = await restarted.acquireSession();
+    assert.equal(recovered.lifecycle, "active");
+    assert.equal(restarted.decrypt(recovered.encrypted!, "auth").toString(), "bootstrap-auth");
+    await restarted.markActive("d".repeat(64));
+    await assert.rejects(restarted.markActive("e".repeat(64)), /paired-identity fence/);
+  } finally {
+    const client = await bootstrap.pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query("SELECT set_config('fyralis.tenant_id',$1,true)", [values.tenantId]);
+      await client.query(
+        `DELETE FROM connector_runtime.whatsapp_gateway_repair_requests
+         WHERE tenant_id=$1 AND installation_id=$2`,
+        [values.tenantId, installationId],
+      );
+      await client.query(
+        `DELETE FROM connector_runtime.whatsapp_gateway_sessions
+         WHERE tenant_id=$1 AND installation_id=$2`,
+        [values.tenantId, installationId],
+      );
+      await client.query("COMMIT");
+    } finally {
+      client.release();
+    }
+    await Promise.all([bootstrap.close(), restarted.close()]);
+  }
+});
+
+test("operator repair atomically allocates one successor and restores only its paired identity",
+  async () => {
+    const installationId = `repair-${randomBytes(8).toString("hex")}`;
+    const predecessorConfig = config(installationId);
+    const predecessor = new PostgresCustody(predecessorConfig);
+    const successorConfig = { ...predecessorConfig, installationGeneration: 2 };
+    const successor = new PostgresCustody(successorConfig);
+    const restarted = new PostgresCustody(successorConfig);
+    const accessToken = randomBytes(32).toString("base64url");
+    const requestId = "123e4567-e89b-42d3-a456-426614174000";
+    const resumedToken = randomBytes(32).toString("base64url");
+    const resumedRequestId = "223e4567-e89b-42d3-a456-426614174000";
+    try {
+      await predecessor.acquireSession();
+      await predecessor.saveAuthSnapshot(Buffer.from("predecessor-auth"), 0);
+      await predecessor.markActive("a".repeat(64));
+      await assert.rejects(
+        predecessor.beginOperatorRepair(requestId, "f".repeat(64), 300),
+        /stop the live predecessor gateway/,
+      );
+      await predecessor.release();
+      const request = await predecessor.beginOperatorRepair(
+        requestId,
+        createHash("sha256").update(accessToken).digest("hex"),
+        300,
+      );
+      assert.equal(request.predecessorGeneration, 1);
+      assert.equal(request.successorGeneration, 2);
+      await assert.rejects(predecessor.acquireSession(), /revoked/);
+      await assert.rejects(
+        predecessor.beginOperatorRepair(randomUUID(), "f".repeat(64), 300),
+        /already revoked/,
+      );
+
+      const expireClient = await predecessor.pool.connect();
+      try {
+        await expireClient.query("BEGIN");
+        await expireClient.query("SELECT set_config('fyralis.tenant_id',$1,true)",
+          [predecessor.config.tenantId]);
+        await expireClient.query(
+          `UPDATE connector_runtime.whatsapp_gateway_repair_requests
+           SET expires_at=now()-interval '1 minute'
+           WHERE tenant_id=$1 AND installation_id=$2 AND request_id=$3`,
+          [predecessor.config.tenantId, installationId, requestId],
+        );
+        await expireClient.query("COMMIT");
+      } finally {
+        expireClient.release();
+      }
+      const resumed = await predecessor.reissueOperatorRepair(
+        requestId,
+        accessToken,
+        resumedRequestId,
+        createHash("sha256").update(resumedToken).digest("hex"),
+        300,
+      );
+      assert.equal(resumed.successorGeneration, 2);
+      const initial = await successor.acquireSession();
+      assert.equal(initial.lifecycle, "pairing");
+      assert.equal(await successor.publishOperatorQr("private-qr-payload"), true);
+      await assert.rejects(
+        predecessor.consumeOperatorQr(resumedRequestId, "wrong-token"),
+        /unavailable, expired, consumed or unauthorized/,
+      );
+      const delivery = await predecessor.consumeOperatorQr(resumedRequestId, resumedToken);
+      assert.deepEqual(delivery, {
+        kind: "qr",
+        material: "private-qr-payload",
+        successorGeneration: 2,
+      });
+      await assert.rejects(
+        predecessor.consumeOperatorQr(resumedRequestId, resumedToken),
+        /unavailable, expired, consumed or unauthorized/,
+      );
+      await successor.saveAuthSnapshot(Buffer.from("successor-auth"), 0);
+      await successor.markActive("b".repeat(64));
+      const expiryClient = await predecessor.pool.connect();
+      try {
+        await expiryClient.query("BEGIN");
+        await expiryClient.query("SELECT set_config('fyralis.tenant_id',$1,true)",
+          [predecessor.config.tenantId]);
+        await expiryClient.query(
+          `UPDATE connector_runtime.whatsapp_gateway_repair_requests
+           SET expires_at=now()-interval '1 minute'
+           WHERE tenant_id=$1 AND installation_id=$2 AND request_id=$3`,
+          [predecessor.config.tenantId, installationId, resumedRequestId],
+        );
+        await expiryClient.query("COMMIT");
+      } finally {
+        expiryClient.release();
+      }
+      const paired = await predecessor.operatorRepairStatus(resumedRequestId, resumedToken);
+      assert.equal(paired.state, "paired");
+      assert.equal(paired.successorGeneration, 2);
+      assert.equal(paired.pairedAccountDigest, "b".repeat(64));
+      await successor.release();
+
+      const recovered = await restarted.acquireSession();
+      assert.equal(recovered.lifecycle, "active");
+      assert.equal(restarted.decrypt(recovered.encrypted!, "auth").toString(), "successor-auth");
+      await restarted.markActive("b".repeat(64));
+      await assert.rejects(
+        restarted.markActive("c".repeat(64)),
+        /paired-identity fence/,
+      );
+    } finally {
+      const client = await predecessor.pool.connect();
+      try {
+        await client.query("BEGIN");
+        await client.query("SELECT set_config('fyralis.tenant_id',$1,true)", [predecessor.config.tenantId]);
+        await client.query(
+          `DELETE FROM connector_runtime.whatsapp_gateway_repair_requests
+           WHERE tenant_id=$1 AND installation_id=$2`,
+          [predecessor.config.tenantId, installationId],
+        );
+        await client.query(
+          `DELETE FROM connector_runtime.whatsapp_gateway_sessions
+           WHERE tenant_id=$1 AND installation_id=$2`,
+          [predecessor.config.tenantId, installationId],
+        );
+        await client.query("COMMIT");
+      } finally {
+        client.release();
+      }
+      await Promise.all([predecessor.close(), successor.close(), restarted.close()]);
+    }
+  });
+
 test("legacy auth and send state migrate once, delete plaintext and restart encrypted",
-  { skip: !enabled }, async () => {
+  async () => {
     const installationId = `migration-${randomBytes(8).toString("hex")}`;
     const root = await mkdtemp(resolve(tmpdir(), "fyralis-whatsapp-migration-"));
     const authDirectory = resolve(root, "auth");
@@ -177,7 +363,7 @@ test("legacy auth and send state migrate once, delete plaintext and restart encr
   });
 
 test("PostgreSQL edge work reaches DLQ and preserves ambiguous versus sent outcomes",
-  { skip: !enabled }, async () => {
+  async () => {
     const installationId = `edge-${randomBytes(8).toString("hex")}`;
     const values = config(installationId);
     values.maximumRetryAttempts = 1;

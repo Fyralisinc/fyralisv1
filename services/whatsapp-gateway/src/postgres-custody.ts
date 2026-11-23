@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 
 import { Pool, type PoolClient } from "pg";
 
@@ -15,6 +15,26 @@ export interface SessionSnapshot {
   encrypted: Buffer | null;
   revision: number;
   lifecycle: "pairing" | "active";
+}
+
+export interface RepairRequest {
+  requestId: string;
+  predecessorGeneration: number | null;
+  successorGeneration: number;
+  expiresAt: string;
+}
+
+export interface RepairDelivery {
+  kind: "qr";
+  material: string;
+  successorGeneration: number;
+}
+
+export interface RepairStatus {
+  state: "awaiting" | "ready" | "consumed" | "paired";
+  successorGeneration: number;
+  expiresAt: string;
+  pairedAccountDigest: string | null;
 }
 
 export interface InboundWork {
@@ -60,6 +80,16 @@ export class PostgresCustody {
 
   decrypt(value: Buffer, label: string): Buffer {
     return decryptState(value, this.config.custodyKey, this.scope(label));
+  }
+
+  #repairScope(generation: number, requestId: string): string {
+    return [
+      "fyralis-whatsapp-repair-delivery-v1",
+      this.config.tenantId,
+      this.config.installationId,
+      String(generation),
+      requestId,
+    ].join("\0");
   }
 
   async #transaction<T>(operation: (client: PoolClient) => Promise<T>): Promise<T> {
@@ -186,10 +216,371 @@ export class PostgresCustody {
         `UPDATE connector_runtime.whatsapp_gateway_sessions
          SET lifecycle_state='active',paired_account_digest=$5,updated_at=now()
          WHERE tenant_id=$1 AND installation_id=$2 AND installation_generation=$3
-           AND owner_token=$4 AND lease_expires_at > now() AND auth_snapshot IS NOT NULL`,
+           AND owner_token=$4 AND lease_expires_at > now() AND auth_snapshot IS NOT NULL
+           AND (paired_account_digest IS NULL OR paired_account_digest=$5)`,
         [...this.#scopeValues(), this.ownerToken, pairedAccountDigest],
       );
-      if (result.rowCount !== 1) throw new Error("WhatsApp active transition lost its owner fence");
+      if (result.rowCount !== 1) {
+        throw new Error("WhatsApp active transition lost its owner or paired-identity fence");
+      }
+      await client.query(
+        `UPDATE connector_runtime.whatsapp_gateway_repair_requests
+         SET state='paired',encrypted_delivery=NULL,paired_account_digest=$4,updated_at=now()
+         WHERE tenant_id=$1 AND installation_id=$2 AND successor_generation=$3
+           AND state IN ('ready','consumed')`,
+        [this.config.tenantId, this.config.installationId,
+          this.config.installationGeneration, pairedAccountDigest],
+      );
+    });
+  }
+
+  async beginOperatorRepair(
+    requestId: string,
+    accessTokenDigest: string,
+    ttlSeconds: number,
+  ): Promise<RepairRequest> {
+    if (!/^[a-f0-9]{64}$/.test(accessTokenDigest)) throw new Error("invalid repair access token digest");
+    if (!Number.isSafeInteger(ttlSeconds) || ttlSeconds < 60 || ttlSeconds > 900) {
+      throw new Error("repair delivery TTL must be between 60 and 900 seconds");
+    }
+    return this.#transaction(async (client) => {
+      await client.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))",
+        [JSON.stringify([this.config.tenantId, this.config.installationId, "whatsapp-repair"])],
+      );
+      await client.query(
+        `UPDATE connector_runtime.whatsapp_gateway_repair_requests
+         SET state='expired',encrypted_delivery=NULL,updated_at=now()
+         WHERE tenant_id=$1 AND installation_id=$2
+           AND state IN ('awaiting','ready','consumed') AND expires_at <= now()`,
+        [this.config.tenantId, this.config.installationId],
+      );
+      const selected = await client.query<{
+        lifecycle_state: "pairing" | "active" | "revoked";
+        encryption_key_id: string;
+        owner_token: string | null;
+        lease_live: boolean;
+      }>(
+        `SELECT lifecycle_state,encryption_key_id,owner_token,lease_expires_at > now() AS lease_live
+         FROM connector_runtime.whatsapp_gateway_sessions
+         WHERE tenant_id=$1 AND installation_id=$2 AND installation_generation=$3
+         FOR UPDATE`,
+        this.#scopeValues(),
+      );
+      const predecessor = selected.rows[0];
+      if (!predecessor || predecessor.lifecycle_state === "revoked") {
+        throw new Error("repair predecessor is unavailable or already revoked");
+      }
+      if (predecessor.encryption_key_id !== this.config.custodyKeyId) {
+        throw new Error("repair does not authorize a custody-key identity change");
+      }
+      if (predecessor.owner_token && predecessor.lease_live) {
+        throw new Error("stop the live predecessor gateway before beginning operator repair");
+      }
+      const latest = await client.query<{ maximum: string }>(
+        `SELECT COALESCE(MAX(installation_generation),0)::text AS maximum
+         FROM connector_runtime.whatsapp_gateway_sessions
+         WHERE tenant_id=$1 AND installation_id=$2`,
+        [this.config.tenantId, this.config.installationId],
+      );
+      if (Number(latest.rows[0]?.maximum) !== this.config.installationGeneration) {
+        throw new Error("repair predecessor is not the latest installation generation");
+      }
+      const successor = this.config.installationGeneration + 1;
+      await client.query(
+        `UPDATE connector_runtime.whatsapp_gateway_sessions
+         SET lifecycle_state='revoked',auth_snapshot=NULL,owner_token=NULL,
+             lease_expires_at=NULL,revoked_at=now(),updated_at=now()
+         WHERE tenant_id=$1 AND installation_id=$2 AND installation_generation=$3`,
+        this.#scopeValues(),
+      );
+      await client.query(
+        `INSERT INTO connector_runtime.whatsapp_gateway_sessions (
+           tenant_id,installation_id,installation_generation,lifecycle_state,encryption_key_id
+         ) VALUES ($1,$2,$3,'pairing',$4)`,
+        [this.config.tenantId, this.config.installationId, successor, this.config.custodyKeyId],
+      );
+      const inserted = await client.query<{ expires_at: Date }>(
+        `INSERT INTO connector_runtime.whatsapp_gateway_repair_requests (
+           tenant_id,installation_id,request_id,predecessor_generation,successor_generation,
+           access_token_digest,state,delivery_kind,expires_at
+         ) VALUES ($1,$2,$3,$4,$5,$6,'awaiting','qr',
+                   now()+make_interval(secs => $7))
+         RETURNING expires_at`,
+        [this.config.tenantId, this.config.installationId, requestId,
+          this.config.installationGeneration, successor, accessTokenDigest, ttlSeconds],
+      );
+      return {
+        requestId,
+        predecessorGeneration: this.config.installationGeneration,
+        successorGeneration: successor,
+        expiresAt: inserted.rows[0]!.expires_at.toISOString(),
+      };
+    });
+  }
+
+  async beginOperatorBootstrap(
+    requestId: string,
+    accessTokenDigest: string,
+    ttlSeconds: number,
+  ): Promise<RepairRequest> {
+    if (!/^[a-f0-9]{64}$/.test(accessTokenDigest)) throw new Error("invalid pairing access token digest");
+    if (!Number.isSafeInteger(ttlSeconds) || ttlSeconds < 60 || ttlSeconds > 900) {
+      throw new Error("pairing delivery TTL must be between 60 and 900 seconds");
+    }
+    return this.#transaction(async (client) => {
+      await client.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))",
+        [JSON.stringify([this.config.tenantId, this.config.installationId, "whatsapp-repair"])],
+      );
+      await client.query(
+        `UPDATE connector_runtime.whatsapp_gateway_repair_requests
+         SET state='expired',encrypted_delivery=NULL,updated_at=now()
+         WHERE tenant_id=$1 AND installation_id=$2
+           AND state IN ('awaiting','ready','consumed') AND expires_at <= now()`,
+        [this.config.tenantId, this.config.installationId],
+      );
+      const sessions = await client.query<{
+        installation_generation: string;
+        lifecycle_state: "pairing" | "active" | "revoked";
+        paired_account_digest: string | null;
+        owner_token: string | null;
+        lease_live: boolean;
+        encryption_key_id: string;
+      }>(
+        `SELECT installation_generation,lifecycle_state,paired_account_digest,owner_token,
+                lease_expires_at > now() AS lease_live,encryption_key_id
+         FROM connector_runtime.whatsapp_gateway_sessions
+         WHERE tenant_id=$1 AND installation_id=$2
+         ORDER BY installation_generation DESC FOR UPDATE`,
+        [this.config.tenantId, this.config.installationId],
+      );
+      if (sessions.rows.length === 0) {
+        await client.query(
+          `INSERT INTO connector_runtime.whatsapp_gateway_sessions (
+             tenant_id,installation_id,installation_generation,lifecycle_state,encryption_key_id
+           ) VALUES ($1,$2,1,'pairing',$3)`,
+          [this.config.tenantId, this.config.installationId, this.config.custodyKeyId],
+        );
+      } else {
+        const current = sessions.rows[0]!;
+        if (sessions.rows.length !== 1 || Number(current.installation_generation) !== 1
+          || current.lifecycle_state !== "pairing" || current.paired_account_digest !== null) {
+          throw new Error("bootstrap is allowed only for an unpaired first generation");
+        }
+        if (current.owner_token && current.lease_live) {
+          throw new Error("stop the live first-generation gateway before creating its pairing grant");
+        }
+        if (current.encryption_key_id !== this.config.custodyKeyId) {
+          throw new Error("bootstrap does not authorize a custody-key identity change");
+        }
+      }
+      const inserted = await client.query<{ expires_at: Date }>(
+        `INSERT INTO connector_runtime.whatsapp_gateway_repair_requests (
+           tenant_id,installation_id,request_id,predecessor_generation,successor_generation,
+           access_token_digest,state,delivery_kind,expires_at
+         ) VALUES ($1,$2,$3,NULL,1,$4,'awaiting','qr',
+                   now()+make_interval(secs => $5))
+         RETURNING expires_at`,
+        [this.config.tenantId, this.config.installationId, requestId, accessTokenDigest, ttlSeconds],
+      );
+      return {
+        requestId,
+        predecessorGeneration: null,
+        successorGeneration: 1,
+        expiresAt: inserted.rows[0]!.expires_at.toISOString(),
+      };
+    });
+  }
+
+  async reissueOperatorRepair(
+    priorRequestId: string,
+    priorAccessToken: string,
+    requestId: string,
+    accessTokenDigest: string,
+    ttlSeconds: number,
+  ): Promise<RepairRequest> {
+    if (!/^[a-f0-9]{64}$/.test(accessTokenDigest)) throw new Error("invalid replacement access token digest");
+    if (!Number.isSafeInteger(ttlSeconds) || ttlSeconds < 60 || ttlSeconds > 900) {
+      throw new Error("pairing delivery TTL must be between 60 and 900 seconds");
+    }
+    const priorDigest = createHash("sha256").update(priorAccessToken).digest("hex");
+    return this.#transaction(async (client) => {
+      await client.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))",
+        [JSON.stringify([this.config.tenantId, this.config.installationId, "whatsapp-repair"])],
+      );
+      const prior = await client.query<{
+        predecessor_generation: string | null;
+        successor_generation: string;
+        state: string;
+        expired: boolean;
+      }>(
+        `SELECT predecessor_generation,successor_generation,state,expires_at <= now() AS expired
+         FROM connector_runtime.whatsapp_gateway_repair_requests
+         WHERE tenant_id=$1 AND installation_id=$2 AND request_id=$3
+           AND access_token_digest=$4 FOR UPDATE`,
+        [this.config.tenantId, this.config.installationId, priorRequestId, priorDigest],
+      );
+      const row = prior.rows[0];
+      if (!row || row.state === "paired" || (!row.expired && row.state !== "expired")) {
+        throw new Error("only an expired unpaired grant can be reissued");
+      }
+      const successor = Number(row.successor_generation);
+      const session = await client.query<{ lease_live: boolean; owner_token: string | null }>(
+        `SELECT owner_token,lease_expires_at > now() AS lease_live
+         FROM connector_runtime.whatsapp_gateway_sessions
+         WHERE tenant_id=$1 AND installation_id=$2 AND installation_generation=$3
+           AND lifecycle_state='pairing' AND paired_account_digest IS NULL
+           AND encryption_key_id=$4 FOR UPDATE`,
+        [this.config.tenantId, this.config.installationId, successor, this.config.custodyKeyId],
+      );
+      if (session.rowCount !== 1) throw new Error("repair successor is no longer unpaired");
+      const successorSession = session.rows[0]!;
+      if (successorSession.owner_token && successorSession.lease_live) {
+        throw new Error("stop the live successor gateway before reissuing pairing access");
+      }
+      await client.query(
+        `UPDATE connector_runtime.whatsapp_gateway_repair_requests
+         SET state='expired',encrypted_delivery=NULL,updated_at=now()
+         WHERE tenant_id=$1 AND installation_id=$2 AND request_id=$3`,
+        [this.config.tenantId, this.config.installationId, priorRequestId],
+      );
+      const inserted = await client.query<{ expires_at: Date }>(
+        `INSERT INTO connector_runtime.whatsapp_gateway_repair_requests (
+           tenant_id,installation_id,request_id,predecessor_generation,successor_generation,
+           access_token_digest,state,delivery_kind,expires_at
+         ) VALUES ($1,$2,$3,$4,$5,$6,'awaiting','qr',
+                   now()+make_interval(secs => $7)) RETURNING expires_at`,
+        [this.config.tenantId, this.config.installationId, requestId,
+          row.predecessor_generation === null ? null : Number(row.predecessor_generation),
+          successor, accessTokenDigest, ttlSeconds],
+      );
+      return {
+        requestId,
+        predecessorGeneration: row.predecessor_generation === null
+          ? null : Number(row.predecessor_generation),
+        successorGeneration: successor,
+        expiresAt: inserted.rows[0]!.expires_at.toISOString(),
+      };
+    });
+  }
+
+  async publishOperatorQr(qr: string): Promise<boolean> {
+    if (!qr) throw new Error("empty WhatsApp pairing QR");
+    return this.#transaction(async (client) => {
+      const selected = await client.query<{ request_id: string }>(
+        `SELECT request_id::text
+         FROM connector_runtime.whatsapp_gateway_repair_requests
+         WHERE tenant_id=$1 AND installation_id=$2 AND successor_generation=$3
+           AND state IN ('awaiting','ready') AND expires_at > now()
+         FOR UPDATE`,
+        this.#scopeValues(),
+      );
+      const request = selected.rows[0];
+      if (!request) return false;
+      const scope = this.#repairScope(this.config.installationGeneration, request.request_id);
+      const encrypted = encryptState(Buffer.from(qr, "utf8"), this.config.custodyKey, scope);
+      const digest = createHash("sha256").update(qr).digest("hex");
+      const result = await client.query(
+        `UPDATE connector_runtime.whatsapp_gateway_repair_requests r
+         SET state='ready',encrypted_delivery=$5,delivery_digest=$6,
+             delivered_at=now(),updated_at=now()
+         FROM connector_runtime.whatsapp_gateway_sessions s
+         WHERE r.tenant_id=$1 AND r.installation_id=$2 AND r.request_id=$3
+           AND r.successor_generation=$4 AND r.state IN ('awaiting','ready')
+           AND s.tenant_id=r.tenant_id AND s.installation_id=r.installation_id
+           AND s.installation_generation=r.successor_generation
+           AND s.owner_token=$7 AND s.lease_expires_at > now()
+           AND s.lifecycle_state='pairing'`,
+        [this.config.tenantId, this.config.installationId, request.request_id,
+          this.config.installationGeneration, encrypted, digest, this.ownerToken],
+      );
+      if (result.rowCount !== 1) throw new Error("pairing delivery lost its sole-owner fence");
+      return true;
+    });
+  }
+
+  async consumeOperatorQr(requestId: string, accessToken: string): Promise<RepairDelivery> {
+    const delivery = await this.readOperatorQr(requestId, accessToken);
+    await this.markOperatorQrConsumed(requestId, accessToken);
+    return delivery;
+  }
+
+  async readOperatorQr(requestId: string, accessToken: string): Promise<RepairDelivery> {
+    const tokenDigest = createHash("sha256").update(accessToken).digest("hex");
+    return this.#transaction(async (client) => {
+      const selected = await client.query<{
+        successor_generation: string;
+        encrypted_delivery: Buffer;
+      }>(
+        `SELECT successor_generation,encrypted_delivery
+         FROM connector_runtime.whatsapp_gateway_repair_requests
+         WHERE tenant_id=$1 AND installation_id=$2 AND request_id=$3
+           AND access_token_digest=$4 AND state='ready' AND expires_at > now()
+         FOR SHARE`,
+        [this.config.tenantId, this.config.installationId, requestId, tokenDigest],
+      );
+      const row = selected.rows[0];
+      if (!row) throw new Error("repair delivery is unavailable, expired, consumed or unauthorized");
+      const generation = Number(row.successor_generation);
+      const plaintext = decryptState(
+        row.encrypted_delivery,
+        this.config.custodyKey,
+        this.#repairScope(generation, requestId),
+      );
+      return { kind: "qr", material: plaintext.toString("utf8"), successorGeneration: generation };
+    });
+  }
+
+  async markOperatorQrConsumed(requestId: string, accessToken: string): Promise<void> {
+    const tokenDigest = createHash("sha256").update(accessToken).digest("hex");
+    await this.#transaction(async (client) => {
+      const result = await client.query(
+        `UPDATE connector_runtime.whatsapp_gateway_repair_requests
+         SET state='consumed',consumed_at=now(),updated_at=now()
+         WHERE tenant_id=$1 AND installation_id=$2 AND request_id=$3
+           AND access_token_digest=$4 AND state='ready' AND expires_at > now()`,
+        [this.config.tenantId, this.config.installationId, requestId, tokenDigest],
+      );
+      if (result.rowCount !== 1) {
+        const paired = await client.query(
+          `SELECT 1 FROM connector_runtime.whatsapp_gateway_repair_requests
+           WHERE tenant_id=$1 AND installation_id=$2 AND request_id=$3
+             AND access_token_digest=$4 AND state='paired'`,
+          [this.config.tenantId, this.config.installationId, requestId, tokenDigest],
+        );
+        if (paired.rowCount !== 1) {
+          throw new Error("repair delivery is unavailable, expired, consumed or unauthorized");
+        }
+      }
+    });
+  }
+
+  async operatorRepairStatus(requestId: string, accessToken: string): Promise<RepairStatus> {
+    const tokenDigest = createHash("sha256").update(accessToken).digest("hex");
+    return this.#transaction(async (client) => {
+      const selected = await client.query<{
+        state: RepairStatus["state"];
+        successor_generation: string;
+        expires_at: Date;
+        paired_account_digest: string | null;
+      }>(
+        `SELECT state,successor_generation,expires_at,paired_account_digest
+         FROM connector_runtime.whatsapp_gateway_repair_requests
+         WHERE tenant_id=$1 AND installation_id=$2 AND request_id=$3
+           AND access_token_digest=$4 AND state <> 'expired'
+           AND (state='paired' OR expires_at > now())`,
+        [this.config.tenantId, this.config.installationId, requestId, tokenDigest],
+      );
+      const row = selected.rows[0];
+      if (!row) throw new Error("repair status is unavailable, expired or unauthorized");
+      return {
+        state: row.state,
+        successorGeneration: Number(row.successor_generation),
+        expiresAt: row.expires_at.toISOString(),
+        pairedAccountDigest: row.paired_account_digest,
+      };
     });
   }
 

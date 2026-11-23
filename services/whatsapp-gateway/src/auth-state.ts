@@ -208,6 +208,16 @@ export class DurableAuthState {
   }
 }
 
+export function bindDurableCredentialUpdates(
+  events: { on(event: "creds.update", listener: () => void): void },
+  auth: Pick<DurableAuthState, "saveCreds">,
+  onFailure: (error: unknown) => void,
+): void {
+  events.on("creds.update", () => {
+    void auth.saveCreds().catch(onFailure);
+  });
+}
+
 export function newSessionSnapshotForTest(): Buffer {
   return encode({ schema_version: "whatsapp-auth-snapshot-v1", creds: initAuthCreds(), keys: {} });
 }

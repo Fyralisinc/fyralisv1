@@ -1,5 +1,63 @@
 # Decision record
 
+## DEC-20261123-REPOSITORY-CONSOLIDATION — Pilot tree plus explicit history custody
+
+Status: accepted for phase-one audit and consolidation; destructive cleanup requires human review.
+
+Use `codex/pilot-consolidation-20261120` as the active-tree base because its own input and path
+receipts select the founder, Work, native-source, design-partner and WhatsApp sources, and its
+installed release gate is the newest repository-wide proof. Make every ancestry-maximal remote tip
+and the unpushed WhatsApp QA tip a merge parent of `codex/fyralisv1-consolidated`. Where a branch is
+an older experiment or retired acquisition architecture, keep the selected pilot tree unchanged
+rather than reactivating a second runtime; the merge parent preserves the complete original commit
+history. Layer the current checkout's provider-free WhatsApp repair/disconnect work as active code.
+
+This is history custody plus selected-runtime consolidation, not a claim that every historical
+experiment is an active product feature. In particular, the pre-redesign hybrid entity-resolution
+subsystem remains reachable but inactive, and its PR must remain open until the human chooses
+historical closure or a separately qualified reintroduction. Delete no branch and close no PR or
+issue until the coverage report is reviewed.
+
+## DEC-20261123-WHATSAPP-REPAIR — Stop-first atomic successor with ephemeral operator QR
+
+Status: accepted and provider-free tested; real provider re-pair and production key operations are
+unqualified.
+
+Require the operator to stop the live predecessor before repair; never revoke beneath an unexpired
+gateway lease while old writers could still run. Fsync a mode-0600 operator grant first, then under
+one installation advisory lock revoke the latest generation, destroy its auth snapshot and allocate
+the single successor with the same custody-key identity. Launch the successor from that grant rather
+than asking the operator to edit generation configuration.
+
+Use the same grant boundary for a fresh unpaired generation one. If an unpaired grant expires,
+authenticate the old grant and issue a new short-lived request for that exact pairing generation;
+do not revoke again or allocate another generation. Only one open grant and one unexpired gateway
+owner may exist, and a QR emitted without either authority fails the gateway closed.
+
+Encrypt QR material at rest under a request/successor-bound purpose and release it only during the
+short-lived pairing window through an authenticated interactive terminal alternate screen. Refuse
+redirection and regular QR files, clear the screen on acknowledgement and consume only after
+acknowledgement. Pairing is complete only after Baileys supplies an account identity; store its
+keyed digest and never let `markActive` change it on restart. Paired status and successor launch
+remain available to the authenticated grant after the QR TTL, but unpaired QR access does not.
+This decision adds no key creation, rotation, export or KMS behavior.
+
+## DEC-20261123-WHATSAPP-DISCONNECTS — Terminal credential fencing and bounded transport retries
+
+Status: accepted and component-tested; live provider and production reliability remain unqualified.
+
+Treat Baileys bad-session, multidevice-mismatch, logged-out and forbidden statuses as unusable
+credentials: revoke the current encrypted installation generation and stop. Treat
+connection-replaced as terminal ownership loss: stop and release the old database owner without
+revoking the snapshot, and never reconnect from that process. Emit only a controlled reason, numeric
+status and fixed counters in operator logs; do not expose provider error bodies or identifiers.
+
+Treat connection-closed, timeout/loss, restart-required, service-unavailable and unknown close
+statuses as transient, but permit only six reconnect attempts. Use jittered exponential delay from
+one second, capped at 30 seconds, reset only after an open connection. Exhaustion stops with a
+nonzero process status for operator action. Reuse the existing durable revocation and owner-release
+paths; do not add encryption-key operations, schema, compatibility state or runtime configuration.
+
 ## 2026-11-20 — Preserve both the founder conversation and the executable assignment
 
 Use the captured manufacturing working tree as the integration base. Preserve the founder’s private conversation and visual design, the current Work team’s proofs and exact commands, and native channel custody. Qualify the combined package through its ordinary host. Keep the earlier Learning-boundary experiment and its failed inquiry-premise receipt at their original revision. [Inputs and evidence](../reports/pilot-consolidation-20261120.md)

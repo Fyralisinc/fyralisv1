@@ -1,5 +1,27 @@
 # Engineering learnings
 
+## LRN-20261123-CONSOLIDATION-CUSTODY — Separate historical reachability from active wiring
+
+A merge-parent can preserve every original commit while the selected tree keeps one current
+architecture. That is useful for branch consolidation only when the coverage report separately
+proves which behavior is active, which has a tested successor and which remains merely reachable.
+Treating ancestry as active feature equivalence would hide risk; copying every divergent runtime
+into the tree would instead recreate accidental dual architectures. Use both gates and hold cleanup
+for any branch whose meaningful behavior has neither an active successor nor an explicit retirement
+decision.
+
+## LRN-20261123-REPAIR-HANDOFF — Persist recovery authority before irreversible replacement
+
+An atomic database replacement can still strand the operator when its access token exists only in
+process memory. Create and fsync the protected recovery grant before revoking the predecessor, then
+remove it only when the mutation definitely failed. Provider pairing material needs a different
+lifetime: keep it encrypted, refuse redirected display, clear an alternate terminal screen after
+acknowledgement and delay consumption until that acknowledgement so a pre-display failure remains
+recoverable. Do not revoke beneath a live predecessor unless every old writer is immediately fenced;
+a stop-first live-lease precondition is the smaller reliable boundary. Expiry after irreversible
+replacement must reauthorize the same unpaired successor; allocating another successor or requiring
+the now-revoked predecessor would turn a temporary QR timeout into permanent operator lockout.
+
 ## 2026-11-10 — Later real evidence can improve an inquiry without answering it completely
 
 The Alpen report established reported Testnet deployment and release divergence, but did not bind

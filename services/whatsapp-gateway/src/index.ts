@@ -3,7 +3,6 @@ import type { Readable } from "node:stream";
 import makeWASocket, {
   Browsers,
   BufferJSON,
-  DisconnectReason,
   downloadMediaMessage,
   getContentType,
   jidNormalizedUser,
@@ -13,12 +12,12 @@ import makeWASocket, {
 } from "@whiskeysockets/baileys";
 import { Kafka, logLevel, type Consumer, type Producer } from "kafkajs";
 import pino from "pino";
-import qrcode from "qrcode-terminal";
 
 import { isAdmittedDirectMessage, resolvedPhoneSender } from "./admission.js";
-import { DurableAuthState } from "./auth-state.js";
+import { bindDurableCredentialUpdates, DurableAuthState } from "./auth-state.js";
 import { loadConfig, type GatewayConfig } from "./config.js";
 import { deliverControl } from "./control-delivery.js";
+import { classifyDisconnect, reconnectDelayMs, type DisconnectDecision } from "./disconnect-policy.js";
 import "./kafka-codecs.js";
 import {
   ACK_TOPIC,
@@ -126,6 +125,8 @@ class WhatsAppGateway {
   #ackDraining = false;
   #workTimer: NodeJS.Timeout | null = null;
   #leaseTimer: NodeJS.Timeout | null = null;
+  #reconnectTimer: NodeJS.Timeout | null = null;
+  #reconnectAttempts = 0;
   readonly #firstConnection: Promise<void>;
   #resolveFirstConnection: (() => void) | undefined;
 
@@ -218,16 +219,17 @@ class WhatsAppGateway {
       generateHighQualityLinkPreview: false,
     });
     this.#socket = socket;
-    socket.ev.on("creds.update", () => void auth.saveCreds().catch((error: unknown) =>
-      this.#failClosed(error, "durable WhatsApp credential write failed")));
+    bindDurableCredentialUpdates(socket.ev, auth, (error: unknown) =>
+      this.#failClosed(error, "durable WhatsApp credential write failed"));
     socket.ev.on("connection.update", (update) => {
       if (update.qr) {
-        process.stdout.write("\nScan this QR in WhatsApp → Linked devices → Link a device:\n\n");
-        qrcode.generate(update.qr, { small: true }, (rendered) => {
-          process.stdout.write(`${rendered}\n`);
-        });
+        void this.#custody.publishOperatorQr(update.qr).then((published) => {
+          if (!published) throw new Error("no active controlled WhatsApp pairing grant");
+          logger.info("WhatsApp pairing material is ready for controlled operator delivery");
+        }).catch((error: unknown) => this.#failClosed(error, "controlled pairing delivery failed"));
       }
       if (update.connection === "open") {
+        this.#reconnectAttempts = 0;
         const pairedJid = socket.user?.id ? jidNormalizedUser(socket.user.id) : null;
         if (!pairedJid) {
           socket.end(new Error("connected WhatsApp socket lacks paired identity"));
@@ -245,13 +247,12 @@ class WhatsAppGateway {
         if (this.#socket === socket) this.#socket = null;
         const status = (update.lastDisconnect?.error as { output?: { statusCode?: number } })
           ?.output?.statusCode;
-        if (status === DisconnectReason.loggedOut) {
-          void this.#handleLogout();
+        const decision = classifyDisconnect(status);
+        if (decision.kind === "terminal") {
+          void this.#handleTerminalDisconnect(decision, status);
           return;
         }
-        logger.warn({ status }, "WhatsApp connection closed; reconnecting");
-        this.#connectWhatsApp().catch((error: unknown) => logger.error(
-          { error_name: safeErrorName(error) }, "reconnect failed"));
+        this.#scheduleReconnect(decision.reason, status);
       }
     });
     socket.ev.on("messages.upsert", ({ messages, type }) => {
@@ -264,15 +265,49 @@ class WhatsAppGateway {
     });
   }
 
-  async #handleLogout(): Promise<void> {
-    this.#revoked = true;
+  #scheduleReconnect(reason: string, status: number | undefined): void {
+    if (this.#stopping || this.#reconnectTimer) return;
+    this.#reconnectAttempts += 1;
+    const delayMs = reconnectDelayMs(this.#reconnectAttempts);
+    if (delayMs === null) {
+      logger.fatal({ disconnect_reason: reason, status, attempt_count: this.#reconnectAttempts - 1 },
+        "WhatsApp reconnect attempts exhausted; operator action required");
+      process.exitCode = 1;
+      void this.stop();
+      return;
+    }
+    logger.warn({ disconnect_reason: reason, status, attempt_count: this.#reconnectAttempts, delay_ms: delayMs },
+      "WhatsApp connection closed; bounded reconnect scheduled");
+    this.#reconnectTimer = setTimeout(() => {
+      this.#reconnectTimer = null;
+      this.#connectWhatsApp().catch((error: unknown) => {
+        logger.error({ error_name: safeErrorName(error), attempt_count: this.#reconnectAttempts },
+          "WhatsApp reconnect attempt failed before socket startup");
+        this.#scheduleReconnect("socket_start_failed", undefined);
+      });
+    }, delayMs);
+    this.#reconnectTimer.unref();
+  }
+
+  async #handleTerminalDisconnect(
+    decision: Extract<DisconnectDecision, { kind: "terminal" }>,
+    status: number | undefined,
+  ): Promise<void> {
     try {
-      await this.#custody.revoke();
-      logger.error("WhatsApp linked device logged out; generation revoked, create a successor to pair again");
+      if (decision.revokeCredentials) {
+        await this.#custody.revoke();
+        this.#revoked = true;
+      }
+      logger.fatal({ disconnect_reason: decision.reason, status,
+        credentials_revoked: decision.revokeCredentials },
+      "WhatsApp terminal disconnect; gateway fenced, operator action required");
       await this.stop();
       process.exitCode = 1;
     } catch (error) {
-      logger.fatal({ error_name: safeErrorName(error) }, "WhatsApp logout revocation failed");
+      logger.fatal({ error_name: safeErrorName(error), disconnect_reason: decision.reason },
+        "WhatsApp terminal disconnect handling failed");
+      process.exitCode = 1;
+      await this.stop().catch(() => undefined);
     }
   }
 
@@ -473,6 +508,7 @@ class WhatsAppGateway {
     this.#stopping = true;
     if (this.#workTimer) clearInterval(this.#workTimer);
     if (this.#leaseTimer) clearInterval(this.#leaseTimer);
+    if (this.#reconnectTimer) clearTimeout(this.#reconnectTimer);
     this.#socket?.end(undefined);
     await this.#inboundTail;
     await this.#auth?.close();
