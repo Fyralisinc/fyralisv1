@@ -1,5 +1,27 @@
 # Implementation journey
 
+## 2026-11-23 — Reviewed consolidation cleanup completed
+
+Current position: after the coverage report was reviewed, the committed WhatsApp lifecycle tip
+`9b25b1e6` was compared path-by-path with the canonical tree. Existing runtime paths matched; its
+two additional operator-repair files were applied, focused tests passed 4/4, and the tip was joined
+as literal ancestry. `make consolidation-check`, `make contracts` and diff hygiene pass on the
+updated branch.
+
+Requirement→affected paths→proof: all obsolete local/remote refs were first copied into backup refs
+and a verified complete-history bundle. Each deletion candidate passed an ancestor check against
+the canonical branch. The remote and local post-cleanup inventories each contain exactly the five
+requested branches; GitHub reports zero open PRs and zero open issues after the five superseded PRs
+and issue #21 were closed. The owner explicitly retired the inactive hybrid-ER proposal, so no
+second identity runtime was reactivated.
+
+Lifecycle accounting: added the final WhatsApp repair hardening and cleanup evidence; modified the
+audit and learning records. Superseded and retired 27 remote branches, one clean local branch and
+its worktree, five PRs and one issue. Deleted no migration, receipt or commit. Deliberately preserved
+`main`, the pilot, WhatsApp, design-partner and canonical branches, plus complete recovery custody
+under `refs/codex-backup/20261123-phase2/` and the external bundle. No repository-cleanup work is
+left deferred.
+
 ## 2026-11-23 — Repository audit and phase-one consolidation completed without cleanup
 
 Current position: `codex/fyralisv1-consolidated` starts from the installed and checked

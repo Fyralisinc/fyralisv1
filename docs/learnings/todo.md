@@ -13,16 +13,15 @@ restoration. This closes the missing local operator boundary, not production qua
 Reviewed KMS/key injection and rotation, target deployment, real provider re-pair, backup/restore,
 HA, retention and monitoring remain open.
 
-## 2026-11-23 — Repository cleanup waits for coverage-report review
+## 2026-11-23 — Repository cleanup completed after coverage-report review
 
-Status: explicitly deferred by the human's two-phase sequence. Phase one created
-`codex/fyralisv1-consolidated`, preserved every original branch tip as ancestry, integrated the
-dirty WhatsApp work and produced `docs/reports/repository-audit-consolidation-20261123.md`. Do not
-delete local/remote branches or close PRs/issues until the human reviews that report. PR #2 is an
-additional hold: its pre-redesign hybrid entity-resolution subsystem remains reachable but inactive;
-keep its branch/PR unless the human accepts historical retirement or separately authorizes a
-qualified active integration. Owner: repository cleanup phase two. Cleanup gate: explicit human
-approval of the coverage matrix and closure recommendations, followed by a fresh remote-ref check.
+Status: completed. The human approved phase two and explicitly said the hybrid-ER PR was no longer
+needed. The committed WhatsApp successor `9b25b1e6` was integrated first, affected gates passed,
+and every deletion candidate was rechecked as canonical ancestry. Five PRs and issue #21 were
+closed; 27 obsolete remote branches and the clean obsolete local WhatsApp QA branch/worktree were
+retired. Exactly the five requested local and remote branches remain. All pre-cleanup refs are
+recoverable from the verified phase-two bundle and backup refs. No cleanup TODO remains for this
+repository-consolidation operation.
 
 ## 2026-11-20 — Complete the founder pilot Work integration
 

@@ -1,4 +1,4 @@
-# Repository audit and phase-one consolidation — 2026-11-23
+# Repository audit, consolidation and cleanup — 2026-11-23
 
 ## Outcome and boundary
 
@@ -6,7 +6,10 @@ Phase one created `codex/fyralisv1-consolidated` from
 `codex/pilot-consolidation-20261120` (`464ca446ab8d86f88a247702694b11889b3b1681`), attached every
 original branch tip as ancestry, and integrated the dirty WhatsApp operator-repair/disconnect work.
 No original branch, worktree, PR, issue, migration, receipt or dirty file was deleted, rewritten or
-closed. Phase-two cleanup is held for human review of this report.
+closed during phase one. After review, the owner approved cleanup, explicitly retired the inactive
+hybrid-ER proposal and supplied the committed WhatsApp successor `9b25b1e6`. That tip is now a
+literal canonical ancestor, its two previously absent operator-repair changes are active, and phase
+two has reduced both local and remote branch inventories to the requested five branches.
 
 The audit refreshed origin without pruning. Before the canonical branch was pushed, origin exposed
 31 branch refs plus its symbolic HEAD, the repository had four local branches, two worktrees, no
@@ -15,9 +18,10 @@ canonical branch raises the phase-one remote count to 32 until cleanup.
 
 ## Recovery and local work custody
 
-The original checkout remains on `codex/whatsapp-gateway-integration` at `29dbc766` with its tracked
-and untracked files unchanged. Recovery material is outside the repository at
-`~/.local/share/fyralis/consolidation-20261123-phase1/`:
+At the phase-one capture, the original checkout was on `codex/whatsapp-gateway-integration` at
+`29dbc766` with its tracked and untracked files unchanged. The owner subsequently committed that
+work as `9b25b1e6`; the checkout is now clean at that tip. Phase-one recovery material is outside
+the repository at `~/.local/share/fyralis/consolidation-20261123-phase1/`:
 
 | Artifact | SHA-256 |
 | --- | --- |
@@ -35,6 +39,12 @@ bounded reconnects, mandatory PostgreSQL gateway tests and CI wiring.
 The `latest` pair captures a concurrent runbook/record refinement observed during the audit. Source
 code and the untracked file inventory did not change; the newer documentation was reconciled into
 the canonical records, with proof counts corrected to the checks executed here.
+
+Before phase-two deletion, all local and remote refs were copied under
+`refs/codex-backup/20261123-phase2/` and bundled at
+`~/.local/share/fyralis/consolidation-20261123-phase2/pre-cleanup-all-refs.bundle` (SHA-256
+`8ff990364a2afab51033b9aa40ce1d2ded8f2be0a87637e4b55e7597efe7646d`). `git bundle verify`
+reports complete history. The removed checkout and branches are recoverable from that bundle.
 
 ## Selection and integration decisions
 
@@ -75,7 +85,7 @@ are reachable but that old runtime/fixture is deliberately not active.
 | `origin/codex/native-ingestion-integration-v1` | `eff06942` | Merged native onboarding and activation | Pilot WhatsApp delta base; active |
 | `origin/codex/source-onboarding-admin-v1` | `d9191cbf` | Native source onboarding/admin | Ancestor; active onboarding evolved |
 | `origin/codex/design-partner-ingestion-v1` / local | `53897a1b` | Design-partner onboarding and Slack app automation | Exact ancestor of WhatsApp input; active in pilot |
-| `origin/codex/whatsapp-gateway-integration` / local | `29dbc766` | Durable WhatsApp text/media Ask | Pilot input; files are exact or deliberately newer; merge parent |
+| `origin/codex/whatsapp-gateway-integration` / local | `9b25b1e6` | Durable WhatsApp text/media Ask and committed Baileys lifecycle hardening | Pilot input through `29dbc766`; successor merged after review; active files exact or deliberately newer |
 | local `codex/whatsapp-intelligent-qa-complete` | `f34068d5` | Unpushed alternate QA completion commit | Tree-equivalent to `12295fad`; merge parent and active successor |
 | `origin/codex/native-ingestion-live-testing` | `d4933e02` | Six-source live qualification and four repairs | Merge parent; repairs/replay fences selected in pilot, old qualifiers history |
 | `origin/codex/pilot-consolidation-20261120` | `464ca446` | Installed manufacturing/founder/Work/native release | Canonical base; active |
@@ -90,25 +100,25 @@ are reachable but that old runtime/fixture is deliberately not active.
 | `origin/feature/consolidated-hybrid-er` | `b551fa82` | Separate production hybrid-ER subsystem/workbench | Merge parent; complete history preserved, **not active after identity redesign** |
 | `origin/qualification/github-pr-overlay-20260918` | `d434db47` | Disposable retry/overlay qualification fixture | Merge parent; fixture history only; later GitHub code/live qualification supersedes it |
 
-All 30 original remote tips and all four original local tips pass `git merge-base --is-ancestor`
-against the canonical branch. The only active-tree coverage hold is the hybrid-ER experiment: the
-later identity redesign selected a different source-reference-first system, and automatic identity
-resolution remains explicitly unqualified. Reintroducing the old migrations/runtime would create a
-second identity authority, so PR #2 and its branch must not be cleaned up without a reviewed
-retirement or a separately scoped integration.
+All original remote tips and all four original local tips pass `git merge-base --is-ancestor`
+against the canonical branch. The hybrid-ER experiment remains history-only: the later identity
+redesign selected a different source-reference-first system, and automatic identity resolution
+remains explicitly unqualified. The owner reviewed this disposition and declared that proposal no
+longer needed, authorizing closure of PR #2 and deletion of its branch without reactivating a second
+identity authority.
 
 ## Pull requests and issue review
 
-No collaboration item was mutated in phase one.
+No collaboration item was mutated in phase one. Phase two closed every listed item after approval.
 
-| Item | Evidence and recommendation for phase two |
+| Item | Evidence and completed action |
 | --- | --- |
-| PR #19 — native ingestion live testing | Pilot report explicitly selects its four reproduced repairs and Notion replay fences; current files are exact/evolved. Recommend close as integrated, retaining its live receipts. |
-| PR #12 — real-source qualification readiness | Its disabled MCP acquisition qualifiers were superseded by dedicated native connectors; full history is a merge parent. Recommend close as superseded, not as a production claim. |
-| PR #3 — GitHub PR overlay fixture | PR body says it is disposable and must not merge. Later GitHub code/live reports and receipts exist, and the fixture remains reachable. Recommend close as completed qualification scaffolding. |
-| PR #1 — Codex MCP-native search | Current runtime contains evolved bounded search, configurable round/question contracts and broad tests; old evaluation-only files/migration are retired history. Recommend close as superseded by the active implementation. |
-| PR #2 — consolidated hybrid ER | Significant pre-redesign subsystem is absent from the active tree and preserved only through ancestry. Keep open pending explicit retirement or separately qualified integration. |
-| Issue #21 — live webhook qualification | All three issue markers appear in checked-in GitHub webhook/successor/pre-Think receipts and reports. Recommend close as resolved qualification scaffolding after report approval. |
+| PR #19 — native ingestion live testing | Closed as integrated/superseded; its four reproduced repairs, replay fences and live receipts remain preserved. |
+| PR #12 — real-source qualification readiness | Closed as superseded by dedicated native connectors, without making a production claim. |
+| PR #3 — GitHub PR overlay fixture | Closed as completed disposable qualification scaffolding; later GitHub evidence remains active/preserved. |
+| PR #1 — Codex MCP-native search | Closed as superseded by the evolved active bounded-search implementation. |
+| PR #2 — consolidated hybrid ER | Closed by explicit owner direction as no longer needed; complete history remains in canonical ancestry and the recovery bundle. |
+| Issue #21 — live webhook qualification | Closed as resolved qualification scaffolding; checked-in receipts and reports remain evidence. |
 
 ## Verification
 
@@ -121,6 +131,9 @@ No collaboration item was mutated in phase one.
 | Migration inventory/hash lock | `tests/deployment/test_migration_bundle.py` and fresh disposable migration | 277-file source/hash lock and reproducible wheel-byte test pass |
 | WhatsApp Python persistence | Two PostgreSQL gateway tests plus migration test | 3 passed against configured PostgreSQL |
 | WhatsApp TypeScript/build/PostgreSQL | Fresh disposable database, migration, `npm test` | 31 passed, zero skipped |
+| Committed WhatsApp successor | Changed-path object comparison, focused operator-repair test and ancestry check | All existing runtime paths exact except two newly applied files; focused test 4/4 passed; `9b25b1e6` is an ancestor |
+| Phase-two branch cleanup | Fresh remote/local inventories after deletion | Exactly the five requested branches locally and remotely; 27 obsolete remote branches and one obsolete local branch/worktree retired |
+| Collaboration cleanup | Fresh GitHub open PR/issue queries | Zero open PRs and zero open issues after closing five PRs and issue #21 |
 | Diff hygiene | `git diff --check` | Pass |
 
 The deployment migration file produced four passing tests and one unrelated installed-wheel startup
@@ -134,12 +147,16 @@ used. The checks prove provider-free component/integration behavior and commit/t
 not establish live-model quality, production reliability or that the history-only hybrid-ER feature
 is active.
 
-## Phase-two cleanup gate
+## Phase-two cleanup completion
 
-Current phase-one state retains every original local and remote branch. Deleted branches: none.
-Closed PRs/issues: none. The requested five-branch final structure is intentionally not yet applied.
-After human approval, refresh origin again, retain exactly `main`,
-`codex/pilot-consolidation-20261120`, `codex/whatsapp-gateway-integration`,
-`codex/design-partner-ingestion-v1` and `codex/fyralisv1-consolidated`, and close only the four PRs
-and one issue recommended above. Keep PR #2/its branch unless the hybrid-ER hold is explicitly
-resolved.
+The owner approved cleanup and explicitly resolved the hybrid-ER hold. After a fresh fetch, every
+deletion candidate was verified as an ancestor of `codex/fyralisv1-consolidated`, then captured in
+the verified phase-two bundle. Twenty-seven obsolete remote branches were deleted. The clean
+`codex/whatsapp-intelligent-qa-complete` worktree was removed and its local branch deleted. PRs #1,
+#2, #3, #12 and #19 and issue #21 were closed with custody/supersession notes.
+
+The repository now retains exactly `main`, `codex/pilot-consolidation-20261120`,
+`codex/whatsapp-gateway-integration`, `codex/design-partner-ingestion-v1` and
+`codex/fyralisv1-consolidated` both locally and remotely. No migration, receipt, historical commit
+or active runtime path was deleted. The former branches remain recoverable from canonical ancestry,
+phase-two backup refs and the verified bundle.

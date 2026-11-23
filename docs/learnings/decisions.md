@@ -2,7 +2,7 @@
 
 ## DEC-20261123-REPOSITORY-CONSOLIDATION — Pilot tree plus explicit history custody
 
-Status: accepted for phase-one audit and consolidation; destructive cleanup requires human review.
+Status: accepted and completed; the human reviewed coverage and authorized phase-two cleanup.
 
 Use `codex/pilot-consolidation-20261120` as the active-tree base because its own input and path
 receipts select the founder, Work, native-source, design-partner and WhatsApp sources, and its
@@ -13,10 +13,11 @@ rather than reactivating a second runtime; the merge parent preserves the comple
 history. Layer the current checkout's provider-free WhatsApp repair/disconnect work as active code.
 
 This is history custody plus selected-runtime consolidation, not a claim that every historical
-experiment is an active product feature. In particular, the pre-redesign hybrid entity-resolution
-subsystem remains reachable but inactive, and its PR must remain open until the human chooses
-historical closure or a separately qualified reintroduction. Delete no branch and close no PR or
-issue until the coverage report is reviewed.
+experiment is an active product feature. After reviewing the coverage report, the human explicitly
+declared the pre-redesign hybrid entity-resolution PR no longer needed and authorized cleanup.
+Phase two therefore closed all five superseded PRs and issue #21, retired every branch outside the
+requested five, and preserved the removed tips through canonical ancestry, backup refs and a
+verified bundle. Historical closure does not qualify or reactivate the hybrid-ER subsystem.
 
 ## DEC-20261123-WHATSAPP-REPAIR — Stop-first atomic successor with ephemeral operator QR
 
