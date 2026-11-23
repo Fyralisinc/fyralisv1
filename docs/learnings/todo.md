@@ -1,5 +1,15 @@
 # Explicitly deferred work
 
+## 2026-11-23 — Install repository workflow enforcement and reconcile the trunk
+
+The written Git/GitHub policy is prepared, but its target controls are not yet installed: reconcile
+the audited consolidated branch with `main`, then add and verify the `main` ruleset, CODEOWNERS, PR
+template, Conventional-Commit/PR-title enforcement, pre-commit checks, secret scanning, dependency
+and CodeQL controls, migration CI, release automation, staging deployment and approved tagged
+production deployment. Owner: repository administrator. Gate: each control must be evidenced by its
+tracked file or inspected GitHub setting before the workflow describes it as active. The temporary
+consolidated-branch base/target exception ends only after `main` is confirmed as the current trunk.
+
 ## 2026-11-23 — WhatsApp operator repair core complete; production qualification open
 
 The provider-free operator repair core is implemented. A stop-first entrypoint fsyncs a protected

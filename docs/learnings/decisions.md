@@ -1,5 +1,20 @@
 # Decision record
 
+## DEC-20261123-REPOSITORY-GOVERNANCE — One documented workflow with staged enforcement
+
+Status: accepted; written policy is active and automated enforcement is explicitly deferred.
+
+Use root `AGENTS.md` for agent-specific hard rules, root `CONTRIBUTING.md` for the short contributor
+guide and `docs/engineering/git-workflow.md` as the single detailed Git/GitHub workflow. Keep the
+allowed branch prefixes identical across all three. The retired MCP history/near-live investigation
+instruction is intentionally removed by owner direction.
+
+The workflow may state the intended GitHub, CI, release and deployment controls before they are
+installed only when it clearly labels them as target enforcement rather than current capability.
+Until `main` is reconciled with the audited consolidated system, governance and cutover work may
+branch from and target `codex/fyralisv1-consolidated`; that exception expires when `main` becomes
+the confirmed current trunk. Neither branch may receive direct pushes under the adopted policy.
+
 ## DEC-20261123-REPOSITORY-CONSOLIDATION — Pilot tree plus explicit history custody
 
 Status: accepted and completed; the human reviewed coverage and authorized phase-two cleanup.
